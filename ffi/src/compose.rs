@@ -416,6 +416,9 @@ pub(crate) struct Composer {
     /// The Send Later row a held message was called back from, for this
     /// composer. Closed unchanged, the message goes back to the server.
     reopened: Cell<Option<i64>>,
+    /// Keeps the queue off the Send Later row this composer opened from,
+    /// until the composer goes.
+    open_row: RefCell<Option<mailrs_client::drafts::OpenRow>>,
     /// Scratch copies of the draft's files that Quick Look shows. A draft
     /// may hold private files not yet sent, so they go when the composer
     /// closes.
@@ -588,6 +591,7 @@ impl Composing {
             keys: crate::protection::Keys::default(),
             locked: RefCell::default(),
             reopened: Cell::new(None),
+            open_row: RefCell::default(),
             scratch: Default::default(),
         });
         let mut composers = self.composers.borrow_mut();
@@ -616,6 +620,7 @@ impl Composing {
             return data;
         };
         composer.reopened.set(reopening.reopened);
+        composer.open_row.replace(reopening.open_row);
         if let Some((notice, cancel)) = reopening.locked {
             composer.locked.replace(Some(notice.clone()));
             data.locked = Some(LockedData {
@@ -1201,6 +1206,10 @@ async fn answering(
             .as_ref()
             .map(|b| b.provenance.delivery_addresses().to_vec())
             .unwrap_or_default(),
+        reply_to: body
+            .as_ref()
+            .and_then(|b| b.provenance.reply_to.clone())
+            .unwrap_or_default(),
         text: match &body {
             Some(body) => compose::body_text(body),
             None => target.snippet.clone(),
@@ -1213,7 +1222,7 @@ async fn answering(
             .and_then(|body| body.html.clone()),
         attachments: body
             .filter(|_| forward)
-            .map(|body| body.attachments)
+            .map(|body| body.attachments.into_iter().enumerate().collect())
             .unwrap_or_default(),
         // What arrived encrypted is known only to a window that opened it:
         // `respond` asks that window first.
@@ -1229,7 +1238,7 @@ async fn forwarded_files(core: &Core, answering: &Answering, draft: &mut Draft) 
     let Some(sync) = core.account(answering.account_id) else {
         return;
     };
-    for attachment in &answering.attachments {
+    for (_, attachment) in &answering.attachments {
         let Some(attachment_id) = attachment.attachment_id.clone() else {
             continue;
         };
@@ -1552,14 +1561,14 @@ impl PenguinMail {
                     draft.standard,
                 )
                 .await;
-                let made = saved.as_ref().ok().map(|saved| saved.draft_id.as_str());
+                let made = saved.as_ref().ok().map(|saved| saved.draft.draft_id.as_str());
                 let gone =
                     composer
                         .saving
                         .landed(draft.account_id, draft.draft_id.as_deref(), made);
                 saving::delete(&owned.core, gone);
                 saved
-                    .map(|saved| saved.draft_id)
+                    .map(|saved| saved.draft.draft_id)
                     .map_err(|reason| FfiError::Failed { reason })
             })
         })
@@ -1930,9 +1939,13 @@ impl PenguinMail {
 
     /// The times Send Later offers beside Choose a Time.
     pub fn send_later_choices(&self) -> Vec<LaterChoice> {
-        mailrs_client::format::send_later_presets(chrono::Local::now())
+        let now = chrono::Local::now();
+        mailrs_client::format::send_later_presets(now)
             .into_iter()
-            .map(|(label, at)| LaterChoice { label, at })
+            .filter_map(|(key, label)| {
+                let at = mailrs_client::format::send_later_at(key, now)?;
+                Some(LaterChoice { label, at })
+            })
             .collect()
     }
 
@@ -2030,6 +2043,7 @@ impl PenguinMail {
             Box::pin(async move {
                 // A delete or a move whose Undo is still up goes out first.
                 crate::calendar::commit_all(&owned).await;
+                owned.let_all_deletes_go();
                 let mut unkept = owned.sending.flush_for_quit().await.into_iter();
                 let Some(first) = unkept.next() else {
                     return Ok(QuitOutcome::Ready);

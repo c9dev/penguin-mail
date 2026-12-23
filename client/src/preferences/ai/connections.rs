@@ -84,7 +84,7 @@ impl Where {
         .into_iter()
             .chain(ApiProvider::ALL.map(ApiProvider::key_name));
         Where {
-            claude: assistant::find_claude(),
+            claude: mailrs_ai::find_program("claude"),
             cli: CliTool::ALL
                 .into_iter()
                 .map(|tool| (tool, mailrs_ai::find_program(tool.program())))
@@ -285,7 +285,7 @@ pub fn connections(ai: &AiSettings, found: &Where) -> Connections {
                 &gettext("Uses your Claude subscription through {path}"),
                 &[("path", &path.display().to_string())],
             ),
-            None => gettext("Not found. Install Claude Code and sign in by running claude once."),
+            None => assistant::missing_claude(),
         },
     ));
     for tool in CliTool::ALL {

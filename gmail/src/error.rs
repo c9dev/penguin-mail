@@ -138,6 +138,8 @@ impl GmailError {
 
 impl From<reqwest::Error> for GmailError {
     fn from(err: reqwest::Error) -> Self {
+        // Without the address, which can hold a search or a mail address.
+        let err = err.without_url();
         if err.is_decode() {
             GmailError::Decode(err.to_string())
         } else {
@@ -149,6 +151,17 @@ impl From<reqwest::Error> for GmailError {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn a_failed_request_does_not_keep_its_address() {
+        let err = reqwest::Client::new()
+            .get("http://127.0.0.1:1/messages?q=secret")
+            .send()
+            .await
+            .unwrap_err();
+        let shown = GmailError::from(err).to_string();
+        assert!(!shown.contains("secret"), "{shown}");
+    }
 
     #[test]
     fn a_refusal_in_googles_json_says_googles_message() {

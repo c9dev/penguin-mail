@@ -301,6 +301,7 @@ fn reading_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
         .build();
     translation.add(&never_translate_row(app, settings));
     page.add(&translation);
+    page.add(&super::message_actions::group(app));
     page
 }
 
@@ -626,7 +627,9 @@ fn accounts_page(
             adw::ExpanderRow::builder()
                 .use_markup(false)
                 .title(&account.email)
-                .subtitle(preview(settings.signature(&account.email)))
+                .subtitle(preview(
+                    settings.signature_text(&account.email, &account.email),
+                ))
                 .expanded(expanded)
                 .build(),
         );
@@ -757,7 +760,9 @@ fn signature_row(
     dialog: &adw::ToastOverlay,
     account_row: &adw::ExpanderRow,
 ) -> adw::ExpanderRow {
-    let text = settings.signature(&account.email).to_string();
+    let text = settings
+        .signature_text(&account.email, &account.email)
+        .to_string();
     // The subtitle is the signature's first line, which may hold "&"
     // or a Markdown link in angle brackets.
     let row = crate::ui::disclosure::row(

@@ -42,6 +42,9 @@ pub enum Method {
     Reply,
     /// The event is off.
     Cancel,
+    /// A guest's proposal of another time. It changes nothing about the
+    /// event until the organizer takes it.
+    Counter,
     /// A file that only describes an event: a ticket, a booking, a
     /// published calendar. It asks nothing of the reader, who may keep it.
     /// A file with no `METHOD` at all reads the same way.
@@ -252,7 +255,7 @@ impl Invitation {
         match self.method {
             _ if self.cancelled() => Card::News,
             Method::Request => Card::Answer,
-            Method::Reply | Method::Cancel => Card::News,
+            Method::Reply | Method::Cancel | Method::Counter => Card::News,
             Method::Publish => Card::Add,
         }
     }
@@ -296,7 +299,13 @@ impl Invitation {
             place: self.location.clone().unwrap_or_default(),
             description: self.description.clone().unwrap_or_default(),
             busy: true,
-            rules: self.rules.clone(),
+            // A changed date of a series is saved against the series it
+            // belongs to, and carries no rule of its own.
+            original_start: self.occurrence.as_ref().and_then(|o| o.at),
+            rules: match self.occurrence {
+                Some(_) => Vec::new(),
+                None => self.rules.clone(),
+            },
             sequence: self.sequence,
             ..crate::calendar::Event::default()
         })
@@ -438,6 +447,7 @@ pub fn try_read_all(ics: &str) -> Result<Vec<Invitation>, String> {
     let method = match calendar.property_value("METHOD") {
         Some(value) if value.eq_ignore_ascii_case("REPLY") => Method::Reply,
         Some(value) if value.eq_ignore_ascii_case("CANCEL") => Method::Cancel,
+        Some(value) if value.eq_ignore_ascii_case("COUNTER") => Method::Counter,
         Some(value) if value.eq_ignore_ascii_case("PUBLISH") => Method::Publish,
         None => Method::Publish,
         _ => Method::Request,
@@ -690,12 +700,15 @@ fn when_of(event: &Block<'_>, zones: &Zones) -> Option<When> {
         // that gives no DTEND covers its single day.
         (DatePerhapsTime::Date(first), Some(DatePerhapsTime::Date(after))) => Some(When::Days {
             first: *first,
-            last: (*after - Duration::days(1)).max(*first),
+            last: after
+                .checked_sub_signed(Duration::days(1))
+                .map_or(*first, |last| last.max(*first)),
         }),
         (DatePerhapsTime::Date(first), _) => {
             let last = length
-                .map(|length| (*first + length - Duration::days(1)).max(*first))
-                .unwrap_or(*first);
+                .and_then(|length| length.checked_sub(&Duration::days(1)))
+                .and_then(|length| first.checked_add_signed(length))
+                .map_or(*first, |last| last.max(*first));
             Some(When::Days {
                 first: *first,
                 last,
@@ -706,7 +719,7 @@ fn when_of(event: &Block<'_>, zones: &Zones) -> Option<When> {
             let ends_at = match end {
                 Some(DatePerhapsTime::DateTime(end)) => zones.instant(&end),
                 Some(DatePerhapsTime::Date(day)) => zone::local_midnight(day),
-                None => length.map(|length| starts_at + length.num_milliseconds()),
+                None => length.and_then(|length| starts_at.checked_add(length.num_milliseconds())),
             };
             Some(When::At {
                 starts_at,

@@ -110,6 +110,64 @@ pub fn arguments(jail: &Jail) -> Vec<OsString> {
     args
 }
 
+/// A seccomp program, in the form bubblewrap's `--seccomp` reads, that makes
+/// `socket(AF_UNIX, ...)` fail. A skill with the network shares the host's
+/// network namespace, which is also where abstract Unix sockets live, such as
+/// the X server's: the file system rules cannot hide those, so the command
+/// may not make a Unix socket to reach them. `socketpair` stays, which
+/// programs use for themselves. Other CPUs get a filter that refuses every
+/// system call, so a skill with the network never runs unguarded.
+fn no_unix_sockets() -> Vec<u8> {
+    #[cfg(target_arch = "x86_64")]
+    const ARCH: (u32, u32) = (0xC000_003E, 41);
+    #[cfg(target_arch = "aarch64")]
+    const ARCH: (u32, u32) = (0xC000_00B7, 198);
+    #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
+    const ARCH: (u32, u32) = (0, 0);
+    const LOAD: u16 = 0x20;
+    const JEQ: u16 = 0x15;
+    const JGE: u16 = 0x35;
+    const RET: u16 = 0x06;
+    const ALLOW: u32 = 0x7fff_0000;
+    const ERRNO: u32 = 0x0005_0000;
+    const EPERM: u32 = 1;
+    const EACCES: u32 = 13;
+    const AF_UNIX: u32 = 1;
+    // x86-64 kernels may take a second set of numbers, `socket` among them,
+    // with this bit set.
+    const X32: u32 = 0x4000_0000;
+    // `io_uring_setup`, the same number on both: a ring opens and connects
+    // sockets with no system call this filter sees.
+    const IO_URING: u32 = 425;
+    // Each line is a `struct sock_filter`: code, jump if true, jump if
+    // false, and a constant.
+    let program: [(u16, u8, u8, u32); 11] = [
+        (LOAD, 0, 0, 4),             // the architecture
+        (JEQ, 1, 0, ARCH.0),         // ours: go on
+        (RET, 0, 0, ERRNO | EPERM),  // another: refuse
+        (LOAD, 0, 0, 0),             // the system call
+        (JGE, 4, 0, X32),            // the second set: refuse
+        (JEQ, 3, 0, IO_URING),       // a ring: refuse
+        (JEQ, 0, 3, ARCH.1),         // `socket`: look at its domain
+        (LOAD, 0, 0, 16),            // its first argument
+        (JEQ, 0, 1, AF_UNIX),        // a Unix socket
+        (RET, 0, 0, ERRNO | EACCES), // is refused
+        (RET, 0, 0, ALLOW),          // anything else goes
+    ];
+    program
+        .iter()
+        .flat_map(|(code, yes, no, k)| {
+            let mut line = code.to_ne_bytes().to_vec();
+            line.extend([*yes, *no]);
+            line.extend(k.to_ne_bytes());
+            line
+        })
+        .collect()
+}
+
+/// Where bubblewrap finds the seccomp program in the child.
+const SECCOMP_FD: i32 = 3;
+
 /// Runs `bash -c command` in the sandbox, feeding it `stdin`.
 ///
 /// When the time runs out, bubblewrap is killed. `--die-with-parent` takes
@@ -123,13 +181,37 @@ pub async fn run(
     limits: Limits,
 ) -> std::io::Result<Run> {
     let (reader, writer) = std::io::pipe()?;
+    let mut held = None;
     let mut child = {
         // The command holds its own copies of the pipe's writing end until
         // it is dropped, and the reader sees the end of the output only once
         // every copy is closed, so it lives in this block alone.
         let mut command_line = tokio::process::Command::new(jail.program);
+        command_line.args(arguments(jail));
+        if jail.network {
+            // The filter goes in a pipe small enough to hold it whole, and
+            // the child gets the reading end as its file 3.
+            let (filter, mut writer) = std::io::pipe()?;
+            std::io::Write::write_all(&mut writer, &no_unix_sockets())?;
+            drop(writer);
+            command_line.args(["--seccomp", &SECCOMP_FD.to_string()]);
+            use std::os::fd::AsRawFd;
+            let from = filter.as_raw_fd();
+            unsafe extern "C" {
+                fn dup2(from: i32, to: i32) -> i32;
+            }
+            // SAFETY: `dup2` is async-signal-safe, which is all `pre_exec`
+            // may call; it also clears the close-on-exec flag on the copy.
+            unsafe {
+                command_line.pre_exec(move || match dup2(from, SECCOMP_FD) {
+                    -1 => Err(std::io::Error::last_os_error()),
+                    _ => Ok(()),
+                });
+            }
+            // Kept open until the child has started.
+            held = Some(filter);
+        }
         command_line
-            .args(arguments(jail))
             .arg("--")
             .args(["/bin/bash", "-c", command])
             .stdin(if stdin.is_some() {
@@ -142,6 +224,7 @@ pub async fn run(
             .kill_on_drop(true);
         command_line.spawn()?
     };
+    drop(held);
     let cap = limits.output;
     let collected = tokio::task::spawn_blocking(move || collect(reader, cap));
     if let (Some(text), Some(mut pipe)) = (stdin, child.stdin.take()) {

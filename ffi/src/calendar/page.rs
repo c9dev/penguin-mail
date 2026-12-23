@@ -903,7 +903,7 @@ impl Effects for Ports {
             .is_some_and(|owned| owned.settings.settings().show_declined_events);
         open.held(
             "page",
-            calendar.occurrences(accounts, birthdays, cancelled, from, to),
+            calendar.occurrences(accounts, birthdays, cancelled, false, from, to),
         )
     }
 
@@ -1087,6 +1087,7 @@ impl Effects for Ports {
             return;
         };
         let zone = chrono::Local;
+        let today = chrono::Local::now().date_naive();
         let cards = waiting
             .iter()
             .map(|w| WaitingCardData {
@@ -1097,8 +1098,8 @@ impl Effects for Ports {
                     start: w.start,
                 },
                 title: w.title.clone(),
-                when: words::waiting_when_words(w.start, w.all_day, &zone),
-                detail: words::waiting_card_detail(w.start, w.all_day, &zone),
+                when: words::waiting_when_words(w.start, w.all_day, &zone, today),
+                detail: words::waiting_card_detail(w.start, w.all_day, &zone, today),
                 mail: w.thread_id.as_ref().map(|thread_id| crate::ThreadKey {
                     account: w.account_id,
                     thread_id: thread_id.clone(),
@@ -1152,7 +1153,7 @@ impl Effects for Ports {
             return;
         };
         // An event that runs across the seam is listed once.
-        let found = agenda::starting_from(&found, first, &chrono::Local);
+        let found = agenda::starting_from(&found, first, last, &chrono::Local);
         let days = open.agenda_days(&open.kept(found, first, last));
         open.say_agenda(AgendaChange::Append { days });
     }

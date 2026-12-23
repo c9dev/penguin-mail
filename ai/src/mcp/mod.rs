@@ -14,6 +14,8 @@
 
 mod http;
 mod stdio;
+#[cfg(windows)]
+pub use stdio::script_for;
 
 #[cfg(test)]
 pub(crate) use http::header_value as http_header_value;
@@ -396,11 +398,26 @@ impl McpClient {
         let params = self
             .inner
             .params(json!({"name": name, "arguments": arguments}));
-        let reply = self
+        let mut reply = self
             .inner
             .wire
-            .request("tools/call", params, mirrored, CALL_TIMEOUT)
+            .request("tools/call", params.clone(), mirrored.clone(), CALL_TIMEOUT)
             .await;
+        // A server that forgot our session answers 404, and the
+        // specification says to start a new one and ask again.
+        if let (Wire::Http(wire), Era::Handshake(version), Err(Failure::Status { status: 404, .. })) =
+            (&self.inner.wire, &self.inner.era, &reply)
+            && wire.session().is_some()
+        {
+            wire.forget_session();
+            if handshake(&self.inner.wire, version).await.is_ok() {
+                reply = self
+                    .inner
+                    .wire
+                    .request("tools/call", params, mirrored, CALL_TIMEOUT)
+                    .await;
+            }
+        }
         match reply {
             Ok(result) => outcome(&result),
             Err(failure) => ToolOutcome::Err(McpError::from(failure).to_string()),

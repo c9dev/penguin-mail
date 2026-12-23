@@ -136,7 +136,7 @@ fn each_cli_row_says_where_it_was_found_or_how_to_sign_in() {
             .find(|row| row.key == "claude-code")
             .unwrap()
             .subtitle
-            .starts_with("Not found. Install Claude Code")
+            .starts_with("Claude Code is not installed.")
     );
 }
 

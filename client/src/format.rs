@@ -132,11 +132,23 @@ pub fn future_date(ts: EpochMillis, now: DateTime<Local>) -> String {
 
 /// Apple Mail's Send Later presets: tonight at 21:00 while there is time,
 /// tomorrow at 08:00, and next Monday at 08:00 when that is not tomorrow.
-pub fn send_later_presets(now: DateTime<Local>) -> Vec<(String, EpochMillis)> {
+/// The menu is built when the window opens, which may be a day before it
+/// is used, so each item carries the preset's key and the time is worked
+/// out by [`send_later_at`] when the person chooses it.
+pub fn send_later_presets(now: DateTime<Local>) -> Vec<(&'static str, String)> {
     later_presets(now)
         .into_iter()
-        .map(|(label, at)| (fill(&gettext("Send {when}"), &[("when", &label)]), at))
+        .map(|(key, label, _)| (key, fill(&gettext("Send {when}"), &[("when", &label)])))
         .collect()
+}
+
+/// The time of the Send Later preset `key`, worked out from `now`. `None`
+/// when the preset no longer applies, as "Tonight" after 20:00.
+pub fn send_later_at(key: &str, now: DateTime<Local>) -> Option<EpochMillis> {
+    later_presets(now)
+        .into_iter()
+        .find(|(one, _, _)| *one == key)
+        .map(|(_, _, at)| at)
 }
 
 /// Remind Me's presets: an hour from now, then the Send Later times.
@@ -145,13 +157,17 @@ pub fn remind_presets(now: DateTime<Local>) -> Vec<(String, EpochMillis)> {
         gettext("In 1 Hour"),
         now.timestamp_millis() + 60 * 60 * 1000,
     )];
-    presets.extend(later_presets(now));
+    presets.extend(
+        later_presets(now)
+            .into_iter()
+            .map(|(_, label, at)| (label, at)),
+    );
     presets
 }
 
 /// Tonight at 21:00 while there is time, tomorrow at 08:00, and next
 /// Monday at 08:00 when that is not tomorrow.
-fn later_presets(now: DateTime<Local>) -> Vec<(String, EpochMillis)> {
+fn later_presets(now: DateTime<Local>) -> Vec<(&'static str, String, EpochMillis)> {
     let at = |date: chrono::NaiveDate, hour: u32| {
         date.and_hms_opt(hour, 0, 0)
             .and_then(|t| Local.from_local_datetime(&t).earliest())
@@ -162,18 +178,18 @@ fn later_presets(now: DateTime<Local>) -> Vec<(String, EpochMillis)> {
     if now.hour() < 20
         && let Some(ts) = at(today, 21)
     {
-        presets.push((gettext("Tonight at 21:00"), ts));
+        presets.push(("tonight", gettext("Tonight at 21:00"), ts));
     }
     let tomorrow = today + chrono::Days::new(1);
     if let Some(ts) = at(tomorrow, 8) {
-        presets.push((gettext("Tomorrow at 08:00"), ts));
+        presets.push(("tomorrow", gettext("Tomorrow at 08:00"), ts));
     }
     let to_monday = (7 - today.weekday().num_days_from_monday()) % 7;
     let monday = today + chrono::Days::new(if to_monday == 0 { 7 } else { to_monday as u64 });
     if monday != tomorrow
         && let Some(ts) = at(monday, 8)
     {
-        presets.push((gettext("Monday at 08:00"), ts));
+        presets.push(("monday", gettext("Monday at 08:00"), ts));
     }
     presets
 }
@@ -485,6 +501,28 @@ mod tests {
     /// The same as `at`, under a name the event tests read better with.
     fn at_local(y: i32, m: u32, d: u32, h: u32, min: u32) -> EpochMillis {
         at(y, m, d, h, min)
+    }
+
+    #[test]
+    fn a_send_later_preset_means_the_day_it_is_chosen_not_the_day_it_was_listed() {
+        let monday_night = Local.with_ymd_and_hms(2026, 9, 14, 23, 0, 0).unwrap();
+        let keys: Vec<&str> = send_later_presets(monday_night)
+            .into_iter()
+            .map(|(key, _)| key)
+            .collect();
+        assert!(keys.contains(&"tomorrow"), "{keys:?}");
+        let tuesday_early = Local.with_ymd_and_hms(2026, 9, 15, 7, 30, 0).unwrap();
+        assert_eq!(
+            send_later_at("tomorrow", tuesday_early),
+            Some(at(2026, 9, 16, 8, 0))
+        );
+        assert_eq!(
+            send_later_at(
+                "tonight",
+                Local.with_ymd_and_hms(2026, 9, 15, 21, 0, 0).unwrap()
+            ),
+            None
+        );
     }
 
     #[test]

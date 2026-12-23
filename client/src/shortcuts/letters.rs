@@ -128,6 +128,7 @@ pub const VIEW_ACTION_NAMES: &[&str] = &[
     "toggle-read",
     "mark-read",
     "mark-unread",
+    "add-task",
     "find",
     "print",
     "view-source",
@@ -149,6 +150,9 @@ pub enum Route {
     /// Goes to the contacts page: its search and New Message answer the
     /// search keys and C while it shows.
     Contacts,
+    /// Goes to the tasks page: Ctrl+F and the search keys search the
+    /// tasks while it shows.
+    Tasks,
     /// Does nothing, since it would act on a conversation the calendar
     /// hides.
     Skip,
@@ -200,6 +204,12 @@ pub fn route(space: Space, name: &str) -> Route {
             Route::Skip
         }
         Space::Calendar => Route::Run,
+        Space::Tasks if matches!(name, "customize-toolbar" | "customize-mailboxes") => Route::Run,
+        Space::Tasks if matches!(name, "find" | "search") => Route::Tasks,
+        Space::Tasks if MAIL_ONLY.contains(&name) || VIEW_ACTION_NAMES.contains(&name) => {
+            Route::Skip
+        }
+        Space::Tasks => Route::Run,
         Space::Contacts if matches!(name, "customize-toolbar" | "customize-mailboxes") => {
             Route::Run
         }
@@ -291,6 +301,8 @@ mod tests {
         assert_eq!(route(Space::Calendar, "undo"), Route::Skip);
         assert_eq!(route(Space::Calendar, "find"), Route::Calendar);
         assert_eq!(route(Space::Contacts, "search"), Route::Contacts);
+        assert_eq!(route(Space::Tasks, "search"), Route::Tasks);
+        assert_eq!(route(Space::Tasks, "archive"), Route::Skip);
         assert_eq!(route(Space::Calendar, "customize-mailboxes"), Route::Run);
     }
 }

@@ -57,8 +57,7 @@ pub struct InFlight {
     next: Cell<u64>,
     leaving: RefCell<Vec<Held>>,
     shown: RefCell<Option<Group>>,
-    /// The newest recorded action, which the keyboard's Undo reaches
-    /// while it still runs.
+    /// The newest recorded action, which the keyboard's Undo reaches.
     newest: RefCell<Option<Rc<Run>>>,
 }
 
@@ -128,9 +127,20 @@ impl InFlight {
             .collect()
     }
 
-    /// The newest action, when it still runs.
-    pub fn newest_running(&self) -> Option<Rc<Run>> {
-        self.newest.borrow().clone().filter(|run| run.running())
+    /// Leaves the keyboard's Undo to the top of the undo stack, after
+    /// something other than the window's own buttons acted or undid.
+    pub fn forget_newest(&self) {
+        self.newest.replace(None);
+    }
+
+    /// Presses Undo on the newest action the person took, by when they
+    /// took it and not by when it ended, so a slow account that finishes
+    /// last does not come first.
+    pub fn undo_newest(&self) -> Undo {
+        self.newest
+            .borrow()
+            .as_ref()
+            .map_or(Undo::Nothing, |run| run.undo())
     }
 
     /// Starts showing a recorded action for `count` rows: a toast of its
@@ -237,15 +247,28 @@ mod tests {
     }
 
     #[test]
-    fn the_keyboard_reaches_the_newest_action_only_while_it_runs() {
+    fn the_keyboard_undoes_the_newest_action_though_an_older_one_ended_last() {
         let in_flight = InFlight::default();
-        let (run, _) = in_flight.announce(&archive(), 1, None);
-        assert!(in_flight.newest_running().is_some());
-        run.finish(Some(record()));
-        assert!(
-            in_flight.newest_running().is_none(),
+        let (slow, _) = in_flight.announce(&archive(), 1, None);
+        let (fast, _) = in_flight.announce(&archive(), 1, None);
+        let newest = Recorded::for_tests(2);
+        fast.finish(Some(newest));
+        slow.finish(Some(Recorded::for_tests(1)));
+        assert_eq!(in_flight.undo_newest(), Undo::Now(newest));
+        assert_eq!(
+            in_flight.undo_newest(),
+            Undo::Nothing,
             "then the undo stack answers"
         );
+    }
+
+    #[test]
+    fn after_the_assistant_acts_the_keyboard_leaves_an_older_action_alone() {
+        let in_flight = InFlight::default();
+        let (run, _) = in_flight.announce(&archive(), 1, None);
+        run.finish(Some(record()));
+        in_flight.forget_newest();
+        assert_eq!(in_flight.undo_newest(), Undo::Nothing);
     }
 
     #[test]

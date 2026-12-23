@@ -361,8 +361,34 @@ async fn a_saved_draft_lives_in_drafts_and_saving_again_leaves_one() {
         h.ids_in(MailSet::Role(Role::Drafts)).await,
         std::slice::from_ref(&second.message_id)
     );
-    assert!(h.sync.send_draft(&second.draft_id).await.unwrap().is_some());
+    assert!(matches!(
+        h.sync.send_draft(&second.draft_id).await.unwrap(),
+        crate::DraftSent::Sent(_)
+    ));
     assert!(h.ids_in(MailSet::Role(Role::Drafts)).await.is_empty());
+    assert_eq!(h.ids_in(MailSet::Role(Role::Sent)).await.len(), 1);
+}
+
+/// The server took the draft's message and the draft was discarded while
+/// it answered. The message went out, so the send says so and a copy goes
+/// in Sent, which on POP3 is the only record of it.
+#[tokio::test]
+async fn a_draft_discarded_while_it_is_sent_still_counts_as_sent() {
+    let h = pop3_harness(FakePop3::default(), RemoveSetting::Never).await;
+    let raw = b"From: me@example.org\r\nTo: ana@example.org\r\nSubject: Plan\r\n\r\nhello\r\n";
+    let saved = h.sync.save_draft(raw.to_vec(), None, None).await.unwrap();
+    let mut held = h.smtp.hold();
+
+    let sending = h.sync.send_draft(&saved.draft_id);
+    let discarding = async {
+        held.entered().await;
+        h.sync.delete_draft(&saved.draft_id).await.unwrap();
+        held.release();
+    };
+    let (sent, ()) = tokio::join!(sending, discarding);
+
+    assert!(matches!(sent.unwrap(), crate::DraftSent::Sent(_)));
+    assert_eq!(h.smtp.sent().len(), 1);
     assert_eq!(h.ids_in(MailSet::Role(Role::Sent)).await.len(), 1);
 }
 
@@ -556,7 +582,7 @@ async fn a_listing_read_before_the_person_changed_a_folder_leaves_the_change_alo
 
 /// A file of its own, a forwarded message holding a file, and one sent
 /// base64-encoded, whose parts lie only in its decoded copy.
-const WITH_FILES: &[u8] = b"From: Ana <ana@example.org>\r\nSubject: Files\r\n\
+const WITH_FILES: &[u8] = b"From: Ana <ana@example.org>\r\nReply-To: desk@example.org\r\nSubject: Files\r\n\
 Content-Type: multipart/mixed; boundary=f\r\n\r\n--f\r\nContent-Type: text/plain\r\n\r\nSee below.\r\n\
 --f\r\nContent-Type: application/pdf; name=a.pdf\r\nContent-Transfer-Encoding: base64\r\n\r\nJVBERi0xLjcK\r\n\
 --f\r\nContent-Type: message/rfc822\r\n\r\nSubject: inner\r\nContent-Type: multipart/mixed; boundary=g\r\n\r\n\
@@ -588,6 +614,8 @@ async fn a_kept_message_opens_by_its_structure_and_each_file_comes_alone() {
     let mail = &h.sync.services().mail;
     let parts = mail.fetch_structure(&id).await.unwrap();
     assert_eq!(mailrs_mime::body(&parts), expected);
+    let reply_to = expected.provenance.reply_to.as_ref().unwrap();
+    assert_eq!(reply_to[0].email, "desk@example.org");
     for (path, bytes) in &files {
         assert_eq!(
             &mail.fetch_part(&id, path).await.unwrap(),

@@ -439,3 +439,47 @@ fn sender_domain_rules_use_domain_matching_and_survive_an_edit() {
         assert!(write(&invalid, "me@example.com", &folder, &ext()).is_err());
     }
 }
+
+#[test]
+fn a_reply_typed_with_windows_line_ends_comes_back_as_the_apps_own() {
+    let vacation = Vacation {
+        enabled: true,
+        subject: "Away".into(),
+        body: "Hi\r\nAway".into(),
+        ..Vacation::default()
+    };
+    let script = Script {
+        vacation: Some(vacation),
+        ..Script::default()
+    };
+    let back = read(&write(&script, "me@example.com", &folder, &ext()).unwrap());
+    assert_eq!(back.vacation.map(|v| v.subject), Some("Away".into()));
+    assert!(back.foreign.is_empty(), "{:?}", back.foreign);
+}
+
+#[test]
+fn a_second_include_added_by_hand_stays() {
+    let theirs = "require [\"include\"];\ninclude :personal \"a\";\ninclude :personal \"work\";\n";
+    let back = read(theirs);
+    let text = write(&back, "me@example.com", &folder, &ext()).unwrap();
+    assert!(text.contains("include :personal \"a\";"), "{text}");
+    assert!(text.contains("include :personal \"work\";"), "{text}");
+}
+
+#[test]
+fn a_rule_pasted_on_the_line_of_its_require_stays() {
+    let theirs = "require \"envelope\"; if envelope \"to\" \"x@y\" { fileinto \"X\"; }\n";
+    let back = read(theirs);
+    assert!(back.kept_requires.contains(&"envelope".to_string()));
+    let text = write(&back, "me@example.com", &folder, &ext()).unwrap();
+    assert!(text.contains("fileinto \"X\""), "{text}");
+    assert_eq!(text.matches("\"X\"").count(), 1, "{text}");
+}
+
+#[test]
+fn a_rule_commented_out_at_the_end_stays() {
+    let theirs = "require \"fileinto\";\nif header :is \"subject\" \"a\" { fileinto \"A\"; }\n# if header :is \"subject\" \"b\" { fileinto \"B\"; }\n";
+    let back = read(theirs);
+    let text = write(&back, "me@example.com", &folder, &ext()).unwrap();
+    assert!(text.contains("# if header :is \"subject\" \"b\""), "{text}");
+}

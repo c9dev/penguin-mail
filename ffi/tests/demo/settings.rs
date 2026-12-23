@@ -1012,13 +1012,27 @@ fn a_good_address_is_used_and_the_accounts_pane_redraws() {
             &mut running,
             id,
             typed("https://caldav.fastmail.example/", "", ""),
-            typed("", "", ""),
+            typed("https://carddav.fastmail.example/", "", ""),
         );
         assert_eq!(same, mailrs_ffi::TypedServersOutcome::Done, "{mode:?}");
+        // An address the person emptied stops being used.
+        let emptied = use_typed(
+            &mut running,
+            id,
+            typed("https://caldav.fastmail.example/", "", ""),
+            typed("", "", ""),
+        );
+        assert_eq!(emptied, mailrs_ffi::TypedServersOutcome::Done, "{mode:?}");
+        let sheet = sheet_of(&mut running, id);
+        assert_eq!(sheet.contacts.url, "", "{mode:?}");
+        assert_eq!(
+            sheet.calendar.expect("the calendar group").url,
+            "https://caldav.fastmail.example/"
+        );
         let used = use_typed(
             &mut running,
             id,
-            typed("", "", ""),
+            typed("https://caldav.fastmail.example/", "", ""),
             typed(
                 "https://book.work.example/dav/",
                 "dana.work",

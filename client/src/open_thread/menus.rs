@@ -194,6 +194,12 @@ pub fn delete_item(mailbox: &Mailbox, erases: bool) -> Option<Item> {
     }
 }
 
+/// Whether the person's message actions belong in the menu. A loose
+/// message is in no account, so there is no stored copy to hand over.
+pub fn runs_actions(message: &Message) -> bool {
+    !message.loose
+}
+
 /// The heading over the menu. The items under it are worded as the header
 /// buttons are, so this line is what says the menu changes one message and
 /// which one, to a reader and to a screen reader alike.
@@ -295,6 +301,16 @@ mod tests {
                 Item::CopyAddress
             ]
         );
+    }
+
+    #[test]
+    fn a_loose_message_offers_no_message_actions() {
+        assert!(runs_actions(&message()));
+        let loose = Message {
+            loose: true,
+            ..message()
+        };
+        assert!(!runs_actions(&loose));
     }
 
     #[test]

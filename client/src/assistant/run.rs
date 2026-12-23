@@ -19,11 +19,12 @@ use chrono::{DateTime, Local, NaiveDate, NaiveDateTime, TimeZone};
 use mailrs_ai::ToolOutcome;
 use mailrs_domain::smart::{Condition, SmartMailbox};
 use mailrs_domain::{
-    Account, AccountId, Category, EpochMillis, FlagColor, Folder, Label, LabelKind, MailSet,
-    MessageMeta, Role, Target, ThreadSummary,
+    Account, AccountId, Category, EpochMillis, FlagColor, Folder, Label, LabelKind, ListSort,
+    MailSet, MessageMeta, Role, SortBy, Target, ThreadSummary,
 };
 use mailrs_store::{Db, messages};
 use mailrs_sync::mailbox::Standard;
+use mailrs_sync::rules::run_now::Progress;
 use mailrs_sync::{
     AccountSettings, AccountSync, Accounts, AutomaticReply, BackendError, Calendar, Categorized,
     Failure, History, Invitations, Loaded, MailAction, MailActions, MailBackend, Mailbox,
@@ -50,6 +51,7 @@ pub mod fake;
 pub(super) mod mail;
 mod manage;
 mod queue;
+mod tasks;
 #[cfg(test)]
 mod tests;
 mod unsubscribe;
@@ -194,6 +196,10 @@ pub trait Effects {
     /// Redraws what an undo put back.
     fn undone(&self, outcome: &Outcome);
 
+    /// Reads the tasks again after a tool changed one, and says so in
+    /// `words` with an Undo that runs `undo` in order.
+    fn tasks_changed(&self, words: String, undo: Vec<crate::tasks::Undo>);
+
     /// Reads the senders allowed to load remote images again, after a
     /// tool changed the list the window keeps a copy of.
     fn image_senders_changed(&self);
@@ -224,7 +230,7 @@ pub trait Background {
 
 /// The modules a tool call works through: mail actions, mailbox listing,
 /// Gmail settings, the calendar, the invitations in mail, the address
-/// books, the accounts that sync, and the store.
+/// books, the rules, the accounts that sync, and the store.
 pub struct Modules<A: Accounts> {
     pub mail: Arc<MailActions<A>>,
     pub lists: Arc<Mailboxes<A>>,
@@ -232,6 +238,7 @@ pub struct Modules<A: Accounts> {
     pub calendar: Arc<Calendar<A>>,
     pub invitations: Arc<Invitations<A>>,
     pub contacts: Arc<mailrs_sync::ContactBook<A>>,
+    pub rules: Arc<mailrs_sync::rules::RulesEngine<A>>,
     pub accounts: Arc<A>,
     pub db: Db,
 }
@@ -247,6 +254,9 @@ pub struct Tools<A: Accounts> {
     /// server on knowing it acts without asking, so no question is put,
     /// and nothing on this computer's disk is read for it.
     external: bool,
+    /// Where the answer to this call goes. Once its receiver is gone, such
+    /// as after Stop, nobody waits for the call any more.
+    caller: Option<async_channel::Sender<ToolOutcome>>,
 }
 
 fn text(input: &Value, key: &str) -> Option<String> {
@@ -515,6 +525,7 @@ impl<A: Accounts> Tools<A> {
             desk,
             effects,
             picked_files: Arc::default(),
+            caller: None,
             external: false,
         }
     }
@@ -529,6 +540,18 @@ impl<A: Accounts> Tools<A> {
     /// while Ask Before Acting is on, an outside client never does.
     fn asks(&self) -> bool {
         !self.external && self.desk.settings().ai.confirm_actions
+    }
+
+    /// Ties the call to `reply`, the channel its answer goes back on: a
+    /// call whose caller has gone is given up before it changes anything.
+    pub fn with_caller(mut self, reply: async_channel::Sender<ToolOutcome>) -> Self {
+        self.caller = Some(reply);
+        self
+    }
+
+    /// Whether anyone still waits for this call's answer.
+    fn caller_waits(&self) -> bool {
+        self.caller.as_ref().is_none_or(|reply| !reply.is_closed())
     }
 
     /// Files selected by the user for this request, independent of model input.
@@ -921,8 +944,18 @@ impl<A: Accounts> Tools<A> {
         };
         let waits = MailboxName::named(&name).is_some_and(MailboxName::waits);
         // Unread mail is picked out of the rows, so ask for extra.
+        // The order is the tool's own: the window's may be by sender, which
+        // would cut the list short at the wrong rows.
+        let sort = ListSort {
+            by: match text(input, "sort").as_deref() {
+                Some("last_received") => SortBy::Received,
+                _ => SortBy::Date,
+            },
+            reversed: false,
+        };
         let view = View {
             category,
+            sort,
             limit: Some(limit * if unread_only { 4 } else { 1 }),
             ..self.desk.view()
         };
@@ -1095,7 +1128,9 @@ impl<A: Accounts> Tools<A> {
             let body = if headers_only {
                 None
             } else {
-                self.call(async move { s.body(&id).await }).await.ok()
+                self.call(async move { s.body_with_delivery(&id).await })
+                    .await
+                    .ok()
             };
             let body_text = body
                 .as_ref()
@@ -1114,6 +1149,10 @@ impl<A: Accounts> Tools<A> {
                 .map(|l| l.name.as_str())
                 .collect();
             let body_available = body.is_some();
+            let answer_to = body
+                .as_ref()
+                .and_then(|b| b.provenance.reply_to.clone())
+                .unwrap_or_default();
             let mut entry = json!({
                 "message_id": meta.id,
                 "from": meta.from.as_ref().map(|a| format!("{} <{}>", a.display(), a.email)),
@@ -1142,6 +1181,9 @@ impl<A: Accounts> Tools<A> {
                     .map(|b| b.attachments.iter().map(|a| a.filename.clone()).collect::<Vec<_>>())
                     .unwrap_or_default(),
             });
+            if !answer_to.is_empty() {
+                entry["answer_to"] = json!(people(&answer_to));
+            }
             if !headers_only {
                 entry["body_available"] = json!(body_available);
             }
@@ -1472,7 +1514,6 @@ impl<A: Accounts> Tools<A> {
                 (Some(first), None) => fill(&gettext(" from {first}"), &[("first", &first)]),
                 (None, None) => String::new(),
             };
-            let preview: String = reply.body.chars().take(160).collect();
             fill(
                 &gettext(
                     "Turn on the automatic reply for {account}{dates}?\n\n“{subject}”\n{body}",
@@ -1481,7 +1522,7 @@ impl<A: Accounts> Tools<A> {
                     ("account", &account.email),
                     ("dates", &dates),
                     ("subject", &reply.subject),
-                    ("body", &preview),
+                    ("body", &reply.body),
                 ],
             )
         } else {
@@ -1525,6 +1566,7 @@ impl<A: Accounts> Tools<A> {
                     "then": describe_action(&f.action, |id| {
                         labels.iter().find(|l| l.id == id).map(|l| l.name.clone())
                     }),
+                    "cannot_run_now": crate::rules::why_not_run(f),
                 })).collect::<Vec<_>>(),
             })),
             Ok(Permitted::NeedsPermission) => Err(self.needs_permission(&account)),
@@ -1625,15 +1667,162 @@ impl<A: Accounts> Tools<A> {
         }))
     }
 
+    /// Runs rules over mail already stored, as Run Rule Now does. The
+    /// question says what each rule would change.
+    async fn run_rules<'a>(&'a self, input: &'a Value) -> Result<Plan<'a>, String> {
+        let (account, settings) = self.settings_for(&required(input, "account")?)?;
+        if let Some(answer) = self.unavailable(&account, Missing::Rules) {
+            return Ok(Plan::without_asking(async move { Ok(answer) }));
+        }
+        let account_id = account.id;
+        let labels = self.labels_of(account_id);
+        let (place, place_name) = match text(input, "label") {
+            None => (MailSet::Role(Role::Inbox), gettext("Inbox")),
+            Some(name) => {
+                let label = labels
+                    .iter()
+                    .find(|l| l.name.to_lowercase() == name.to_lowercase())
+                    .ok_or_else(|| format!("{} has no label {name}.", account.email))?;
+                (self.set_of(account_id, &label.id), label.name.clone())
+            }
+        };
+        let mut rules = match self
+            .call(async move { settings.rule_list(account_id).await })
+            .await?
+        {
+            Permitted::Done(list) => list.rules,
+            Permitted::NeedsPermission => return Err(self.needs_permission(&account)),
+        };
+        if let Some(wanted) = input.get("rules").and_then(Value::as_array) {
+            let wanted: Vec<&str> = wanted.iter().filter_map(Value::as_str).collect();
+            if let Some(id) = wanted
+                .iter()
+                .find(|id| !rules.iter().any(|r| r.id.as_deref() == Some(**id)))
+            {
+                return Err(format!(
+                    "There is no rule {id}; call list_rules for the ids."
+                ));
+            }
+            rules.retain(|r| r.id.as_deref().is_some_and(|id| wanted.contains(&id)));
+        }
+        let left_out: Vec<Value> = rules
+            .iter()
+            .filter_map(|r| Some(json!({"id": r.id, "why": crate::rules::why_not_run(r)?})))
+            .collect();
+        let engine = Arc::clone(&self.modules.rules);
+        let plan = self
+            .call(async move {
+                engine
+                    .plan(account_id, &rules, &place, &Progress::default())
+                    .await
+            })
+            .await?;
+        let name = |id: &str| labels.iter().find(|l| l.id == id).map(|l| l.name.clone());
+        let changing: Vec<_> = plan
+            .rules
+            .iter()
+            .filter(|p| !p.targets.is_empty())
+            .collect();
+        let mut told = json!({
+            "would_change": plan.changes(),
+            "rules": changing.iter().map(|p| json!({
+                "id": p.rule.id,
+                "messages": p.targets.len(),
+            })).collect::<Vec<_>>(),
+        });
+        if !left_out.is_empty() {
+            told["left_out"] = json!(left_out);
+        }
+        if plan.unchecked > 0 {
+            told["unchecked"] = json!(plan.unchecked);
+            told["note"] = json!(
+                "Some messages could not be checked because their text is not on this computer; nothing happens to them."
+            );
+        }
+        if plan.changes() == 0 || flag(input, "preview").unwrap_or(false) {
+            return Ok(Plan::without_asking(async move { Ok(told) }));
+        }
+        let what: Vec<String> = changing
+            .iter()
+            .map(|p| {
+                format!(
+                    "{} → {} ({})",
+                    describe_criteria(&p.rule.criteria),
+                    describe_action(&p.rule.action, name).to_lowercase(),
+                    p.targets.len()
+                )
+            })
+            .collect();
+        let question = fill_plural(
+            "Run rules on {mailbox} in {account}? {count} message changes: {rules}",
+            "Run rules on {mailbox} in {account}? {count} messages change: {rules}",
+            plan.changes(),
+            &[
+                ("mailbox", &place_name),
+                ("account", &account.email),
+                ("count", &plan.changes().to_string()),
+                ("rules", &what.join("; ")),
+            ],
+        );
+        Ok(Plan::ask(question, async move {
+            let engine = Arc::clone(&self.modules.rules);
+            let done = self
+                .away(async move { engine.apply(&plan, &Progress::default()).await })
+                .await?;
+            self.effects.relist();
+            if let (0, Some(error)) = (done.changed, &done.first_error) {
+                return Err(error.clone());
+            }
+            let mut result = json!({
+                "changed": done.changed,
+                "undo_steps": done.recorded.len(),
+            });
+            if done.failed > 0 {
+                result["failed"] = json!(done.failed);
+                result["error"] = json!(done.first_error);
+            }
+            for key in ["left_out", "unchecked", "note"] {
+                if let Some(value) = told.get(key) {
+                    result[key] = value.clone();
+                }
+            }
+            Ok(result)
+        }))
+    }
+
     async fn delete_rule<'a>(&'a self, input: &'a Value) -> Result<Plan<'a>, String> {
         let (account, settings) = self.settings_for(&required(input, "account")?)?;
         if let Some(answer) = self.unavailable(&account, Missing::Rules) {
             return Ok(Plan::without_asking(async move { Ok(answer) }));
         }
         let id = required(input, "id")?;
+        // The question names the rule the id stands for, as the list does.
+        let labels = self.labels_of(account.id);
+        let (list_account, lister) = (account.id, Arc::clone(&settings));
+        let rules = match self
+            .call(async move { lister.rule_list(list_account).await })
+            .await?
+        {
+            Permitted::Done(list) => list.rules,
+            Permitted::NeedsPermission => return Err(self.needs_permission(&account)),
+        };
+        let rule = rules
+            .iter()
+            .find(|rule| rule.id.as_deref() == Some(id.as_str()))
+            .ok_or("There is no rule with that id. list_rules gives the ids.")?;
         let question = fill(
-            &gettext("Delete a rule from {account}?"),
-            &[("account", &account.email)],
+            &gettext("Delete the rule for {account}: {when} → {then}?"),
+            &[
+                ("account", &account.email),
+                ("when", &describe_criteria(&rule.criteria)),
+                (
+                    "then",
+                    &describe_action(&rule.action, |id| {
+                        labels.iter().find(|l| l.id == id).map(|l| l.name.clone())
+                    })
+                    .to_lowercase(),
+                ),
+            ],
         );
         Ok(Plan::ask(question, async move {
             let account_id = account.id;
@@ -1804,8 +1993,7 @@ impl<A: Accounts> Tools<A> {
         let email = required(input, "email")?;
         let key = required(input, "category")?;
         let category = named_category(&key)?;
-        let who = text(input, "name").unwrap_or_else(|| email.clone());
-        let question = categorize_question(&who, &category.name(), &account);
+        let question = categorize_question(&email, &category.name(), &account);
         Ok(Plan::ask(question, async move {
             let mail = Arc::clone(&self.modules.mail);
             let (account_id, asked) = (account.id, email.clone());
@@ -1986,7 +2174,7 @@ fn instant(text: &str) -> Result<EpochMillis, String> {
 }
 
 /// As [`instant`], for a time something is to happen at.
-fn future_instant(text: &str) -> Result<EpochMillis, String> {
+pub(crate) fn future_instant(text: &str) -> Result<EpochMillis, String> {
     let at = instant(text)?;
     if at <= Local::now().timestamp_millis() {
         return Err("That time is in the past.".into());

@@ -29,7 +29,7 @@ use crate::ui::texture;
 use mailrs_client::assistant::sources::web::{Guard, page_client};
 use mailrs_client::core::Core;
 pub use mailrs_client::logos::{checked_senders, column, passed, wanted};
-use mailrs_client::logos::{Cache, EDGE, Entry, fetch};
+use mailrs_client::logos::{Cache, EDGE, Entry, Fetched, fetch};
 /// `svg` drawn by the sandboxed loader and kept as a small PNG on white,
 /// since a logo is drawn for a light page and the avatar behind it has a
 /// colour of its own.
@@ -161,19 +161,20 @@ impl Logos {
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             let asked = domain.clone();
-            let svg = this
+            let fetched = this
                 .core
                 .call(async move {
                     let net = RealNet::new()?;
                     let client = page_client(Guard::system(false)).map_err(anyhow::Error::msg)?;
                     Ok::<_, anyhow::Error>(fetch(&net, &client, &asked).await)
                 })
-                .await
-                .ok()
-                .flatten();
-            let png = match svg {
-                Some(svg) => raster(svg).await,
-                None => None,
+                .await;
+            // A lookup that failed leaves the logo on disk as it is, so
+            // being offline for a moment does not take it away.
+            let png = match fetched {
+                Ok(Fetched::Logo(svg)) => raster(svg).await,
+                Ok(Fetched::NoLogo) => None,
+                Ok(Fetched::Failed) | Err(_) => return,
             };
             let (cache, kept) = (this.cache.clone(), domain.clone());
             let stored = gio::spawn_blocking(move || cache.put(&kept, png.as_deref())).await;
@@ -215,7 +216,9 @@ mod tests {
                 let client = page_client(Guard::system(false)).unwrap();
                 fetch(&net, &client, domain).await
             });
-            let svg = svg.unwrap_or_else(|| panic!("no logo for {domain}"));
+            let Fetched::Logo(svg) = svg else {
+                panic!("no logo for {domain}: {svg:?}");
+            };
             std::fs::write(out.join(format!("{domain}.svg")), &svg).unwrap();
             let png = glib::MainContext::default()
                 .block_on(raster(svg.clone()))

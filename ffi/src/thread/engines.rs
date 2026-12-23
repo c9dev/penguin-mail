@@ -91,17 +91,17 @@ impl Effects for Ports {
         })
     }
 
-    fn remembered(&self, opening: Engine, message_id: &str) -> Option<Read> {
-        self.reads().remembered(opening, message_id)
+    fn remembered(&self, opening: Engine, account_id: AccountId, message_id: &str) -> Option<Read> {
+        self.reads().remembered(opening, account_id, message_id)
     }
 
-    fn remember(&self, opening: Engine, message_id: String, read: &Read) {
+    fn remember(&self, opening: Engine, account_id: AccountId, message_id: String, read: &Read) {
         // A loose message goes when its window does, and what was inside
         // its encryption goes with it rather than staying in the cache.
         if self.view().find(|open| open.raw_of(&message_id)).is_some() {
             return;
         }
-        self.reads().remember(opening, message_id, read);
+        self.reads().remember(opening, account_id, message_id, read);
     }
 
     /// Hands what the engine said to the thread run, which decides what

@@ -297,6 +297,14 @@ pub fn news(showing: &Showing, now: chrono::DateTime<Local>) -> Option<String> {
         Some(Change::Updated) => Some(gettext("The organizer changed this meeting")),
         Some(Change::Cancelled) => Some(gettext("The organizer canceled this meeting")),
         None if showing.invitation.cancelled() => Some(gettext("This meeting is canceled")),
+        None if showing.invitation.method == Method::Counter => {
+            showing.invitation.guests.first().map(|guest| {
+                fill(
+                    &gettext("{name} proposed this time"),
+                    &[("name", guest.who.display())],
+                )
+            })
+        }
         None if showing.invitation.method == Method::Reply => None,
         None => None,
     }

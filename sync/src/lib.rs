@@ -60,7 +60,7 @@ pub const WORKER_STACK: usize = 8 << 20;
 pub use account::bookings::{file_away, reading, set_file_away, set_reading};
 pub use account::reader::{Ask, Asking, BookingReader, set_reader};
 pub use account::{
-    ALL_MAIL, AccountSync, DEFAULT_BODY_CACHE_BYTES, DEFAULT_WINDOW_DAYS, Emptied,
+    ALL_MAIL, AccountSync, DEFAULT_BODY_CACHE_BYTES, DEFAULT_WINDOW_DAYS, DraftSent, Emptied,
     FETCH_CONCURRENCY, Searched, window_longer, window_reach,
 };
 pub use actions::{
@@ -88,7 +88,9 @@ pub use mailbox::{
 pub use newsletters::Newsletters;
 pub use one_click::OneClick;
 pub use ops::{MailOp, MovedFrom};
-pub use outbox::{Cancelled, Drained, Outbox, OutboxHold, Posted, Reheld, Reopened, server_holds};
+pub use outbox::{
+    Cancelled, Drained, Kept, Left, Outbox, OutboxHold, Posted, Reheld, Reopened, server_holds,
+};
 pub use services::{
     AccountServices, AnyAutoReply, AnyCalendar, AnyContacts, AnyDav, AnyGmail, AnyGraph,
     AnyIdentities, AnyImap, AnyJmap, AnyMail, AnyPop3, AnyRules, AnySieve, AnySmtp,

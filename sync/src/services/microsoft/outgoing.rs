@@ -94,6 +94,33 @@ impl<G: GraphApi> Microsoft<G> {
     /// `References` on a draft made this way, so a reply sent here does
     /// not thread by header.
     async fn send_large(&self, raw: &[u8], id: &str) -> Result<(), BackendError> {
+        let made = self.large_draft(raw, id).await?;
+        let Err(err) = self.graph().send_draft(&made.id).await else {
+            return Ok(());
+        };
+        // The answer may have been lost after Graph took the send. With
+        // immutable ids the sent message keeps the draft's id, so a message
+        // that is no longer a draft has gone out, and deleting it would move
+        // the sent copy to Deleted Items, where the next look for it fails.
+        let held = self.graph().messages(std::slice::from_ref(&made.id)).await;
+        match held.ok().and_then(|mut got| got.pop()) {
+            Some(Ok(message)) if message.is_draft == Some(false) => Ok(()),
+            Some(Ok(_)) => {
+                // Still a draft: the send did not happen, and a retry makes its own.
+                self.drop_unsent(&made.id).await;
+                Err(backend(err))
+            }
+            _ => Err(backend(err)),
+        }
+    }
+
+    /// A JSON draft for a message over [`MIME_LIMIT`], its files uploaded
+    /// and nothing sent. A failed upload takes the draft away again.
+    async fn large_draft(
+        &self,
+        raw: &[u8],
+        id: &str,
+    ) -> Result<mailrs_graph::Message, BackendError> {
         let mut parts = mailrs_mime::parts(raw)
             .ok_or_else(|| BackendError::Refused(gettext("The message cannot be read.")))?;
         if PROTECTED.contains(&parts.root.mime_type.as_str()) {
@@ -116,21 +143,25 @@ impl<G: GraphApi> Microsoft<G> {
         });
         let made = self.graph().create_draft(&draft).await.map_err(backend)?;
         match self
-            .upload_and_send(&made.id, &body.attachments, &mut parts)
+            .upload_files(&made.id, &body.attachments, &mut parts)
             .await
         {
-            Ok(()) => Ok(()),
+            Ok(()) => Ok(made),
             Err(err) => {
                 // A retry would otherwise leave this draft behind.
-                if let Err(gone) = self.graph().delete_message(&made.id).await {
-                    tracing::warn!(%gone, "the unsent large message stays in Drafts");
-                }
+                self.drop_unsent(&made.id).await;
                 Err(err)
             }
         }
     }
 
-    async fn upload_and_send(
+    async fn drop_unsent(&self, id: &str) {
+        if let Err(gone) = self.graph().delete_message(id).await {
+            tracing::warn!(%gone, "the unsent large message stays in Drafts");
+        }
+    }
+
+    async fn upload_files(
         &self,
         draft: &str,
         files: &[Attachment],
@@ -168,7 +199,7 @@ impl<G: GraphApi> Microsoft<G> {
                 }
             }
         }
-        self.graph().send_draft(draft).await.map_err(backend)
+        Ok(())
     }
 
     pub(super) async fn save(
@@ -177,7 +208,17 @@ impl<G: GraphApi> Microsoft<G> {
         raw: &[u8],
     ) -> Result<SavedDraft, BackendError> {
         self.check_shared_size(raw)?;
-        let made = self.graph().create_draft_mime(raw).await.map_err(backend)?;
+        let made = match raw.len() > MIME_LIMIT {
+            false => self.graph().create_draft_mime(raw).await.map_err(backend)?,
+            // One request takes 3 MB of MIME: a draft with files over that
+            // is made as send does, and left unsent.
+            true => {
+                let id = message_id_of(raw).ok_or_else(|| {
+                    BackendError::Refused(gettext("The message has no Message-ID."))
+                })?;
+                self.large_draft(raw, &id).await?
+            }
+        };
         if let Some(old) = old {
             match self.graph().delete_message(old).await {
                 Ok(()) | Err(GraphError::NotFound) => {}

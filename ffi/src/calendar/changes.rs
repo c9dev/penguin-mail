@@ -336,51 +336,6 @@ pub(crate) enum Deleted {
     Declined,
 }
 
-/// The changes of a batch, with their Undo offers kept back so the batch
-/// makes one.
-struct Batch {
-    owned: Rc<Owned>,
-    held: RefCell<Vec<(String, u64)>>,
-}
-
-impl mailrs_client::calendar::run::Changes for Batch {
-    fn choose(
-        &self,
-        account_id: AccountId,
-        change: EventChange,
-        shown: Event,
-        when: Option<String>,
-    ) -> mailrs_client::calendar::run::Answer<'_, Result<Option<scope::Answer>, String>> {
-        Box::pin(async move { choose(&self.owned, 0, account_id, &change, shown, when).await })
-    }
-
-    fn write(
-        &self,
-        account_id: AccountId,
-        change: EventChange,
-        answer: scope::Answer,
-        undo: Undo,
-    ) -> mailrs_client::calendar::run::Answer<'_, Result<Permitted<Option<u64>>, String>> {
-        Box::pin(async move { write(&self.owned, account_id, change, answer, undo).await })
-    }
-
-    fn offer_undo(&self, said: String, held: u64) {
-        self.held.borrow_mut().push((said, held));
-    }
-
-    fn needs_permission(&self, account_id: AccountId) {
-        needs_permission(&self.owned, account_id);
-    }
-
-    fn toast(&self, text: String) {
-        toast(&self.owned, text);
-    }
-
-    fn push(&self, _account_id: AccountId) {
-        self.owned.calendars_now();
-    }
-}
-
 /// Deletes the events `ids` of `account_id` for a card that put them there,
 /// under one Undo offer that brings every one back and then calls
 /// `after_undo`. An event the copy no longer holds, or the account may not
@@ -391,11 +346,8 @@ pub(crate) async fn delete_events(
     ids: &[String],
     after_undo: impl FnOnce() + 'static,
 ) -> Deleted {
-    let batch = Batch {
-        owned: Rc::clone(owned),
-        held: RefCell::default(),
-    };
     let mut found_any = false;
+    let mut gone = Vec::new();
     for id in ids {
         let wanted = id.clone();
         let found = owned
@@ -413,32 +365,45 @@ pub(crate) async fn delete_events(
         };
         match owned.editing_of(&o).await {
             mailrs_client::calendar::draft::Editing::Whole
-            | mailrs_client::calendar::draft::Editing::Guest => {
-                mailrs_client::calendar::run::change_with(
-                    &batch,
-                    &|| owned.reload_calendars(),
-                    rules::removing(&o),
-                )
-                .await;
-            }
+            | mailrs_client::calendar::draft::Editing::Guest => gone.push(o),
             mailrs_client::calendar::draft::Editing::NeedsPermission => {
                 needs_permission(owned, account_id);
             }
             mailrs_client::calendar::draft::Editing::None => {}
         }
     }
-    let held = batch.held.take();
-    let Some((first, _)) = held.first().cloned() else {
+    let Some(said) = rules::removed_line(&gone) else {
         return match found_any {
             true => Deleted::Declined,
             false => Deleted::Nothing,
         };
     };
-    let said = rules::removed_line(first, held.len());
+    // All of them are one held change, so one Undo brings them all back.
+    let written = CoreCalendar(Rc::clone(&owned.core))
+        .remove_all(account_id, gone)
+        .await;
+    let held = match written {
+        Ok(Permitted::Done(Changed::Held(held))) => {
+            owned.calendar_changes.offers.borrow_mut().hold(held)
+        }
+        Ok(Permitted::Done(Changed::Queued(_))) => {
+            owned.reload_calendars();
+            return Deleted::Nothing;
+        }
+        Ok(Permitted::NeedsPermission) => {
+            needs_permission(owned, account_id);
+            return Deleted::Declined;
+        }
+        Err(err) => {
+            toast(owned, rules::remove_failed(&err));
+            return Deleted::Declined;
+        }
+    };
+    owned.reload_calendars();
     let now = owned.calendar_changes.now();
     let acts = owned.calendar_changes.offers.borrow_mut().offer(
         said,
-        held.into_iter().map(|(_, id)| id).collect(),
+        vec![held],
         now,
     );
     let token = acts.iter().find_map(|act| match act {

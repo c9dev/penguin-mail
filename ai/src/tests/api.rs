@@ -130,6 +130,24 @@ async fn the_responses_api_shows_its_error_and_keeps_the_chat_clean() {
 }
 
 #[tokio::test]
+async fn a_responses_stream_that_ends_without_completing_is_an_error() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/v1/responses"))
+        .respond_with(events(&[
+            json!({"type": "response.output_text.delta", "delta": "Half"}),
+        ]))
+        .mount(&server)
+        .await;
+    let (tx, _rx) = async_channel::unbounded();
+    let err = responses_chat(&server)
+        .send("Read".into(), Arc::new(crate::NoTools), &tx)
+        .await
+        .unwrap_err();
+    assert!(err.to_string().contains("closed before"), "{err}");
+}
+
+#[tokio::test]
 async fn the_responses_api_takes_the_answer_schema() {
     let server = MockServer::start().await;
     Mock::given(method("POST"))
@@ -157,7 +175,7 @@ async fn the_responses_api_takes_the_answer_schema() {
 }
 
 fn chat_stream(text: &str) -> ResponseTemplate {
-    events(&[json!({"choices": [{"delta": {"content": text}}]})])
+    events(&[json!({"choices": [{"delta": {"content": text}, "finish_reason": "stop"}]})])
 }
 
 #[tokio::test]

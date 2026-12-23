@@ -403,10 +403,15 @@ impl Effects for AssistantEffects {
 
     fn undone(&self, outcome: &Outcome) {
         if let Ok(owned) = self.owned() {
+            owned.in_flight.forget_newest();
             let listener = Arc::clone(&owned.listener);
             crate::actions::after_mail(&owned, &listener, Cause::Undid, outcome);
         }
     }
+
+    /// The Mac shows no tasks yet, so there is no list to read again and no
+    /// page to offer the Undo on.
+    fn tasks_changed(&self, _words: String, _undo: Vec<mailrs_client::tasks::Undo>) {}
 
     /// Each conversation reads the senders whose pictures load from the
     /// store when it shows a thread, so there is no copy to bring in line.

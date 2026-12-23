@@ -12,6 +12,7 @@ use mailrs_domain::{Account, AccountId};
 use mailrs_store::address_book::{Contact, MailWith};
 
 use crate::app::App;
+use crate::ui::undo_lane::Lane;
 use mailrs_client::contacts::book::{self, Data};
 use mailrs_client::contacts::lists;
 use mailrs_client::format::account_label;
@@ -73,7 +74,6 @@ pub(super) struct State {
     pub mail: HashMap<String, MailWith>,
     pub keys: HashMap<String, bool>,
     pub generation: u64,
-    pub lane_timer: Option<glib::SourceId>,
     /// Which contact each seg of the merge page keeps, by pair row id.
     pub keep: HashMap<String, usize>,
     /// Whose name a link shows.
@@ -82,6 +82,14 @@ pub(super) struct State {
     pub switches: book::Switches,
     /// A digest of the shown birthdays, once the first load is in.
     pub birthdays: Option<u64>,
+    /// The account the person picked under "Save to" for a correspondent.
+    pub save_to: Option<AccountId>,
+    /// Raised each time a contact form is drawn, so a save that ends after
+    /// the form has gone knows it.
+    pub form_id: u64,
+    /// Contacts deleted from the screen whose delete waits for the Undo
+    /// lane to close.
+    pub deleting: Vec<Contact>,
 }
 
 pub struct Contacts {
@@ -102,9 +110,7 @@ pub struct Contacts {
     pub(super) view: gtk::ListView,
     pub(super) pane: gtk::Box,
     pub(super) nav: adw::NavigationSplitView,
-    pub(super) lane: gtk::Revealer,
-    pub(super) lane_text: gtk::Label,
-    pub(super) lane_undo: gtk::Button,
+    pub(super) lane: Lane,
     pub(super) state: RefCell<State>,
     pub(super) quiet: Cell<bool>,
     pub(super) back: gtk::Button,
@@ -114,7 +120,7 @@ pub struct Contacts {
     pub(super) footer: gtk::Button,
     pub(super) new_message: RefCell<Option<gtk::Button>>,
     /// Whether the open form holds a change nobody saved.
-    pub(super) form_dirty: Cell<bool>,
+    pub form_dirty: Cell<bool>,
     /// Shows the window's sidebar when it is folded away. The window
     /// binds it, as it does Mail's and Calendar's.
     pub sidebar_button: gtk::ToggleButton,
@@ -227,27 +233,7 @@ impl Contacts {
         ));
         fold.add_setter(&nav, "collapsed", Some(&true.to_value()));
         bin.add_breakpoint(fold);
-        let lane_text = gtk::Label::builder()
-            .wrap(true)
-            .xalign(0.0)
-            .max_width_chars(60)
-            .build();
-        let lane_undo = gtk::Button::builder()
-            .label(gettext("Undo"))
-            .css_classes(["flat"])
-            .build();
-        let pill = gtk::Box::builder()
-            .spacing(12)
-            .halign(gtk::Align::Center)
-            .css_classes(["cts-toast"])
-            .build();
-        pill.append(&lane_text);
-        pill.append(&lane_undo);
-        let lane = gtk::Revealer::builder()
-            .transition_type(gtk::RevealerTransitionType::SlideUp)
-            .transition_duration(200)
-            .child(&pill)
-            .build();
+        let lane = Lane::new();
         let page = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .css_classes(["cts-page"])
@@ -260,7 +246,7 @@ impl Contacts {
             .build();
         page.append(&banner);
         page.append(&bin);
-        page.append(&lane);
+        page.append(&lane.revealer);
         let side_box = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(2)
@@ -301,8 +287,6 @@ impl Contacts {
             pane,
             nav,
             lane,
-            lane_text,
-            lane_undo,
             state: RefCell::default(),
             quiet: Cell::new(false),
             back,
@@ -516,7 +500,7 @@ impl Contacts {
             }
         });
         let weak = Rc::downgrade(self);
-        self.lane_undo.connect_clicked(move |_| {
+        self.lane.undo.connect_clicked(move |_| {
             if let Some(this) = weak.upgrade() {
                 this.undo();
             }
@@ -582,9 +566,7 @@ impl Contacts {
     /// Whether a key in the page was used.
     fn key(self: &Rc<Self>, key: gtk::gdk::Key, modifiers: gtk::gdk::ModifierType) -> bool {
         use gtk::gdk::{Key, ModifierType};
-        let typing = self.page.root().and_then(|r| r.focus()).is_some_and(|w| {
-            w.is::<gtk::Text>() || w.is::<gtk::TextView>() || w.is::<gtk::Editable>()
-        });
+        let typing = !crate::ui::letters_free(self.page.root());
         let plain = !modifiers.intersects(
             ModifierType::CONTROL_MASK | ModifierType::ALT_MASK | ModifierType::META_MASK,
         );
@@ -654,9 +636,19 @@ impl Contacts {
                 return;
             }
             match loaded {
-                Ok(stored) => {
+                Ok(mut stored) => {
                     let books = app.core.contacts();
                     let switches = this.state.borrow().switches.clone();
+                    // What waits for the Undo lane to close is already gone
+                    // from the screen.
+                    stored.contacts.retain(|c| {
+                        !this
+                            .state
+                            .borrow()
+                            .deleting
+                            .iter()
+                            .any(|d| (d.account_id, &d.resource) == (c.account_id, &c.resource))
+                    });
                     let loaded = book::build(
                         stored,
                         &app.accounts(),
@@ -1104,44 +1096,68 @@ impl Contacts {
     /// Draws the Undo lane with `words`, and runs `undo` if Undo is
     /// pressed before the lane goes.
     pub(super) fn tell(self: &Rc<Self>, words: &str, undo: Option<UndoRun>) {
-        self.lane_text.set_label(words);
-        self.lane_undo.set_visible(undo.is_some());
-        super::name(&self.lane_undo, &gettext("Undo"));
-        {
-            let mut state = self.state.borrow_mut();
-            state.undo = undo;
-            if let Some(old) = state.lane_timer.take() {
-                old.remove();
-            }
-        }
-        self.lane.set_reveal_child(true);
-        self.lane_text
-            .announce(words, gtk::AccessibleAnnouncementPriority::Medium);
+        // A lane that replaces one holding a delete lets it go.
+        self.send_held_deletes();
+        let undoable = undo.is_some();
+        self.state.borrow_mut().undo = undo;
         let weak = Rc::downgrade(self);
-        let id = glib::timeout_add_local_once(std::time::Duration::from_secs(10), move || {
+        self.lane.say(words, undoable, move || {
             if let Some(this) = weak.upgrade() {
-                let mut state = this.state.borrow_mut();
-                state.lane_timer = None;
-                state.undo = None;
-                drop(state);
-                this.lane.set_reveal_child(false);
+                this.state.borrow_mut().undo = None;
+                this.send_held_deletes();
             }
         });
-        self.state.borrow_mut().lane_timer = Some(id);
     }
 
     fn undo(self: &Rc<Self>) {
-        let run = {
-            let mut state = self.state.borrow_mut();
-            if let Some(timer) = state.lane_timer.take() {
-                timer.remove();
-            }
-            state.undo.take()
-        };
-        self.lane.set_reveal_child(false);
+        let run = self.state.borrow_mut().undo.take();
+        self.lane.hide();
         if let Some(run) = run {
             run(self);
         }
+    }
+
+    /// Takes `contacts` off the screen and holds their delete while the
+    /// Undo lane is up. Undo drops the held delete, so nothing has to be
+    /// made again; it goes to the account when the lane closes, when
+    /// another replaces it, and before the window or the app goes.
+    pub(super) fn hold_delete(self: &Rc<Self>, contacts: Vec<Contact>, words: &str) {
+        self.tell(words, Some(Box::new(|this| this.cancel_delete())));
+        self.state.borrow_mut().deleting = contacts;
+        self.reload();
+    }
+
+    fn cancel_delete(self: &Rc<Self>) {
+        self.state.borrow_mut().deleting.clear();
+        self.reload();
+    }
+
+    /// Sends the delete [`Contacts::hold_delete`] holds. A contact the
+    /// account refuses to delete comes back, and the lane says why.
+    pub fn send_held_deletes(self: &Rc<Self>) {
+        let held = std::mem::take(&mut self.state.borrow_mut().deleting);
+        let Some(app) = self.app.upgrade().filter(|_| !held.is_empty()) else {
+            return;
+        };
+        let weak = Rc::downgrade(self);
+        // A quit waits for the delete to land.
+        let storing = app.storing();
+        glib::spawn_future_local(async move {
+            let had_birthday = held.iter().any(|c| !c.details.birthday.is_empty());
+            let failure = ops::delete_all(&app, held).await;
+            app.contacts_added();
+            drop(storing);
+            let Some(this) = weak.upgrade() else { return };
+            // The list hid them already, so the next read sees no birthday
+            // change, and the calendar still shows the ones that just went.
+            if had_birthday {
+                (this.hooks.birthdays_changed)();
+            }
+            this.reload();
+            if let Some(words) = failure {
+                this.say_error(&words);
+            }
+        });
     }
 
     pub(super) fn say_error(self: &Rc<Self>, err: &dyn std::fmt::Display) {
@@ -1177,9 +1193,6 @@ impl Contacts {
     /// The contacts the picked rows stand for: the one the row shows, in
     /// its account.
     fn delete_picked(self: &Rc<Self>) {
-        let Some(app) = self.app.upgrade() else {
-            return;
-        };
         let targets: Vec<Contact> = {
             let state = self.state.borrow();
             let picked = state.select.clone().unwrap_or_default();
@@ -1201,44 +1214,8 @@ impl Contacts {
             return;
         }
         let words = deleted_words(&targets);
-        let weak = Rc::downgrade(self);
         self.state.borrow_mut().select = None;
-        let links = self.state.borrow().data.links.clone();
-        glib::spawn_future_local(async move {
-            let ops::Deleted { gone, failure } = ops::delete_many(&app, targets, &links).await;
-            let Some(this) = weak.upgrade() else { return };
-            app.contacts_added();
-            this.reload();
-            // The ones gone before a failure can still come back.
-            let words = match (failure, gone.is_empty()) {
-                (Some(err), true) => return this.say_error(&err),
-                (Some(err), false) => {
-                    let done: Vec<Contact> = gone.iter().map(|g| g.contact.clone()).collect();
-                    format!("{} {err}", deleted_words(&done))
-                }
-                (None, _) => words,
-            };
-            this.tell(&words, Some(Box::new(move |this| this.restore_all(gone))));
-        });
-    }
-
-    pub(super) fn restore_all(self: &Rc<Self>, gone: Vec<ops::Gone>) {
-        let Some(app) = self.app.upgrade() else {
-            return;
-        };
-        let weak = Rc::downgrade(self);
-        glib::spawn_future_local(async move {
-            if let Err(err) = ops::restore_all(&app, gone).await {
-                if let Some(this) = weak.upgrade() {
-                    this.say_error(&err);
-                }
-                return;
-            }
-            app.contacts_added();
-            if let Some(this) = weak.upgrade() {
-                this.reload();
-            }
-        });
+        self.hold_delete(targets, &words);
     }
 
     /// Starts a new contact in the person pane.
@@ -1255,6 +1232,22 @@ impl Contacts {
     /// selection back on the form's row.
     pub(super) fn leave_form(self: &Rc<Self>, then: impl FnOnce(&Rc<Self>) + 'static) {
         self.leave_form_or(then, |this| this.draw_list());
+    }
+
+    /// Whether the person lets go of the open form: true at once when it
+    /// holds nothing unsaved, else after the question.
+    pub async fn may_leave_form(self: &Rc<Self>) -> bool {
+        let (answer, heard) = async_channel::bounded::<bool>(1);
+        let (yes, no) = (answer.clone(), answer);
+        self.leave_form_or(
+            move |_| {
+                let _ = yes.try_send(true);
+            },
+            move |_| {
+                let _ = no.try_send(false);
+            },
+        );
+        heard.recv().await.unwrap_or(true)
     }
 
     /// [`Contacts::leave_form`], with `stay` run when the person keeps the form.
@@ -1302,3 +1295,62 @@ impl Contacts {
 }
 
 pub(super) use mailrs_client::contacts::pairs::deleted_words;
+
+#[cfg(test)]
+pub(crate) mod checks {
+    use super::*;
+    use crate::ui::composer::fixes;
+
+    pub fn run() {
+        fixes::each(&[
+            (
+                "closing the window asks about an unsaved contact",
+                closing_the_window_asks_about_an_unsaved_contact,
+            ),
+            (
+                "a deleted contact stays in the account until the lane closes",
+                a_deleted_contact_stays_in_the_account_until_the_lane_closes,
+            ),
+        ]);
+    }
+
+    fn stored(app: &Rc<App>) -> Vec<Contact> {
+        let app = Rc::clone(app);
+        glib::MainContext::default()
+            .block_on(async move { app.core.read(mailrs_store::address_book::list).await })
+            .expect("the demo contacts")
+    }
+
+    fn a_deleted_contact_stays_in_the_account_until_the_lane_closes() {
+        let app = crate::app::checks::app();
+        let win = app.show_window();
+        fixes::spin(std::time::Duration::from_millis(500));
+        let contact = stored(&app).into_iter().next().expect("a demo contact");
+        let kept = |app: &Rc<App>| {
+            stored(app)
+                .iter()
+                .any(|c| (c.account_id, &c.resource) == (contact.account_id, &contact.resource))
+        };
+        win.contacts.delete_contact(contact.clone(), None);
+        fixes::spin(std::time::Duration::from_millis(300));
+        assert!(
+            kept(&app),
+            "the contact left the account before Undo had its time"
+        );
+        win.contacts.undo();
+        fixes::spin(std::time::Duration::from_millis(300));
+        assert!(kept(&app), "Undo did not keep the contact");
+    }
+
+    fn closing_the_window_asks_about_an_unsaved_contact() {
+        let app = crate::app::checks::app();
+        let win = app.show_window();
+        fixes::spin(std::time::Duration::from_millis(500));
+        win.contacts.state.borrow_mut().pane = Some(Pane::New);
+        win.contacts.form_dirty.set(true);
+        win.window.close();
+        fixes::spin(std::time::Duration::from_millis(300));
+        assert!(win.window.is_visible(), "the window went with the form");
+        assert!(win.window.visible_dialog().is_some(), "no question is up");
+    }
+}

@@ -147,6 +147,14 @@ pub fn bind(chosen: &str) {
             Some(language) => std::env::set_var("LANGUAGE", language),
             None => std::env::remove_var("LANGUAGE"),
         }
+        // The C runtime keeps its own copy of the environment, which
+        // `set_var` never reaches and libintl's getenv reads, so the same
+        // two go in there as well.
+        #[cfg(windows)]
+        {
+            crate::putenv(DESKTOP_LANGUAGE, &settled.desktop);
+            crate::putenv("LANGUAGE", settled.language.as_deref().unwrap_or_default());
+        }
         // Windows has no LC_MESSAGES and its setlocale numbers differ
         // from glibc's, so the calls below stay on Unix; libintl reads
         // LANGUAGE there all the same.

@@ -272,6 +272,11 @@ impl AssistantPane {
         let weak = Rc::downgrade(&pane);
         glib::spawn_future_local(async move {
             while let Ok(request) = asked.recv().await {
+                // A question the turn dropped before its turn came, as
+                // Stop does, gets no card.
+                if request.reply.is_closed() {
+                    continue;
+                }
                 let Some(pane) = weak.upgrade() else { break };
                 let verdict = pane.decide(&request.question, true).await;
                 if verdict == Verdict::Always {
@@ -414,6 +419,20 @@ impl AssistantPane {
             } else {
                 "setup"
             });
+    }
+
+    /// A screenshot of the approval card with a question too long for the
+    /// card, as `MAILRS_DEMO_ASSISTANT_CARD` shows it in demo mode.
+    pub fn demo_card(self: &Rc<Self>) {
+        let this = Rc::clone(self);
+        // The demo has no model, so the pane would show its setup page.
+        this.stack.set_visible_child_name("chat");
+        glib::spawn_future_local(async move {
+            let text = "Add “Planning review” to the calendar for dana@reyes.studio, Mon 12 Jan 10:00 to 11:00?\n\nWhere: Room 4, second floor\n\nDescription: ".to_string()
+                + &"Bring the figures for the second quarter and the notes from the last review. ".repeat(12)
+                + "The last line, which a cut would hide.\n\nGuests get an invitation: tom@example.com, ann@example.com.\u{0}";
+            this.decide(&text, true).await;
+        });
     }
 
     pub fn focus(&self) {
@@ -678,7 +697,6 @@ impl AssistantPane {
             .wrap(true)
             .wrap_mode(pango::WrapMode::WordChar)
             .xalign(0.0)
-            .selectable(true)
             .css_classes(if problem {
                 ["assistant-note", "error"]
             } else {
@@ -705,24 +723,34 @@ impl AssistantPane {
             .spacing(10)
             .css_classes(["card", "assistant-confirm"])
             .build();
+        let words = gtk::Label::builder()
+            .label(mailrs_client::assistant::show_marks(question))
+            .wrap(true)
+            // A web address or a command line has no spaces to break
+            // at, and the person has to read all of it.
+            .wrap_mode(gtk::pango::WrapMode::WordChar)
+            .xalign(0.0)
+            .margin_top(12)
+            .margin_start(12)
+            .margin_end(12)
+            .build();
+        // A long question scrolls inside the card instead of cutting its end.
         card.append(
-            &gtk::Label::builder()
-                .label(question)
-                .wrap(true)
-                // A web address or a command line has no spaces to break
-                // at, and the person has to read all of it.
-                .wrap_mode(gtk::pango::WrapMode::WordChar)
-                .xalign(0.0)
-                .margin_top(12)
-                .margin_start(12)
-                .margin_end(12)
+            &gtk::ScrolledWindow::builder()
+                .child(&words)
+                .hscrollbar_policy(gtk::PolicyType::Never)
+                .propagate_natural_height(true)
+                .max_content_height(280)
+                .margin_bottom(8)
                 .build(),
         );
-        let buttons = gtk::Box::builder()
-            .spacing(8)
-            .halign(gtk::Align::End)
-            .margin_bottom(12)
+        let buttons = adw::WrapBox::builder()
+            .child_spacing(8)
+            .line_spacing(8)
+            .align(1.0)
+            .margin_start(12)
             .margin_end(12)
+            .margin_bottom(12)
             .build();
         let deny = gtk::Button::with_label(&gettext("Don't Allow"));
         let allow = gtk::Button::builder()

@@ -76,7 +76,7 @@ Homebrew's GTK, and packaged by `scripts/package-macos.sh`.
 Cmd-Q, the Dock's Quit, logout and Restart all end in
 `applicationShouldTerminate`. The app keeps what every open composer holds,
 then asks the core to send each message still inside its Undo Send delay or
-leave it in the Outbox. Both wait at most `quit_patience_seconds()` (20 s,
+leave it in the Outbox. Both wait at most `quit_patience_seconds()` (15 s,
 the GTK app's wait). A composer that cannot save keeps the app open and
 comes forward. A message that could be kept nowhere, not sent, not in the
 Outbox and not in Drafts, comes back as a composer saying why, and the app
@@ -419,8 +419,39 @@ the system's own way of doing each.
 
 Parity means what works in the GTK app on macOS today. What is missing,
 with what it costs, so the owner can order it. Each has a task in
-`docs/superpowers/plans/2026-12-15-macos-full-swiftui.md` (J19 onward).
+`docs/superpowers/plans/2026-12-15-macos-full-swiftui.md` (J19 onward),
+or came with `main` on 2026-12-23. `macos/parity.toml` lists the words of
+the ones that came with `main`.
 
+- **Tasks (large).** The space beside Mail, Calendar and Contacts: its
+  lists, rows, the typed entry, the task pane, repeats and steps; Add Task on
+  a message and its strip in the conversation, the row's mark, the
+  calendar's Tasks row, reminders, and a task ticked off by a reply. Until
+  then a window left on Tasks opens on Mail.
+- **Message actions (medium).** The list, editor and test in Settings >
+  Reading, and running one from a message's menu.
+- **Sending what was meant (medium, in small parts).** Send does not wait for
+  a file still being read or for a masked address still being made. Return
+  in To takes the first suggestion over a full address. A Send Later
+  message open past its hour, or saved signed or encrypted, does not say it
+  left the queue. Edit Draft pressed twice opens two windows on one draft.
+  Forward does not wait for the message and its files. The composer does not say
+  that a reply goes to a Reply-To address. A template keeps the signature,
+  the quote and the pictures.
+- **Losing what was typed (small).** Quitting or closing the main window drops
+  an unsaved contact form, and so does typing on after Save. Escape closes a
+  signature, template or automatic reply without asking.
+- **Assistant (small to medium).** Undo does not reach what the assistant
+  did. Stop pressed before a question shows does not call it off. Links in an
+  answer skip the look-alike check, and hidden characters in a question are not marked.
+- **Reading and settings (small each).** A notification clicked on Calendar or
+  Contacts opens the mail behind them. No to All Events does not ask first,
+  and the chooser keeps its choice for a second invitation. A page that
+  crashes when drawn is drawn again without end. Settings does not show the
+  signature Gmail sends. Save As offers a file name too long to save.
+- **Calendar and lists (small each).** A second drag right after a drop starts
+  from the old time. Return over selected words in a bulleted list leaves the
+  new line without its bullet on screen.
 - **Go to Mailbox 1 to 9.** The GTK app binds Alt+1..9; the Mac has no
   numbered mailboxes. Flag Color is in the Message menu with
   Option-Command-1 to 7, as in Mail. (J19)

@@ -526,8 +526,8 @@ fn a_grab_follows_the_pointer_and_settles_on_a_quarter_hour() {
     );
     assert_eq!(
         drag_settle(grab, 25 * HOUR, 0, 24 * HOUR),
-        span(23 * HOUR, 24 * HOUR, false),
-        "inside the day"
+        span(23 * HOUR + 45 * MINUTE, 24 * HOUR + 45 * MINUTE, false),
+        "the start stays inside the day and the length is kept"
     );
     assert_eq!(drag_handle_at(2.0, 60.0), DragHandleKind::Start);
     assert_eq!(drag_handle_at(58.0, 60.0), DragHandleKind::End);

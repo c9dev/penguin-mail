@@ -58,6 +58,9 @@ pub struct Aftermath {
     /// or search on screen again. Mail moved or put back can add rows only
     /// a fresh search shows.
     pub relist_remote: bool,
+    /// Draw the rows as read. A mailbox the server lists cannot read its
+    /// rows again one by one, so the change event leaves them unread.
+    pub read: bool,
     /// Read the counts, the list and the open conversations again.
     pub refresh: bool,
     /// Read the sidebar counts again.
@@ -75,6 +78,7 @@ impl Aftermath {
         drop_rows: false,
         prune: false,
         relist_remote: false,
+        read: false,
         refresh: false,
         counts: false,
         flag: Flag::Keep,
@@ -91,7 +95,11 @@ impl Aftermath {
         match cause {
             Cause::Did(action, history) => Aftermath {
                 prune: history == History::Record,
-                relist_remote: history == History::Skip
+                read: is_read_mark(action) && mailbox.is_remote(),
+                // A read mark taken on the reader's behalf changes one row,
+                // which `read` redraws in place; listing the folder again
+                // would drop the pages scrolled to.
+                relist_remote: (history == History::Skip && !is_read_mark(action))
                     || (history == History::Record && relists(action, mailbox)),
                 refresh: matches!(action, MailAction::Flag(_)),
                 flag: match action {
@@ -132,6 +140,10 @@ impl Aftermath {
 /// `asked` targets, so the rest belong back where they were.
 pub fn some_stayed(left: bool, asked: usize, outcome: &Outcome) -> bool {
     left && outcome.done.len() < asked
+}
+
+fn is_read_mark(action: &MailAction) -> bool {
+    *action == MailAction::Triage(TriageAction::MarkRead)
 }
 
 /// Whether `mailbox`, which lists through a server search, has to search
@@ -342,6 +354,16 @@ mod tests {
         // Marks and a store mailbox cost no search.
         let read = did(&triage(TriageAction::MarkRead), folder(Folder::Trash));
         assert!(!read.relist_remote);
+        // Nor does the read mark made on the reader's behalf.
+        let shown = Aftermath::of(
+            Cause::Did(&triage(TriageAction::MarkRead), History::Skip),
+            &folder(Folder::Trash),
+            &done(),
+        );
+        assert!(!shown.relist_remote);
+        // The rows are drawn as read instead, where the server lists them.
+        assert!(read.read && shown.read);
+        assert!(!did(&triage(TriageAction::MarkRead), inbox()).read);
         assert!(!did(&triage(TriageAction::Trash), inbox()).relist_remote);
     }
 

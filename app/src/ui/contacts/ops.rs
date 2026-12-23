@@ -10,7 +10,7 @@ use mailrs_store::address_book::{Contact, Link};
 
 use crate::app::App;
 
-pub use mailrs_client::contacts::ops::{Deleted, Gone};
+pub use mailrs_client::contacts::ops::merge_into;
 
 /// Writes a new contact into `account`, or the changes to `original`, and
 /// answers the contact as saved.
@@ -29,14 +29,10 @@ pub async fn delete(app: &Rc<App>, contact: Contact) -> Result<()> {
     ops::delete(&CoreWriter(&app.core), contact).await
 }
 
-/// Reads what [`restore`] needs, before `contact` is deleted.
-pub fn gone(app: &Rc<App>, contact: Contact, links: &[Link]) -> Gone {
-    ops::gone(&CoreWriter(&app.core), contact, links)
-}
-
-/// Deletes `contacts` one after another, and stops at the first failure.
-pub async fn delete_many(app: &Rc<App>, contacts: Vec<Contact>, links: &[Link]) -> Deleted {
-    ops::delete_many(&CoreWriter(&app.core), contacts, links).await
+/// Deletes `contacts` one after another. When the account refuses some, the
+/// answer says how many and why.
+pub async fn delete_all(app: &Rc<App>, contacts: Vec<Contact>) -> Option<String> {
+    ops::delete_all(&CoreWriter(&app.core), contacts).await
 }
 
 /// Allows or blocks remote images for each of `emails`, and answers the
@@ -68,14 +64,4 @@ pub async fn save_correspondent(
     email: &str,
 ) -> Result<Contact> {
     ops::save_correspondent(&CoreWriter(&app.core), account, name, email).await
-}
-
-/// Deletes `drop`, the contact a merge does not keep.
-pub async fn merge(app: &Rc<App>, drop: Contact, links: &[Link]) -> Result<Gone> {
-    ops::merge(&CoreWriter(&app.core), drop, links).await
-}
-
-/// Puts several deleted contacts back, stopping at the first failure.
-pub async fn restore_all(app: &Rc<App>, gone: Vec<Gone>) -> Result<()> {
-    ops::restore_all(&CoreWriter(&app.core), gone).await
 }

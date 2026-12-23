@@ -650,3 +650,56 @@ async fn folder_unions_search_all_selected_gmail_locations_once() {
     }
     assert_eq!(imap.calls_to("body"), 0);
 }
+
+/// Gmail files what it takes over SMTP in Sent. A send whose answer was
+/// lost leaves the draft behind, and the retry finds the message in Sent
+/// rather than sending it a second time.
+#[tokio::test]
+async fn a_draft_whose_send_answer_was_lost_is_not_sent_again_on_gmail() {
+    let (h, _, _) = one_inbox_message().await;
+    let raw = b"From: me@example.com\r\nTo: ann@example.com\r\nSubject: Plans\r\nMessage-ID: <plans@example.com>\r\n\r\nSunday?\r\n";
+    let saved = h.sync.save_draft(raw.to_vec(), None, None).await.unwrap();
+    h.imap.deliver_gmail(&["\\Sent"], raw.to_vec(), days_ago(0));
+
+    let sent = h.sync.send_draft(&saved.draft_id).await.unwrap();
+
+    assert_eq!(sent, crate::DraftSent::AlreadySent);
+    assert!(h.smtp.sent().is_empty(), "the retry sent nothing");
+}
+
+/// Gmail renames All Mail when the account's language changes. The look
+/// that meets the new name lists the mailboxes again, and mail goes on.
+#[tokio::test]
+async fn renaming_all_mail_on_the_server_does_not_stop_the_account() {
+    let (h, _, _) = one_inbox_message().await;
+    h.imap.with(|s| {
+        let all = s.mailboxes.remove(ALL_MAIL).expect("All Mail");
+        s.mailboxes.insert("[Gmail]/Todo el correo".into(), all);
+    });
+    let fresh = h
+        .imap
+        .deliver_gmail(&["\\Inbox"], message("b", "Moss", ""), days_ago(0));
+
+    let _ = h.sync.incremental().await;
+    h.sync.incremental().await.unwrap();
+
+    assert!(h.stored(&hex(fresh)).await.is_some());
+}
+
+/// A stored place names nothing once All Mail has been renumbered, so
+/// removing a draft by it must not move whatever sits at that UID now.
+#[tokio::test]
+async fn removing_a_draft_after_all_mail_was_renumbered_moves_nothing() {
+    let (h, _, _) = one_inbox_message().await;
+    let saved = h
+        .sync
+        .save_draft(message("d", "Draft", ""), None, None)
+        .await
+        .unwrap();
+    h.imap.remote_expunge(ALL_MAIL, 1);
+    h.imap.reset_uidvalidity(ALL_MAIL);
+
+    h.sync.delete_draft(&saved.draft_id).await.unwrap();
+
+    assert_eq!(h.imap.calls_to("move"), 0, "{:?}", h.imap.calls());
+}

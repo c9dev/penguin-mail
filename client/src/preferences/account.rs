@@ -302,8 +302,9 @@ pub struct TypedServer {
 }
 
 /// The servers the form changed: a new address, a new user name, or a
-/// password typed again. An empty address is left alone. `was` is each
-/// kind's address and user name as they stood.
+/// password typed again. An address the person emptied comes back empty,
+/// which stops using that server; one that was empty all along is left
+/// alone. `was` is each kind's address and user name as they stood.
 pub fn typed_changes(
     was: &[(ServiceKind, (String, String))],
     typed: Vec<TypedServer>,
@@ -318,9 +319,12 @@ pub fn typed_changes(
                 .find(|(kind, _)| *kind == server.kind)
                 .map(|(_, typed)| typed.clone())
                 .unwrap_or_default();
+            if server.url.is_empty() {
+                return (!before.0.is_empty()).then_some(server);
+            }
             let changed =
                 server.url != before.0 || server.user != before.1 || !server.password.is_empty();
-            (!server.url.is_empty() && changed).then_some(server)
+            changed.then_some(server)
         })
         .collect()
 }
@@ -593,9 +597,18 @@ mod tests {
     }
 
     #[test]
-    fn an_empty_address_is_left_alone() {
+    fn an_address_never_typed_is_left_alone() {
         let blank = server(ServiceKind::CardDav, "  ", "ann", "secret");
         assert!(typed_changes(&[], vec![blank]).is_empty());
+    }
+
+    #[test]
+    fn an_address_the_person_emptied_stops_using_the_server() {
+        let was = [(ServiceKind::CardDav, ("https://b/".to_string(), String::new()))];
+        let emptied = server(ServiceKind::CardDav, " ", "", "");
+        let changes = typed_changes(&was, vec![emptied]);
+        assert_eq!(changes.len(), 1);
+        assert_eq!(changes[0].url, "");
     }
 
     #[test]

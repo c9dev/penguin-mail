@@ -6,7 +6,9 @@ client/src/add_account/post.rs
 app/src/app.rs
 app/src/app/dock_badge/windows.rs
 app/src/app/mail_file.rs
+app/src/app/notifications.rs
 app/src/app/sending.rs
+app/src/app/task_reminders.rs
 app/src/app/updates.rs
 client/src/assistant.rs
 client/src/assistant/run/calendar.rs
@@ -14,6 +16,7 @@ client/src/assistant/run/catalog.rs
 client/src/assistant/run/mail.rs
 client/src/assistant/run/manage.rs
 client/src/assistant/run/queue.rs
+client/src/assistant/run/tasks.rs
 client/src/assistant/run.rs
 client/src/assistant/run/unsubscribe.rs
 client/src/assistant/run/writing.rs
@@ -87,6 +90,7 @@ app/src/ui/calendar/ports.rs
 app/src/ui/calendar/quick.rs
 app/src/ui/calendar/scope.rs
 app/src/ui/calendar/sidebar.rs
+app/src/ui/calendar/task_lane.rs
 app/src/ui/calendar/time_grid.rs
 client/src/booking_words.rs
 client/src/calendar_words.rs
@@ -105,6 +109,7 @@ app/src/ui/conversation.rs
 app/src/ui/eml_file.rs
 app/src/ui/link_preview.rs
 app/src/ui/manage_folders.rs
+app/src/ui/message_actions.rs
 app/src/ui/find.rs
 app/src/ui/gmail_password_page.rs
 app/src/ui/goa_page.rs
@@ -172,6 +177,7 @@ app/src/ui/window/in_flight.rs
 app/src/ui/window/invitation.rs
 app/src/ui/window/loose.rs
 app/src/ui/window/link_menu.rs
+app/src/ui/window/message_actions.rs
 app/src/ui/window/message_menu.rs
 app/src/ui/window/notice.rs
 app/src/ui/window/organize.rs
@@ -269,6 +275,16 @@ sync/src/services/local_contacts.rs
 app/src/ui/contacts/side.rs
 app/src/ui/contacts/person.rs
 app/src/ui/contacts/ops.rs
+client/src/tasks/entry.rs
+client/src/tasks/suggest.rs
+client/src/tasks/words.rs
+app/src/ui/tasks/mod.rs
+app/src/ui/tasks/make.rs
+app/src/ui/tasks/menus.rs
+app/src/ui/tasks/pane.rs
+app/src/ui/tasks/rows.rs
+app/src/ui/tasks/side.rs
+app/src/ui/undo_lane.rs
 dav/src/vcard.rs
 sync/src/services/carddav.rs
 

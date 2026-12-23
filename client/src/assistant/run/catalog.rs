@@ -106,6 +106,9 @@ impl<A: Accounts> MailTool<A> {
                 {
                     return Err("The user declined.".into());
                 }
+                if !tools.caller_waits() {
+                    return Err("The call was given up.".into());
+                }
                 plan.change.await.map(ToolOutcome::Ok)
             }
         }
@@ -183,7 +186,7 @@ fn message_fields() -> Value {
         "body": {"type": "string", "description": "The message in Markdown. Leave out the signature; the app adds it."},
         "reply_to": {
             "type": "object",
-            "description": "Set to reply inside an existing conversation.",
+            "description": "Set to reply inside an existing conversation. When read_conversation gives the message an answer_to, its sender asked for replies there: put those addresses in to instead of the sender's, unless the user names someone else.",
             "properties": {
                 "account": {"type": "string"},
                 "thread_id": {"type": "string"}
@@ -249,6 +252,28 @@ fn fields() -> Vec<Value> {
         .collect()
 }
 
+/// The fields of a task that can be set when it is made and later.
+fn task_fields() -> Value {
+    json!({
+        "list": {"type": "string", "description": "The task list, by name; made when there is none with that name. A new task goes on the first list when left out."},
+        "due": {"type": "string", "description": "The day it is due, as YYYY-MM-DD, or \"none\"."},
+        "remind": {"type": "string", "description": "The local time to remind at on the due day, as HH:MM, or \"none\"."},
+        "repeat": {"type": "string", "enum": ["daily", "weekly", "monthly", "yearly", "none"]},
+        "notes": {"type": "string"},
+        "steps": {
+            "type": "array",
+            "description": "A checklist inside the task.",
+            "items": {
+                "type": "object",
+                "properties": {"title": {"type": "string"}, "done": {"type": "boolean"}},
+                "required": ["title"],
+                "additionalProperties": false
+            }
+        },
+        "done_on_reply": {"type": "boolean", "description": "Tick the task when the user replies to its conversation. Only for a task made from a message."}
+    })
+}
+
 fn answers() -> Vec<&'static str> {
     mailrs_domain::invitation::Answer::ALL
         .map(mailrs_domain::invitation::Answer::as_str)
@@ -286,6 +311,7 @@ pub(super) fn catalog<A: Accounts>() -> Vec<MailTool<A>> {
                     "name": {"type": "string", "description": "The smart mailbox's name, when mailbox is \"smart\"."},
                     "account": account("Limit to one account. All accounts when left out."),
                     "unread_only": {"type": "boolean"},
+                    "sort": {"type": "string", "enum": ["date", "last_received"], "description": "date, the default, goes by a conversation's newest message, sent or received. last_received goes by the newest one that came in and shows it in the row, so the user's own replies do not move a conversation up. Mail read from the server, and what waits, keep their own order."},
                     "limit": {"type": "integer", "minimum": 1, "maximum": 200, "description": "Defaults to 30."}
                 })
             },
@@ -498,6 +524,21 @@ pub(super) fn catalog<A: Accounts>() -> Vec<MailTool<A>> {
             run: Run::AsksFirst(|t, input| Box::pin(t.create_rule(input))),
         },
         MailTool {
+            name: "run_rules",
+            label: || gettext("Running rules"),
+            description: "Runs an account's rules over mail already stored on this computer, as Run Rule Now does; otherwise rules only see new mail. Runs every rule that can run, or only those named in `rules`. Set preview to count what would change without changing it. The user approves the run first. undo takes it back one step at a time, undo_steps in all.",
+            input: || {
+                json!({
+                    "account": account("The account."),
+                    "rules": {"type": "array", "items": {"type": "string"}, "description": "Rule ids from list_rules. All rules when left out. A rule with cannot_run_now is left out."},
+                    "label": {"type": "string", "description": "The label or folder whose mail to run on, by name. The inbox when left out."},
+                    "preview": {"type": "boolean"}
+                })
+            },
+            required: &["account"],
+            run: Run::AsksFirst(|t, input| Box::pin(t.run_rules(input))),
+        },
+        MailTool {
             name: "delete_rule",
             label: || gettext("Deleting a rule"),
             description: "Deletes a rule by the id list_rules gave.",
@@ -693,12 +734,11 @@ pub(super) fn catalog<A: Accounts>() -> Vec<MailTool<A>> {
         MailTool {
             name: "export_mail",
             label: || gettext("Exporting mail"),
-            description: "Saves mail to a file: conversations as one mbox file, which other mail programs import, or one message as an .eml file. The file goes in the Downloads folder unless the user names a place. The user approves it first, and hears when a file would be replaced.",
+            description: "Saves mail to a file: conversations as one mbox file, which other mail programs import, or one message as an .eml file. The file goes in the Downloads folder under a name no file has. The user approves it first.",
             input: || {
                 json!({
                     "targets": targets(),
-                    "format": {"type": "string", "enum": ["mbox", "eml"], "description": "Defaults to mbox. eml takes one target with its message_id."},
-                    "path": {"type": "string", "description": "A folder or file the user named. Relative paths count from Downloads; ~ is the home folder."}
+                    "format": {"type": "string", "enum": ["mbox", "eml"], "description": "Defaults to mbox. eml takes one target with its message_id."}
                 })
             },
             required: &["targets"],
@@ -781,7 +821,6 @@ pub(super) fn catalog<A: Accounts>() -> Vec<MailTool<A>> {
                 json!({
                     "account": account("The account."),
                     "email": {"type": "string"},
-                    "name": {"type": "string", "description": "The sender's name, for the confirmation."},
                     "category": {"type": "string", "enum": categories()}
                 })
             },
@@ -1117,7 +1156,6 @@ pub(super) fn catalog<A: Accounts>() -> Vec<MailTool<A>> {
             input: || {
                 json!({
                     "id": {"type": "string"},
-                    "current_title": {"type": "string", "description": "The event's title now, for the confirmation."},
                     "title": {"type": "string", "description": "A new title."},
                     "start": {"type": "string", "description": "Local time as YYYY-MM-DDTHH:MM, or a day as YYYY-MM-DD."},
                     "end": {"type": "string", "description": "Local time as YYYY-MM-DDTHH:MM, or the last day as YYYY-MM-DD."},
@@ -1137,7 +1175,6 @@ pub(super) fn catalog<A: Accounts>() -> Vec<MailTool<A>> {
             input: || {
                 json!({
                     "id": {"type": "string"},
-                    "title": {"type": "string", "description": "The event's title, for the confirmation."},
                     "account": account("The calendar's account. Defaults to the assistant account choice in Preferences.")
                 })
             },
@@ -1157,6 +1194,65 @@ pub(super) fn catalog<A: Accounts>() -> Vec<MailTool<A>> {
             },
             required: &["account", "message_id", "answer"],
             run: Run::AsksFirst(|t, input| Box::pin(t.answer_invitation(input))),
+        },
+        MailTool {
+            name: "list_tasks",
+            label: || gettext("Reading tasks"),
+            description: "Lists the user's tasks, soonest due first, with the names of the task lists. Tasks are kept on this computer and belong to no account. A task made from a message names it under message, for read_conversation.",
+            input: || {
+                json!({
+                    "status": {"type": "string", "enum": ["open", "done", "all"], "description": "Defaults to open."},
+                    "list": {"type": "string", "description": "Only the tasks on the list with this name."},
+                    "due_by": {"type": "string", "description": "Only tasks due on or before this day, as YYYY-MM-DD, overdue ones included."},
+                    "limit": {"type": "integer", "minimum": 1, "maximum": 200, "description": "Defaults to 50."}
+                })
+            },
+            required: &[],
+            run: Run::Now(|t, input| Box::pin(t.list_tasks(input))),
+        },
+        MailTool {
+            name: "create_task",
+            label: || gettext("Adding a task"),
+            description: "Adds a task. Give a title, or a message to make the task from, which suggests a title and, for a bill or a deadline, a due day; what you give wins. The window offers Undo. For a conversation to come back to the inbox at a time, use remind_me instead.",
+            input: || {
+                let mut input = task_fields();
+                input["title"] = json!({"type": "string"});
+                input["message"] = json!({
+                    "type": "object",
+                    "description": "The message the task is about. The task links to it.",
+                    "properties": {
+                        "account": {"type": "string"},
+                        "message_id": {"type": "string", "description": "The message_id read_conversation gave."}
+                    },
+                    "required": ["account", "message_id"],
+                    "additionalProperties": false
+                });
+                input
+            },
+            required: &[],
+            run: Run::Now(|t, input| Box::pin(t.create_task(input))),
+        },
+        MailTool {
+            name: "update_task",
+            label: || gettext("Changing a task"),
+            description: "Changes a task by the id list_tasks gave. Only the fields given change; steps replaces the whole checklist. Set done to tick the task or open it again. Ticking a task that repeats adds its next copy, which the answer gives as next. The window offers Undo.",
+            input: || {
+                let mut input = task_fields();
+                input["id"] = json!({"type": "integer"});
+                input["title"] = json!({"type": "string", "description": "A new title."});
+                input["done"] = json!({"type": "boolean"});
+                input
+            },
+            required: &["id"],
+            run: Run::Now(|t, input| Box::pin(t.update_task(input))),
+        },
+        MailTool {
+            name: "delete_task",
+            label: || gettext("Deleting a task"),
+            description: "Deletes a task by the id list_tasks gave. To finish a task, use update_task with done instead. The user approves it first.",
+            input: || json!({"id": {"type": "integer"}}),
+            required: &["id"],
+            run: Run::AsksFirst(|t, input| Box::pin(t.delete_task(input))),
         },
     ]
 }

@@ -93,7 +93,8 @@ impl PenguinMail {
     }
 
     /// Checks each address that changed, with its login, and keeps the ones
-    /// that answer. The calendar goes first. The first that does not answer
+    /// that answer; an address the person emptied stops using that server.
+    /// The calendar goes first. The first that does not answer
     /// stops the rest and says why.
     pub async fn use_typed_servers(
         &self,
@@ -113,15 +114,8 @@ impl PenguinMail {
                     let wanted =
                         typed_servers::wanted(&found, &held, calendar.into(), contacts.into());
                     for server in wanted {
-                        if let Err(err) = owned
-                            .core
-                            .use_typed_server(
-                                found.clone(),
-                                server.kind,
-                                server.url,
-                                (server.user, server.password),
-                            )
-                            .await
+                        if let Err(err) =
+                            typed_servers::keep(&owned.core, &found, server).await
                         {
                             return TypedServersOutcome::Said {
                                 words: typed_servers::problem(&err),

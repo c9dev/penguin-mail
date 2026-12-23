@@ -61,7 +61,7 @@ impl MainWindow {
                 dialog.add_response("load", &gettext("Load Images"));
                 dialog.set_default_response(Some("cancel"));
                 dialog.set_close_response("cancel");
-                if dialog.choose_future(Some(&this.window)).await != "load" {
+                if dialog.choose_future(Some(&this.parent_of(&view))).await != "load" {
                     return;
                 }
             }
@@ -127,7 +127,7 @@ impl MainWindow {
 
         let (this, view) = (Rc::clone(self), Rc::clone(view));
         glib::spawn_future_local(async move {
-            let answer = dialog.choose_future(Some(&this.window)).await;
+            let answer = dialog.choose_future(Some(&this.parent_of(&view))).await;
             let (sender, whole_domain) = match answer.as_str() {
                 "address" => (from.clone(), false),
                 "domain" => match domain {

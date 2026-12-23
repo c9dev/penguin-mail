@@ -12,7 +12,7 @@ use mailrs_sync::{MailAction, Outcome, Recorded, Undone};
 use super::MainWindow;
 use mailrs_client::press::aftermath::Cause;
 use mailrs_client::press::in_flight::{Retitle, TOAST_SECONDS, press_undo};
-use mailrs_client::press::undo::Run;
+use mailrs_client::press::undo::{Run, Undo};
 use mailrs_client::press::words;
 
 pub(super) use mailrs_client::press::in_flight::InFlight;
@@ -127,14 +127,15 @@ impl MainWindow {
         }
     }
 
-    /// The keyboard's Undo: the newest action while it still runs, which
-    /// waits for it to end, or the top of the undo stack.
+    /// The keyboard's Undo: the newest action, which waits for it to end
+    /// when it still runs. False once it is undone or recorded nothing, and
+    /// the top of the undo stack answers.
     pub(super) fn undo_newest(self: &Rc<Self>) -> bool {
-        let Some(run) = self.in_flight.newest_running() else {
-            return false;
-        };
-        run.undo();
-        self.say_now(&gettext("Undo will run when this finishes"));
+        match self.in_flight.undo_newest() {
+            Undo::Later => self.say_now(&gettext("Undo will run when this finishes")),
+            Undo::Now(recorded) => self.undo_recorded(vec![recorded]),
+            Undo::Nothing => return false,
+        }
         true
     }
 

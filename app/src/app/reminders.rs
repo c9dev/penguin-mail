@@ -15,6 +15,7 @@ use adw::prelude::*;
 use futures::future::LocalBoxFuture;
 use gtk::{gio, glib};
 use mailrs_client::event_reminders::notice::{self, Notice};
+use mailrs_client::event_reminders::plan;
 use mailrs_client::event_reminders::run::{CoreSource, Poster, Reminders, Reminding};
 use mailrs_store::event_reminders::Key;
 use std::time::Duration;
@@ -86,9 +87,18 @@ impl App {
         glib::spawn_future_local(async move {
             let reminders = Rc::clone(&this.reminders);
             if let Some(wait) = reminders.check().await {
-                this.wake_reminders_in(wait);
+                this.wake_reminders_after(wait).await;
             }
         });
+    }
+
+    /// Posts the task reminders and sets the timer. Task reminders share
+    /// it: the next wake is the earlier of the next event's, in `wait`, and
+    /// the next task's, or midnight.
+    async fn wake_reminders_after(self: &Rc<Self>, wait: Duration) {
+        let tasks = self.post_task_reminders().await;
+        let wait = wait.min(plan::wait(tasks, mailrs_sync::now_millis()));
+        self.wake_reminders_in(wait);
     }
 
     fn wake_reminders_in(self: &Rc<Self>, wait: Duration) {
@@ -148,7 +158,7 @@ impl App {
         glib::spawn_future_local(async move {
             let reminders = Rc::clone(&this.reminders);
             if let Some(wait) = reminders.snooze(key).await {
-                this.wake_reminders_in(wait);
+                this.wake_reminders_after(wait).await;
             }
         });
     }

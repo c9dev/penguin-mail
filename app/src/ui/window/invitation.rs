@@ -21,7 +21,7 @@ use crate::ui::conversation::ConversationView;
 use crate::ui::invitation::{Action, Proposal};
 use mailrs_client::invitation::{AddTo, answers};
 use mailrs_client::permission::{Occasion, Permission};
-use mailrs_domain::translate::{fill, gettext};
+use mailrs_domain::translate::{fill, fill_plural, gettext};
 
 impl MainWindow {
     /// Offers Grant Access on the card when the account has a calendar
@@ -56,6 +56,28 @@ impl MainWindow {
         }
     }
 
+    /// Asks whether to decline every meeting of a series, naming how many
+    /// when the series ends.
+    async fn confirm_decline_all(&self, over: &gtk::Window, left: Option<usize>) -> bool {
+        let heading = match left {
+            Some(count) => fill_plural(
+                "Decline all {count} meetings of this series?",
+                "Decline all {count} meetings of this series?",
+                count,
+                &[("count", &count.to_string())],
+            ),
+            None => gettext("Decline every meeting of this series?"),
+        };
+        crate::ui::confirm::confirm(
+            &heading,
+            "",
+            &gettext("Decline"),
+            crate::ui::confirm::Tone::Destructive,
+        )
+        .ask(over)
+        .await
+    }
+
     /// Sends the answer and says where it went.
     fn answer_invitation(
         self: &Rc<Self>,
@@ -82,8 +104,30 @@ impl MainWindow {
         let before = view.with_invitation(|showing| showing.answer).flatten();
         let uid = invitation.uid.clone();
         let invitations = self.core.invitations();
+        // Declining a whole series is no small answer: say how many
+        // meetings it covers before it goes out.
+        let asks_first =
+            answer == Answer::No && scope == Scope::Series && invitation.occurrence.is_some();
+        let counted = invitation.clone();
         let (this, view) = (Rc::clone(self), Rc::clone(view));
         glib::spawn_future_local(async move {
+            if asks_first {
+                let counting = this.core.invitations();
+                let left = this
+                    .core
+                    .call(async move {
+                        counting
+                            .meetings_left(account_id, &counted, now_millis())
+                            .await
+                    })
+                    .await
+                    .ok()
+                    .flatten();
+                if !this.confirm_decline_all(&this.parent_of(&view), left).await {
+                    view.invitation_answered(&uid, before);
+                    return;
+                }
+            }
             let sent = this
                 .core
                 .call(async move {
@@ -145,10 +189,17 @@ impl MainWindow {
         };
         let scope = view.invitation_scope();
         let uid = invitation.uid.clone();
+        let over = self.parent_of(view);
         let view = Rc::clone(view);
-        self.propose(account_id, invitation, me, scope, proposal, move |went| {
-            view.invitation_went(&uid, Some(went));
-        });
+        self.propose(
+            account_id,
+            &over,
+            (invitation, me, scope),
+            proposal,
+            move |went| {
+                view.invitation_went(&uid, Some(went));
+            },
+        );
     }
 
     /// Propose New Time from the calendar's event popover: the same
@@ -168,7 +219,14 @@ impl MainWindow {
                 .await;
             match found {
                 Ok((invitation, me, scope)) => {
-                    this.propose(account_id, invitation, me, scope, Proposal::Pick, |_| {})
+                    let over: gtk::Window = this.window.clone().into();
+                    this.propose(
+                        account_id,
+                        &over,
+                        (invitation, me, scope),
+                        Proposal::Pick,
+                        |_| {},
+                    )
                 }
                 Err(err) => this.failed(&gettext("Could not send your proposal: {reason}"), &err),
             }
@@ -181,12 +239,12 @@ impl MainWindow {
     fn propose(
         self: &Rc<Self>,
         account_id: AccountId,
-        invitation: Invitation,
-        me: Address,
-        scope: Scope,
+        over: &gtk::Window,
+        (invitation, me, scope): (Invitation, Address, Scope),
         proposal: Proposal,
         went: impl Fn(String) + 'static,
     ) {
+        let over = over.clone();
         let organizer = invitation
             .organizer
             .as_ref()
@@ -202,7 +260,7 @@ impl MainWindow {
                         None => gettext("Nobody"),
                     };
                     crate::ui::when::pick_time(
-                        &this.window,
+                        &over,
                         &gettext("Propose New Time"),
                         &fill(
                             &gettext("The organizer decides. {organizer} hears what you suggest."),

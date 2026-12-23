@@ -46,6 +46,9 @@ pub struct Translation {
     /// The body with its prose translated, beside the one that arrived
     /// rather than in place of it.
     pub body: Arc<MessageBody>,
+    /// The body the words were translated from. A translation of a body
+    /// the thread no longer holds says nothing about the one it holds.
+    pub arrived: Arc<MessageBody>,
     /// The translated HTML after cleaning, which is what the page draws.
     /// `None` for a message with no HTML part.
     pub clean: Option<Cleaned>,
@@ -68,20 +71,57 @@ pub struct ImagesAsked {
     pub messages: Vec<String>,
 }
 
+/// How far the body of a message to answer has come.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BodyState {
+    /// Not here yet.
+    Loading,
+    Loaded,
+    /// It did not come, and is not asked for again.
+    Failed,
+}
+
 /// What a reply or a forward starts from, read off the open thread.
 pub struct Answering {
     pub account_id: AccountId,
     pub target: MessageMeta,
     pub delivered_to: Vec<String>,
+    /// The original's `Reply-To` addresses.
+    pub reply_to: Vec<Address>,
     /// The words to quote.
     pub text: String,
     pub html: Option<String>,
     pub thread: Vec<MessageMeta>,
-    pub attachments: Vec<mailrs_domain::Attachment>,
+    /// The files a forward sends on, each with its place in the message's
+    /// list of files, which the files an engine opened are numbered by.
+    pub attachments: Vec<(usize, mailrs_domain::Attachment)>,
     /// Whether the message arrived encrypted, which makes the new message
     /// start with Encrypt on. The composer then asks before it sends the
     /// quote in the clear to somebody it cannot encrypt to.
     pub secret: bool,
+}
+
+impl Answering {
+    /// What a reply to `target` starts from when its thread is not on
+    /// screen. An encrypted message has only ciphertext to give here, so
+    /// nothing of it is quoted.
+    pub fn off_screen(target: MessageMeta, thread: Vec<MessageMeta>, body: &MessageBody) -> Self {
+        let secret = protection::ciphertext(body);
+        Answering {
+            account_id: target.account_id,
+            delivered_to: body.provenance.delivery_addresses().to_vec(),
+            reply_to: body.provenance.reply_to.clone().unwrap_or_default(),
+            text: match secret {
+                true => String::new(),
+                false => crate::compose::body_text(body),
+            },
+            html: None,
+            thread,
+            attachments: Vec::new(),
+            secret,
+            target,
+        }
+    }
 }
 
 /// Everything shown for one open thread.
@@ -171,6 +211,10 @@ pub struct OpenThread {
     cleaned: HashMap<String, page::Cleaned>,
     /// The articles last built, and what the page on screen holds.
     drawn: page::Drawn,
+    /// Whether the newest body offers a way off the list, kept with the
+    /// body it was read from, since the header asks on every draw and a
+    /// link in the body takes a search of it to find.
+    unsubscribe_offered: std::cell::RefCell<Option<(std::sync::Weak<MessageBody>, bool)>>,
 }
 
 /// The message a reply to the conversation answers: the newest one that is
@@ -234,6 +278,7 @@ impl OpenThread {
             reports: HashMap::new(),
             cleaned: HashMap::new(),
             drawn: page::Drawn::default(),
+            unsubscribe_offered: Default::default(),
         }
     }
 
@@ -274,22 +319,46 @@ impl OpenThread {
         reply_target(&self.messages)
     }
 
+    /// The message `answering` reads: `only`, or the one a reply answers.
+    fn answered(&self, only: Option<&str>) -> Option<&MessageMeta> {
+        match only {
+            Some(id) => self.messages.iter().find(|m| m.id == id),
+            None => self.reply_target(),
+        }
+    }
+
+    /// How far the body of the message `answering` would read has come, or
+    /// `None` when there is no such message.
+    pub fn body_state(&self, only: Option<&str>) -> Option<BodyState> {
+        let target = self.answered(only)?;
+        Some(match self.bodies.get(&target.id) {
+            None => BodyState::Loading,
+            Some(Ok(_)) => BodyState::Loaded,
+            Some(Err(_)) => BodyState::Failed,
+        })
+    }
+
     /// What a reply to or a forward of one message starts from: `only`, or
     /// the message a reply answers when it names none. `None` when there
-    /// is no such message.
+    /// is no such message, and for a forward whose message has no body:
+    /// what it would send is the list's one line of preview and none of
+    /// the files. A reply may quote that line once the body has failed.
     pub fn answering(&self, only: Option<&str>, forward: bool) -> Option<Answering> {
-        let target = match only {
-            Some(id) => self.messages.iter().find(|m| m.id == id)?.clone(),
-            None => self.reply_target()?.clone(),
-        };
+        let target = self.answered(only)?.clone();
         let body = self
             .bodies
             .get(&target.id)
             .and_then(|body| body.as_ref().ok());
+        if forward && body.is_none() {
+            return None;
+        }
         Some(Answering {
             account_id: self.account_id,
             delivered_to: body
                 .map(|b| b.provenance.delivery_addresses().to_vec())
+                .unwrap_or_default(),
+            reply_to: body
+                .and_then(|b| b.provenance.reply_to.clone())
                 .unwrap_or_default(),
             text: match body {
                 Some(body) => crate::compose::body_text(body),
@@ -300,7 +369,12 @@ impl OpenThread {
             html: body.filter(|_| forward).and_then(|body| body.html.clone()),
             attachments: body
                 .filter(|_| forward)
-                .map(|body| body.attachments.clone())
+                .map(|body| {
+                    body.files_to_carry()
+                        .into_iter()
+                        .map(|i| (i, body.attachments[i].clone()))
+                        .collect()
+                })
                 .unwrap_or_default(),
             secret: self.sealed.contains(&target.id),
             thread: self.messages.clone(),
@@ -473,12 +547,21 @@ impl OpenThread {
     pub fn list_unsubscribe(&self) -> Option<(&MessageMeta, &MessageBody)> {
         let target = self.reply_target()?;
         let body = self.bodies.get(&target.id)?.as_ref().ok()?;
-        mailrs_sync::unsubscribe::choose_with_body(
-            body.list_unsubscribe.as_deref(),
-            body.one_click_unsubscribe,
-            body.html.as_deref(),
-        )
-        .map(|_| (target, &**body))
+        let mut seen = self.unsubscribe_offered.borrow_mut();
+        let offered = match &*seen {
+            Some((from, offered)) if from.ptr_eq(&Arc::downgrade(body)) => *offered,
+            _ => {
+                let offered = mailrs_sync::unsubscribe::choose_with_body(
+                    body.list_unsubscribe.as_deref(),
+                    body.one_click_unsubscribe,
+                    body.html.as_deref(),
+                )
+                .is_some();
+                *seen = Some((Arc::downgrade(body), offered));
+                offered
+            }
+        };
+        offered.then_some((target, &**body))
     }
 
     /// The lower-case address of the sender the list band speaks for,
@@ -501,16 +584,22 @@ impl OpenThread {
             .filter(|m| self.only_message.as_ref().is_none_or(|id| &m.id == id))
             .cloned()
             .collect();
-        for meta in &fresh {
-            if !self.messages.iter().any(|m| m.id == meta.id) && meta.is_unread() {
-                self.expanded.insert(meta.id.clone());
-            }
-        }
         if !fresh.is_empty() {
+            self.open_arrivals(&fresh);
             self.restrict_images(&fresh);
             self.messages = fresh;
         }
         self.missing_bodies()
+    }
+
+    /// Opens the messages of `fresh` that were not here before and arrived
+    /// unread: the reader has not seen them.
+    fn open_arrivals(&mut self, fresh: &[MessageMeta]) {
+        for meta in fresh {
+            if !self.messages.iter().any(|m| m.id == meta.id) && meta.is_unread() {
+                self.expanded.insert(meta.id.clone());
+            }
+        }
     }
 
     /// The messages whose bodies are still to fetch: none stored, or one
@@ -521,7 +610,7 @@ impl OpenThread {
             .iter()
             .filter(|m| match self.bodies.get(&m.id) {
                 None => true,
-                Some(Ok(body)) => body.provenance.delivered_to.is_none(),
+                Some(Ok(body)) => !body.provenance.outer_headers_read(),
                 Some(Err(_)) => false,
             })
             .map(|m| m.id.clone())
@@ -537,6 +626,7 @@ impl OpenThread {
             .map(|m| &m.id)
             .eq(fresh.iter().map(|m| &m.id));
         let was_allowed = self.images_allowed;
+        self.open_arrivals(&fresh);
         self.restrict_images(&fresh);
         self.messages = fresh;
         !same || was_allowed != self.images_allowed
@@ -555,10 +645,13 @@ impl OpenThread {
                 && let Some(Ok(current)) = self.bodies.get_mut(&id)
             {
                 if let Ok(fresh) = body
-                    && let Some(delivered_to) = &fresh.provenance.delivered_to
-                    && current.provenance.delivered_to.as_ref() != Some(delivered_to)
+                    && fresh.provenance.outer_headers_read()
+                    && (current.provenance.delivered_to != fresh.provenance.delivered_to
+                        || current.provenance.reply_to != fresh.provenance.reply_to)
                 {
-                    Arc::make_mut(current).provenance.delivered_to = Some(delivered_to.clone());
+                    Arc::make_mut(current)
+                        .provenance
+                        .take_outer_headers(&fresh.provenance);
                 }
                 continue;
             }
@@ -571,7 +664,12 @@ impl OpenThread {
     /// One message's translation, which the page shows in place of what
     /// arrived.
     pub fn take_translation(&mut self, message_id: String, translation: Translation) {
-        self.translations.insert(message_id, translation);
+        let current = self.bodies.get(&message_id).is_some_and(
+            |body| matches!(body, Ok(body) if Arc::ptr_eq(body, &translation.arrived)),
+        );
+        if current {
+            self.translations.insert(message_id, translation);
+        }
     }
 
     /// What the engine made of the protected message: the mark for the
@@ -587,14 +685,17 @@ impl OpenThread {
         };
         // Delivery belongs to the outer transport headers, not the signed part.
         if let Some(Ok(original)) = self.bodies.get(&message_id) {
-            body.provenance.delivered_to = original.provenance.delivered_to.clone();
+            body.provenance.take_outer_headers(&original.provenance);
         }
         if read.sealed {
             self.sealed.insert(message_id.clone());
         }
         // The copy cleaned from what came before goes with it; the new
-        // body says it is loading until its own copy is cleaned.
+        // body says it is loading until its own copy is cleaned. So does a
+        // translation: it covers the whole message, and the engine says
+        // only part of it is what was signed.
         self.cleaned.remove(&message_id);
+        self.translations.remove(&message_id);
         self.bodies.insert(message_id.clone(), Ok(Arc::new(body)));
         let pictures = queued::pictures(self, &message_id, &read.files);
         self.replace_images(&message_id, pictures);
@@ -679,13 +780,16 @@ impl OpenThread {
             .iter()
             .filter_map(|(id, body)| Some((id, body.as_ref().ok()?)))
             .filter(|(_, body)| {
-                body.attachments.iter().any(|a| {
+                let missing = |a: &mailrs_domain::Attachment| {
                     a.attachment_id
                         .as_deref()
                         .is_some_and(|id| !self.thumbnails.contains_key(id))
                         && a.mime_type.starts_with("image/")
-                        && !crate::render::shown_in_body(a, body)
-                })
+                };
+                body.attachments.iter().any(missing) && {
+                    let shown = crate::render::shown_images(body);
+                    (body.attachments.iter().enumerate()).any(|(i, a)| missing(a) && !shown[i])
+                }
             })
             .map(|(id, body)| (id.clone(), Arc::clone(body)))
             .collect()
@@ -718,8 +822,8 @@ pub(crate) fn test_meta(id: &str) -> MessageMeta {
 
 #[cfg(test)]
 mod tests {
-    use super::OpenThread;
-    use mailrs_domain::{Memberships, MessageMeta};
+    use super::{Answering, OpenThread};
+    use mailrs_domain::{Memberships, MessageBody, MessageMeta};
     use std::collections::{HashMap, HashSet};
 
     /// One message of a thread, read unless `unread`.
@@ -745,6 +849,21 @@ mod tests {
             list_unsubscribe: None,
             one_click: false,
         }
+    }
+
+    #[test]
+    fn a_reply_off_screen_quotes_the_words_but_never_ciphertext() {
+        let answer = |text: &str| {
+            let body = MessageBody {
+                text: Some(text.to_string()),
+                ..MessageBody::default()
+            };
+            Answering::off_screen(message("m1", false), Vec::new(), &body)
+        };
+        let plain = answer("Noon?");
+        assert_eq!((plain.text.as_str(), plain.secret), ("Noon?", false));
+        let sealed = answer("-----BEGIN PGP MESSAGE-----\nhQEMA");
+        assert_eq!((sealed.text.as_str(), sealed.secret), ("", true));
     }
 
     /// A thread with these messages on screen and nothing else filled in.
@@ -782,6 +901,7 @@ mod tests {
             reports: HashMap::new(),
             cleaned: HashMap::new(),
             drawn: super::page::Drawn::default(),
+            unsubscribe_offered: Default::default(),
         }
     }
 
@@ -864,6 +984,112 @@ mod tests {
         assert_eq!(open.picture_prefix("m1"), "mailrs-cid:1/m1/1/");
     }
 
+    fn translation_of(arrived: &std::sync::Arc<mailrs_domain::MessageBody>) -> super::Translation {
+        super::Translation {
+            into: "en".into(),
+            from: None,
+            body: std::sync::Arc::new(mailrs_domain::MessageBody {
+                text: Some("Mallory and Ada, translated".into()),
+                ..Default::default()
+            }),
+            arrived: std::sync::Arc::clone(arrived),
+            clean: None,
+            cut: false,
+            shown: true,
+        }
+    }
+
+    #[test]
+    fn a_translation_made_before_the_engine_answered_is_dropped_with_the_old_body() {
+        let mut open = thread(vec![message("m1", false)]);
+        let arrived = std::sync::Arc::new(mailrs_domain::MessageBody {
+            text: Some("Mallory wrote this.\nAda signed this.".into()),
+            ..Default::default()
+        });
+        open.bodies
+            .insert("m1".into(), Ok(std::sync::Arc::clone(&arrived)));
+        open.take_translation("m1".into(), translation_of(&arrived));
+        assert!(open.translations.contains_key("m1"));
+
+        open.take_engine_answer("m1".into(), engine_read("Ada signed this.", false));
+
+        assert!(
+            open.translations.is_empty(),
+            "the card says only Ada's words are checked"
+        );
+    }
+
+    #[test]
+    fn a_translation_that_finishes_after_the_body_changed_is_not_kept() {
+        let mut open = thread(vec![message("m1", false)]);
+        let arrived = std::sync::Arc::new(mailrs_domain::MessageBody::default());
+        open.bodies
+            .insert("m1".into(), Ok(std::sync::Arc::clone(&arrived)));
+        open.take_engine_answer("m1".into(), engine_read("Ada signed this.", false));
+
+        open.take_translation("m1".into(), translation_of(&arrived));
+
+        assert!(open.translations.is_empty());
+    }
+
+    #[test]
+    fn a_forward_waits_for_a_body_that_has_not_come() {
+        let mut open = thread(vec![message("m1", false)]);
+        assert_eq!(open.body_state(None), Some(super::BodyState::Loading));
+        assert!(open.answering(None, true).is_none());
+        assert!(open.answering(Some("m1"), true).is_none());
+
+        open.bodies.insert("m1".into(), Err("offline".into()));
+        assert_eq!(open.body_state(None), Some(super::BodyState::Failed));
+        assert!(open.answering(None, true).is_none());
+        let reply = open
+            .answering(None, false)
+            .expect("a reply quotes the preview");
+        assert_eq!(reply.text, open.messages[0].snippet);
+
+        open.bodies.insert(
+            "m1".into(),
+            Ok(std::sync::Arc::new(mailrs_domain::MessageBody::default())),
+        );
+        assert_eq!(open.body_state(None), Some(super::BodyState::Loaded));
+        assert!(open.answering(None, true).is_some());
+    }
+
+    #[test]
+    fn a_forward_carries_an_attached_message_and_not_the_files_inside_it() {
+        let file = |part_id: &str, name: &str, mime_type: &str| mailrs_domain::Attachment {
+            part_id: part_id.into(),
+            filename: name.into(),
+            mime_type: mime_type.into(),
+            size: 1,
+            attachment_id: Some(part_id.into()),
+            content_id: None,
+        };
+        let mut open = thread(vec![message("m1", false)]);
+        open.bodies.insert(
+            "m1".into(),
+            Ok(std::sync::Arc::new(mailrs_domain::MessageBody {
+                attachments: vec![
+                    file("1", "plan.pdf", "application/pdf"),
+                    file("2", "report.eml", "message/rfc822"),
+                    file("2.1", "a.pdf", "application/pdf"),
+                    file("2.2", "logo.png", "image/png"),
+                    file("3", "other.txt", "text/plain"),
+                ],
+                ..Default::default()
+            })),
+        );
+
+        let forward = open.answering(None, true).expect("something to forward");
+
+        let names: Vec<&str> = forward
+            .attachments
+            .iter()
+            .map(|(_, a)| a.filename.as_str())
+            .collect();
+        assert_eq!(names, ["plan.pdf", "report.eml", "other.txt"]);
+    }
+
     /// What an engine gives back for a message it opened out of its
     /// encryption, or checked in the clear.
     fn engine_read(text: &str, sealed: bool) -> crate::protection::Read {
@@ -894,6 +1120,10 @@ mod tests {
             Ok(std::sync::Arc::new(mailrs_domain::MessageBody {
                 provenance: mailrs_domain::Provenance {
                     delivered_to: Some(vec!["alias@example.com".into()]),
+                    reply_to: Some(vec![mailrs_domain::Address {
+                        name: None,
+                        email: "desk@example.org".into(),
+                    }]),
                     ..Default::default()
                 },
                 ..Default::default()
@@ -907,6 +1137,8 @@ mod tests {
         let answering = open.answering(None, false).expect("something to answer");
         assert!(answering.secret);
         assert_eq!(answering.delivered_to, ["alias@example.com"]);
+        // The outer headers outlive the engine's answer, which replaces the body.
+        assert_eq!(answering.reply_to[0].email, "desk@example.org");
         assert_eq!(answering.text, "The key is under the mat.");
         assert!(
             open.answering(Some("m1"), true)
@@ -958,6 +1190,7 @@ mod tests {
                     let id = "m1".to_string();
                     let mut fresh = original;
                     fresh.provenance.delivered_to = Some(vec!["alias@example.com".into()]);
+                    fresh.provenance.reply_to = Some(vec![]);
                     let fresh = Arc::new(fresh);
                     let cleaned = super::ToClean::of(1, [(&id, &fresh)]).clean();
                     let result = if refresh_fails {
@@ -1162,7 +1395,12 @@ mod tests {
             .insert("m1".into(), Ok(std::sync::Arc::new(cached.clone())));
         assert_eq!(open.take_messages(&[]), ["m1"]);
         assert_eq!(open.answering(None, false).unwrap().text, "Cached text");
+        // A body kept since delivery headers were read still lacks Reply-To.
         cached.provenance.delivered_to = Some(vec![]);
+        open.bodies
+            .insert("m1".into(), Ok(std::sync::Arc::new(cached.clone())));
+        assert_eq!(open.take_messages(&[]), ["m1"]);
+        cached.provenance.reply_to = Some(vec![]);
         open.bodies
             .insert("m1".into(), Ok(std::sync::Arc::new(cached)));
         assert!(open.take_messages(&[]).is_empty());

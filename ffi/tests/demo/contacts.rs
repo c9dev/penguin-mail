@@ -905,6 +905,10 @@ fn a_delete_changes_the_composers_suggestions() {
             .wait(30, space.delete(vec![row_named(&heard, "Mara").id]))
             .unwrap();
         until("the delete", &heard, |h| rows(h) == 11);
+        // The delete waits for the lane, and so does what composers offer.
+        assert!(!ask(&mut running)[0].accounts.is_empty(), "{mode:?}");
+        let lane = lane_now(&heard).unwrap();
+        running.wait(30, space.lane_ended(lane.token)).unwrap();
         // She is still a correspondent, but no contact holds her: the
         // composers read the book again instead of offering the old copy.
         let after = ask(&mut running);
@@ -1001,9 +1005,12 @@ fn a_delete_answered_after_close_stays_deleted_and_says_nothing() {
         until("the list", &heard, |h| rows(h) == 12);
         let rui = row_named(&heard, "Rui Pinto").id;
         // The delete is on its way when the space closes.
+        running.wait(30, space.delete(vec![rui])).unwrap();
+        until("the lane", &heard, |h| lane_now(h).is_some());
+        let token = lane_now(&heard).unwrap().token;
         let deleting = Arc::clone(&space);
         std::thread::spawn(move || {
-            let _ = futures::executor::block_on(deleting.delete(vec![rui]));
+            let _ = futures::executor::block_on(deleting.lane_ended(token));
         });
         running.wait(30, async { reaching.recv().await }).unwrap();
         space.close();
@@ -1029,6 +1036,36 @@ fn a_delete_answered_after_close_stays_deleted_and_says_nothing() {
         let _second = open_contacts(&mut running, &again);
         until("the second space", &again, all_listed);
         assert_eq!(rows(&again), 11, "{mode:?}: the delete stayed");
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_delete_the_lane_holds_goes_when_the_space_closes_or_the_app_quits() {
+    let _demo = demo_lock();
+    for quits in [false, true] {
+        let mut running = Running::open(BOTH[0]);
+        let (heard, space) = space(&mut running);
+        running
+            .wait(30, space.delete(vec![row_named(&heard, "Rui Pinto").id]))
+            .unwrap();
+        until("the lane", &heard, |h| lane_now(h).is_some());
+        let mail = Arc::clone(&running.mail);
+        if !quits {
+            space.close();
+        }
+        // The quit waits for a delete on its way, whoever started it.
+        running.wait(30, mail.prepare_to_quit()).unwrap();
+        let held = running
+            .wait(30, mail.suggest_recipients("rui".into(), Vec::new(), None))
+            .unwrap();
+        let kept = held
+            .iter()
+            .find(|one| one.name.as_deref() == Some("Rui Pinto"));
+        assert!(
+            kept.is_none_or(|one| one.accounts.is_empty()),
+            "quits {quits}: {held:?}"
+        );
         running.mail.close();
     }
 }
@@ -1066,9 +1103,12 @@ fn a_delete_answered_after_close_still_tells_the_composers() {
             .unwrap();
         until("the list", &heard, |h| rows(h) == 12);
         let mara = row_named(&heard, "Mara").id;
+        running.wait(30, space.delete(vec![mara])).unwrap();
+        until("the lane", &heard, |h| lane_now(h).is_some());
+        let token = lane_now(&heard).unwrap().token;
         let deleting = Arc::clone(&space);
         std::thread::spawn(move || {
-            let _ = futures::executor::block_on(deleting.delete(vec![mara]));
+            let _ = futures::executor::block_on(deleting.lane_ended(token));
         });
         running.wait(30, async { reaching.recv().await }).unwrap();
         space.close();

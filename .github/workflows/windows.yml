@@ -126,6 +126,7 @@ jobs:
           cargo +stable-x86_64-pc-windows-gnu test -p mailrs --bin penguin-mail -- --test-threads=1
           # The client crate's suite, which holds the check of the Windows locale.
           cargo +stable-x86_64-pc-windows-gnu test -p mailrs-client
+          cargo +stable-x86_64-pc-windows-gnu test -p mailrs-ai batch_tests
       # A test that aborts the process loses its captured output, so a failed
       # suite runs the GTK checks again with their output shown.
       - name: Show the GTK checks' output

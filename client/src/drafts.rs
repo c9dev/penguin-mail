@@ -3,13 +3,15 @@
 //! for its hour is called back before the composer may touch it, or the
 //! server would send it beside whatever the person does here.
 
+use std::sync::Arc;
+
 use mailrs_domain::translate::{gettext, with_reason};
 use mailrs_domain::{AccountId, MessageMeta, Target};
 use mailrs_store::outbox::Queued;
 use mailrs_sync::outbox::Reopened;
 
 use crate::compose::Draft;
-use crate::core::Core;
+use crate::core::{Core, Waiting};
 
 /// A draft ready for a composer, and what the composer must know about it.
 #[derive(Debug)]
@@ -18,11 +20,33 @@ pub struct Reopening {
     /// The row of a held message called back for this composer. Closed
     /// unchanged, the composer hands it back to the server.
     pub reopened: Option<i64>,
+    /// The Send Later row the composer holds open. The pass that sends what
+    /// is due leaves the row alone until this drops with the composer.
+    pub open_row: Option<OpenRow>,
     /// Why the draft shows read-only, and the conversation whose Cancel
     /// Send the banner offers, when the server lets it be canceled.
     pub locked: Option<(String, Option<Target>)>,
     /// The Send Later list changed while this opened.
     pub scheduled_changed: bool,
+}
+
+/// A Send Later row a composer holds open. Dropping it lets the queue have
+/// the row again, whichever way the composer went.
+pub struct OpenRow {
+    outbox: Arc<Waiting>,
+    id: i64,
+}
+
+impl std::fmt::Debug for OpenRow {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_tuple("OpenRow").field(&self.id).finish()
+    }
+}
+
+impl Drop for OpenRow {
+    fn drop(&mut self) {
+        self.outbox.close_composer(self.id);
+    }
 }
 
 /// Why a draft would not open. Empty `words` has nothing to tell.
@@ -143,8 +167,13 @@ pub async fn reopen(
         ..Found::default()
     };
     let send_at = waiting.as_ref().map(|row| row.send_at);
-    if let Some(row) = waiting.filter(|row| row.held.is_some()) {
+    let mut open_row = None;
+    if let Some(row) = waiting {
         let (outbox, id) = (core.outbox(), row.id);
+        open_row = Some(OpenRow {
+            outbox: Arc::clone(&outbox),
+            id,
+        });
         match core.call(async move { outbox.reopen_held(id).await }).await {
             Ok(answer) => called_back(answer, &row, account_id, &mut found)?,
             Err(err) => return Err(could_not(&err)),
@@ -173,6 +202,7 @@ pub async fn reopen(
     Ok(Reopening {
         draft,
         reopened: found.reopened,
+        open_row,
         locked: found.locked,
         scheduled_changed: found.scheduled_changed,
     })

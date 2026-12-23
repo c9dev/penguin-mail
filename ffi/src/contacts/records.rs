@@ -532,6 +532,36 @@ pub struct MergePageData {
     pub which: Vec<ContactChoiceData>,
     pub delete: String,
     pub keeps: ContactCardData,
+    /// What the kept contact takes from the other, or none.
+    pub added: Option<ContactMovedData>,
+    /// What the other holds and the kept one does not take, or none.
+    pub left_out: Option<ContactMovedData>,
+}
+
+/// Some of what one contact of a merge holds.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ContactMovedData {
+    pub title: String,
+    pub lines: Vec<ContactMovedLineData>,
+}
+
+/// One thing that moves in a merge, or stays behind: the value over its
+/// label.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ContactMovedLineData {
+    pub value: String,
+    pub label: String,
+}
+
+fn moved(moved: pairs::Moved) -> ContactMovedData {
+    ContactMovedData {
+        title: moved.title,
+        lines: moved
+            .lines
+            .into_iter()
+            .map(|(value, label)| ContactMovedLineData { value, label })
+            .collect(),
+    }
 }
 
 fn merge(page: MergePage) -> MergePageData {
@@ -542,6 +572,8 @@ fn merge(page: MergePage) -> MergePageData {
         which: choices(page.which),
         delete: page.delete,
         keeps: card(page.keeps),
+        added: page.added.map(moved),
+        left_out: page.left_out.map(moved),
     }
 }
 

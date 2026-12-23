@@ -11,7 +11,7 @@ use mailrs_client::settings::{AccountUse, Change};
 use mailrs_domain::translate::{fill, gettext};
 
 use super::changes::{EventChangeOutcome, outcome};
-use super::details::desktop_zone;
+use mailrs_client::calendar::draft::local_zone;
 use super::drag::EventSpanData;
 use super::page::{CalendarHandle, Closable, OpenCalendar};
 use super::records::{EventSpotData, EventTypeData, EventTypeKind};
@@ -127,7 +127,7 @@ impl OpenCalendar {
 
     /// What the popover for `quick` shows, kept under a fresh token.
     fn quick_data(&self, quick: Quick) -> QuickEventData {
-        let (when, ghost) = quick.when(TypeChoice::Event, today(), desktop_zone());
+        let (when, ghost) = quick.when(TypeChoice::Event, today(), local_zone());
         let lines = quick::choice_lines(&quick.choices);
         let calendars = quick
             .choices
@@ -182,7 +182,7 @@ impl CalendarHandle {
     ) -> Result<Option<QuickEventData>, FfiError> {
         self.on_open(move |owned, open| {
             Box::pin(async move {
-                let zone = desktop_zone();
+                let zone = local_zone();
                 let (start, end) = match (span, day.as_deref()) {
                     (Some(span), _) => (span.start, span.end),
                     (None, Some(day)) => {
@@ -226,7 +226,7 @@ impl CalendarHandle {
                 let Some(held) = quicks.get(&token) else {
                     return QuickWhenData::closed();
                 };
-                let (words, ghost) = held.quick.when(kind.into(), today(), desktop_zone());
+                let (words, ghost) = held.quick.when(kind.into(), today(), local_zone());
                 QuickWhenData {
                     words,
                     ghost: ghost_of(ghost),
@@ -250,7 +250,7 @@ impl CalendarHandle {
                 let Some(held) = open.quicks.borrow_mut().remove(&token) else {
                     return EventChangeOutcome::Failed;
                 };
-                let zone = desktop_zone();
+                let zone = local_zone();
                 let draft = held.quick.drafted(
                     usize::try_from(calendar).unwrap_or(0),
                     title.trim().to_string(),

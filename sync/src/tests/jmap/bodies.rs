@@ -9,7 +9,7 @@ use crate::services::jmap::numbered_for_tests as numbered;
 /// A message with a text body and one PDF file.
 fn with_file(message_id: &str) -> Vec<u8> {
     format!(
-        "From: Ada Lovelace <ada@example.com>\r\nTo: me@example.com\r\nSubject: Report\r\nMessage-ID: <{message_id}>\r\n\
+        "From: Ada Lovelace <ada@example.com>\r\nTo: me@example.com\r\nSubject: Report\r\nReply-To: desk@example.org\r\nMessage-ID: <{message_id}>\r\n\
          MIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=\"b\"\r\n\r\n\
          --b\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nSee the report.\r\n\
          --b\r\nContent-Type: application/pdf; name=\"report.pdf\"\r\nContent-Disposition: attachment; filename=\"report.pdf\"\r\n\
@@ -95,6 +95,8 @@ async fn a_structure_carries_the_text_and_leaves_the_file_on_the_server() {
     assert!(file.attachment);
     assert_eq!(file.filename.as_deref(), Some("report.pdf"));
     assert_eq!(file.data, None);
+    let reply_to = mailrs_mime::body(&parts).provenance.reply_to.unwrap();
+    assert_eq!(reply_to[0].email, "desk@example.org");
 }
 
 #[tokio::test]

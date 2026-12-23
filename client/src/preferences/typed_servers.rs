@@ -7,6 +7,8 @@ use mailrs_domain::translate::{fill, gettext, with_reason};
 use mailrs_domain::{Account, Provider};
 use mailrs_store::services::{FoundService, ServiceKind};
 
+use crate::core::Core;
+
 use super::account::{TypedServer, typed_changes, typed_server};
 
 /// One server's three fields: the words over them and what they hold.
@@ -72,7 +74,8 @@ pub fn sheet(account: &Account, found: &[FoundService]) -> Sheet {
 /// The servers to check and keep, calendar first. A change to the user
 /// name or a password typed again counts as much as a new address: the
 /// server is checked with it. An address left as it was, with no password
-/// typed, is left alone, and so is a calendar account's own server.
+/// typed, is left alone, and so is a calendar account's own server. An
+/// address the person emptied comes back empty, for [`keep`] to drop.
 pub fn wanted(
     account: &Account,
     found: &[FoundService],
@@ -105,6 +108,21 @@ pub fn wanted(
             server(ServiceKind::CardDav, contacts),
         ],
     )
+}
+
+/// Checks `server` with its login and keeps it when it answers, or stops
+/// using the one the account had when its address was emptied.
+pub async fn keep(core: &Core, account: &Account, server: TypedServer) -> anyhow::Result<()> {
+    if server.url.is_empty() {
+        return core.drop_server(account.clone(), server.kind).await;
+    }
+    core.use_typed_server(
+        account.clone(),
+        server.kind,
+        server.url,
+        (server.user, server.password),
+    )
+    .await
 }
 
 /// What the sheet says when a server was not taken.

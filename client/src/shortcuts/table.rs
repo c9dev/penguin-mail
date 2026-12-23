@@ -580,6 +580,11 @@ pub static SHORTCUTS: &[Shortcut] = &[
     },
     Shortcut {
         section: Section::Calendar,
+        description: || gettext("Show tasks"),
+        keys: &[main("<Alt>4", "win.show-tasks")],
+    },
+    Shortcut {
+        section: Section::Calendar,
         description: || gettext("Show contacts"),
         keys: &[main("<Alt>3", "win.show-contacts")],
     },

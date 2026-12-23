@@ -16,6 +16,10 @@ use mailrs_domain::invitation::Answer;
 use mailrs_domain::{AccountId, EpochMillis};
 use mailrs_store::event_reminders::{Key, Logged};
 
+/// The least time an event counts as lasting, so one with no length still
+/// has its start to remind at.
+const SHORTEST: EpochMillis = 5 * MINUTE;
+
 pub const MINUTE: EpochMillis = 60_000;
 
 /// How far ahead the scheduler reads the calendar. Google allows a
@@ -80,6 +84,9 @@ pub fn plan(
             continue;
         }
         let (starts, ends) = span(occurrence, &calendar.zone);
+        // An event with no length is over the moment it starts, and its
+        // reminder "at the start" would never go up.
+        let ends = ends.max(starts + SHORTEST);
         if ends <= now {
             continue;
         }
@@ -208,7 +215,9 @@ fn span(occurrence: &Occurrence, zone: &str) -> (EpochMillis, EpochMillis) {
     if !occurrence.event.all_day {
         return (occurrence.start, occurrence.end);
     }
-    let tz: chrono_tz::Tz = zone.parse().unwrap_or(chrono_tz::UTC);
+    let tz: chrono_tz::Tz = zone
+        .parse()
+        .unwrap_or_else(|_| mailrs_domain::calendar::local::zone());
     let local_midnight = |at: EpochMillis| -> EpochMillis {
         DateTime::from_timestamp_millis(at)
             .and_then(|utc| utc.date_naive().and_hms_opt(0, 0, 0))
@@ -509,6 +518,53 @@ mod tests {
             five_pm + 7 * HOUR,
             "the day starts at midnight in Lisbon"
         );
+    }
+
+    #[test]
+    fn an_all_day_reminder_on_a_calendar_with_no_zone_counts_from_midnight_where_the_computer_is() {
+        let work = Calendar {
+            zone: String::new(),
+            ..calendar(Vec::new())
+        };
+        let thursday: EpochMillis = 1_790_208_000_000;
+        let mut offsite = meeting(
+            "offsite",
+            thursday,
+            thursday + DAY,
+            Some(vec![minutes(420)]),
+        );
+        offsite.event = Arc::new(Event {
+            all_day: true,
+            zone: "UTC".into(),
+            ..(*offsite.event).clone()
+        });
+        // Midnight on Thursday in New York is 04:00 UTC; 420 minutes before is 21:00 UTC.
+        let reminder: EpochMillis = 1_790_197_200_000;
+        let new_york = chrono_tz::America::New_York;
+        let (before, due) = mailrs_domain::calendar::local::pinned(new_york, || {
+            (
+                run(
+                    std::slice::from_ref(&offsite),
+                    &work,
+                    &nothing(),
+                    reminder - MIN,
+                ),
+                run(std::slice::from_ref(&offsite), &work, &nothing(), reminder),
+            )
+        });
+        assert!(before.post.is_empty());
+        assert_eq!(posted(&due), vec![("offsite".to_string(), 420)]);
+    }
+
+    #[test]
+    fn a_reminder_at_the_start_of_an_event_with_no_length_goes_up() {
+        let work = calendar(vec![minutes(0)]);
+        let pill = [meeting("pill", TWO_PM, TWO_PM, None)];
+        let before = run(&pill, &work, &nothing(), TWO_PM - MIN);
+        assert!(before.post.is_empty());
+        assert_eq!(before.next, Some(TWO_PM));
+        let due = run(&pill, &work, &nothing(), TWO_PM);
+        assert_eq!(posted(&due), vec![("pill".to_string(), 0)]);
     }
 
     #[test]

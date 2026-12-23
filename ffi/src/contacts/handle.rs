@@ -110,6 +110,10 @@ impl OwnerPort {
 }
 
 impl Port for OwnerPort {
+    fn storing(&self) -> Option<mailrs_client::sending::Busy> {
+        Some(self.owned.upgrade()?.sending.storing())
+    }
+
     fn load(&self) -> Answer<'_, Result<Stored, String>> {
         Box::pin(async move {
             let owned = self.owned.upgrade().ok_or("Contacts closed")?;
@@ -329,6 +333,31 @@ impl Owned {
             .changed(crate::events::EngineEvent::ContactsChanged);
     }
 
+    /// Sends the delete the lane of `run` holds, before its window or the
+    /// app goes. A quit waits for it, since the count is taken here and not
+    /// when the job first runs.
+    fn let_deletes_go(self: &Rc<Self>, run: Rc<Run>) {
+        if !run.holds_deletes() {
+            return;
+        }
+        let storing = self.sending.storing();
+        let owned = Rc::clone(self);
+        self.tasks.spawner().spawn(Box::pin(async move {
+            run.send_held_deletes().await;
+            drop(storing);
+            owned.contacts_added();
+            owned.reload_contacts();
+        }));
+    }
+
+    /// [`Owned::let_deletes_go`] for every open Contacts.
+    pub(crate) fn let_all_deletes_go(self: &Rc<Self>) {
+        let open: Vec<_> = self.contacts_open.borrow().values().cloned().collect();
+        for run in open.iter().filter_map(|contacts| contacts.run()) {
+            self.let_deletes_go(run);
+        }
+    }
+
     /// Every open Contacts reads the book again.
     pub(crate) fn reload_contacts(&self) {
         let open: Vec<_> = self.contacts_open.borrow().values().cloned().collect();
@@ -532,18 +561,21 @@ impl ContactsHandle {
         .await
     }
 
-    /// Closes the space: answers still on their way are dropped.
+    /// Closes the space: answers still on their way are dropped, and a
+    /// delete the lane holds goes to its account.
     pub fn close(&self) {
         let Some(mail) = self.mail.upgrade() else {
             return;
         };
         let key = self.key;
         mail.post(move |owned| {
-            if let Some(open) = owned.contacts_open.borrow_mut().remove(&key) {
+            let open = owned.contacts_open.borrow_mut().remove(&key);
+            if let Some(open) = open {
                 super::commands::forget();
                 open.closed.set(true);
                 if let Some(run) = open.run() {
                     run.close();
+                    owned.let_deletes_go(run);
                 }
             }
         });

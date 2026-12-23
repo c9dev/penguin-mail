@@ -45,7 +45,7 @@ pub fn spaces(accounts: &[Account], current: Space) -> Spaces {
     }
 }
 
-/// The counts the Mail and Calendar toggles carry. Each counts only
+/// The counts the Mail, Calendar and Tasks toggles carry. Each counts only
 /// while the other space shows, since the space on screen already shows
 /// its own numbers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -54,10 +54,13 @@ pub struct SpaceBadges {
     pub mail: i64,
     /// Invitations waiting for the person's answer.
     pub calendar: i64,
+    /// Open tasks due today or before.
+    pub tasks: i64,
 }
 
-pub fn space_badges(on_screen: Space, unread: i64, waiting: i64) -> SpaceBadges {
+pub fn space_badges(on_screen: Space, unread: i64, waiting: i64, due: i64) -> SpaceBadges {
     SpaceBadges {
+        tasks: if on_screen != Space::Tasks { due } else { 0 },
         mail: if on_screen != Space::Mail { unread } else { 0 },
         calendar: if on_screen != Space::Calendar {
             waiting
@@ -84,6 +87,13 @@ pub fn toggle_name(space: Space, count: i64) -> String {
         (Space::Mail, false) => gettext("Mail"),
         (Space::Calendar, false) => gettext("Calendar"),
         (Space::Contacts, _) => gettext("Contacts"),
+        (Space::Tasks, false) => gettext("Tasks"),
+        (Space::Tasks, true) => fill_plural(
+            "Tasks, {count} due",
+            "Tasks, {count} due",
+            count as usize,
+            &values,
+        ),
         (Space::Mail, true) => fill_plural(
             "Mail, {count} unread",
             "Mail, {count} unread",
@@ -206,16 +216,24 @@ mod tests {
 
     #[test]
     fn mail_shows_its_unread_only_while_the_calendar_shows() {
-        let badges = space_badges(Space::Calendar, 12, 3);
+        let badges = space_badges(Space::Calendar, 12, 3, 4);
         assert_eq!(badges.mail, 12);
         assert_eq!(badges.calendar, 0);
     }
 
     #[test]
     fn the_calendar_shows_what_waits_only_while_mail_shows() {
-        let badges = space_badges(Space::Mail, 12, 3);
+        let badges = space_badges(Space::Mail, 12, 3, 4);
         assert_eq!(badges.mail, 0);
         assert_eq!(badges.calendar, 3);
+    }
+
+    #[test]
+    fn tasks_show_what_is_due_only_while_another_space_shows() {
+        assert_eq!(space_badges(Space::Mail, 12, 3, 4).tasks, 4);
+        assert_eq!(space_badges(Space::Tasks, 12, 3, 4).tasks, 0);
+        assert_eq!(toggle_name(Space::Tasks, 4), "Tasks, 4 due");
+        assert_eq!(toggle_name(Space::Tasks, 0), "Tasks");
     }
 
     #[test]

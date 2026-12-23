@@ -52,6 +52,18 @@ mac_has = [
     "This file could not be read.",
 ]
 
+[files."app/src/app/notifications.rs"]
+why = "missing (large): the Tasks space, see Follow-ups in docs/macos-native.md."
+missing = [
+    "Mark Done",
+]
+
+[files."app/src/app/task_reminders.rs"]
+why = "missing (large): the Tasks space, see Follow-ups in docs/macos-native.md."
+missing = [
+    "Task: {title}",
+]
+
 [files."app/src/app/updates.rs"]
 why = "linux_only: the AppImage update check is listed as Linux only in docs/macos-native.md."
 linux_only = [
@@ -161,12 +173,6 @@ mac_has = [
     "{account} is added",
 ]
 
-[files."app/src/ui/add_account/routes.rs"]
-why = "linux_only: the note for an account that reads mail through GNOME Online Accounts."
-linux_only = [
-    "Filters, aliases and the automatic reply aren't available this way.",
-]
-
 [files."app/src/ui/assistant.rs"]
 why = "mac_has: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift, ApprovalCard.swift and TurnView.swift; a tool step shows its input and result there without the Input and Result headings."
 mac_has = [
@@ -185,6 +191,14 @@ mac_has = [
 why = "mac_has: Settings > AI > MCP Servers lists, adds, edits, tests and removes servers with words from client::preferences::ai::mcp (Settings/McpGroup.swift, McpServerSheet.swift); removal asks first instead of a Removed toast."
 mac_has = [
     "Removed {server}",
+]
+
+[files."app/src/ui/assistant_prefs.rs"]
+why = "linux_only: the snap package sets up Claude Code its own way."
+linux_only = [
+    "Open Guide",
+    "Set Up Claude Code in the Snap",
+    "Start a local model server or open Claude Subscription for snap setup.",
 ]
 
 [files."app/src/ui/autocomplete.rs"]
@@ -234,6 +248,14 @@ mac_has = [
     "{count} hidden calendar",
 ]
 
+[files."app/src/ui/calendar/task_lane.rs"]
+why = "missing (large): the Tasks space, see Follow-ups in docs/macos-native.md."
+missing = [
+    "Mark done",
+    "Mark done: {title}",
+    "{count} more",
+]
+
 [files."app/src/ui/color_picker.rs"]
 why = "linux_only: the color picker serves only the GTK theme gallery's Customize editor (app/src/ui/theme_gallery.rs); GTK themes have no Mac counterpart."
 linux_only = [
@@ -254,7 +276,7 @@ mac_has = [
 ]
 
 [files."app/src/ui/composer/mod.rs"]
-why = "mac_has: fields, Format menu, Markdown, templates, Send Later, masked/suffix From, Security menu and drafts are in macos/Sources/PenguinMailUI/Compose (ComposeView, FormatMenu, SecurityMenu, TemplateMenu), the reply quote in the body with Format > Remove Quoted Text and the forwarded original under the editor (ForwardedOriginal), the Format menu's Font, Size, Text Color, Highlight Color, Underline and Alignment (FormatMenu.swift, ffi text_picks and BodySpan), and the files line, with GTK tooltip/key wording differing ('{file}, preview' for Open {file})."
+why = "mac_has: fields, Format menu, Markdown, templates, Send Later, masked/suffix From, Security menu and drafts are in macos/Sources/PenguinMailUI/Compose (ComposeView, FormatMenu, SecurityMenu, TemplateMenu), the reply quote in the body with Format > Remove Quoted Text and the forwarded original under the editor (ForwardedOriginal), the Format menu's Font, Size, Text Color, Highlight Color, Underline and Alignment (FormatMenu.swift, ffi text_picks and BodySpan), and the files line, with GTK tooltip/key wording differing ('{file}, preview' for Open {file}). missing (small each): the file still being read, the Reply-To note, a Send Later hour that passed or was dropped, and a template without its pictures."
 mac_has = [
     "Add a Link",
     "Add a recipient this computer can encrypt to.",
@@ -266,7 +288,6 @@ mac_has = [
     "Carbon copy",
     "Cc/Bcc",
     "Code (Ctrl+E)",
-    "Could not read the file: {reason}",
     "Formatting",
     "Hide Cc and Bcc",
     "Images",
@@ -284,6 +305,13 @@ mac_has = [
     "Show Cc and Bcc",
     "Strikethrough (Ctrl+Shift+X)",
     "Underline (Ctrl+U)",
+]
+missing = [
+    "Its time has passed. Send it now or pick a new time.",
+    "Reading {file}",
+    "Replies to this message go to {address}, not to {sender}.",
+    "Saved as a draft. Choose Send Later again to send it signed or encrypted.",
+    "Template saved without its pictures",
 ]
 
 [files."app/src/ui/composer/richbuffer.rs"]
@@ -353,7 +381,7 @@ mac_has = [
 ]
 
 [files."app/src/ui/conversation.rs"]
-why = "mac_has: toolbar, menu bar (ffi/src/commands.rs via MenuBar.swift), row menu (Commands.swift), ManySelected.swift, SenderPopover.swift (VIP), UnsubscribeSheet.swift, ConversationView.swift (images), QueuedCard/Queued.swift (Outbox), RemindSheet.swift, Message > Flag Color with Rust's keys (MenuBar.swift); linux_only: Customize Toolbar is an owner-decided difference; missing: the Tags picker for accounts with tags (Outlook categories, window.rs tag_popover_for), which the Mac never offers though ffi gates CommandId::Tag. The Message menu's Flag Color carries Option-Command-1 to 7 from Rust's table (flag_color_commands, MenuBar.swift) in place of the GTK tooltips."
+why = "mac_has: toolbar, menu bar (ffi/src/commands.rs via MenuBar.swift), row menu (Commands.swift), ManySelected.swift, SenderPopover.swift (VIP), UnsubscribeSheet.swift, ConversationView.swift (images), QueuedCard/Queued.swift (Outbox), RemindSheet.swift, Message > Flag Color with Rust's keys (MenuBar.swift); linux_only: Customize Toolbar is an owner-decided difference; missing: the Tags picker for accounts with tags (Outlook categories, window.rs tag_popover_for), which the Mac never offers though ffi gates CommandId::Tag. The Message menu's Flag Color carries Option-Command-1 to 7 from Rust's table (flag_color_commands, MenuBar.swift) in place of the GTK tooltips. missing (large): Add Task, with the Tasks space."
 linux_only = [
     "Customize Toolbar…",
 ]
@@ -382,6 +410,12 @@ mac_has = [
     "Several Conversations Selected",
     "Unflag (Ctrl+Shift+L)",
     "{color} (Ctrl+Alt+{number})",
+]
+missing = [
+    "Add Task",
+    "Add Task…",
+    "Add a task for this message",
+    "Task Added",
 ]
 
 [files."app/src/ui/goa_page.rs"]
@@ -427,6 +461,56 @@ mac_has = [
 why = "linux_only: 'All Files' is the GTK file chooser's filter name; mac_has: key and certificate import in macos/Sources/PenguinMailUI/Settings/KeyImportSheet.swift."
 linux_only = [
     "All Files",
+]
+
+[files."app/src/ui/message_actions.rs"]
+why = "missing (medium): message actions, in Settings > Reading and the message menus."
+missing = [
+    "Add Action",
+    "Another action has that name",
+    "Could not run {action}: {reason}",
+    "Could not start {action}: {reason}",
+    "Edit Action",
+    "Edit {action}",
+    "Give the action a name",
+    "Hands the newest message of the open conversation to the program with the event test, and shows what it answered. Nothing it asks for is done.",
+    "It worked and asked for nothing",
+    "It worked and asked for: {changes}",
+    "It worked and said: {said}",
+    "It worked and said: {said}. It asked for: {changes}",
+    "Message Actions",
+    "Off in this package: {sandbox} keeps Penguin Mail from starting programs on your computer. Install Penguin Mail another way to use message actions.",
+    "Open a conversation in the window first, to test with its newest message",
+    "Programs a message can be handed to from its menu. The program gets the message as an .eml file in place of %f, a JSON payload on its input, and its headers in variables that start with PENGUIN_MAIL_. An encrypted message is handed over as it arrived, still encrypted.",
+    "Remove {action}",
+    "Send Test Message",
+    "Test Result",
+    "Testing {action}…",
+    "The command runs on this computer with no shell, as in file-message --to support %f. Put NAME=value in front for the environment. Exit status 0 means it worked.",
+    "Turn {action} On or Off",
+    "draft a reply",
+    "label {label}",
+    "mark as junk",
+    "mark as not junk",
+    "mark read",
+    "mark unread",
+    "move to {folder}",
+    "remind you {when}",
+    "take off label {label}",
+    "take off the flag",
+    "the message is gone",
+    "{action} failed with status {code}",
+    "{action} failed with status {code}: {reason}",
+    "{action} took too long and was stopped",
+    "{action} was stopped",
+    "{color} flag",
+]
+
+[files."app/src/ui/mod.rs"]
+why = "missing (small): asking before Escape throws away a signature, template or automatic reply."
+missing = [
+    "Discard Changes?",
+    "What you wrote has not been saved.",
 ]
 
 [files."app/src/ui/notices.rs"]
@@ -517,7 +601,7 @@ linux_only = [
     "Command copied",
     "Copy Command",
     "Install the Sandbox Tools",
-    "Or install Penguin Mail from <a href=\"https://flathub.org/apps/io.github.c9dev.penguin-mail\">Flathub</a> or the <a href=\"https://snapcraft.io/penguin-mail\">Snap Store</a>, which need no setup.",
+    "Or install the Flatpak from the <a href=\"https://github.com/c9dev/penguin-mail#install\">Penguin Mail install page</a> or the app from the <a href=\"https://snapcraft.io/penguin-mail\">Snap Store</a>, which need no setup.",
     "Penguin Mail opens every message in a sandbox made with Bubblewrap. Install the bubblewrap and xdg-dbus-proxy packages, then choose Check Again.",
     "Penguin Mail opens every message in a sandbox, and this system lets an app start one only when it is allowed. Run this in a terminal once to allow this copy, then choose Check Again.",
     "The sandbox still cannot start",
@@ -544,6 +628,120 @@ why = "mac_has: macos/Sources/PenguinMailUI/Main/SmartMailboxSheet.swift with wo
 mac_has = [
     "Condition",
     "Matches",
+]
+
+[files."app/src/ui/tasks/make.rs"]
+why = "missing (large): the Tasks space, see Follow-ups in docs/macos-native.md."
+missing = [
+    "Add Task",
+    "List",
+    "New Task",
+    "Task",
+]
+
+[files."app/src/ui/tasks/menus.rs"]
+why = "missing (large): the Tasks space, see Follow-ups in docs/macos-native.md."
+missing = [
+    "Hour",
+    "Minute",
+    "Pick a date",
+    "Pick a time",
+    "Set",
+]
+
+[files."app/src/ui/tasks/mod.rs"]
+why = "missing (large): the Tasks space, see Follow-ups in docs/macos-native.md."
+missing = [
+    "Add a task",
+    "Add a task, such as “Call the bank Friday 10:00 #work”",
+    "All Tasks",
+    "Change Color",
+    "Could not load tasks: {reason}",
+    "Could not save the task: {reason}",
+    "Delete List",
+    "Due {day}",
+    "From Mail",
+    "Moved {count} task to today",
+    "New List",
+    "Rename List",
+    "Search tasks",
+    "Search tasks and people",
+    "Show Lists",
+    "Show Task",
+    "Upcoming",
+    "What was read",
+    "free from {from} to {to}",
+    "{count} task",
+]
+
+[files."app/src/ui/tasks/pane.rs"]
+why = "missing (large): the Tasks space, see Follow-ups in docs/macos-native.md."
+missing = [
+    "Add a step",
+    "Close task",
+    "Delete Task",
+    "Delete task",
+    "From this message",
+    "List",
+    "Mark done when I reply",
+    "Moved to the list “{name}”",
+    "Next week",
+    "Open Message",
+    "Pick a date…",
+    "Pick a time…",
+    "Remind me",
+    "Remove step",
+    "Remove step: {title}",
+    "Repeat",
+    "Steps",
+    "Task",
+    "Task name",
+    "This message is gone. The task keeps the sender and the subject.",
+]
+
+[files."app/src/ui/tasks/rows.rs"]
+why = "missing (large): the Tasks space, see Follow-ups in docs/macos-native.md."
+missing = [
+    "Add a task above, or make one from a message.",
+    "Add one above, or press Add Task on a message.",
+    "Change Date",
+    "Change date: {title}",
+    "Mark done",
+    "Mark done: {title}",
+    "Mark not done",
+    "Mark not done: {title}",
+    "Move to Today",
+    "Move to Tomorrow",
+    "Move to tomorrow: {title}",
+    "No task matches",
+    "No tasks here",
+    "Nothing done yet",
+    "Nothing left for today",
+    "Show Upcoming",
+    "Tasks you tick off stay here for 30 days.",
+    "Try a word from the task, or the name of the person who wrote to you.",
+    "{count} task is coming up.",
+    "{done} of {total}",
+]
+
+[files."app/src/ui/tasks/side.rs"]
+why = "missing (large): the Tasks space, see Follow-ups in docs/macos-native.md."
+missing = [
+    "All Tasks",
+    "Deleted the list “{name}”",
+    "From Mail",
+    "New List",
+    "Rename List",
+    "Renamed to “{name}”",
+    "The {count} task in this list is deleted with it. You can undo this right after.",
+    "Upcoming",
+    "{name}, {count} task",
+]
+
+[files."app/src/ui/templates.rs"]
+why = "mac_has: a template that cannot be saved stays open with the reason (SettingsModel.swift)."
+mac_has = [
+    "Could not save the template: {reason}",
 ]
 
 [files."app/src/ui/theme_gallery.rs"]
@@ -631,8 +829,14 @@ linux_only = [
     "Pull to check for mail",
 ]
 
+[files."app/src/ui/thread_row.rs"]
+why = "missing (large): the Tasks space, see Follow-ups in docs/macos-native.md."
+missing = [
+    "Has a task",
+]
+
 [files."app/src/ui/toolbar/customize.rs"]
-why = "linux_only: no Customize Toolbar dialog on the Mac is an owner-decided difference in docs/macos-native.md."
+why = "linux_only: no Customize Toolbar dialog on the Mac is an owner-decided difference in docs/macos-native.md. missing (large): the Tasks space, see Follow-ups in docs/macos-native.md."
 linux_only = [
     "Choose buttons, then drag them or use the arrows to change their order.",
     "Customize Toolbar",
@@ -641,9 +845,12 @@ linux_only = [
     "Labels or Move to Folder",
     "Mark Read or Unread",
 ]
+missing = [
+    "Add Task",
+]
 
 [files."app/src/ui/window.rs"]
-why = "linux_only: GTK header-bar menu button, Customize Toolbar and Donate are owner-decided differences in docs/macos-native.md, and the demo title is window chrome; mac_has: account adding, sign-in toasts, removal with held-back mail (ffi/src/account_menu.rs), Messages That Will Not Download (SidebarMenus.swift), API-off and calendar consent, Move to, VIPs, Detach/Dock and the rest exist in Swift or come from ffi words, and the Tags picker for Outlook tags (TagsButton in LabelPicker.swift, rows from client::filing::picker::tags)."
+why = "linux_only: GTK header-bar menu button, Customize Toolbar and Donate are owner-decided differences in docs/macos-native.md, and the demo title is window chrome; mac_has: account adding, sign-in toasts, removal with held-back mail (ffi/src/account_menu.rs), Messages That Will Not Download (SidebarMenus.swift), API-off and calendar consent, Move to, VIPs, Detach/Dock and the rest exist in Swift or come from ffi words, and the Tags picker for Outlook tags (TagsButton in LabelPicker.swift, rows from client::filing::picker::tags). missing: tasks done by a reply (large, with Tasks), and Forward waiting for the message to load (small)."
 linux_only = [
     "Customize Toolbar…",
     "Main Menu",
@@ -662,6 +869,13 @@ mac_has = [
     "The calendar and contacts of {account} are connected.",
     "This copy of Penguin Mail was built without Google sign-in.",
     "Turn On the {service}",
+]
+missing = [
+    "Could not load the message, so it was not forwarded.",
+    "Loading the message to forward…",
+    "Sent. Task done: {task}",
+    "Sent. {count} task done",
+    "The message did not load, so there is nothing to reply to yet",
 ]
 
 [files."app/src/ui/window/attachments.rs"]
@@ -717,10 +931,23 @@ mac_has = [
 ]
 
 [files."app/src/ui/window/invitation.rs"]
-why = "mac_has: replies and Propose New Time with the organizer line are in EventCard.swift and InvitationActions.swift, errors in Rust words."
+why = "mac_has: replies and Propose New Time with the organizer line are in EventCard.swift and InvitationActions.swift, errors in Rust words. missing (small): asking before No to All Events declines a series."
 mac_has = [
     "Nobody",
     "The organizer decides. {organizer} hears what you suggest.",
+]
+missing = [
+    "Decline all {count} meetings of this series?",
+    "Decline every meeting of this series?",
+]
+
+[files."app/src/ui/window/message_actions.rs"]
+why = "missing (medium): message actions, in Settings > Reading and the message menus."
+missing = [
+    "Could not open the reply: {reason}",
+    "Running {action}…",
+    "{action} found no label or folder named “{name}”",
+    "{action} is done",
 ]
 
 [files."app/src/ui/window/message_menu.rs"]

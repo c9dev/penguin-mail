@@ -41,6 +41,7 @@ mod mac_text_keys;
 #[cfg(target_os = "macos")]
 pub use mac_text_keys::install as mac_text_keys_install;
 pub mod manage_folders;
+pub mod message_actions;
 pub mod narrow_header;
 pub mod notices;
 pub mod own_project;
@@ -65,6 +66,7 @@ pub mod signature_paste;
 pub mod signature_preview;
 pub mod smart_editor;
 pub mod switch_jmap;
+mod tasks;
 pub mod templates;
 pub mod texture;
 pub mod theme_gallery;
@@ -74,6 +76,7 @@ pub mod thread_row;
 pub mod tile_grid;
 pub mod toolbar;
 pub mod translation;
+mod undo_lane;
 pub mod unsubscribe;
 pub mod vacation;
 pub mod welcome;
@@ -240,38 +243,51 @@ pub fn header_least(header: &impl IsA<gtk::Widget>) -> (i32, i32) {
 }
 
 /// Lays `card` above the conversation page in the page's own column: as
-/// wide as the page's text at most, with the page's room at each side,
-/// which shrinks at the page's narrow width as the page's does. The bin
-/// returned is the band to show, hide and pack; `class` styles it.
-pub fn page_column(card: &impl IsA<gtk::Widget>, class: &str) -> adw::BreakpointBin {
-    use adw::prelude::BreakpointBinExt;
-    use mailrs_client::render::{PAGE_MAX_WIDTH, PAGE_NARROW, PAGE_NARROW_SIDE, PAGE_SIDE};
-    let width = PAGE_MAX_WIDTH - 2 * PAGE_SIDE;
-    let clamp = adw::Clamp::builder()
+/// wide as the page's text at most, with the page's room at each side. The
+/// clamp returned is the band to show, hide and pack; `class` styles it.
+/// It grows with the card's words. Pack it in a box [`narrow_with_page`]
+/// watches, which gives it the page's room on a narrow page.
+pub fn page_column(card: &impl IsA<gtk::Widget>, class: &str) -> adw::Clamp {
+    let width = mailrs_client::render::PAGE_MAX_WIDTH;
+    adw::Clamp::builder()
         .child(card)
         .maximum_size(width)
         .tightening_threshold(width)
-        .margin_start(PAGE_SIDE)
-        .margin_end(PAGE_SIDE)
-        .build();
-    // A breakpoint bin asks for a minimum size of its own; the band's
-    // content sets its real height.
-    let bin = adw::BreakpointBin::builder()
-        .child(&clamp)
-        .width_request(1)
-        .height_request(1)
+        .unit(adw::LengthUnit::Px)
+        .css_classes(["page-column", class])
         .visible(false)
+        .build()
+}
+
+/// Marks `column` with the `narrow` class while it is as narrow as the
+/// width at which the page in it takes less room at its sides.
+///
+/// A breakpoint bin tells its parent the height of one line whatever its
+/// words need, so it holds nothing here: an empty one watches the width.
+pub fn narrow_with_page(column: &gtk::Box) {
+    use adw::prelude::BreakpointBinExt;
+    let watch = adw::BreakpointBin::builder()
+        .child(&gtk::Box::default())
+        .width_request(1)
+        .height_request(0)
         .build();
-    bin.add_css_class(class);
-    if let Ok(condition) = adw::BreakpointCondition::parse(&format!("max-width: {PAGE_NARROW}px")) {
+    let condition = format!("max-width: {}px", mailrs_client::render::PAGE_NARROW);
+    if let Ok(condition) = adw::BreakpointCondition::parse(&condition) {
         let narrow = adw::Breakpoint::new(condition);
-        narrow.add_setters(&[
-            (&clamp, "margin-start", PAGE_NARROW_SIDE),
-            (&clamp, "margin-end", PAGE_NARROW_SIDE),
-        ]);
-        bin.add_breakpoint(narrow);
+        let (on, off) = (column.downgrade(), column.downgrade());
+        narrow.connect_apply(move |_| {
+            if let Some(column) = on.upgrade() {
+                column.add_css_class("narrow");
+            }
+        });
+        narrow.connect_unapply(move |_| {
+            if let Some(column) = off.upgrade() {
+                column.remove_css_class("narrow");
+            }
+        });
+        watch.add_breakpoint(narrow);
     }
-    bin
+    column.prepend(&watch);
 }
 
 /// A toast that shows `text` as written. libadwaita reads a toast's title
@@ -279,6 +295,57 @@ pub fn page_column(card: &impl IsA<gtk::Widget>, class: &str) -> adw::Breakpoint
 /// typed as "tom&jerry" or a server's error, would leave the toast blank.
 pub fn toast(text: &str) -> adw::Toast {
     adw::Toast::new(&window::toast_title(text))
+}
+
+/// Follows the input method's unfinished word in `entry`. While it is
+/// there, a key belongs to the input method: Enter accepts a candidate,
+/// Backspace corrects it and Escape cancels it. A handler in the capture
+/// phase runs ahead of the text widget that asks the input method, so it
+/// must let such a key through.
+pub fn track_preedit(entry: &gtk::Entry) -> std::rc::Rc<std::cell::Cell<bool>> {
+    use adw::prelude::*;
+    let composing = std::rc::Rc::new(std::cell::Cell::new(false));
+    if let Some(text) = entry.delegate().and_downcast::<gtk::Text>() {
+        let flag = std::rc::Rc::clone(&composing);
+        text.connect_preedit_changed(move |_, preedit| flag.set(!preedit.is_empty()));
+    }
+    composing
+}
+
+/// Makes `dialog` ask "Discard Changes?" before it goes while `changed`
+/// says there is something to lose. A plain dialog closes on Escape, and
+/// the words of a template or an automatic reply went with it. Close the
+/// dialog with `force_close` once what it holds is saved.
+pub fn confirm_discard(dialog: &adw::Dialog, changed: impl Fn() -> bool + 'static) {
+    use adw::prelude::*;
+    use mailrs_domain::translate::gettext;
+    dialog.set_can_close(false);
+    dialog.connect_close_attempt(move |dialog| {
+        if !changed() {
+            dialog.force_close();
+            return;
+        }
+        // An alert dialog closes itself in its own handler, which runs next.
+        glib::signal::signal_stop_emission_by_name(dialog, "close-attempt");
+        let ask = adw::AlertDialog::new(
+            Some(&gettext("Discard Changes?")),
+            Some(&gettext("What you wrote has not been saved.")),
+        );
+        ask.add_responses(&[
+            ("keep", &gettext("Keep Editing")),
+            ("discard", &gettext("Discard")),
+        ]);
+        ask.set_response_appearance("discard", adw::ResponseAppearance::Destructive);
+        ask.set_default_response(Some("keep"));
+        ask.set_close_response("keep");
+        let held = dialog.downgrade();
+        ask.connect_response(Some("discard"), move |_, _| {
+            if let Some(dialog) = held.upgrade() {
+                dialog.force_close();
+            }
+        });
+        ask.present(Some(dialog));
+    });
 }
 
 /// An action row that shows its title and subtitle as written. A row
@@ -598,6 +665,27 @@ pub fn passing_popover(
         glib::idle_add_local_once(move || popover.unparent());
     });
     popover
+}
+
+/// Whether a single-letter key may act on the page behind `root`: no dialog
+/// is up, and the focus is neither in a text field nor in a popover. The
+/// mail, calendar, contacts and tasks pages all ask this, since a dialog
+/// sits inside the window and the window's keys run before it.
+pub fn letters_free(root: Option<gtk::Root>) -> bool {
+    use adw::prelude::AdwWindowExt;
+    let Some(root) = root else {
+        return true;
+    };
+    if root
+        .downcast_ref::<adw::Window>()
+        .is_some_and(|window| window.visible_dialog().is_some())
+    {
+        return false;
+    }
+    root.focus().is_none_or(|focus| {
+        !(focus.is::<gtk::Text>() || focus.is::<gtk::TextView>() || focus.is::<gtk::Editable>())
+            && focus.ancestor(gtk::Popover::static_type()).is_none()
+    })
 }
 
 /// Widget checks, run from the one GTK test (`composer::richbuffer`).

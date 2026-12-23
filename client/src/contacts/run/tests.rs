@@ -327,7 +327,11 @@ async fn deleting_says_what_went_and_undo_puts_it_back() {
     run.reload().await;
     let priya = key_of(&run, "Priya Raman");
     run.delete(vec![priya]).await;
-    assert_eq!(stored_names(&port), ["Ada Lovelace", "Zed Zimmer"]);
+    assert_eq!(
+        stored_names(&port).len(),
+        3,
+        "the account keeps it until Undo has had its time"
+    );
     let lane = desk.lane_now().expect("the lane says it");
     assert_eq!(lane.words, "Deleted Priya Raman from Work.");
     assert!(lane.undo);
@@ -411,7 +415,7 @@ async fn deleting_rows_by_id_takes_the_contact_each_row_shows() {
         .collect();
     assert_eq!(rows.len(), 2);
     run.delete_rows(rows).await;
-    assert_eq!(stored_names(&port), ["Priya Raman"]);
+    assert_eq!(desk.last_list().rows.len(), 1);
     let lane = desk.lane_now().expect("the lane says it");
     assert!(
         lane.words.starts_with("Deleted Ada Lovelace from Work"),
@@ -426,7 +430,7 @@ async fn deleting_rows_by_id_takes_the_contact_each_row_shows() {
 }
 
 #[tokio::test]
-async fn deleting_several_stops_at_a_failure_and_undo_restores_the_ones_done() {
+async fn a_refused_delete_comes_back_and_the_lane_says_why() {
     let (run, port, desk) = over(&PEOPLE);
     run.reload().await;
     let (ada, priya, zed) = (
@@ -436,35 +440,22 @@ async fn deleting_several_stops_at_a_failure_and_undo_restores_the_ones_done() {
     );
     port.store.refuse.borrow_mut().insert(priya.1.clone());
     run.delete(vec![ada, priya, zed]).await;
-    assert_eq!(stored_names(&port), ["Priya Raman", "Zed Zimmer"]);
+    assert!(desk.last_list().rows.is_empty());
+    let token = desk.lane_now().unwrap().token;
+    run.lane_ended(token).await;
+    assert_eq!(stored_names(&port), ["Priya Raman"]);
+    let rows = desk.last_list().rows;
+    assert_eq!(rows.len(), 1, "the one that stayed is on screen again");
     let lane = desk.lane_now().unwrap();
     assert_eq!(
         lane.words,
-        "Deleted Ada Lovelace from Work. the server said no"
+        "1 contact could not be deleted: the server said no"
     );
-    assert!(lane.undo);
-    run.undo().await;
-    assert_eq!(
-        stored_names(&port),
-        ["Ada Lovelace", "Priya Raman", "Zed Zimmer"]
-    );
-}
-
-#[tokio::test]
-async fn a_failure_with_nothing_deleted_says_so_without_undo() {
-    let (run, port, desk) = over(&PEOPLE);
-    run.reload().await;
-    let ada = key_of(&run, "Ada Lovelace");
-    port.store.refuse.borrow_mut().insert(ada.1.clone());
-    run.delete(vec![ada]).await;
-    let lane = desk.lane_now().unwrap();
-    assert_eq!(lane.words, "the server said no");
     assert!(!lane.undo);
-    assert_eq!(stored_names(&port).len(), 3);
 }
 
 #[tokio::test]
-async fn a_new_lane_replaces_the_old_one_and_its_undo() {
+async fn a_new_lane_sends_the_delete_the_old_one_held() {
     let (run, port, desk) = over(&PEOPLE);
     run.reload().await;
     run.delete(vec![key_of(&run, "Ada Lovelace")]).await;
@@ -472,22 +463,24 @@ async fn a_new_lane_replaces_the_old_one_and_its_undo() {
     run.delete(vec![key_of(&run, "Priya Raman")]).await;
     let second = desk.lane_now().unwrap();
     assert_ne!(first.token, second.token);
+    assert_eq!(stored_names(&port), ["Priya Raman", "Zed Zimmer"]);
     // The first lane's timer fires late: the second lane stays.
-    run.lane_ended(first.token);
+    run.lane_ended(first.token).await;
     assert_eq!(desk.lane_now(), Some(second));
     // Undo takes back the second delete only.
     run.undo().await;
     assert_eq!(stored_names(&port), ["Priya Raman", "Zed Zimmer"]);
+    assert_eq!(desk.last_list().rows.len(), 2);
 }
 
 #[tokio::test]
-async fn the_lane_ends_after_ten_seconds() {
+async fn the_delete_goes_when_the_lane_ends_after_ten_seconds() {
     let (run, port, desk) = over(&PEOPLE);
     run.reload().await;
     run.delete(vec![key_of(&run, "Ada Lovelace")]).await;
     let lane = desk.lane_now().unwrap();
     assert_eq!(lane.seconds, 10);
-    run.lane_ended(lane.token);
+    run.lane_ended(lane.token).await;
     assert_eq!(desk.lane_now(), None);
     // Undo is gone with the lane.
     run.undo().await;
@@ -569,13 +562,49 @@ async fn merging_deletes_one_and_undo_restores_it() {
     run.show_list(List::SameAddress).await;
     let id = desk.last_list().rows[0].id.clone();
     run.merge(&id).await;
-    assert_eq!(stored_names(&port).len(), 1);
+    assert_eq!(stored_names(&port).len(), 2, "the delete waits for the lane");
     assert_eq!(
         desk.lane_now().unwrap().words,
         "Deleted Jonas Weber from Work. J. Weber is the contact Work keeps."
     );
     run.undo().await;
     assert_eq!(stored_names(&port).len(), 2);
+}
+
+#[tokio::test]
+async fn a_merge_gives_the_kept_contact_what_only_the_other_holds() {
+    let (run, port, desk) = over(&same_address());
+    {
+        let conn = port.store.conn.lock().unwrap();
+        let mut all = address_book::list(&conn).unwrap();
+        for c in &mut all {
+            match c.name.as_deref() {
+                Some("Jonas Weber") => {
+                    c.details.birthday = "1990-04-12".into();
+                    c.details.notes = "Plays the cello".into();
+                }
+                _ => c.organization = Some("Fernwood".into()),
+            }
+        }
+        address_book::save(&conn, &all).unwrap();
+    }
+    run.reload().await;
+    run.show_list(List::SameAddress).await;
+    let id = desk.last_list().rows[0].id.clone();
+    let PageData::Merge(page) = desk.last_page() else {
+        panic!("the merge page shows");
+    };
+    let added = page.added.expect("the page says what moves");
+    assert_eq!(added.title, "Added from J. Weber");
+    assert_eq!(added.lines, [("Fernwood".into(), "Organization".into())]);
+    assert_eq!(page.left_out, None);
+    run.merge(&id).await;
+    run.lane_ended(desk.lane_now().unwrap().token).await;
+    let left = port.store.stored();
+    assert_eq!(left.len(), 1);
+    assert_eq!(left[0].name.as_deref(), Some("Jonas Weber"));
+    assert_eq!(left[0].organization.as_deref(), Some("Fernwood"));
+    assert_eq!(left[0].details.birthday, "1990-04-12", "its own stays");
 }
 
 #[tokio::test]
@@ -830,32 +859,92 @@ async fn an_edit_that_changes_no_birthday_does_not() {
 }
 
 #[tokio::test]
+async fn a_delete_that_went_takes_its_birthday_off_the_calendar() {
+    let (run, port, desk) = over(&[]);
+    address_book::save(
+        &port.store.conn.lock().unwrap(),
+        &with_birthday("1990-01-01"),
+    )
+    .unwrap();
+    run.reload().await;
+    run.delete(vec![key_of(&run, "Ada Lovelace")]).await;
+    let held = count(&desk, birthdays);
+    run.lane_ended(desk.lane_now().unwrap().token).await;
+    assert!(
+        count(&desk, birthdays) > held,
+        "the calendar reads again once the contact is gone"
+    );
+}
+
+#[tokio::test]
 async fn every_write_tells_the_composers() {
     let (run, _port, desk) = over(&PEOPLE);
     run.reload().await;
     assert_eq!(count(&desk, changed), 0);
     run.delete(vec![key_of(&run, "Zed Zimmer")]).await;
+    run.lane_ended(desk.lane_now().unwrap().token).await;
     assert_eq!(count(&desk, changed), 1);
-    run.undo().await;
-    assert_eq!(count(&desk, changed), 2);
     run.begin_new().await;
     run.save_form(named("Nina New"), PhotoChange::Keep, 1).await;
-    assert_eq!(count(&desk, changed), 3);
+    assert_eq!(count(&desk, changed), 2);
 }
 
 #[tokio::test]
-async fn a_write_answered_after_the_run_closed_stays_written_and_says_nothing() {
+async fn a_delete_the_lane_holds_goes_when_the_window_closes_and_says_nothing() {
     let (run, port, desk) = over(&PEOPLE);
     run.reload().await;
-    let ada = key_of(&run, "Ada Lovelace");
+    run.delete(vec![key_of(&run, "Ada Lovelace")]).await;
+    assert!(run.holds_deletes());
+    let before = desk.drawn.borrow().len();
+    run.close();
+    run.send_held_deletes().await;
+    assert!(!run.holds_deletes());
+    assert_eq!(stored_names(&port), ["Priya Raman", "Zed Zimmer"]);
+    assert_eq!(desk.drawn.borrow().len(), before);
+}
+
+#[tokio::test]
+async fn a_save_that_ends_after_another_form_opened_leaves_that_form_alone() {
+    let (run, port, desk) = over(&PEOPLE);
+    run.reload().await;
+    let (ada, zed) = (key_of(&run, "Ada Lovelace"), key_of(&run, "Zed Zimmer"));
+    run.begin_edit(Some(ada)).await;
+    let PageData::Form(open) = desk.last_page() else {
+        panic!("the form opens");
+    };
+    let mut values = open.values;
+    values.name = "Ada L".into();
     let gate = port
         .store
         .hold
         .borrow_mut()
         .insert(Rc::new(tokio::sync::Notify::new()))
         .clone();
+    let saving = run.save_form(values, PhotoChange::Keep, 1);
+    let moving = async {
+        run.begin_edit(Some(zed.clone())).await;
+        run.form_changed(true);
+        gate.notify_one();
+    };
+    tokio::join!(saving, moving);
+    assert!(stored_names(&port).contains(&"Ada L".to_string()));
+    assert_eq!(run.with(|s| s.pane.clone()), Pane::Edit(zed));
+    assert!(run.with(|s| s.form_dirty), "its typing is still unsaved");
+}
+
+#[tokio::test]
+async fn a_write_answered_after_the_run_closed_stays_written_and_says_nothing() {
+    let (run, port, desk) = over(&PEOPLE);
+    run.reload().await;
+    run.delete(vec![key_of(&run, "Ada Lovelace")]).await;
+    let gate = port
+        .store
+        .hold
+        .borrow_mut()
+        .insert(Rc::new(tokio::sync::Notify::new()))
+        .clone();
+    let deleting = run.send_held_deletes();
     let before = desk.drawn.borrow().len();
-    let deleting = run.delete(vec![ada]);
     let closing = async {
         run.close();
         gate.notify_one();

@@ -34,7 +34,6 @@ mailrs-discover.workspace = true
 chrono.workspace = true
 # The zone the Mac is set to, which an event in another zone names beside
 # its time.
-iana-time-zone = "0.1"
 chrono-tz.workspace = true
 uniffi.workspace = true
 # The own-thread executor, and the answer each call awaits.

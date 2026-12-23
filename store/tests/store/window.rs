@@ -109,3 +109,18 @@ fn a_thread_the_sweep_trimmed_is_no_longer_whole() {
     assert!(!messages::is_whole(&conn, id, "t1").unwrap());
     assert!(!messages::is_whole(&conn, id, "unknown").unwrap());
 }
+
+/// The draft counts for nothing in the list order, but a reply being
+/// written to an old conversation must not leave with it.
+#[test]
+fn a_recent_draft_keeps_its_old_thread_from_pruning() {
+    let (conn, id) = db();
+    store(
+        &conn,
+        &[
+            meta(id, "a", "t1", 100, &[]),
+            meta(id, "draft", "t1", 5_000, &["DRAFT"]),
+        ],
+    );
+    assert!(window::prune_window(&conn, id, 1_000).unwrap().is_empty());
+}

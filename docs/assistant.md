@@ -25,7 +25,7 @@ assistant on the right. Ask it about your mail in plain words:
 - "Rename my Receipts label to Money/Receipts and make it green."
 - "Add Priya Shah, priya@fernwood.example, to my contacts."
 - "Always load images from Trail Notes."
-- "Save this thread as an mbox in my Documents folder."
+- "Save this thread as an mbox."
 
 Choose the assistant's default account under **Preferences > Accounts > Defaults by Task**. New drafts follow **Assistant Actions**, replies follow **Replies**, forwards follow **Forwards**, and new events follow **Calendar Events**. Naming an account in your request takes precedence. Existing drafts and events keep their accounts.
 
@@ -52,6 +52,16 @@ delete a stuck message from the Outbox. It lists your reminders, moves
 one to a new time, or cancels it and puts the conversation back in the
 inbox. It lists muted mail and your smart mailboxes, and unmutes.
 
+It works with your tasks: it lists them, adds one on its own or from a
+message, changes its day, reminder, repeat, notes, checklist or list, and
+ticks it. "What do I need to do this week?" and "Remind me to pay this
+bill" both work. A change shows the same Undo as on the Tasks page.
+
+It can run your rules on mail you already have, as Run Rule Now does. It
+counts first, and the question names each rule and how many messages it
+would change. It can also list mail by the last message you received, so
+your own replies do not move a conversation up.
+
 It looks after what you keep, too: it renames, recolours and deletes
 labels, changes and deletes smart mailboxes, saves and deletes templates,
 adds and changes Google contacts, and keeps the list of senders whose
@@ -60,9 +70,8 @@ permission, which Penguin Mail asks for the first time.
 
 It exports mail as a file: conversations as one mbox file, which other
 mail programs import, or one message as an .eml file. The file goes in
-your Downloads folder unless you name another place. A file already in
-Downloads keeps its name and the new one gets a number; a file you named
-is replaced only after the question says so.
+your Downloads folder. A file already there keeps its name and the new
+one gets a number; an export never replaces a file.
 
 It reads an attachment as text when the file is plain text, a web page or
 a PDF. PDFs need `pdftotext`, which the `poppler-utils` package installs;
@@ -423,6 +432,26 @@ the aliases with the version each points at today, and the dated ids for
 pinning one. Penguin Mail reads that list from the catalog the CLI keeps,
 so it matches whatever version you have.
 
+#### Claude Code in the snap
+
+Copy your native Linux Claude Code executable into the snap's common data
+folder and sign in from the snap shell. All snap revisions share the
+executable, and Claude Code stores its sign-in in the snap's home folder.
+These commands assume Penguin Mail has been opened once and Claude Code's
+native installer put `claude` in `~/.local/bin`.
+
+```sh
+mkdir -p ~/snap/penguin-mail/common/.local/bin
+cp -nL ~/.local/bin/claude ~/snap/penguin-mail/common/.local/bin/claude
+snap run --shell penguin-mail -c '"$SNAP_USER_COMMON/.local/bin/claude" auth login'
+```
+
+Open **Preferences → AI** again and press **Use** next to Claude Code
+under **Found on This Computer**. If you previously used a copy in the
+snap's home folder, press **Use** again to save the common path. To update
+the copy after updating your regular Claude Code installation, run the
+copy command without `-n`.
+
 ### Grok, GitHub Copilot and OpenCode
 
 Each of these is a program you install and sign in to once (`grok login`,
@@ -551,17 +580,19 @@ too.
 ## Other AI apps
 
 Claude Desktop, Claude Code and other MCP apps on your computer can use
-your mail, calendar and contacts through Penguin Mail. It is off until you
+your mail, calendar, contacts and tasks through Penguin Mail. It is off until you
 turn on **Let Other AI Apps Use Penguin Mail** on the AI page, which then
 shows the settings to paste into the app, with a copy button.
 
 With it on, such an app can list your accounts, list and search mail, read
 conversations and attachments, send mail (a reply or a forward too), archive,
 trash, flag, mark read or unread, label, mute and delete mail forever,
-read and change calendar events, answer invitations, and search, add, change
-and delete contacts. **Nothing asks first**, whatever Ask Before Acting says,
+read and change calendar events, answer invitations, search, add, change
+and delete contacts, list, add, change, tick and delete tasks, and list your
+rules and run them on mail you already have. **Nothing asks first**, whatever Ask Before Acting says,
 and it acts as you. A message it sends can be undone for the Undo Send delay.
-It cannot attach a file from your disk, change settings, or reach anything
+It cannot attach a file from your disk, change settings, make or delete a
+rule, or reach anything
 outside those tools.
 
 The app starts `penguin-mail --mcp`, which relays to the running Penguin
@@ -580,7 +611,8 @@ By default, the assistant asks you before it:
 
 - sends mail, now or later,
 - turns an automatic reply on or off,
-- creates or deletes a rule,
+- creates or deletes a rule, or runs rules on mail you already have,
+- deletes a task,
 - blocks a sender or sorts one into a category,
 - creates a label that an account lacks, when it labels mail by name
   (say no, and it labels only the mail in accounts that have the label),
@@ -672,7 +704,8 @@ installed (`sudo apt install bubblewrap`). Inside the sandbox, the command:
 - cannot see your home folder, so it has no access to your mail, your
   keys, your settings or any of your files;
 - cannot reach the internet unless you turn on **Allow Network** for that
-  skill;
+  skill, and even then cannot make a Unix socket, so it cannot reach the
+  display or the programs that listen on abstract sockets (Linux);
 - is stopped after 60 seconds, and the assistant reads at most 1 MB of
   what it prints.
 

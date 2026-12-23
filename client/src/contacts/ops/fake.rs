@@ -121,6 +121,10 @@ impl Port for Fake {
         fields: ContactFields,
     ) -> Result<Permitted<Contact>> {
         self.calls.borrow_mut().push(format!("update {resource}"));
+        let gate = self.hold.borrow_mut().take();
+        if let Some(gate) = gate {
+            gate.notified().await;
+        }
         // The service stores what it changed.
         let mut contact = address_book::list(&self.conn.lock().unwrap())?
             .into_iter()

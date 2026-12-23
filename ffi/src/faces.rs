@@ -12,7 +12,7 @@ use std::rc::Rc;
 use std::time::{Instant, SystemTime};
 
 use mailrs_client::assistant::sources::web::{Guard, page_client};
-use mailrs_client::logos::{Cache, Entry, fetch, wanted};
+use mailrs_client::logos::{Cache, Entry, Fetched, fetch, wanted};
 use mailrs_client::photos::{self, Files};
 use mailrs_discover::RealNet;
 
@@ -102,15 +102,20 @@ async fn face(owned: &Rc<Owned>, email: &str, dmarc_passed: bool) -> Option<Face
                 return None;
             }
             let asked = domain.clone();
-            let svg = core
+            let fetched = core
                 .call(async move {
                     let net = RealNet::new()?;
                     let client = page_client(Guard::system(false)).map_err(anyhow::Error::msg)?;
                     Ok::<_, anyhow::Error>(fetch(&net, &client, &asked).await)
                 })
-                .await
-                .ok()
-                .flatten();
+                .await;
+            // A lookup that failed leaves what is kept as it is, so being
+            // offline for a moment does not take a logo away.
+            let svg = match fetched {
+                Ok(Fetched::Logo(svg)) => Some(svg),
+                Ok(Fetched::NoLogo) => None,
+                Ok(Fetched::Failed) | Err(_) => return None,
+            };
             let put = cache.clone();
             let kept = domain.clone();
             let stored = core

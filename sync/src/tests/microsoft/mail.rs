@@ -419,6 +419,68 @@ async fn a_large_message_reads_by_its_structure_with_part_paths() {
 }
 
 #[tokio::test]
+async fn a_large_message_keeps_the_address_its_sender_asked_replies_to_go_to() {
+    let h = outlook().await;
+    let id = h.fake.deliver(
+        &h.fake.folder_id("inbox"),
+        FakeMail {
+            reply_to: Some("customer@example.org"),
+            ..fresh()
+        },
+    );
+    let parts = h.sync.services().mail.fetch_structure(&id).await.unwrap();
+    let reply_to = mailrs_mime::body(&parts).provenance.reply_to.unwrap();
+    assert_eq!(reply_to.len(), 1);
+    assert_eq!(reply_to[0].email, "customer@example.org");
+}
+
+/// A body read by its structure, as the prefetch and the code reader ask
+/// for it, still says which checks the message passed and how to leave
+/// its list.
+#[tokio::test]
+async fn a_message_read_by_its_structure_keeps_what_its_headers_say() {
+    let h = outlook().await;
+    let id = h.fake.deliver(
+        &h.fake.folder_id("inbox"),
+        FakeMail {
+            reply_to: Some("customer@example.org"),
+            ..fresh()
+        },
+    );
+    let header = |name: &str, value: &str| mailrs_graph::Header {
+        name: name.into(),
+        value: value.into(),
+    };
+    h.fake.with(|s| {
+        s.messages
+            .get_mut(&id)
+            .unwrap()
+            .message
+            .internet_message_headers = Some(vec![
+            header(
+                "Authentication-Results",
+                "spf=pass (sender IP is 192.0.2.1)\r\n smtp.mailfrom=example.com; dkim=pass\r\n (signature was verified) header.d=example.com;dmarc=pass",
+            ),
+            header("List-Unsubscribe", "<https://news.example/u>"),
+            header("List-Unsubscribe-Post", "List-Unsubscribe=One-Click"),
+            header("Reply-To", "=?utf-8?q?Someone?= <written@example.org>"),
+        ]);
+    });
+    let parts = h.sync.services().mail.fetch_structure(&id).await.unwrap();
+    let body = mailrs_mime::body(&parts);
+    let checks = body.provenance.authentication.unwrap();
+    assert_eq!(checks.dkim, ["example.com"]);
+    assert_eq!(
+        body.list_unsubscribe.as_deref(),
+        Some("<https://news.example/u>")
+    );
+    assert!(body.one_click_unsubscribe);
+    let reply_to = body.provenance.reply_to.unwrap();
+    assert_eq!(reply_to.len(), 1);
+    assert_eq!(reply_to[0].email, "customer@example.org");
+}
+
+#[tokio::test]
 async fn the_grant_decides_what_is_withheld() {
     let h = outlook().await;
     assert!(h.sync.services().withheld().is_empty());
@@ -564,4 +626,23 @@ async fn a_failed_folder_listing_does_not_stop_the_inbox() {
     h.sync.services().mail.check_now();
     h.look().await;
     assert!(h.stored(&id).await);
+}
+
+/// A flag set elsewhere on a message in a folder of your own arrives once
+/// the folder is open, though no message came or went and no count moved.
+#[tokio::test]
+async fn a_flag_set_elsewhere_in_an_opened_own_folder_arrives() {
+    let h = outlook().await;
+    h.sync.services().mail.set_window_open(true);
+    let projects = h.fake.add_folder("Projects", None);
+    let id = h.fake.deliver(&projects, fresh());
+    h.bootstrap_all().await;
+    h.look().await;
+    h.sync.follow_mailbox(&projects).await.unwrap();
+    assert!(h.stored(&id).await);
+    assert!(!h.held(&id).await.keywords.contains(&FLAGGED.to_string()));
+    h.fake.mark(&id, None, Some(true));
+    h.sync.services().mail.check_now();
+    h.look().await;
+    assert!(h.held(&id).await.keywords.contains(&FLAGGED.to_string()));
 }

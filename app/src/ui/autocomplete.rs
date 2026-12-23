@@ -105,20 +105,25 @@ fn attach_with(
 
     let keys = gtk::EventControllerKey::new();
     keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+    let composing = crate::ui::track_preedit(entry);
     let weak = Rc::downgrade(&completion);
     keys.connect_key_pressed(move |_, key, _, _| {
         let Some(c) = weak.upgrade() else {
             return glib::Propagation::Proceed;
         };
-        if !c.popover.is_visible() {
+        // Enter and the arrows belong to an input method composing a word.
+        if composing.get() || !c.popover.is_visible() {
             return glib::Propagation::Proceed;
         }
         match key {
             gdk::Key::Down => c.step(1),
             gdk::Key::Up => c.step(-1),
             gdk::Key::Return | gdk::Key::KP_Enter | gdk::Key::Tab => {
-                let index = c.list.selected_row().map_or(0, |r| r.index() as usize);
-                c.accept(index);
+                // No row selected: the entry takes the key as it always did.
+                let Some(row) = c.list.selected_row() else {
+                    return glib::Propagation::Proceed;
+                };
+                c.accept(row.index() as usize);
             }
             gdk::Key::Escape => c.popover.popdown(),
             _ => return glib::Propagation::Proceed,
@@ -177,7 +182,20 @@ impl Completion {
         for contact in &found {
             self.list.append(&row(contact, from));
         }
-        self.list.select_row(self.list.row_at_index(0).as_ref());
+        // A whole address the person typed is theirs to keep: it selects its
+        // own row if it is listed, and none if it is not, so Enter takes
+        // what was typed rather than a longer address that starts with it.
+        let first = match mailrs_client::compose::is_address(token) {
+            true => found
+                .iter()
+                .position(|s| s.email.eq_ignore_ascii_case(token.trim())),
+            false => Some(0),
+        };
+        self.list.select_row(
+            first
+                .and_then(|at| self.list.row_at_index(at as i32))
+                .as_ref(),
+        );
         *self.shown.borrow_mut() = found;
         self.list
             .set_size_request(self.entry.width().clamp(360, 460), -1);
@@ -327,5 +345,56 @@ mod tests {
             picked_text("ann@example.com, Lo", "Love <love@example.com>"),
             "ann@example.com, Love <love@example.com>, "
         );
+    }
+}
+
+#[cfg(test)]
+pub(crate) mod checks {
+    use super::*;
+    use crate::ui::composer::fixes;
+
+    pub fn run() {
+        fixes::each(&[(
+            "Enter keeps a whole address that was typed",
+            enter_keeps_a_whole_address_that_was_typed,
+        )]);
+    }
+
+    fn enter_keeps_a_whole_address_that_was_typed() {
+        let entry = gtk::Entry::new();
+        let window = gtk::Window::builder().child(&entry).build();
+        window.present();
+        let known = Suggestion {
+            name: Some("Joe".into()),
+            email: "joe@firm.com.au".into(),
+            organization: None,
+            photo_file: None,
+            accounts: vec![1],
+            score: 1,
+            last_seen: 0,
+        };
+        attach(
+            &entry,
+            Rc::new(RefCell::new(Rc::new(vec![known]))),
+            Sending::default(),
+        );
+        entry.grab_focus();
+        fixes::spin(std::time::Duration::from_millis(100));
+        entry.set_text("joe@firm.com");
+        fixes::spin(std::time::Duration::from_millis(100));
+        let lists: Vec<gtk::ListBox> = fixes::descendants(entry.upcast_ref())
+            .into_iter()
+            .filter_map(|widget| widget.downcast::<gtk::ListBox>().ok())
+            .collect();
+        let list = lists.first().expect("the list of suggestions");
+        assert!(
+            list.row_at_index(0).is_some(),
+            "the longer address is listed"
+        );
+        assert!(
+            list.selected_row().is_none(),
+            "Enter would take the longer address"
+        );
+        window.destroy();
     }
 }

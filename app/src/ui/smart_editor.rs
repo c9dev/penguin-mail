@@ -333,11 +333,13 @@ pub fn present(
         .content_height(660)
         .child(&toolbar)
         .build();
-    let closer = dialog.clone();
+    let closer = dialog.downgrade();
     cancel.connect_clicked(move |_| {
-        closer.close();
+        if let Some(closer) = closer.upgrade() {
+            closer.close();
+        }
     });
-    let closer = dialog.clone();
+    let closer = dialog.downgrade();
     save.connect_clicked(move |_| {
         let result = SmartMailbox {
             trash_sent_without_asking: trash_sent.is_active(),
@@ -365,7 +367,9 @@ pub fn present(
             toasts.add_toast(crate::ui::toast(&why));
             return;
         }
-        closer.close();
+        if let Some(closer) = closer.upgrade() {
+            closer.close();
+        }
         on_save(result);
     });
     dialog.present(Some(parent));

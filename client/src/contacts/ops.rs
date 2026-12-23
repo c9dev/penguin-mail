@@ -6,8 +6,8 @@
 use std::path::PathBuf;
 
 use anyhow::{Result, anyhow};
-use mailrs_domain::contact::Changes;
-use mailrs_domain::translate::gettext;
+use mailrs_domain::contact::Field;
+use mailrs_domain::translate::{fill_plural, gettext};
 use mailrs_domain::{AccountId, EpochMillis};
 pub use mailrs_gmail::ContactFields;
 use mailrs_store::address_book::{self, Contact, Link};
@@ -142,32 +142,6 @@ pub fn random_uuid() -> String {
     )
 }
 
-/// Every field of `contact`, to write it again after a delete.
-pub fn fields_of(contact: &Contact) -> ContactFields {
-    let d = &contact.details;
-    let phones = if d.phones.is_empty() {
-        contact.phone.iter().cloned().collect()
-    } else {
-        d.phones.clone()
-    };
-    ContactFields {
-        name: contact.name.clone(),
-        organization: contact.organization.clone(),
-        emails: Some(contact.emails.clone()),
-        phones: Some(phones),
-        details: Changes {
-            birthday: Some(d.birthday.clone()),
-            notes: Some(d.notes.clone()),
-            addresses: Some(d.addresses.clone()),
-            urls: Some(d.urls.clone()),
-            groups: Some(d.groups.clone()),
-            dates: Some(d.dates.clone()),
-            custom: Some(d.custom.clone()),
-        },
-        ..Default::default()
-    }
-}
-
 /// The path of a CardDAV href, which a server may give whole or from `/`.
 fn path_of(href: &str) -> &str {
     href.split_once("://")
@@ -201,7 +175,8 @@ pub async fn save(
         return Ok(saved);
     }
     if original.is_none() {
-        fields.creation_key = Some(port.new_key());
+        // The form sends its own key; a person saved from mail has none.
+        fields.creation_key.get_or_insert_with(|| port.new_key());
         if fields.address_book.is_none() {
             let books = port.books(account).await?;
             // A contact put back after a delete goes to the book that held it.
@@ -233,111 +208,188 @@ pub async fn delete(port: &impl Port, contact: Contact) -> Result<()> {
     port.remove(contact).await
 }
 
-/// What Undo needs to put a deleted contact back: its photo, read before
-/// the delete removes the file, and the links the delete takes with it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Gone {
-    pub contact: Contact,
-    pub photo: Option<Vec<u8>>,
-    pub links: Vec<Link>,
-}
-
-/// Reads what [`restore`] needs, before `contact` is deleted.
-pub fn gone(port: &impl Port, contact: Contact, links: &[Link]) -> Gone {
-    let key = (contact.account_id, contact.resource.clone());
-    Gone {
-        photo: contact
-            .photo_file
-            .as_ref()
-            .and_then(|file| std::fs::read(port.photo_dir().join(file)).ok()),
-        links: links
-            .iter()
-            .filter(|l| l.a == key || l.b == key)
-            .cloned()
-            .collect(),
-        contact,
-    }
-}
-
-/// Puts a deleted contact back, and its links on the copy the server made.
-pub async fn restore(port: &impl Port, gone: Gone) -> Result<()> {
-    let Gone {
-        contact,
-        photo,
-        links,
-    } = gone;
-    let old = (contact.account_id, contact.resource.clone());
-    let saved = if port.demo() {
-        let saved = contact.clone();
-        port.write(move |c| address_book::save(c, &[contact]))
-            .await?;
-        saved
-    } else {
-        let mut fields = fields_of(&contact);
-        fields.photo = photo;
-        let account = contact.account_id;
-        save(port, account, None, fields, contact).await?
-    };
-    let new = (saved.account_id, saved.resource);
-    let links: Vec<Link> = links
-        .into_iter()
-        .map(|mut l| {
-            for side in [&mut l.a, &mut l.b] {
-                if *side == old {
-                    *side = new.clone();
-                }
-            }
-            l
-        })
-        .collect();
-    if !links.is_empty() {
-        port.write(move |c| links.iter().try_for_each(|l| address_book::link(c, l)))
-            .await?;
-    }
-    Ok(())
-}
-
-/// Puts several deleted contacts back, stopping at the first failure.
-pub async fn restore_all(port: &impl Port, gone: Vec<Gone>) -> Result<()> {
-    for one in gone {
-        restore(port, one).await?;
-    }
-    Ok(())
-}
-
-/// What deleting several contacts came to.
-pub struct Deleted {
-    /// The ones deleted, each with what Undo needs.
-    pub gone: Vec<Gone>,
-    /// Why it stopped, when it did.
-    pub failure: Option<String>,
-}
-
-/// Deletes `contacts` one after another, and stops at the first failure.
-pub async fn delete_many(port: &impl Port, contacts: Vec<Contact>, links: &[Link]) -> Deleted {
-    let mut gone_all = Vec::new();
-    let mut failure = None;
+/// Deletes `contacts` one after another. When the account refuses some, the
+/// answer says how many and why.
+pub async fn delete_all(port: &impl Port, contacts: Vec<Contact>) -> Option<String> {
+    let mut failed = 0;
+    let mut why = String::new();
     for contact in contacts {
-        let undo = gone(port, contact.clone(), links);
-        match delete(port, contact).await {
-            Ok(()) => gone_all.push(undo),
-            Err(err) => {
-                failure = Some(err.to_string());
-                break;
-            }
+        if let Err(err) = delete(port, contact).await {
+            failed += 1;
+            why = err.to_string();
         }
     }
-    Deleted {
-        gone: gone_all,
-        failure,
+    (failed > 0).then(|| {
+        fill_plural(
+            "{count} contact could not be deleted: {reason}",
+            "{count} contacts could not be deleted: {reason}",
+            failed,
+            &[("count", &failed.to_string()), ("reason", &why)],
+        )
+    })
+}
+
+/// What merging `drop` into `keep` does: the fields to write to `keep`,
+/// `keep` as it will stand, what it gains from `drop`, and the one-value
+/// fields where both have their own and `drop`'s is left out.
+pub struct Merged {
+    pub fields: ContactFields,
+    pub contact: Contact,
+    /// Label and value of each thing `keep` gains.
+    pub added: Vec<(String, String)>,
+    /// Label and value of what `drop` holds and `keep` does not take.
+    pub left_out: Vec<(String, String)>,
+}
+
+impl Merged {
+    pub fn changes_anything(&self) -> bool {
+        !self.added.is_empty()
     }
 }
 
-/// Deletes `drop`, the contact a merge does not keep.
-pub async fn merge(port: &impl Port, drop: Contact, links: &[Link]) -> Result<Gone> {
-    let undo = gone(port, drop.clone(), links);
-    delete(port, drop).await?;
-    Ok(undo)
+fn digits(number: &str) -> String {
+    number.chars().filter(char::is_ascii_digit).collect()
+}
+
+fn numbers_of(contact: &Contact) -> Vec<String> {
+    let d = &contact.details;
+    if d.phones.is_empty() {
+        contact.phone.iter().cloned().collect()
+    } else {
+        d.phones.clone()
+    }
+}
+
+/// Adds to `keep` whatever it lacks from `drop`, which the merge then
+/// deletes. A field that holds one value keeps `keep`'s, and `drop`'s goes
+/// on `left_out` to show.
+pub fn merge_into(keep: &Contact, drop: &Contact) -> Merged {
+    let mut contact = keep.clone();
+    let mut fields = ContactFields::default();
+    let mut added = Vec::new();
+    let mut left_out = Vec::new();
+    let mut emails = keep.emails.clone();
+    for email in &drop.emails {
+        if !emails.iter().any(|e| e.eq_ignore_ascii_case(email)) {
+            added.push((gettext("Email"), email.clone()));
+            emails.push(email.clone());
+        }
+    }
+    if emails.len() > keep.emails.len() {
+        contact.emails = emails.clone();
+        fields.emails = Some(emails);
+    }
+    let mut urls = keep.details.urls.clone();
+    for url in &drop.details.urls {
+        if !urls.contains(url) {
+            added.push((gettext("Website"), url.clone()));
+            urls.push(url.clone());
+        }
+    }
+    if urls.len() > keep.details.urls.len() {
+        contact.details.urls = urls.clone();
+        fields.details.urls = Some(urls);
+    }
+    // The dates and the fields the person named themselves.
+    let mut labelled = |mine: &[Field], theirs: &[Field]| -> Option<Vec<Field>> {
+        let mut all = mine.to_vec();
+        for field in theirs {
+            if !all.contains(field) {
+                added.push((field.label.clone(), field.value.clone()));
+                all.push(field.clone());
+            }
+        }
+        (all.len() > mine.len()).then_some(all)
+    };
+    if let Some(dates) = labelled(&keep.details.dates, &drop.details.dates) {
+        contact.details.dates = dates.clone();
+        fields.details.dates = Some(dates);
+    }
+    if let Some(custom) = labelled(&keep.details.custom, &drop.details.custom) {
+        contact.details.custom = custom.clone();
+        fields.details.custom = Some(custom);
+    }
+    let mut phones = numbers_of(keep);
+    let before = phones.len();
+    for number in numbers_of(drop) {
+        if !phones.iter().any(|p| digits(p) == digits(&number)) {
+            added.push((gettext("Phone"), number.clone()));
+            phones.push(number);
+        }
+    }
+    if phones.len() > before {
+        contact.phone = phones.first().cloned();
+        contact.details.phones = phones.clone();
+        fields.phones = Some(phones);
+    }
+    let mut addresses = keep.details.addresses.clone();
+    let before = addresses.len();
+    for address in &drop.details.addresses {
+        if !addresses.contains(address) {
+            let line = address
+                .iter()
+                .filter(|part| !part.is_empty())
+                .map(|part| part.replace('\n', ", "))
+                .collect::<Vec<_>>()
+                .join(", ");
+            added.push((gettext("Address"), line));
+            addresses.push(address.clone());
+        }
+    }
+    if addresses.len() > before {
+        contact.details.addresses = addresses.clone();
+        fields.details.addresses = Some(addresses);
+    }
+    let mut one = |label: String, mine: &str, theirs: &str| -> Option<String> {
+        if theirs.is_empty() || mine == theirs {
+            None
+        } else if mine.is_empty() {
+            added.push((label, theirs.to_string()));
+            Some(theirs.to_string())
+        } else {
+            left_out.push((label, theirs.to_string()));
+            None
+        }
+    };
+    if let Some(organization) = one(
+        gettext("Organization"),
+        keep.organization.as_deref().unwrap_or_default(),
+        drop.organization.as_deref().unwrap_or_default(),
+    ) {
+        contact.organization = Some(organization.clone());
+        fields.organization = Some(organization);
+    }
+    if let Some(birthday) = one(
+        gettext("Birthday"),
+        &keep.details.birthday,
+        &drop.details.birthday,
+    ) {
+        contact.details.birthday = birthday.clone();
+        fields.details.birthday = Some(birthday);
+    }
+    if let Some(notes) = one(gettext("Notes"), &keep.details.notes, &drop.details.notes) {
+        contact.details.notes = notes.clone();
+        fields.details.notes = Some(notes);
+    }
+    let mut groups = keep.details.groups.clone();
+    let before = groups.len();
+    for group in &drop.details.groups {
+        if !groups.contains(group) {
+            added.push((gettext("Groups"), group.clone()));
+            groups.push(group.clone());
+        }
+    }
+    if groups.len() > before {
+        fields.expected_groups = Some(keep.details.groups.clone());
+        contact.details.groups = groups.clone();
+        fields.details.groups = Some(groups);
+    }
+    Merged {
+        fields,
+        contact,
+        added,
+        left_out,
+    }
 }
 
 /// Links two contacts, neither of which changes.
@@ -417,19 +469,6 @@ mod tests {
     }
 
     #[test]
-    fn fields_of_carries_every_field_and_the_phone_fallback() {
-        let mut c = contact(1, "a", "Mara", "mara@x.example");
-        c.phone = Some("+1 555 0100".into());
-        c.details.notes = "Hello".into();
-        let fields = fields_of(&c);
-        assert_eq!(fields.phones, Some(vec!["+1 555 0100".to_string()]));
-        assert_eq!(fields.details.notes.as_deref(), Some("Hello"));
-        assert_eq!(fields.emails, Some(vec!["mara@x.example".to_string()]));
-        c.details.phones = vec!["+1 555 0199".into()];
-        assert_eq!(fields_of(&c).phones, Some(vec!["+1 555 0199".to_string()]));
-    }
-
-    #[test]
     fn a_new_uuid_has_the_shape_of_one() {
         let key = random_uuid();
         assert_eq!(key.len(), 36);
@@ -472,7 +511,7 @@ mod tests {
             "Mara",
             "m@x.example",
         );
-        block(save(&port, 1, None, fields_of(&held), held)).unwrap();
+        block(save(&port, 1, None, ContactFields::default(), held)).unwrap();
         let fields = port.created.borrow()[0].clone();
         assert_eq!(
             fields.address_book.as_deref(),
@@ -507,47 +546,7 @@ mod tests {
     }
 
     #[test]
-    fn a_deleted_contact_is_written_again_with_its_photo() {
-        let port = Fake::new(false);
-        std::fs::write(port.dir.join("p.png"), [9, 9]).unwrap();
-        let mut c = contact(1, "old/1", "Mara", "m@x.example");
-        c.photo_file = Some("p.png".into());
-        let undo = gone(&port, c.clone(), &[]);
-        assert_eq!(undo.photo.as_deref(), Some(&[9u8, 9][..]));
-        block(delete(&port, c)).unwrap();
-        block(restore(&port, undo)).unwrap();
-        assert_eq!(*port.calls.borrow(), ["remove old/1", "create"]);
-        assert_eq!(
-            port.created.borrow()[0].photo.as_deref(),
-            Some(&[9u8, 9][..])
-        );
-    }
-
-    #[test]
-    fn a_restored_contact_moves_its_links_to_the_new_resource() {
-        let port = Fake::new(false);
-        let a = contact(1, "old/1", "Owen Mercer", "o@x.example");
-        let b = contact(2, "b", "Owen M.", "owen@m.example");
-        {
-            let conn = port.conn.lock().unwrap();
-            address_book::save(&conn, std::slice::from_ref(&b)).unwrap();
-        }
-        let link = Link {
-            a: (1, "old/1".into()),
-            b: (2, "b".into()),
-            shown_a: true,
-        };
-        let undo = gone(&port, a.clone(), std::slice::from_ref(&link));
-        assert_eq!(undo.links, [link]);
-        block(restore(&port, undo)).unwrap();
-        let links = address_book::links(&port.conn.lock().unwrap()).unwrap();
-        assert_eq!(links.len(), 1);
-        assert_eq!(links[0].a, (1, "new/1".to_string()));
-        assert_eq!(links[0].b, (2, "b".to_string()));
-    }
-
-    #[test]
-    fn delete_many_deletes_each_and_undo_restores_them() {
+    fn deleting_several_goes_on_past_a_refusal_and_says_how_many_stayed() {
         let port = Fake::new(true);
         let a = contact(1, "demo/a", "A", "a@x.example");
         let b = contact(1, "demo/b", "B", "b@x.example");
@@ -555,27 +554,66 @@ mod tests {
             let conn = port.conn.lock().unwrap();
             address_book::save(&conn, &[a.clone(), b.clone()]).unwrap();
         }
-        let done = block(delete_many(&port, vec![a.clone(), b.clone()], &[]));
-        assert!(done.failure.is_none());
-        assert_eq!(done.gone.len(), 2);
+        assert_eq!(block(delete_all(&port, vec![a, b])), None);
         assert!(port.stored().is_empty());
-        block(restore_all(&port, done.gone)).unwrap();
-        assert_eq!(port.stored().len(), 2);
+    }
+
+    fn card(name: &str) -> Contact {
+        Contact {
+            account_id: 1,
+            resource: name.into(),
+            name: Some(name.into()),
+            emails: vec!["ann@example.com".into()],
+            ..Default::default()
+        }
     }
 
     #[test]
-    fn merge_deletes_the_dropped_contact_and_undo_restores_it() {
-        let port = Fake::new(true);
-        let keep = contact(1, "demo/a", "Jonas Weber", "j@x.example");
-        let drop = contact(1, "demo/b", "J. Weber", "j@x.example");
-        {
-            let conn = port.conn.lock().unwrap();
-            address_book::save(&conn, &[keep, drop.clone()]).unwrap();
-        }
-        let undo = block(merge(&port, drop, &[])).unwrap();
-        assert_eq!(port.stored().len(), 1);
-        block(restore(&port, undo)).unwrap();
-        assert_eq!(port.stored().len(), 2);
+    fn a_merge_adds_what_only_the_deleted_contact_holds() {
+        let mut keep = card("keep");
+        keep.details.phones = vec!["+1 555 0100".into()];
+        keep.details.notes = "Keep's note".into();
+        let mut drop = card("drop");
+        drop.details.phones = vec!["+1 (555) 0100".into(), "+1 555 0199".into()];
+        drop.details.birthday = "1990-04-12".into();
+        drop.details.notes = "Drop's note".into();
+        drop.details.groups = vec!["Family".into()];
+        let merged = merge_into(&keep, &drop);
+        assert_eq!(merged.contact.details.birthday, "1990-04-12");
+        assert_eq!(
+            merged.contact.details.phones.len(),
+            2,
+            "a number is added once"
+        );
+        assert_eq!(merged.contact.details.groups, ["Family"]);
+        assert_eq!(merged.contact.details.notes, "Keep's note");
+        assert_eq!(
+            merged.left_out,
+            [("Notes".to_string(), "Drop's note".to_string())]
+        );
+        assert_eq!(
+            merged.fields.details.birthday.as_deref(),
+            Some("1990-04-12")
+        );
+        assert!(merge_into(&keep, &keep).added.is_empty());
+
+        let mut drop = card("drop");
+        drop.emails = vec!["ANN@example.com".into(), "ann@home.example".into()];
+        drop.organization = Some("Harbor Lane".into());
+        drop.details.urls = vec!["https://ann.example".into()];
+        drop.details.dates = vec![Field {
+            label: "Anniversary".into(),
+            value: "2015-06-01".into(),
+        }];
+        let merged = merge_into(&keep, &drop);
+        assert_eq!(
+            merged.fields.emails.as_deref(),
+            Some(&["ann@example.com".to_string(), "ann@home.example".into()][..])
+        );
+        assert_eq!(merged.fields.organization.as_deref(), Some("Harbor Lane"));
+        assert_eq!(merged.contact.details.urls, ["https://ann.example"]);
+        assert_eq!(merged.contact.details.dates.len(), 1);
+        assert_eq!(merged.added.len(), 4, "each one shows on the page");
     }
 
     #[test]

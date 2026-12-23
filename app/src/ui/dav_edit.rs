@@ -119,16 +119,7 @@ pub fn present(
         );
         glib::spawn_future_local(async move {
             for server in wanted {
-                if let Err(err) = app
-                    .core
-                    .use_typed_server(
-                        account.clone(),
-                        server.kind,
-                        server.url,
-                        (server.user, server.password),
-                    )
-                    .await
-                {
+                if let Err(err) = typed_servers::keep(&app.core, &account, server).await {
                     problem.set_label(&typed_servers::problem(&err));
                     problem.set_visible(true);
                     button.set_sensitive(true);

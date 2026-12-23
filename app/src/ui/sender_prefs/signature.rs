@@ -78,6 +78,16 @@ pub(super) fn show(app: &Rc<App>, parent: &impl IsA<gtk::Widget>, account: &str,
     dialog.set_response_appearance("save", adw::ResponseAppearance::Suggested);
     dialog.set_default_response(Some("save"));
     dialog.set_close_response("cancel");
+    {
+        // Escape on a long signature asks before the words go.
+        let (text, picker) = (text.clone(), picker.clone());
+        let was = (selected, choice.text.clone());
+        crate::ui::confirm_discard(dialog.upcast_ref(), move || {
+            let buffer = text.buffer();
+            let now = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
+            (picker.selected(), now.as_str()) != (was.0, was.1.as_str())
+        });
+    }
     let (app, email) = (Rc::downgrade(app), email.to_string());
     dialog.connect_response(Some("save"), move |_, _| {
         let Some(app) = app.upgrade() else { return };

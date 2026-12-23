@@ -5,7 +5,7 @@ use mailrs_dav::ical::{
     answer, answer_occurrence, answer_scheduled, cancel_occurrence, read_resource, write_event,
     write_event_notifying,
 };
-use mailrs_domain::calendar::{Notify, Reminder, ReminderMethod, Status};
+use mailrs_domain::calendar::{Event, Notify, Reminder, ReminderMethod, Status};
 use mailrs_domain::invitation::Answer;
 
 const ME: &[String] = &[];
@@ -302,6 +302,86 @@ fn telling_nobody_marks_every_attendee_client_scheduled() {
     assert_eq!(quiet.matches("SCHEDULE-AGENT=CLIENT").count(), 2, "{quiet}");
     let loud = write_event_notifying(Some(&text), &master, &me(), NOW, Notify::Guests).unwrap();
     assert!(!loud.contains("SCHEDULE-AGENT"), "{loud}");
+}
+
+/// A quiet change marks the guests `SCHEDULE-AGENT=CLIENT`. A later change
+/// that tells them must clear it, or the server tells nobody.
+#[test]
+fn a_loud_change_after_a_quiet_one_clears_the_mark() {
+    let text = fixture("google-series.ics");
+    let read = read_resource(&text, "/c/", "/c/standup.ics", "e", &me()).unwrap();
+    let mut master = read.events[0].clone();
+    master.reminders = Some(vec![]);
+    let quiet = write_event_notifying(Some(&text), &master, &me(), NOW, Notify::Nobody).unwrap();
+    assert!(quiet.contains("SCHEDULE-AGENT=CLIENT"), "{quiet}");
+    let again = read_resource(&quiet, "/c/", "/c/standup.ics", "e", &me()).unwrap();
+    let mut moved = again.events[0].clone();
+    moved.start += 3_600_000;
+    moved.end += 3_600_000;
+    let loud = write_event_notifying(Some(&quiet), &moved, &me(), NOW, Notify::Guests).unwrap();
+    assert!(!loud.contains("SCHEDULE-AGENT"), "{loud}");
+}
+
+/// A day changed for the first time starts as the series: the guests keep
+/// their answers, the organizer stays, and the lines nobody here reads stay.
+#[test]
+fn a_new_changed_occurrence_keeps_what_the_series_holds() {
+    let text = fixture("google-series.ics");
+    let read = read_resource(&text, "/c/", "/c/standup.ics", "e", &me()).unwrap();
+    let master = &read.events[0];
+    let original = MONDAY_0930 + 14 * 86_400_000;
+    let one = Event {
+        original_start: Some(original),
+        start: original,
+        end: original + 15 * 60_000,
+        title: "Standup, long".into(),
+        ..master.clone()
+    };
+    let written = write_event_notifying(Some(&text), &one, &me(), NOW, Notify::Guests).unwrap();
+    assert_eq!(
+        written
+            .matches("ORGANIZER;CN=Ann:mailto:ann@example.com")
+            .count(),
+        3,
+        "{written}"
+    );
+    assert!(
+        !written.contains("ORGANIZER:mailto:me@fastmail.com"),
+        "{written}"
+    );
+    assert_eq!(
+        written
+            .matches("PARTSTAT=ACCEPTED:mailto:ann@example.com")
+            .count(),
+        2,
+        "{written}"
+    );
+    assert_eq!(
+        written.matches("X-GOOGLE-CONFERENCE").count(),
+        2,
+        "{written}"
+    );
+    assert_eq!(written.matches("BEGIN:VALARM").count(), 2, "{written}");
+}
+
+/// Moving the series moves its changed days with it, or each would name a
+/// time the series no longer makes and show beside a fresh occurrence.
+#[test]
+fn moving_a_series_moves_the_recurrence_ids_of_its_changed_days() {
+    let text = fixture("google-series.ics");
+    let read = read_resource(&text, "/c/", "/c/standup.ics", "e", &me()).unwrap();
+    let mut master = read.events[0].clone();
+    master.start += 3_600_000;
+    master.end += 3_600_000;
+    let written = write_event_notifying(Some(&text), &master, &me(), NOW, Notify::Guests).unwrap();
+    assert!(
+        written.contains("RECURRENCE-ID;TZID=Europe/Lisbon:20261007T103000"),
+        "{written}"
+    );
+    assert!(
+        !written.contains("RECURRENCE-ID;TZID=Europe/Lisbon:20261007T093000"),
+        "{written}"
+    );
 }
 
 #[test]

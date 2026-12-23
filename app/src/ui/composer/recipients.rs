@@ -7,7 +7,7 @@
 //! arrows move along them, and Delete or Backspace takes the one with the
 //! focus away. See `roving` for the same idea on the formatting bar.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use adw::prelude::*;
@@ -18,13 +18,15 @@ use crate::ui::autocomplete::{self, Contacts, Sending};
 use crate::ui::roving::{self, Move};
 use crate::ui::{describe, name};
 use mailrs_client::compose::{is_address, parse_recipients};
-use mailrs_client::chips::{Field, after_removal, chip_name};
+use mailrs_client::chips::{Field, after_removal, chip_label, chip_name};
 use mailrs_domain::translate::{fill, gettext};
 
 pub struct Recipients {
     /// The chips and the entry, wrapping onto as many lines as they need.
     pub field: gtk::FlowBox,
     pub entry: gtk::Entry,
+    /// Whether an input method is composing a word in the entry.
+    pub composing: Rc<Cell<bool>>,
     /// The entry's slot in the field, which outlives every rebuild.
     holder: gtk::FlowBoxChild,
     placeholder: String,
@@ -140,12 +142,7 @@ pub struct Moving {
 /// out here, and a second unnamed button is noise on the accessibility
 /// bus.
 fn ghost_pill(address: &Address) -> gtk::Box {
-    let shown = address
-        .name
-        .as_deref()
-        .map(str::trim)
-        .filter(|n| !n.is_empty())
-        .unwrap_or(&address.email);
+    let shown = &chip_label(address);
     let pill = gtk::Box::builder()
         .css_classes(["recipient-chip", "drag-ghost"])
         .build();
@@ -236,6 +233,7 @@ impl Recipients {
             .build();
         let field = Rc::new(Recipients {
             field,
+            composing: crate::ui::track_preedit(&entry),
             entry,
             holder,
             placeholder: placeholder.to_string(),
@@ -549,11 +547,7 @@ impl Recipients {
                     vec!["recipient-chip", "invalid"]
                 })
                 .build();
-            let label = address
-                .name
-                .clone()
-                .filter(|n| !n.trim().is_empty())
-                .unwrap_or_else(|| address.email.clone());
+            let label = chip_label(address);
             chip.append(
                 &gtk::Label::builder()
                     .label(&label)
@@ -871,6 +865,11 @@ impl Recipients {
             let Some(field) = weak.upgrade() else {
                 return glib::Propagation::Proceed;
             };
+            // The kana in the entry are not in its text yet, so Backspace
+            // would take the last chip while the writer corrects a word.
+            if field.composing.get() {
+                return glib::Propagation::Proceed;
+            }
             match key {
                 gdk::Key::comma | gdk::Key::semicolon => {
                     field.commit();

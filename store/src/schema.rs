@@ -1350,6 +1350,103 @@ ALTER TABLE accounts_new RENAME TO accounts;
 CREATE UNIQUE INDEX accounts_mail_address ON accounts(email) WHERE mail_off = 0;
 CREATE INDEX accounts_by_address ON accounts(email);
 "#,
+    // A message stored when Send is pressed waits out its Undo delay in the
+    // table, so quitting or crashing in that time leaves it for the next
+    // start to send. While this is set, no list or count shows the row.
+    r#"
+ALTER TABLE outbox ADD COLUMN undoing INTEGER NOT NULL DEFAULT 0;
+"#,
+    // Tasks kept on this computer: lists, tasks and their steps. A task made
+    // from a message keeps the sender, subject and snippet, so it still says
+    // where it came from after the message or its account is gone;
+    // `account_id` is the only part that clears. `due` is an ISO date,
+    // `remind` is HH:MM and `reminded` the date a reminder last went up.
+    // `repeat_from` is the day a repeat started from, so a monthly task on the
+    // 31st comes back on the 31st after a short month. Ids are never reused,
+    // so putting a deleted task back cannot overwrite a newer one.
+    r#"
+CREATE TABLE task_lists (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    name     TEXT NOT NULL,
+    color    TEXT NOT NULL,
+    position INTEGER NOT NULL
+);
+CREATE TABLE tasks (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    list_id       INTEGER NOT NULL REFERENCES task_lists(id) ON DELETE CASCADE,
+    title         TEXT NOT NULL,
+    notes         TEXT NOT NULL DEFAULT '',
+    due           TEXT,
+    remind        TEXT,
+    repeat        TEXT CHECK (repeat IS NULL OR repeat IN ('daily', 'weekly', 'monthly', 'yearly')),
+    done_at       INTEGER,
+    created_at    INTEGER NOT NULL,
+    account_id    INTEGER REFERENCES accounts(id) ON DELETE SET NULL,
+    thread_id     TEXT,
+    message_id    TEXT,
+    from_name     TEXT,
+    from_email    TEXT,
+    subject       TEXT,
+    snippet       TEXT,
+    done_on_reply INTEGER NOT NULL DEFAULT 0,
+    reminded      TEXT,
+    repeat_from   TEXT,
+    sent_at       INTEGER,
+    outgoing      INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX tasks_by_list ON tasks(list_id);
+CREATE INDEX tasks_by_due ON tasks(due) WHERE due IS NOT NULL;
+CREATE INDEX tasks_by_thread ON tasks(account_id, thread_id) WHERE thread_id IS NOT NULL;
+CREATE TABLE task_steps (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    task_id  INTEGER NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+    position INTEGER NOT NULL,
+    title    TEXT NOT NULL,
+    done     INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX task_steps_by_task ON task_steps(task_id, position);
+"#,
+    // Who organized the event a stored invitation row is about, so a mail
+    // about the same UID from anyone else cannot take the row over.
+    r#"
+ALTER TABLE invitations ADD COLUMN organizer TEXT NOT NULL DEFAULT '';
+"#,
+    // The date of the newest draft of a thread, 0 for one with none, which
+    // the Drafts list sorts by, and of the newest message received, for the
+    // Last Received order. A thread with no mail received keeps the date of
+    // its newest message there. A draft no longer counts as the newest
+    // message of a thread that holds others, so writing a reply does not
+    // move the conversation.
+    r#"
+ALTER TABLE threads ADD COLUMN draft_at INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE threads ADD COLUMN received_at INTEGER NOT NULL DEFAULT 0;
+UPDATE threads SET draft_at = COALESCE((
+    SELECT MAX(m.date) FROM messages m
+    JOIN message_mailboxes l ON l.account_id = m.account_id AND l.message_id = m.id
+    JOIN mailboxes b ON b.key = l.mailbox
+    WHERE m.account_id = threads.account_id AND m.thread_id = threads.id AND b.role = 'drafts'), 0);
+UPDATE threads SET (last_message_at, snippet, from_display, from_email) = (
+    SELECT m.date, m.snippet, COALESCE(m.from_name, m.from_addr, ''), COALESCE(m.from_addr, '')
+    FROM messages m WHERE m.account_id = threads.account_id AND m.thread_id = threads.id
+    ORDER BY EXISTS (SELECT 1 FROM message_mailboxes l JOIN mailboxes b ON b.key = l.mailbox
+                     WHERE l.account_id = m.account_id AND l.message_id = m.id
+                     AND b.role = 'drafts'), m.date DESC, m.id DESC LIMIT 1)
+WHERE draft_at > 0 AND EXISTS (SELECT 1 FROM messages m
+    WHERE m.account_id = threads.account_id AND m.thread_id = threads.id);
+UPDATE threads SET received_at = COALESCE((
+    SELECT MAX(m.date) FROM messages m
+    WHERE m.account_id = threads.account_id AND m.thread_id = threads.id
+    AND (EXISTS (SELECT 1 FROM message_mailboxes l JOIN mailboxes b ON b.key = l.mailbox
+                 WHERE l.account_id = m.account_id AND l.message_id = m.id AND b.role = 'inbox')
+         OR NOT (EXISTS (SELECT 1 FROM message_mailboxes l JOIN mailboxes b ON b.key = l.mailbox
+                         WHERE l.account_id = m.account_id AND l.message_id = m.id
+                         AND b.role IN ('sent', 'drafts'))
+                 OR COALESCE(lower(m.from_addr) = (SELECT lower(email) FROM accounts
+                                                   WHERE id = m.account_id), 0)))),
+    last_message_at);
+CREATE INDEX threads_by_draft_order ON threads(draft_at DESC, account_id, id) WHERE draft_at > 0;
+CREATE INDEX threads_by_received_order ON threads(received_at DESC, account_id, id);
+"#,
 ];
 
 /// How long the copy taken before a migration stays once the store has
@@ -1362,7 +1459,7 @@ const KEEP_COPY_FOR: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 /// itself, and puts the copy back if the migration fails.
 pub fn open_connection(path: &Path) -> Result<Connection> {
     let conn = open_with(path, MIGRATIONS)?;
-    repair_sent_at(&conn)?;
+    repair_dates(&conn)?;
     Ok(conn)
 }
 
@@ -1374,6 +1471,13 @@ fn open_with(path: &Path, migrations: &[&str]) -> Result<Connection> {
     conn.pragma_update_and_check(None, "journal_mode", "WAL", |row| row.get::<_, String>(0))?;
     let current = usize::try_from(schema_version(&conn)?).unwrap_or(0);
     if current == 0 || current >= migrations.len() {
+        // A store file cut to nothing by a power cut while a copy was put
+        // back reads as version 0. The copy beside it is the mail.
+        if current == 0
+            && let Some(copy) = copy_beside(path)
+        {
+            return Err(StoreError::EmptyBesideCopy { copy });
+        }
         // A new store has nothing to lose, and one already up to date
         // has nothing to migrate.
         migrate(&mut conn, migrations)?;
@@ -1403,23 +1507,31 @@ fn open_with(path: &Path, migrations: &[&str]) -> Result<Connection> {
 }
 
 /// Gives a thread its `sent_at` when it has mail in a Sent mailbox and 0
-/// there. Version 1.1.1 knows no such column, so threads it synced while
-/// the store was downgraded carry 0, and the Sent list would never show
-/// them. The same backfill as the migration, for those threads only. The
-/// search starts at the Sent mailboxes, so a store with nothing to repair
-/// reads only its sent mail's index entries.
-fn repair_sent_at(conn: &Connection) -> Result<()> {
+/// there, and its `draft_at` and `received_at` the same way. An older
+/// version knows no such columns, so threads it synced while the store was
+/// downgraded carry 0, and the Sent and Drafts lists would never show them.
+/// Each search starts at the role's mailboxes or at the index, so a store
+/// with nothing to repair reads only those entries.
+fn repair_dates(conn: &Connection) -> Result<()> {
+    for (column, role) in [("sent_at", "sent"), ("draft_at", "drafts")] {
+        conn.execute(
+            &format!(
+                "UPDATE threads SET {column} = COALESCE((
+                     SELECT MAX(m.date) FROM messages m
+                     JOIN message_mailboxes l ON l.account_id = m.account_id AND l.message_id = m.id
+                     JOIN mailboxes b ON b.key = l.mailbox
+                     WHERE m.account_id = threads.account_id AND m.thread_id = threads.id AND b.role = '{role}'), 0)
+                 WHERE {column} = 0 AND (account_id, id) IN (
+                     SELECT m.account_id, m.thread_id FROM mailboxes b
+                     CROSS JOIN message_mailboxes l ON l.mailbox = b.key
+                     CROSS JOIN messages m ON m.account_id = l.account_id AND m.id = l.message_id
+                     WHERE b.role = '{role}')"
+            ),
+            [],
+        )?;
+    }
     conn.execute(
-        "UPDATE threads SET sent_at = COALESCE((
-             SELECT MAX(m.date) FROM messages m
-             JOIN message_mailboxes l ON l.account_id = m.account_id AND l.message_id = m.id
-             JOIN mailboxes b ON b.key = l.mailbox
-             WHERE m.account_id = threads.account_id AND m.thread_id = threads.id AND b.role = 'sent'), 0)
-         WHERE sent_at = 0 AND (account_id, id) IN (
-             SELECT m.account_id, m.thread_id FROM mailboxes b
-             CROSS JOIN message_mailboxes l ON l.mailbox = b.key
-             CROSS JOIN messages m ON m.account_id = l.account_id AND m.id = l.message_id
-             WHERE b.role = 'sent')",
+        "UPDATE threads SET received_at = last_message_at WHERE received_at = 0 AND last_message_at != 0",
         [],
     )?;
     Ok(())
@@ -1431,6 +1543,17 @@ fn copy_path(path: &Path, version: usize) -> PathBuf {
     let mut name = path.file_name().unwrap_or_default().to_os_string();
     name.push(format!(".before-{version}"));
     path.with_file_name(name)
+}
+
+/// A copy taken before a migration that lies beside the store, if any.
+fn copy_beside(path: &Path) -> Option<PathBuf> {
+    let (dir, name) = (path.parent()?, path.file_name()?);
+    let prefix = format!("{}.before-", name.to_string_lossy());
+    std::fs::read_dir(dir)
+        .ok()?
+        .flatten()
+        .find(|entry| entry.file_name().to_string_lossy().starts_with(&prefix))
+        .map(|entry| entry.path())
 }
 
 /// Copies the store into `copy` as one file, write-ahead log included. A
@@ -1454,7 +1577,18 @@ fn restore(path: &Path, copy: &Path) -> io::Result<()> {
         side.push(suffix);
         remove_if_present(Path::new(&side))?;
     }
-    std::fs::copy(copy, path)?;
+    // Copied beside the store and synced first, then renamed over it: a
+    // copy straight over the store empties it before the bytes are on disk.
+    let mut aside = path.as_os_str().to_os_string();
+    aside.push(".restoring");
+    let aside = PathBuf::from(aside);
+    std::fs::copy(copy, &aside)?;
+    // Windows flushes only a file opened for writing.
+    std::fs::OpenOptions::new()
+        .write(true)
+        .open(&aside)?
+        .sync_all()?;
+    std::fs::rename(&aside, path)?;
     mark_tally_stale(path).map_err(io::Error::other)
 }
 

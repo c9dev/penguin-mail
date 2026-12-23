@@ -5,6 +5,7 @@
 //! A wrong address stays a chip, marked, so the writer sees it and the
 //! message is refused for it rather than losing the text.
 
+use mailrs_domain::Address;
 use mailrs_domain::translate::{fill, gettext};
 
 use crate::compose::{format_recipients, is_address, parse_recipients};
@@ -30,11 +31,7 @@ pub fn chips(text: &str) -> Vec<Chip> {
     parse_recipients(text)
         .into_iter()
         .map(|address| {
-            let shown = address
-                .name
-                .clone()
-                .filter(|name| !name.trim().is_empty())
-                .unwrap_or_else(|| address.email.clone());
+            let shown = chip_label(&address);
             let valid = is_address(&address.email);
             Chip {
                 text: format_recipients(std::slice::from_ref(&address)),
@@ -45,6 +42,18 @@ pub fn chips(text: &str) -> Vec<Chip> {
             }
         })
         .collect()
+}
+
+/// What a recipient's chip says: the name, unless it is blank or holds an
+/// "@" without being the address, which would show one person as another.
+pub fn chip_label(address: &Address) -> String {
+    address
+        .name
+        .as_deref()
+        .map(str::trim)
+        .filter(|n| !n.is_empty())
+        .filter(|n| !n.contains('@') || n.eq_ignore_ascii_case(&address.email))
+        .map_or_else(|| address.email.clone(), str::to_string)
 }
 
 /// What one chip says out loud: the name it shows, the address behind it
@@ -112,6 +121,25 @@ pub fn moves_from(here: Field) -> Vec<(Field, String)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_chip_never_shows_another_address_as_the_name() {
+        let eve = Address {
+            name: Some("ceo@company.example".into()),
+            email: "eve@evil.example".into(),
+        };
+        assert_eq!(chip_label(&eve), "eve@evil.example");
+        let ann = Address {
+            name: Some("Ann Lee".into()),
+            email: "ann@example.com".into(),
+        };
+        assert_eq!(chip_label(&ann), "Ann Lee");
+        let same = Address {
+            name: Some("ann@example.com".into()),
+            email: "Ann@Example.com".into(),
+        };
+        assert_eq!(chip_label(&same), "ann@example.com");
+    }
 
     #[test]
     fn a_chip_says_the_address_behind_the_name_it_shows() {

@@ -75,8 +75,8 @@ struct EffectTests {
     }
 
     @Test func everyEffectHasAHandler() {
-        #expect(MainModel.everyEffect.count == 23)
-        #expect(Set(MainModel.everyEffect).count == 23)
+        #expect(MainModel.everyEffect.count == 24)
+        #expect(Set(MainModel.everyEffect).count == 24)
         for kind in MainModel.everyEffect {
             switch MainModel.handling(kind) {
             case .steps(let steps): #expect(!steps.isEmpty, "\(kind) redoes nothing")

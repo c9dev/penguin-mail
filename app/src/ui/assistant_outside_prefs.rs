@@ -13,15 +13,13 @@ use mailrs_client::settings::Change;
 use mailrs_domain::translate::gettext;
 
 pub fn group(app: &Rc<App>) -> adw::PreferencesGroup {
-    let group = adw::PreferencesGroup::builder()
-        .title(gettext("Other AI Apps"))
-        .description(gettext(
-            "Lets Claude Desktop, Claude Code and other MCP apps on this computer read, search, send, move and delete your mail, and change your calendar events and contacts. Nothing asks first. Only programs you run can reach it, and only while Penguin Mail is open.",
-        ))
-        .build();
     // Without a place for the socket or a command a client can run, the
     // switch says so and stays off.
     let shown = relay::outside_here(&app.settings());
+    let group = adw::PreferencesGroup::builder()
+        .title(&shown.title)
+        .description(&shown.description)
+        .build();
     let (available, settings, on) = (shown.available, shown.settings_json, shown.on);
     let switch = adw::SwitchRow::builder()
         .title(gettext("Let Other AI Apps Use Penguin Mail"))

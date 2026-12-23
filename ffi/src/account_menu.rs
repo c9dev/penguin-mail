@@ -189,8 +189,34 @@ impl PenguinMail {
                             });
                         }
                     };
+                    // Every message of the account that has not gone out is
+                    // deleted with it, so the count is not the held ones alone.
+                    let outbox = owned.core.outbox();
+                    let unsent = match owned
+                        .core
+                        .call(async move { outbox.unsent_count(id).await })
+                        .await
+                    {
+                        Ok(unsent) => unsent,
+                        Err(err) => {
+                            return Some(RemoveQuestion {
+                                title: fill(
+                                    &gettext("Remove {account}?"),
+                                    &[("account", &found.email)],
+                                ),
+                                body: unsent_unknown(&found.email, &err.to_string()),
+                                confirm: String::new(),
+                            });
+                        }
+                    };
                     let mut body = mailrs_client::offered::remove_account_body(&found, remove);
-                    if let Some(line) = mailrs_client::offered::held_back_line(held) {
+                    for line in [
+                        mailrs_client::offered::unsent_line(unsent),
+                        mailrs_client::offered::held_back_line(held),
+                    ]
+                    .into_iter()
+                    .flatten()
+                    {
                         body = format!("{body}\n\n{line}");
                     }
                     Some(RemoveQuestion {
@@ -205,7 +231,7 @@ impl PenguinMail {
     }
 
     /// Removes the account. Messages the server holds to send later are
-    /// called back first; when some stay, the answer asks again, and
+    /// called back first and the unsent ones go to Drafts; when some stay, the answer asks again, and
     /// `anyway` goes ahead regardless.
     pub async fn remove_account(
         &self,
@@ -228,34 +254,42 @@ impl PenguinMail {
                     .core
                     .call({
                         let outbox = outbox.clone();
-                        async move { outbox.held_count(id).await }
+                        async move { outbox.unsent_count(id).await }
                     })
                     .await
                     .map_err(|err| err.to_string());
                 match removal_step(counted, anyway) {
                     Step::Stay(reason) => {
                         return RemoveAnswer::Failed {
-                            line: with_reason(
-                                &gettext("Could not check for messages the server holds to send later, so {account} stays: {reason}"),
-                                &reason,
-                                &[("account", &found.email)],
-                            ),
+                            line: unsent_unknown(&found.email, &reason),
                         };
                     }
-                    Step::CallBack(held) => {
-                        let left = owned
+                    Step::CallBack => {
+                        let left = match owned
                             .core
                             .call(async move { outbox.call_back_account(id).await })
                             .await
-                            .unwrap_or(held);
-                        if left > 0 {
+                        {
+                            Ok(left) => left,
+                            Err(err) => {
+                                return RemoveAnswer::Failed {
+                                    line: with_reason(
+                                        &gettext("Could not save its unsent messages, so {account} stays: {reason}"),
+                                        &err,
+                                        &[("account", &found.email)],
+                                    ),
+                                };
+                            }
+                        };
+                        crate::queued::changed(&owned);
+                        if let Some(body) = mailrs_client::offered::left_behind_lines(&left) {
                             return RemoveAnswer::StillHeld {
                                 question: RemoveQuestion {
                                     title: fill(
                                         &gettext("Remove {account}?"),
                                         &[("account", &found.email)],
                                     ),
-                                    body: mailrs_client::offered::still_held_line(left),
+                                    body,
                                     confirm: gettext("Remove Anyway"),
                                 },
                             };
@@ -286,20 +320,30 @@ impl PenguinMail {
     }
 }
 
-/// What a removal does next, given what the server holds to send later.
+/// Why the account stays when its unsent messages could not be counted.
+fn unsent_unknown(account: &str, reason: &str) -> String {
+    with_reason(
+        &gettext("Could not check for unsent messages, so {account} stays: {reason}"),
+        &reason,
+        &[("account", account)],
+    )
+}
+
+/// What a removal does next, given how many messages have not gone out.
 #[derive(Debug, PartialEq, Eq)]
 enum Step {
-    /// Not knowing is not zero: removing the account then would leave the
-    /// server to send what it holds, so the account stays.
+    /// Not knowing is not zero: removing the account then would delete them,
+    /// or leave the server to send what it holds, so the account stays.
     Stay(String),
-    CallBack(usize),
+    /// Call back what the server holds and save the rest to Drafts.
+    CallBack,
     Remove,
 }
 
-fn removal_step(held: Result<usize, String>, anyway: bool) -> Step {
-    match held {
+fn removal_step(unsent: Result<usize, String>, anyway: bool) -> Step {
+    match unsent {
         Err(reason) => Step::Stay(reason),
-        Ok(held) if held > 0 && !anyway => Step::CallBack(held),
+        Ok(unsent) if unsent > 0 && !anyway => Step::CallBack,
         Ok(_) => Step::Remove,
     }
 }
@@ -322,8 +366,8 @@ mod tests {
     }
 
     #[test]
-    fn held_messages_are_called_back_unless_the_person_went_ahead() {
-        assert_eq!(removal_step(Ok(2), false), Step::CallBack(2));
+    fn unsent_messages_are_called_back_unless_the_person_went_ahead() {
+        assert_eq!(removal_step(Ok(2), false), Step::CallBack);
         assert_eq!(removal_step(Ok(2), true), Step::Remove);
         assert_eq!(removal_step(Ok(0), false), Step::Remove);
     }

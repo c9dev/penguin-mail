@@ -1277,6 +1277,21 @@ def walk_own_project(keys):
         for app in penguins()[0]:
             walk(app, ["own project"], seen)
 
+    def showing_labels():
+        """The last labels on screen, which are the dialog's, for a failure
+        to print."""
+        said = []
+        for app in penguins()[0]:
+            for node in nodes(app):
+                try:
+                    if (node.get_role_name() == "label"
+                            and node.get_state_set().contains(Atspi.StateType.SHOWING)
+                            and node.get_name()):
+                        said.append(node.get_name())
+                except Exception:
+                    continue
+        return said[-25:]
+
     def heading_shows(name):
         return wait_until(lambda: find_node("heading", name) is not None, 8.0)
 
@@ -1341,8 +1356,18 @@ def walk_own_project(keys):
     Atspi.EditableText.set_text_contents(entry, path)
     time.sleep(0.4)
     find_node("button", "Open").get_action_iface().do_action(0)
+    # GTK 4.22 crashes the app when it is asked for the child of something
+    # in a window that is closing (GetChildAtIndex, with no path to answer),
+    # and find_node asks that of the whole tree. Let the chooser go first.
+    time.sleep(2)
     if not wait_until(lambda: find_node("label", "Ready: Penguin Mail project") is not None, 10):
-        print("own project: the key file was not taken", file=sys.stderr)
+        # A chooser still open never took the path; a closed one handed the
+        # app a file, and the focus says where the app went with it.
+        print("own project: the key file was not taken; chooser open: %s, focus on %r"
+              % (find_node("button", "Open") is not None, focused_name()), file=sys.stderr)
+        # The app says on the page why it refused a file. With no such line
+        # the chooser closed without handing one over.
+        print("own project: the page says %r" % showing_labels(), file=sys.stderr)
         return problems + 1
     # The chooser was a window of its own; the display has no window
     # manager to hand the focus back to the main window once it closed.

@@ -76,6 +76,9 @@ mod imp {
         /// The calendar mark beside the subject, on while an open message
         /// of the thread carried a live invitation.
         pub invite: OnceCell<gtk::Image>,
+        /// The task mark beside the subject, on while the conversation
+        /// has a task still open.
+        pub task: OnceCell<gtk::Image>,
         /// The lock or seal beside the calendar mark, for a thread whose
         /// message arrived encrypted or signed. Shown only while the
         /// Show Security Marks setting is on.
@@ -212,6 +215,10 @@ mod imp {
             let invite = marker("x-office-calendar-symbolic");
             invite.add_css_class("invite");
             invite.set_tooltip_text(Some(&gettext("Invitation")));
+            let task = marker("penguin-mail-task-symbolic");
+            task.add_css_class("task");
+            task.set_tooltip_text(Some(&gettext("Has a task")));
+            task.set_visible(false);
             let secure = marker("penguin-mail-lock-symbolic");
             secure.add_css_class("secure");
             secure.set_visible(false);
@@ -226,6 +233,7 @@ mod imp {
                 .valign(gtk::Align::Center)
                 .build();
             middle.append(&subject);
+            middle.append(&task);
             middle.append(&invite);
             middle.append(&secure);
             middle.append(&auth);
@@ -270,6 +278,7 @@ mod imp {
             let _ = self.date.set(date);
             let _ = self.subject.set(subject);
             let _ = self.invite.set(invite);
+            let _ = self.task.set(task);
             let _ = self.secure.set(secure);
             let _ = self.auth.set(auth);
             let _ = self.booking.set(booking);
@@ -555,6 +564,15 @@ impl ThreadRow {
         }
         // The sender line chooses between name and address on the next layout.
         sender.queue_allocate();
+    }
+
+    /// Shows the task mark for a conversation that has a task open.
+    pub fn set_task(&self, open: bool) {
+        self.imp()
+            .task
+            .get()
+            .expect("task mark exists")
+            .set_visible(open);
     }
 
     pub fn bind(

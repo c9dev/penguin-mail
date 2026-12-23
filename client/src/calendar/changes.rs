@@ -7,7 +7,7 @@ use chrono_tz::Tz;
 use mailrs_domain::calendar::series;
 use mailrs_domain::calendar::{Event, Occurrence};
 use mailrs_domain::invitation::Answer;
-use mailrs_domain::translate::{fill_plural, gettext};
+use mailrs_domain::translate::{fill, fill_plural, gettext, with_reason};
 use mailrs_sync::calendar_copy::event_change::{
     Action, Edit, EventChange, Facts, Question, Undo, question,
 };
@@ -108,19 +108,34 @@ pub fn proposal_failed() -> String {
     gettext("Could not send your proposal: {reason}")
 }
 
-/// What a removal of several events at once says, `first` being what the
-/// first one's own removal said. The events a booking card put on the
-/// calendar go together under one Undo.
-pub fn removed_line(first: String, count: usize) -> String {
-    match count {
-        1 => first,
-        n => fill_plural(
+/// What a removal of the events a card put on the calendar says, all of
+/// them under one Undo. `None` when none goes.
+pub fn removed_line(gone: &[Occurrence]) -> Option<String> {
+    Some(match gone {
+        [] => return None,
+        [one] => {
+            let said = match draft::limited(&one.event) {
+                true => gettext("Removed “{title}” from your calendar"),
+                false => gettext("Deleted “{title}”"),
+            };
+            fill(&said, &[("title", &one.event.title)])
+        }
+        many => fill_plural(
             "Removed {count} events from your calendar",
             "Removed {count} events from your calendar",
-            n,
-            &[("count", &n.to_string())],
+            many.len(),
+            &[("count", &many.len().to_string())],
         ),
-    }
+    })
+}
+
+/// What a failed delete says, with `{reason}` for why.
+pub fn remove_failed(reason: &str) -> String {
+    with_reason(
+        &gettext("Could not delete the event: {reason}"),
+        &reason,
+        &[],
+    )
 }
 
 /// An Undo offer the window shows.
@@ -300,13 +315,23 @@ pub type Given = (Answer, Option<String>);
 mod tests {
     #[test]
     fn several_removals_say_how_many_went_under_one_undo() {
+        let flight = mailrs_domain::calendar::Occurrence {
+            account_id: 1,
+            event: std::sync::Arc::new(mailrs_domain::calendar::Event {
+                title: "Flight".into(),
+                ..Default::default()
+            }),
+            start: 0,
+            end: 0,
+        };
+        assert_eq!(super::removed_line(&[]), None);
         assert_eq!(
-            super::removed_line("Deleted “Flight”".into(), 1),
-            "Deleted “Flight”"
+            super::removed_line(std::slice::from_ref(&flight)).as_deref(),
+            Some("Deleted “Flight”")
         );
         assert_eq!(
-            super::removed_line("Deleted “Flight”".into(), 3),
-            "Removed 3 events from your calendar"
+            super::removed_line(&[flight.clone(), flight.clone(), flight]).as_deref(),
+            Some("Removed 3 events from your calendar")
         );
     }
 

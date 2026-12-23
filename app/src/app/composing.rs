@@ -28,7 +28,8 @@ impl App {
         self.outgoing(|outgoing| outgoing.account_for(task, hint))
     }
 
-    /// A blank message from the account, carrying its identity.
+    /// A blank message from the account. It starts from the address the account last sent from,
+    /// while it is still one of its addresses, else from its default.
     pub fn blank_draft(&self, account_id: AccountId) -> Draft {
         self.outgoing(|outgoing| outgoing.blank(account_id))
     }

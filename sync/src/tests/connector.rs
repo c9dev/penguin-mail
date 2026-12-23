@@ -343,14 +343,11 @@ async fn forgetting(
 }
 
 #[tokio::test]
-async fn forgetting_a_google_account_deletes_only_its_refresh_token() {
+async fn forgetting_a_google_account_deletes_its_refresh_token_and_any_app_password() {
     let (db, _dir) = store().await;
     let me = gmail_account(&db).await;
     let left = forgetting(&db, &me).await;
-    assert_eq!(
-        left,
-        (None, Some("password".into()), Some("refresh".into()))
-    );
+    assert_eq!(left, (None, None, Some("refresh".into())));
 }
 
 #[tokio::test]

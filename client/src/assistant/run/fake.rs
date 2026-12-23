@@ -121,6 +121,9 @@ pub struct Asked {
     pub questions: Vec<String>,
     /// What the user answers next.
     pub approves: bool,
+    /// When set, the card stays open until a message arrives here, so a
+    /// test can change things while a question waits.
+    pub gate: Option<async_channel::Receiver<()>>,
     pub changes: Vec<Change>,
     pub composed: Vec<Draft>,
     pub sent: Vec<Draft>,
@@ -164,6 +167,8 @@ pub struct Asked {
     pub undone: Vec<Outcome>,
     /// How often a tool told the window to read the image senders again.
     pub image_senders_changed: usize,
+    /// What the window said about a task, and how it would take it back.
+    pub tasks_changed: Vec<(String, Vec<crate::tasks::Undo>)>,
     /// The addresses gpg holds a key for, or `None` for a computer with no
     /// gpg. The fake has no gpgsm.
     pub keys: Option<Vec<String>>,
@@ -193,7 +198,13 @@ impl Effects for FakeEffects {
         let mut asked = self.asked.borrow_mut();
         asked.questions.push(question);
         let answer = asked.approves;
-        Box::pin(async move { answer })
+        let gate = asked.gate.clone();
+        Box::pin(async move {
+            if let Some(gate) = gate {
+                let _ = gate.recv().await;
+            }
+            answer
+        })
     }
 
     fn ask_permission(&self, account_id: AccountId, permission: Permission) {
@@ -382,6 +393,10 @@ impl Effects for FakeEffects {
 
     fn undone(&self, outcome: &Outcome) {
         self.asked.borrow_mut().undone.push(outcome.clone());
+    }
+
+    fn tasks_changed(&self, words: String, undo: Vec<crate::tasks::Undo>) {
+        self.asked.borrow_mut().tasks_changed.push((words, undo));
     }
 
     fn image_senders_changed(&self) {
@@ -735,6 +750,11 @@ impl Harness {
                 Arc::clone(&connected),
                 db.clone(),
                 dir.path().join("photos"),
+            )),
+            rules: Arc::new(mailrs_sync::rules::RulesEngine::new(
+                Arc::clone(&connected),
+                db.clone(),
+                Arc::clone(&mail),
             )),
             accounts: connected,
             db: db.clone(),

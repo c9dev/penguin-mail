@@ -16,7 +16,7 @@ use mailrs_domain::{Address, Attachment, MessageBody, MessageMeta};
 use super::mail::named_attachment;
 use super::*;
 use crate::compose::{OutgoingAttachment, ReplyKind};
-use crate::protection::{self, Addressees, Engine};
+use crate::protection::{self, Addressees};
 
 /// The largest file from this computer a message takes. Gmail refuses a
 /// message over 25 MB, whatever it carries.
@@ -199,22 +199,6 @@ fn private_dirs() -> Vec<PathBuf> {
     dirs
 }
 
-/// Whether what Gmail holds of this message is ciphertext, or a signed
-/// blob that hides its text. The assistant never sends such a message on:
-/// only the person who can open it knows what it says.
-fn ciphertext(body: &MessageBody) -> bool {
-    matches!(
-        protection::engine(body),
-        Some(Engine::Pgp(crate::pgp::Opening::Decrypt))
-            | Some(Engine::Smime(
-                crate::smime::Opening::Decrypt | crate::smime::Opening::Opaque
-            ))
-    ) || body
-        .text
-        .as_deref()
-        .is_some_and(|text| text.contains("-----BEGIN PGP MESSAGE-----"))
-}
-
 /// Every address a message goes to, lower case and each once, as the
 /// composer asks the engines about them.
 fn recipients(draft: &Draft) -> Vec<String> {
@@ -300,10 +284,16 @@ fn protected_line(draft: &Draft) -> Option<String> {
 }
 
 /// The lines under a question about a message that say what else it
-/// carries: who gets a blind copy, what it forwards, its files, the files
-/// it reads from this computer, and how it is protected.
-fn extras(draft: &Draft, local: &[LocalFile]) -> Vec<String> {
+/// carries: who gets a copy or a blind copy, what it forwards, its files,
+/// the files it reads from this computer, and how it is protected.
+pub(super) fn extras(draft: &Draft, local: &[LocalFile]) -> Vec<String> {
     let mut lines = Vec::new();
+    if !draft.cc.is_empty() {
+        lines.push(fill(
+            &gettext("Copy to {recipients}"),
+            &[("recipients", &compose::format_recipients(&draft.cc))],
+        ));
+    }
     if !draft.bcc.is_empty() {
         lines.push(fill(
             &gettext("Blind copy to {recipients}"),
@@ -344,7 +334,7 @@ fn from_this_computer(local: &[LocalFile]) -> String {
 }
 
 /// A question with its lines under it.
-fn with_lines(question: String, lines: &[String]) -> String {
+pub(super) fn with_lines(question: String, lines: &[String]) -> String {
     match lines.is_empty() {
         true => question,
         false => format!("{question}\n\n{}", lines.join("\n")),
@@ -503,6 +493,17 @@ impl<A: Accounts> Tools<A> {
         draft.cc = addresses(input, "cc").unwrap_or_default();
         draft.bcc = addresses(input, "bcc").unwrap_or_default();
         draft.subject = text(input, "subject").unwrap_or_default();
+        let odd = |s: &str| s.chars().any(char::is_control);
+        if odd(&draft.subject)
+            || [&draft.to, &draft.cc, &draft.bcc]
+                .into_iter()
+                .flatten()
+                .any(|a| odd(&a.email) || a.name.as_deref().is_some_and(odd))
+        {
+            return Err(
+                "A subject or a name holds a control character. Write it as plain text.".into(),
+            );
+        }
         draft.markdown = input
             .get("body")
             .and_then(Value::as_str)
@@ -609,12 +610,17 @@ impl<A: Accounts> Tools<A> {
             &text,
             html.as_deref(),
             &[],
+            &[],
         );
         if draft.subject.is_empty() {
             draft.subject = made.subject;
         }
         draft.forwarded = made.forwarded;
-        for found in body.attachments {
+        for found in body
+            .files_to_carry()
+            .into_iter()
+            .map(|i| body.attachments[i].clone())
+        {
             let data = self.fetched(&sync, &message_id, &found).await?;
             draft
                 .attachments
@@ -623,7 +629,7 @@ impl<A: Accounts> Tools<A> {
         Ok(())
     }
 
-    /// A message's body, unless it is one [`ciphertext`] keeps the assistant
+    /// A message's body, unless it is one [`protection::ciphertext`] keeps the assistant
     /// from sending on.
     async fn readable_body(
         &self,
@@ -634,7 +640,7 @@ impl<A: Accounts> Tools<A> {
         let body = self
             .call_for(sync.account_id(), async move { s.body(&id).await })
             .await?;
-        if ciphertext(&body) {
+        if protection::ciphertext(&body) {
             return Err("That message arrived encrypted, and the assistant does not send it on. The user can forward it, or save its files, from the conversation.".into());
         }
         Ok(body)
@@ -1047,8 +1053,11 @@ fn edit_lines(edits: &Edits) -> Vec<String> {
             &[("subject", &subject_of(subject))],
         ));
     }
-    if edits.body.is_some() {
-        lines.push(gettext("New text in place of the old"));
+    if let Some(body) = &edits.body {
+        lines.push(fill(
+            &gettext("New text in place of the old:\n{body}"),
+            &[("body", body)],
+        ));
     }
     if !edits.remove.is_empty() {
         lines.push(fill(

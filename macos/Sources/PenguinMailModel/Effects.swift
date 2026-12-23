@@ -51,7 +51,7 @@ extension MainModel {
         .listShape, .pullToRefresh, .bookings, .accounts, .rowColors, .rowAppearance, .shortcuts,
         .mailLayout, .smartMailboxes, .vips, .followUps, .categories, .assistant, .textSize,
         .contacts, .theme, .language, .calendar, .translation, .toolbar, .listNotices, .seasonal,
-        .iconStyle,
+        .iconStyle, .messageActions,
     ]
 
     public static func handling(_ kind: EffectKind) -> EffectHandling {
@@ -76,6 +76,7 @@ extension MainModel {
         case .listNotices: .elsewhere("Rust redraws each open conversation's band.")
         case .seasonal: .steps([.season])
         case .iconStyle: .elsewhere("The Mac app draws SF Symbols, not the GTK icon styles.")
+        case .messageActions: .elsewhere("The Mac app has no message actions yet.")
         }
     }
 

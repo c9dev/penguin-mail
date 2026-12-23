@@ -83,8 +83,10 @@ impl Grab {
         let (start, end) = self.follow(pointer);
         match self.handle {
             Handle::Body => {
+                // The start stays in the day; an event that crosses
+                // midnight keeps its whole length.
                 let length = end - start;
-                let latest = (day.1 - length).max(day.0);
+                let latest = (day.1 - SHORTEST).max(day.0);
                 let start = snap(start, STEP_MINUTES).clamp(day.0, latest);
                 (start, start + length)
             }
@@ -95,9 +97,11 @@ impl Grab {
                     end,
                 )
             }
+            // The longest one block holds is a day, so an event that runs
+            // past the midnight under the pointer keeps its end.
             Handle::End => (
                 start,
-                snap(end, STEP_MINUTES).clamp(start + SHORTEST, day.1.max(start + SHORTEST)),
+                snap(end, STEP_MINUTES).clamp(start + SHORTEST, start + 24 * HOUR),
             ),
         }
     }
@@ -155,8 +159,10 @@ const HALF_HOUR: EpochMillis = 30 * 60_000;
 /// The slot a single click on empty time opens quick create at: the
 /// half hour `at` falls in, so a click near the bottom of a slot does
 /// not open the one below it.
-pub fn click_slot(at: EpochMillis) -> (EpochMillis, EpochMillis) {
-    let start = at.div_euclid(HALF_HOUR) * HALF_HOUR;
+pub fn click_slot(at: EpochMillis, offset: EpochMillis) -> (EpochMillis, EpochMillis) {
+    // The half hour of the local clock: a zone 45 minutes off UTC, such as
+    // Nepal's, has its half hours between UTC's.
+    let start = (at + offset).div_euclid(HALF_HOUR) * HALF_HOUR - offset;
     (start, start + HALF_HOUR)
 }
 
@@ -425,25 +431,38 @@ pub fn nudge_days(
     days: i64,
     zone: Tz,
 ) -> (EpochMillis, EpochMillis) {
-    (shift_days(start, days, zone), shift_days(end, days, zone))
+    let (moved, start_skipped) = shifted(start, days, zone);
+    let (landed, end_skipped) = shifted(end, days, zone);
+    // An end in the hour the clocks skip would stretch or shrink the
+    // event, so it keeps its length from the new start instead.
+    match start_skipped || end_skipped {
+        true => (moved, moved + (end - start)),
+        false => (moved, landed),
+    }
 }
 
 /// `at` moved `days` calendar days later (or earlier, negative) in
 /// `zone`, at the same wall-clock time. Falls back to `at` unshifted on
-/// the near-impossible chance a date this far out overflows, or a local
-/// time a clock change skips entirely.
+/// the near-impossible chance a date this far out overflows.
 fn shift_days(at: EpochMillis, days: i64, zone: Tz) -> EpochMillis {
+    shifted(at, days, zone).0
+}
+
+/// [`shift_days`], and whether the wall-clock time falls in the hour the
+/// clocks skip that day. Such a time moves forward by the gap, as the
+/// calendar's own readers place it.
+fn shifted(at: EpochMillis, days: i64, zone: Tz) -> (EpochMillis, bool) {
     let Some(utc) = DateTime::<Utc>::from_timestamp_millis(at) else {
-        return at;
+        return (at, false);
     };
     let local = utc.with_timezone(&zone);
     let Some(date) = shift_date(local.date_naive(), days) else {
-        return at;
+        return (at, false);
     };
     let naive = date.and_time(local.time());
-    zone.from_local_datetime(&naive)
-        .earliest()
-        .map_or(at, |shifted| shifted.with_timezone(&Utc).timestamp_millis())
+    let skipped = matches!(zone.from_local_datetime(&naive), chrono::LocalResult::None);
+    let landed = mailrs_domain::calendar::local::instant(&zone, naive).unwrap_or(at);
+    (landed, skipped)
 }
 
 fn shift_date(date: NaiveDate, days: i64) -> Option<NaiveDate> {
@@ -546,9 +565,10 @@ mod tests {
     }
 
     #[test]
-    fn a_release_past_the_day_keeps_the_event_inside_it() {
+    fn a_release_past_the_day_keeps_the_start_inside_it() {
         let grab = Grab::new(Handle::Body, 22 * H, 23 * H, 22 * H);
-        assert_eq!(grab.settle(25 * H, (0, 24 * H)), (23 * H, 24 * H));
+        let last = 24 * H - SHORTEST;
+        assert_eq!(grab.settle(25 * H, (0, 24 * H)), (last, last + H));
         assert_eq!(grab.settle(-2 * H, (0, 24 * H)), (0, H));
     }
 
@@ -612,9 +632,46 @@ mod tests {
 
     #[test]
     fn a_click_opens_the_half_hour_it_falls_in() {
-        assert_eq!(click_slot(10 * H + 12 * M), (10 * H, 10 * H + 30 * M));
-        assert_eq!(click_slot(10 * H + 31 * M), (10 * H + 30 * M, 11 * H));
-        assert_eq!(click_slot(10 * H), (10 * H, 10 * H + 30 * M));
+        assert_eq!(click_slot(10 * H + 12 * M, 0), (10 * H, 10 * H + 30 * M));
+        assert_eq!(click_slot(10 * H + 31 * M, 0), (10 * H + 30 * M, 11 * H));
+        assert_eq!(click_slot(10 * H, 0), (10 * H, 10 * H + 30 * M));
+    }
+
+    #[test]
+    fn a_click_takes_the_half_hour_of_the_local_clock_in_a_zone_a_quarter_off() {
+        // 10:20 in Kathmandu, UTC+5:45, is 04:35 UTC.
+        let nepal = 5 * H + 45 * M;
+        assert_eq!(
+            click_slot(4 * H + 35 * M, nepal),
+            (4 * H + 15 * M, 4 * H + 45 * M)
+        );
+    }
+
+    #[test]
+    fn a_body_drop_keeps_an_event_across_midnight_from_losing_its_length() {
+        let grab = Grab::new(Handle::Body, 22 * H, 30 * H, 22 * H);
+        assert_eq!(grab.settle(22 * H, (0, 24 * H)), (22 * H, 30 * H));
+    }
+
+    #[test]
+    fn the_end_of_an_event_across_midnight_stays_after_midnight() {
+        let grab = Grab::new(Handle::End, 22 * H, 30 * H, 24 * H);
+        assert_eq!(grab.settle(24 * H, (0, 24 * H)), (22 * H, 30 * H));
+    }
+
+    #[test]
+    fn moving_an_hour_long_event_across_the_skipped_hour_keeps_it_an_hour() {
+        let lisbon = chrono_tz::Europe::Lisbon;
+        let at = |d, h, m| {
+            lisbon
+                .with_ymd_and_hms(2026, 3, d, h, m, 0)
+                .single()
+                .unwrap()
+                .timestamp_millis()
+        };
+        // The clocks go from 01:00 to 02:00 on the 29th.
+        let (start, end) = nudge_days(at(28, 1, 30), at(28, 2, 30), 1, lisbon);
+        assert_eq!(end - start, H);
     }
 
     #[test]

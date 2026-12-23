@@ -45,6 +45,7 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
         let (due, slow, requested) = self.due().await?;
         let mut changes = Vec::new();
         for mailbox in due {
+            let gathered = changes.len();
             // A window listing done for this mailbox already, such as a
             // person following it, left where it stood right then, so
             // mail that arrived since counts as a change here too. That
@@ -61,7 +62,10 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
             };
             match kept {
                 Ok(kept) => {
-                    self.known().recent.remove(&mailbox);
+                    let mut known = self.known();
+                    known.recent.remove(&mailbox);
+                    known.refused.remove(&mailbox);
+                    drop(known);
                     state.mailboxes.insert(mailbox, kept);
                 }
                 // A server refuses to select a mailbox deleted elsewhere,
@@ -76,6 +80,23 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
                     state.mailboxes.remove(&mailbox);
                     self.reset_follow(&mailbox);
                     self.list_mailboxes().await?;
+                }
+                // Any other refusal of a folder other than the Inbox (a
+                // BAD, a NO the client has no word for, a shared folder
+                // whose rights were taken away) must not hide the mail of
+                // the others. The folder keeps its old place in the state
+                // and is tried again at the next slow poll. The listing
+                // says whether it is gone.
+                Err(BackendError::Refused(why)) if !mailbox.eq_ignore_ascii_case("INBOX") => {
+                    changes.truncate(gathered);
+                    if self.known().refused.insert(mailbox.clone()) {
+                        tracing::warn!(%mailbox, %why, "the server will not open this mailbox; trying again later");
+                    }
+                    let listed = self.list_mailboxes().await?;
+                    if listed.iter().all(|m| m.id != mailbox) {
+                        state.mailboxes.remove(&mailbox);
+                        self.reset_follow(&mailbox);
+                    }
                 }
                 Err(err) => return Err(err),
             }

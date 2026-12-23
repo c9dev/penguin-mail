@@ -16,7 +16,7 @@ use mailrs_client::open_thread::translation_card;
 use mailrs_domain::translate::gettext;
 
 pub struct TranslationCard {
-    pub widget: adw::BreakpointBin,
+    pub widget: adw::Clamp,
     title: gtk::Label,
     detail: gtk::Label,
     button: gtk::Button,
@@ -68,14 +68,27 @@ impl TranslationCard {
             .visible(false)
             .build();
 
-        let inside = gtk::Box::builder()
-            .spacing(12)
+        let words = gtk::Box::builder().spacing(12).hexpand(true).build();
+        words.append(&icon);
+        words.append(&lines);
+        let buttons = gtk::Box::builder()
+            .spacing(6)
+            .halign(gtk::Align::End)
+            .valign(gtk::Align::Center)
+            .build();
+        buttons.append(&never);
+        buttons.append(&button);
+        // The buttons go under the words once the two no longer fit side
+        // by side, so neither is squeezed.
+        let inside = adw::WrapBox::builder()
+            .child_spacing(12)
+            .line_spacing(10)
+            .justify(adw::JustifyMode::Fill)
+            .justify_last_line(true)
             .css_classes(["card", "translation-card"])
             .build();
-        inside.append(&icon);
-        inside.append(&lines);
-        inside.append(&never);
-        inside.append(&button);
+        inside.append(&words);
+        inside.append(&buttons);
 
         let widget = super::page_column(&inside, "translation-area");
 
@@ -129,4 +142,20 @@ impl TranslationCard {
             false => self.detail.remove_css_class("error"),
         }
     }
+}
+
+/// The band asks for the height its words need: on a narrow page they wrap
+/// and the buttons go under them. Run from the one GTK test.
+#[cfg(test)]
+pub(crate) fn check_height_follows_width() {
+    let card = TranslationCard::new(|| {}, |_| {});
+    let portuguese = mailrs_client::translation::named("pt");
+    card.show(&Card::Offered {
+        from: portuguese,
+        goes: Err("Translation has no model. Choose one in Preferences, on the AI page.".into()),
+    });
+    let height = |width| card.widget.measure(gtk::Orientation::Vertical, width).0;
+    let inside = card.widget.child().expect("the clamp holds the card");
+    assert!(height(400) > height(1000), "the strip kept one line's height");
+    assert!(height(400) >= inside.measure(gtk::Orientation::Vertical, 400).0);
 }

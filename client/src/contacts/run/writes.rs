@@ -1,9 +1,11 @@
-//! What the Contacts run writes: deleting, restoring, turning contacts on
+//! What the Contacts run writes: deleting, turning contacts on
 //! or off for an account, merging, linking, saving from mail, the VIP
 //! button, remote images and the form's Save. Each write that changes the
 //! book says so, reads the book again, and offers Undo for ten seconds in
-//! the lane. A write whose answer arrives after the window closed stays
-//! written and says nothing.
+//! the lane. A delete takes the contacts off the screen at once and waits
+//! for the lane to close before it goes to the account, so Undo has nothing
+//! to make again. A write whose answer arrives after the window closed
+//! stays written and says nothing.
 
 use mailrs_domain::AccountId;
 use mailrs_store::address_book::{Contact, Link};
@@ -11,7 +13,6 @@ use mailrs_store::address_book::{Contact, Link};
 use super::*;
 use crate::contacts::form::PhotoChange;
 use crate::contacts::lists::Asking;
-use crate::contacts::ops::Gone;
 use crate::contacts::page::vip_toggles;
 use crate::contacts::people::editable_members;
 use crate::contacts::{form, lists, pairs};
@@ -22,8 +23,8 @@ pub const LANE_SECONDS: u64 = 10;
 /// What Undo takes back.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Undo {
-    /// Put deleted contacts back.
-    Restore(Vec<Gone>),
+    /// Drop the delete that waits for the lane to close.
+    KeepDeleted,
     /// Take back turning contacts on: forget it, and turn them off.
     ForgetOn(AccountId),
     /// Turn contacts on again after turning them off.
@@ -44,8 +45,14 @@ pub enum Saved {
 }
 
 impl<P: Port, D: Desk> ContactsRun<P, D> {
-    /// Says `words` in the lane, with the one thing Undo takes back.
-    pub(super) fn tell(&self, words: String, undo: Option<Undo>) {
+    /// Says `words` in the lane, with the one thing Undo takes back. A lane
+    /// that replaces one holding a delete lets it go.
+    pub(super) async fn tell(&self, words: String, undo: Option<Undo>) {
+        self.show_lane(words, undo);
+        self.send_held_deletes().await;
+    }
+
+    fn show_lane(&self, words: String, undo: Option<Undo>) {
         let token = {
             let mut state = self.state.borrow_mut();
             state.lane_token += 1;
@@ -62,19 +69,72 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
         }
     }
 
-    /// The lane's time is up. Only the newest lane goes: an older lane's
-    /// timer firing leaves a newer one alone.
-    pub fn lane_ended(&self, token: u64) {
-        let ended = {
+    /// The lane's time is up, and a delete it held goes. Only the newest
+    /// lane goes: an older lane's timer firing leaves a newer one alone.
+    pub async fn lane_ended(&self, token: u64) {
+        {
             let mut state = self.state.borrow_mut();
-            let ended = state.lane_token == token;
-            if ended {
-                state.undo = None;
+            if state.lane_token != token {
+                return;
             }
-            ended
-        };
-        if ended && let Some(desk) = self.desk() {
+            state.undo = None;
+        }
+        if let Some(desk) = self.desk() {
             desk.lane(None);
+        }
+        self.send_held_deletes().await;
+    }
+
+    /// Takes `contacts` off the screen and holds their delete while the
+    /// lane is up. It goes to the account when the lane closes, when
+    /// another replaces it, and before the window or the app goes.
+    async fn hold_delete(&self, contacts: Vec<Contact>, words: String) {
+        let before = {
+            let mut state = self.state.borrow_mut();
+            std::mem::replace(&mut state.deleting, contacts)
+        };
+        self.show_lane(words, Some(Undo::KeepDeleted));
+        self.reload().await;
+        self.send_deletes(before).await;
+    }
+
+    /// Whether a delete waits for the lane to close.
+    pub fn holds_deletes(&self) -> bool {
+        !self.state.borrow().deleting.is_empty()
+    }
+
+    /// Sends the delete the lane holds, if it does. Works on a closed
+    /// window too, whose lane cannot run out any more.
+    pub async fn send_held_deletes(&self) {
+        let held = std::mem::take(&mut self.state.borrow_mut().deleting);
+        self.send_deletes(held).await;
+    }
+
+    /// Deletes `contacts` in their accounts. One the account refuses to
+    /// delete comes back, and the lane says why.
+    async fn send_deletes(&self, contacts: Vec<Contact>) {
+        if contacts.is_empty() {
+            return;
+        }
+        let storing = self.env.port.storing();
+        self.state.borrow_mut().going.extend(contacts.clone());
+        let failure = ops::delete_all(&self.env.port, contacts.clone()).await;
+        self.state
+            .borrow_mut()
+            .going
+            .retain(|c| !contacts.contains(c));
+        drop(storing);
+        if let Some(desk) = self.desk() {
+            desk.contacts_changed();
+            // The list hid them already, so the next read sees no birthday
+            // change, and the calendar still shows the ones that just went.
+            if contacts.iter().any(|c| !c.details.birthday.is_empty()) {
+                desk.birthdays_changed();
+            }
+        }
+        self.reload().await;
+        if let Some(failure) = failure {
+            self.show_lane(failure, None);
         }
     }
 
@@ -86,9 +146,9 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
             desk.lane(None);
         }
         match undo {
-            Undo::Restore(gone) => {
-                let result = ops::restore_all(&self.env.port, gone).await;
-                self.after_write(result.map_err(|e| e.to_string())).await;
+            Undo::KeepDeleted => {
+                self.state.borrow_mut().deleting.clear();
+                self.reload().await;
             }
             Undo::ForgetOn(id) => {
                 let email = self.account_email(id);
@@ -117,7 +177,7 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
     /// book again. A failure is said in the lane instead.
     async fn after_write(&self, result: Result<(), String>) {
         if let Err(words) = result {
-            self.say(words);
+            self.say(words).await;
             return;
         }
         if let Some(desk) = self.desk() {
@@ -148,8 +208,8 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
 
     // Delete
 
-    /// Deletes the contacts of `keys`, one after another, and offers to
-    /// put back the ones that went.
+    /// Deletes the contacts of `keys` once the lane closes, and offers
+    /// Undo until then.
     pub async fn delete(&self, keys: Vec<ContactKey>) {
         let contacts: Vec<Contact> = keys.iter().filter_map(|k| self.contact_of(k)).collect();
         self.delete_contacts(contacts).await;
@@ -189,8 +249,8 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
             [one] => pairs::deleted_one_words(one, self.still_has(one).as_deref()),
             many => pairs::deleted_words(many),
         };
-        let (shown, shown_goes, links) = {
-            let state = self.state.borrow();
+        {
+            let mut state = self.state.borrow_mut();
             // Whether the person on the page is one of those deleted.
             let shown_goes = state
                 .selected
@@ -208,41 +268,13 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
                             .any(|c| c.account_id == held.account_id && c.resource == held.resource)
                     })
                 });
-            (state.selected.clone(), shown_goes, state.data.links.clone())
-        };
-        let ops::Deleted { gone, failure } =
-            ops::delete_many(&self.env.port, contacts, &links).await;
-        if self.closed.get() {
-            return;
-        }
-        if gone.is_empty() {
-            if let Some(failure) = failure {
-                self.say(failure);
-            }
-            return;
-        }
-        {
-            let mut state = self.state.borrow_mut();
-            // The person may have opened someone else meanwhile.
-            if state.selected == shown && shown_goes {
+            if shown_goes {
                 state.pane = Pane::View;
                 state.selected = None;
             }
             state.picked = None;
         }
-        if let Some(desk) = self.desk() {
-            desk.contacts_changed();
-        }
-        self.reload().await;
-        // The ones gone before a failure can still come back.
-        let words = match failure {
-            Some(err) => {
-                let done: Vec<Contact> = gone.iter().map(|g| g.contact.clone()).collect();
-                format!("{} {err}", pairs::deleted_words(&done))
-            }
-            None => words,
-        };
-        self.tell(words, Some(Undo::Restore(gone)));
+        self.hold_delete(contacts, words).await;
     }
 
     /// The short name of another account that still has the person of
@@ -286,7 +318,8 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
         self.tell(
             lists::turn_on_words(&name, local),
             Some(Undo::ForgetOn(account)),
-        );
+        )
+        .await;
         self.reload().await;
     }
 
@@ -316,13 +349,15 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
         self.tell(
             lists::turned_off_words(&crate::format::account_label(account).short),
             Some(Undo::TurnOn(account)),
-        );
+        )
+        .await;
         self.reload().await;
     }
 
     // Merge, link and save from mail
 
-    /// Merges the two contacts of a merge row: deletes the one that goes.
+    /// Merges the two contacts of a merge row: the one that stays takes what
+    /// only the other holds, and the other is deleted once the lane closes.
     pub async fn merge(&self, id: &str) {
         let (keep, drop, shown) = {
             let state = self.state.borrow();
@@ -341,30 +376,33 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
                 state.selected.clone(),
             )
         };
-        let links = self.state.borrow().data.links.clone();
         let words = pairs::merged_words(&keep, &drop);
-        let result = ops::merge(&self.env.port, drop.clone(), &links).await;
-        if self.closed.get() {
-            return;
-        }
-        match result {
-            Ok(gone) => {
-                {
-                    let mut state = self.state.borrow_mut();
-                    // The person may have opened someone else meanwhile.
-                    if state.selected == shown {
-                        state.selected = None;
-                        state.list = List::Account(drop.account_id);
-                    }
-                }
-                if let Some(desk) = self.desk() {
-                    desk.contacts_changed();
-                }
-                self.reload().await;
-                self.tell(words, Some(Undo::Restore(vec![gone])));
+        let merged = ops::merge_into(&keep, &drop);
+        // The kept contact takes what it lacks first. When that write
+        // fails nothing is deleted.
+        if merged.changes_anything() {
+            let account = keep.account_id;
+            let port = &self.env.port;
+            let saved = ops::save(port, account, Some(keep), merged.fields, merged.contact).await;
+            if self.closed.get() {
+                return;
             }
-            Err(err) => self.say(err.to_string()),
+            if let Err(err) = saved {
+                return self.say(err.to_string()).await;
+            }
+            if let Some(desk) = self.desk() {
+                desk.contacts_changed();
+            }
         }
+        {
+            let mut state = self.state.borrow_mut();
+            // The person may have opened someone else meanwhile.
+            if state.selected == shown {
+                state.selected = None;
+                state.list = List::Account(drop.account_id);
+            }
+        }
+        self.hold_delete(vec![drop], words).await;
     }
 
     /// Links the two contacts of a same-person row into one row. Undo
@@ -397,9 +435,9 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
                     state.list = List::All;
                 }
                 self.reload().await;
-                self.tell(words, Some(Undo::Unlink(link)));
+                self.tell(words, Some(Undo::Unlink(link))).await;
             }
-            Err(err) => self.say(err.to_string()),
+            Err(err) => self.say(err.to_string()).await,
         }
     }
 
@@ -433,9 +471,10 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
                 self.tell(
                     pairs::saved_words(&name, account),
                     Some(Undo::DeleteMade(Box::new(made))),
-                );
+                )
+                .await;
             }
-            Err(err) => self.say(err.to_string()),
+            Err(err) => self.say(err.to_string()).await,
         }
     }
 
@@ -484,7 +523,7 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
                 }
                 self.page_changed().await;
             }
-            Err(err) => self.say(err.to_string()),
+            Err(err) => self.say(err.to_string()).await,
         }
     }
 
@@ -497,7 +536,7 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
         photo: PhotoChange,
         target: AccountId,
     ) -> Saved {
-        let (original, owner, reads, demo) = {
+        let (original, owner, reads, demo, key, form_id) = {
             let state = self.state.borrow();
             // The contact as the form opened on it; a book read since then
             // may hold a newer one, which this save must not undo.
@@ -509,14 +548,20 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
                 return Saved::Fail(gettext("Turn contacts on for an account first."));
             };
             let reads = state.context.settings.reads_contacts(&owner.email);
-            (original, owner, reads, state.context.demo)
+            (
+                original,
+                owner,
+                reads,
+                state.context.demo,
+                state.form_key.clone(),
+                state.form_id,
+            )
         };
         let values = values.cleaned();
         if let Err(words) = form::check(&values, reads, demo) {
             return Saved::Fail(words);
         }
-        let key = ops::Port::new_key(&self.env.port);
-        let (fields, demo_contact) =
+        let (mut fields, demo_contact) =
             match form::plan(original.as_ref(), owner.id, values, &photo, &key) {
                 form::Plan::Nothing => {
                     self.state.borrow_mut().pane = Pane::View;
@@ -527,8 +572,28 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
                 }
                 form::Plan::Write { fields, demo } => (*fields, *demo),
             };
+        if original.is_none() {
+            fields.creation_key = Some(key);
+        }
         let result = ops::save(&self.env.port, owner.id, original, fields, demo_contact).await;
         if self.closed.get() {
+            return Saved::Done;
+        }
+        // Someone else's form is up now, or none: leave it alone.
+        let here = {
+            let state = self.state.borrow();
+            state.form_id == form_id && state.pane != Pane::View
+        };
+        if !here {
+            match result {
+                Ok(_) => {
+                    if let Some(desk) = self.desk() {
+                        desk.contacts_changed();
+                    }
+                    self.reload().await;
+                }
+                Err(err) => self.say(form::saved_error(&err.to_string())).await,
+            }
             return Saved::Done;
         }
         match result {

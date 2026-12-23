@@ -10,6 +10,7 @@ mod labels;
 mod listed;
 mod muted;
 mod outbox;
+pub use outbox::DraftSent;
 mod prefetch;
 pub(crate) mod reader;
 mod receipts;
@@ -87,6 +88,10 @@ pub struct AccountSync {
     /// Attempts within the current newest-Inbox selection, including bodies
     /// evicted before opening, so a small cache cannot cause a download loop.
     prefetch_tried: Mutex<HashSet<String>>,
+    /// One listing, make, rename or delete of mailboxes at a time, so a
+    /// listing read before a rename is not stored after it. Taken after
+    /// the move lock where both are, as a look at history does.
+    labels_turn: tokio::sync::Mutex<()>,
     /// When the last history replay left the store up to date. Opening a
     /// thread within [`FRESH_FOR`] of it trusts the store and asks Gmail
     /// nothing.
@@ -139,6 +144,7 @@ impl AccountSync {
             touched: Arc::default(),
             unswept: Mutex::default(),
             prefetch_tried: Mutex::default(),
+            labels_turn: tokio::sync::Mutex::new(()),
             caught_up: Arc::default(),
             listed: Mutex::default(),
             hits: Mutex::default(),

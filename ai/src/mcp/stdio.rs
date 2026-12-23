@@ -140,8 +140,19 @@ impl Stdio {
         params: Value,
         limit: Duration,
     ) -> Result<Value, Failure> {
-        let (id, answer) = self.start(method, params).await?;
-        match tokio::time::timeout(limit, answer).await {
+        // The limit covers the write too: a server that stopped reading
+        // leaves a large message stuck in the pipe, and a half-written line
+        // would break every later call, so the client closes instead.
+        let deadline = tokio::time::Instant::now() + limit;
+        let (id, answer) = match tokio::time::timeout_at(deadline, self.start(method, params)).await
+        {
+            Ok(started) => started?,
+            Err(_) => {
+                self.stop();
+                return Err(Failure::Timeout);
+            }
+        };
+        match tokio::time::timeout_at(deadline, answer).await {
             Ok(Ok(message)) => super::response(message),
             Ok(Err(_)) => Err(self.exited()),
             Err(_) => {
@@ -338,7 +349,7 @@ async fn read_stderr(
 /// `command.cmd` or `command.bat`, beside the path it names or on PATH, for
 /// a command given without an extension.
 #[cfg(windows)]
-fn script_for(command: &str) -> Option<String> {
+pub fn script_for(command: &str) -> Option<String> {
     use std::path::{Path, PathBuf};
     if Path::new(command).extension().is_some() {
         return None;

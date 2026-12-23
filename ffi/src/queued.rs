@@ -130,6 +130,9 @@ impl PenguinMail {
                             "That message is no longer waiting.",
                         )));
                     };
+                    if message.composer.is_empty() {
+                        return Err(FfiError::failed(queued::cannot_edit_line()));
+                    }
                     let Some(draft) = queued::draft_of(&message) else {
                         return Err(FfiError::failed(gettext(
                             "Penguin Mail cannot reopen this message. Send it as it is.",
@@ -138,7 +141,7 @@ impl PenguinMail {
                     let outbox = owned.core.outbox();
                     if let Err(err) = owned
                         .core
-                        .call(async move { outbox.drop_one(id).await })
+                        .call(async move { outbox.take_for_edit(id).await })
                         .await
                     {
                         return Err(FfiError::failed(with_reason(

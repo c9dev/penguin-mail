@@ -34,6 +34,7 @@ mod reminders;
 mod servers;
 mod sort;
 mod switch;
+mod tasks;
 mod templates;
 mod threading;
 mod threads;

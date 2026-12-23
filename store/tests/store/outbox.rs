@@ -178,6 +178,7 @@ fn version_fourteen(path: &std::path::Path) {
             subject         TEXT NOT NULL,
             snippet         TEXT NOT NULL,
             from_display    TEXT NOT NULL,
+            from_email      TEXT NOT NULL DEFAULT '',
             message_count   INTEGER NOT NULL,
             unread          INTEGER NOT NULL,
             starred         INTEGER NOT NULL,
@@ -296,12 +297,48 @@ fn a_message_can_be_claimed_once_until_the_claim_lapses_or_goes() {
     outbox::release(&conn, row).unwrap();
     let mut back = outbox::claim(&conn, row, 6_000, 0).unwrap().unwrap();
     back.attempts += 1;
-    outbox::put(&conn, &back).unwrap();
+    assert_eq!(outbox::update(&conn, &back).unwrap(), Some(row));
     assert!(
         outbox::claim(&conn, row, 6_001, 0).unwrap().is_some(),
         "writing the row back lets go of it"
     );
     assert!(outbox::claim(&conn, 999, 7_000, 0).unwrap().is_none());
+}
+
+/// A caller holding a copy of a row that was deleted meanwhile must not
+/// bring it back: `update` answers `None` and leaves the table alone.
+#[test]
+fn a_row_that_has_gone_stays_gone_when_a_copy_is_written_back() {
+    let (conn, id) = db();
+    let row = outbox::put(&conn, &held(id, "One", 100)).unwrap();
+    let copy = outbox::find(&conn, row).unwrap().unwrap();
+    outbox::remove(&conn, row).unwrap();
+
+    assert_eq!(outbox::update(&conn, &copy).unwrap(), None);
+    assert!(outbox::list(&conn).unwrap().is_empty());
+}
+
+/// A running try renews its claim, so a second caller cannot take the row
+/// from it once the first stretch is over.
+#[test]
+fn a_renewed_claim_outlives_the_stretch_it_was_taken_for() {
+    let (conn, id) = db();
+    let row = outbox::put(&conn, &held(id, "One", 100)).unwrap();
+    assert!(outbox::claim(&conn, row, 1_000, 0).unwrap().is_some());
+
+    outbox::renew(&conn, row, 9_000).unwrap();
+
+    // The claim lasts 10_000 here: it began at 1_000 and was renewed at 9_000.
+    assert!(
+        outbox::claim(&conn, row, 12_000, 12_000 - 10_000)
+            .unwrap()
+            .is_none()
+    );
+    assert!(
+        outbox::claim(&conn, row, 20_000, 20_000 - 10_000)
+            .unwrap()
+            .is_some()
+    );
 }
 
 #[test]
@@ -399,8 +436,8 @@ fn a_message_naming_a_held_draft_cannot_take_its_row() {
         ..kept.clone()
     };
     assert_eq!(
-        outbox::put(&conn, &mine).unwrap(),
-        id,
+        outbox::update(&conn, &mine).unwrap(),
+        Some(id),
         "the row's own caller, by id, may let the hold go"
     );
 }

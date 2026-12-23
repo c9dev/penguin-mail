@@ -370,8 +370,9 @@ pub async fn use_typed<P: ServiceProbe>(
     Ok(found)
 }
 
-/// The login a typed server is checked and kept with.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// The login a typed server is checked and kept with. It holds a password,
+/// so it has no `Debug`.
+#[derive(Clone, PartialEq, Eq)]
 pub struct Picked {
     pub user: String,
     pub password: String,

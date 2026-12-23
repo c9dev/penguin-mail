@@ -2047,6 +2047,9 @@ struct Dialog {
     /// The account the last page follows, and the timer that reads its
     /// counts.
     added: Cell<Option<AccountId>>,
+    /// The page says what an Online Accounts sign-in cannot do, which
+    /// every later line of words must keep.
+    limits_noted: Cell<bool>,
     /// Set while the last page offers Grant Access, with the provider and
     /// how many features were left off, which its lede names.
     granting: Cell<Option<(Provider, usize)>>,
@@ -2207,6 +2210,7 @@ impl Dialog {
             browser_jmap: RefCell::new(None),
             browser_canceling: Cell::new(false),
             added: Cell::new(None),
+            limits_noted: Cell::new(false),
             granting: Cell::new(None),
             count_timer: RefCell::new(None),
             signing_again: Cell::new(false),
@@ -4481,6 +4485,7 @@ impl Dialog {
     ) {
         let page = &self.finished;
         self.added.set(Some(account.id));
+        self.limits_noted.set(false);
         let missing = withheld.unwrap_or_default();
         let grant = !missing.is_empty();
         self.granting
@@ -4592,7 +4597,10 @@ impl Dialog {
             Some((provider, missing)) => add_account::grant_lede(provider, missing, page.done),
             None => page.lede.clone(),
         };
-        self.finished.lede.set_text(&lede);
+        self.finished.lede.set_text(&match self.limits_noted.get() {
+            true => add_account::with_limits(&lede),
+            false => lede,
+        });
     }
 
     fn show_counts(&self, progress: &add_account::added::Progress) {
@@ -4628,6 +4636,17 @@ impl Dialog {
         self.address.address.set_text("");
         self.password.password.set_text("");
         self.password.name.set_text("");
+        // The Exchange form keeps no one's address, name or password for
+        // the next account, and the server follows the address typed next.
+        for entry in [
+            &self.exchange.email,
+            &self.exchange.server,
+            &self.exchange.user,
+        ] {
+            entry.set_text("");
+        }
+        self.exchange.password.set_text("");
+        self.exchange_hint.borrow_mut().clear();
         self.set_band("pick", Step::Pick, None, None);
         self.nav.replace_with_tags(&["pick"]);
     }

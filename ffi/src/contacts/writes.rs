@@ -10,8 +10,9 @@ use crate::FfiError;
 
 #[uniffi::export]
 impl ContactsHandle {
-    /// Deletes the contact each of the rows `ids` shows, and says what
-    /// went in the lane with an Undo.
+    /// Takes the contact each of the rows `ids` shows off the screen, and
+    /// says what went in the lane with an Undo. The delete goes to the
+    /// account when the lane closes.
     pub async fn delete(&self, ids: Vec<String>) -> Result<(), FfiError> {
         self.on_open((), move |run, _| {
             Box::pin(async move { run.delete_rows(ids).await })
@@ -25,10 +26,11 @@ impl ContactsHandle {
             .await
     }
 
-    /// The lane `token` ran out of time. Only the newest lane goes.
+    /// The lane `token` ran out of time, and a delete it held goes. Only
+    /// the newest lane goes.
     pub async fn lane_ended(&self, token: u64) -> Result<(), FfiError> {
         self.on_open((), move |run, _| {
-            Box::pin(async move { run.lane_ended(token) })
+            Box::pin(async move { run.lane_ended(token).await })
         })
         .await
     }
@@ -70,7 +72,8 @@ impl ContactsHandle {
         .await
     }
 
-    /// Merges the two contacts of a merge row: the one not kept is deleted.
+    /// Merges the two contacts of a merge row: the one kept takes what only
+    /// the other holds, and the other is deleted once the lane closes.
     pub async fn merge(&self, row: String) -> Result<(), FfiError> {
         self.on_open((), move |run, _| {
             Box::pin(async move { run.merge(&row).await })

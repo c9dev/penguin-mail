@@ -17,7 +17,7 @@ use mailrs_client::settings::{AccountUse, Change};
 use mailrs_domain::calendar::repeat::{Custom, Ends, Frequency, Repeat};
 use mailrs_domain::translate::{fill, gettext};
 
-use super::details::desktop_zone;
+use mailrs_client::calendar::draft::local_zone;
 use super::page::{CalendarHandle, Closable, OpenCalendar};
 use super::records::{EventSpotData, EventTypeData, EventTypeKind};
 use crate::{FfiError, PenguinMail};
@@ -747,7 +747,7 @@ impl OpenCalendar {
             .cloned()
             .collect();
         let choices = self.editor_choices(&teams_off);
-        let editor = Editor::new(draft, choices, desktop_zone());
+        let editor = Editor::new(draft, choices, local_zone());
         let key = NEXT_EDITOR.fetch_add(1, Ordering::Relaxed);
         owned.editors.borrow_mut().insert(
             key,
@@ -828,7 +828,7 @@ impl CalendarHandle {
                     if !open.live() {
                         return None;
                     }
-                    let draft = Draft::open(&o, &rules, desktop_zone());
+                    let draft = Draft::open(&o, &rules, local_zone());
                     Some(open.open_editor(&owned, draft, hold))
                 })
             })
@@ -871,7 +871,7 @@ impl CalendarHandle {
                         start,
                         end,
                         chrono::Local::now().date_naive(),
-                        desktop_zone(),
+                        local_zone(),
                     );
                     let Some(draft) = draft else {
                         // An account waiting on the calendar permission is why
@@ -911,7 +911,7 @@ impl CalendarHandle {
                         title.trim().to_string(),
                         kind.into(),
                         chrono::Local::now().date_naive(),
-                        desktop_zone(),
+                        local_zone(),
                     );
                     Some(open.open_editor(&owned, draft, hold))
                 })
@@ -1299,7 +1299,7 @@ impl EventEditorHandle {
                 owned.tasks.spawner().spawn(Box::pin(async move {
                     let account = draft.account_id;
                     let is_new = draft.is_new();
-                    let done = run.change(rules::saving(&draft, desktop_zone())).await;
+                    let done = run.change(rules::saving(&draft, local_zone())).await;
                     if done == mailrs_client::calendar::run::Outcome::Done && is_new {
                         calendar.remember_account(&work, account);
                     }

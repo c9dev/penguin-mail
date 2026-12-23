@@ -107,6 +107,12 @@ impl SendNotices for AppSide {
         }
     }
 
+    fn tasks_answered(&self, done: Vec<mailrs_client::tasks::Done>) {
+        if let Some(app) = self.0.upgrade() {
+            app.tell_window(Notice::TasksAnswered(done));
+        }
+    }
+
     fn reminders_returned(&self, newest: Vec<MessageMeta>) {
         let Some(app) = self.0.upgrade() else { return };
         let settings = app.settings();
@@ -171,7 +177,8 @@ impl App {
         self.sending.wake_outbox();
     }
 
-    /// Whether a message still waits out its Undo Send delay.
+    /// Whether a message still waits out its Undo Send delay, or is being
+    /// written down for it.
     pub(super) fn sending_held(&self) -> bool {
         self.sending.holding() > 0
     }

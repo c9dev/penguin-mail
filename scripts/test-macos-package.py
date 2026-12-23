@@ -18,6 +18,11 @@ spec.loader.exec_module(bundle)
 
 
 class Packaging(unittest.TestCase):
+    def test_the_bundle_asks_macos_to_mark_the_files_it_saves(self):
+        # Without the key a saved attachment opens with no downloaded-file warning.
+        script = (scripts / "install-macos.sh").read_text()
+        self.assertIn("<key>LSFileQuarantineEnabled</key><true/>", script)
+
     @unittest.skipUnless(os.uname().sysname == "Darwin", "NSBundle is a macOS API")
     def test_local_install_keeps_the_executable_in_its_app_bundle(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -62,6 +67,7 @@ int main(void) {
             self.assertEqual(info["CFBundleIdentifier"], "io.github.c9dev.PenguinMail.Legacy")
             self.assertEqual(info["CFBundleDisplayName"], "Penguin Mail (Legacy)")
             self.assertEqual(info["LSMinimumSystemVersion"], "14.0")
+            self.assertIs(info["LSFileQuarantineEnabled"], True)
             subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
             subprocess.run([str(app / "Contents/MacOS" / info["CFBundleExecutable"])], check=True)
 

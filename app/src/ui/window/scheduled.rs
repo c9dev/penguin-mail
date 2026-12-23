@@ -189,6 +189,7 @@ impl MainWindow {
         targets: Vec<Target>,
     ) {
         let (this, view) = (Rc::clone(self), Rc::clone(view));
+        let was = Self::shown_in(&view);
         glib::spawn_future_local(async move {
             let outbox = this.core.outbox();
             let removed = this
@@ -205,7 +206,7 @@ impl MainWindow {
                     reopened += 1;
                 }
             }
-            this.left_queue(&view);
+            this.left_queue(&view, &was);
             this.scheduled_changed();
             for line in cancel_lines(&cancelled, reopened) {
                 this.toast(&line);

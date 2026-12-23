@@ -23,21 +23,22 @@ use futures::future::{Either, FutureExt, LocalBoxFuture};
 use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{AccountId, Address, MessageMeta};
 use mailrs_store::outbox::Queued;
-use mailrs_sync::{Posted, now_millis};
+use mailrs_sync::{Drained, Kept, Posted, now_millis};
 
 use crate::compose::{Built, Draft, SendWhen, build, build_protected, new_message_id, off_thread};
 use crate::core::Core;
 use crate::format::future_date;
 use crate::protection::{self, Addressees, Standard};
+use crate::tasks::{Done, Replied, tick_replied};
 use crate::unsubscribe::RequestSent;
 
 /// How often the scheduler looks for messages that are due.
 pub const SCHEDULER_INTERVAL: Duration = Duration::from_secs(30);
 
-/// How long quitting waits for the messages still inside their Undo
-/// delay to reach Gmail. Twenty seconds is far past a send that answers,
-/// and a person who chose Quit should not watch the window much longer.
-pub const QUIT_PATIENCE: Duration = Duration::from_secs(20);
+/// The longest a quit waits for the messages it sends on the way out.
+/// Fifteen seconds is far past a send that answers, and a person who
+/// chose Quit should not watch the window much longer.
+pub const QUIT_PATIENCE: Duration = Duration::from_secs(15);
 
 /// A message a quit could not keep anywhere: not sent, not in the outbox,
 /// not in Drafts. See [`Sending::flush_for_quit`].
@@ -104,6 +105,9 @@ pub trait SendNotices {
     /// Conversations whose reminder fell due are back in the inbox; the
     /// newest message of each, for the notifications.
     fn reminders_returned(&self, newest: Vec<MessageMeta>);
+    /// Replies that went out ticked these tasks, for the words and the
+    /// Undo. The app's own notices hear it, whichever window sent.
+    fn tasks_answered(&self, _done: Vec<Done>) {}
 }
 
 /// Whether a message gets the signature of the address it comes from.
@@ -117,9 +121,8 @@ pub enum Signature {
     AsWritten,
 }
 
-/// A message waiting out its Undo Send delay. Nothing is stored until
-/// the delay runs out, so it has no outbox row yet; this names it until
-/// then.
+/// A message waiting out its Undo Send delay in the outbox, where nothing
+/// lists it yet. This names it for Undo until the delay runs out.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct HeldId(u64);
 
@@ -151,19 +154,80 @@ pub struct Sending {
     notices: Rc<dyn SendNotices>,
     /// Messages inside their Undo delay, each with the window that hears
     /// what becomes of it. Undo and the timer share each one, and
-    /// whichever runs first takes it. Cloning it for Undo cost a copy of
-    /// every attachment on every send.
+    /// whichever runs first takes it.
     held: RefCell<BTreeMap<HeldId, Held>>,
     next_held: Cell<u64>,
+    /// Messages whose bytes are being built or written to the outbox,
+    /// which a quit waits for however long they take.
+    storing: Rc<Count>,
+    /// Messages on their way to the server, which a quit waits for while
+    /// its patience lasts.
+    posting: Rc<Count>,
+    /// A quit has begun, so no composer opens to take a message back.
+    quitting: Cell<bool>,
+    /// What the quit under way could keep nowhere.
+    unkept: RefCell<Vec<Unkept>>,
     scheduler_running: Cell<bool>,
 }
 
-/// A message inside its Undo delay: what it is, what the composer built
-/// of it, and who hears what becomes of it.
+/// A message inside its Undo delay: its row in the outbox, the draft Undo
+/// opens again, and who hears what becomes of it.
 struct Held {
+    row: i64,
     draft: Draft,
-    built: Option<Built>,
     notices: Rc<dyn SendNotices>,
+}
+
+/// How many pieces of one kind of work are under way, and who waits for
+/// them all to end.
+#[derive(Default)]
+struct Count {
+    running: Cell<usize>,
+    waiting: RefCell<Vec<futures::channel::oneshot::Sender<()>>>,
+}
+
+impl Count {
+    fn begin(self: &Rc<Self>) -> Busy {
+        self.running.set(self.running.get() + 1);
+        Busy(Rc::clone(self))
+    }
+
+    /// Ends once nothing of this kind is under way.
+    async fn ended(&self) {
+        while self.running.get() > 0 {
+            let (done, told) = futures::channel::oneshot::channel();
+            self.waiting.borrow_mut().push(done);
+            let _ = told.await;
+        }
+    }
+}
+
+/// Work a quit waits for, for as long as this lives. See
+/// [`Sending::storing`].
+pub struct Busy(Rc<Count>);
+
+impl Drop for Busy {
+    fn drop(&mut self) {
+        let left = self.0.running.get().saturating_sub(1);
+        self.0.running.set(left);
+        if left == 0 {
+            for waiting in self.0.waiting.take() {
+                let _ = waiting.send(());
+            }
+        }
+    }
+}
+
+/// The reply a message sent in a conversation is, for the tasks that wait
+/// for one.
+fn replied(account_id: AccountId, thread_id: Option<String>) -> Vec<Replied> {
+    thread_id
+        .map(|thread_id| Replied {
+            account_id,
+            thread_id,
+        })
+        .into_iter()
+        .collect()
 }
 
 /// What a send says when the account it names is not syncing.
@@ -185,14 +249,30 @@ impl Sending {
             notices,
             held: RefCell::default(),
             next_held: Cell::new(0),
+            storing: Rc::default(),
+            posting: Rc::default(),
+            quitting: Cell::new(false),
+            unkept: RefCell::default(),
             scheduler_running: Cell::new(false),
         })
     }
 
-    /// How many messages wait out their Undo delay. Quitting to restart
-    /// waits for them.
+    /// How many messages wait out their Undo delay or are being stored for
+    /// it. Quitting to restart waits for them.
     pub fn holding(&self) -> usize {
-        self.held.borrow().len()
+        self.held.borrow().len() + self.storing.running.get()
+    }
+
+    /// Counts something being written down that a quit must not cut short,
+    /// until the answer drops: a message on its way into the outbox, or a
+    /// frontend's own, such as a contact being deleted.
+    pub fn storing(&self) -> Busy {
+        self.storing.begin()
+    }
+
+    /// Whether anything counted by [`Sending::storing`] is under way.
+    pub fn is_storing(&self) -> bool {
+        self.storing.running.get() > 0
     }
 
     /// Sends `draft`: now, after the Undo delay, or at a scheduled time.
@@ -234,146 +314,197 @@ impl Sending {
             SendWhen::At(at) => return self.schedule(draft, built, at, notices),
             SendWhen::Now => self.settings.undo_delay(),
         };
-        if delay.is_zero() {
-            return self.send_now(draft, built, notices);
+        if self.core.account(draft.account_id).is_none() {
+            return notices.reopen(draft, Some(&not_connected()));
         }
-        let held = HeldId(self.next_held.get());
-        self.next_held.set(held.0 + 1);
-        let offering = Rc::clone(&notices);
-        self.held.borrow_mut().insert(
-            held,
-            Held {
-                draft,
-                built,
-                notices,
-            },
-        );
-        if !offering.undo_offered(held, delay) {
-            let taken = self.held.borrow_mut().remove(&held);
-            if let Some(Held {
-                draft,
-                built,
-                notices,
-            }) = taken
-            {
-                self.send_now(draft, built, notices);
-            }
-            return;
-        }
-        // Nothing reaches the outbox until the delay runs out, so a
-        // message being undone is still only a message in hand.
-        let (this, wait) = (Rc::clone(self), self.clock.sleep(delay));
-        self.clock.spawn(
-            async move {
-                wait.await;
-                let taken = this.held.borrow_mut().remove(&held);
-                if let Some(Held {
-                    draft,
-                    built,
-                    notices,
-                }) = taken
-                {
-                    this.send_now(draft, built, notices);
+        let (this, storing) = (Rc::clone(self), self.storing.begin());
+        let work = async move {
+            let stored = this.store_for_undo(&draft, built, delay).await;
+            let row = match stored {
+                Ok(Kept::Stored(row)) => row,
+                // The message names a copy the server holds, which goes
+                // through the path that calls the hold back, now.
+                Ok(Kept::SendNow(item)) => {
+                    let _posting = this.posting.begin();
+                    drop(storing);
+                    return this.post_held(*item, draft, notices).await;
                 }
+                Err(problem) => return this.hand_back(draft, Some(&problem), notices).await,
+            };
+            let held = HeldId(this.next_held.get());
+            this.next_held.set(held.0 + 1);
+            let offering = Rc::clone(&notices);
+            this.held.borrow_mut().insert(
+                held,
+                Held {
+                    row,
+                    draft,
+                    notices,
+                },
+            );
+            drop(storing);
+            // The quit waited for the row, and sends it with the others.
+            if this.quitting.get() {
+                return;
             }
-            .boxed_local(),
-        );
+            if delay.is_zero() || !offering.undo_offered(held, delay) {
+                return this.send_held(held).await;
+            }
+            this.clock.sleep(delay).await;
+            this.send_held(held).await;
+        };
+        self.clock.spawn(work.boxed_local());
+    }
+
+    /// Builds the message and writes its row, hidden from every list while
+    /// the delay runs, so no moment is left in which a quit or a crash
+    /// loses it. The error is what to tell the person.
+    async fn store_for_undo(
+        &self,
+        draft: &Draft,
+        built: Option<Built>,
+        delay: Duration,
+    ) -> Result<Kept, String> {
+        let raw = self.raw_for(draft, built).await?;
+        let (outbox, kept) = (self.core.outbox(), draft.clone());
+        let due = now_millis() + i64::try_from(delay.as_millis()).unwrap_or(i64::MAX / 2);
+        let not_sent = |what: &str| fill(&gettext("Not sent: {reason}"), &[("reason", what)]);
+        // Writing the draft down encodes its files, so it happens on a
+        // thread of its own, not the frontend's or the runtime.
+        let item = off_thread(move || queued_to_send(&kept, raw, due))
+            .await
+            .map_err(|problem| not_sent(&problem))?;
+        self.core
+            .call(async move { outbox.keep_for_undo(item).await })
+            .await
+            .map_err(|err| not_sent(&err.to_string()))
+    }
+
+    /// Sends a stored message whose delay is over, unless Undo or a quit
+    /// took it first.
+    async fn send_held(&self, held: HeldId) {
+        let taken = self.held.borrow_mut().remove(&held);
+        let Some(Held {
+            row,
+            draft,
+            notices,
+        }) = taken
+        else {
+            return;
+        };
+        let _posting = self.posting.begin();
+        let outbox = self.core.outbox();
+        let posted = self
+            .core
+            .call(async move { outbox.send_one(row).await })
+            .await;
+        self.sent_or_waiting(draft, posted, notices).await;
+    }
+
+    /// Sends a message whose draft the server holds for Send Later, which
+    /// calls the hold back first.
+    async fn post_held(&self, item: Queued, draft: Draft, notices: Rc<dyn SendNotices>) {
+        let outbox = self.core.outbox();
+        let posted = self.core.call(async move { outbox.post(item).await }).await;
+        self.sent_or_waiting(draft, posted, notices).await;
+    }
+
+    /// Gives a message back to the person: in a composer, saying the
+    /// `problem` when there is one, or in Drafts when the app is quitting
+    /// and no composer can open.
+    async fn hand_back(&self, draft: Draft, problem: Option<&str>, notices: Rc<dyn SendNotices>) {
+        if !self.quitting.get() {
+            return notices.reopen(draft, problem);
+        }
+        let _storing = self.storing.begin();
+        let unkept = self
+            .keep_as_draft(draft, problem.unwrap_or_default(), notices)
+            .await;
+        self.unkept.borrow_mut().extend(unkept);
     }
 
     /// Calls back a message inside its Undo delay and opens it again, in
-    /// the window that sent it. False when it is no longer held: it went,
+    /// the window that sent it, or says there that it is on its way when a
+    /// try has its row already. False when it is no longer held: it went,
     /// or Undo ran already.
-    pub fn undo(&self, held: HeldId) -> bool {
+    pub fn undo(self: &Rc<Self>, held: HeldId) -> bool {
         let taken = self.held.borrow_mut().remove(&held);
-        let Some(Held { draft, notices, .. }) = taken else {
+        let Some(Held {
+            row,
+            draft,
+            notices,
+        }) = taken
+        else {
             return false;
         };
-        notices.reopen(draft, None);
+        let (this, storing) = (Rc::clone(self), self.storing.begin());
+        let work = async move {
+            let _storing = storing;
+            let outbox = this.core.outbox();
+            match this
+                .core
+                .call(async move { outbox.undo(row).await })
+                .await
+            {
+                Ok(true) => {
+                    this.notices.outbox_changed();
+                    this.hand_back(draft, None, notices).await;
+                }
+                Ok(false) => {
+                    notices.toast(&gettext("Too late to undo. It is already being sent."));
+                }
+                Err(err) => notices.toast(&fill(
+                    &gettext("Could not undo: {reason}"),
+                    &[("reason", &err.to_string())],
+                )),
+            }
+        };
+        self.clock.spawn(work.boxed_local());
         true
     }
 
-    /// Hands every message still inside its Undo delay to the outbox now,
-    /// for a quit or a restart that would otherwise drop them. Ends once
-    /// each has gone or waits in the outbox, which sends it on the next
-    /// run, or after [`QUIT_PATIENCE`], whichever comes first. An account
-    /// that is not connected yet leaves its message waiting there too,
-    /// rather than in a composer about to close.
+    /// Sends every message still inside its Undo delay now, for a quit or a
+    /// restart. Each has its row in the outbox already, so what is not out
+    /// after [`QUIT_PATIENCE`] goes at the next start, which looks in Sent
+    /// before it sends. A message still being built or written is waited
+    /// for past that, since that is local and losing the message is worse
+    /// than a slow quit.
     ///
     /// The answer holds the messages that could be neither sent, nor kept
     /// in the outbox, nor saved to Drafts. An app that goes anyway, as the
     /// GTK app does, lets them go; one that stays open hands them back to
     /// their composers with [`Unkept::hand_back`].
     pub fn flush_for_quit(self: &Rc<Self>) -> LocalBoxFuture<'static, Vec<Unkept>> {
-        let held = std::mem::take(&mut *self.held.borrow_mut());
-        if held.is_empty() {
+        if self.holding() == 0 && self.posting.running.get() == 0 {
             return async { Vec::new() }.boxed_local();
         }
-        let leaving = futures::future::join_all(held.into_values().map(|held| {
-            let Held {
-                draft,
-                built,
-                notices,
-            } = held;
-            Rc::clone(self).leave(draft, built, notices)
-        }));
-        let patience = self.clock.sleep(QUIT_PATIENCE);
+        self.quitting.set(true);
+        let (this, patience) = (Rc::clone(self), self.clock.sleep(QUIT_PATIENCE));
         async move {
-            match futures::future::select(leaving.boxed_local(), patience).await {
-                Either::Left((left, _)) => left.into_iter().flatten().collect(),
-                Either::Right(_) => {
-                    tracing::warn!("quitting before every held message reached Gmail");
-                    Vec::new()
+            let leaving = async {
+                this.storing.ended().await;
+                let held = std::mem::take(&mut *this.held.borrow_mut());
+                let outbox = this.core.outbox();
+                let drained = this
+                    .core
+                    .call(async move { outbox.send_all_now(now_millis()).await })
+                    .await;
+                match drained {
+                    Ok(drained) => this.drained(&drained, held.into_values().collect()).await,
+                    Err(err) => tracing::warn!(error = %err, "the outbox waits for the next start"),
                 }
+                this.posting.ended().await;
+            };
+            if let Either::Right(_) =
+                futures::future::select(leaving.boxed_local(), patience).await
+            {
+                tracing::info!("a message is still on its way; it goes at the next start");
+                this.storing.ended().await;
             }
+            this.quitting.set(false);
+            this.unkept.take()
         }
         .boxed_local()
-    }
-
-    /// [`Sending::deliver`] for an app that is closing. The message is
-    /// written to the outbox before Gmail hears of it, so a quit that
-    /// stops waiting leaves it there for the next run rather than nowhere,
-    /// and a message Gmail refuses stays there saying why. No composer
-    /// opens: the window it would open in is going away.
-    async fn leave(
-        self: Rc<Self>,
-        draft: Draft,
-        built: Option<Built>,
-        notices: Rc<dyn SendNotices>,
-    ) -> Option<Unkept> {
-        let raw = match self.raw_for(&draft, built).await {
-            Ok(raw) => raw,
-            Err(problem) => return self.keep_as_draft(draft, &problem, notices).await,
-        };
-        let (kept, at) = (draft.clone(), now_millis());
-        let item = match off_thread(move || queued(&kept, raw, at)).await {
-            Ok(item) => item,
-            Err(problem) => return self.keep_as_draft(draft, &problem, notices).await,
-        };
-        let (outbox, copy) = (self.core.outbox(), item.clone());
-        let written = self
-            .core
-            .write(move |c| mailrs_store::outbox::put(c, &copy))
-            .await;
-        let posted = match written {
-            Ok(id) => {
-                self.core
-                    .call(async move { outbox.send_one(id).await })
-                    .await
-            }
-            // The store will not write over a Send Later message the
-            // server holds, and only `post` calls that hold back before
-            // sending this one in its place.
-            Err(_) => self.core.call(async move { outbox.post(item).await }).await,
-        };
-        let problem = self.heard(posted, &draft, notices.as_ref())?;
-        if written.is_err() {
-            return self.keep_as_draft(draft, &problem, notices).await;
-        }
-        // The outbox keeps a refused message and lists it with the
-        // problem, for the person to open next time.
-        self.notices.outbox_changed();
-        tracing::warn!(%problem, "a message sent as the app quit waits in the outbox");
-        None
     }
 
     /// Saves a message that could not be built as the app quit to Drafts,
@@ -447,6 +578,9 @@ impl Sending {
                 self.notices.outbox_changed();
                 Ok(RequestSent::Waiting)
             }
+            // A request has no Undo delay, so its row is not there only
+            // when something else sent it.
+            Ok(Posted::Gone) => Ok(RequestSent::Sent),
             Ok(Posted::Refused(problem)) => Err(problem),
             Err(err) => Err(err.to_string()),
         }
@@ -546,79 +680,129 @@ impl Sending {
             .map_err(|err| failed(&err))
     }
 
-    /// Sends at once, or puts the message in the outbox when it cannot go,
-    /// and says so in the window.
-    fn send_now(self: &Rc<Self>, draft: Draft, built: Option<Built>, notices: Rc<dyn SendNotices>) {
-        if self.core.account(draft.account_id).is_none() {
-            return notices.reopen(draft, Some(&not_connected()));
-        }
-        let this = Rc::clone(self);
-        self.clock
-            .spawn(this.deliver(draft, built, notices).boxed_local());
-    }
-
-    /// Builds the message and hands it to the outbox, which sends it or
-    /// keeps it for another try.
-    async fn deliver(
-        self: Rc<Self>,
+    /// Tells the window what the outbox did with `draft`: it went, it
+    /// waits, or it comes back with the reason.
+    async fn sent_or_waiting(
+        &self,
         draft: Draft,
-        built: Option<Built>,
+        posted: anyhow::Result<Posted>,
         notices: Rc<dyn SendNotices>,
     ) {
-        let raw = match self.raw_for(&draft, built).await {
-            Ok(raw) => raw,
-            Err(problem) => return notices.reopen(draft, Some(&problem)),
-        };
-        let (outbox, kept, at) = (self.core.outbox(), draft.clone(), now_millis());
-        // Writing the draft down encodes its files, so it happens on a
-        // thread of its own, not the frontend's or the runtime.
-        let item = match off_thread(move || queued(&kept, raw, at)).await {
-            Ok(item) => item,
-            Err(problem) => {
-                let said = fill(&gettext("Not sent: {reason}"), &[("reason", &problem)]);
-                return notices.reopen(draft, Some(&said));
+        let problem = match posted {
+            Ok(Posted::Sent(_)) => {
+                self.notices.outbox_changed();
+                return self.went(draft, notices).await;
             }
+            Ok(Posted::Waiting(row)) => {
+                self.remember_encrypted(&draft, row).await;
+                self.notices.outbox_changed();
+                return notices.toast(&gettext(
+                    "Waiting in the Outbox. It goes out as soon as it can.",
+                ));
+            }
+            // The row is gone: the message went out, or the pass sent it.
+            // Nothing is left to reopen.
+            Ok(Posted::Gone) => return self.notices.outbox_changed(),
+            Ok(Posted::Refused(problem)) => problem,
+            Err(err) => err.to_string(),
         };
-        let posted = self.core.call(async move { outbox.post(item).await }).await;
-        if let Some(problem) = self.heard(posted, &draft, notices.as_ref()) {
-            let said = fill(&gettext("Not sent: {reason}"), &[("reason", &problem)]);
-            notices.reopen(draft, Some(&said));
+        let said = fill(&gettext("Not sent: {reason}"), &[("reason", &problem)]);
+        self.hand_back(draft, Some(&said), notices).await;
+    }
+
+    /// Says a message went out as the person sent it, and ticks the tasks
+    /// that waited for it.
+    async fn went(&self, draft: Draft, notices: Rc<dyn SendNotices>) {
+        self.core.poke(draft.account_id);
+        let sent = Sent {
+            went: Went::Now,
+            said: gettext("Message sent"),
+            account_id: draft.account_id,
+            recipients: crate::contacts::recipients_of(&draft),
+        };
+        if !Rc::ptr_eq(&notices, &self.notices) {
+            self.notices.sent_elsewhere(&sent);
+        }
+        notices.sent(sent);
+        self.answered(replied(draft.account_id, draft.thread_id))
+            .await;
+    }
+
+    /// Writes what the composer reopens into the row of an encrypted message
+    /// that now waits in the Outbox. It was left out while the message was on
+    /// its way, so its text is not on disk in the clear, and the Outbox needs
+    /// it to edit the message. A crash before this leaves the row without it.
+    async fn remember_encrypted(&self, draft: &Draft, row: i64) {
+        if !draft.encrypt {
+            return;
+        }
+        let kept = draft.clone();
+        let Ok(composer) = off_thread(move || composer_of(&kept)).await else {
+            return;
+        };
+        let outbox = self.core.outbox();
+        let kept = self
+            .core
+            .call(async move { outbox.set_composer(row, composer).await })
+            .await;
+        if let Err(err) = kept {
+            tracing::warn!(error = %err, "could not keep an encrypted draft for editing");
         }
     }
 
-    /// Tells the window what the outbox did with `draft`, when it went or
-    /// waits. A refusal comes back, for the caller to deal with.
-    fn heard(
-        &self,
-        posted: anyhow::Result<Posted>,
-        draft: &Draft,
-        notices: &dyn SendNotices,
-    ) -> Option<String> {
-        match posted {
-            Ok(Posted::Sent(_)) => {
-                self.core.poke(draft.account_id);
-                self.notices.outbox_changed();
-                let sent = Sent {
-                    went: Went::Now,
-                    said: gettext("Message sent"),
-                    account_id: draft.account_id,
-                    recipients: crate::contacts::recipients_of(draft),
-                };
-                if !std::ptr::addr_eq(notices, Rc::as_ptr(&self.notices)) {
-                    self.notices.sent_elsewhere(&sent);
-                }
-                notices.sent(sent);
-                None
+    /// Ticks the tasks that waited for one of `replies`, with or without a
+    /// window: a Send Later reply goes out with none open too. The notices
+    /// say so and offer Undo.
+    async fn answered(&self, replies: Vec<Replied>) {
+        if replies.is_empty() {
+            return;
+        }
+        let today = chrono::Local::now().date_naive();
+        match self
+            .core
+            .write(move |c| tick_replied(c, &replies, today, now_millis()))
+            .await
+        {
+            Ok(done) if done.is_empty() => {}
+            Ok(done) => self.notices.tasks_answered(done),
+            Err(err) => tracing::warn!(%err, "could not tick the tasks a reply finished"),
+        }
+    }
+
+    /// Says what a pass over the outbox did. A message in `held` went as the
+    /// person sent it, and its own window hears so.
+    async fn drained(&self, drained: &Drained, mut held: Vec<Held>) {
+        let mut answered = Vec::new();
+        for message in &drained.sent {
+            if let Some(at) = held.iter().position(|held| held.row == message.id) {
+                let Held { draft, notices, .. } = held.swap_remove(at);
+                self.went(draft, notices).await;
+                continue;
             }
-            Ok(Posted::Waiting(_)) => {
-                self.notices.outbox_changed();
-                notices.toast(&gettext(
-                    "Waiting in the Outbox. It goes out as soon as it can.",
-                ));
-                None
+            self.core.poke(message.account_id);
+            answered.extend(replied(message.account_id, message.thread_id.clone()));
+            self.notices.sent(Sent {
+                went: Went::Later,
+                said: fill(
+                    &gettext("Sent {message}"),
+                    &[("message", &named(&message.subject))],
+                ),
+                account_id: message.account_id,
+                recipients: crate::contacts::queued_recipients(message),
+            });
+        }
+        self.answered(answered).await;
+        for message in &drained.stuck {
+            if let Some(held) = held.iter().find(|held| held.row == message.id) {
+                self.remember_encrypted(&held.draft, held.row).await;
             }
-            Ok(Posted::Refused(problem)) => Some(problem),
-            Err(err) => Some(err.to_string()),
+            self.notices.toast(&fill(
+                &gettext("Still in the Outbox: {message}"),
+                &[("message", &named(&message.subject))],
+            ));
+        }
+        if drained.changed {
+            self.notices.outbox_changed();
         }
     }
 
@@ -633,16 +817,19 @@ impl Sending {
         if self.core.account(draft.account_id).is_none() {
             return notices.reopen(draft, Some(&not_connected()));
         }
-        let this = Rc::clone(self);
+        let (this, storing) = (Rc::clone(self), self.storing.begin());
         let work = async move {
             // A scheduled message is signed now rather than at its hour,
             // since the person is here to answer the pinentry now.
             let raw = match this.raw_for(&draft, built).await {
                 Ok(raw) => raw,
-                Err(problem) => return notices.reopen(draft, Some(&problem)),
+                Err(problem) => return this.hand_back(draft, Some(&problem), notices).await,
             };
             let (outbox, kept) = (this.core.outbox(), draft.clone());
-            let posted = match off_thread(move || queued(&kept, raw, at)).await {
+            let item = off_thread(move || queued(&kept, raw, at)).await;
+            let _posting = this.posting.begin();
+            drop(storing);
+            let posted = match item {
                 Ok(item) => {
                     this.core
                         .call(async move { outbox.schedule(item).await })
@@ -663,7 +850,7 @@ impl Sending {
                 Err(err) => err.to_string(),
             };
             let said = fill(&gettext("Not scheduled: {reason}"), &[("reason", &problem)]);
-            notices.reopen(draft, Some(&said));
+            this.hand_back(draft, Some(&said), notices).await;
         };
         self.clock.spawn(work.boxed_local());
     }
@@ -697,39 +884,13 @@ impl Sending {
                 .core
                 .call(async move { outbox.send_due(now_millis()).await })
                 .await;
-            let mut changed = match drained {
-                Ok(drained) => {
-                    for message in &drained.sent {
-                        this.core.poke(message.account_id);
-                    }
-                    for message in &drained.sent {
-                        this.notices.sent(Sent {
-                            went: Went::Later,
-                            said: fill(
-                                &gettext("Sent {message}"),
-                                &[("message", &named(&message.subject))],
-                            ),
-                            account_id: message.account_id,
-                            recipients: crate::contacts::queued_recipients(message),
-                        });
-                    }
-                    for message in &drained.stuck {
-                        this.notices.toast(&fill(
-                            &gettext("Still in the Outbox: {message}"),
-                            &[("message", &named(&message.subject))],
-                        ));
-                    }
-                    drained.changed
-                }
+            match drained {
+                Ok(drained) => this.drained(&drained, Vec::new()).await,
                 Err(err) => {
                     tracing::warn!(error = %err, "the outbox could not be emptied; will retry");
-                    false
                 }
-            };
-            if this.return_reminders().await {
-                changed = true;
             }
-            if changed {
+            if this.return_reminders().await {
                 this.notices.outbox_changed();
             }
             this.scheduler_running.set(false);
@@ -788,6 +949,22 @@ fn prepared(
     }
 }
 
+/// What the composer reopens, as the draft written down.
+fn composer_of(draft: &Draft) -> String {
+    serde_json::to_string(draft).unwrap_or_default()
+}
+
+/// [`queued`] for a message that goes out now or after its Undo delay. An
+/// encrypted one leaves what the composer reopens empty, so the text the
+/// person asked to encrypt is not on disk in the clear while it waits.
+fn queued_to_send(draft: &Draft, raw: Vec<u8>, send_at: i64) -> Queued {
+    let mut item = queued(draft, raw, send_at);
+    if draft.encrypt {
+        item.composer = String::new();
+    }
+    item
+}
+
 /// A message for the outbox: the bytes that go out, and the draft the
 /// composer reopens if the person wants to change it before it does.
 fn queued(draft: &Draft, raw: Vec<u8>, send_at: i64) -> Queued {
@@ -806,7 +983,7 @@ fn queued(draft: &Draft, raw: Vec<u8>, send_at: i64) -> Queued {
         recipients,
         send_at,
         raw: Some(raw),
-        composer: serde_json::to_string(draft).unwrap_or_default(),
+        composer: composer_of(draft),
         ..Queued::default()
     }
 }

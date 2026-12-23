@@ -20,6 +20,7 @@ pub struct Sorting {
 fn field(by: SortBy) -> &'static str {
     match by {
         SortBy::Date => "date",
+        SortBy::Received => "received",
         SortBy::From => "from",
         SortBy::Subject => "subject",
     }
@@ -44,6 +45,7 @@ impl Sorting {
         let fields = gio::Menu::new();
         for (name, which) in [
             (field_name(SortBy::Date), SortBy::Date),
+            (field_name(SortBy::Received), SortBy::Received),
             (field_name(SortBy::From), SortBy::From),
             (field_name(SortBy::Subject), SortBy::Subject),
         ] {
@@ -86,6 +88,7 @@ impl Sorting {
 
     pub fn get(&self) -> ListSort {
         let by = match self.by.state().and_then(|s| s.get::<String>()).as_deref() {
+            Some("received") => SortBy::Received,
             Some("from") => SortBy::From,
             Some("subject") => SortBy::Subject,
             _ => SortBy::Date,

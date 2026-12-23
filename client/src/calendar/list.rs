@@ -393,6 +393,8 @@ pub enum AddKind {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ListChange {
     Birthdays(bool),
+    /// Showed or hid the tasks with a date.
+    Tasks(bool),
     /// Ticked or unticked a calendar's check.
     Shown {
         account: AccountId,

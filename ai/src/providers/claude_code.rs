@@ -644,17 +644,14 @@ pub(crate) async fn test(command: &Path) -> Result<String, AiError> {
     Ok(format!("Claude Code {version}"))
 }
 
-/// A `Command` that runs the Claude Code CLI. Windows batch shims
-/// (`.cmd`, `.bat`) only run inside `cmd.exe`.
+/// A `Command` that runs a coding CLI. A Windows batch shim (`.cmd`,
+/// `.bat`) is started by its own path: std then runs it through `cmd.exe`
+/// with every argument escaped for it, or refuses one it cannot escape.
+/// Starting `cmd /c` by hand skips that, and a quote and an `&` in an
+/// argument would run as a command.
 pub(super) fn cli_command(path: &Path) -> Command {
     #[allow(unused_mut)] // only Windows adds a creation flag
-    let mut command = if is_batch(path) {
-        let mut command = Command::new("cmd");
-        command.arg("/c").arg(path);
-        command
-    } else {
-        Command::new(path)
-    };
+    let mut command = Command::new(path);
     #[cfg(windows)]
     command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
     command
@@ -682,5 +679,29 @@ pub(super) async fn spawn_when_free(
             }
             other => return other,
         }
+    }
+}
+
+#[cfg(all(test, windows))]
+mod batch_tests {
+    use super::*;
+
+    /// npm installs these CLIs as `.cmd` files, which pass `%*` on.
+    #[tokio::test]
+    async fn an_argument_to_a_batch_file_never_runs_as_a_command() {
+        let dir = std::env::temp_dir().join(format!("penguin-mail-batch-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let shim = dir.join("tool.cmd");
+        std::fs::write(&shim, "@echo off\r\necho %* > args.txt\r\n").unwrap();
+        let ran = cli_command(&shim)
+            .arg("x\" & echo hit > pwned.txt & \"")
+            .current_dir(&dir)
+            .status()
+            .await;
+        let pwned = dir.join("pwned.txt").exists();
+        let started = dir.join("args.txt").exists();
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert!(!pwned, "the argument ran as a command");
+        assert!(ran.is_ok() && started, "the batch file still runs: {ran:?}");
     }
 }

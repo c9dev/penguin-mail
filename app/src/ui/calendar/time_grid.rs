@@ -10,7 +10,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, VecDeque};
 
 use adw::prelude::*;
-use chrono::{Datelike, NaiveDate};
+use chrono::{Datelike, NaiveDate, TimeZone};
 use chrono_tz::Tz;
 use gtk::subclass::prelude::*;
 use gtk::{gdk, glib, graphene, gsk};
@@ -1280,8 +1280,11 @@ impl TimeGrid {
     /// drag of it, or records the point for a drag across empty time.
     fn begin(&self, x: f64, y: f64) {
         let imp = self.imp();
-        if let Some(spring) = imp.settle.borrow_mut().take() {
-            spring.pause();
+        // A settle still running lands now, so its move is written; the
+        // borrow ends before `skip`, whose done handler takes it again.
+        let settling = imp.settle.borrow_mut().take();
+        if let Some(spring) = settling {
+            spring.skip();
         }
         let column = self.column_at(x);
         if let Some((widget, o)) = self.pick_card(x, y) {
@@ -1508,7 +1511,11 @@ impl TimeGrid {
         if !started {
             imp.dragging.replace(None);
             if card.is_none() {
-                let click = drag::click_slot(from);
+                let offset = chrono::Local
+                    .timestamp_millis_opt(from)
+                    .single()
+                    .map_or(0, |at| i64::from(at.offset().local_minus_utc()) * 1000);
+                let click = drag::click_slot(from, offset);
                 if let Some(f) = imp.selected.borrow().as_ref() {
                     f(click.0, click.1);
                 }
@@ -1729,7 +1736,11 @@ impl TimeGrid {
             drag::GridKey::Start(steps) => drag::stretch_start(span.0, span.1, steps),
             drag::GridKey::End(steps) => drag::stretch(span.0, span.1, steps),
             drag::GridKey::Days(steps) => {
-                let zone: Tz = o.event.zone.parse().unwrap_or(Tz::UTC);
+                let zone: Tz = o
+                    .event
+                    .zone
+                    .parse()
+                    .unwrap_or_else(|_| super::draft::local_zone());
                 drag::nudge_days(span.0, span.1, steps, zone)
             }
         };
@@ -2270,7 +2281,11 @@ impl AllDayStrip {
                 let days = self.column_at(x) as i64 - press_column as i64;
                 // A timed entry that covers whole days sits here too, and
                 // moves as a timed one in its own zone.
-                let zone: Tz = o.event.zone.parse().unwrap_or(Tz::UTC);
+                let zone: Tz = o
+                    .event
+                    .zone
+                    .parse()
+                    .unwrap_or_else(|_| super::draft::local_zone());
                 let landing =
                     drag::strip_landing(o.start, o.end, o.event.all_day, edge, days, zone);
                 let columns = strip_columns(

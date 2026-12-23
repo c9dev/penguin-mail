@@ -127,6 +127,36 @@ fn a_calendar_file_shows_its_card_and_adds_to_the_chosen_calendar() {
 }
 
 #[test]
+fn every_calendar_the_card_offers_takes_the_events() {
+    let _demo = demo_lock();
+    let mut running = Running::open(BOTH[0]);
+    let dir = tempfile::tempdir().unwrap();
+    let path = write(&dir, "invite.ics", TWO);
+    let heard = Arc::new(Mutex::new(Heard::default()));
+    let handle = Arc::clone(&running.mail)
+        .open_calendar_file(path, Arc::new(Recorder(Arc::clone(&heard))));
+    let offered = || {
+        let heard = heard.lock().unwrap();
+        let card = heard.cards.iter().flatten().next_back();
+        card.map(|card| card.targets.clone()).unwrap_or_default()
+    };
+    until(&mut running, "the calendars", || !offered().is_empty());
+    let refused: Vec<_> = offered()
+        .into_iter()
+        .filter_map(|target| {
+            let (adding, label) = (Arc::clone(&handle), target.label);
+            let said = running.wait(30, async move {
+                adding
+                    .add(target.account, target.calendar, Vec::new())
+                    .await
+            });
+            (said.as_deref() != Ok("")).then_some((label, said))
+        })
+        .collect();
+    assert!(refused.is_empty(), "{refused:?}");
+}
+
+#[test]
 fn a_file_with_no_events_says_why_in_its_window() {
     let _demo = demo_lock();
     for mode in BOTH {

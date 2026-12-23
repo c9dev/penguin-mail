@@ -255,14 +255,19 @@ impl Effects for FakeWindow {
         self.with(|screen| screen.answers.push((message_id, read)));
     }
 
-    fn remembered(&self, _opening: Engine, message_id: &str) -> Option<Read> {
-        self.with(|screen| screen.verdicts.get(message_id, screen.keyring))
+    fn remembered(
+        &self,
+        _opening: Engine,
+        account_id: AccountId,
+        message_id: &str,
+    ) -> Option<Read> {
+        self.with(|screen| screen.verdicts.get(account_id, message_id, screen.keyring))
     }
 
-    fn remember(&self, _opening: Engine, message_id: String, read: &Read) {
+    fn remember(&self, _opening: Engine, account_id: AccountId, message_id: String, read: &Read) {
         self.with(|screen| {
             let keyring = screen.keyring;
-            screen.verdicts.keep(message_id, keyring, read);
+            screen.verdicts.keep(account_id, message_id, keyring, read);
         });
     }
 }

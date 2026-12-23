@@ -147,7 +147,7 @@ impl<A: Accounts> Tools<A> {
             for message in waiting {
                 let (outbox, id) = (self.outbox(), message.id);
                 match self.call(async move { outbox.send_one(id).await }).await {
-                    Ok(Posted::Sent(_)) => sent += 1,
+                    Ok(Posted::Sent(_) | Posted::Gone) => sent += 1,
                     Ok(Posted::Waiting(_)) => still.push(message.subject),
                     Ok(Posted::Refused(error)) | Err(error) => {
                         refused.push(json!({"subject": message.subject, "error": error}))
@@ -448,20 +448,23 @@ impl<A: Accounts> Tools<A> {
     }
 
     /// Takes back the newest action on the undo stack, as Ctrl+Z does,
-    /// whether the window or the assistant took it.
+    /// whether the window or the assistant took it. It takes back the one
+    /// the question named, wherever it sits by the time the person agrees.
     pub(super) async fn undo<'a>(&'a self, _input: &'a Value) -> Result<Plan<'a>, String> {
         let mail = Arc::clone(&self.modules.mail);
-        let newest = self
-            .away(async move { mail.newest_words().await })
+        let (recorded, newest) = self
+            .away(async move { mail.newest_recorded().await })
             .await?
             .ok_or("There is nothing to undo.")?;
         let question = fill(&gettext("Undo “{action}”?"), &[("action", &newest)]);
         Ok(Plan::ask(question, async move {
             let mail = Arc::clone(&self.modules.mail);
+            // The action the question named, even if something newer
+            // happened while it waited.
             let undone = self
-                .away(async move { mail.undo().await })
+                .away(async move { mail.undo_this(recorded).await })
                 .await?
-                .ok_or("There is nothing to undo.")?;
+                .ok_or("That action is no longer there to undo.")?;
             self.effects.undone(&undone.outcome);
             let outcome = &undone.outcome;
             if let (true, Some(error)) = (outcome.done.is_empty(), outcome.first_error()) {

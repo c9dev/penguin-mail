@@ -110,6 +110,7 @@ impl CalendarView {
                 });
             }
             ListChange::Birthdays(_)
+            | ListChange::Tasks(_)
             | ListChange::Shown { .. }
             | ListChange::Muted { .. }
             | ListChange::Folded { .. } => {}

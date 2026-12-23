@@ -35,8 +35,12 @@ impl MainWindow {
         input: Value,
         picked_files: std::sync::Arc<[PathBuf]>,
         external: bool,
+        reply: Option<&async_channel::Sender<ToolOutcome>>,
     ) -> ToolOutcome {
-        let tools = self.tools().with_picked_files(picked_files);
+        let mut tools = self.tools().with_picked_files(picked_files);
+        if let Some(reply) = reply {
+            tools = tools.with_caller(reply.clone());
+        }
         match external {
             true => tools.external().run(name, input).await,
             false => tools.run(name, input).await,
@@ -212,6 +216,7 @@ impl Effects for Ports {
     }
 
     fn show_thread(&self, summary: ThreadSummary) {
+        self.0.show_mail();
         self.0.open_thread(summary);
     }
 
@@ -246,7 +251,12 @@ impl Effects for Ports {
     }
 
     fn undone(&self, outcome: &Outcome) {
+        self.0.in_flight.forget_newest();
         self.0.after_mail(Cause::Undid, outcome, None);
+    }
+
+    fn tasks_changed(&self, words: String, undo: Vec<mailrs_client::tasks::Undo>) {
+        self.0.offer_task_undo(&words, undo);
     }
 
     fn image_senders_changed(&self) {

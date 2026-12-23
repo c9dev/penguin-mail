@@ -66,6 +66,9 @@
     <file>icons/scalable/actions/penguin-mail-ct-ok-symbolic.svg</file>
     <file>icons/scalable/actions/penguin-mail-ct-x-symbolic.svg</file>
     <file>icons/scalable/actions/penguin-mail-ct-person-symbolic.svg</file>
+    <file>icons/scalable/actions/penguin-mail-task-symbolic.svg</file>
+    <file>icons/scalable/actions/penguin-mail-repeat-symbolic.svg</file>
+    <file>icons/scalable/actions/penguin-mail-today-symbolic.svg</file>
     <file>icons/scalable/actions/penguin-mail-ct-back-symbolic.svg</file>
     <file>icons/scalable/actions/penguin-mail-ct-pin-symbolic.svg</file>
     <file>icons/scalable/actions/penguin-mail-ct-note-symbolic.svg</file>
@@ -151,6 +154,7 @@
     <file compressed="true">icon-styles/lucide/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/lucide/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/lucide/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/lucide/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/lucide/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/lucide/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/lucide/penguin-mail-flag-outline-symbolic.svg</file>
@@ -276,6 +280,7 @@
     <file compressed="true">icon-styles/tabler/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/tabler/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/tabler/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/tabler/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/tabler/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/tabler/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/tabler/penguin-mail-flag-outline-symbolic.svg</file>
@@ -374,6 +379,7 @@
     <file compressed="true">icon-styles/tabler-filled/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/tabler-filled/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/tabler-filled/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/tabler-filled/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/tabler-filled/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/tabler-filled/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/tabler-filled/penguin-mail-flag-outline-symbolic.svg</file>
@@ -488,6 +494,7 @@
     <file compressed="true">icon-styles/phosphor/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/phosphor/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/phosphor/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/phosphor/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/phosphor/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/phosphor/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/phosphor/penguin-mail-flag-outline-symbolic.svg</file>
@@ -613,6 +620,7 @@
     <file compressed="true">icon-styles/phosphor-bold/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/phosphor-bold/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/phosphor-bold/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/phosphor-bold/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/phosphor-bold/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/phosphor-bold/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/phosphor-bold/penguin-mail-flag-outline-symbolic.svg</file>
@@ -738,6 +746,7 @@
     <file compressed="true">icon-styles/phosphor-duotone/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/phosphor-duotone/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/phosphor-duotone/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/phosphor-duotone/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/phosphor-duotone/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/phosphor-duotone/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/phosphor-duotone/penguin-mail-flag-outline-symbolic.svg</file>
@@ -863,6 +872,7 @@
     <file compressed="true">icon-styles/phosphor-fill/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/phosphor-fill/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/phosphor-fill/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/phosphor-fill/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/phosphor-fill/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/phosphor-fill/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/phosphor-fill/penguin-mail-flag-outline-symbolic.svg</file>
@@ -988,6 +998,7 @@
     <file compressed="true">icon-styles/remix-line/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-line/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-line/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/remix-line/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-line/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-line/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-line/penguin-mail-flag-outline-symbolic.svg</file>
@@ -1109,6 +1120,7 @@
     <file compressed="true">icon-styles/remix-fill/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-fill/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-fill/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/remix-fill/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-fill/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-fill/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/remix-fill/penguin-mail-flag-outline-symbolic.svg</file>
@@ -1230,6 +1242,7 @@
     <file compressed="true">icon-styles/material-rounded/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/material-rounded/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/material-rounded/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/material-rounded/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/material-rounded/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/material-rounded/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/material-rounded/penguin-mail-flag-outline-symbolic.svg</file>
@@ -1355,6 +1368,7 @@
     <file compressed="true">icon-styles/material-outlined/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/material-outlined/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/material-outlined/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/material-outlined/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/material-outlined/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/material-outlined/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/material-outlined/penguin-mail-flag-outline-symbolic.svg</file>
@@ -1480,6 +1494,7 @@
     <file compressed="true">icon-styles/material-sharp/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/material-sharp/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/material-sharp/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/material-sharp/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/material-sharp/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/material-sharp/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/material-sharp/penguin-mail-flag-outline-symbolic.svg</file>
@@ -1604,6 +1619,7 @@
     <file compressed="true">icon-styles/mdi/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/mdi/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/mdi/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/mdi/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/mdi/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/mdi/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/mdi/penguin-mail-flag-outline-symbolic.svg</file>
@@ -1725,6 +1741,7 @@
     <file compressed="true">icon-styles/bootstrap/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/bootstrap/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/bootstrap/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/bootstrap/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/bootstrap/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/bootstrap/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/bootstrap/penguin-mail-flag-outline-symbolic.svg</file>
@@ -1820,6 +1837,7 @@
     <file compressed="true">icon-styles/bootstrap-fill/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/bootstrap-fill/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/bootstrap-fill/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/bootstrap-fill/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/bootstrap-fill/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/bootstrap-fill/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/bootstrap-fill/penguin-mail-flag-outline-symbolic.svg</file>
@@ -1921,6 +1939,7 @@
     <file compressed="true">icon-styles/font-awesome/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/font-awesome/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/font-awesome/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/font-awesome/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/font-awesome/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/font-awesome/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/font-awesome/penguin-mail-flag-outline-symbolic.svg</file>
@@ -2031,6 +2050,7 @@
     <file compressed="true">icon-styles/heroicons/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/heroicons/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/heroicons/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/heroicons/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/heroicons/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/heroicons/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/heroicons/penguin-mail-flag-outline-symbolic.svg</file>
@@ -2136,6 +2156,7 @@
     <file compressed="true">icon-styles/heroicons-solid/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/heroicons-solid/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/heroicons-solid/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/heroicons-solid/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/heroicons-solid/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/heroicons-solid/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/heroicons-solid/penguin-mail-flag-outline-symbolic.svg</file>
@@ -2245,6 +2266,7 @@
     <file compressed="true">icon-styles/feather/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/feather/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/feather/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/feather/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/feather/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/feather/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/feather/penguin-mail-flag-outline-symbolic.svg</file>
@@ -2351,6 +2373,7 @@
     <file compressed="true">icon-styles/iconoir/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/iconoir/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/iconoir/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/iconoir/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/iconoir/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/iconoir/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/iconoir/penguin-mail-font-symbolic.svg</file>
@@ -2458,6 +2481,7 @@
     <file compressed="true">icon-styles/fluent/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/fluent/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/fluent/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/fluent/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/fluent/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/fluent/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/fluent/penguin-mail-flag-outline-symbolic.svg</file>
@@ -2565,6 +2589,7 @@
     <file compressed="true">icon-styles/fluent-filled/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/fluent-filled/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/fluent-filled/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/fluent-filled/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/fluent-filled/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/fluent-filled/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/fluent-filled/penguin-mail-flag-outline-symbolic.svg</file>
@@ -2764,6 +2789,7 @@
     <file compressed="true">icon-styles/octicons/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/octicons/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/octicons/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/octicons/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/octicons/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/octicons/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/octicons/penguin-mail-flag-outline-symbolic.svg</file>
@@ -2865,6 +2891,7 @@
     <file compressed="true">icon-styles/ionicons/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/ionicons/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/ionicons/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/ionicons/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/ionicons/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/ionicons/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/ionicons/penguin-mail-flag-outline-symbolic.svg</file>
@@ -2961,6 +2988,7 @@
     <file compressed="true">icon-styles/eva/penguin-mail-chevron-up-symbolic.svg</file>
     <file compressed="true">icon-styles/eva/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/eva/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/eva/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/eva/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/eva/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/eva/penguin-mail-flag-outline-symbolic.svg</file>
@@ -3048,6 +3076,7 @@
     <file compressed="true">icon-styles/akar/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/akar/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/akar/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/akar/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/akar/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/akar/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/akar/penguin-mail-flag-outline-symbolic.svg</file>
@@ -3155,6 +3184,7 @@
     <file compressed="true">icon-styles/hugeicons/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/hugeicons/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/hugeicons/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/hugeicons/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/hugeicons/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/hugeicons/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/hugeicons/penguin-mail-flag-outline-symbolic.svg</file>
@@ -3273,6 +3303,7 @@
     <file compressed="true">icon-styles/mingcute/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/mingcute/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/mingcute/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/mingcute/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/mingcute/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/mingcute/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/mingcute/penguin-mail-flag-outline-symbolic.svg</file>
@@ -3388,6 +3419,7 @@
     <file compressed="true">icon-styles/line-awesome/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/line-awesome/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/line-awesome/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/line-awesome/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/line-awesome/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/line-awesome/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/line-awesome/penguin-mail-flag-outline-symbolic.svg</file>
@@ -3501,6 +3533,7 @@
     <file compressed="true">icon-styles/boxicons/penguin-mail-cloud-symbolic.svg</file>
     <file compressed="true">icon-styles/boxicons/penguin-mail-ct-mail-symbolic.svg</file>
     <file compressed="true">icon-styles/boxicons/penguin-mail-ct-ok-symbolic.svg</file>
+    <file compressed="true">icon-styles/boxicons/penguin-mail-task-symbolic.svg</file>
     <file compressed="true">icon-styles/boxicons/penguin-mail-ct-person-symbolic.svg</file>
     <file compressed="true">icon-styles/boxicons/penguin-mail-filter-symbolic.svg</file>
     <file compressed="true">icon-styles/boxicons/penguin-mail-flag-outline-symbolic.svg</file>

@@ -21,7 +21,6 @@ use mailrs_sync::Offers;
 
 use super::draft::{self, Draft, Part, TypeChoice};
 use super::files::{self, FileRow, Finish, Uploaded, Uploads};
-use crate::calendar_layout as layout;
 use crate::calendar_words::{self as words, REMINDER_CHOICES};
 use crate::clock_format;
 
@@ -154,22 +153,9 @@ pub fn zone_tag(zone: Tz, local: Tz, at: EpochMillis) -> Option<String> {
         .then(|| there.format("%Z").to_string())
 }
 
-pub fn local_day(at: EpochMillis, zone: Tz) -> NaiveDate {
-    chrono::DateTime::from_timestamp_millis(at)
-        .unwrap_or_default()
-        .with_timezone(&zone)
-        .date_naive()
-}
-
-pub fn local_time(at: EpochMillis, zone: Tz) -> NaiveTime {
-    chrono::DateTime::from_timestamp_millis(at)
-        .unwrap_or_default()
-        .with_timezone(&zone)
-        .time()
-}
-
-pub fn time_to_hours(time: NaiveTime) -> f64 {
-    f64::from(time.hour()) + f64::from(time.minute()) / 60.0 + f64::from(time.second()) / 3600.0
+/// The clock time `minutes` into a day.
+fn clock_of(minutes: u32) -> NaiveTime {
+    NaiveTime::from_num_seconds_from_midnight_opt(minutes * 60, 0).unwrap_or(NaiveTime::MIN)
 }
 
 /// Whether the Calendar row is a choice: always for a new event, and for an
@@ -438,7 +424,8 @@ impl Editor {
             files_note: None,
         };
         editor.refresh_type();
-        editor.refresh_repeat();
+        // The rule the event came with stays as it is until the person
+        // moves the start.
         editor.sync_video();
         editor
     }
@@ -515,12 +502,11 @@ impl Editor {
     /// Rebuilds the Repeats choices for the start day, carrying the draft's
     /// own choice to it so one that named a date still means the same thing.
     fn refresh_repeat(&mut self) {
-        let day = local_day(self.draft.start, self.zone());
-        self.draft.repeat = self.draft.repeat.carried(day);
+        self.draft.repeat_choices(true);
     }
 
     pub fn start_day(&self) -> NaiveDate {
-        local_day(self.draft.start, self.zone())
+        self.draft.start_day()
     }
 
     /// The video call row's switches follow the guests, the calendar and
@@ -590,23 +576,31 @@ impl Editor {
     /// Moves the start to `minutes` into `day`, in the zone the times are
     /// read in; the end follows, as the draft says.
     pub fn set_start(&mut self, day: NaiveDate, minutes: u32) {
-        let at = layout::instant_at(day, f64::from(minutes) / 60.0, &self.zone());
-        self.draft.set_start(at);
+        self.draft.pick_start_day(day);
+        if !self.draft.all_day {
+            self.draft.pick_start_clock(clock_of(minutes));
+        }
         // A moved start date can change which monthly ordinal the Repeats
         // row means, or take "the last <day>" off the table.
         self.refresh_repeat();
     }
 
+    /// Moves the end to `minutes` into `day`. An end time before the start
+    /// means the next day.
     pub fn set_end(&mut self, day: NaiveDate, minutes: u32) {
-        let at = layout::instant_at(day, f64::from(minutes) / 60.0, &self.zone());
-        self.draft.set_end(at);
+        if day != self.draft.end_day() {
+            self.draft.pick_end_day(day);
+        }
+        if !self.draft.all_day {
+            self.draft.pick_end_clock(clock_of(minutes));
+        }
     }
 
     /// Reads the times in `zone`, which the person picked, so the next
-    /// calendar change leaves it be.
+    /// calendar change leaves it be. The clock times on screen stay.
     pub fn set_zone(&mut self, id: &str) {
         if let Ok(tz) = id.parse::<Tz>() {
-            self.draft.zone = tz.name().to_string();
+            self.draft.set_zone(tz);
             self.zone_touched = true;
         }
     }
@@ -664,8 +658,11 @@ impl Editor {
         self.draft.calendar = calendar.id.clone();
         // An existing event keeps its own zone wherever it moves; only a
         // new one takes its calendar's.
-        if self.draft.is_new() && !self.zone_touched && calendar.zone.parse::<Tz>().is_ok() {
-            self.draft.zone = calendar.zone.clone();
+        if self.draft.is_new()
+            && !self.zone_touched
+            && let Ok(zone) = calendar.zone.parse::<Tz>()
+        {
+            self.draft.set_zone(zone);
         }
         self.refresh_type();
     }
@@ -844,7 +841,7 @@ impl Editor {
                     .unwrap_or(0) as u32,
                 message: decline.message.clone(),
             });
-        let (start_time, end_time) = (local_time(d.start, zone), local_time(d.end, zone));
+        let (start_time, end_time) = (d.start_clock(), d.end_clock());
         let mut times = draft::time_choices(start_time);
         if !times.contains(&end_time) {
             times.push(end_time);
@@ -889,9 +886,9 @@ impl Editor {
             typed,
             declines,
             all_day: d.all_day,
-            start_day: local_day(d.start, zone).format("%Y-%m-%d").to_string(),
+            start_day: d.start_day().format("%Y-%m-%d").to_string(),
             start_minutes: start_time.hour() * 60 + start_time.minute(),
-            end_day: local_day(d.end, zone).format("%Y-%m-%d").to_string(),
+            end_day: d.end_day().format("%Y-%m-%d").to_string(),
             end_minutes: end_time.hour() * 60 + end_time.minute(),
             times: times
                 .iter()
@@ -1315,6 +1312,39 @@ mod tests {
             "Custom… is picked"
         );
         assert!(form.repeat_note.is_some_and(|note| !note.is_empty()));
+    }
+
+    #[test]
+    fn an_end_time_before_the_start_ends_the_next_day() {
+        let mut editor = fresh();
+        let day = NaiveDate::from_ymd_opt(1970, 1, 2).unwrap();
+        editor.set_start(day, 23 * 60);
+        editor.set_end(day, 60);
+        let form = editor.form();
+        assert_eq!(form.start_day, "1970-01-02");
+        assert_eq!((form.end_day.as_str(), form.end_minutes), ("1970-01-03", 60));
+    }
+
+    #[test]
+    fn another_zone_keeps_the_clock_times_on_screen() {
+        let mut editor = fresh();
+        let day = NaiveDate::from_ymd_opt(1970, 1, 2).unwrap();
+        editor.set_start(day, 10 * 60);
+        editor.set_zone("America/New_York");
+        let form = editor.form();
+        assert_eq!((form.start_minutes, form.end_minutes), (10 * 60, 11 * 60));
+    }
+
+    #[test]
+    fn an_all_day_event_shows_its_last_day_not_the_midnight_after() {
+        let mut editor = fresh();
+        let day = NaiveDate::from_ymd_opt(1970, 1, 2).unwrap();
+        editor.set_start(day, 10 * 60);
+        editor.set_all_day(true);
+        let form = editor.form();
+        assert_eq!((form.start_day, form.end_day), ("1970-01-02".into(), "1970-01-02".into()));
+        editor.set_end(NaiveDate::from_ymd_opt(1970, 1, 4).unwrap(), 0);
+        assert_eq!(editor.form().end_day, "1970-01-04");
     }
 
     #[test]

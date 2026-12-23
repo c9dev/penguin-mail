@@ -14,7 +14,7 @@ use mailrs_client::calendar::run::Outcome;
 use mailrs_domain::calendar::Occurrence;
 
 use super::changes::{EventChangeOutcome, outcome};
-use super::details::desktop_zone;
+use mailrs_client::calendar::draft::local_zone;
 use super::page::{CalendarHandle, OpenCalendar};
 use super::records::EventSpotData;
 use super::spaces::GridKeyKind;
@@ -172,7 +172,11 @@ pub fn drag_selection(a: i64, b: i64) -> EventSpanData {
 /// at.
 #[uniffi::export]
 pub fn drag_click_slot(at: i64) -> EventSpanData {
-    let (start, end) = drag::click_slot(at);
+    let offset = chrono::DateTime::from_timestamp_millis(at)
+        .map_or(0, |at| {
+            i64::from(at.with_timezone(&chrono::Local).offset().local_minus_utc()) * 1000
+        });
+    let (start, end) = drag::click_slot(at, offset);
     span(start, end, false)
 }
 
@@ -267,7 +271,7 @@ impl OpenCalendar {
             return Outcome::Failed;
         };
         let series = CoreCalendar(Rc::clone(&owned.core)).series_rules(o).await;
-        run.change(rules::moving(o, &series, landing, desktop_zone()))
+        run.change(rules::moving(o, &series, landing, local_zone()))
             .await
     }
 

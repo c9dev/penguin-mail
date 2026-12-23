@@ -5,10 +5,10 @@
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use mailrs_domain::calendar::{Event, Occurrence};
+use mailrs_domain::calendar::{Event, Notify, Occurrence};
 use mailrs_domain::{Account, AccountId, EpochMillis};
 use mailrs_store::calendar::CalendarScope;
-use mailrs_sync::calendar_copy::event_change::{Changed, EventChange, Undo};
+use mailrs_sync::calendar_copy::event_change::{Changed, Choice, EventChange, Undo};
 use mailrs_sync::{Permitted, SyncError, Waiting};
 
 use super::run::{CardRead, SidebarRead, Unreached};
@@ -70,6 +70,36 @@ pub fn search_results(
 /// The calendar's reads and writes over the core.
 pub struct CoreCalendar(pub Rc<Core>);
 
+/// The open tasks due on the local days from `from` to `to`, as the
+/// occurrences the views draw. A task that cannot be read leaves the
+/// calendar as it was.
+async fn task_items(core: &Core, from: EpochMillis, to: EpochMillis) -> Vec<Occurrence> {
+    let day = |at: EpochMillis| {
+        chrono::DateTime::from_timestamp_millis(at)
+            .map(|d| d.with_timezone(&chrono::Local).date_naive())
+    };
+    let (Some(first), Some(last)) = (day(from), day(to - 1)) else {
+        return Vec::new();
+    };
+    let read = core
+        .read(move |c| {
+            Ok((
+                mailrs_store::tasks::between(c, first, last)?,
+                mailrs_store::tasks::lists(c)?,
+            ))
+        })
+        .await;
+    match read {
+        Ok((tasks, lists)) => {
+            crate::tasks::calendar::occurrences(&tasks, &lists, first, last)
+        }
+        Err(err) => {
+            tracing::warn!(%err, "could not read the tasks for the calendar");
+            Vec::new()
+        }
+    }
+}
+
 fn reason(err: anyhow::Error) -> String {
     err.to_string()
 }
@@ -77,34 +107,39 @@ fn reason(err: anyhow::Error) -> String {
 impl CoreCalendar {
     /// The occurrences on the shown calendars from `from` to `to`, with
     /// the birthdays of `birthdays`' accounts. Cancelled events come too
-    /// when `cancelled` is set, under the declined switch.
+    /// when `cancelled` is set, under the declined switch, and the open
+    /// tasks with a date when `tasks` is.
     pub fn occurrences(
         &self,
         accounts: Vec<AccountId>,
         birthdays: Vec<AccountId>,
         cancelled: bool,
+        tasks: bool,
         from: EpochMillis,
         to: EpochMillis,
     ) -> Answer<'static, Result<Vec<Occurrence>, String>> {
         let (core, copy) = (Rc::clone(&self.0), self.0.calendar_copy());
         Box::pin(async move {
-            core.call(async move {
-                let mut found = match cancelled {
-                    true => {
-                        copy.occurrences_with_cancelled(&accounts, from, to, CalendarScope::Shown)
-                            .await?
-                    }
-                    false => {
-                        copy.occurrences(&accounts, from, to, CalendarScope::Shown)
-                            .await?
-                    }
-                };
-                found.extend(copy.birthdays(&birthdays, from, to).await?);
-                found.sort_by_key(|o| o.start);
-                Ok::<_, SyncError>(found)
-            })
-            .await
-            .map_err(reason)
+            let mut found = core
+                .call(async move {
+                    let shown = CalendarScope::Shown;
+                    let mut found = match cancelled {
+                        true => {
+                            copy.occurrences_with_cancelled(&accounts, from, to, shown)
+                                .await?
+                        }
+                        false => copy.occurrences(&accounts, from, to, shown).await?,
+                    };
+                    found.extend(copy.birthdays(&birthdays, from, to).await?);
+                    Ok::<_, SyncError>(found)
+                })
+                .await
+                .map_err(reason)?;
+            if tasks {
+                found.extend(task_items(&core, from, to).await);
+            }
+            found.sort_by_key(|o| o.start);
+            Ok(found)
         })
     }
 
@@ -242,6 +277,28 @@ impl CoreCalendar {
             core.call(async move { copy.change(account_id, change, answer.choice(), undo).await })
                 .await
                 .map_err(reason)
+        })
+    }
+
+    /// Takes `gone` off `account_id`'s calendar as one change, so one Undo
+    /// brings them all back. The guests hear nothing.
+    pub fn remove_all(
+        &self,
+        account_id: AccountId,
+        gone: Vec<Occurrence>,
+    ) -> Answer<'static, Result<Permitted<Changed>, String>> {
+        let (core, copy) = (Rc::clone(&self.0), self.0.calendar_copy());
+        let choice = Choice {
+            scope: None,
+            notify: Notify::Nobody,
+        };
+        Box::pin(async move {
+            core.call(async move {
+                copy.remove_all(account_id, &gone, choice, Undo::Offer)
+                    .await
+            })
+            .await
+            .map_err(reason)
         })
     }
 

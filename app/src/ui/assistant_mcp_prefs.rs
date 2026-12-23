@@ -1,7 +1,7 @@
 //! Preferences → AI → MCP Servers: the servers whose tools the assistant
 //! may use, each with how it connects, how it stands, and a switch.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -217,8 +217,9 @@ impl List {
         editor(&app, &dialog, saved, move |was, server, token| {
             let Some(list) = weak.upgrade() else { return };
             // The field shows the saved token, so what it holds is the token
-            // to keep, and empty removes it.
-            let token = servers::Token::Set(token.unwrap_or_default());
+            // to keep, and empty removes it. With none to save, the one in
+            // the keyring could not be read, so it stays.
+            let token = token.map_or(servers::Token::Keep, servers::Token::Set);
             servers::apply_keys(&servers::plan_save(was.as_ref(), &server, &token));
             let name = server.name.clone();
             list.change(servers::save_change(was.as_ref(), server));
@@ -231,7 +232,8 @@ impl List {
 }
 
 /// The Add Server and Edit dialog. `on_save` gets the server as it was, the
-/// server as saved, and the token typed for a URL.
+/// server as saved, and the token for a URL: empty to have none, `None` when
+/// the saved one could not be read and nothing was typed.
 fn editor(
     app: &Rc<App>,
     parent: &adw::ToastOverlay,
@@ -293,25 +295,6 @@ fn editor(
             McpTransport::Http { url: u } => {
                 kind.set_selected(1);
                 url.set_text(u);
-                // The keyring can keep the GTK thread waiting, so the
-                // saved token arrives when it arrives.
-                let (key, token) = (server.token_key(), token.clone());
-                let app = Rc::clone(app);
-                glib::spawn_future_local(async move {
-                    let found = app
-                        .core
-                        .call(async move {
-                            tokio::task::spawn_blocking(move || assistant::read_key(&key))
-                                .await
-                                .map_err(anyhow::Error::from)
-                        })
-                        .await;
-                    if let Ok(Some(saved)) = found
-                        && token.text().is_empty()
-                    {
-                        token.set_text(&saved);
-                    }
-                });
             }
         }
     }
@@ -347,6 +330,35 @@ fn editor(
         .build();
     header.pack_start(&cancel);
     header.pack_end(&save);
+    // The keyring can keep the GTK thread waiting, so the saved token
+    // arrives when it arrives. Save stays off until it has, since an empty
+    // field saves as "no token" and would erase the one kept.
+    let unread = Rc::new(Cell::new(false));
+    if let Some(server) = saved
+        .as_ref()
+        .filter(|s| matches!(s.transport, McpTransport::Http { .. }))
+    {
+        save.set_sensitive(false);
+        let (key, token, save) = (server.token_key(), token.clone(), save.clone());
+        let unread = Rc::clone(&unread);
+        let app = Rc::clone(app);
+        glib::spawn_future_local(async move {
+            let found = app
+                .core
+                .call(async move {
+                    tokio::task::spawn_blocking(move || assistant::read_key(&key))
+                        .await
+                        .map_err(anyhow::Error::from)
+                })
+                .await;
+            match found {
+                Ok(Some(saved)) if token.text().is_empty() => token.set_text(&saved),
+                Ok(Some(_)) => {}
+                _ => unread.set(true),
+            }
+            save.set_sensitive(true);
+        });
+    }
     let toolbar = adw::ToolbarView::new();
     toolbar.add_top_bar(&header);
     toolbar.set_content(Some(&toasts));
@@ -362,6 +374,7 @@ fn editor(
 
     // Reads the dialog into a server, or says what is missing.
     let read = {
+        let unread = Rc::clone(&unread);
         let (app, name, kind, command, url, token) = (
             Rc::downgrade(app),
             name.clone(),
@@ -384,7 +397,8 @@ fn editor(
                 token: servers::Token::Keep,
             };
             let server = servers::read(&settings, saved.as_ref(), &input)?;
-            let token = Some(token.text().trim().to_string()).filter(|t| !t.is_empty());
+            let token =
+                Some(token.text().trim().to_string()).filter(|t| !(t.is_empty() && unread.get()));
             Ok((server, token))
         }
     };
@@ -408,7 +422,10 @@ fn editor(
         glib::spawn_future_local(async move {
             let status = app
                 .core
-                .call(async move { Ok::<_, anyhow::Error>(registry().test(server, token).await) })
+                .call(async move {
+                    let token = token.filter(|t| !t.is_empty());
+                    Ok::<_, anyhow::Error>(registry().test(server, token).await)
+                })
                 .await
                 .unwrap_or_else(|err| Status::Failed(err.to_string()));
             button.set_sensitive(true);

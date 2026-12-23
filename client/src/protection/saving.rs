@@ -72,12 +72,17 @@ pub async fn sealed(
 /// `standard` first, as [`sealed`] says; otherwise it goes in readable.
 /// The composer's Save Draft and the assistant's edit of a draft both come
 /// through here. The error is what to tell the writer.
+///
+/// `unscheduled` is true when a Send Later message waited on the draft and
+/// the save took it out of Send Later: the draft holds no signature or
+/// encryption for the recipients, so sending it at its hour would send the
+/// wrong message.
 pub async fn save(
     core: &Core,
     draft: &Draft,
     secret: bool,
     standard: Standard,
-) -> Result<SavedDraft, String> {
+) -> Result<Saved, String> {
     let Some(account) = core.account(draft.account_id) else {
         return Err(gettext("That account is not connected."));
     };
@@ -106,16 +111,31 @@ pub async fn save(
         .call(async move { account.save_draft(raw, thread, draft_id).await })
         .await
         .map_err(|err| with_reason(&gettext("Draft not saved: {reason}"), &err, &[]))?;
-    // A Send Later message waiting on this draft now names its new message.
+    // A Send Later message waiting on this draft now names its new message,
+    // unless the writer meant it signed or encrypted.
     let (outbox, account_id, kept, old) =
         (core.outbox(), draft.account_id, saved.clone(), draft_id_was);
-    core.spawn(async move {
-        if let Err(err) = outbox.draft_saved(account_id, old, kept).await {
+    let protected = secret || draft.sign || draft.encrypt;
+    let unscheduled = core
+        .call(async move { outbox.draft_saved(account_id, old, kept, protected).await })
+        .await
+        .unwrap_or_else(|err| {
             tracing::warn!(error = %err, "could not update the store");
-        }
-    });
+            false
+        });
     core.poke(draft.account_id);
-    Ok(saved)
+    Ok(Saved {
+        draft: saved,
+        unscheduled,
+    })
+}
+
+/// What [`save`] did.
+#[derive(Debug, Clone)]
+pub struct Saved {
+    pub draft: SavedDraft,
+    /// A Send Later message left Send Later because of this save.
+    pub unscheduled: bool,
 }
 
 /// Opens the draft `raw`, encrypted under `standard`, and fills `draft`

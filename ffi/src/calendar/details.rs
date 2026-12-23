@@ -6,7 +6,7 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use chrono_tz::Tz;
+use mailrs_client::calendar::draft::local_zone;
 use mailrs_client::calendar::details::{self, Details, Focus};
 use mailrs_domain::calendar::{Access, Event, Occurrence};
 
@@ -193,14 +193,6 @@ impl EventDetailsData {
     }
 }
 
-/// The zone the Mac is set to, UTC when it names none the app knows.
-pub(super) fn desktop_zone() -> Tz {
-    iana_time_zone::get_timezone()
-        .ok()
-        .and_then(|name| name.parse().ok())
-        .unwrap_or(Tz::UTC)
-}
-
 impl OpenCalendar {
     /// The details of `o`, with what the view knows around it.
     pub(super) fn details_of(&self, o: &Occurrence) -> EventDetailsData {
@@ -235,7 +227,7 @@ impl OpenCalendar {
         );
         EventDetailsData::of(
             EventSpotData::of(o),
-            details::details(o, &calendar, &facts, desktop_zone()),
+            details::details(o, &calendar, &facts, local_zone()),
         )
     }
 

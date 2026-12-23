@@ -15,6 +15,7 @@ pub mod carry;
 mod change;
 mod file;
 pub mod mcp;
+pub mod message_actions;
 mod sidebar;
 mod signatures;
 
@@ -151,6 +152,9 @@ pub struct Settings {
     /// MCP servers whose tools the assistant may use, in the order the AI
     /// page lists them.
     pub mcp_servers: Vec<mcp::McpServer>,
+    /// Programs a message can be handed to from its menu, in the order the
+    /// menu lists them.
+    pub message_actions: Vec<message_actions::MessageAction>,
     /// Lets outside AI tools (Claude Desktop, Claude Code) read and change
     /// mail, calendar and contacts through a socket only this user can
     /// reach, with no question asked per action. Off until switched on.
@@ -247,6 +251,8 @@ pub struct Settings {
     pub show_declined_events: bool,
     /// Show a local calendar derived from contact birthdays.
     pub show_contact_birthdays: bool,
+    /// Show tasks with a date in the calendar.
+    pub show_tasks_in_calendar: bool,
     /// The hours meetings usually run in, and the days they run on: the
     /// Day and Week grid shades what falls outside them, Month shades a
     /// day that is not one of them, and the assistant's free-time tool
@@ -723,6 +729,7 @@ impl Default for Settings {
             account_colors: BTreeMap::new(),
             account_names: BTreeMap::new(),
             mcp_servers: Vec::new(),
+            message_actions: Vec::new(),
             mcp_server: false,
             ai: AiSettings::default(),
             assistant_details_expanded: false,
@@ -760,6 +767,7 @@ impl Default for Settings {
             calendar_view: CalendarView::Week,
             show_declined_events: false,
             show_contact_birthdays: false,
+            show_tasks_in_calendar: true,
             working_hours: mailrs_domain::calendar::hours::WorkingHours::default(),
             week_start: WeekStart::default(),
             calendar_clock: CalendarClock::default(),
@@ -1190,14 +1198,15 @@ impl Choice for ColorScheme {
     }
 }
 
-/// What the window shows beside the sidebar: the mail, the calendar or the
-/// contacts.
+/// What the window shows beside the sidebar: the mail, the calendar, the
+/// tasks or the contacts.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Space {
     #[default]
     Mail,
     Calendar,
+    Tasks,
     Contacts,
 }
 
@@ -1576,7 +1585,18 @@ impl Settings {
     pub fn set_signature(&mut self, email: &str, signature: &str) {
         let key = email.to_lowercase();
         if signature.trim().is_empty() {
-            self.signatures.remove(&key);
+            // Removing the local text would bring the server's back, so
+            // an empty text stays when the server has a signature.
+            let theirs = self
+                .send_as
+                .values()
+                .flatten()
+                .any(|s| s.email.eq_ignore_ascii_case(email) && !s.signature.is_empty());
+            if theirs {
+                self.signatures.insert(key, String::new());
+            } else {
+                self.signatures.remove(&key);
+            }
         } else {
             self.signatures
                 .insert(key, signature.trim_end().to_string());

@@ -18,6 +18,9 @@ struct MergePage: View {
                     Task { await model.keepContact(index) }
                 }
                 ContactCard(card: page.keeps, model: model, palette: palette)
+                ForEach([page.added, page.leftOut].compactMap(\.self), id: \.title) { moved in
+                    MovedLines(moved: moved)
+                }
                 Button(page.delete, role: .destructive) { Task { await model.merge() } }
                     .controlSize(.large)
             }
@@ -25,5 +28,29 @@ struct MergePage: View {
             .frame(maxWidth: 560, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
+    }
+}
+
+/// What a merge takes along or leaves behind, said before the button.
+private struct MovedLines: View {
+    let moved: ContactMovedData
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(moved.title)
+                .font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(Array(moved.lines.enumerated()), id: \.offset) { _, line in
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(line.value).textSelection(.enabled)
+                    Text(line.label).font(.caption).foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
+        .accessibilityElement(children: .contain)
     }
 }

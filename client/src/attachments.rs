@@ -45,6 +45,31 @@ pub const SHRINK_WAIT: Duration = Duration::from_secs(10);
 /// file name cannot hold becomes `_`, a reserved device name such as
 /// `CON.txt` gets a `_` in front, and trailing dots and spaces go.
 pub fn attachment_name(name: &str) -> String {
+    shortened(sanitized_name(name))
+}
+
+/// Longest attachment name kept, in bytes: file systems take 255, and
+/// `unique_path` may add " (2)" to it.
+const NAME_BYTES: usize = 240;
+
+/// Cuts `name` to [`NAME_BYTES`] at a character boundary of its stem and
+/// keeps its extension, so a long name still opens with the right program.
+fn shortened(name: String) -> String {
+    if name.len() <= NAME_BYTES {
+        return name;
+    }
+    let (stem, ext) = match name.rfind('.') {
+        Some(at) if at > 0 && name.len() - at <= 32 => name.split_at(at),
+        _ => (name.as_str(), ""),
+    };
+    let mut end = NAME_BYTES - ext.len();
+    while !stem.is_char_boundary(end) {
+        end -= 1;
+    }
+    format!("{}{ext}", stem[..end].trim_end_matches([' ', '.']))
+}
+
+fn sanitized_name(name: &str) -> String {
     if !cfg!(windows) {
         let clean: String = name
             .chars()
@@ -195,6 +220,7 @@ pub fn save_all_of(open: &OpenThread, message_id: &str) -> Option<SaveAll> {
         .cloned()
         .unwrap_or_default();
     let body = open.bodies.get(message_id)?.as_ref().ok()?;
+    let shown = crate::render::shown_images(body);
     // A file that came out of an encrypted message has no attachment id
     // and does not need one; its bytes are in `held` at the same index.
     let files: Vec<(usize, Attachment)> = body
@@ -202,7 +228,7 @@ pub fn save_all_of(open: &OpenThread, message_id: &str) -> Option<SaveAll> {
         .iter()
         .enumerate()
         .filter(|(index, a)| a.attachment_id.is_some() || held.len() > *index)
-        .filter(|(_, a)| !crate::render::shown_in_body(a, body))
+        .filter(|(index, _)| !shown[*index])
         .map(|(index, a)| (index, a.clone()))
         .collect();
     (!files.is_empty()).then_some(SaveAll {
@@ -341,6 +367,16 @@ mod tests {
             HashMap::from([(message_id.to_string(), body)]),
             Vec::new(),
         )
+    }
+
+    #[test]
+    fn a_long_attachment_name_is_cut_in_its_stem_and_keeps_its_extension() {
+        let name = format!("{}.pdf", "文".repeat(100));
+        let kept = attachment_name(&name);
+        assert!(kept.len() <= 240, "{} bytes", kept.len());
+        assert!(kept.ends_with(".pdf"));
+        assert!(kept.starts_with('文'));
+        assert_eq!(attachment_name("short.pdf"), "short.pdf");
     }
 
     #[cfg(not(windows))]

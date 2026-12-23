@@ -15,7 +15,10 @@ use mailrs_store::outbox::Queued;
 use mailrs_sync::fake::FakeGmail;
 use mailrs_sync::now_millis;
 
-use super::{Clock, HeldId, SendNotices, SendSettings, Sending, Sent, Signature, Went, prepared};
+use super::{
+    Clock, HeldId, SendNotices, SendSettings, Sending, Sent, Signature, Went, prepared,
+    queued_to_send,
+};
 use crate::compose::{Built, Draft, SendWhen};
 use crate::core::Core;
 // Each test opens a demo core of its own, and takes turns with the
@@ -81,6 +84,8 @@ enum Told {
     Toast(String),
     OutboxChanged,
     Reminders(usize),
+    /// The titles of the tasks a reply ticked.
+    Ticked(Vec<String>),
 }
 
 #[derive(Default)]
@@ -148,6 +153,11 @@ impl SendNotices for Window {
 
     fn reminders_returned(&self, newest: Vec<MessageMeta>) {
         self.told.borrow_mut().push(Told::Reminders(newest.len()));
+    }
+
+    fn tasks_answered(&self, done: Vec<crate::tasks::Done>) {
+        let titles = done.into_iter().map(|(task, _)| task.title).collect();
+        self.told.borrow_mut().push(Told::Ticked(titles));
     }
 }
 
@@ -266,8 +276,7 @@ fn a_send_waits_out_the_undo_delay_then_reaches_the_outbox() {
     let rig = Rig::new(Duration::from_secs(5));
     rig.sending
         .send(rig.draft("Lunch"), SendWhen::Now, Signature::AsWritten);
-    rig.idle();
-    assert_eq!(rig.window.offered().len(), 1, "Undo is offered");
+    rig.until("Undo is offered", |rig| rig.window.offered().len() == 1);
     assert_eq!(rig.sending.holding(), 1);
     rig.clock.advance(Duration::from_secs(4));
     rig.idle();
@@ -297,24 +306,22 @@ fn a_send_for_another_window_is_told_there_and_the_outbox_here() {
         Signature::AsWritten,
         Rc::clone(&native) as Rc<dyn SendNotices>,
     );
-    rig.idle();
-    let [held] = native.offered()[..] else {
-        panic!("Undo offered in the sending window: {:?}", native.told());
-    };
-    assert!(rig.sending.undo(held));
-    assert!(
+    rig.until("Undo offered in the sending window", |_| {
+        native.offered().len() == 1
+    });
+    assert!(rig.sending.undo(native.offered()[0]));
+    rig.until("the sending window reopens it", |_| {
         native
             .told()
-            .contains(&Told::Reopened("Native".into(), None)),
-        "the sending window reopens it"
-    );
+            .contains(&Told::Reopened("Native".into(), None))
+    });
     rig.sending.send_for(
         rig.draft("Native"),
         SendWhen::Now,
         Signature::AsWritten,
         Rc::clone(&native) as Rc<dyn SendNotices>,
     );
-    rig.idle();
+    rig.until("Undo is offered again", |_| native.offered().len() == 2);
     rig.clock.advance(Duration::from_secs(5));
     rig.until("the sending window hears it went", |_| {
         native.sent() == [Went::Now]
@@ -327,10 +334,11 @@ fn a_send_for_another_window_is_told_there_and_the_outbox_here() {
         rig.window.told(),
         [
             Told::OutboxChanged,
+            Told::OutboxChanged,
             Told::SentElsewhere(Went::Now, rig.account)
         ],
-        "the app's window hears that its outbox lists changed and that \
-         another window's message went"
+        "the app's window hears that its outbox lists changed, at the Undo \
+         and at the send, and that another window's message went"
     );
 }
 
@@ -339,25 +347,71 @@ fn undo_inside_the_delay_sends_nothing() {
     let rig = Rig::new(Duration::from_secs(5));
     rig.sending
         .send(rig.draft("Oops"), SendWhen::Now, Signature::AsWritten);
-    rig.idle();
-    let [held] = rig.window.offered()[..] else {
-        panic!("one Undo offered: {:?}", rig.window.told());
-    };
+    rig.until("one Undo offered", |rig| rig.window.offered().len() == 1);
+    let held = rig.window.offered()[0];
     rig.clock.advance(Duration::from_secs(2));
     assert!(rig.sending.undo(held), "the message was still in hand");
     assert!(!rig.sending.undo(held), "a second Undo has nothing to take");
-    assert!(
+    rig.until("the composer comes back without a complaint", |rig| {
         rig.window
             .told()
-            .contains(&Told::Reopened("Oops".into(), None)),
-        "the composer comes back without a complaint"
-    );
+            .contains(&Told::Reopened("Oops".into(), None))
+    });
     rig.clock.advance(Duration::from_secs(10));
     rig.idle();
     assert_eq!(rig.gone_out(), 0);
     assert!(rig.window.sent().is_empty());
     assert!(rig.outbox("Oops").is_empty());
     assert_eq!(rig.sending.holding(), 0);
+}
+
+#[test]
+fn a_message_that_cannot_be_built_comes_back_at_once() {
+    // No gpg, so signing fails the same way on every computer.
+    crate::core::WITHOUT_ENGINES.set(true);
+    let rig = Rig::new(Duration::from_secs(5));
+    crate::core::WITHOUT_ENGINES.set(false);
+    let mut draft = rig.draft("Unsigned");
+    draft.sign = true;
+    rig.sending.send(draft, SendWhen::Now, Signature::AsWritten);
+    rig.until("the composer comes back, saying why", |rig| {
+        rig.window
+            .told()
+            .iter()
+            .any(|told| matches!(told, Told::Reopened(_, Some(_))))
+    });
+    assert!(rig.window.offered().is_empty(), "there is nothing to undo");
+    assert!(rig.outbox("Unsigned").is_empty());
+    assert_eq!(rig.sending.holding(), 0);
+}
+
+#[test]
+fn undo_says_so_when_the_message_is_already_being_sent() {
+    let rig = Rig::new(Duration::from_secs(5));
+    rig.sending
+        .send(rig.draft("Racing"), SendWhen::Now, Signature::AsWritten);
+    rig.until("Undo is offered", |rig| rig.window.offered().len() == 1);
+    // Another pass over the outbox takes the message before Undo does.
+    let outbox = rig.core.outbox();
+    futures::executor::block_on(
+        rig.core
+            .call(async move { outbox.send_all_now(now_millis()).await }),
+    )
+    .expect("the pass runs");
+    assert_eq!(rig.gone_out(), 1);
+    assert!(rig.sending.undo(rig.window.offered()[0]));
+    rig.until("the window says it is too late", |rig| {
+        rig.window
+            .told()
+            .contains(&Told::Toast("Too late to undo. It is already being sent.".into()))
+    });
+    assert!(
+        !rig.window
+            .told()
+            .iter()
+            .any(|told| matches!(told, Told::Reopened(..))),
+        "a message that went does not come back to be sent twice"
+    );
 }
 
 #[test]
@@ -368,7 +422,7 @@ fn quit_inside_the_delay_sends_at_once() {
         SendWhen::Now,
         Signature::AsWritten,
     );
-    rig.idle();
+    rig.until("Undo is offered", |rig| rig.window.offered().len() == 1);
     rig.clock.advance(Duration::from_secs(1));
     let flushed = Rc::new(Cell::new(false));
     let done = Rc::clone(&flushed);
@@ -413,7 +467,7 @@ fn a_send_refused_while_quitting_waits_in_the_outbox_instead_of_a_composer() {
     let rig = Rig::new(Duration::from_secs(5));
     rig.sending
         .send(rig.draft("Refused"), SendWhen::Now, Signature::AsWritten);
-    rig.idle();
+    rig.until("Undo is offered", |rig| rig.window.offered().len() == 1);
     rig.gmail.fail_call(
         "users.messages.send",
         0,
@@ -443,7 +497,7 @@ fn quitting_stops_waiting_on_a_send_that_hangs_and_keeps_the_message() {
     let rig = Rig::new(Duration::from_secs(5));
     rig.sending
         .send(rig.draft("Slow"), SendWhen::Now, Signature::AsWritten);
-    rig.idle();
+    rig.until("Undo is offered", |rig| rig.window.offered().len() == 1);
     let mut hanging = rig.gmail.hold("users.messages.send");
     let flushed = rig.quit();
     let mut reached = false;
@@ -486,8 +540,8 @@ fn a_message_that_cannot_be_built_while_quitting_is_kept_as_a_draft() {
     crate::core::WITHOUT_ENGINES.set(false);
     let mut draft = rig.draft("Unsigned");
     draft.sign = true;
+    // The quit comes while the message is still being built.
     rig.sending.send(draft, SendWhen::Now, Signature::AsWritten);
-    rig.idle();
     let flushed = rig.quit();
     rig.until("the flush ends", |_| flushed.get());
     assert!(
@@ -520,7 +574,6 @@ fn a_message_that_cannot_be_kept_while_quitting_is_handed_back() {
     let mut draft = rig.draft("Lost");
     draft.sign = true;
     rig.sending.send(draft, SendWhen::Now, Signature::AsWritten);
-    rig.idle();
     rig.gmail.fail_call(
         "users.drafts.create",
         0,
@@ -544,6 +597,40 @@ fn a_message_that_cannot_be_kept_while_quitting_is_handed_back() {
     assert_eq!(lost.draft().subject, "Lost");
     assert!(!lost.problem().is_empty(), "saying why");
     assert!(rig.outbox("Lost").is_empty());
+}
+
+#[test]
+fn a_reply_that_goes_out_ticks_the_task_that_waited_for_it() {
+    let rig = Rig::new(Duration::ZERO);
+    let account = rig.account;
+    futures::executor::block_on(rig.core.write(move |c| {
+        let list = mailrs_store::tasks::lists(c)?[0].id;
+        let mut task = mailrs_store::tasks::Task::new(list, "Answer Ann", 0);
+        task.done_on_reply = true;
+        task.link = Some(mailrs_store::tasks::Link {
+            account_id: Some(account),
+            thread_id: "thread-of-ann".into(),
+            message_id: "message-of-ann".into(),
+            from: Address {
+                name: None,
+                email: "ann@example.com".into(),
+            },
+            subject: "Lunch".into(),
+            snippet: String::new(),
+            sent_at: None,
+            outgoing: false,
+        });
+        mailrs_store::tasks::save(c, &task)
+    }))
+    .expect("the task is written");
+    let mut reply = rig.draft("Re: Lunch");
+    reply.thread_id = Some("thread-of-ann".into());
+    rig.sending.send(reply, SendWhen::Now, Signature::AsWritten);
+    rig.until("the window hears of the tick", |rig| {
+        rig.window
+            .told()
+            .contains(&Told::Ticked(vec!["Answer Ann".into()]))
+    });
 }
 
 #[test]
@@ -624,5 +711,21 @@ fn a_message_nobody_built_is_built_here() {
         String::from_utf8(raw)
             .unwrap()
             .contains("To: <ann@example.com>")
+    );
+}
+
+#[test]
+fn an_encrypted_message_on_its_way_leaves_its_text_off_the_row() {
+    let mut encrypted = plain_draft();
+    encrypted.subject = "Secret".into();
+    encrypted.encrypt = true;
+    assert_eq!(
+        queued_to_send(&encrypted, Vec::new(), 0).composer,
+        ""
+    );
+    assert!(
+        queued_to_send(&plain_draft(), Vec::new(), 0)
+            .composer
+            .contains("dana@example.com")
     );
 }

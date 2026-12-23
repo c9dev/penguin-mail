@@ -30,7 +30,8 @@ static ON_SCREEN: AtomicU8 = AtomicU8::new(0);
 
 fn code(space: Space) -> u8 {
     match space {
-        Space::Mail => 0,
+        // The Mac has no Tasks space yet, so it stands on mail.
+        Space::Mail | Space::Tasks => 0,
         Space::Calendar => 1,
         Space::Contacts => 2,
     }
@@ -61,7 +62,7 @@ pub enum SpaceKind {
 impl From<Space> for SpaceKind {
     fn from(space: Space) -> Self {
         match space {
-            Space::Mail => SpaceKind::Mail,
+            Space::Mail | Space::Tasks => SpaceKind::Mail,
             Space::Calendar => SpaceKind::Calendar,
             Space::Contacts => SpaceKind::Contacts,
         }
@@ -397,15 +398,17 @@ impl Owned {
             self.put_on_screen(space);
         }
         if shown.switch_visible && !self.space_restored.replace(true) {
-            // The first read goes back to the space shown last.
-            if offered::may_show(remembered, shown.calendar_offered, &accounts) {
+            // The first read goes back to the space shown last. The Mac has no
+            // Tasks space yet, and leaves the GTK app's choice as it is.
+            if remembered != Space::Tasks
+                && offered::may_show(remembered, shown.calendar_offered, &accounts) {
                 self.put_on_screen(remembered);
             }
         }
         let on_screen = self.space.get();
         let unread = self.latest.all_inboxes.get();
         let waiting_count = self.waiting_count(asked).await;
-        let badges = space_badges(on_screen, unread, waiting_count);
+        let badges = space_badges(on_screen, unread, waiting_count, 0);
         let toggle = |space: Space, count: i64, enabled: bool| SpaceToggleData {
             kind: space.into(),
             title: toggle_name(space, 0),

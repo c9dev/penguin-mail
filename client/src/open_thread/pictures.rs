@@ -93,13 +93,14 @@ pub fn inline_wanted(bodies: &[(String, Arc<MessageBody>)]) -> Vec<Picture> {
 pub fn thumbnails_wanted(bodies: &[(String, Arc<MessageBody>)]) -> Vec<Picture> {
     let mut wanted: Vec<Picture> = Vec::new();
     for (message_id, body) in bodies {
-        for attachment in &body.attachments {
+        let shown = crate::render::shown_images(body);
+        for (index, attachment) in body.attachments.iter().enumerate() {
             let Some(attachment_id) = &attachment.attachment_id else {
                 continue;
             };
             if !attachment.mime_type.starts_with("image/")
                 || attachment.size > THUMBNAIL_LIMIT
-                || crate::render::shown_in_body(attachment, body)
+                || shown[index]
                 || wanted.iter().any(|w| &w.attachment_id == attachment_id)
             {
                 continue;

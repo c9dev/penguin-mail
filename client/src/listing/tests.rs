@@ -168,6 +168,22 @@ async fn mail_that_arrives_after_a_short_first_page_loads_as_the_reader_scrolls(
     assert_eq!(fake.ids().len(), 620, "the rest came with the next page");
 }
 
+/// New mail lists the mailbox again. The pages the reader scrolled to stay,
+/// so the list does not jump back to its first page.
+#[tokio::test]
+async fn mail_arriving_keeps_the_pages_scrolled_to() {
+    let (fake, run) = Fake::new();
+    fake.with(|s| s.store = (0..1100).map(|n| row(&format!("t{n}"), n)).collect());
+    run.change(show(inbox()));
+    fake.settle().await;
+    run.scrolled_to_end();
+    fake.settle().await;
+    assert_eq!(fake.ids().len(), 2 * PAGE);
+    run.everything();
+    fake.settle().await;
+    assert_eq!(fake.ids().len(), 2 * PAGE, "the list went back to one page");
+}
+
 #[tokio::test]
 async fn a_burst_of_change_events_reads_the_store_once() {
     let (fake, run) = Fake::new();

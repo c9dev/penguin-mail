@@ -390,15 +390,32 @@ impl CoreThread {
 
     /// What the engine said about this message earlier in the run, while
     /// the keyring it read against has not changed since.
-    pub fn remembered(&self, opening: Engine, message_id: &str) -> Option<Read> {
+    pub fn remembered(
+        &self,
+        opening: Engine,
+        account_id: AccountId,
+        message_id: &str,
+    ) -> Option<Read> {
         let keyring = self.0.keyring_stamp(opening);
-        self.0.verdicts.borrow().get(message_id, keyring)
+        self.0
+            .verdicts
+            .borrow()
+            .get(account_id, message_id, keyring)
     }
 
     /// Keeps what the engine said about a message that arrived in the clear.
-    pub fn remember(&self, opening: Engine, message_id: String, read: &Read) {
+    pub fn remember(
+        &self,
+        opening: Engine,
+        account_id: AccountId,
+        message_id: String,
+        read: &Read,
+    ) {
         let keyring = self.0.keyring_stamp(opening);
-        self.0.verdicts.borrow_mut().keep(message_id, keyring, read);
+        self.0
+            .verdicts
+            .borrow_mut()
+            .keep(account_id, message_id, keyring, read);
     }
 }
 

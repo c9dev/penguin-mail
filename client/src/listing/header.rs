@@ -12,7 +12,7 @@ use crate::settings::Settings;
 /// reverse.
 pub fn order_names(by: SortBy) -> [String; 2] {
     match by {
-        SortBy::Date => [gettext("Newest on Top"), gettext("Oldest on Top")],
+        SortBy::Date | SortBy::Received => [gettext("Newest on Top"), gettext("Oldest on Top")],
         SortBy::From | SortBy::Subject => [gettext("A to Z"), gettext("Z to A")],
     }
 }
@@ -21,6 +21,7 @@ pub fn order_names(by: SortBy) -> [String; 2] {
 pub fn field_name(by: SortBy) -> String {
     match by {
         SortBy::Date => gettext("Date"),
+        SortBy::Received => gettext("Last Received"),
         SortBy::From => gettext("From"),
         SortBy::Subject => gettext("Subject"),
     }

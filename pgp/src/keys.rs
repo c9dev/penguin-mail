@@ -88,7 +88,9 @@ impl Pgp {
     }
 }
 
-/// The key in a `--with-colons` listing that gpg would encrypt to, if any.
+/// The key in a `--with-colons` listing to encrypt to, if any: of the keys
+/// that name `address`, the one whose user id the person's trust database
+/// vouches for most, and the first listed of equals.
 ///
 /// The fields are the ones GnuPG documents in `doc/DETAILS`: a record's kind
 /// first, then how far its owner is trusted, and at the twelfth field what
@@ -96,7 +98,7 @@ impl Pgp {
 /// subkeys takes encryption.
 pub fn usable(listing: &str, address: &str) -> Option<Key> {
     let address = address.trim().trim_matches(['<', '>']);
-    keys(listing).into_iter().find_map(|listed| {
+    let found = keys(listing).into_iter().filter_map(|listed| {
         if !listed.capable || !trusted(&listed.validity) || listed.fingerprint.is_empty() {
             return None;
         }
@@ -112,7 +114,22 @@ pub fn usable(listing: &str, address: &str) -> Option<Key> {
             user_id: uid.clone(),
             trust: trust(validity),
         })
+    });
+    found.reduce(|best, next| match rank(next.trust) > rank(best.trust) {
+        true => next,
+        false => best,
     })
+}
+
+/// How far a key's user id is vouched for, least to most.
+fn rank(trust: Trust) -> u8 {
+    match trust {
+        Trust::Never => 0,
+        Trust::Unknown => 1,
+        Trust::Marginal => 2,
+        Trust::Full => 3,
+        Trust::Ultimate => 4,
+    }
 }
 
 /// One key out of a `--with-colons` listing.

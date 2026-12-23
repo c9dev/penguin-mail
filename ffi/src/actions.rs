@@ -483,7 +483,7 @@ pub(crate) async fn prepare(
         .map_err(FfiError::failed)?;
     let rows = stored(&owned.core, threads).await?;
     let mailbox = from.mailbox(&read.mail, &settings);
-    let reach = Reach::new(&rows, None, mailbox.clone());
+    let reach = Reach::new(&rows, None, None, mailbox.clone());
     Ok(Prepared {
         settings,
         read,
@@ -556,7 +556,7 @@ pub(crate) async fn act_do(
     let named = threads.clone();
     let rows = stored(&owned.core, threads).await?;
     let mailbox = from.mailbox(&read.mail, &settings);
-    let reach = Reach::new(&rows, None, mailbox.clone());
+    let reach = Reach::new(&rows, None, None, mailbox.clone());
     let reached = press::reached(
         &reach.targets,
         |id| {

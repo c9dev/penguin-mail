@@ -263,6 +263,7 @@ pub(super) static MAIN_ACTIONS: &[(&str, WindowRun)] = &[
     ("search", |win| win.list.open_search()),
     ("show-mail", |win| win.show_space(Space::Mail)),
     ("show-calendar", |win| win.show_space(Space::Calendar)),
+    ("show-tasks", |win| win.show_space(Space::Tasks)),
     ("show-contacts", |win| win.show_space(Space::Contacts)),
     ("hide-my-email", |win| win.show_hide_my_email(None)),
     ("check", |win| {
@@ -350,6 +351,7 @@ pub(super) static VIEW_ACTIONS: &[(&str, ViewRun)] = &[
     ("toggle-read", |win, view| win.act(view, Action::ToggleRead)),
     ("mark-read", |win, view| win.act(view, Action::MarkRead)),
     ("mark-unread", |win, view| win.act(view, Action::MarkUnread)),
+    ("add-task", |win, view| win.add_task_from(view)),
     ("find", |win, view| win.find(view)),
     ("print", |_, view| view.print()),
     ("view-source", |win, view| win.view_source(view)),
@@ -444,6 +446,37 @@ impl MainWindow {
             win.flag_message(&view, &id, color.parse().ok());
         });
         group.add_action(&flag_color);
+        // A message action from one message's menu names the action and the
+        // message; one from the More menu names the action and runs on
+        // what the view reaches.
+        let run_on_message = gio::SimpleAction::new(
+            "message-run-action",
+            Some(&glib::VariantType::new("(ss)").expect("valid type")),
+        );
+        let (win, target) = (Rc::downgrade(self), Rc::downgrade(view));
+        run_on_message.connect_activate(move |_, parameter| {
+            let (Some(win), Some(view), Some((name, id))) = (
+                win.upgrade(),
+                target.upgrade(),
+                parameter.and_then(|p| p.get::<(String, String)>()),
+            ) else {
+                return;
+            };
+            win.run_message_action(&view, &name, &id);
+        });
+        group.add_action(&run_on_message);
+        let run_on_reach = gio::SimpleAction::new("run-action", Some(glib::VariantTy::STRING));
+        let (win, target) = (Rc::downgrade(self), Rc::downgrade(view));
+        run_on_reach.connect_activate(move |_, parameter| {
+            if let (Some(win), Some(view), Some(name)) = (
+                win.upgrade(),
+                target.upgrade(),
+                parameter.and_then(|p| p.get::<String>()),
+            ) {
+                win.run_action_on_reach(&view, &name);
+            }
+        });
+        group.add_action(&run_on_reach);
         let categorize = gio::SimpleAction::new("categorize-sender", Some(glib::VariantTy::STRING));
         let (win, target) = (Rc::downgrade(self), Rc::downgrade(view));
         categorize.connect_activate(move |_, parameter| {
@@ -484,6 +517,7 @@ impl MainWindow {
                     None | Some(Route::Run) => run(&win, &view),
                     Some(Route::Calendar) => win.calendar.focus_search(),
                     Some(Route::Contacts) => win.contacts_page_key(name),
+                    Some(Route::Tasks) => win.tasks.focus_search(),
                     Some(Route::Skip) => {}
                 }
             });
@@ -517,6 +551,7 @@ impl MainWindow {
                     Route::Run => run(&win),
                     Route::Calendar => win.calendar.focus_search(),
                     Route::Contacts => win.contacts_page_key(name),
+                    Route::Tasks => win.tasks.focus_search(),
                     Route::Skip => {}
                 }
             });
@@ -901,6 +936,12 @@ mod tests {
                 _ => Route::Skip,
             };
             assert_eq!(route(Space::Contacts, name), expected, "{name}");
+            let expected = match *name {
+                "find" => Route::Tasks,
+                "customize-toolbar" | "customize-mailboxes" => Route::Run,
+                _ => Route::Skip,
+            };
+            assert_eq!(route(Space::Tasks, name), expected, "{name}");
         }
     }
 

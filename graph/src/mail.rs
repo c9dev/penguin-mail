@@ -157,6 +157,12 @@ pub struct AttachmentInfo {
 #[serde(rename_all = "camelCase", default)]
 pub struct MessageBody {
     pub body: ItemBody,
+    /// Where the sender asked replies to go: the `Reply-To` header.
+    pub reply_to: Vec<Recipient>,
+    /// What the message's own headers say, such as which checks it passed
+    /// on the way in. Graph gives none for a message that never travelled,
+    /// such as a draft.
+    pub internet_message_headers: Option<Vec<Header>>,
     pub attachments: Vec<AttachmentInfo>,
 }
 
@@ -481,7 +487,10 @@ impl Graph {
         self.get(
             &format!("me/messages/{id}"),
             &[
-                ("$select", "body,hasAttachments"),
+                (
+                    "$select",
+                    "body,hasAttachments,replyTo,internetMessageHeaders",
+                ),
                 (
                     "$expand",
                     // contentId is defined on fileAttachment, not attachment.

@@ -17,6 +17,7 @@ use mailrs_sync::{Posted, outbox_id};
 use super::MainWindow;
 use crate::ui::conversation::ConversationView;
 use mailrs_client::compose::Draft;
+use mailrs_domain::Target;
 use mailrs_domain::translate::gettext;
 
 /// What one of the Outbox's actions runs.
@@ -61,12 +62,23 @@ impl MainWindow {
             .collect()
     }
 
-    /// Puts away what `view` showed once it has left the queue. A window
-    /// of its own has nothing else to show, so it closes.
-    pub(super) fn left_queue(&self, view: &ConversationView) {
+    /// The conversation `view` shows, to hand to [`Self::left_queue`]
+    /// before an await.
+    pub(super) fn shown_in(view: &ConversationView) -> Option<Target> {
+        view.read(|open| open.target())
+    }
+
+    /// Puts away what `view` showed (`was`, noted before the wait) once it
+    /// has left the queue. A window of its own has nothing else to show,
+    /// so it closes. The main view is left alone when the person has
+    /// opened something else since.
+    pub(super) fn left_queue(&self, view: &ConversationView, was: &Option<Target>) {
         match view.detached() {
             true => view.close_detached(),
-            false => self.conversation.leave(),
+            false if was.as_ref().is_none_or(|t| self.conversation.is_showing(t)) => {
+                self.conversation.leave()
+            }
+            false => {}
         }
     }
 
@@ -77,6 +89,7 @@ impl MainWindow {
             return;
         }
         let (this, view) = (Rc::clone(self), Rc::clone(view));
+        let was = Self::shown_in(&view);
         glib::spawn_future_local(async move {
             for id in waiting {
                 // Read before it goes, since a sent message leaves the
@@ -100,13 +113,15 @@ impl MainWindow {
                     Ok(Posted::Waiting(_)) => {
                         this.toast(&gettext("Still not sent. It stays in the Outbox."))
                     }
+                    // Another try sent it first.
+                    Ok(Posted::Gone) => this.toast(&gettext("That message is no longer waiting.")),
                     Ok(Posted::Refused(problem)) => {
                         this.failed(&gettext("Not sent: {reason}"), &problem)
                     }
                     Err(err) => this.failed(&gettext("Not sent: {reason}"), &err),
                 }
             }
-            this.left_queue(&view);
+            this.left_queue(&view, &was);
             this.scheduled_changed();
         });
     }
@@ -118,12 +133,18 @@ impl MainWindow {
             return;
         };
         let (this, view) = (Rc::clone(self), Rc::clone(view));
+        let was = Self::shown_in(&view);
         glib::spawn_future_local(async move {
             let outbox = this.core.outbox();
             let found = this.core.call(async move { outbox.find(id).await }).await;
             let Ok(Some(message)) = found else {
                 return this.toast(&gettext("That message is no longer waiting."));
             };
+            // An encrypted message is stored without its text, which stays
+            // out of the file in the clear, so it cannot be opened again.
+            if message.composer.is_empty() {
+                return this.toast(&mailrs_client::queued::cannot_edit_line());
+            }
             let Ok(draft) = serde_json::from_str::<Draft>(&message.composer) else {
                 return this.toast(&gettext(
                     "Penguin Mail cannot reopen this message. Send it as it is.",
@@ -132,12 +153,12 @@ impl MainWindow {
             let outbox = this.core.outbox();
             if let Err(err) = this
                 .core
-                .call(async move { outbox.drop_one(id).await })
+                .call(async move { outbox.take_for_edit(id).await })
                 .await
             {
                 return this.failed(&gettext("Could not open it: {reason}"), &err);
             }
-            this.left_queue(&view);
+            this.left_queue(&view, &was);
             this.scheduled_changed();
             this.open_unsent(draft);
         });
@@ -150,6 +171,7 @@ impl MainWindow {
             return;
         }
         let (this, view) = (Rc::clone(self), Rc::clone(view));
+        let was = Self::shown_in(&view);
         glib::spawn_future_local(async move {
             let count = waiting.len();
             for id in waiting {
@@ -162,7 +184,7 @@ impl MainWindow {
                     return this.failed(&gettext("Could not delete: {reason}"), &err);
                 }
             }
-            this.left_queue(&view);
+            this.left_queue(&view, &was);
             this.scheduled_changed();
             this.toast(&mailrs_client::queued::dropped_line(count));
         });

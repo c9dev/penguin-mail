@@ -129,7 +129,7 @@ pub(crate) struct UnreadReader<'a> {
 impl Reads for UnreadReader<'_> {
     fn read(&mut self, response: &Response<'_>) {
         if let Response::MailboxData(MailboxDatum::Status { mailbox, status }) = response
-            && (mailbox == self.mailbox
+            && (unescaped(mailbox) == self.mailbox
                 || (self.mailbox.eq_ignore_ascii_case("INBOX")
                     && mailbox.eq_ignore_ascii_case("INBOX")))
         {
@@ -481,7 +481,7 @@ fn label_strings(list: &[Cow<'_, str>]) -> Result<Vec<String>, ImapError> {
 /// `X-GM-LABELS ("\\\\Inbox")` on the wire arrives as two backslashes
 /// before `Inbox`, which would match no system label. An atom (`\\Inbox`)
 /// has no escapes to undo.
-fn unescaped(label: &str) -> String {
+pub(crate) fn unescaped(label: &str) -> String {
     let mut out = String::with_capacity(label.len());
     let mut chars = label.chars().peekable();
     while let Some(c) = chars.next() {
@@ -885,7 +885,7 @@ impl Reads for ListReader {
         }
         let delimiter = delimiter.as_deref().and_then(|d| d.chars().next());
         self.listed.push(
-            Listed::new(name.to_string(), delimiter, special_use, no_select).subscribed(subscribed),
+            Listed::new(unescaped(name), delimiter, special_use, no_select).subscribed(subscribed),
         );
     }
 }
@@ -905,7 +905,7 @@ impl Reads for SubscribedReader {
 
     fn read(&mut self, response: &Response<'_>) {
         if let Response::MailboxData(MailboxDatum::List(MailboxListData { name, .. })) = response {
-            self.names.insert(name.to_string());
+            self.names.insert(unescaped(name));
         }
     }
 }
@@ -1088,6 +1088,22 @@ pub(crate) mod tests {
             assert!(rest.is_empty(), "{line:?} left {rest:?}");
             reader.read(&response);
         }
+    }
+
+    /// imap-proto leaves the escapes of a quoted name in, so a folder
+    /// called `Project "Kite"` arrives with backslashes.
+    #[test]
+    fn a_listed_name_with_a_quote_or_a_backslash_comes_back_as_the_server_holds_it() {
+        let mut reader = ListReader::default();
+        feed(
+            &mut reader,
+            &[
+                "* LIST () \"/\" \"a \\\"b\\\"\"\r\n",
+                "* LIST () \"/\" \"c\\\\d\"\r\n",
+            ],
+        );
+        let names: Vec<&str> = reader.listed.iter().map(|l| l.name.as_str()).collect();
+        assert_eq!(names, ["a \"b\"", "c\\d"]);
     }
 
     #[test]

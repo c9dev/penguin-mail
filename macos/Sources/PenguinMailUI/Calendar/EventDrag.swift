@@ -34,7 +34,12 @@ struct GridMeasure: Equatable {
 
     /// The instant under `point`, by Rust's clock.
     func instant(at point: CGPoint) -> Int64 {
-        dragInstant(day: days[column(atX: point.x)], hours: hours(atY: point.y))
+        instant(inColumn: column(atX: point.x), y: point.y)
+    }
+
+    /// The instant at height `y` of one column's day.
+    func instant(inColumn column: Int, y: CGFloat) -> Int64 {
+        dragInstant(day: days[column], hours: hours(atY: y))
     }
 
     /// Where `day`'s midnight and the next one fall.
@@ -67,7 +72,7 @@ struct TimedDrag {
     /// the column it is over.
     func following(_ point: CGPoint, in measure: GridMeasure) -> (column: Int, span: EventSpanData) {
         let column = columnOf(point, in: measure)
-        return (column, dragFollow(grab: grab, pointer: measure.instant(at: point)))
+        return (column, dragFollow(grab: grab, pointer: measure.instant(inColumn: column, y: point.y)))
     }
 
     /// Where the card lands on release at `point`: on a quarter hour in the
@@ -80,7 +85,8 @@ struct TimedDrag {
             return dragAllDayOn(day: measure.days[column])
         }
         let (from, to) = measure.bounds(ofColumn: column)
-        return dragSettle(grab: grab, pointer: measure.instant(at: point), dayStart: from, dayEnd: to)
+        return dragSettle(
+            grab: grab, pointer: measure.instant(inColumn: column, y: point.y), dayStart: from, dayEnd: to)
     }
 }
 

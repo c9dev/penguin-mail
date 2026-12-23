@@ -101,9 +101,24 @@ impl Outgoing<'_> {
             })
     }
 
-    /// A blank message from the account, carrying its identity.
+    /// A blank message from the account. It starts from the address the
+    /// account last sent from, while it is still one of its addresses,
+    /// else from its default.
     pub fn blank(&self, account_id: AccountId) -> Draft {
-        Draft::new(account_id, self.identity(account_id))
+        let last = self
+            .settings
+            .last_sender
+            .get(&self.account_email(account_id).to_lowercase());
+        let from = last.and_then(|email| {
+            self.identities()
+                .into_iter()
+                .find(|i| i.account_id == account_id && i.address.email.eq_ignore_ascii_case(email))
+                .map(|i| i.address)
+        });
+        Draft::new(
+            account_id,
+            from.unwrap_or_else(|| self.identity(account_id)),
+        )
     }
 
     /// A blank draft for a request the person never wrote, from `from`
@@ -178,6 +193,7 @@ impl Outgoing<'_> {
             account_id,
             target,
             delivered_to,
+            reply_to,
             text,
             html,
             thread,
@@ -194,6 +210,7 @@ impl Outgoing<'_> {
             text,
             html.as_deref(),
             thread,
+            reply_to,
         );
         let task = match kind {
             ReplyKind::Forward => AccountUse::Forwards,

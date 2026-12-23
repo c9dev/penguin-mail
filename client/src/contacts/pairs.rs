@@ -11,6 +11,7 @@ use mailrs_store::contacts::Correspondent;
 
 use super::book::Data;
 use super::page::{Face, Icon, Line};
+use super::ops;
 use super::people::{self, Merge, Pair};
 use crate::format::account_label;
 
@@ -58,6 +59,24 @@ pub struct Card {
     pub lines: Vec<Line>,
 }
 
+/// Some of what one contact of a merge holds: a title, and the value and
+/// the label of each thing.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Moved {
+    pub title: String,
+    pub lines: Vec<(String, String)>,
+}
+
+impl Moved {
+    /// `None` when there is nothing to say.
+    fn of(title: &str, name: &str, found: Vec<(String, String)>) -> Option<Moved> {
+        (!found.is_empty()).then(|| Moved {
+            title: fill(title, &[("name", name)]),
+            lines: found.into_iter().map(|(label, value)| (value, label)).collect(),
+        })
+    }
+}
+
 /// The page that merges two contacts of one account.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MergePage {
@@ -68,6 +87,10 @@ pub struct MergePage {
     /// The button that deletes the other contact.
     pub delete: String,
     pub keeps: Card,
+    /// What the kept contact takes from the other, said before the button.
+    pub added: Option<Moved>,
+    /// What the other holds and the kept one does not take.
+    pub left_out: Option<Moved>,
     /// The contacts as the page holds them: the one kept and the one
     /// deleted, as indices into the book.
     pub keep: usize,
@@ -101,7 +124,18 @@ pub fn merge_page(data: &Data, merge: &Merge, keep: Option<usize>) -> MergePage 
     if let Some(p) = people::phone_of(kept) {
         lines.push(line(Icon::Phone, &p, &gettext("Phone")));
     }
+    let merged = ops::merge_into(kept, dropped);
     MergePage {
+        added: Moved::of(
+            &gettext("Added from {name}"),
+            dropped.display(),
+            merged.added,
+        ),
+        left_out: Moved::of(
+            &gettext("Not kept from {name}"),
+            dropped.display(),
+            merged.left_out,
+        ),
         heading: fill(&gettext("Merge in {account}"), &[("account", &account)]),
         intro: fill(
             &gettext(

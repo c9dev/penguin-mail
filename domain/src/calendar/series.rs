@@ -4,7 +4,7 @@
 //! order: a changed occurrence under its own id, a series cut short with
 //! `UNTIL` and a new series from the split, or the series itself.
 
-use chrono::{DateTime, NaiveDate, NaiveDateTime, TimeZone, Utc};
+use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime, TimeDelta, TimeZone, Utc};
 use chrono_tz::Tz;
 use serde::{Deserialize, Serialize};
 
@@ -265,10 +265,52 @@ fn one(series: &Event, changed: &[Event], picked: Picked, edited: Event) -> Even
 /// `EXDATE` or `RDATE` names a wall time, so a series moved by an hour or
 /// a day must carry its skipped and added occurrences the same distance,
 /// or the old one comes back on the new schedule.
+/// How far a series moves: a step on the clock where it lives, and the
+/// zone it lives in before and after. Two instants on the two sides of a
+/// clock change are an hour more or less apart than their clocks say, and
+/// a series moved by that hour would sit an hour off on every date.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Shift {
+    by: TimeDelta,
+    was: Tz,
+    now: Tz,
+}
+
+impl Shift {
+    /// From `from`, read as `before` reads its times, to `to`, read as
+    /// `after` does.
+    pub fn between(before: &Event, from: EpochMillis, after: &Event, to: EpochMillis) -> Shift {
+        let (was, now) = (series_zone(before), series_zone(after));
+        Shift {
+            by: wall(to, now) - wall(from, was),
+            was,
+            now,
+        }
+    }
+
+    pub fn is_none(self) -> bool {
+        self.by.is_zero() && self.was == self.now
+    }
+
+    /// Where the instant `at` of the series lands.
+    pub fn apply(self, at: EpochMillis) -> EpochMillis {
+        wall(at, self.was)
+            .checked_add_signed(self.by)
+            .and_then(|naive| super::local::instant(&self.now, naive))
+            .unwrap_or(at)
+    }
+}
+
+fn wall(at: EpochMillis, zone: Tz) -> NaiveDateTime {
+    DateTime::<Utc>::from_timestamp_millis(at)
+        .unwrap_or_default()
+        .with_timezone(&zone)
+        .naive_local()
+}
+
 fn whole(series: &Event, picked: Picked, edited: Event) -> Event {
     let length = edited.end - edited.start;
-    let delta = edited.start - picked.start;
-    let start = series.start + delta;
+    let start = Shift::between(series, picked.start, &edited, edited.start).apply(series.start);
     let same_rule = edited.rules == series.rules;
     Event {
         calendar: series.calendar.clone(),
@@ -279,16 +321,37 @@ fn whole(series: &Event, picked: Picked, edited: Event) -> Event {
         end: start + length,
         series: None,
         original_start: None,
-        rules: shift_dates(
-            &if same_rule {
-                follow_weekday(&edited.rules, series, picked.start, edited.start)
-            } else {
-                edited.rules.clone()
-            },
-            series,
-            delta,
-        ),
+        rules: moved_rules(&edited.rules, series, picked, &edited, same_rule),
         ..edited
+    }
+}
+
+/// The rules of a series moved as far as `picked` moved to `to`: its
+/// weekday and day of the month follow, its excluded and added dates move
+/// by the distance, and so does an end that names the last meeting, or
+/// that meeting is lost.
+fn moved_rules(
+    rules: &[String],
+    series: &Event,
+    picked: Picked,
+    edited: &Event,
+    same_rule: bool,
+) -> Vec<String> {
+    let to = edited.start;
+    let shift = Shift::between(series, picked.start, edited, to);
+    if !same_rule {
+        return shift_dates(rules, series, shift);
+    }
+    let followed = follow_month_day(
+        &follow_weekday(rules, series, picked.start, to),
+        series,
+        picked.start,
+        to,
+    );
+    let moved = shift_dates(&followed, series, shift);
+    match to > picked.start {
+        true => shift_until(&moved, series, shift),
+        false => moved,
     }
 }
 
@@ -304,11 +367,24 @@ fn split(
         rules: before(series, cut),
         ..series.clone()
     };
-    let rules = if edited.rules == series.rules {
-        follow_weekday(&from(series, cut), series, picked.start, edited.start)
+    let same_rule = edited.rules == series.rules;
+    let source = if same_rule {
+        from(series, cut)
     } else {
         edited.rules.clone()
     };
+    let mut rules = moved_rules(&source, series, picked, &edited, same_rule);
+    // A deleted occurrence is kept as a cancelled one for Google, Outlook
+    // and JMAP. The new series has none of them, so it excludes the dates.
+    let shift = Shift::between(series, picked.start, &edited, edited.start);
+    let deleted: Vec<EpochMillis> = changed
+        .iter()
+        .filter(|e| e.status == Status::Cancelled)
+        .filter_map(|e| e.original_start)
+        .filter(|at| *at >= cut)
+        .map(|at| shift.apply(at))
+        .collect();
+    rules.extend(exdate_line(series, &deleted));
     let new = Event {
         id: new_id.to_string(),
         uid: String::new(),
@@ -334,17 +410,8 @@ fn follow_weekday(
     from: EpochMillis,
     to: EpochMillis,
 ) -> Vec<String> {
-    let zone: Tz = if series.all_day {
-        chrono_tz::UTC
-    } else {
-        series.zone.parse().unwrap_or(chrono_tz::UTC)
-    };
-    let day = |at: EpochMillis| {
-        DateTime::<Utc>::from_timestamp_millis(at)
-            .unwrap_or_default()
-            .with_timezone(&zone)
-            .date_naive()
-    };
+    let zone = series_zone(series);
+    let day = |at: EpochMillis| day_in(at, zone);
     let days = (day(to) - day(from)).num_days().rem_euclid(7);
     if days == 0 || !super::repeat::names_weekdays(rules, day(series.start), zone) {
         return rules.to_vec();
@@ -361,6 +428,130 @@ fn follow_weekday(
         .collect()
 }
 
+/// The zone the series' dates are read in: UTC for an all-day one.
+fn series_zone(series: &Event) -> Tz {
+    if series.all_day {
+        chrono_tz::UTC
+    } else {
+        series.zone.parse().unwrap_or(chrono_tz::UTC)
+    }
+}
+
+fn day_in(at: EpochMillis, zone: Tz) -> NaiveDate {
+    DateTime::<Utc>::from_timestamp_millis(at)
+        .unwrap_or_default()
+        .with_timezone(&zone)
+        .date_naive()
+}
+
+/// `rules` with a single `BYMONTHDAY` or `BYMONTH` that names the day or
+/// month `from` falls on moved to the one `to` falls on. A rule that
+/// names its day, as Outlook writes every monthly one, would otherwise
+/// keep the old day.
+fn follow_month_day(
+    rules: &[String],
+    series: &Event,
+    from: EpochMillis,
+    to: EpochMillis,
+) -> Vec<String> {
+    let zone = series_zone(series);
+    let (old, new) = (day_in(from, zone), day_in(to, zone));
+    if old == new {
+        return rules.to_vec();
+    }
+    let swap = |part: &str, key: &str, old: u32, new: u32| {
+        let value = part.to_ascii_uppercase();
+        let named = value.strip_prefix(key)?.strip_prefix('=')?;
+        (named.parse::<u32>().ok()? == old).then(|| format!("{key}={new}"))
+    };
+    rules
+        .iter()
+        .map(|line| {
+            if !super::is_rule_line(line) {
+                return line.clone();
+            }
+            let (head, body) = line.split_once(':').unwrap_or(("", line));
+            let parts: Vec<String> = body
+                .split(';')
+                .map(|part| {
+                    swap(part, "BYMONTHDAY", old.day(), new.day())
+                        .or_else(|| swap(part, "BYMONTH", old.month(), new.month()))
+                        .unwrap_or_else(|| part.to_string())
+                })
+                .collect();
+            format!("{head}:{}", parts.join(";"))
+        })
+        .collect()
+}
+
+/// `rules` with an `UNTIL` that includes its last day's meeting moved by
+/// `shift`, for a move to a later time. An `UNTIL` before the time of day of the
+/// meeting, such as the one a split leaves, leaves that day's meeting out
+/// already and stays.
+/// shortcut: a bare-date `UNTIL` on a timed series moves by whole days of
+/// the step, so a move of under a day can leave it; fix when a
+/// provider writes one.
+fn shift_until(rules: &[String], series: &Event, shift: Shift) -> Vec<String> {
+    let zone = series_zone(series);
+    let clock = |at: EpochMillis| {
+        DateTime::<Utc>::from_timestamp_millis(at)
+            .unwrap_or_default()
+            .with_timezone(&zone)
+            .time()
+    };
+    rules
+        .iter()
+        .map(|line| {
+            let Some(value) = until_value(line) else {
+                return line.clone();
+            };
+            let included = date_value(value, zone)
+                .is_some_and(|at| value.len() == 8 || clock(at) >= clock(series.start));
+            if !included {
+                return line.clone();
+            }
+            line.replacen(value, &shift_date_value(value, zone, shift), 1)
+        })
+        .collect()
+}
+
+/// The value of the `UNTIL` part of a rule line.
+fn until_value(line: &str) -> Option<&str> {
+    if !super::is_rule_line(line) {
+        return None;
+    }
+    line.split([':', ';']).find_map(|part| {
+        part.strip_prefix("UNTIL=")
+            .or_else(|| part.strip_prefix("until="))
+    })
+}
+
+/// An `EXDATE` line for the instants `at`, read in the series' zone, or
+/// `None` when there are none.
+fn exdate_line(series: &Event, at: &[EpochMillis]) -> Option<String> {
+    let zone = series_zone(series);
+    let values: Vec<String> = at
+        .iter()
+        .filter_map(|at| DateTime::<Utc>::from_timestamp_millis(*at))
+        .map(|at| {
+            if series.all_day {
+                at.format("%Y%m%d").to_string()
+            } else {
+                at.with_timezone(&zone).format("%Y%m%dT%H%M%S").to_string()
+            }
+        })
+        .collect();
+    if values.is_empty() {
+        return None;
+    }
+    let head = if series.all_day {
+        "EXDATE;VALUE=DATE".to_string()
+    } else {
+        format!("EXDATE;TZID={}", zone.name())
+    };
+    Some(format!("{head}:{}", values.join(",")))
+}
+
 /// Removals for the changed occurrences at or after `cut`, which would
 /// otherwise stand beside the new series' own.
 fn later(changed: &[Event], cut: EpochMillis) -> impl Iterator<Item = Step> + '_ {
@@ -373,6 +564,30 @@ fn later(changed: &[Event], cut: EpochMillis) -> impl Iterator<Item = Step> + '_
         })
 }
 
+/// The last second of the day before `cut` in the series' zone, which
+/// the editor reads back as that day, or one second before `cut` when
+/// another occurrence falls between the two.
+fn last_second_before(series: &Event, cut: EpochMillis) -> EpochMillis {
+    let day_before = || {
+        let zone: Tz = series.zone.parse().ok()?;
+        let day = day_in(cut, zone);
+        let midnight = super::local::instant(&zone, day.and_hms_opt(0, 0, 0)?)?;
+        let bare = Event {
+            rules: series
+                .rules
+                .iter()
+                .filter(|l| super::is_rule_line(l))
+                .cloned()
+                .collect(),
+            ..series.clone()
+        };
+        super::expand_in(&bare, midnight, cut, zone)
+            .is_empty()
+            .then_some(midnight - 1000)
+    };
+    day_before().unwrap_or(cut - 1000)
+}
+
 /// The series' rules ending before `cut`, with the dates it lists before
 /// the cut.
 fn before(series: &Event, cut: EpochMillis) -> Vec<String> {
@@ -380,7 +595,8 @@ fn before(series: &Event, cut: EpochMillis) -> Vec<String> {
         let day = DateTime::<Utc>::from_timestamp_millis(cut - 86_400_000).unwrap_or_default();
         format!("UNTIL={}", day.format("%Y%m%d"))
     } else {
-        let last = DateTime::<Utc>::from_timestamp_millis(cut - 1000).unwrap_or_default();
+        let last = DateTime::<Utc>::from_timestamp_millis(last_second_before(series, cut))
+            .unwrap_or_default();
         format!("UNTIL={}", last.format("%Y%m%dT%H%M%SZ"))
     };
     series
@@ -483,16 +699,16 @@ fn keep_dates(
     (!kept.is_empty()).then(|| format!("{head}:{}", kept.join(",")))
 }
 
-/// The event's excluded and added dates, moved by `delta`.
-fn shift_dates(rules: &[String], series: &Event, delta: EpochMillis) -> Vec<String> {
-    if delta == 0 {
+/// The event's excluded and added dates, moved by `shift`.
+fn shift_dates(rules: &[String], series: &Event, shift: Shift) -> Vec<String> {
+    if shift.is_none() {
         return rules.to_vec();
     }
     rules
         .iter()
         .map(|line| {
             if super::is_date_line(line) {
-                shift_date_line(line, series, delta).unwrap_or_else(|| line.clone())
+                shift_date_line(line, series, shift).unwrap_or_else(|| line.clone())
             } else {
                 line.clone()
             }
@@ -500,12 +716,12 @@ fn shift_dates(rules: &[String], series: &Event, delta: EpochMillis) -> Vec<Stri
         .collect()
 }
 
-fn shift_date_line(line: &str, series: &Event, delta: EpochMillis) -> Option<String> {
+fn shift_date_line(line: &str, series: &Event, shift: Shift) -> Option<String> {
     let (head, values) = line.split_once(':')?;
     let zone = date_zone(head, series);
     let shifted: Vec<String> = values
         .split(',')
-        .map(|v| shift_date_value(v, zone, delta))
+        .map(|v| shift_date_value(v, zone, shift))
         .collect();
     Some(format!("{head}:{}", shifted.join(",")))
 }
@@ -537,19 +753,26 @@ fn date_value(value: &str, zone: Tz) -> Option<EpochMillis> {
         .map(|at| at.timestamp_millis())
 }
 
-/// `value`, moved by `delta`, in the form it was written: a bare date, a
+/// `value`, moved by `shift`, in the form it was written: a bare date, a
 /// UTC stamp, or a local one under `zone`. A value that does not parse is
 /// left as it was, so a rule this module cannot read is not corrupted.
-fn shift_date_value(value: &str, zone: Tz, delta: EpochMillis) -> String {
+fn shift_date_value(value: &str, zone: Tz, shift: Shift) -> String {
+    // A bare date is a day on the calendar and no instant.
+    if value.len() == 8 {
+        return NaiveDate::parse_from_str(value, "%Y%m%d")
+            .ok()
+            .and_then(|day| day.and_hms_opt(0, 0, 0)?.checked_add_signed(shift.by))
+            .map_or_else(
+                || value.to_string(),
+                |moved| moved.format("%Y%m%d").to_string(),
+            );
+    }
     let Some(at) = date_value(value, zone) else {
         return value.to_string();
     };
-    let Some(shifted) = DateTime::<Utc>::from_timestamp_millis(at + delta) else {
+    let Some(shifted) = DateTime::<Utc>::from_timestamp_millis(shift.apply(at)) else {
         return value.to_string();
     };
-    if value.len() == 8 {
-        return shifted.format("%Y%m%d").to_string();
-    }
     if value.ends_with('Z') {
         return format!("{}Z", shifted.format("%Y%m%dT%H%M%S"));
     }
@@ -621,6 +844,39 @@ mod tests {
                 _ => None,
             })
             .collect()
+    }
+
+    /// Lisbon's clocks go back on Sunday 25 October 2026.
+    #[test]
+    fn a_series_dragged_across_a_clock_change_keeps_the_clock_it_was_dropped_at() {
+        let series = Event {
+            start: lisbon(9, 26, 9, 0),
+            end: lisbon(9, 26, 10, 0),
+            ..standup(&[
+                "RRULE:FREQ=WEEKLY;BYDAY=SA",
+                "EXDATE;TZID=Europe/Lisbon:20261003T090000",
+            ])
+        };
+        let saturday = lisbon(10, 24, 9, 0);
+        let picked = Picked {
+            original_start: saturday,
+            start: saturday,
+        };
+        let edited = Event {
+            start: lisbon(10, 26, 9, 0),
+            end: lisbon(10, 26, 10, 0),
+            ..series.clone()
+        };
+        let moved = whole(&series, picked, edited);
+        assert_eq!(moved.start, lisbon(9, 28, 9, 0));
+        assert_eq!(moved.end, lisbon(9, 28, 10, 0));
+        assert!(
+            moved
+                .rules
+                .contains(&"EXDATE;TZID=Europe/Lisbon:20261005T090000".to_string()),
+            "{:?}",
+            moved.rules
+        );
     }
 
     #[test]
@@ -910,11 +1166,11 @@ mod tests {
         assert_eq!(saves.len(), 2);
         let (old, new) = (saves[0], saves[1]);
         assert_eq!(old.id, "standup");
-        // One second before Thursday's 08:00 UTC; COUNT goes, since a rule
-        // cannot hold both.
+        // The end of Wednesday in Lisbon; COUNT goes, since a rule cannot
+        // hold both.
         assert_eq!(
             old.rules,
-            vec!["RRULE:FREQ=DAILY;UNTIL=20260924T075959Z".to_string()]
+            vec!["RRULE:FREQ=DAILY;UNTIL=20260923T225959Z".to_string()]
         );
         assert_eq!(old.title, "Stand-up");
         assert_eq!(new.id, "pmnew");
@@ -1066,7 +1322,7 @@ mod tests {
         let steps = delete(&series, &[], thursday(), RepeatScope::Following);
         assert_eq!(
             saved(&steps)[0].rules,
-            vec!["RRULE:FREQ=DAILY;UNTIL=20260924T075959Z".to_string()]
+            vec!["RRULE:FREQ=DAILY;UNTIL=20260923T225959Z".to_string()]
         );
         assert_eq!(
             delete(&series, &[], thursday(), RepeatScope::All),
@@ -1110,7 +1366,7 @@ mod tests {
         let saved = saved(&steps);
         assert_eq!(
             saved[0].rules,
-            vec!["RRULE:FREQ=WEEKLY;BYDAY=MO;UNTIL=20261012T075959Z".to_string()]
+            vec!["RRULE:FREQ=WEEKLY;BYDAY=MO;UNTIL=20261011T225959Z".to_string()]
         );
         // Three Mondays went before the cut, so seven are left.
         assert_eq!(
@@ -1401,6 +1657,178 @@ mod tests {
                 &series.id
             ),
             steps
+        );
+    }
+
+    /// The starts of `event` between 21 September and 5 October, as the
+    /// Lisbon wall clock shows them.
+    fn days_of(event: &Event) -> Vec<(u32, u32)> {
+        use chrono::{Datelike, Timelike};
+        crate::calendar::expand_in(event, lisbon(9, 21, 0, 0), lisbon(10, 5, 0, 0), Lisbon)
+            .into_iter()
+            .map(|(start, _)| {
+                let at = DateTime::<Utc>::from_timestamp_millis(start)
+                    .unwrap()
+                    .with_timezone(&Lisbon);
+                (at.day(), at.hour())
+            })
+            .collect()
+    }
+
+    #[test]
+    fn following_keeps_each_deleted_date_deleted_on_the_new_half() {
+        let series = standup(&[
+            "RRULE:FREQ=DAILY",
+            "EXDATE;TZID=Europe/Lisbon:20260926T090000",
+        ]);
+        let cancelled = Event {
+            id: "standup_20260928T080000Z".into(),
+            series: Some("standup".into()),
+            original_start: Some(lisbon(9, 28, 9, 0)),
+            status: Status::Cancelled,
+            rules: Vec::new(),
+            ..series.clone()
+        };
+        // Thursday's stand-up and the ones after it move an hour later.
+        let steps = change(
+            &series,
+            &[cancelled],
+            thursday(),
+            moved(&series, thursday(), 1),
+            RepeatScope::Following,
+            "pmnew",
+        );
+        let new = saved(&steps)[1];
+        // The 26th and the 28th stay out, and every other day is at 10:00.
+        assert_eq!(
+            days_of(new),
+            vec![
+                (24, 10),
+                (25, 10),
+                (27, 10),
+                (29, 10),
+                (30, 10),
+                (1, 10),
+                (2, 10),
+                (3, 10),
+                (4, 10)
+            ]
+        );
+    }
+
+    #[test]
+    fn moving_all_events_keeps_the_last_meeting_of_a_series_with_an_end_date() {
+        // Mondays until the 19th, which is the last Monday's own start.
+        let series = standup(&["RRULE:FREQ=WEEKLY;BYDAY=MO;UNTIL=20261019T080000Z"]);
+        let picked = Picked {
+            original_start: lisbon(10, 12, 9, 0),
+            start: lisbon(10, 12, 9, 0),
+        };
+        let steps = change(
+            &series,
+            &[],
+            picked,
+            moved(&series, picked, 24),
+            RepeatScope::All,
+            "new",
+        );
+        let new = saved(&steps)[0];
+        let count = |e: &Event| {
+            crate::calendar::expand_in(e, lisbon(9, 1, 0, 0), lisbon(12, 1, 0, 0), Lisbon).len()
+        };
+        assert_eq!((count(&series), count(new)), (5, 5));
+    }
+
+    #[test]
+    fn moving_all_events_an_hour_later_keeps_the_last_meeting_of_a_series_with_an_end_date() {
+        let series = standup(&["RRULE:FREQ=DAILY;UNTIL=20261001T080000Z"]);
+        let steps = change(
+            &series,
+            &[],
+            thursday(),
+            moved(&series, thursday(), 1),
+            RepeatScope::All,
+            "new",
+        );
+        let new = saved(&steps)[0];
+        let count = |e: &Event| {
+            crate::calendar::expand_in(e, lisbon(9, 1, 0, 0), lisbon(12, 1, 0, 0), Lisbon).len()
+        };
+        assert_eq!((count(&series), count(new)), (11, 11));
+    }
+
+    #[test]
+    fn moving_all_events_of_a_series_that_names_its_day_of_the_month_moves_that_day() {
+        let monthly = standup(&["RRULE:FREQ=MONTHLY;BYMONTHDAY=21"]);
+        let picked = Picked {
+            original_start: lisbon(10, 21, 9, 0),
+            start: lisbon(10, 21, 9, 0),
+        };
+        let steps = change(
+            &monthly,
+            &[],
+            picked,
+            moved(&monthly, picked, 24),
+            RepeatScope::All,
+            "new",
+        );
+        assert_eq!(
+            saved(&steps)[0].rules,
+            vec!["RRULE:FREQ=MONTHLY;BYMONTHDAY=22".to_string()]
+        );
+        let yearly = standup(&["RRULE:FREQ=YEARLY;BYMONTH=9;BYMONTHDAY=21"]);
+        let picked = Picked {
+            original_start: lisbon(9, 21, 9, 0),
+            start: lisbon(9, 21, 9, 0),
+        };
+        let steps = change(
+            &yearly,
+            &[],
+            picked,
+            moved(&yearly, picked, 24 * 10),
+            RepeatScope::All,
+            "new",
+        );
+        assert_eq!(
+            saved(&steps)[0].rules,
+            vec!["RRULE:FREQ=YEARLY;BYMONTH=10;BYMONTHDAY=1".to_string()]
+        );
+    }
+
+    #[test]
+    fn the_old_half_of_a_split_ends_on_the_day_before_the_cut() {
+        use crate::calendar::repeat::{Ends, Repeat};
+        let series = standup(&["RRULE:FREQ=WEEKLY;BYDAY=TH"]);
+        let cut = Picked {
+            original_start: lisbon(10, 15, 9, 0),
+            start: lisbon(10, 15, 9, 0),
+        };
+        let steps = change(
+            &series,
+            &[],
+            cut,
+            moved(&series, cut, 1),
+            RepeatScope::Following,
+            "new",
+        );
+        let day = NaiveDate::from_ymd_opt(2026, 9, 24).unwrap();
+        let Repeat::Custom(custom) = Repeat::read(&saved(&steps)[0].rules, day, Lisbon) else {
+            panic!("{:?}", saved(&steps)[0].rules)
+        };
+        assert_eq!(
+            custom.ends,
+            Ends::On(NaiveDate::from_ymd_opt(2026, 10, 14).unwrap())
+        );
+        // The last meeting of the old half is still the 8th.
+        assert_eq!(
+            crate::calendar::expand_in(
+                saved(&steps)[0],
+                lisbon(10, 1, 0, 0),
+                lisbon(11, 1, 0, 0),
+                Lisbon
+            )
+            .len(),
+            2
         );
     }
 }

@@ -51,6 +51,7 @@ mod reminders;
 mod sending;
 pub(crate) use sending::GlibClock;
 mod storage;
+mod task_reminders;
 mod tray_feed;
 
 pub use composing::Signature;
@@ -122,9 +123,6 @@ pub struct App {
     /// engine behind its Preview live on, hidden, as long as the app.
     composers: RefCell<Vec<Rc<crate::ui::composer::Composer>>>,
     shed_generation: Cell<u64>,
-    /// Quit or a restart is sending what waits out its Undo delay, and
-    /// leaves once that ends. A second Quit meanwhile would cut it short.
-    leaving: Rc<Cell<bool>>,
     /// A message requested on the command line, opened on first activation.
     pending_compose: RefCell<Option<String>>,
     /// A calendar file requested on the command line, opened on first
@@ -164,6 +162,9 @@ pub struct App {
     /// Whether the Contacts space shows, which answers that with its own
     /// banner in place of a dialog.
     pub contacts_visible: Cell<bool>,
+    /// Whether the Tasks space shows, which the window's room follows as it
+    /// does Contacts'.
+    pub tasks_visible: Cell<bool>,
     /// Keeps the calendar copy fresh; it tells the person once that the
     /// Calendar API is off in their own project.
     calendars: RefCell<Option<Rc<Keeper>>>,
@@ -174,6 +175,10 @@ pub struct App {
     logos: Rc<crate::logos::Logos>,
     /// Sending: the Undo Send delay, Send Later and the outbox loop.
     sending: Rc<mailrs_client::sending::Sending>,
+    /// Quit has begun: the windows are hidden and what waits is going out.
+    quitting: Cell<bool>,
+    /// A quit is waiting on the question about an open message or form.
+    asking_to_quit: Cell<bool>,
     /// Hunspell dictionaries already read, by the languages they cover.
     /// Every open composer shares them, because reading one is slow; they
     /// go when the last composer using them closes.
@@ -258,7 +263,6 @@ impl App {
             open_windows: Cell::new(0),
             composers: RefCell::new(Vec::new()),
             shed_generation: Cell::new(0),
-            leaving: Rc::default(),
             pending_compose: RefCell::new(compose),
             pending_file: RefCell::new(file),
             calendar_files: RefCell::new(Vec::new()),
@@ -281,9 +285,12 @@ impl App {
             contacts_stale: Cell::new(true),
             contacts_keeper: RefCell::new(None),
             contacts_visible: Cell::new(false),
+            tasks_visible: Cell::new(false),
             calendars: RefCell::new(None),
             photos: Rc::new(crate::photos::ContactPhotos::new()),
             logos,
+            quitting: Cell::new(false),
+            asking_to_quit: Cell::new(false),
             dictionaries: dictionaries::Shared::default(),
             installed_dictionaries: RefCell::new(None),
             storage,
@@ -296,6 +303,11 @@ impl App {
         });
         mailrs_client::settings::carry::calendar_words(&app.settings.borrow());
         app.install_actions();
+        // The demo shares the cache folder with the real app, which may
+        // have a program at work on a file in it.
+        if !app.core.demo {
+            mailrs_client::message_actions::sweep(&mailrs_client::message_actions::folder());
+        }
         app.listen();
         app.count_unread();
         app.listen_for_notifications(picked);
@@ -364,6 +376,7 @@ impl App {
         app.start_scheduler();
         app.start_storage_checks();
         app.start_event_reminders();
+        app.start_task_reminders();
         app.watch_contacts();
         app.watch_calendars();
         app.watch_rules();
@@ -424,7 +437,7 @@ impl App {
                     match window {
                         Some(window) => {
                             window
-                                .run_tool(&name, input, std::sync::Arc::default(), true)
+                                .run_tool(&name, input, std::sync::Arc::default(), true, None)
                                 .await
                         }
                         None => mailrs_ai::ToolOutcome::Err(
@@ -441,10 +454,13 @@ impl App {
     pub fn activate(self: &Rc<Self>) {
         if let Some(to) = self.pending_compose.borrow_mut().take() {
             self.skip_first_window.set(false);
-            // Accounts load asynchronously; give them a moment first.
-            let this = Rc::clone(self);
-            glib::timeout_add_local_once(std::time::Duration::from_millis(600), move || {
-                this.compose_to(&to)
+            // The link needs an account to write from, and accounts load
+            // asynchronously, so it waits for the load, not for a timer.
+            let (this, hold) = (Rc::clone(self), self.gio.hold());
+            glib::spawn_future_local(async move {
+                this.accounts_loaded().await;
+                this.compose_to(&to);
+                drop(hold);
             });
             return;
         }
@@ -619,10 +635,12 @@ impl App {
     }
 
     /// What has to happen before this process ends or turns into another
-    /// one: the MCP servers it started stop, since nothing else would stop
-    /// a stdio server, and the last saved preferences reach the disk.
+    /// one: the MCP servers and the message actions it started stop, since
+    /// nothing else would stop them, and the last saved preferences reach
+    /// the disk.
     pub(crate) fn before_leaving(&self) {
         mailrs_client::assistant::sources::mcp::registry().stop_all();
+        mailrs_client::message_actions::stop_all();
         self.settings_saver.flush();
         #[cfg(windows)]
         crate::tray::remove();
@@ -920,6 +938,11 @@ impl App {
         }
         mailrs_client::add_account::added::signed_in(&AppSettings(self), account);
         self.refresh_send_as(std::slice::from_ref(account));
+    }
+
+    /// Counts something a quit waits for, until the answer drops.
+    pub(crate) fn storing(&self) -> mailrs_client::sending::Busy {
+        self.sending.storing()
     }
 
     /// Every account in the order chosen in Preferences or the sidebar.
@@ -1463,67 +1486,164 @@ impl App {
         add("quit", Box::new(|app| app.quit()));
     }
 
-    /// Quits the whole process, tray included. A message still inside its
-    /// Undo Send delay goes first, or waits in the outbox for the next
-    /// run, rather than end with the timer that would have sent it.
-    pub fn quit(&self) {
-        let gio = self.gio.clone();
-        self.after_held_sends(move || gio.quit());
+    /// Quits the whole process, tray included. See [`App::quit_with`].
+    pub fn quit(self: &Rc<Self>) {
+        self.quit_with(|_| true);
     }
 
-    /// Runs `leave` once no message waits out its Undo Send delay: at
-    /// once when none does, otherwise after each has gone or reached the
-    /// outbox, as `Sending::flush_for_quit` bounds the wait. A call while
-    /// that runs does nothing, since the first one is already leaving.
-    fn after_held_sends(&self, leave: impl FnOnce() + 'static) {
-        if self.leaving.get() {
+    /// Quits, after `next` runs. The windows go at once. A message being
+    /// built or stored is waited for, and what waits out its Undo delay or
+    /// is on its way goes now, as `Sending::flush_for_quit` bounds the wait.
+    /// `next` starts the copy that replaces this one, so it runs only once
+    /// this one has let go of the work, and answers whether to leave; the
+    /// windows come back when it says no. A second call leaves at once, unless a message is still
+    /// being stored.
+    pub fn quit_with(self: &Rc<Self>, next: impl FnOnce(&Rc<Self>) -> bool + 'static) {
+        // An open message or contact form is asked about first, as its
+        // window would when closed. A second request while the question
+        // is up changes nothing.
+        if !self.quitting.get() && self.has_open_work() {
+            if self.asking_to_quit.replace(true) {
+                return;
+            }
+            let this = Rc::clone(self);
+            glib::spawn_future_local(async move {
+                let may = this.settle_open_work().await;
+                this.asking_to_quit.set(false);
+                if may {
+                    this.quit_with(next);
+                }
+            });
             return;
         }
-        if !self.sending_held() {
-            return leave();
+        if self.quitting.replace(true) {
+            if !self.sending.is_storing() && next(self) {
+                self.gio.quit();
+            }
+            return;
         }
-        self.leaving.set(true);
-        let (flush, leaving) = (self.sending.flush_for_quit(), Rc::clone(&self.leaving));
+        // A deleted contact whose Undo is still up goes now, and the quit
+        // waits for it as it does for a message being stored.
+        if let Some(window) = self.window() {
+            window.contacts.send_held_deletes();
+            window.tasks.commit_pane();
+        }
+        // A copy that restarted into the tray has no window and has not
+        // started GTK, which panics when asked for its windows.
+        let hidden: Vec<gtk::Widget> = match gtk::is_initialized_main_thread() {
+            true => gtk::Window::list_toplevels()
+                .into_iter()
+                .filter(|window| window.is_visible())
+                .collect(),
+            false => Vec::new(),
+        };
+        for window in &hidden {
+            window.set_visible(false);
+        }
+        let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            flush.await;
-            // A restart that fails to start the new copy stays, and its
-            // Quit has to work then.
-            leaving.set(false);
-            leave();
+            this.sending.flush_for_quit().await;
+            match next(&this) {
+                true => this.gio.quit(),
+                false => {
+                    this.quitting.set(false);
+                    for window in &hidden {
+                        window.set_visible(true);
+                    }
+                }
+            }
         });
+    }
+
+    /// Whether a message or a contact form is open that would ask before
+    /// its window closed. Reads no GTK state, so a copy running in the
+    /// tray, which never started GTK, answers no.
+    fn has_open_work(&self) -> bool {
+        self.composers.borrow().iter().any(|c| c.would_ask())
+            || self
+                .window
+                .borrow()
+                .as_ref()
+                .is_some_and(|window| window.contacts.form_dirty.get())
+    }
+
+    /// Whether the person has anything unfinished open: what quitting asks
+    /// about, and in the main window a dialog or a task's text. An update
+    /// restarts the app with no one to ask, so it waits for all of them. A
+    /// quit does not ask about the window's, which it never has.
+    pub(crate) fn unfinished_work(&self) -> bool {
+        self.has_open_work()
+            || self
+                .window
+                .borrow()
+                .as_ref()
+                .is_some_and(|window| window.unfinished())
+    }
+
+    /// Asks about each open message and the open contact form, one at a
+    /// time. False when the person kept one of them open.
+    async fn settle_open_work(self: &Rc<Self>) -> bool {
+        let asking: Vec<_> = self
+            .composers
+            .borrow()
+            .iter()
+            .filter(|c| c.would_ask())
+            .cloned()
+            .collect();
+        for composer in asking {
+            // A message on its way out, or a save about to land, settles by
+            // itself; only what is still open after that is asked about.
+            let end = std::time::Instant::now() + mailrs_client::sending::QUIT_PATIENCE;
+            while composer.is_busy() && std::time::Instant::now() < end {
+                glib::timeout_future(std::time::Duration::from_millis(50)).await;
+            }
+            if !composer.would_ask() {
+                continue;
+            }
+            let stays = composer.stays();
+            composer.window().present();
+            composer.window().close();
+            // Closing asks "Save as Draft?"; the window is on its way out
+            // once the writer chose Discard or the save landed.
+            while !composer.is_closing() && composer.stays() == stays && composer.would_ask() {
+                glib::timeout_future(std::time::Duration::from_millis(50)).await;
+            }
+            if composer.stays() != stays {
+                return false;
+            }
+        }
+        let form = self
+            .window
+            .borrow()
+            .as_ref()
+            .map(|w| Rc::clone(&w.contacts));
+        match form {
+            Some(contacts) if contacts.form_dirty.get() => {
+                self.show_window();
+                contacts.may_leave_form().await
+            }
+            _ => true,
+        }
     }
 
     /// Starts Penguin Mail again the way it was started, and quits this
     /// copy. The Language preference needs it: GTK and gettext both read
     /// the locale as the process starts.
     pub fn restart(self: &Rc<Self>) {
-        // A message inside its Undo delay goes before the new copy starts:
-        // waiting for it after would leave this copy running, and the new
-        // one would hand its launch over to it and end.
-        let weak = Rc::downgrade(self);
-        self.after_held_sends(move || {
-            if let Some(app) = weak.upgrade() {
-                app.restart_now();
-            }
-        });
-    }
-
-    fn restart_now(&self) {
         let Ok(exe) = mailrs_client::exe::launcher() else {
             return;
         };
-        let args: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
-        let mut command = std::process::Command::new(exe);
-        command.args(args);
-        if mailrs_client::exe::restarts_in_place() {
-            let err = self.exec_into(command);
-            tracing::warn!(error = %err, "could not restart in place");
-            return;
-        }
-        match command.spawn() {
-            Ok(_) => self.quit(),
-            Err(err) => tracing::warn!(error = %err, "could not start the new copy"),
-        }
+        // No arguments: the first start's `--background`, or the file or
+        // link it was opened with, belong to that start. The window is
+        // open now, which is where the person pressed Restart.
+        let command = std::process::Command::new(exe);
+        // exec keeps the process, as the updater's restart does, so the new
+        // copy takes over the app's D-Bus name without racing this one.
+        self.quit_with(move |app| {
+            let err = app.exec_into(command);
+            tracing::warn!(error = %err, "could not restart");
+            false
+        });
     }
 
     fn compile_filter(self: &Rc<Self>) {
@@ -1640,6 +1760,9 @@ impl App {
                     .reveal(target.account_id, target.thread_id, Reveal::Reply);
             }
             Carry::Copy(code) => {
+                // A copy that started in the tray has not started GTK, and
+                // without it there is no display to hold the clipboard.
+                crate::ensure_gtk();
                 if let Some(display) = gtk::gdk::Display::default() {
                     display.clipboard().set_text(&code);
                 }
@@ -2167,6 +2290,134 @@ impl Hears for CalendarEars {
                 enable_url: &enable_url,
             });
         }
+    }
+}
+
+#[cfg(test)]
+pub(crate) mod checks {
+    use super::*;
+    use crate::ui::composer::fixes;
+
+    /// An app over a throwaway demo core, never run, for checks that need
+    /// one to quit.
+    pub(crate) fn app() -> Rc<App> {
+        app_for(None)
+    }
+
+    /// The same, started with a `mailto:` link to open.
+    fn app_for(link: Option<String>) -> Rc<App> {
+        thread_local! {
+            static GIO: gio::Application = {
+                let app = gio::Application::new(
+                    Some("io.github.c9dev.PenguinMail.Checks"),
+                    gio::ApplicationFlags::NON_UNIQUE,
+                );
+                app.register(gio::Cancellable::NONE).expect("a local registration");
+                app
+            };
+        }
+        let gio_app = GIO.with(Clone::clone);
+        let core = Core::open(true).expect("isolated demo core");
+        App::new(&gio_app, core, true, link, None)
+    }
+
+    pub fn run() {
+        fixes::each(&[
+            (
+                "a mailto link waits for the accounts to load",
+                a_mailto_link_waits_for_the_accounts_to_load,
+            ),
+            (
+                "quitting asks about an open message first",
+                quitting_asks_about_an_open_message_first,
+            ),
+            (
+                "a new message starts from the address last sent from",
+                a_new_message_starts_from_the_address_last_sent_from,
+            ),
+        ]);
+    }
+
+    fn a_mailto_link_waits_for_the_accounts_to_load() {
+        let app = app_for(Some("ana@example.com".into()));
+        app.activate();
+        // The accounts load a moment after the app starts, the demo's well
+        // within a second; a link that gave up before they did found no
+        // account to write from and was lost.
+        let end = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while app.composers.borrow().is_empty() && std::time::Instant::now() < end {
+            fixes::spin(std::time::Duration::from_millis(100));
+        }
+        assert_eq!(app.composers.borrow().len(), 1, "the link was lost");
+        assert!(app.accounts_read.get(), "it opened before the accounts");
+        // The message window must not outlive the app that holds it.
+        for composer in app.composers.take() {
+            composer.window().destroy();
+        }
+        fixes::spin(std::time::Duration::from_millis(100));
+    }
+
+    fn a_new_message_starts_from_the_address_last_sent_from() {
+        use mailrs_client::compose::SendAsAddress;
+        let app = app();
+        app.accounts.replace(vec![mailrs_domain::Account {
+            mail_off: false,
+            id: 1,
+            email: "ana@example.com".into(),
+            state: mailrs_domain::AccountState::Ok,
+            provider: mailrs_domain::Provider::Gmail,
+            provider_name: None,
+        }]);
+        {
+            let mut settings = app.settings.borrow_mut();
+            settings.send_as.insert(
+                "ana@example.com".into(),
+                vec![
+                    SendAsAddress {
+                        email: "ana@example.com".into(),
+                        default: true,
+                        ..Default::default()
+                    },
+                    SendAsAddress {
+                        email: "sales@example.com".into(),
+                        ..Default::default()
+                    },
+                ],
+            );
+            settings
+                .last_sender
+                .insert("ana@example.com".into(), "sales@example.com".into());
+        }
+        assert_eq!(app.blank_draft(1).from.email, "sales@example.com");
+        app.settings.borrow_mut().last_sender.clear();
+        assert_eq!(app.blank_draft(1).from.email, "ana@example.com");
+    }
+
+    fn quitting_asks_about_an_open_message_first() {
+        let app = app();
+        let c = fixes::composer(fixes::a_draft_to_someone(), Rc::default());
+        fixes::write(&c, "hello");
+        app.composers.borrow_mut().push(Rc::clone(&c));
+        app.quit();
+        fixes::spin(std::time::Duration::from_millis(300));
+        assert!(
+            !app.quitting.get(),
+            "the quit went on with an unsaved message open"
+        );
+        assert!(c.window().is_visible(), "the message window went");
+        let question = c.window().visible_dialog().expect("the question is up");
+        // Cancel keeps the message and the app.
+        question.close();
+        fixes::spin(std::time::Duration::from_millis(300));
+        assert!(!app.quitting.get(), "Cancel did not stop the quit");
+        assert!(c.window().is_visible());
+        // Discard lets the quit go on.
+        app.quit();
+        fixes::spin(std::time::Duration::from_millis(300));
+        let question = c.window().visible_dialog().expect("the question again");
+        fixes::press(question.upcast_ref(), "Discard");
+        fixes::spin_until("the quit starts", || app.quitting.get());
+        assert!(app.quitting.get());
     }
 }
 

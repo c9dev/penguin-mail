@@ -17,7 +17,12 @@ impl MainWindow {
             true => Vec::new(),
             false => self.list.selected_rows(),
         };
-        Reach::new(&selected, view.read(Open::of), self.mailbox_of(view))
+        Reach::new(
+            &selected,
+            view.read(Open::of),
+            view.loading_target(),
+            self.mailbox_of(view),
+        )
     }
 
     /// Words the Labels button of `view` the way the picker it opens words

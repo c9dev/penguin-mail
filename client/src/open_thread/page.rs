@@ -397,13 +397,9 @@ impl OpenThread {
         // Every article says "me" for the person's addresses and dates
         // itself against today.
         let today = chrono::Local::now().date_naive();
-        if drawn
-            .common
-            .as_ref()
-            .is_none_or(|(me, several, day)| {
-                *me != self.me || *several != self.several_addresses || *day != today
-            })
-        {
+        if drawn.common.as_ref().is_none_or(|(me, several, day)| {
+            *me != self.me || *several != self.several_addresses || *day != today
+        }) {
             drawn.articles.clear();
             drawn.common = Some((self.me.clone(), self.several_addresses, today));
         }

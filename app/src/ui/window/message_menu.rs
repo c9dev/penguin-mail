@@ -23,7 +23,7 @@ use mailrs_domain::{FlagColor, Target};
 use super::MainWindow;
 use crate::ui::conversation::{Action, ConversationView};
 pub(super) use mailrs_client::open_thread::menus::{
-    Item, Message, groups, heading, message_of, target_of,
+    Item, Message, groups, heading, message_of, runs_actions, target_of,
 };
 use mailrs_client::press::reach::Reach;
 use mailrs_client::press::triage::Marks;
@@ -113,6 +113,13 @@ impl MainWindow {
         };
         let offers = self.offers(target.account_id);
         let model = menu_model(&message, &groups(&message, &self.mailbox_of(view), offers));
+        let actions = self.settings_with(|s| s.message_actions.clone());
+        if runs_actions(&message) && !actions.is_empty() {
+            model.append_section(
+                None,
+                &crate::ui::message_actions::for_message(&actions, &message.id),
+            );
+        }
         view.popup_message_menu(&model, x, y);
     }
 
@@ -220,7 +227,11 @@ impl MainWindow {
     }
 
     /// What an action on one message of `view` applies to.
-    fn message_target(&self, view: &ConversationView, message_id: &str) -> Option<Target> {
+    pub(super) fn message_target(
+        &self,
+        view: &ConversationView,
+        message_id: &str,
+    ) -> Option<Target> {
         view.find(|open| target_of(open, message_id))
     }
 }

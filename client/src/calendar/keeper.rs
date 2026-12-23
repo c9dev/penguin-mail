@@ -81,10 +81,12 @@ pub trait Source {
         now: EpochMillis,
         window_open: bool,
     ) -> LocalBoxFuture<'static, Result<Refreshed, anyhow::Error>>;
+    /// Sends the account's queue. The changes it dropped come back also
+    /// when a later step failed, since the person hears of each of them.
     fn send(
         &self,
         account_id: AccountId,
-    ) -> LocalBoxFuture<'static, Result<Vec<TurnedDown>, anyhow::Error>>;
+    ) -> LocalBoxFuture<'static, (Vec<TurnedDown>, Option<anyhow::Error>)>;
 }
 
 /// The core's copy, as the keeper reads it.
@@ -127,9 +129,20 @@ impl Source for CoreSource {
     fn send(
         &self,
         account_id: AccountId,
-    ) -> LocalBoxFuture<'static, Result<Vec<TurnedDown>, anyhow::Error>> {
+    ) -> LocalBoxFuture<'static, (Vec<TurnedDown>, Option<anyhow::Error>)> {
         let (core, copy) = (Rc::clone(&self.0), self.0.calendar_copy());
-        async move { core.call(async move { copy.send(account_id).await }).await }.boxed_local()
+        async move {
+            let sent = core
+                .call(async move {
+                    Ok::<_, mailrs_sync::SyncError>(copy.send_reporting(account_id).await)
+                })
+                .await;
+            match sent {
+                Ok((turned_down, failed)) => (turned_down, failed.map(Into::into)),
+                Err(err) => (Vec::new(), Some(err)),
+            }
+        }
+        .boxed_local()
     }
 }
 
@@ -203,12 +216,16 @@ impl Keeper {
         if !self.source.network() {
             return;
         }
-        match self.source.send(account_id).await {
-            Ok(turned_down) => self.hears.refreshed(what_changed(&Refreshed {
+        let (turned_down, failed) = self.source.send(account_id).await;
+        if let Some(err) = &failed {
+            tracing::info!(%err, "calendar changes wait for the next try");
+        }
+        // A failed send still tells of the changes it dropped first.
+        if failed.is_none() || !turned_down.is_empty() {
+            self.hears.refreshed(what_changed(&Refreshed {
                 turned_down,
                 ..Refreshed::default()
-            })),
-            Err(err) => tracing::info!(%err, "calendar changes wait for the next try"),
+            }));
         }
     }
 }
@@ -365,6 +382,9 @@ mod tests {
         reads: RefCell<Vec<Result<Refreshed, String>>>,
         asked: Cell<u32>,
         sent: Cell<u32>,
+        /// Whether a push drops a change, and whether it then fails.
+        drops: Cell<bool>,
+        send_fails: Cell<bool>,
     }
 
     impl Fake {
@@ -375,6 +395,8 @@ mod tests {
                 reads: RefCell::new(reads),
                 asked: Cell::new(0),
                 sent: Cell::new(0),
+                drops: Cell::new(true),
+                send_fails: Cell::new(false),
             })
         }
     }
@@ -415,9 +437,17 @@ mod tests {
         fn send(
             &self,
             _account_id: AccountId,
-        ) -> LocalBoxFuture<'static, Result<Vec<TurnedDown>, anyhow::Error>> {
+        ) -> LocalBoxFuture<'static, (Vec<TurnedDown>, Option<anyhow::Error>)> {
             self.sent.set(self.sent.get() + 1);
-            async move { Ok(vec![turned_down(None)]) }.boxed_local()
+            let dropped = match self.drops.get() {
+                true => vec![turned_down(None)],
+                false => Vec::new(),
+            };
+            let failed = self
+                .send_fails
+                .get()
+                .then(|| anyhow::anyhow!("the server went away"));
+            async move { (dropped, failed) }.boxed_local()
         }
     }
 
@@ -530,5 +560,20 @@ mod tests {
         assert!(changed.reload);
         assert!(!changed.next_event);
         assert_eq!(changed.turned_down.len(), 1);
+    }
+    #[tokio::test]
+    async fn a_push_that_failed_still_tells_what_it_dropped() {
+        let fake = Fake::new(Vec::new());
+        fake.send_fails.set(true);
+        let (keeper, ears) = keeper(&fake);
+        keeper.push(1).await;
+        assert_eq!(ears.refreshed.borrow()[0].turned_down.len(), 1);
+        fake.drops.set(false);
+        keeper.push(1).await;
+        assert_eq!(
+            ears.refreshed.borrow().len(),
+            1,
+            "a failure that dropped nothing has nothing to say"
+        );
     }
 }

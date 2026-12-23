@@ -498,41 +498,36 @@ impl Contacts {
 
     /// Deletes `contact` from its account and offers Undo.
     pub(super) fn delete_contact(self: &Rc<Self>, contact: Contact, still: Option<String>) {
-        let Some(app) = self.app.upgrade() else {
-            return;
-        };
-        let weak = Rc::downgrade(self);
         let words = pairs::deleted_one_words(&contact, still.as_deref());
-        let shown = self.state.borrow().selected.clone();
-        let links = self.state.borrow().data.links.clone();
-        glib::spawn_future_local(async move {
-            let gone = ops::gone(&app, contact.clone(), &links);
-            let result = ops::delete(&app, contact).await;
-            let Some(this) = weak.upgrade() else { return };
-            match result {
-                Ok(()) => {
-                    app.contacts_added();
-                    // The person may have opened someone else meanwhile.
-                    let still_here = this.state.borrow().selected == shown;
-                    if still_here {
-                        let mut state = this.state.borrow_mut();
-                        state.pane = Some(Pane::View);
-                        state.selected = None;
-                        drop(state);
-                        this.nav.set_show_content(false);
-                    }
-                    this.reload();
-                    this.tell(
-                        &words,
-                        Some(Box::new(move |this| this.restore_all(vec![gone]))),
-                    );
-                }
-                Err(err) => this.say_error(&err),
-            }
-        });
+        {
+            let mut state = self.state.borrow_mut();
+            state.pane = Some(Pane::View);
+            state.selected = None;
+        }
+        self.nav.set_show_content(false);
+        self.hold_delete(vec![contact], &words);
     }
 
     // Merge
+
+    /// The choice beside its outcome, or above it in a narrow window.
+    fn two_columns(&self) -> gtk::Box {
+        let columns = gtk::Box::builder()
+            .spacing(24)
+            .css_classes(["cts-decide"])
+            .build();
+        self.nav
+            .bind_property("collapsed", &columns, "orientation")
+            .transform_to(|_, narrow: bool| {
+                Some(match narrow {
+                    true => gtk::Orientation::Vertical,
+                    false => gtk::Orientation::Horizontal,
+                })
+            })
+            .sync_create()
+            .build();
+        columns
+    }
 
     fn merge_pane(self: &Rc<Self>, index: usize, id: &str) {
         let (merge, data) = {
@@ -549,7 +544,9 @@ impl Contacts {
             .css_classes(["cts-phead"])
             .spacing(8)
             .build();
-        phead.append(&parts::label(&page.heading, &["cts-h2"]));
+        let title = parts::label(&page.heading, &["cts-h2"]);
+        title.set_ellipsize(gtk::pango::EllipsizeMode::End);
+        phead.append(&title);
         phead.append(&gtk::Box::builder().hexpand(true).build());
         let weak = Rc::downgrade(self);
         let cancel = parts::button(&gettext("Cancel"), &[]);
@@ -570,16 +567,26 @@ impl Contacts {
                 }
             });
         }
+        // A narrow window has no room for the whole sentence on the button;
+        // the page under it says who goes.
+        let whole = page.delete.clone();
+        crate::ui::name(&delete, &whole);
+        self.nav
+            .bind_property("collapsed", &delete, "label")
+            .transform_to(move |_, narrow: bool| {
+                Some(match narrow {
+                    true => gettext("Delete"),
+                    false => whole.clone(),
+                })
+            })
+            .sync_create()
+            .build();
         phead.append(&cancel);
         phead.append(&delete);
         phead.append(&parts::window_controls());
         self.pane.append(&phead);
         let body = body_box();
-        let decide = gtk::Box::builder()
-            .spacing(24)
-            .css_classes(["cts-decide"])
-            .homogeneous(false)
-            .build();
+        let decide = self.two_columns();
         let left = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .hexpand(true)
@@ -605,6 +612,17 @@ impl Contacts {
         left.append(&parts::group(&rows));
         decide.append(&left);
         let right = self.keep_card(&page.keeps, Some(&keep));
+        // What the delete would otherwise take along is said before the
+        // button: what moves to the kept contact, and what stays behind.
+        for moved in [&page.added, &page.left_out].into_iter().flatten() {
+            right.append(&parts::sec(&moved.title));
+            let lines: Vec<gtk::Widget> = moved
+                .lines
+                .iter()
+                .map(|(value, label)| parts::line(None, value, label, None).upcast())
+                .collect();
+            right.append(&parts::group(&lines));
+        }
         decide.append(&right);
         body.append(&decide);
         self.pane.append(&scrolled(&body));
@@ -648,31 +666,34 @@ impl Contacts {
         let Some(app) = self.app.upgrade() else {
             return;
         };
+        let merged = ops::merge_into(&keep, &drop);
         let words = pairs::merged_words(&keep, &drop);
         let weak = Rc::downgrade(self);
         let shown = self.state.borrow().selected.clone();
-        let links = self.state.borrow().data.links.clone();
         glib::spawn_future_local(async move {
-            let result = ops::merge(&app, drop.clone(), &links).await;
-            let Some(this) = weak.upgrade() else { return };
-            match result {
-                Ok(gone) => {
-                    app.contacts_added();
-                    let mut state = this.state.borrow_mut();
-                    // The person may have opened someone else meanwhile.
-                    if state.selected == shown {
-                        state.selected = None;
-                        state.list = Some(List::Account(drop.account_id));
+            // The kept contact takes what it lacks first. When that write
+            // fails nothing is deleted.
+            if merged.changes_anything() {
+                let account = keep.account_id;
+                let saved =
+                    ops::save(&app, account, Some(keep), merged.fields, merged.contact).await;
+                if let Err(err) = saved {
+                    if let Some(this) = weak.upgrade() {
+                        this.say_error(&err);
                     }
-                    std::mem::drop(state);
-                    this.reload();
-                    this.tell(
-                        &words,
-                        Some(Box::new(move |this| this.restore_all(vec![gone]))),
-                    );
+                    return;
                 }
-                Err(err) => this.say_error(&err),
             }
+            let Some(this) = weak.upgrade() else { return };
+            {
+                let mut state = this.state.borrow_mut();
+                // The person may have opened someone else meanwhile.
+                if state.selected == shown {
+                    state.selected = None;
+                    state.list = Some(List::Account(drop.account_id));
+                }
+            }
+            this.hold_delete(vec![drop], &words);
         });
     }
 
@@ -695,7 +716,9 @@ impl Contacts {
             .css_classes(["cts-phead"])
             .spacing(8)
             .build();
-        phead.append(&parts::label(&page.heading, &["cts-h2"]));
+        let title = parts::label(&page.heading, &["cts-h2"]);
+        title.set_ellipsize(gtk::pango::EllipsizeMode::End);
+        phead.append(&title);
         phead.append(&gtk::Box::builder().hexpand(true).build());
         let cancel = parts::button(&gettext("Cancel"), &[]);
         {
@@ -720,10 +743,7 @@ impl Contacts {
         phead.append(&parts::window_controls());
         self.pane.append(&phead);
         let body = body_box();
-        let decide = gtk::Box::builder()
-            .spacing(24)
-            .css_classes(["cts-decide"])
-            .build();
+        let decide = self.two_columns();
         let left = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .hexpand(true)
@@ -840,7 +860,15 @@ impl Contacts {
             });
         }
         actions.append(&their);
-        let chosen = std::rc::Rc::new(std::cell::Cell::new(0usize));
+        // The choice lives in the state, since the pane is drawn again when
+        // the person's latest message arrives or the contacts load.
+        let chosen = std::rc::Rc::new(std::cell::Cell::new(
+            self.state
+                .borrow()
+                .save_to
+                .and_then(|id| targets.iter().position(|a| a.id == id))
+                .unwrap_or(0),
+        ));
         let save = parts::button(&page.save, &["yes"]);
         save.set_sensitive(!targets.is_empty());
         {
@@ -875,9 +903,14 @@ impl Contacts {
             Some(words) => body.append(&parts::hint(words)),
             None => {
                 let names: Vec<String> = page.targets.iter().map(|(_, n)| n.clone()).collect();
-                body.append(&parts::seg(&page.save_to, &names, 0, {
-                    let chosen = chosen.clone();
-                    move |at| chosen.set(at)
+                body.append(&parts::seg(&page.save_to, &names, chosen.get(), {
+                    let (chosen, weak) = (chosen.clone(), Rc::downgrade(self));
+                    move |at| {
+                        chosen.set(at);
+                        if let Some(this) = weak.upgrade() {
+                            this.state.borrow_mut().save_to = ids.get(at).copied();
+                        }
+                    }
                 }));
             }
         }

@@ -22,12 +22,15 @@ async fn body_reads_select_content_ids_from_file_attachments() {
                         "Could not find a property named 'contentId' on type 'microsoft.graph.attachment'."}
                 }));
             }
-            assert_eq!(query["$select"], "body,hasAttachments");
+            assert_eq!(query["$select"], "body,hasAttachments,replyTo,internetMessageHeaders");
             assert!(fields.split(',').any(|field| field == "microsoft.graph.fileAttachment/contentId"));
             assert!(!fields.contains("contentBytes"));
             ResponseTemplate::new(200).set_body_json(json!({
                 "body": {"contentType": "html", "content": "<img src=\"cid:logo\">"},
                 "hasAttachments": true,
+                "internetMessageHeaders": [
+                    {"name": "Authentication-Results", "value": "spf=pass smtp.mailfrom=example.com"}
+                ],
                 "attachments": [
                     {"@odata.type": "#microsoft.graph.fileAttachment", "id": "image",
                      "name": "logo.png", "contentType": "image/png", "size": 128,
@@ -44,6 +47,8 @@ async fn body_reads_select_content_ids_from_file_attachments() {
     let body = crate::common::graph(&server).body("m1").await.unwrap();
     assert_eq!(body.body.content, "<img src=\"cid:logo\">");
     assert_eq!(body.attachments.len(), 2);
+    let headers = body.internet_message_headers.unwrap();
+    assert_eq!(headers[0].name, "Authentication-Results");
     assert_eq!(body.attachments[0].content_id.as_deref(), Some("logo"));
     assert!(body.attachments[0].is_inline);
     assert_eq!(body.attachments[1].id, "mail");

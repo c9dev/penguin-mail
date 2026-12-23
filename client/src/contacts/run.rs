@@ -19,7 +19,7 @@ use std::collections::{HashMap, HashSet};
 use chrono::NaiveDate;
 use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{Account, AccountId};
-use mailrs_store::address_book::MailWith;
+use mailrs_store::address_book::{Contact, MailWith};
 
 use super::book::{self, Data, Stored, Switches};
 use super::form::{self, Open};
@@ -95,6 +95,11 @@ pub trait Port: ops::Port {
     /// Makes a change to the preferences: contacts on or off for an
     /// account, a VIP.
     fn change(&self, change: Change);
+    /// Taken while a delete is on its way to an account, so a quit waits
+    /// for it to land. `None` where nothing quits.
+    fn storing(&self) -> Option<crate::sending::Busy> {
+        None
+    }
 }
 
 /// The lane under the window: words, and whether Undo is offered.
@@ -246,10 +251,21 @@ pub struct State {
     /// compares the form against this, not against what a read brought
     /// in since: another device's change is not undone by an unrelated
     /// edit.
-    pub form_original: Option<mailrs_store::address_book::Contact>,
+    pub form_original: Option<Contact>,
     /// What the lane on screen takes back, and which lane it is.
     pub undo: Option<writes::Undo>,
     pub lane_token: u64,
+    /// Contacts deleted from the screen whose delete waits for the lane to
+    /// close.
+    pub deleting: Vec<Contact>,
+    /// Contacts whose delete is on its way to their account.
+    pub going: Vec<Contact>,
+    /// Made when the form opens and sent at every Save, so a Save pressed
+    /// again after a failure finishes the contact the first one made.
+    pub form_key: String,
+    /// Raised each time a form is drawn, so a save that ends after the form
+    /// has gone knows it.
+    pub form_id: u64,
     /// Bumped by each load; an answer for an older one is dropped.
     pub generation: u64,
     pub birthdays: Option<u64>,
@@ -314,6 +330,10 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
                 form_original: None,
                 undo: None,
                 lane_token: 0,
+                deleting: Vec::new(),
+                going: Vec::new(),
+                form_key: String::new(),
+                form_id: 0,
                 generation: 0,
                 birthdays: None,
             }),
@@ -350,8 +370,8 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
         (!self.closed.get()).then_some(&self.env.desk)
     }
 
-    fn say(&self, words: String) {
-        self.tell(words, None);
+    async fn say(&self, words: String) {
+        self.tell(words, None).await;
     }
 
     /// Reads the book again and draws everything again.
@@ -365,10 +385,19 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
             return;
         };
         match loaded {
-            Ok(stored) => {
+            Ok(mut stored) => {
                 let context = self.env.port.context();
                 let birthdays = {
                     let mut state = self.state.borrow_mut();
+                    // What waits for the lane to close is already gone from
+                    // the screen.
+                    stored.contacts.retain(|c| {
+                        !state
+                            .deleting
+                            .iter()
+                            .chain(&state.going)
+                            .any(|d| (d.account_id, &d.resource) == (c.account_id, &c.resource))
+                    });
                     let built = book::build(
                         stored,
                         &context.accounts,
@@ -390,10 +419,13 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
                 }
             }
             Err(reason) => {
-                self.say(fill(
+                // Boxed, since the lane may let a held delete go, and that
+                // reads the book again.
+                let words = fill(
                     &gettext("Could not load contacts: {reason}"),
                     &[("reason", &reason)],
-                ));
+                );
+                Box::pin(self.say(words)).await;
                 return;
             }
         }
@@ -789,7 +821,12 @@ impl<P: Port, D: Desk> ContactsRun<P, D> {
         };
         match opened {
             Some(opened) => {
-                self.state.borrow_mut().form_original = opened.original.clone();
+                {
+                    let mut state = self.state.borrow_mut();
+                    state.form_original = opened.original.clone();
+                    state.form_key = ops::Port::new_key(&self.env.port);
+                    state.form_id += 1;
+                }
                 if let Some(desk) = self.desk() {
                     desk.page(PageData::Form(Box::new(opened)));
                 }

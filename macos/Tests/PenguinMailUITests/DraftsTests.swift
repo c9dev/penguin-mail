@@ -31,13 +31,14 @@ struct DraftsTests {
         let (model, mail) = try await opened()
         defer { model.stop(); mail.close() }
         model.select(mailbox: .unified(standard: .drafts))
-        try await until("the draft rows") { !model.rows.isEmpty }
+        // The inbox the window opened on can still be on screen.
+        try await until("the draft rows") { model.rows.first?.subject == "Estimate check" }
         #expect(model.showsDrafts)
         var opened: [DraftData] = []
         model.compose = { opened.append($0) }
         let key = model.rows[0].key
         await model.editDraft(key)
-        let draft = try #require(opened.first)
+        let draft = try #require(opened.first, "Rust's words: \(model.toast ?? "")")
         #expect(draft.subject == "Estimate check")
         #expect(draft.to.contains { $0.contains("priya@fernwood.example") })
         #expect(draft.locked == nil)
@@ -135,11 +136,12 @@ struct DraftsTests {
         let (main, mail) = try await opened()
         defer { main.stop(); mail.close() }
         main.select(mailbox: .unified(standard: .drafts))
-        try await until("the draft rows") { !main.rows.isEmpty }
+        // The inbox the window opened on can still be on screen.
+        try await until("the draft rows") { main.rows.first?.subject == "Estimate check" }
         var drafts: [DraftData] = []
         main.compose = { drafts.append($0) }
         await main.editDraft(main.rows[0].key)
-        let draft = try #require(drafts.first)
+        let draft = try #require(drafts.first, "Rust's words: \(main.toast ?? "")")
         let model = ComposeModel(mail: mail, draft: draft)
         defer { model.stop() }
         var closed = false

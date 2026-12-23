@@ -1,16 +1,18 @@
 //! Reading bytes in the charset a message declares.
 
 /// Text from `bytes`, read in the charset the part declares. The bytes win
-/// over the label when they are valid UTF-8 and hold a character above
-/// ASCII: plenty of mailers send UTF-8 under `iso-8859-1` or `us-ascii`,
-/// and obeying the label is what turns "Direção" into "DireÃ§Ã£o". A part
-/// that says UTF-8 but is not falls the other way, to windows-1252, rather
-/// than showing a row of replacement characters.
+/// over a single-byte label (`iso-8859-1`, `windows-1252`, `us-ascii`) when
+/// they are valid UTF-8 and hold a character above ASCII: plenty of mailers
+/// send UTF-8 under those labels, and obeying the label is what turns
+/// "Direção" into "DireÃ§Ã£o". A multi-byte label keeps its say: `谢谢` in
+/// GBK is `D0 BB D0 BB`, which is valid UTF-8 for two Cyrillic letters. A
+/// part that says UTF-8 but is not falls the other way, to windows-1252,
+/// rather than showing a row of replacement characters.
 pub fn decode_charset(bytes: &[u8], charset: Option<&str>) -> String {
     let declared = charset
         .and_then(|label| encoding_rs::Encoding::for_label(label.as_bytes()))
         .unwrap_or(encoding_rs::UTF_8);
-    if declared != encoding_rs::UTF_8
+    if declared.is_single_byte()
         && let Ok(text) = std::str::from_utf8(bytes)
         && !text.is_ascii()
     {
@@ -36,4 +38,24 @@ fn param<'a>(value: &'a str, name: &str) -> Option<&'a str> {
             .eq_ignore_ascii_case(name)
             .then(|| value.trim().trim_matches('"'))
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_short_chinese_reply_is_read_in_the_charset_it_declares() {
+        for label in ["gb2312", "gb18030", "GBK"] {
+            assert_eq!(decode_charset(b"\xD0\xBB\xD0\xBB", Some(label)), "谢谢");
+        }
+    }
+
+    #[test]
+    fn utf8_under_a_single_byte_label_is_still_utf8() {
+        let bytes = "Direção".as_bytes();
+        for label in ["iso-8859-1", "us-ascii", "windows-1252"] {
+            assert_eq!(decode_charset(bytes, Some(label)), "Direção");
+        }
+    }
 }

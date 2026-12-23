@@ -1024,10 +1024,11 @@ fn attachments(open: &OpenThread) -> Vec<AttachmentRow> {
         .iter()
         .filter_map(|meta| Some((meta, open.bodies.get(&meta.id)?.as_ref().ok()?)))
         .flat_map(|(meta, body)| {
+            let shown = render::shown_images(body);
             body.attachments
                 .iter()
                 .enumerate()
-                .filter(|(_, a)| !render::shown_in_body(a, body))
+                .filter(|(index, _)| !shown[*index])
                 .map(|(index, a)| AttachmentRow {
                     id: format!("{}/{index}", meta.id),
                     message_id: meta.id.clone(),

@@ -69,7 +69,7 @@ impl MainWindow {
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             if let Some(url) = &page {
-                if !unsubscribe::confirm_pages(&this.window, vec![url.clone()]).await {
+                if !unsubscribe::confirm_pages(&this.parent_of(&view), vec![url.clone()]).await {
                     return;
                 }
                 if !view.is_showing(&asked_on) {
@@ -96,7 +96,8 @@ impl MainWindow {
                 _ => drop(tell),
             }
 
-            let Some(ticked) = unsubscribe::confirm(&this.window, lines, hear).await else {
+            let Some(ticked) = unsubscribe::confirm(&this.parent_of(&view), lines, hear).await
+            else {
                 return;
             };
             let Some((_, way)) = ticked.into_iter().next() else {
@@ -206,7 +207,7 @@ impl MainWindow {
         let question = confirm(&words.heading, &words.body, &words.verb, Tone::Destructive);
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            if !question.ask(&this.window).await {
+            if !question.ask(&this.parent_of(&view)).await {
                 return;
             }
             match run::block(&this.core, account_id, &email).await {

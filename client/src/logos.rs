@@ -196,39 +196,67 @@ async fn bimi_url(net: &impl Net, domain: &str) -> Option<Url> {
     record_url(&net.txt(&format!("default._bimi.{organisational}")).await)
 }
 
-/// The SVG logo for mail from `domain`, screened: its BIMI record, then the
-/// file the record names.
-pub async fn fetch(net: &impl Net, client: &reqwest::Client, domain: &str) -> Option<Vec<u8>> {
-    let (url, bytes) = download(client, bimi_url(net, domain).await?).await?;
-    // A redirect may have led away from https.
-    (url.scheme() == "https" && screen(&bytes)).then_some(bytes)
+/// What a lookup of a sender's logo came to.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Fetched {
+    /// The screened SVG.
+    Logo(Vec<u8>),
+    /// The sender has none, or what it names is no logo.
+    NoLogo,
+    /// The server could not be reached or answered with an error, which
+    /// says nothing about the logo: what is kept stays.
+    Failed,
 }
 
-/// The body at `url` and where it came from, or `None` for anything but a
-/// success within [`MOST_BYTES`].
-async fn download(client: &reqwest::Client, url: Url) -> Option<(Url, Vec<u8>)> {
+/// The SVG logo for mail from `domain`, screened: its BIMI record, then the
+/// file the record names.
+///
+/// shortcut: a DNS answer that failed reads as "no record", since the
+/// resolver gives back an empty list for both; move to a resolver that
+/// tells them apart when a lookup that fails there costs a logo.
+pub async fn fetch(net: &impl Net, client: &reqwest::Client, domain: &str) -> Fetched {
+    let Some(url) = bimi_url(net, domain).await else {
+        return Fetched::NoLogo;
+    };
+    match download(client, url).await {
+        // A redirect may have led away from https.
+        Ok(Some((url, bytes))) if url.scheme() == "https" && screen(&bytes) => Fetched::Logo(bytes),
+        Ok(_) => Fetched::NoLogo,
+        Err(_) => Fetched::Failed,
+    }
+}
+
+/// The body at `url` and where it came from. `None` for an answer that
+/// names no logo, such as a missing file or one over [`MOST_BYTES`], and an
+/// error for a connection that failed or a server that is in trouble.
+async fn download(
+    client: &reqwest::Client,
+    url: Url,
+) -> Result<Option<(Url, Vec<u8>)>, reqwest::Error> {
     let mut response = client
         .get(url)
         .header(reqwest::header::ACCEPT, "image/svg+xml")
         .send()
-        .await
-        .ok()?
-        .error_for_status()
-        .ok()?;
-    if response
-        .content_length()
-        .is_some_and(|n| n > MOST_BYTES as u64)
+        .await?;
+    let status = response.status();
+    if status.is_server_error() || status == reqwest::StatusCode::TOO_MANY_REQUESTS {
+        return Err(response.error_for_status().unwrap_err());
+    }
+    if !status.is_success()
+        || response
+            .content_length()
+            .is_some_and(|n| n > MOST_BYTES as u64)
     {
-        return None;
+        return Ok(None);
     }
     let mut body = Vec::new();
-    while let Some(chunk) = response.chunk().await.ok()? {
+    while let Some(chunk) = response.chunk().await? {
         body.extend_from_slice(&chunk);
         if body.len() > MOST_BYTES {
-            return None;
+            return Ok(None);
         }
     }
-    Some((response.url().clone(), body))
+    Ok(Some((response.url().clone(), body)))
 }
 
 /// What the cache knows about one domain.
@@ -574,14 +602,44 @@ mod tests {
         )]);
         assert_eq!(
             fetch(&dns, &reqwest::Client::new(), "example.com").await,
-            None
+            Fetched::NoLogo
         );
         assert!(server.received_requests().await.unwrap().is_empty());
         // No record at all asks nobody.
         assert_eq!(
             fetch(&dns, &reqwest::Client::new(), "other.example").await,
-            None
+            Fetched::NoLogo
         );
+    }
+
+    #[tokio::test]
+    async fn a_server_that_cannot_be_reached_is_not_a_missing_logo() {
+        // Nothing listens on port 1.
+        let dns = Dns::new(vec![(
+            "default._bimi.example.com".into(),
+            vec!["v=BIMI1; l=https://127.0.0.1:1/logo.svg".into()],
+        )]);
+        let client = reqwest::Client::new();
+        assert_eq!(fetch(&dns, &client, "example.com").await, Fetched::Failed);
+    }
+
+    #[tokio::test]
+    async fn a_missing_file_is_a_missing_logo_and_a_server_error_is_not() {
+        use wiremock::matchers::any;
+        use wiremock::{Mock, MockServer, ResponseTemplate};
+        let url = |server: &MockServer| Url::parse(&format!("{}/logo.svg", server.uri())).unwrap();
+        for (status, missing) in [(404, true), (503, false)] {
+            let server = MockServer::start().await;
+            Mock::given(any())
+                .respond_with(ResponseTemplate::new(status))
+                .mount(&server)
+                .await;
+            let answer = download(&reqwest::Client::new(), url(&server)).await;
+            match missing {
+                true => assert!(matches!(answer, Ok(None)), "{status}"),
+                false => assert!(answer.is_err(), "{status}"),
+            }
+        }
     }
 
     #[tokio::test]
@@ -641,7 +699,10 @@ mod tests {
             .mount(&server)
             .await;
         let url = Url::parse(&format!("{}/logo.svg", server.uri())).unwrap();
-        assert!(download(&reqwest::Client::new(), url).await.is_none());
+        assert!(matches!(
+            download(&reqwest::Client::new(), url).await,
+            Ok(None)
+        ));
     }
 
     #[tokio::test]
@@ -654,7 +715,10 @@ mod tests {
             .mount(&server)
             .await;
         let url = Url::parse(&format!("{}/logo.svg", server.uri())).unwrap();
-        let (from, body) = download(&reqwest::Client::new(), url).await.unwrap();
+        let (from, body) = download(&reqwest::Client::new(), url)
+            .await
+            .unwrap()
+            .unwrap();
         assert!(from.path().ends_with("logo.svg"));
         assert_eq!(body, TINY.as_bytes());
     }

@@ -27,7 +27,7 @@ use mailrs_client::listing::on_screen::{Redraw, Revealed};
 use mailrs_client::listing::row::{self, RowContext};
 use mailrs_client::listing::{ListingRun, Lists, Pane};
 use mailrs_client::listing::{header, selected};
-use mailrs_client::press::aftermath::{Aftermath, Cause};
+use mailrs_client::press::aftermath::{Aftermath, Cause, covers};
 use mailrs_client::seasonal::look::is_inbox_zero;
 use mailrs_client::seasonal::play::inbox_emptied;
 use mailrs_client::sending::Clock;
@@ -254,6 +254,8 @@ fn thread_row(row: ThreadSummary, context: &RowContext) -> ThreadRow {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum SortByKind {
     Date,
+    /// By the newest message that came in, past the replies sent since.
+    Received,
     From,
     Subject,
 }
@@ -262,6 +264,7 @@ impl From<SortBy> for SortByKind {
     fn from(by: SortBy) -> SortByKind {
         match by {
             SortBy::Date => SortByKind::Date,
+            SortBy::Received => SortByKind::Received,
             SortBy::From => SortByKind::From,
             SortBy::Subject => SortByKind::Subject,
         }
@@ -272,6 +275,7 @@ impl From<SortByKind> for SortBy {
     fn from(by: SortByKind) -> SortBy {
         match by {
             SortByKind::Date => SortBy::Date,
+            SortByKind::Received => SortBy::Received,
             SortByKind::From => SortBy::From,
             SortByKind::Subject => SortBy::Subject,
         }
@@ -1099,6 +1103,9 @@ impl OpenList {
         if after.drop_rows {
             ListPane(Rc::clone(&self.shared)).drop_rows(done);
         }
+        if after.read {
+            ListPane(Rc::clone(&self.shared)).show_read(done);
+        }
         if after.prune {
             self.run.prune(done.to_vec());
         }
@@ -1208,6 +1215,24 @@ impl ListPane {
     fn offers(&self, account_id: AccountId) -> mailrs_sync::Offers {
         let running = self.0.core.account(account_id);
         mailrs_client::offered::offers_for(running.as_ref().map(|sync| sync.services()))
+    }
+
+    /// Draws the rows of `read` as read, where they stand.
+    fn show_read(&self, read: &[Target]) {
+        let mut changed = false;
+        let held = {
+            let mut held = self.0.rows.borrow_mut();
+            for row in held.iter_mut().filter(|row| row.unread) {
+                if read.iter().any(|target| covers(target, row)) {
+                    row.unread = false;
+                    changed = true;
+                }
+            }
+            held.clone()
+        };
+        if changed {
+            self.0.sink.replace(self.0.shown(held));
+        }
     }
 }
 

@@ -61,12 +61,20 @@ pub fn draft_of(message: &mailrs_store::outbox::Queued) -> Option<crate::compose
     serde_json::from_str(&message.composer).ok()
 }
 
+/// Why a message in the Outbox does not open for editing. An encrypted one
+/// is stored without its text, which stays out of the file in the clear.
+pub fn cannot_edit_line() -> String {
+    gettext("This message is encrypted, so it can be sent or deleted, but not edited.")
+}
+
 /// What a send of a waiting message says, or none when it went out and the
 /// caller has more to say about who to offer to save.
 pub fn posted_line(posted: &Result<Posted, impl std::fmt::Display>) -> String {
     match posted {
         Ok(Posted::Sent(_)) => gettext("Message sent"),
         Ok(Posted::Waiting(_)) => gettext("Still not sent. It stays in the Outbox."),
+        // Another try sent it first.
+        Ok(Posted::Gone) => gettext("That message is no longer waiting."),
         Ok(Posted::Refused(problem)) => with_reason(&gettext("Not sent: {reason}"), problem, &[]),
         Err(err) => with_reason(&gettext("Not sent: {reason}"), err, &[]),
     }

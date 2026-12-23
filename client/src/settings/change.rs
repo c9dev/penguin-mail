@@ -12,6 +12,7 @@ use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
 use super::mcp::McpServer;
+use super::message_actions::MessageAction;
 
 use super::{
     Choice, ColorScheme, ComposeFormat, Feature, ListDensity, ListLayout, MAX_ROUNDS, MIN_ROUNDS,
@@ -132,6 +133,7 @@ pub enum Change {
     CalendarView(super::CalendarView),
     ShowDeclinedEvents(bool),
     ShowContactBirthdays(bool),
+    ShowTasksInCalendar(bool),
     /// The hours and days meetings usually run in.
     WorkingHours(mailrs_domain::calendar::hours::WorkingHours),
     /// Which day the calendar's grids start the week on.
@@ -289,6 +291,13 @@ pub enum Change {
         name: String,
         on: bool,
     },
+    /// Adds a message action, or replaces the one named `was`.
+    SaveMessageAction {
+        was: Option<String>,
+        action: MessageAction,
+    },
+    /// Removes the message action with this name.
+    RemoveMessageAction(String),
     /// Offers one skill to the assistant, or stops offering it.
     SkillEnabled {
         id: String,
@@ -459,6 +468,7 @@ impl Change {
             Change::CalendarView(view) => settings.calendar_view = view,
             Change::ShowDeclinedEvents(on) => settings.show_declined_events = on,
             Change::ShowContactBirthdays(on) => settings.show_contact_birthdays = on,
+            Change::ShowTasksInCalendar(on) => settings.show_tasks_in_calendar = on,
             Change::WorkingHours(hours) => settings.working_hours = hours,
             Change::WeekStart(week_start) => settings.week_start = week_start,
             Change::CalendarClock(clock) => settings.calendar_clock = clock,
@@ -646,6 +656,20 @@ impl Change {
                 if let Some(server) = settings.mcp_servers.iter_mut().find(|s| s.name == name) {
                     server.enabled = on;
                 }
+            }
+            Change::SaveMessageAction { was, action } => {
+                let replaced = was.as_deref().unwrap_or(&action.name).to_string();
+                match settings
+                    .message_actions
+                    .iter_mut()
+                    .find(|a| a.name == replaced)
+                {
+                    Some(slot) => *slot = action,
+                    None => settings.message_actions.push(action),
+                }
+            }
+            Change::RemoveMessageAction(name) => {
+                settings.message_actions.retain(|a| a.name != name);
             }
             Change::SkillEnabled { id, on } => {
                 let mut skill = settings.skill(&id);
@@ -898,6 +922,9 @@ settable! {
         // Each server runs commands or reaches a service of the person's
         // choosing, so only Preferences adds one.
         mcp_servers,
+        // Each action runs a program of the person's choosing, so only
+        // Preferences adds one, as with the servers.
+        message_actions,
         // The switch that opens the app to outside AI tools: the assistant
         // must never turn it on for itself, or for whoever wrote a message.
         mcp_server,
@@ -923,6 +950,7 @@ settable! {
         // and so is which space the window opened on.
         show_declined_events,
         show_contact_birthdays,
+        show_tasks_in_calendar,
         sign_by_default,
         signature_separator,
         signatures,
@@ -1007,12 +1035,14 @@ pub enum Effect {
     /// Which senders' mailing list band is hidden, which the open
     /// conversation's band reads.
     ListNotices,
+    /// The message actions, which the More menu lists.
+    MessageActions,
 }
 
 impl Effect {
     /// In the order the window applies them: accounts first, because the
     /// rows and the smart mailbox on screen read what it sets.
-    pub const ALL: [Effect; 23] = [
+    pub const ALL: [Effect; 24] = [
         Effect::ListShape,
         Effect::PullToRefresh,
         Effect::Bookings,
@@ -1036,6 +1066,7 @@ impl Effect {
         Effect::Toolbar,
         Effect::Seasonal,
         Effect::ListNotices,
+        Effect::MessageActions,
     ];
 }
 
@@ -1158,6 +1189,7 @@ impl Effects {
             account_colors,
             account_names,
             mcp_servers,
+            message_actions,
             mcp_server,
             ai,
             assistant_details_expanded,
@@ -1195,6 +1227,7 @@ impl Effects {
             calendar_view,
             show_declined_events,
             show_contact_birthdays,
+            show_tasks_in_calendar,
             working_hours,
             week_start,
             calendar_clock,
@@ -1353,6 +1386,7 @@ impl Effects {
                 Effect::Toolbar => *toolbar != before.toolbar,
                 Effect::Seasonal => *seasonal != before.seasonal,
                 Effect::ListNotices => *hidden_list_notices != before.hidden_list_notices,
+                Effect::MessageActions => *message_actions != before.message_actions,
                 Effect::TextSize => *text_size != before.text_size,
                 Effect::Contacts => {
                     *contacts != before.contacts || *contact_accounts != before.contact_accounts
@@ -1364,6 +1398,7 @@ impl Effects {
                     *week_start != before.week_start
                         || *calendar_clock != before.calendar_clock
                         || *show_contact_birthdays != before.show_contact_birthdays
+                        || *show_tasks_in_calendar != before.show_tasks_in_calendar
                         || *show_declined_events != before.show_declined_events
                 }
                 Effect::Translation => {
@@ -1415,6 +1450,42 @@ mod tests {
                 vec![Effect::RowAppearance]
             );
         }
+    }
+
+    #[test]
+    fn message_actions_persist_rename_and_go_and_only_redraw_the_menu() {
+        use super::{Change, Effect, Effects};
+        use crate::settings::Settings;
+        use crate::settings::message_actions::MessageAction;
+        let before: Settings = toml::from_str("").unwrap();
+        assert!(before.message_actions.is_empty());
+        let action = |name: &str| MessageAction {
+            name: name.to_string(),
+            command: "file-message".to_string(),
+            args: vec!["--to".to_string(), "support".to_string(), "%f".to_string()],
+            ..Default::default()
+        };
+        let mut after = before.clone();
+        Change::SaveMessageAction {
+            was: None,
+            action: action("File"),
+        }
+        .apply_to(&mut after);
+        let saved: Settings = toml::from_str(&toml::to_string(&after).unwrap()).unwrap();
+        assert_eq!(saved.message_actions, vec![action("File")]);
+        assert_eq!(
+            Effects::between(&before, &saved).iter().collect::<Vec<_>>(),
+            vec![Effect::MessageActions]
+        );
+        let mut renamed = saved.clone();
+        Change::SaveMessageAction {
+            was: Some("File".to_string()),
+            action: action("File a Case"),
+        }
+        .apply_to(&mut renamed);
+        assert_eq!(renamed.message_actions, vec![action("File a Case")]);
+        Change::RemoveMessageAction("File a Case".to_string()).apply_to(&mut renamed);
+        assert!(renamed.message_actions.is_empty());
     }
 
     #[test]
@@ -1797,6 +1868,38 @@ mod tests {
             assert_eq!(
                 toml::from_str::<Settings>(&saved).unwrap().calendar_clock,
                 clock
+            );
+        }
+    }
+
+    #[test]
+    fn tasks_show_in_the_calendar_until_the_person_hides_them() {
+        let mut settings = Settings::default();
+        assert!(settings.show_tasks_in_calendar);
+        assert!(
+            toml::from_str::<Settings>("")
+                .unwrap()
+                .show_tasks_in_calendar
+        );
+        for on in [false, true] {
+            assert_eq!(
+                Change::ShowTasksInCalendar(on)
+                    .apply(&mut settings)
+                    .iter()
+                    .collect::<Vec<_>>(),
+                vec![Effect::Calendar]
+            );
+            assert!(
+                Change::ShowTasksInCalendar(on)
+                    .apply(&mut settings)
+                    .is_empty()
+            );
+            let saved = toml::to_string(&settings).unwrap();
+            assert_eq!(
+                toml::from_str::<Settings>(&saved)
+                    .unwrap()
+                    .show_tasks_in_calendar,
+                on
             );
         }
     }
@@ -2319,6 +2422,14 @@ mod tests {
         after.toolbar = Some(vec![]);
         after.hidden_list_notices.insert("news@list.example".into());
         after.seasonal.colour = !before.seasonal.colour;
+        after
+            .message_actions
+            .push(crate::settings::message_actions::MessageAction {
+                name: "File".into(),
+                command: "file-message".into(),
+                args: Vec::new(),
+                ..Default::default()
+            });
         let effects = Effects::between(&before, &after);
         assert_eq!(effects.iter().collect::<Vec<_>>(), Effect::ALL);
     }
@@ -2527,6 +2638,15 @@ mod tests {
                 email: "news@list.example".into(),
             },
             Change::Seasonal(crate::seasonal::SeasonalChange::Colour(false)),
+            Change::SaveMessageAction {
+                was: None,
+                action: crate::settings::message_actions::MessageAction {
+                    name: "File".into(),
+                    command: "file-message".into(),
+                    args: Vec::new(),
+                    ..Default::default()
+                },
+            },
         ];
         let mut seen: Vec<Effect> = Vec::new();
         for change in changes {

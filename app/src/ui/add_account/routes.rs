@@ -347,11 +347,11 @@ impl Dialog {
     /// An account that reads its mail through Online Accounts has no
     /// filters, aliases or automatic reply; the last page says so.
     pub(super) fn note_limits(&self) {
+        self.limits_noted.set(true);
         let lede = self.finished.lede.text();
-        self.finished.lede.set_text(&format!(
-            "{lede} {}",
-            gettext("Filters, aliases and the automatic reply aren't available this way.")
-        ));
+        self.finished
+            .lede
+            .set_text(&add_account::with_limits(&lede));
     }
 
     // ---- The app password page ---------------------------------------------------
