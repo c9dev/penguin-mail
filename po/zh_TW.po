@@ -16993,11 +16993,11 @@ msgstr "這不是日曆連結。"
 msgid "Penguin Mail could not reach the server."
 msgstr "Penguin Mail 無法連線到伺服器。"
 
-#: sync/src/services/finding.rs:410
+#: sync/src/services/finding.rs:411
 msgid "Enter the password for that user name."
 msgstr "請輸入該使用者名稱的密碼。"
 
-#: sync/src/services/finding.rs:468
+#: sync/src/services/finding.rs:469
 msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr "Penguin Mail 僅透過 HTTPS 連線至行事曆及聯絡人伺服器。"
 
