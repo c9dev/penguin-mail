@@ -160,16 +160,40 @@ msgstr "撰写回复，并折叠先前邮件的引用内容"
 msgid "The assistant beside your mail"
 msgstr "邮件旁的助手"
 
-#: app/src/app.rs:591
+#: app/src/app.rs:595
 msgid "Could not mark all mail as read: {reason}"
 msgstr "无法将所有邮件标记为已读：{reason}"
 
-#: app/src/app.rs:638
+#: app/src/app.rs:642
 msgid ""
 "Your preferences could not be read, so Penguin Mail started from the "
 "defaults. The old file is kept as {file}."
 msgstr ""
 "无法读取首选项，因此 Penguin Mail 使用默认值启动。旧文件保留为 {file}。"
+
+#: app/src/app/automatic.rs:131
+msgid "A lot of new mail came at once, so message actions left some of it out"
+msgstr "一次收到的新邮件太多，邮件操作跳过了其中一部分"
+
+#: app/src/app/automatic.rs:188
+msgid "Inbox"
+msgstr "收件箱"
+
+#: app/src/app/automatic.rs:211
+msgid "{action}: {said}"
+msgstr "{action}：{said}"
+
+#: app/src/app/automatic.rs:221
+msgid "{action} found no label or folder named “{name}”"
+msgstr "{action} 找不到名为「{name}」的标签或文件夹"
+
+#: app/src/app/automatic.rs:233
+msgid "Could not run {action}: {reason}"
+msgstr "无法运行 {action}：{reason}"
+
+#: app/src/app/automatic.rs:265
+msgid "{action} could not change the message: {reason}"
+msgstr "{action} 无法更改此邮件：{reason}"
 
 #. The description is the overlay's alt text, read aloud.
 #: app/src/app/dock_badge/windows.rs:50
@@ -446,7 +470,7 @@ msgstr "打开 Penguin Mail"
 msgid "New Message"
 msgstr "新建邮件"
 
-#: app/src/tray.rs:302 app/src/ui/sidebar.rs:2979 app/src/ui/window.rs:4314
+#: app/src/tray.rs:302 app/src/ui/sidebar.rs:2979 app/src/ui/window.rs:4315
 msgid "Check for Mail"
 msgstr "检查邮件"
 
@@ -464,7 +488,7 @@ msgstr "{version} 的新功能"
 msgid "Check for Updates"
 msgstr "检查更新"
 
-#: app/src/tray.rs:323 app/src/ui/window.rs:4336
+#: app/src/tray.rs:323 app/src/ui/window.rs:4337
 #: app/src/ui/window/shortcuts.rs:761
 msgid "Quit"
 msgstr "退出"
@@ -506,7 +530,7 @@ msgstr "新功能"
 msgid "Website"
 msgstr "网站"
 
-#: app/src/ui/about.rs:263 app/src/ui/window.rs:4335
+#: app/src/ui/about.rs:263 app/src/ui/window.rs:4336
 msgid "Donate"
 msgstr "捐款"
 
@@ -518,7 +542,7 @@ msgstr "图标集及其许可证"
 msgid "License"
 msgstr "许可证"
 
-#: app/src/ui/about.rs:300 app/src/ui/window.rs:4334
+#: app/src/ui/about.rs:300 app/src/ui/window.rs:4335
 msgid "About Penguin Mail"
 msgstr "关于 Penguin Mail"
 
@@ -690,7 +714,7 @@ msgstr "重试"
 #: app/src/ui/composer/mod.rs:3714 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:598 app/src/ui/contacts/mod.rs:1239
 #: app/src/ui/contacts/mod.rs:1365 app/src/ui/contacts/person.rs:789
-#: app/src/ui/contacts/person.rs:988 app/src/ui/message_actions.rs:479
+#: app/src/ui/contacts/person.rs:988 app/src/ui/message_actions.rs:559
 #: app/src/ui/preferences/keyboard.rs:166 app/src/ui/rules.rs:700
 #: app/src/ui/rules.rs:908 app/src/ui/rules/run.rs:123
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:87
@@ -1117,14 +1141,14 @@ msgstr "解释此会话"
 msgid "Choose a Model"
 msgstr "选择模型"
 
-#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4455
-#: app/src/ui/window.rs:4456
+#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4456
+#: app/src/ui/window.rs:4457
 msgid "Detach"
 msgstr "分离窗口"
 
 #: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:5545 app/src/ui/window/cards.rs:503
+#: app/src/ui/window.rs:5554 app/src/ui/window/cards.rs:503
 msgid "Close"
 msgstr "关闭"
 
@@ -1343,7 +1367,7 @@ msgstr "使用 {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:127 app/src/ui/calendar/popover.rs:210
 #: app/src/ui/calendar/popover.rs:212 app/src/ui/contacts/person.rs:328
-#: app/src/ui/message_actions.rs:220
+#: app/src/ui/message_actions.rs:225
 msgid "Edit"
 msgstr "编辑"
 
@@ -1353,7 +1377,7 @@ msgstr "编辑 {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1835
 #: app/src/ui/composer/mod.rs:2847 app/src/ui/composer/recipients.rs:609
-#: app/src/ui/contacts/editor.rs:781 app/src/ui/message_actions.rs:230
+#: app/src/ui/contacts/editor.rs:781 app/src/ui/message_actions.rs:235
 #: app/src/ui/sender_prefs.rs:215 app/src/ui/window.rs:4010
 msgid "Remove"
 msgstr "移除"
@@ -1401,7 +1425,7 @@ msgstr ""
 
 #: app/src/ui/assistant_mcp_prefs.rs:276 app/src/ui/calendar/manage.rs:432
 #: app/src/ui/composer/mod.rs:3709 app/src/ui/contacts/editor.rs:302
-#: app/src/ui/message_actions.rs:427 app/src/ui/smart_editor.rs:41
+#: app/src/ui/message_actions.rs:445 app/src/ui/smart_editor.rs:41
 #: app/src/ui/tasks/menus.rs:154 app/src/ui/templates.rs:191
 #: app/src/ui/theme_gallery.rs:927
 msgid "Name"
@@ -1419,7 +1443,7 @@ msgstr "URL"
 msgid "Connect With"
 msgstr "连接方式"
 
-#: app/src/ui/assistant_mcp_prefs.rs:284 app/src/ui/message_actions.rs:429
+#: app/src/ui/assistant_mcp_prefs.rs:284 app/src/ui/message_actions.rs:447
 msgid "Command Line"
 msgstr "命令行"
 
@@ -1440,7 +1464,7 @@ msgstr "测试"
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
 #: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:3714
 #: app/src/ui/contacts/editor.rs:543 app/src/ui/contacts/editor.rs:620
-#: app/src/ui/dav_edit.rs:91 app/src/ui/message_actions.rs:473
+#: app/src/ui/dav_edit.rs:91 app/src/ui/message_actions.rs:553
 #: app/src/ui/rules.rs:693 app/src/ui/sender_prefs.rs:210
 #: app/src/ui/sender_prefs/signature.rs:87 app/src/ui/smart_editor.rs:323
 #: app/src/ui/templates.rs:234 app/src/ui/vacation.rs:42
@@ -1449,7 +1473,7 @@ msgid "Save"
 msgstr "保存"
 
 #: app/src/ui/assistant_mcp_prefs.rs:347 app/src/ui/calendar/manage.rs:666
-#: app/src/ui/message_actions.rs:475 app/src/ui/tasks/mod.rs:224
+#: app/src/ui/message_actions.rs:555 app/src/ui/tasks/mod.rs:224
 #: app/src/ui/window/cards.rs:357
 msgid "Add"
 msgstr "添加"
@@ -1470,7 +1494,7 @@ msgstr "已有其他服务器使用此名称"
 msgid "Enter a URL that starts with http:// or https://"
 msgstr "请输入以 http:// 或 https:// 开头的 URL"
 
-#: app/src/ui/assistant_mcp_prefs.rs:436 app/src/ui/message_actions.rs:521
+#: app/src/ui/assistant_mcp_prefs.rs:436 app/src/ui/message_actions.rs:601
 msgid "The command line does not read: {problem}"
 msgstr "无法解析命令行：{problem}"
 
@@ -2935,7 +2959,7 @@ msgstr[0] "已从日历中移除 {count} 个活动"
 #: app/src/ui/calendar/mod.rs:2488 app/src/ui/composer/mod.rs:1687
 #: app/src/ui/rules/run.rs:282 app/src/ui/theme_gallery.rs:465
 #: app/src/ui/undo_lane.rs:31 app/src/ui/undo_lane.rs:69
-#: app/src/ui/window.rs:4827 app/src/ui/window/cards.rs:151
+#: app/src/ui/window.rs:4836 app/src/ui/window/cards.rs:151
 #: app/src/ui/window/in_flight.rs:259 app/src/ui/window/scheduled.rs:98
 #: app/src/ui/window/shortcuts.rs:558
 msgid "Undo"
@@ -3361,7 +3385,7 @@ msgstr "静音提醒"
 msgid "Original Color"
 msgstr "原始颜色"
 
-#: app/src/ui/calendar/sidebar.rs:1711 app/src/ui/window.rs:4295
+#: app/src/ui/calendar/sidebar.rs:1711 app/src/ui/window.rs:4296
 msgid "Refresh"
 msgstr "刷新"
 
@@ -4445,7 +4469,7 @@ msgstr[0] ""
 #: app/src/ui/contacts_prefs.rs:297 app/src/ui/contacts_prefs.rs:306
 #: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:486
 #: app/src/ui/sidebar.rs:958 app/src/ui/sidebar.rs:2269
-#: app/src/ui/window.rs:4315
+#: app/src/ui/window.rs:4316
 msgid "Contacts"
 msgstr "联系人"
 
@@ -4986,9 +5010,10 @@ msgstr "一个账户中的两个联系人共用地址。合并会删除其中一
 msgid "A close name in two accounts. Linking deletes nothing."
 msgstr "两个账户中的相近名称。关联不会删除任何内容。"
 
-#: app/src/ui/contacts/side.rs:133 app/src/ui/preferences.rs:588
-#: app/src/ui/preferences.rs:595 app/src/ui/sidebar/sections.rs:28
-#: app/src/ui/smart_editor.rs:47 app/src/ui/window/customize_mailboxes.rs:638
+#: app/src/ui/contacts/side.rs:133 app/src/ui/message_actions.rs:492
+#: app/src/ui/preferences.rs:588 app/src/ui/preferences.rs:595
+#: app/src/ui/sidebar/sections.rs:28 app/src/ui/smart_editor.rs:47
+#: app/src/ui/window/customize_mailboxes.rs:638
 msgid "Accounts"
 msgstr "账号"
 
@@ -5107,7 +5132,7 @@ msgid "Export…"
 msgstr "导出…"
 
 #: app/src/ui/conversation.rs:450 app/src/ui/conversation.rs:868
-#: app/src/ui/window.rs:4325
+#: app/src/ui/window.rs:4326
 msgid "Customize Toolbar…"
 msgstr "自定义工具栏…"
 
@@ -5745,7 +5770,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "允许隐藏电子邮件地址"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4551
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4552
 msgid "Add an account first"
 msgstr "请先添加账号"
 
@@ -6244,104 +6269,108 @@ msgstr ""
 "邮件操作，请以其他方式安装 Penguin Mail。"
 
 #: app/src/ui/message_actions.rs:135 app/src/ui/message_actions.rs:137
-#: app/src/ui/message_actions.rs:493
+#: app/src/ui/message_actions.rs:573
 msgid "Add Action"
 msgstr "添加操作"
 
-#: app/src/ui/message_actions.rs:194
+#: app/src/ui/message_actions.rs:199
 msgid "Turn {action} On or Off"
 msgstr "开启或关闭 {action}"
 
-#: app/src/ui/message_actions.rs:224
+#: app/src/ui/message_actions.rs:229
 msgid "Edit {action}"
 msgstr "编辑 {action}"
 
-#: app/src/ui/message_actions.rs:234
+#: app/src/ui/message_actions.rs:239
 msgid "Remove {action}"
 msgstr "移除 {action}"
 
-#: app/src/ui/message_actions.rs:282
+#: app/src/ui/message_actions.rs:284
+msgid "Runs on new mail in every account"
+msgstr "在所有账号收到新邮件时运行"
+
+#: app/src/ui/message_actions.rs:286
+msgid "Runs on new mail in {accounts}"
+msgstr "在 {accounts} 收到新邮件时运行"
+
+#: app/src/ui/message_actions.rs:300
 msgid "It worked and asked for nothing"
 msgstr "运行成功，未提出请求"
 
-#: app/src/ui/message_actions.rs:283
+#: app/src/ui/message_actions.rs:301
 msgid "It worked and said: {said}"
 msgstr "运行成功，回复：{said}"
 
-#: app/src/ui/message_actions.rs:285
+#: app/src/ui/message_actions.rs:303
 msgid "It worked and asked for: {changes}"
 msgstr "运行成功，请求：{changes}"
 
-#: app/src/ui/message_actions.rs:289
+#: app/src/ui/message_actions.rs:307
 msgid "It worked and said: {said}. It asked for: {changes}"
 msgstr "运行成功，回复：{said}。请求：{changes}"
 
-#: app/src/ui/message_actions.rs:299
+#: app/src/ui/message_actions.rs:317
 msgid "label {label}"
 msgstr "标签 {label}"
 
-#: app/src/ui/message_actions.rs:303
+#: app/src/ui/message_actions.rs:321
 msgid "take off label {label}"
 msgstr "移除标签 {label}"
 
-#: app/src/ui/message_actions.rs:309
+#: app/src/ui/message_actions.rs:327
 msgid "{color} flag"
 msgstr "{color}旗标"
 
-#: app/src/ui/message_actions.rs:311
+#: app/src/ui/message_actions.rs:329
 msgid "take off the flag"
 msgstr "移除旗标"
 
-#: app/src/ui/message_actions.rs:315
+#: app/src/ui/message_actions.rs:333
 msgid "mark read"
 msgstr "标为已读"
 
-#: app/src/ui/message_actions.rs:316
+#: app/src/ui/message_actions.rs:334
 msgid "mark unread"
 msgstr "标为未读"
 
-#: app/src/ui/message_actions.rs:320
+#: app/src/ui/message_actions.rs:338
 msgid "draft a reply"
 msgstr "起草回复"
 
-#: app/src/ui/message_actions.rs:323
+#: app/src/ui/message_actions.rs:341
 msgid "mark as junk"
 msgstr "标记为垃圾邮件"
 
-#: app/src/ui/message_actions.rs:324
+#: app/src/ui/message_actions.rs:342
 msgid "mark as not junk"
 msgstr "标记为非垃圾邮件"
 
-#: app/src/ui/message_actions.rs:326
+#: app/src/ui/message_actions.rs:344
 msgid "move to {folder}"
 msgstr "移动到 {folder}"
 
-#: app/src/ui/message_actions.rs:329
+#: app/src/ui/message_actions.rs:347
 msgid "remind you {when}"
 msgstr "{when}提醒您"
 
-#: app/src/ui/message_actions.rs:335
+#: app/src/ui/message_actions.rs:353
 msgid "archive"
 msgstr "归档"
 
-#: app/src/ui/message_actions.rs:349
+#: app/src/ui/message_actions.rs:367
 msgid ""
 "Open a conversation in the window first, to test with its newest message"
 msgstr "请先在窗口中打开一个会话，以便用其最新邮件测试"
 
-#: app/src/ui/message_actions.rs:361
+#: app/src/ui/message_actions.rs:379
 msgid "Testing {action}…"
 msgstr "正在测试 {action}…"
 
-#: app/src/ui/message_actions.rs:382
+#: app/src/ui/message_actions.rs:400
 msgid "the message is gone"
 msgstr "邮件已不存在"
 
-#: app/src/ui/message_actions.rs:394
-msgid "Could not run {action}: {reason}"
-msgstr "无法运行 {action}：{reason}"
-
-#: app/src/ui/message_actions.rs:422
+#: app/src/ui/message_actions.rs:440
 msgid ""
 "The command runs on this computer with no shell, as in file-message --to "
 "support %f. Put NAME=value in front for the environment. Exit status 0 means "
@@ -6350,7 +6379,42 @@ msgstr ""
 "命令在本机运行，不经过 shell，例如 file-message --to support %f。在前面写 "
 "NAME=value 设置环境变量。退出状态 0 表示成功。"
 
-#: app/src/ui/message_actions.rs:438
+#: app/src/ui/message_actions.rs:455
+msgid "Runs On"
+msgstr "运行时机"
+
+#: app/src/ui/message_actions.rs:458
+msgid "Message Menus"
+msgstr "邮件菜单"
+
+#: app/src/ui/message_actions.rs:459
+msgid "List it in a message's menu and the More menu"
+msgstr "在邮件菜单和“更多”菜单中显示"
+
+#: app/src/ui/message_actions.rs:463
+msgid "New Mail"
+msgstr "新邮件"
+
+#: app/src/ui/message_actions.rs:465
+msgid "Hand it each new message in the inbox while Penguin Mail runs"
+msgstr "Penguin Mail 运行时，将收件箱中的每封新邮件交给它"
+
+#. Each choice of the Accounts row and the accounts it stands for: all
+#. of them first, then each one.
+#: app/src/ui/message_actions.rs:471 app/src/ui/smart_editor.rs:43
+#: app/src/ui/smart_editor.rs:206
+msgid "All Accounts"
+msgstr "所有账号"
+
+#: app/src/ui/message_actions.rs:500
+msgid ""
+"Anyone can send mail that reaches this program. If it is an AI agent, what a "
+"message says can steer it, so give it only the tools the job needs."
+msgstr ""
+"任何人都能发送会到达此程序的邮件。如果它是 AI 代理，邮件内容可能左右它，因此"
+"只给它完成工作所需的工具。"
+
+#: app/src/ui/message_actions.rs:517
 msgid ""
 "Hands the newest message of the open conversation to the program with the "
 "event test, and shows what it answered. Nothing it asks for is done."
@@ -6358,25 +6422,29 @@ msgstr ""
 "以 test 事件将打开会话中的最新邮件交给程序，并显示它的回复。不会执行它请求的"
 "任何操作。"
 
-#: app/src/ui/message_actions.rs:443
+#: app/src/ui/message_actions.rs:522
 msgid "Send Test Message"
 msgstr "发送测试邮件"
 
-#: app/src/ui/message_actions.rs:455
+#: app/src/ui/message_actions.rs:534
 msgid "Test Result"
 msgstr "测试结果"
 
-#: app/src/ui/message_actions.rs:491
+#: app/src/ui/message_actions.rs:571
 msgid "Edit Action"
 msgstr "编辑操作"
 
-#: app/src/ui/message_actions.rs:508
+#: app/src/ui/message_actions.rs:588
 msgid "Give the action a name"
 msgstr "请为操作命名"
 
-#: app/src/ui/message_actions.rs:517
+#: app/src/ui/message_actions.rs:597
 msgid "Another action has that name"
 msgstr "已有其他操作使用此名称"
+
+#: app/src/ui/message_actions.rs:606
+msgid "Turn on Message Menus or New Mail"
+msgstr "请打开“邮件菜单”或“新邮件”"
 
 #: app/src/ui/mod.rs:333
 msgid "Discard Changes?"
@@ -6537,11 +6605,6 @@ msgstr "未验证"
 #: app/src/ui/preferences.rs:137 app/src/ui/window/shortcuts.rs:266
 msgid "Reading"
 msgstr "阅读"
-
-#: app/src/ui/preferences.rs:142 app/src/ui/rules/run.rs:36
-#: app/src/ui/smart_editor.rs:119
-msgid "Inbox"
-msgstr "收件箱"
 
 #: app/src/ui/preferences.rs:146
 msgid "Group Messages into Conversations"
@@ -6818,7 +6881,7 @@ msgid ""
 "A notification before each event, at the times the event or its calendar sets"
 msgstr "依活动或日历设置的时间，在每个活动开始前通知"
 
-#: app/src/ui/preferences.rs:554 app/src/ui/window.rs:4299
+#: app/src/ui/preferences.rs:554 app/src/ui/window.rs:4300
 msgid "Show Declined Events"
 msgstr "显示已拒绝的活动"
 
@@ -7388,7 +7451,7 @@ msgstr "此账号"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:4332 app/src/ui/window/shortcuts.rs:733
+#: app/src/ui/window.rs:4333 app/src/ui/window/shortcuts.rs:733
 msgid "Preferences"
 msgstr "首选项"
 
@@ -8205,7 +8268,7 @@ msgstr "自动回复…"
 msgid "Rules…"
 msgstr "规则…"
 
-#: app/src/ui/sidebar.rs:2890 app/src/ui/window.rs:4318
+#: app/src/ui/sidebar.rs:2890 app/src/ui/window.rs:4319
 msgid "Hide My Email…"
 msgstr "隐藏电子邮件地址…"
 
@@ -8271,10 +8334,6 @@ msgstr "收藏夹"
 #: app/src/ui/window/customize_mailboxes.rs:597
 msgid "Smart Mailboxes"
 msgstr "智能邮箱"
-
-#: app/src/ui/smart_editor.rs:43 app/src/ui/smart_editor.rs:206
-msgid "All Accounts"
-msgstr "所有账号"
 
 #: app/src/ui/smart_editor.rs:59
 msgid "Match"
@@ -8529,7 +8588,7 @@ msgstr "无法保存任务：{reason}"
 msgid "Added “{title}”"
 msgstr "已添加「{title}」"
 
-#: app/src/ui/tasks/mod.rs:1163 app/src/ui/window.rs:4867
+#: app/src/ui/tasks/mod.rs:1163 app/src/ui/window.rs:4876
 msgid "Done: “{title}”"
 msgstr "已完成：「{title}」"
 
@@ -9616,81 +9675,81 @@ msgstr "已移除 {account}"
 msgid "Could not remove {account}: {reason}"
 msgstr "无法移除 {account}：{reason}"
 
-#: app/src/ui/window.rs:4308 app/src/ui/window.rs:4408
+#: app/src/ui/window.rs:4309 app/src/ui/window.rs:4409
 msgid "Assistant"
 msgstr "助手"
 
-#: app/src/ui/window.rs:4316
+#: app/src/ui/window.rs:4317
 msgid "Add Account…"
 msgstr "添加账号…"
 
-#: app/src/ui/window.rs:4317
+#: app/src/ui/window.rs:4318
 msgid "New Smart Mailbox…"
 msgstr "新建智能邮箱…"
 
-#: app/src/ui/window.rs:4329
+#: app/src/ui/window.rs:4330
 msgid "Customize Mailboxes…"
 msgstr "自定义邮箱…"
 
-#: app/src/ui/window.rs:4333 app/src/ui/window/shortcuts.rs:1078
+#: app/src/ui/window.rs:4334 app/src/ui/window/shortcuts.rs:1078
 msgid "Keyboard Shortcuts"
 msgstr "键盘快捷键"
 
-#: app/src/ui/window.rs:4342 app/src/ui/window.rs:4344
+#: app/src/ui/window.rs:4343 app/src/ui/window.rs:4345
 msgid "Main Menu"
 msgstr "主菜单"
 
-#: app/src/ui/window.rs:4420 app/src/ui/window.rs:4421
+#: app/src/ui/window.rs:4421 app/src/ui/window.rs:4422
 msgid "Dock"
 msgstr "固定到主窗口"
 
-#: app/src/ui/window.rs:4501
+#: app/src/ui/window.rs:4502
 msgid "Open a conversation first."
 msgstr "请先打开一个会话。"
 
-#: app/src/ui/window.rs:4552
+#: app/src/ui/window.rs:4553
 msgid "Add a mail account first"
 msgstr "请先添加邮件账号"
 
-#: app/src/ui/window.rs:4800
+#: app/src/ui/window.rs:4809
 msgid "Sent. Task done: {task}"
 msgstr "已发送。任务已完成：{task}"
 
-#: app/src/ui/window.rs:4804
+#: app/src/ui/window.rs:4813
 msgid "Sent. {count} task done"
 msgid_plural "Sent. {count} tasks done"
 msgstr[0] "已发送。{count} 项任务已完成"
 
-#: app/src/ui/window.rs:5008
+#: app/src/ui/window.rs:5017
 msgid "The message did not load, so there is nothing to reply to yet"
 msgstr "邮件未能加载，所以暂时没有可回复的内容"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:5120
+#: app/src/ui/window.rs:5129
 msgid "The calendar and contacts of {account} are connected."
 msgstr "{account} 的日历和联系人已连接。"
 
-#: app/src/ui/window.rs:5236
+#: app/src/ui/window.rs:5245
 msgid "Open a message from the person first"
 msgstr "请先打开此人的邮件"
 
-#: app/src/ui/window.rs:5427
+#: app/src/ui/window.rs:5436
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "重新启动后，Penguin Mail 会显示新的语言"
 
-#: app/src/ui/window.rs:5429 app/src/update/mod.rs:143
+#: app/src/ui/window.rs:5438 app/src/update/mod.rs:143
 msgid "Restart"
 msgstr "重新启动"
 
-#: app/src/ui/window.rs:5494
+#: app/src/ui/window.rs:5503
 msgid "Show Rules"
 msgstr "显示规则"
 
-#: app/src/ui/window.rs:5520
+#: app/src/ui/window.rs:5529
 msgid "Messages That Will Not Download"
 msgstr "无法下载的邮件"
 
-#: app/src/ui/window.rs:5522
+#: app/src/ui/window.rs:5531
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -10092,10 +10151,6 @@ msgstr "正在运行 {action}…"
 #: app/src/ui/window/message_actions.rs:182
 msgid "{action} is done"
 msgstr "{action} 已完成"
-
-#: app/src/ui/window/message_actions.rs:278
-msgid "{action} found no label or folder named “{name}”"
-msgstr "{action} 找不到名为「{name}」的标签或文件夹"
 
 #: app/src/ui/window/message_actions.rs:371
 msgid "Could not open the reply: {reason}"
@@ -17825,6 +17880,5 @@ msgstr "移至 {folder}"
 #~ msgstr "{calendar}（{account}）"
 
 #, fuzzy
-#~| msgid "Looking Up…"
 #~ msgid "Looking…"
 #~ msgstr "正在查找…"

@@ -17,7 +17,7 @@ use mailrs_client::message_actions::{self, Destination, Event, Facts, Leave, Out
 use mailrs_client::offered::Filing;
 use mailrs_client::open_thread::{Answering, BodyState};
 use mailrs_domain::translate::{fill, gettext, with_reason};
-use mailrs_domain::{AccountId, Label, LabelKind, MessageMeta, Role, Target};
+use mailrs_domain::{AccountId, Label, MessageMeta, Role, Target};
 use mailrs_sync::TriageAction;
 
 use super::MainWindow;
@@ -72,7 +72,7 @@ impl MainWindow {
         let Some(action) = self.settings_with(|s| {
             s.message_actions
                 .iter()
-                .find(|action| action.name == name && action.enabled)
+                .find(|action| action.name == name && action.listed())
                 .cloned()
         }) else {
             return;
@@ -378,8 +378,6 @@ impl MainWindow {
 
     /// The label or folder of the person's own that `name` names.
     fn label_named(&self, account_id: AccountId, name: &str) -> Option<Label> {
-        self.labels_of(account_id)
-            .into_iter()
-            .find(|label| label.kind == LabelKind::User && label.name.eq_ignore_ascii_case(name))
+        message_actions::label_named(&self.labels_of(account_id), name).cloned()
     }
 }

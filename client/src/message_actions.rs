@@ -15,25 +15,42 @@
 //! would. The reply is read as untrusted: keys outside the list are left
 //! out with a line in the log, and none of them can run anything.
 //!
-//! A program never outlives the window that started it: [`stop_all`] ends
-//! every run, with the processes it started, and takes its file away. A
-//! file a crash left behind goes at the next start, in [`sweep`].
+//! New mail can run an action too, with nobody watching. Those runs go one
+//! after another, never on old mail ([`fresh`]), and their replies change
+//! mail through the engine ([`changes`]), since no window need be open.
+//!
+//! A program a person started never outlives the window: [`stop_picked`]
+//! ends those runs, with the processes they started, and takes their files
+//! away. One that new mail started goes on in the tray until the app
+//! quits, in [`stop_all`]. A file a crash left behind goes at the next
+//! start, in [`sweep`].
 
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
-use mailrs_domain::{Address, EpochMillis, FlagColor, MessageMeta, Role};
+use mailrs_domain::{Address, EpochMillis, FlagColor, Label, LabelKind, MessageMeta, Role};
+use mailrs_sync::{MailAction, TriageAction};
 use serde_json::Value;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWriteExt};
 
 use crate::assistant::run::future_instant;
+use crate::offered::Filing;
 use crate::packaging::Packaging;
 pub use crate::settings::message_actions::MessageAction;
 
 /// How long a program may take before the app stops it and says so.
 pub const TIMEOUT: Duration = Duration::from_secs(120);
+
+/// How many runs new mail may leave waiting for their turn. Mail past it
+/// is left out, so a flood of it cannot keep programs running for days.
+pub const MOST_WAITING: usize = 200;
+
+/// How old a new message may be to run an action. An account catching up
+/// after a week away still counts, and old mail that turns up in an inbox,
+/// such as an archive somebody imports, does not.
+const FRESH: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 
 /// The word, or part of a word, that stands for the message's file.
 const FILE: &str = "%f";
@@ -76,6 +93,8 @@ pub enum Event {
     /// The person picks the action from a message's menu, the More menu or
     /// a list row's menu.
     Menu,
+    /// A new message is in an inbox once the local rules had it.
+    NewMail,
     /// The person presses Send Test Message in the action's dialog. The
     /// reply changes nothing.
     Test,
@@ -86,6 +105,7 @@ impl Event {
     pub fn name(self) -> &'static str {
         match self {
             Event::Menu => "menu",
+            Event::NewMail => "new_mail",
             Event::Test => "test",
         }
     }
@@ -256,13 +276,16 @@ pub enum Outcome {
 /// The programs running now, for [`stop_all`].
 static RUNNING: Mutex<Running> = Mutex::new(Running {
     stops: 0,
+    quits: 0,
     programs: Vec::new(),
 });
 
 struct Running {
-    /// How often [`stop_all`] was called, which tells a run asked for
-    /// before the last time from one asked for since.
+    /// How often the runs a person started were stopped, which tells one
+    /// asked for before the last time from one asked for since.
     stops: u64,
+    /// The same for every run, whatever started it.
+    quits: u64,
     programs: Vec<Program>,
 }
 
@@ -270,6 +293,8 @@ struct Program {
     /// Its process id, and on Unix its process group's.
     id: u32,
     file: PathBuf,
+    /// A person started it, rather than new mail.
+    picked: bool,
 }
 
 fn running() -> MutexGuard<'static, Running> {
@@ -278,15 +303,36 @@ fn running() -> MutexGuard<'static, Running> {
         .unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
-/// Leave to run programs until the next [`stop_all`]. Taken when the
-/// person asks for a run, so a selection still being worked through when
-/// the window closes starts no more of them.
+/// Leave to run programs, until they are next stopped. Taken when a run
+/// is asked for, so a selection still being worked through when the
+/// window closes starts no more of them.
 #[derive(Debug, Clone, Copy)]
-pub struct Leave(u64);
+pub struct Leave {
+    /// `None` for a run of new mail, which the window's closing leaves be.
+    stops: Option<u64>,
+    quits: u64,
+}
 
 impl Leave {
+    /// For a run a person asks for: until the window closes.
     pub fn now() -> Leave {
-        Leave(running().stops)
+        let running = running();
+        Leave {
+            stops: Some(running.stops),
+            quits: running.quits,
+        }
+    }
+
+    /// For a run new mail starts: until the app quits.
+    pub fn until_quit() -> Leave {
+        Leave {
+            stops: None,
+            quits: running().quits,
+        }
+    }
+
+    fn holds(self, running: &Running) -> bool {
+        self.quits == running.quits && self.stops.is_none_or(|stops| stops == running.stops)
     }
 }
 
@@ -295,10 +341,25 @@ impl Leave {
 /// about to exit.
 pub fn stop_all() {
     let mut running = running();
+    running.quits += 1;
+    running.stop(|_| true);
+}
+
+/// Ends the programs a person started, as [`stop_all`] ends every one, and
+/// leaves the ones new mail started: the window closed, and the app may
+/// stay in the tray.
+pub fn stop_picked() {
+    let mut running = running();
     running.stops += 1;
-    for program in running.programs.drain(..) {
-        kill(program.id);
-        let _ = std::fs::remove_file(&program.file);
+    running.stop(|program| program.picked);
+}
+
+impl Running {
+    fn stop(&mut self, which: impl Fn(&Program) -> bool) {
+        for program in self.programs.extract_if(.., |program| which(program)) {
+            kill(program.id);
+            let _ = std::fs::remove_file(&program.file);
+        }
     }
 }
 
@@ -387,7 +448,7 @@ pub async fn run(
         // Held from the check to the entry, so `stop_all` either keeps the
         // program from starting or finds it in the list.
         let mut running = running();
-        if running.stops != leave.0 {
+        if !leave.holds(&running) {
             return Outcome::Stopped;
         }
         #[allow(unused_mut)]
@@ -409,6 +470,7 @@ pub async fn run(
         running.programs.push(Program {
             id,
             file: file.path.clone(),
+            picked: leave.stops.is_some(),
         });
         (child, id)
     };
@@ -616,6 +678,80 @@ impl Reply {
         junk.or_else(|| self.move_to.as_deref().map(Destination::Named))
             .or_else(|| self.remind.map(Destination::Later))
             .or_else(|| self.archive.then_some(Destination::Archive))
+    }
+}
+
+/// Whether `message` is new enough at `now` for new mail to run an action
+/// on it, and still where new mail lands.
+pub fn fresh(message: &MessageMeta, now: EpochMillis) -> bool {
+    message.in_role(Role::Inbox) && now - message.date <= FRESH.as_millis() as EpochMillis
+}
+
+/// The label or folder of the person's own in `labels` that `name` names.
+pub fn label_named<'a>(labels: &'a [Label], name: &str) -> Option<&'a Label> {
+    labels
+        .iter()
+        .find(|label| label.kind == LabelKind::User && label.name.eq_ignore_ascii_case(name))
+}
+
+/// What a reply asks for, as changes the engine makes with no window open.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Changes {
+    /// In the order to make them.
+    pub actions: Vec<MailAction>,
+    /// The names the account has no label or folder for.
+    pub missing: Vec<String>,
+}
+
+/// What `reply` asks for on a new message in the inbox of an account with
+/// these `labels`, which `filing` says are labels or folders. A draft is
+/// left out: mail from a stranger must not open a window by itself. So is
+/// not junk, since a message in the inbox is none.
+pub fn changes(reply: &Reply, labels: &[Label], filing: Filing) -> Changes {
+    let mut changes = Changes::default();
+    let named = |name: &str| label_named(labels, name).map(|label| label.id.clone());
+    let label_of = |name: &str| named(name).filter(|_| filing == Filing::Labels);
+    if let Some(name) = &reply.label {
+        match label_of(name) {
+            Some(id) => changes.triage(TriageAction::AddLabel(id)),
+            None => changes.missing.push(name.clone()),
+        }
+    }
+    if let Some(name) = &reply.remove_label {
+        match label_of(name) {
+            Some(id) => changes.triage(TriageAction::RemoveLabel(id)),
+            None => changes.missing.push(name.clone()),
+        }
+    }
+    if let Some(color) = reply.flag {
+        changes.actions.push(MailAction::Flag(color));
+    }
+    match reply.mark_read {
+        Some(true) => changes.triage(TriageAction::MarkRead),
+        Some(false) => changes.triage(TriageAction::MarkUnread),
+        None => {}
+    }
+    match reply.destination() {
+        Some(Destination::Junk) => changes.triage(TriageAction::Junk),
+        Some(Destination::Named(name)) => match (named(name), filing) {
+            // Out of the inbox and under the label, as a drop on it does.
+            (Some(id), Filing::Labels) => {
+                changes.triage(TriageAction::AddLabel(id));
+                changes.triage(TriageAction::Archive);
+            }
+            (Some(id), _) => changes.triage(TriageAction::MoveTo(id)),
+            (None, _) => changes.missing.push(name.to_string()),
+        },
+        Some(Destination::Later(at)) => changes.actions.push(MailAction::Remind { at }),
+        Some(Destination::Archive) => changes.triage(TriageAction::Archive),
+        Some(Destination::NotJunk) | None => {}
+    }
+    changes
+}
+
+impl Changes {
+    fn triage(&mut self, action: TriageAction) {
+        self.actions.push(MailAction::Triage(action));
     }
 }
 
@@ -1156,6 +1292,28 @@ mod tests {
         }
 
         #[tokio::test]
+        async fn closing_the_window_leaves_a_run_new_mail_started() {
+            let _alone = ONE_AT_A_TIME.lock().await;
+            let folder = tempfile::tempdir().unwrap();
+            let start = |leave| {
+                let (action, folder) = (action("sleep", &["30"]), folder.path().to_path_buf());
+                tokio::spawn(
+                    async move { run(&action, b"", &facts(), &folder, TIMEOUT, leave).await },
+                )
+            };
+            let (picked, new_mail) = (start(Leave::now()), start(Leave::until_quit()));
+            while running().programs.len() < 2 {
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+            stop_picked();
+            assert_eq!(picked.await.unwrap(), Outcome::Stopped);
+            assert_eq!(running().programs.len(), 1);
+            assert!(!new_mail.is_finished());
+            stop_all();
+            assert_eq!(new_mail.await.unwrap(), Outcome::Stopped);
+        }
+
+        #[tokio::test]
         async fn stopping_ends_a_run_and_refuses_the_ones_asked_for_before() {
             let _alone = ONE_AT_A_TIME.lock().await;
             let before = Leave::now();
@@ -1175,6 +1333,57 @@ mod tests {
                 Outcome::Done(Reply::default())
             );
         }
+    }
+
+    #[test]
+    fn only_recent_mail_in_the_inbox_counts_as_new() {
+        const DAY: EpochMillis = 24 * 60 * 60 * 1000;
+        let mut message = meta("m1");
+        message.roles = vec![Role::Inbox];
+        assert!(fresh(&message, message.date + DAY));
+        assert!(!fresh(&message, message.date + 8 * DAY), "old mail");
+        message.roles = vec![Role::Archive];
+        assert!(!fresh(&message, message.date), "filed since");
+    }
+
+    #[test]
+    fn a_reply_to_new_mail_becomes_changes_the_engine_makes() {
+        let label = |id: &str, name: &str| Label {
+            role: None,
+            account_id: 1,
+            id: id.to_string(),
+            name: name.to_string(),
+            kind: LabelKind::User,
+            color: None,
+        };
+        let labels = [label("L1", "Work"), label("L2", "Cases")];
+        let triage = MailAction::Triage;
+        let reply = read_reply(
+            r#"{"label": "work", "remove_label": "Gone", "flag": "none", "mark_read": true, "move": "Cases", "draft_reply": "Hi"}"#,
+        );
+        let made = changes(&reply, &labels, Filing::Labels);
+        assert_eq!(
+            made.actions,
+            vec![
+                triage(TriageAction::AddLabel("L1".into())),
+                MailAction::Flag(None),
+                triage(TriageAction::MarkRead),
+                triage(TriageAction::AddLabel("L2".into())),
+                triage(TriageAction::Archive),
+            ]
+        );
+        assert_eq!(made.missing, vec!["Gone"]);
+        let made = changes(&reply, &labels, Filing::Folders);
+        assert_eq!(
+            made.actions.last(),
+            Some(&triage(TriageAction::MoveTo("L2".into())))
+        );
+        assert_eq!(made.missing, vec!["work", "Gone"], "folders are no labels");
+        let not_junk = read_reply(r#"{"junk": false, "archive": true}"#);
+        assert_eq!(
+            changes(&not_junk, &labels, Filing::Labels),
+            Changes::default()
+        );
     }
 
     #[test]

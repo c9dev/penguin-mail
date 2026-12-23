@@ -1533,7 +1533,7 @@ impl MainWindow {
         self.redraw_notices();
     }
 
-    fn toast(&self, text: &str) {
+    pub(crate) fn toast(&self, text: &str) {
         self.toast_overlay().add_toast(
             adw::Toast::builder()
                 .title(toast_title(text))
@@ -4275,8 +4275,9 @@ impl MainWindow {
                 win.dock_assistant(false);
                 win.conversation.stop_rendering();
                 win.previews.forget_decrypted();
-                // Nobody is left to read how a message action went.
-                mailrs_client::message_actions::stop_all();
+                // Nobody is left to read how a message action they picked
+                // went. The ones new mail runs go on in the tray.
+                mailrs_client::message_actions::stop_picked();
                 // A held calendar change whose Undo toast is still up
                 // must not vanish with the window: nothing else would
                 // queue it (AGENTS.md "Late answers", carried from Task 4).
@@ -4609,6 +4610,8 @@ impl MainWindow {
     /// (see `ui::add_account::preview`), `MAILRS_DEMO_FIRST_RUN` shows the
     /// first-run page over the sample accounts, and
     /// `MAILRS_DEMO_PREFERENCES` opens Preferences on a page by name,
+    /// `MAILRS_DEMO_NEW_MAIL` hands the messages it lists, by id with
+    /// commas between, to the message actions as new mail,
     /// and `MAILRS_DEMO_ACTION` activates a window action such as
     /// `shortcuts`, or one with a target such as `account-rules(int64
     /// 1)`. With a thread to open, the action waits for it, so
@@ -4635,6 +4638,12 @@ impl MainWindow {
             }
             if let Ok(page) = std::env::var("MAILRS_DEMO_PREFERENCES") {
                 this.show_preferences_page(&page);
+            }
+            if let (Ok(ids), Some(app)) =
+                (std::env::var("MAILRS_DEMO_NEW_MAIL"), this.app.upgrade())
+            {
+                let ids: Vec<String> = ids.split(',').map(str::to_string).collect();
+                app.demo_new_mail(&ids);
             }
             if let Ok(mode) = std::env::var("MAILRS_DEMO_TASKS") {
                 let tasks = Rc::clone(&this.tasks);
