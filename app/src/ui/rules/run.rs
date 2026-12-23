@@ -132,19 +132,27 @@ impl Rules {
         toolbar.add_top_bar(&header);
         toolbar.set_content(Some(&page));
         toolbar.add_bottom_bar(&bar);
-        self.nav.push(
-            &adw::NavigationPage::builder()
-                .title(&title)
-                .tag("run-rules")
-                .child(&toolbar)
-                .build(),
-        );
+        let shown = adw::NavigationPage::builder()
+            .title(&title)
+            .tag("run-rules")
+            .child(&toolbar)
+            .build();
+        self.nav.push(&shown);
 
         let run = Rc::new(Run {
             progress: RefCell::new(Arc::default()),
             plan: RefCell::new(None),
             generation: Cell::new(0),
             running: Cell::new(false),
+        });
+        // Escape leaves the page too, and a check still going must not come
+        // back to close whatever is open by then.
+        shown.connect_hidden({
+            let run = Rc::clone(&run);
+            move |_| {
+                run.progress.borrow().cancel.store(true, Ordering::Relaxed);
+                run.generation.set(run.generation.get() + 1);
+            }
         });
         let rows: Rc<RefCell<Vec<gtk::Widget>>> = Rc::default();
         let check = {
@@ -222,7 +230,7 @@ impl Rules {
                 }
             });
         }
-        let this = Rc::clone(self);
+        let (this, shown) = (Rc::clone(self), shown.downgrade());
         go.connect_clicked(move |go| {
             let Some(plan) = run.plan.borrow_mut().take() else {
                 return;
@@ -230,6 +238,12 @@ impl Rules {
             go.set_sensitive(false);
             folder.set_sensitive(false);
             run.running.set(true);
+            // Until it ends only Cancel leaves: the page closes itself then,
+            // and its Undo needs the dialog.
+            if let Some(shown) = shown.upgrade() {
+                shown.set_can_pop(false);
+            }
+            this.dialog.set_can_close(false);
             let progress: Arc<Progress> = Arc::default();
             *run.progress.borrow_mut() = Arc::clone(&progress);
             bar.set_fraction(0.0);
@@ -249,6 +263,7 @@ impl Rules {
             glib::spawn_future_local(async move {
                 let done = this.core.apply_rules(plan, progress).await;
                 bar.set_visible(false);
+                this.dialog.set_can_close(true);
                 this.nav.pop();
                 this.ran(done);
             });

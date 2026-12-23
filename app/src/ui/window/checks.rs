@@ -8,7 +8,7 @@ use adw::prelude::*;
 use gtk::gdk;
 use mailrs_client::open_thread::OpenThread;
 use mailrs_client::settings::Space;
-use mailrs_domain::Target;
+use mailrs_domain::{Target, ThreadSummary};
 
 use super::{MainWindow, Reveal};
 use crate::ui::conversation::ConversationView;
@@ -45,6 +45,7 @@ pub(crate) async fn run() {
     a_click_on_mail_brings_the_mail_space_up(&win).await;
     a_thread_no_row_holds_still_opens(&win).await;
     leaving_the_queue_keeps_what_was_opened_since(&win);
+    going_back_drops_the_conversation_on_its_way(&win);
     a_question_comes_up_over_the_window_of_its_view(&win);
     win.window.destroy();
 }
@@ -117,6 +118,22 @@ fn leaving_the_queue_keeps_what_was_opened_since(win: &std::rc::Rc<MainWindow>) 
         win.conversation.read(|_| ()).is_none(),
         "its own message stays"
     );
+}
+
+/// Down and Up again before the next conversation loaded: Archive must reach
+/// the one on screen.
+fn going_back_drops_the_conversation_on_its_way(win: &std::rc::Rc<MainWindow>) {
+    win.conversation.show(opened("a"), false);
+    let ticket = win.conversation.start_loading();
+    win.conversation.loading_thread(Target::thread(1, "b"));
+    win.open_thread(ThreadSummary {
+        account_id: 1,
+        id: "a".into(),
+        ..ThreadSummary::default()
+    });
+    assert_eq!(win.conversation.loading_target(), None);
+    assert!(!win.conversation.still_loading(ticket), "b still comes up");
+    win.conversation.leave();
 }
 
 /// A question about a conversation in a window of its own comes up over

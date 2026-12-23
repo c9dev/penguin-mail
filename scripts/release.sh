@@ -51,6 +51,9 @@ push_release() {
     echo "  https://github.com/c9dev/penguin-mail/actions/workflows/release.yml"
     echo "The apt, dnf and Flatpak repositories update from that release."
     echo
+    echo "Once the release is out, point Homebrew and Scoop at it and merge the result:"
+    echo "  scripts/brew-cask.sh $version && scripts/scoop-manifest.sh $version"
+    echo
     echo "Flathub builds from its own repository, so update it by hand:"
     echo "  scripts/flatpak-sources.sh --flathub v$version <dir>"
     echo "then copy the three files into a checkout of"
