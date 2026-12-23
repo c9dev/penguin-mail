@@ -1134,98 +1134,82 @@ fn prefixed(prefix: &str, subject: &str, existing: &[&str]) -> String {
     }
 }
 
+/// What the app reads beyond plain CommonMark.
+const MARKDOWN: Options = Options::ENABLE_TABLES.union(Options::ENABLE_STRIKETHROUGH);
+
 /// `text` as a Markdown quote that reads back as the same words. What a
 /// line says is escaped, so `5*3` and `2. Mahnung` stay as written; the
 /// marks it opens with stay Markdown, so an earlier quote's `>` lines are
 /// quoted again as a level deeper and a `- ` item stays an item.
 fn quote(text: &str) -> String {
-    let mut place = QuotePlace::default();
-    text.trim_end()
-        .lines()
-        .map(|line| match line.is_empty() {
-            true => {
-                place.after_blank = true;
-                ">".to_string()
-            }
-            false => format!("> {}", marked_up(line, &mut place)),
-        })
-        .collect::<Vec<_>>()
-        .join("\n")
-}
-
-/// Where the line before left off, which decides whether Markdown reads an
-/// indented line as code. Code shows its backslashes, so nothing in it is
-/// escaped.
-struct QuotePlace {
-    /// Nothing, a blank line or code came before, not words.
-    after_blank: bool,
-    /// How many `>` marks the line before opened with.
-    depth: usize,
-    /// Inside a `- ` item, whose own words are indented by two.
-    in_item: bool,
-}
-
-impl Default for QuotePlace {
-    fn default() -> QuotePlace {
-        QuotePlace {
-            after_blank: true,
-            depth: 0,
-            in_item: false,
-        }
-    }
+    let lines = text.trim_end().lines().map(|line| {
+        let (escaped, raw) = marked_up(line);
+        (
+            format!("> {escaped}").trim_end().to_string(),
+            format!("> {raw}"),
+        )
+    });
+    code_as_written(lines.collect())
 }
 
 /// One line of a quote as Markdown: its leading `>` marks, its indent and a
-/// `- ` item mark as they are, the words after them escaped.
-fn marked_up(line: &str, place: &mut QuotePlace) -> String {
+/// `- ` item mark as they are, the words after them escaped. Beside it, the
+/// same line with the words as they arrived.
+fn marked_up(line: &str) -> (String, String) {
     let mut rest = line;
     let mut out = String::new();
-    let mut depth = 0;
     while let Some(after) = rest.strip_prefix('>') {
         out.push_str("> ");
         rest = after.strip_prefix(' ').unwrap_or(after);
-        depth += 1;
     }
-    if depth > place.depth {
-        // A deeper quote is a block of its own.
-        *place = QuotePlace::default();
-    }
-    place.depth = depth;
+    let raw = format!("{out}{rest}");
     let words = rest.trim_start_matches([' ', '\t']);
-    let indent = &rest[..rest.len() - words.len()];
-    if words.is_empty() {
-        place.after_blank = true;
-        return out.trim_end_matches(' ').to_string();
-    }
-    let width = indent_width(indent, 2 * (depth + 1));
-    if place.after_blank && width < 2 {
-        place.in_item = false;
-    }
-    let code_from = if place.in_item { 6 } else { 4 };
-    if place.after_blank && width >= code_from {
-        out.push_str(rest);
-        return out.trim_end_matches(' ').to_string();
-    }
-    place.after_blank = false;
-    out.push_str(indent);
-    let mut words = words;
-    if let Some(item) = words.strip_prefix("- ") {
-        out.push_str("- ");
-        words = item;
-        place.in_item = true;
-    }
+    out.push_str(&rest[..rest.len() - words.len()]);
+    let words = match words.strip_prefix("- ") {
+        Some(item) => {
+            out.push_str("- ");
+            item
+        }
+        None => words,
+    };
     escape_words(words, &mut out);
-    out.trim_end_matches(' ').to_string()
+    (out.trim_end_matches(' ').to_string(), raw)
 }
 
-/// How many columns `indent` takes when it starts at `column`. A tab goes
-/// to the next multiple of four, counted from the start of the line.
-fn indent_width(indent: &str, column: usize) -> usize {
-    let end = indent.chars().fold(column, |at, c| match c {
-        '\t' => at / 4 * 4 + 4,
-        _ => at + 1,
-    });
-    end - column
+/// The escaped lines as one text, with the lines Markdown reads as indented
+/// code put back as they arrived, since code shows its backslashes. The
+/// parser says which those are: a guess that took a paragraph for code
+/// would let the sender's own markup through. Only the indent makes such a
+/// line code, so putting its words back leaves it code.
+fn code_as_written(lines: Vec<(String, String)>) -> String {
+    let mut starts = Vec::with_capacity(lines.len());
+    let mut whole = String::new();
+    for (escaped, _) in &lines {
+        starts.push(whole.len());
+        whole.push_str(escaped);
+        whole.push('\n');
+    }
+    let line_at = |at: usize| starts.partition_point(|start| *start <= at) - 1;
+    let mut code = vec![false; lines.len()];
+    let mut inside = false;
+    for (event, range) in Parser::new_ext(&whole, MARKDOWN).into_offset_iter() {
+        match event {
+            Event::Start(pulldown_cmark::Tag::CodeBlock(kind)) => {
+                inside = matches!(kind, pulldown_cmark::CodeBlockKind::Indented);
+            }
+            Event::End(pulldown_cmark::TagEnd::CodeBlock) => inside = false,
+            Event::Text(_) if inside && !range.is_empty() => {
+                code[line_at(range.start)..=line_at(range.end - 1)].fill(true);
+            }
+            _ => {}
+        }
+    }
+    lines
+        .into_iter()
+        .zip(code)
+        .map(|((escaped, raw), code)| if code { raw } else { escaped })
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 /// `words` with what Markdown would read as syntax escaped, and little
@@ -1279,21 +1263,11 @@ fn plain_quote(markdown: &str) -> String {
 /// The Markdown for a quote read back from the plain text of a saved
 /// draft: the lines that begin with `>` marked up again, the rest as is.
 fn requote(plain: &str) -> String {
-    let mut place = QuotePlace::default();
-    plain
-        .lines()
-        .map(|line| match line.strip_prefix('>') {
-            Some(rest) => {
-                let rest = marked_up(rest.strip_prefix(' ').unwrap_or(rest), &mut place);
-                format!("> {rest}").trim_end_matches(' ').to_string()
-            }
-            None => {
-                place = QuotePlace::default();
-                line.to_string()
-            }
-        })
-        .collect::<Vec<_>>()
-        .join("\n")
+    let lines = plain.lines().map(|line| match line.starts_with('>') {
+        true => marked_up(line),
+        false => (line.to_string(), line.to_string()),
+    });
+    code_as_written(lines.collect())
 }
 
 /// Message ids of the thread up to and including `original`.
@@ -1658,8 +1632,7 @@ pub use mailrs_mime::html::html_to_text;
 /// would in any other mail client, and styles are inline because many mail
 /// clients drop `<style>` blocks.
 pub fn markdown_to_html(markdown: &str) -> String {
-    let options = Options::ENABLE_TABLES | Options::ENABLE_STRIKETHROUGH;
-    let events = Parser::new_ext(markdown, options).map(|event| match event {
+    let events = Parser::new_ext(markdown, MARKDOWN).map(|event| match event {
         Event::SoftBreak => Event::HardBreak,
         other => other,
     });
@@ -2593,6 +2566,52 @@ mod tests {
                 requote(&format!("> {}", body.replace('\n', "\n> "))),
                 quoted
             );
+        }
+    }
+
+    #[test]
+    fn no_indent_lets_a_senders_markup_into_the_reply() {
+        let live = "![x](http://track.example/p.png) [pay](http://bad.example) <img src=y> *b* `c`";
+        for before in [
+            "",
+            "Steps:\n - open the app\n\n",
+            "-  wide\n\n",
+            "- a\n  - b\n\n",
+            "- a\n\n  - b\n\n",
+            "> a\n\n",
+            " > a\n",
+            "> - a\n>\n> ",
+            "text\n",
+            "1. one\n\n",
+            "\t- a\n\n",
+            "    code\n",
+        ] {
+            for indent in 0..14 {
+                for lead in ["", "\t", ">", "> ", "- ", "\t\t"] {
+                    let body = format!("{before}{}{lead}{live}", " ".repeat(indent));
+                    for quoted in [
+                        quote(&body),
+                        requote(&format!("> {}", body.replace('\n', "\n> "))),
+                    ] {
+                        for event in Parser::new_ext(&quoted, MARKDOWN) {
+                            assert!(
+                                !matches!(
+                                    event,
+                                    Event::Html(_)
+                                        | Event::InlineHtml(_)
+                                        | Event::Code(_)
+                                        | Event::Start(
+                                            pulldown_cmark::Tag::Link { .. }
+                                                | pulldown_cmark::Tag::Image { .. }
+                                                | pulldown_cmark::Tag::Emphasis
+                                        )
+                                ),
+                                "{body:?} became {quoted:?}"
+                            );
+                        }
+                    }
+                }
+            }
         }
     }
 
