@@ -15399,15 +15399,15 @@ msgstr "the view went away"
 msgid "the plan would type something other than the address"
 msgstr "the plan would type something other than the address"
 
-#: client/src/update/mac_install.rs:91
+#: client/src/update/mac_install.rs:100
 msgid "This release has no app for this Mac."
 msgstr "This release has no app for this Mac."
 
-#: client/src/update/mac_install.rs:96
+#: client/src/update/mac_install.rs:105
 msgid "Penguin Mail cannot change the folder it is in. Download the release from its page instead."
 msgstr "Penguin Mail cannot change the folder it is in. Download the release from its page instead."
 
-#: client/src/update/mac_install.rs:280
+#: client/src/update/mac_install.rs:335
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
 msgstr "The download does not hold a Penguin Mail that runs on this Mac."
 
@@ -15467,7 +15467,15 @@ msgstr "Version {version} is installed"
 msgid "The update to {version} failed"
 msgstr "The update to {version} failed"
 
-#: client/src/update/mod.rs:255
+#: client/src/update/mod.rs:259
+msgid "The update to {version} failed after it had changed how your mail is stored. Some of what it saved may not show until {version} is installed again."
+msgstr "The update to {version} failed after it had changed how your mail is stored. Some of what it saved may not show until {version} is installed again."
+
+#: client/src/update/mod.rs:269
+msgid "Go Back to {version}"
+msgstr "Go Back to {version}"
+
+#: client/src/update/mod.rs:274
 msgid "Penguin Mail {version} is available"
 msgstr "Penguin Mail {version} is available"
 
@@ -15795,15 +15803,15 @@ msgstr "Homebrew updates this copy"
 msgid "The new version could not take over, so this one stays."
 msgstr "The new version could not take over, so this one stays."
 
-#: ffi/src/update.rs:289
+#: ffi/src/update.rs:293
 msgid "Penguin Mail restarts once your mail is sent"
 msgstr "Penguin Mail restarts once your mail is sent"
 
-#: ffi/src/update.rs:292
+#: ffi/src/update.rs:296
 msgid "Finish or close the open form first, then restart"
 msgstr "Finish or close the open form first, then restart"
 
-#: ffi/src/update.rs:351
+#: ffi/src/update.rs:355
 msgid "Click to see it and install it."
 msgstr "Click to see it and install it."
 

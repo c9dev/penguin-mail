@@ -30,13 +30,19 @@ enum Start {
 /// executable with `--mcp-bridge <socket>` or `--mcp` to reach the running
 /// app's tools, which wants a relay on standard input and output and no
 /// window. It is answered here, before any SwiftUI type exists, as the
-/// GTK build answers it before GTK starts.
+/// GTK build answers it before GTK starts. So is `--put-back`.
 @main
 enum Launcher {
     static func main() {
         let arguments = CommandLine.arguments
         if isMcpRelay(args: arguments) {
             exit(runMcpRelay(args: arguments))
+        }
+        // The script that watches a new version asks this older one's
+        // program to take the app's place again when the new one did not
+        // come up.
+        if let at = arguments.firstIndex(of: "--put-back"), arguments.indices.contains(at + 1) {
+            exit(putBackUpdate(app: arguments[at + 1]) ? 0 : 1)
         }
         PenguinMailApp.main()
     }

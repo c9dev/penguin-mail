@@ -218,9 +218,13 @@ impl Owned {
             up.await;
             let Some(owned) = weak.upgrade() else { return };
             if let Some(version) = failed {
-                owned.listener.changed(EngineEvent::Notice {
-                    line: update::failed_line(version),
-                });
+                // Going back leaves the store as the newer version left it.
+                let newer = owned.core.read(mailrs_store::from_newer).await;
+                let line = match newer {
+                    Ok(true) => update::failed_on_newer_store_line(version),
+                    _ => update::failed_line(version),
+                };
+                owned.listener.changed(EngineEvent::Notice { line });
             }
             // An install begun meanwhile took it away already.
             if !owned.updates.state.borrow().installing() {
@@ -409,4 +413,48 @@ pub fn finish_update(arguments: Vec<String>) -> bool {
         tracing::warn!(error = %err, "nothing will open the app again");
     }
     started.is_ok()
+}
+
+/// The start failure page's button that puts back the version the last
+/// update replaced, while that version waits beside this app: a new version
+/// that runs but cannot open its store is not rolled back by itself. None
+/// when nothing waits.
+#[uniffi::export]
+pub fn go_back_button() -> Option<String> {
+    Site::of_this_copy()?.previous().map(update::go_back_words)
+}
+
+/// Puts the version the last update replaced back in this app's place, in
+/// one step, and leaves a script that opens it with `arguments` once this
+/// process ends. False when the app in place did not change.
+#[uniffi::export]
+pub fn go_back_to_previous(arguments: Vec<String>) -> bool {
+    let Some(site) = Site::of_this_copy() else {
+        return false;
+    };
+    if let Err(err) = site.go_back() {
+        tracing::warn!(error = %err, "could not go back to the earlier version");
+        return false;
+    }
+    if let Err(err) = site.reopen(std::process::id(), &arguments) {
+        tracing::warn!(error = %err, "nothing will open the earlier version");
+    }
+    true
+}
+
+/// `--put-back APP`, which the script that watches a new version asks of
+/// this older one's program when the new one did not come up: this app,
+/// waiting beside APP, takes its place again in one step.
+#[uniffi::export]
+pub fn put_back_update(app: String) -> bool {
+    let Some(site) = Site::named(std::path::Path::new(&app)) else {
+        return false;
+    };
+    match site.go_back() {
+        Ok(()) => true,
+        Err(err) => {
+            tracing::warn!(error = %err, "could not put the earlier version back");
+            false
+        }
+    }
 }

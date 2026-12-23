@@ -16975,11 +16975,11 @@ msgstr "a vista fechou-se"
 msgid "the plan would type something other than the address"
 msgstr "o plano escreveria algo que não o endereço"
 
-#: client/src/update/mac_install.rs:91
+#: client/src/update/mac_install.rs:100
 msgid "This release has no app for this Mac."
 msgstr "Esta versão não tem uma aplicação para este Mac."
 
-#: client/src/update/mac_install.rs:96
+#: client/src/update/mac_install.rs:105
 msgid ""
 "Penguin Mail cannot change the folder it is in. Download the release from "
 "its page instead."
@@ -16987,7 +16987,7 @@ msgstr ""
 "O Penguin Mail não consegue alterar a pasta onde está. Descarregue a versão "
 "a partir da sua página."
 
-#: client/src/update/mac_install.rs:280
+#: client/src/update/mac_install.rs:335
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
 msgstr "A transferência não contém um Penguin Mail que funcione neste Mac."
 
@@ -17048,7 +17048,20 @@ msgstr "A versão {version} está instalada"
 msgid "The update to {version} failed"
 msgstr "A atualização para a versão {version} falhou"
 
-#: client/src/update/mod.rs:255
+#: client/src/update/mod.rs:259
+msgid ""
+"The update to {version} failed after it had changed how your mail is stored. "
+"Some of what it saved may not show until {version} is installed again."
+msgstr ""
+"A atualização para a versão {version} falhou depois de mudar a forma como o "
+"seu correio é guardado. Parte do que guardou pode não aparecer até a versão "
+"{version} ser instalada de novo."
+
+#: client/src/update/mod.rs:269
+msgid "Go Back to {version}"
+msgstr "Voltar à versão {version}"
+
+#: client/src/update/mod.rs:274
 msgid "Penguin Mail {version} is available"
 msgstr "O Penguin Mail {version} está disponível"
 
@@ -17387,15 +17400,15 @@ msgstr "O Homebrew atualiza esta cópia"
 msgid "The new version could not take over, so this one stays."
 msgstr "A nova versão não conseguiu substituir esta, por isso esta mantém-se."
 
-#: ffi/src/update.rs:289
+#: ffi/src/update.rs:293
 msgid "Penguin Mail restarts once your mail is sent"
 msgstr "O Penguin Mail reinicia assim que o seu correio for enviado"
 
-#: ffi/src/update.rs:292
+#: ffi/src/update.rs:296
 msgid "Finish or close the open form first, then restart"
 msgstr "Termine ou feche primeiro o formulário aberto e depois reinicie"
 
-#: ffi/src/update.rs:351
+#: ffi/src/update.rs:355
 msgid "Click to see it and install it."
 msgstr "Clique para a ver e instalar."
 

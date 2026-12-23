@@ -142,6 +142,10 @@ struct MainWindow: View {
 /// Shown in place of the mail when the core would not open.
 struct StartFailure: View {
     let reason: String
+    /// Go Back to the version an update just replaced, while it waits
+    /// beside this one: a new version that cannot open the store stays
+    /// here, and nothing else puts the old one back.
+    @State private var goBack = goBackButton()
 
     var body: some View {
         ContentUnavailableView {
@@ -149,6 +153,17 @@ struct StartFailure: View {
         } description: {
             Text(reason)
         } actions: {
+            if let goBack {
+                Button(goBack) {
+                    // The earlier version opens once this one has quit.
+                    if goBackToPrevious(arguments: Array(CommandLine.arguments.dropFirst())) {
+                        NSApp.terminate(nil)
+                    } else {
+                        self.goBack = nil
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+            }
             Button(tr("Quit")) { NSApp.terminate(nil) }
             Link(
                 tr("Report a Problem"),

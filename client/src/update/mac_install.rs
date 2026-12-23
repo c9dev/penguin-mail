@@ -6,7 +6,10 @@
 //! restart. Then the app quits the usual way, [`Site::swap`] exchanges the
 //! two apps in one step, and [`Site::reopen`] leaves a small script that
 //! opens the new one once this process has ended. The old app waits in the
-//! folder until the new one is up, and comes back if it never is.
+//! folder until the new one is up, and comes back if it never is: the
+//! script asks the old app's own program to exchange the two again
+//! ([`Site::go_back`]), and a new version that runs but cannot open its
+//! store offers the same on its start failure page.
 //!
 //! The exchange waits for the quit because macOS checks a running app's
 //! signature against its files, and the keychain turns away an app whose
@@ -55,6 +58,12 @@ impl Site {
 
     fn at(app: &Path) -> Site {
         Site { app: app.into() }
+    }
+
+    /// The site of the app at `app`, which the rollback script hands an
+    /// older copy's program. Only an app called Penguin Mail.app has one.
+    pub fn named(app: &Path) -> Option<Site> {
+        (app.file_name()? == APP).then(|| Site::at(app))
     }
 
     fn stage(&self) -> PathBuf {
@@ -127,6 +136,41 @@ impl Site {
         Version::parse(version.trim())
     }
 
+    /// The version the last update replaced, while it waits beside this app
+    /// to be put back. None once this one has settled and cleared it, and
+    /// after an update that failed.
+    pub fn previous(&self) -> Option<Version> {
+        let stage = self.stage();
+        if !stage.join(HOLDS).is_file() {
+            return None;
+        }
+        let old = stage.join(APP);
+        if !old.join(PROGRAM).is_file() {
+            return None;
+        }
+        Version::parse(&plist(&old, "CFBundleShortVersionString").ok()?)
+    }
+
+    /// Puts the app the last update replaced back in this one's place, in
+    /// one step, and marks that update failed: the old app says so when it
+    /// starts, and the script watching the new one stops. The new app waits
+    /// beside it until the old one clears the folder. An error means the app
+    /// in place did not change.
+    pub fn go_back(&self) -> Result<(), String> {
+        let stage = self.stage();
+        let old = stage.join(APP);
+        if !old.join(PROGRAM).is_file() {
+            return Err("no earlier app waits beside this one".into());
+        }
+        exchange(&old, &self.app).map_err(|err| err.to_string())?;
+        // The old app is back whatever this says, so a failure here is only
+        // logged: a second exchange would undo the first.
+        if let Err(err) = std::fs::rename(stage.join(HOLDS), stage.join(FAILED)) {
+            tracing::warn!(error = %err, "could not mark the update failed");
+        }
+        Ok(())
+    }
+
     /// Removes what the last update left. The script in [`Site::reopen`]
     /// takes the old app's going for the sign that the new one is up, so
     /// only an app whose window has been up a while calls this.
@@ -191,8 +235,13 @@ impl Site {
 /// `$1` is the process to wait for, `$2` the app, `$3` the stage and `$4`
 /// what opens an app; the rest goes to the app. Paths are only ever quoted
 /// arguments. The new app clears the stage as it starts, which takes the
-/// old app away and ends the watch. A new app that ran and ended before
-/// that, or did not run within a minute, has failed.
+/// old app away and ends the watch, and going back from its start failure
+/// page marks the update failed, which ends it too. A new app that ran and
+/// ended before that, or did not run within a minute, has failed.
+///
+/// Putting the old app back is the old app's own program, which this
+/// script came with: `--put-back` exchanges the two in one step, so no
+/// moment has no app. Should it not run, two renames do it.
 const REOPEN: &str = r#"
 pid=$1 app=$2 stage=$3 opener=$4
 shift 4
@@ -205,6 +254,7 @@ ran=
 tries=0
 while [ "$tries" -lt 120 ]; do
     [ -d "$old" ] || exit 0
+    [ -e "$stage/failed" ] && exit 0
     if ps -axww -o comm= | grep -Fxq "$app/Contents/MacOS/PenguinMailApp"; then
         ran=1
     elif [ -n "$ran" ]; then
@@ -215,9 +265,14 @@ while [ "$tries" -lt 120 ]; do
 done
 if [ -n "$ran" ] && [ "$tries" -ge 120 ]; then exit 0; fi
 [ -d "$old" ] || exit 0
-mkdir -p "$stage/new" && mv "$app" "$stage/new/" || exit 1
-mv "$old" "$app" || { mv "$stage/new/${app##*/}" "$app"; exit 1; }
-mv "$stage/version" "$stage/failed"
+[ -e "$stage/failed" ] && exit 0
+if "$old/Contents/MacOS/PenguinMailApp" --put-back "$app" </dev/null >/dev/null 2>&1; then
+    [ -e "$stage/version" ] && mv "$stage/version" "$stage/failed"
+else
+    mkdir -p "$stage/new" && mv "$app" "$stage/new/" || exit 1
+    mv "$old" "$app" || { mv "$stage/new/${app##*/}" "$app"; exit 1; }
+    mv "$stage/version" "$stage/failed"
+fi
 "$opener" "$app" --args "$@"
 "#;
 
@@ -571,7 +626,13 @@ mod tests {
     /// Swaps in an app whose program is `source` and runs the script to its
     /// end. The opener starts the app's program, as `open` does.
     fn restart(source: &str) -> (tempfile::TempDir, Site) {
+        restart_from(ENDS, source)
+    }
+
+    /// [`restart`] from an old app whose program is `old`.
+    fn restart_from(old: &str, source: &str) -> (tempfile::TempDir, Site) {
         let (dir, site) = applications();
+        app(&site.app, "1.0.0", OURS, old);
         let root = site.app.parent().unwrap();
         make_stage(&site.stage()).unwrap();
         app(&site.stage().join(APP), NEW, OURS, source);
@@ -622,6 +683,71 @@ mod tests {
         assert_eq!(site.failed(), Version::parse(NEW));
         site.clear();
         assert!(!site.stage().exists());
+    }
+
+    /// An old app's program that answers `--put-back` as the real one does,
+    /// by exchanging itself with the app the script names, and leaves a
+    /// mark that it did.
+    const PUTS_BACK: &str = r#"#include <stdio.h>
+        #include <string.h>
+        #include <unistd.h>
+        int main(int c, char **v) {
+          if (c != 3 || strcmp(v[1], "--put-back")) return 1;
+          char old[4096], mark[4096]; char *app = v[2]; char dir[4096];
+          snprintf(dir, sizeof dir, "%s", app); *strrchr(dir, '/') = 0;
+          snprintf(old, sizeof old, "%s/.Penguin Mail update/Penguin Mail.app", dir);
+          snprintf(mark, sizeof mark, "%s/put back", dir);
+          if (renamex_np(old, app, RENAME_SWAP)) return 1;
+          fclose(fopen(mark, "w")); return 0; }"#;
+
+    #[test]
+    fn the_old_app_puts_itself_back_in_one_step() {
+        let (dir, site) = restart_from(PUTS_BACK, "int main(void) { return 1; }");
+        assert_eq!(version_at(&site.app), "1.0.0");
+        assert!(dir.path().join("put back").exists(), "the old program did it");
+        assert!(!site.stage().join("new").exists(), "no renames");
+        assert_eq!(version_at(&site.stage().join(APP)), NEW);
+        assert_eq!(site.failed(), Version::parse(NEW));
+    }
+
+    #[test]
+    fn going_back_from_the_new_app_ends_the_watch() {
+        // The new app runs and goes back as its start failure page does,
+        // then stays up a moment: the script must not put it in again.
+        let (dir, site) = restart(
+            r#"#include <stdio.h>
+            #include <unistd.h>
+            int main(int c, char **v) { char a[4096], o[4096], h[4096], f[4096];
+              sleep(1);
+              snprintf(o, sizeof o, "%s/Penguin Mail.app", v[1]);
+              snprintf(a, sizeof a, "%s/../Penguin Mail.app", v[1]);
+              snprintf(h, sizeof h, "%s/version", v[1]);
+              snprintf(f, sizeof f, "%s/failed", v[1]);
+              if (renamex_np(o, a, RENAME_SWAP) || rename(h, f)) return 2;
+              sleep(2); return 0; }"#,
+        );
+        assert_eq!(version_at(&site.app), "1.0.0");
+        let opened = std::fs::read_to_string(dir.path().join("opened")).unwrap();
+        assert_eq!(opened.lines().count(), 1, "nothing opened it again");
+        assert_eq!(site.failed(), Version::parse(NEW));
+    }
+
+    #[test]
+    fn go_back_puts_the_replaced_version_in_and_marks_the_update_failed() {
+        let (_dir, site) = applications();
+        assert_eq!(site.previous(), None, "no update waits");
+        make_stage(&site.stage()).unwrap();
+        app(&site.stage().join(APP), NEW, OURS, ENDS);
+        std::fs::write(site.stage().join(HOLDS), NEW).unwrap();
+        site.swap().unwrap();
+        assert_eq!(site.previous(), Version::parse("1.0.0"));
+        site.go_back().unwrap();
+        assert_eq!(version_at(&site.app), "1.0.0");
+        assert_eq!(version_at(&site.stage().join(APP)), NEW);
+        assert_eq!(site.failed(), Version::parse(NEW));
+        assert_eq!(site.previous(), None, "nothing to go back to now");
+        assert!(Site::named(&site.app).is_some());
+        assert!(Site::named(&site.stage()).is_none(), "only an app of ours");
     }
 
     #[test]

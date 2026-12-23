@@ -17014,13 +17014,13 @@ msgstr "la vista ha desaparecido"
 msgid "the plan would type something other than the address"
 msgstr "el plan escribiría algo distinto de la dirección"
 
-#: client/src/update/mac_install.rs:91
+#: client/src/update/mac_install.rs:100
 #, fuzzy
 #| msgid "The server has no mailbox for this."
 msgid "This release has no app for this Mac."
 msgstr "El servidor no tiene ningún buzón para esto."
 
-#: client/src/update/mac_install.rs:96
+#: client/src/update/mac_install.rs:105
 #, fuzzy
 #| msgid "Penguin Mail cannot change the calendar list of a JMAP server."
 msgid ""
@@ -17029,7 +17029,7 @@ msgid ""
 msgstr ""
 "Penguin Mail no puede cambiar la lista de calendarios de un servidor JMAP."
 
-#: client/src/update/mac_install.rs:280
+#: client/src/update/mac_install.rs:335
 #, fuzzy
 #| msgid "Your organization does not allow Penguin Mail to use this calendar."
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
@@ -17093,7 +17093,19 @@ msgstr "La versión {version} está instalada"
 msgid "The update to {version} failed"
 msgstr "Ha fallado la actualización a {version}"
 
-#: client/src/update/mod.rs:255
+#: client/src/update/mod.rs:259
+msgid ""
+"The update to {version} failed after it had changed how your mail is stored. "
+"Some of what it saved may not show until {version} is installed again."
+msgstr ""
+
+#: client/src/update/mod.rs:269
+#, fuzzy
+#| msgid "The update to {version} failed"
+msgid "Go Back to {version}"
+msgstr "Ha fallado la actualización a {version}"
+
+#: client/src/update/mod.rs:274
 msgid "Penguin Mail {version} is available"
 msgstr "Penguin Mail {version} está disponible"
 
@@ -17442,17 +17454,17 @@ msgstr ""
 msgid "The new version could not take over, so this one stays."
 msgstr "El servidor no ha aceptado las reglas."
 
-#: ffi/src/update.rs:289
+#: ffi/src/update.rs:293
 #, fuzzy
 #| msgid "Penguin Mail's own list"
 msgid "Penguin Mail restarts once your mail is sent"
 msgstr "Lista propia de Penguin Mail"
 
-#: ffi/src/update.rs:292
+#: ffi/src/update.rs:296
 msgid "Finish or close the open form first, then restart"
 msgstr ""
 
-#: ffi/src/update.rs:351
+#: ffi/src/update.rs:355
 msgid "Click to see it and install it."
 msgstr ""
 

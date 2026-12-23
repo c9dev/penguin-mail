@@ -250,6 +250,25 @@ pub fn failed_line(version: Version) -> String {
     with_version(&gettext("The update to {version} failed"), version)
 }
 
+/// The line after an update that failed once it had changed how the mail
+/// is stored: this older version opens the store, but what the new one
+/// added may not show.
+pub fn failed_on_newer_store_line(version: Version) -> String {
+    with_version(
+        &gettext(
+            "The update to {version} failed after it had changed how your mail is stored. \
+             Some of what it saved may not show until {version} is installed again.",
+        ),
+        version,
+    )
+}
+
+/// The start failure page's button that puts back the version an update
+/// just replaced.
+pub fn go_back_words(version: Version) -> String {
+    with_version(&gettext("Go Back to {version}"), version)
+}
+
 /// The line that says a release is out.
 pub fn available_line(version: Version) -> String {
     with_version(&gettext("Penguin Mail {version} is available"), version)

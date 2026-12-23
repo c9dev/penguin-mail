@@ -16209,13 +16209,13 @@ msgstr "视图已关闭"
 msgid "the plan would type something other than the address"
 msgstr "此计划会输入地址以外的内容"
 
-#: client/src/update/mac_install.rs:91
+#: client/src/update/mac_install.rs:100
 #, fuzzy
 #| msgid "The server has no mailbox for this."
 msgid "This release has no app for this Mac."
 msgstr "服务器没有可用于此操作的邮箱。"
 
-#: client/src/update/mac_install.rs:96
+#: client/src/update/mac_install.rs:105
 #, fuzzy
 #| msgid "Penguin Mail cannot change the calendar list of a JMAP server."
 msgid ""
@@ -16223,7 +16223,7 @@ msgid ""
 "its page instead."
 msgstr "Penguin Mail 无法更改 JMAP 服务器的日历列表。"
 
-#: client/src/update/mac_install.rs:280
+#: client/src/update/mac_install.rs:335
 #, fuzzy
 #| msgid "Your organization does not allow Penguin Mail to use this calendar."
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
@@ -16285,7 +16285,19 @@ msgstr "已安装 {version} 版本"
 msgid "The update to {version} failed"
 msgstr "更新至 {version} 失败"
 
-#: client/src/update/mod.rs:255
+#: client/src/update/mod.rs:259
+msgid ""
+"The update to {version} failed after it had changed how your mail is stored. "
+"Some of what it saved may not show until {version} is installed again."
+msgstr ""
+
+#: client/src/update/mod.rs:269
+#, fuzzy
+#| msgid "The update to {version} failed"
+msgid "Go Back to {version}"
+msgstr "更新至 {version} 失败"
+
+#: client/src/update/mod.rs:274
 msgid "Penguin Mail {version} is available"
 msgstr "已有 Penguin Mail {version} 可用"
 
@@ -16620,17 +16632,17 @@ msgstr ""
 msgid "The new version could not take over, so this one stays."
 msgstr "服务器未接受这些规则。"
 
-#: ffi/src/update.rs:289
+#: ffi/src/update.rs:293
 #, fuzzy
 #| msgid "Penguin Mail's own list"
 msgid "Penguin Mail restarts once your mail is sent"
 msgstr "Penguin Mail 内置列表"
 
-#: ffi/src/update.rs:292
+#: ffi/src/update.rs:296
 msgid "Finish or close the open form first, then restart"
 msgstr ""
 
-#: ffi/src/update.rs:351
+#: ffi/src/update.rs:355
 msgid "Click to see it and install it."
 msgstr ""
 
