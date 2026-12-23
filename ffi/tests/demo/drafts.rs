@@ -271,10 +271,12 @@ fn two_presses_at_once_open_one_composer() {
     let (first, second) = running.wait(30, async move {
         futures::join!(one.edit_draft(sample(account)), two.edit_draft(sample(account)))
     });
-    assert!(matches!(first, Ok(EditedDraft::Opened { .. })), "{first:?}");
+    // Each reads the store before it asks for the draft, so either may win.
+    let opened = |got: &_| matches!(got, Ok(EditedDraft::Opened { .. }));
+    let waits = |got: &_| matches!(got, Ok(EditedDraft::Loading | EditedDraft::Open { .. }));
     assert!(
-        matches!(second, Ok(EditedDraft::Loading | EditedDraft::Open { .. })),
-        "{second:?}"
+        (opened(&first) && waits(&second)) || (waits(&first) && opened(&second)),
+        "{first:?} {second:?}"
     );
 }
 
