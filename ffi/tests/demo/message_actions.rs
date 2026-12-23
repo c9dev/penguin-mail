@@ -1,13 +1,14 @@
 //! Message actions through `PenguinMail` against the demo core: the list in
-//! Settings, a test, and a run whose program answers with a reply.
+//! Settings, a test, a run whose program answers with a reply, and the runs
+//! new mail starts.
 #![cfg(unix)]
 
 use std::path::PathBuf;
 use std::sync::Arc;
 
 use mailrs_ffi::{
-    ActionAnswer, ActionTest, FfiError, MailboxKey, MessageActionInput, SettingsHandle,
-    StandardBox, ThreadKey,
+    ActionAnswer, ActionTest, EngineEvent, FfiError, MailboxKey, MessageActionInput,
+    SettingsHandle, StandardBox, ThreadKey,
 };
 
 use crate::common::list::{Shown, key};
@@ -243,4 +244,106 @@ fn a_program_that_fails_says_why_and_stopping_ends_the_run() {
         assert_eq!(running.wait(30, Arc::clone(&run).next()).unwrap(), None);
         assert_eq!(running.wait(30, run.next()).unwrap(), None);
     }
+}
+
+/// An action new mail runs, out of the menus, for the account at `account`
+/// or every account.
+fn on_new_mail(name: &str, command: &str, account: Option<&str>) -> MessageActionInput {
+    MessageActionInput {
+        in_menus: false,
+        on_new_mail: true,
+        accounts: account.map(str::to_string).into_iter().collect(),
+        ..input(None, name, command)
+    }
+}
+
+/// The next toast line nobody pressed for, within `secs`.
+fn notice(running: &mut Running, secs: u64) -> Option<String> {
+    let events = running.events.clone();
+    let heard = crate::common::within(secs, async move {
+        while let Ok(event) = events.recv().await {
+            if let EngineEvent::Notice { line } = event {
+                return line;
+            }
+        }
+        String::new()
+    });
+    running.wait(secs + 5, heard)
+}
+
+#[test]
+fn the_editor_keeps_what_runs_an_action_and_the_menus_leave_out_one_for_new_mail() {
+    let _demo = demo_lock();
+    let mut running = Running::open(BOTH[0]);
+    let settings = settings(&mut running);
+    let data = running.wait(30, settings.message_actions()).unwrap();
+    assert_eq!(data.runs_on.new_mail, "New Mail");
+    assert!(data.runs_on.caution.starts_with("Anyone can send mail"));
+    assert_eq!(data.new_choices[0].label, "All Accounts");
+    assert!(data.new_choices.len() > 1, "one choice for each mail account");
+    let address = data.new_choices[1].accounts[0].clone();
+    let mut nothing = input(None, "Quiet", "true");
+    nothing.in_menus = false;
+    let refused = running.wait(30, settings.save_message_action(nothing)).unwrap();
+    assert_eq!(refused.as_deref(), Some("Turn on Message Menus or New Mail"));
+    let saved = settings.save_message_action(on_new_mail("Sort", "true", Some(&address)));
+    assert_eq!(running.wait(30, saved).unwrap(), None);
+    let row = running.wait(30, settings.message_actions()).unwrap().rows[0].clone();
+    assert_eq!(
+        row.new_mail_line.as_deref(),
+        Some(format!("Runs on new mail in {address}").as_str())
+    );
+    assert!(!row.in_menus && row.on_new_mail);
+    assert_eq!(row.choices[row.chosen as usize].accounts, [address]);
+    assert!(listed(&mut running).is_empty(), "out of the menus");
+}
+
+#[test]
+fn new_mail_runs_the_action_with_nobody_pressing_and_says_only_its_words() {
+    let _demo = demo_lock();
+    let mut running = Running::open(BOTH[0]);
+    let script = Script::printing(r#"{"toast": "Filed as case 7", "flag": "red"}"#);
+    let settings = settings(&mut running);
+    let saved = settings.save_message_action(on_new_mail("Sort", &script.command(), None));
+    assert_eq!(running.wait(30, saved).unwrap(), None);
+    let (mut shown, keys) = rows(&mut running);
+    let fresh = shown
+        .rows
+        .iter()
+        .find(|row| !row.flagged)
+        .map(key)
+        .expect("a row without a flag");
+    while running.events.try_recv().is_ok() {}
+    let mail = Arc::clone(&running.mail);
+    running.wait(30, mail.pretend_new_mail(vec![fresh.clone()])).unwrap();
+    assert_eq!(notice(&mut running, 60).as_deref(), Some("Sort: Filed as case 7"));
+    assert!(script.kept("payload").contains(r#""event":"new_mail""#));
+    shown.until(&mut running, "the new mail to take its flag", |shown| {
+        shown.rows.iter().any(|row| key(row) == fresh && row.flagged)
+    });
+    // Turned off, it takes no more mail, and no menu lists it either.
+    let off = settings.set_message_action("Sort".into(), false);
+    running.wait(30, off).unwrap();
+    let other = keys.iter().find(|k| **k != fresh).unwrap().clone();
+    running.wait(30, mail.pretend_new_mail(vec![other])).unwrap();
+    assert_eq!(notice(&mut running, 3), None);
+    assert_eq!(script.kept("payload").lines().count(), 1);
+}
+
+#[test]
+fn a_program_that_fails_on_new_mail_says_so_once_for_all_that_waits() {
+    let _demo = demo_lock();
+    let mut running = Running::open(BOTH[0]);
+    let settings = settings(&mut running);
+    let failing = on_new_mail("Sort", "sh -c 'echo no server >&2; exit 3'", None);
+    assert_eq!(running.wait(30, settings.save_message_action(failing)).unwrap(), None);
+    let (_shown, keys) = rows(&mut running);
+    while running.events.try_recv().is_ok() {}
+    let mail = Arc::clone(&running.mail);
+    running.wait(30, mail.pretend_new_mail(keys[..3].to_vec())).unwrap();
+    assert_eq!(
+        notice(&mut running, 60).as_deref(),
+        Some("Sort failed with status 3: no server")
+    );
+    assert_eq!(notice(&mut running, 3), None, "said once for the three");
 }

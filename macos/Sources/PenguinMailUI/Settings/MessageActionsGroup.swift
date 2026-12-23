@@ -16,6 +16,11 @@ struct MessageActionsGroup: View {
                             Text(row.name)
                             Text(row.command).font(.callout).foregroundStyle(.secondary)
                                 .lineLimit(2)
+                            // What runs with nobody pressing anything is said
+                            // in the list.
+                            if let line = row.newMailLine {
+                                Text(line).font(.callout).foregroundStyle(.secondary)
+                            }
                         }
                         Spacer()
                         Button { model.edit(row) } label: {
@@ -52,8 +57,9 @@ struct MessageActionsGroup: View {
     }
 }
 
-/// The Add Action and Edit Action sheet: a name, the command line, and a
-/// test, which runs the command as typed and changes nothing.
+/// The Add Action and Edit Action sheet: a name, the command line, what
+/// hands the program a message, and a test, which runs the command as
+/// typed and changes nothing.
 struct ActionSheet: View {
     let model: MessageActionsModel
     @Bindable var draft: ActionDraft
@@ -67,6 +73,8 @@ struct ActionSheet: View {
                 .autocorrectionDisabled()
                 .fontDesign(.monospaced)
             note(data.aboutCommand)
+            Divider()
+            runsOn
             Divider()
             HStack {
                 Button(tr("Send Test Message")) { Task { await model.test() } }
@@ -106,6 +114,34 @@ struct ActionSheet: View {
         .onChange(of: draft.problem) {
             if let problem = draft.problem { AccessibilityNotification.Announcement(problem).post() }
         }
+    }
+
+    /// What hands the program a message, as a webhook's form lists the
+    /// events it is sent.
+    @ViewBuilder private var runsOn: some View {
+        let words = data.runsOn
+        Text(words.title).font(.subheadline.weight(.semibold))
+        switchRow(words.menus, words.menusDetail, isOn: $draft.inMenus)
+        switchRow(words.newMail, words.newMailDetail, isOn: $draft.onNewMail)
+        if draft.onNewMail {
+            Picker(words.accounts, selection: $draft.chosen) {
+                ForEach(draft.choices.indices, id: \.self) { index in
+                    Text(draft.choices[index].label).tag(index)
+                }
+            }
+            note(words.caution)
+        }
+    }
+
+    private func switchRow(_ title: String, _ detail: String, isOn: Binding<Bool>) -> some View {
+        Toggle(isOn: isOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                Text(detail).font(.callout).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .toggleStyle(.switch)
     }
 
     private func note(_ text: String) -> some View {

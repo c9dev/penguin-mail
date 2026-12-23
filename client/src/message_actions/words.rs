@@ -35,6 +35,29 @@ pub fn missing(action: &str, name: &str) -> String {
     )
 }
 
+/// What a program that new mail ran asked to tell the person.
+pub fn said(name: &str, said: &str) -> String {
+    fill(
+        &gettext("{action}: {said}"),
+        &[("action", name), ("said", said)],
+    )
+}
+
+/// The line for new mail that came in such numbers that some of it was
+/// left out.
+pub fn flood() -> String {
+    gettext("A lot of new mail came at once, so message actions left some of it out")
+}
+
+/// The line for a change a program asked for on new mail that failed.
+pub fn could_not_change(name: &str, reason: &impl std::fmt::Display) -> String {
+    with_reason(
+        &gettext("{action} could not change the message: {reason}"),
+        reason,
+        &[("action", name)],
+    )
+}
+
 /// What went wrong in a run of the action named `name`, for a toast, or
 /// `None` when it worked.
 pub fn trouble(name: &str, outcome: &Outcome) -> Option<String> {

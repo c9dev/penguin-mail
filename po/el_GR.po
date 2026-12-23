@@ -173,35 +173,9 @@ msgstr "Απάντηση, με το παρατιθέμενο ιστορικό σ
 msgid "The assistant beside your mail"
 msgstr "Ο βοηθός δίπλα στην αλληλογραφία σας"
 
-#: app/src/app.rs:602
+#: app/src/app.rs:605
 msgid "Could not mark all mail as read: {reason}"
 msgstr "Δεν ήταν δυνατή η σήμανση όλων των μηνυμάτων ως αναγνωσμένων: {reason}"
-
-#: app/src/app/automatic.rs:139
-msgid "A lot of new mail came at once, so message actions left some of it out"
-msgstr ""
-"Ήρθε πολλή νέα αλληλογραφία μαζί, γι’ αυτό οι ενέργειες μηνυμάτων άφησαν έξω "
-"ένα μέρος της"
-
-#: app/src/app/automatic.rs:197
-msgid "Inbox"
-msgstr "Εισερχόμενα"
-
-#: app/src/app/automatic.rs:221
-msgid "{action}: {said}"
-msgstr "{action}: {said}"
-
-#: app/src/app/automatic.rs:231
-msgid "{action} found no label or folder named “{name}”"
-msgstr "Το {action} δεν βρήκε ετικέτα ή φάκελο με όνομα «{name}»"
-
-#: app/src/app/automatic.rs:246
-msgid "Could not run {action}: {reason}"
-msgstr "Δεν ήταν δυνατή η εκτέλεση της ενέργειας «{action}»: {reason}"
-
-#: app/src/app/automatic.rs:278
-msgid "{action} could not change the message: {reason}"
-msgstr "Το {action} δεν μπόρεσε να αλλάξει το μήνυμα: {reason}"
 
 #. The description is the overlay's alt text, read aloud.
 #: app/src/app/dock_badge/windows.rs:50
@@ -3931,6 +3905,10 @@ msgstr "Έτοιμο: έργο Penguin Mail"
 #: app/src/ui/preferences.rs:142
 msgid "Reading"
 msgstr "Ανάγνωση"
+
+#: app/src/ui/preferences.rs:147 app/src/ui/smart_editor.rs:109
+msgid "Inbox"
+msgstr "Εισερχόμενα"
 
 #: app/src/ui/preferences.rs:151
 msgid "Group Messages into Conversations"
@@ -12253,105 +12231,127 @@ msgstr "Εκτέλεση «{action}»…"
 msgid "{action} is done"
 msgstr "Η ενέργεια «{action}» ολοκληρώθηκε"
 
-#: client/src/message_actions/words.rs:52
+#: client/src/message_actions/words.rs:23
+msgid "Could not run {action}: {reason}"
+msgstr "Δεν ήταν δυνατή η εκτέλεση της ενέργειας «{action}»: {reason}"
+
+#: client/src/message_actions/words.rs:33
+msgid "{action} found no label or folder named “{name}”"
+msgstr "Το {action} δεν βρήκε ετικέτα ή φάκελο με όνομα «{name}»"
+
+#: client/src/message_actions/words.rs:41
+msgid "{action}: {said}"
+msgstr "{action}: {said}"
+
+#: client/src/message_actions/words.rs:49
+msgid "A lot of new mail came at once, so message actions left some of it out"
+msgstr ""
+"Ήρθε πολλή νέα αλληλογραφία μαζί, γι’ αυτό οι ενέργειες μηνυμάτων άφησαν έξω "
+"ένα μέρος της"
+
+#: client/src/message_actions/words.rs:55
+msgid "{action} could not change the message: {reason}"
+msgstr "Το {action} δεν μπόρεσε να αλλάξει το μήνυμα: {reason}"
+
+#: client/src/message_actions/words.rs:75
 msgid "{action} failed with status {code}: {reason}"
 msgstr "Η ενέργεια «{action}» απέτυχε με κατάσταση {code}: {reason}"
 
-#: client/src/message_actions/words.rs:56
+#: client/src/message_actions/words.rs:79
 msgid "{action} failed with status {code}"
 msgstr "Η ενέργεια «{action}» απέτυχε με κατάσταση {code}"
 
-#: client/src/message_actions/words.rs:60
+#: client/src/message_actions/words.rs:83
 msgid "{action} failed: {reason}"
 msgstr "Η ενέργεια «{action}» απέτυχε: {reason}"
 
-#: client/src/message_actions/words.rs:61
+#: client/src/message_actions/words.rs:84
 msgid "{action} was stopped"
 msgstr "Η ενέργεια «{action}» διακόπηκε"
 
-#: client/src/message_actions/words.rs:63
+#: client/src/message_actions/words.rs:86
 msgid "{action} took too long and was stopped"
 msgstr "Η ενέργεια «{action}» άργησε πολύ και διακόπηκε"
 
-#: client/src/message_actions/words.rs:65
+#: client/src/message_actions/words.rs:88
 msgid "Could not start {action}: {reason}"
 msgstr "Δεν ήταν δυνατή η έναρξη της ενέργειας «{action}»: {reason}"
 
-#: client/src/message_actions/words.rs:74
+#: client/src/message_actions/words.rs:97
 msgid "Testing {action}…"
 msgstr "Δοκιμή του {action}…"
 
-#: client/src/message_actions/words.rs:79
+#: client/src/message_actions/words.rs:102
 msgid ""
 "Open a conversation in the window first, to test with its newest message"
 msgstr ""
 "Ανοίξτε πρώτα μια συνομιλία στο παράθυρο, για δοκιμή με το νεότερο μήνυμά της"
 
-#: client/src/message_actions/words.rs:90
+#: client/src/message_actions/words.rs:113
 msgid "It worked and asked for nothing"
 msgstr "Λειτούργησε και δεν ζήτησε τίποτα"
 
-#: client/src/message_actions/words.rs:91
+#: client/src/message_actions/words.rs:114
 msgid "It worked and said: {said}"
 msgstr "Λειτούργησε και είπε: {said}"
 
-#: client/src/message_actions/words.rs:93
+#: client/src/message_actions/words.rs:116
 msgid "It worked and asked for: {changes}"
 msgstr "Λειτούργησε και ζήτησε: {changes}"
 
-#: client/src/message_actions/words.rs:97
+#: client/src/message_actions/words.rs:120
 msgid "It worked and said: {said}. It asked for: {changes}"
 msgstr "Λειτούργησε και είπε: {said}. Ζήτησε: {changes}"
 
-#: client/src/message_actions/words.rs:107
+#: client/src/message_actions/words.rs:130
 msgid "label {label}"
 msgstr "ετικέτα {label}"
 
-#: client/src/message_actions/words.rs:111
+#: client/src/message_actions/words.rs:134
 msgid "take off label {label}"
 msgstr "αφαίρεση ετικέτας {label}"
 
-#: client/src/message_actions/words.rs:117
+#: client/src/message_actions/words.rs:140
 msgid "{color} flag"
 msgstr "σημαία {color}"
 
-#: client/src/message_actions/words.rs:119
+#: client/src/message_actions/words.rs:142
 msgid "take off the flag"
 msgstr "αφαίρεση σημαίας"
 
-#: client/src/message_actions/words.rs:123
+#: client/src/message_actions/words.rs:146
 msgid "mark read"
 msgstr "σήμανση ως αναγνωσμένο"
 
-#: client/src/message_actions/words.rs:124
+#: client/src/message_actions/words.rs:147
 msgid "mark unread"
 msgstr "σήμανση ως μη αναγνωσμένο"
 
-#: client/src/message_actions/words.rs:128
+#: client/src/message_actions/words.rs:151
 msgid "draft a reply"
 msgstr "πρόχειρο απάντησης"
 
-#: client/src/message_actions/words.rs:131
+#: client/src/message_actions/words.rs:154
 msgid "mark as junk"
 msgstr "σήμανση ως ανεπιθύμητο"
 
-#: client/src/message_actions/words.rs:132
+#: client/src/message_actions/words.rs:155
 msgid "mark as not junk"
 msgstr "σήμανση ως μη ανεπιθύμητο"
 
-#: client/src/message_actions/words.rs:134
+#: client/src/message_actions/words.rs:157
 msgid "move to {folder}"
 msgstr "μετακίνηση στο {folder}"
 
-#: client/src/message_actions/words.rs:137
+#: client/src/message_actions/words.rs:160
 msgid "remind you {when}"
 msgstr "υπενθύμιση {when}"
 
-#: client/src/message_actions/words.rs:140
+#: client/src/message_actions/words.rs:163
 msgid "archive"
 msgstr "αρχειοθέτηση"
 
-#: client/src/message_actions/words.rs:152
+#: client/src/message_actions/words.rs:175
 msgid ""
 "Off in this package: {sandbox} keeps Penguin Mail from starting programs on "
 "your computer. Install Penguin Mail another way to use message actions."
@@ -12360,7 +12360,7 @@ msgstr ""
 "ξεκινά προγράμματα στον υπολογιστή σας. Εγκαταστήστε το Penguin Mail με "
 "άλλον τρόπο για να χρησιμοποιήσετε τις ενέργειες μηνυμάτων."
 
-#: client/src/message_actions/words.rs:158
+#: client/src/message_actions/words.rs:181
 msgid ""
 "Programs a message can be handed to from its menu. The program gets the "
 "message as an .eml file in place of %f, a JSON payload on its input, and its "
@@ -12373,7 +12373,7 @@ msgstr ""
 "PENGUIN_MAIL_. Ένα κρυπτογραφημένο μήνυμα παραδίδεται όπως έφτασε, ακόμη "
 "κρυπτογραφημένο."
 
-#: client/src/message_actions/words.rs:169
+#: client/src/message_actions/words.rs:192
 msgid ""
 "The command runs on this computer with no shell, as in file-message --to "
 "support %f. Put NAME=value in front for the environment. Exit status 0 means "
@@ -12383,7 +12383,7 @@ msgstr ""
 "--to support %f. Βάλτε ΟΝΟΜΑ=τιμή μπροστά για το περιβάλλον. Κατάσταση "
 "εξόδου 0 σημαίνει επιτυχία."
 
-#: client/src/message_actions/words.rs:178
+#: client/src/message_actions/words.rs:201
 msgid ""
 "Hands the newest message of the open conversation to the program with the "
 "event test, and shows what it answered. Nothing it asks for is done."
@@ -12391,36 +12391,36 @@ msgstr ""
 "Παραδίδει στο πρόγραμμα το νεότερο μήνυμα της ανοιχτής συνομιλίας με το "
 "συμβάν test και δείχνει τι απάντησε. Τίποτα από όσα ζητά δεν γίνεται."
 
-#: client/src/message_actions/words.rs:189
+#: client/src/message_actions/words.rs:212
 msgid "Runs on new mail in every account"
 msgstr "Εκτελείται σε νέα αλληλογραφία σε κάθε λογαριασμό"
 
-#: client/src/message_actions/words.rs:191
+#: client/src/message_actions/words.rs:214
 msgid "Runs on new mail in {accounts}"
 msgstr "Εκτελείται σε νέα αλληλογραφία στο {accounts}"
 
-#: client/src/message_actions/words.rs:213
+#: client/src/message_actions/words.rs:236
 msgid "Runs On"
 msgstr "Εκτελείται σε"
 
-#: client/src/message_actions/words.rs:214
+#: client/src/message_actions/words.rs:237
 msgid "Message Menus"
 msgstr "Μενού μηνυμάτων"
 
-#: client/src/message_actions/words.rs:215
+#: client/src/message_actions/words.rs:238
 msgid "List it in a message's menu and the More menu"
 msgstr "Εμφάνιση στο μενού ενός μηνύματος και στο μενού Περισσότερα"
 
-#: client/src/message_actions/words.rs:216
+#: client/src/message_actions/words.rs:239
 msgid "New Mail"
 msgstr "Νέα αλληλογραφία"
 
-#: client/src/message_actions/words.rs:217
+#: client/src/message_actions/words.rs:240
 msgid "Hand it each new message in the inbox while Penguin Mail runs"
 msgstr ""
 "Παράδοση κάθε νέου μηνύματος στα εισερχόμενα όσο εκτελείται το Penguin Mail"
 
-#: client/src/message_actions/words.rs:220
+#: client/src/message_actions/words.rs:243
 msgid ""
 "Anyone can send mail that reaches this program. If it is an AI agent, what a "
 "message says can steer it, so give it only the tools the job needs."
@@ -12429,15 +12429,15 @@ msgstr ""
 "Αν είναι πράκτορας ΤΝ, το περιεχόμενο ενός μηνύματος μπορεί να τον "
 "κατευθύνει, οπότε δώστε του μόνο τα εργαλεία που χρειάζεται η δουλειά."
 
-#: client/src/message_actions/words.rs:228
+#: client/src/message_actions/words.rs:251
 msgid "Turn {action} On or Off"
 msgstr "Ενεργοποίηση ή απενεργοποίηση του {action}"
 
-#: client/src/message_actions/words.rs:233
+#: client/src/message_actions/words.rs:256
 msgid "Edit {action}"
 msgstr "Επεξεργασία «{action}»"
 
-#: client/src/message_actions/words.rs:238
+#: client/src/message_actions/words.rs:261
 msgid "Remove {action}"
 msgstr "Αφαίρεση «{action}»"
 

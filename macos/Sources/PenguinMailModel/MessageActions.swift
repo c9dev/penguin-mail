@@ -36,9 +36,13 @@ public final class MessageActionsModel {
         await load()
     }
 
-    /// Opens the editor on `row`, or on a new action with none.
+    /// Opens the editor on `row`, or on a new action with none, which is
+    /// in the menus and off for new mail until the person turns that on.
     public func edit(_ row: MessageActionRow?) {
-        editing = ActionDraft(was: row?.name, name: row?.name ?? "", command: row?.command ?? "")
+        editing = ActionDraft(
+            was: row?.name, name: row?.name ?? "", command: row?.command ?? "",
+            inMenus: row?.inMenus ?? true, onNewMail: row?.onNewMail ?? false,
+            choices: row?.choices ?? data?.newChoices ?? [], chosen: Int(row?.chosen ?? 0))
     }
 
     /// Saves the editor's action: the sheet closes, or says in Rust's words
@@ -95,6 +99,13 @@ public final class ActionDraft: Identifiable {
     public let was: String?
     public var name: String
     public var command: String
+    /// The Message Menus switch.
+    public var inMenus: Bool
+    /// The New Mail switch.
+    public var onNewMail: Bool
+    /// The Accounts row's choices, from Rust, and the one picked.
+    public let choices: [AccountChoiceData]
+    public var chosen: Int
     /// What a save or a test needs first.
     public internal(set) var problem: String?
     public internal(set) var testing = false
@@ -105,15 +116,28 @@ public final class ActionDraft: Identifiable {
 
     public var isNew: Bool { was == nil }
     /// Whether closing the editor would lose something.
-    public var changed: Bool { [name, command] != started }
+    public var changed: Bool { shape != started }
 
-    var input: MessageActionInput { MessageActionInput(was: was, name: name, command: command) }
+    private var shape: [String] { [name, command, "\(inMenus)", "\(onNewMail)", "\(chosen)"] }
 
-    init(was: String?, name: String, command: String) {
+    var input: MessageActionInput {
+        MessageActionInput(
+            was: was, name: name, command: command, inMenus: inMenus, onNewMail: onNewMail,
+            accounts: choices.indices.contains(chosen) ? choices[chosen].accounts : [])
+    }
+
+    init(
+        was: String?, name: String, command: String, inMenus: Bool = true, onNewMail: Bool = false,
+        choices: [AccountChoiceData] = [], chosen: Int = 0
+    ) {
         self.was = was
         self.name = name
         self.command = command
-        started = [name, command]
+        self.inMenus = inMenus
+        self.onNewMail = onNewMail
+        self.choices = choices
+        self.chosen = chosen
+        started = [name, command, "\(inMenus)", "\(onNewMail)", "\(chosen)"]
     }
 }
 

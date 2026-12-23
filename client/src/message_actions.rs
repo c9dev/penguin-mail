@@ -42,6 +42,7 @@ use crate::packaging::Packaging;
 pub mod follow_up;
 pub mod form;
 pub mod hand;
+pub mod new_mail;
 pub mod words;
 
 pub use crate::settings::message_actions::MessageAction;

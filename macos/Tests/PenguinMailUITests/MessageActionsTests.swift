@@ -77,6 +77,37 @@ struct MessageActionsTests {
         #expect(actions.data?.rows.isEmpty == true, "a test saves nothing")
     }
 
+    @Test func newMailRunsAnActionForOneAccountOutOfTheMenus() async throws {
+        let (model, settings, mail) = try await opened()
+        defer { settings.close(); model.stop(); mail.close() }
+        let actions = settings.actions
+        actions.edit(nil)
+        let draft = try #require(actions.editing)
+        #expect(draft.inMenus && !draft.onNewMail, "new mail waits to be turned on")
+        #expect(draft.choices.first?.label == "All Accounts")
+        draft.name = "Sort"
+        draft.command = "true"
+        draft.inMenus = false
+        #expect(draft.changed)
+        await actions.save()
+        #expect(draft.problem == "Turn on Message Menus or New Mail")
+        draft.onNewMail = true
+        try #require(draft.choices.count > 1)
+        draft.chosen = 1
+        let address = draft.choices[1].label
+        await actions.save()
+        #expect(actions.editing == nil, "\(draft.problem ?? "")")
+        let row = try #require(actions.data?.rows.first)
+        #expect(row.newMailLine == "Runs on new mail in \(address)")
+        actions.edit(row)
+        let again = try #require(actions.editing)
+        #expect(!again.inMenus && again.onNewMail && again.chosen == 1)
+        #expect(!again.changed)
+        model.engineChanged(.settingsChanged(effects: [.messageActions]))
+        await model.readMessageActions()
+        #expect(model.menu.messageActions.isEmpty, "no menu lists it")
+    }
+
     @Test func anActionFromTheMenuArchivesWithUndoAndOpensTheReply() async throws {
         let (model, settings, mail) = try await opened()
         defer { settings.close(); model.stop(); mail.close() }

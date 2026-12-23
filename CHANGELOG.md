@@ -18,6 +18,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Let a message action run by itself on new mail, for every account or one, such as a script or an AI agent that labels and flags each message as it arrives. Turn on New Mail in the action's dialog in Preferences, under Reading. It is off until you do, runs one program at a time, and never runs on mail an account already had.
 - The Mac app has Tasks too, with Option-4: the same lists, entry, repeats and steps, Add Task on a message, tasks in the calendar, and reminders with Mark Done and Snooze.
 - The Mac app has message actions too, in Settings > Reading, the Message menu and the menus of a message and a row. It also has Reply, Reply All, Forward and Tags in the menu of one message.
+- In the Mac app, a message action can run by itself on new mail too: turn on New Mail in its editor in Settings > Reading, for every account or one.
 
 ### Improved
 

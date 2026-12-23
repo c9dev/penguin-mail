@@ -227,18 +227,23 @@ impl Owned {
         }
     }
 
-    /// Runs local rules over new mail before it is announced, so mail a
-    /// rule files away or marks read raises no notification. An account
-    /// whose rules run on the server announces at once.
+    /// Runs local rules over new mail before it is announced and handed to
+    /// the message actions, so mail a rule files away reaches neither and
+    /// mail it marks read raises no notification. An account whose rules
+    /// run on the server announces at once.
     pub(crate) async fn announce_after_rules(&self, account_id: AccountId, ids: Vec<String>) {
         if !self.core.rules_here(account_id) {
+            self.new_mail.arrived(account_id, ids.clone());
             return self.flow.announce(account_id, ids).await;
         }
         if let Err(err) = self.core.run_rules(account_id).await {
             tracing::warn!(account = account_id, %err, "local rules did not run");
         }
         match self.flow.desk().reads().announced(account_id, ids).await {
-            Ok(found) => self.flow.announce_found(account_id, found).await,
+            Ok(found) => {
+                self.new_mail.found(account_id, &found);
+                self.flow.announce_found(account_id, found).await
+            }
             Err(err) => {
                 tracing::warn!(account = account_id, %err, "could not read the mail behind a notification")
             }

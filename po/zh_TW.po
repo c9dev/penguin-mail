@@ -160,33 +160,9 @@ msgstr "撰寫回覆，並收合先前郵件的引用內容"
 msgid "The assistant beside your mail"
 msgstr "郵件旁的助理"
 
-#: app/src/app.rs:602
+#: app/src/app.rs:605
 msgid "Could not mark all mail as read: {reason}"
 msgstr "無法將所有郵件標示為已讀：{reason}"
-
-#: app/src/app/automatic.rs:139
-msgid "A lot of new mail came at once, so message actions left some of it out"
-msgstr "一次收到太多新郵件，郵件動作略過了其中一部分"
-
-#: app/src/app/automatic.rs:197
-msgid "Inbox"
-msgstr "收件匣"
-
-#: app/src/app/automatic.rs:221
-msgid "{action}: {said}"
-msgstr "{action}：{said}"
-
-#: app/src/app/automatic.rs:231
-msgid "{action} found no label or folder named “{name}”"
-msgstr "{action} 找不到名為「{name}」的標籤或資料夾"
-
-#: app/src/app/automatic.rs:246
-msgid "Could not run {action}: {reason}"
-msgstr "無法執行 {action}：{reason}"
-
-#: app/src/app/automatic.rs:278
-msgid "{action} could not change the message: {reason}"
-msgstr "{action} 無法變更此郵件：{reason}"
 
 #. The description is the overlay's alt text, read aloud.
 #: app/src/app/dock_badge/windows.rs:50
@@ -3794,6 +3770,10 @@ msgstr "就緒：Penguin Mail 專案"
 #: app/src/ui/preferences.rs:142
 msgid "Reading"
 msgstr "閱讀"
+
+#: app/src/ui/preferences.rs:147 app/src/ui/smart_editor.rs:109
+msgid "Inbox"
+msgstr "收件匣"
 
 #: app/src/ui/preferences.rs:151
 msgid "Group Messages into Conversations"
@@ -11563,104 +11543,124 @@ msgstr "正在執行 {action}…"
 msgid "{action} is done"
 msgstr "{action} 已完成"
 
-#: client/src/message_actions/words.rs:52
+#: client/src/message_actions/words.rs:23
+msgid "Could not run {action}: {reason}"
+msgstr "無法執行 {action}：{reason}"
+
+#: client/src/message_actions/words.rs:33
+msgid "{action} found no label or folder named “{name}”"
+msgstr "{action} 找不到名為「{name}」的標籤或資料夾"
+
+#: client/src/message_actions/words.rs:41
+msgid "{action}: {said}"
+msgstr "{action}：{said}"
+
+#: client/src/message_actions/words.rs:49
+msgid "A lot of new mail came at once, so message actions left some of it out"
+msgstr "一次收到太多新郵件，郵件動作略過了其中一部分"
+
+#: client/src/message_actions/words.rs:55
+msgid "{action} could not change the message: {reason}"
+msgstr "{action} 無法變更此郵件：{reason}"
+
+#: client/src/message_actions/words.rs:75
 msgid "{action} failed with status {code}: {reason}"
 msgstr "{action} 失敗，狀態 {code}：{reason}"
 
-#: client/src/message_actions/words.rs:56
+#: client/src/message_actions/words.rs:79
 msgid "{action} failed with status {code}"
 msgstr "{action} 失敗，狀態 {code}"
 
-#: client/src/message_actions/words.rs:60
+#: client/src/message_actions/words.rs:83
 msgid "{action} failed: {reason}"
 msgstr "{action} 失敗：{reason}"
 
-#: client/src/message_actions/words.rs:61
+#: client/src/message_actions/words.rs:84
 msgid "{action} was stopped"
 msgstr "{action} 已停止"
 
-#: client/src/message_actions/words.rs:63
+#: client/src/message_actions/words.rs:86
 msgid "{action} took too long and was stopped"
 msgstr "{action} 耗時過久，已停止"
 
-#: client/src/message_actions/words.rs:65
+#: client/src/message_actions/words.rs:88
 msgid "Could not start {action}: {reason}"
 msgstr "無法啟動 {action}：{reason}"
 
-#: client/src/message_actions/words.rs:74
+#: client/src/message_actions/words.rs:97
 msgid "Testing {action}…"
 msgstr "正在測試 {action}…"
 
-#: client/src/message_actions/words.rs:79
+#: client/src/message_actions/words.rs:102
 msgid ""
 "Open a conversation in the window first, to test with its newest message"
 msgstr "請先在視窗中開啟一個對話，以便用其最新郵件測試"
 
-#: client/src/message_actions/words.rs:90
+#: client/src/message_actions/words.rs:113
 msgid "It worked and asked for nothing"
 msgstr "執行成功，未提出要求"
 
-#: client/src/message_actions/words.rs:91
+#: client/src/message_actions/words.rs:114
 msgid "It worked and said: {said}"
 msgstr "執行成功，回覆：{said}"
 
-#: client/src/message_actions/words.rs:93
+#: client/src/message_actions/words.rs:116
 msgid "It worked and asked for: {changes}"
 msgstr "執行成功，要求：{changes}"
 
-#: client/src/message_actions/words.rs:97
+#: client/src/message_actions/words.rs:120
 msgid "It worked and said: {said}. It asked for: {changes}"
 msgstr "執行成功，回覆：{said}。要求：{changes}"
 
-#: client/src/message_actions/words.rs:107
+#: client/src/message_actions/words.rs:130
 msgid "label {label}"
 msgstr "標籤 {label}"
 
-#: client/src/message_actions/words.rs:111
+#: client/src/message_actions/words.rs:134
 msgid "take off label {label}"
 msgstr "移除標籤 {label}"
 
-#: client/src/message_actions/words.rs:117
+#: client/src/message_actions/words.rs:140
 msgid "{color} flag"
 msgstr "{color}旗標"
 
-#: client/src/message_actions/words.rs:119
+#: client/src/message_actions/words.rs:142
 msgid "take off the flag"
 msgstr "移除旗標"
 
-#: client/src/message_actions/words.rs:123
+#: client/src/message_actions/words.rs:146
 msgid "mark read"
 msgstr "標為已讀"
 
-#: client/src/message_actions/words.rs:124
+#: client/src/message_actions/words.rs:147
 msgid "mark unread"
 msgstr "標為未讀"
 
-#: client/src/message_actions/words.rs:128
+#: client/src/message_actions/words.rs:151
 msgid "draft a reply"
 msgstr "草擬回覆"
 
-#: client/src/message_actions/words.rs:131
+#: client/src/message_actions/words.rs:154
 msgid "mark as junk"
 msgstr "標示為垃圾郵件"
 
-#: client/src/message_actions/words.rs:132
+#: client/src/message_actions/words.rs:155
 msgid "mark as not junk"
 msgstr "標示為非垃圾郵件"
 
-#: client/src/message_actions/words.rs:134
+#: client/src/message_actions/words.rs:157
 msgid "move to {folder}"
 msgstr "移到 {folder}"
 
-#: client/src/message_actions/words.rs:137
+#: client/src/message_actions/words.rs:160
 msgid "remind you {when}"
 msgstr "{when}提醒您"
 
-#: client/src/message_actions/words.rs:140
+#: client/src/message_actions/words.rs:163
 msgid "archive"
 msgstr "封存"
 
-#: client/src/message_actions/words.rs:152
+#: client/src/message_actions/words.rs:175
 msgid ""
 "Off in this package: {sandbox} keeps Penguin Mail from starting programs on "
 "your computer. Install Penguin Mail another way to use message actions."
@@ -11668,7 +11668,7 @@ msgstr ""
 "此套件中已關閉：{sandbox} 不允許 Penguin Mail 啟動您電腦上的程式。若要使用郵"
 "件動作，請以其他方式安裝 Penguin Mail。"
 
-#: client/src/message_actions/words.rs:158
+#: client/src/message_actions/words.rs:181
 msgid ""
 "Programs a message can be handed to from its menu. The program gets the "
 "message as an .eml file in place of %f, a JSON payload on its input, and its "
@@ -11679,7 +11679,7 @@ msgstr ""
 "收 JSON 承載，並在以 PENGUIN_MAIL_ 開頭的變數中接收標頭。加密郵件會依收到時的"
 "原樣交出，仍為加密狀態。"
 
-#: client/src/message_actions/words.rs:169
+#: client/src/message_actions/words.rs:192
 msgid ""
 "The command runs on this computer with no shell, as in file-message --to "
 "support %f. Put NAME=value in front for the environment. Exit status 0 means "
@@ -11688,7 +11688,7 @@ msgstr ""
 "指令在這台電腦上執行，不經過 shell，例如 file-message --to support %f。在前面"
 "寫 NAME=value 設定環境變數。結束狀態 0 表示成功。"
 
-#: client/src/message_actions/words.rs:178
+#: client/src/message_actions/words.rs:201
 msgid ""
 "Hands the newest message of the open conversation to the program with the "
 "event test, and shows what it answered. Nothing it asks for is done."
@@ -11696,35 +11696,35 @@ msgstr ""
 "以 test 事件將開啟對話中的最新郵件交給程式，並顯示它的回覆。不會執行它要求的"
 "任何操作。"
 
-#: client/src/message_actions/words.rs:189
+#: client/src/message_actions/words.rs:212
 msgid "Runs on new mail in every account"
 msgstr "在所有帳號收到新郵件時執行"
 
-#: client/src/message_actions/words.rs:191
+#: client/src/message_actions/words.rs:214
 msgid "Runs on new mail in {accounts}"
 msgstr "在 {accounts} 收到新郵件時執行"
 
-#: client/src/message_actions/words.rs:213
+#: client/src/message_actions/words.rs:236
 msgid "Runs On"
 msgstr "執行時機"
 
-#: client/src/message_actions/words.rs:214
+#: client/src/message_actions/words.rs:237
 msgid "Message Menus"
 msgstr "郵件選單"
 
-#: client/src/message_actions/words.rs:215
+#: client/src/message_actions/words.rs:238
 msgid "List it in a message's menu and the More menu"
 msgstr "在郵件選單與「更多」選單中顯示"
 
-#: client/src/message_actions/words.rs:216
+#: client/src/message_actions/words.rs:239
 msgid "New Mail"
 msgstr "新郵件"
 
-#: client/src/message_actions/words.rs:217
+#: client/src/message_actions/words.rs:240
 msgid "Hand it each new message in the inbox while Penguin Mail runs"
 msgstr "Penguin Mail 執行時，將收件匣中的每封新郵件交給它"
 
-#: client/src/message_actions/words.rs:220
+#: client/src/message_actions/words.rs:243
 msgid ""
 "Anyone can send mail that reaches this program. If it is an AI agent, what a "
 "message says can steer it, so give it only the tools the job needs."
@@ -11732,15 +11732,15 @@ msgstr ""
 "任何人都能寄送會到達此程式的郵件。如果它是 AI 代理，郵件內容可能左右它，因此"
 "只給它完成工作所需的工具。"
 
-#: client/src/message_actions/words.rs:228
+#: client/src/message_actions/words.rs:251
 msgid "Turn {action} On or Off"
 msgstr "開啟或關閉 {action}"
 
-#: client/src/message_actions/words.rs:233
+#: client/src/message_actions/words.rs:256
 msgid "Edit {action}"
 msgstr "編輯 {action}"
 
-#: client/src/message_actions/words.rs:238
+#: client/src/message_actions/words.rs:261
 msgid "Remove {action}"
 msgstr "移除 {action}"
 

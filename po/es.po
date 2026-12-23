@@ -170,35 +170,9 @@ msgstr "Respondiendo, con el historial citado plegado"
 msgid "The assistant beside your mail"
 msgstr "El asistente junto a tu correo"
 
-#: app/src/app.rs:602
+#: app/src/app.rs:605
 msgid "Could not mark all mail as read: {reason}"
 msgstr "No se pudo marcar todo el correo como leído: {reason}"
-
-#: app/src/app/automatic.rs:139
-msgid "A lot of new mail came at once, so message actions left some of it out"
-msgstr ""
-"Llegó mucho correo nuevo a la vez, así que las acciones de mensaje dejaron "
-"fuera una parte"
-
-#: app/src/app/automatic.rs:197
-msgid "Inbox"
-msgstr "Bandeja de entrada"
-
-#: app/src/app/automatic.rs:221
-msgid "{action}: {said}"
-msgstr "{action}: {said}"
-
-#: app/src/app/automatic.rs:231
-msgid "{action} found no label or folder named “{name}”"
-msgstr "{action} no encontró ninguna etiqueta ni carpeta llamada «{name}»"
-
-#: app/src/app/automatic.rs:246
-msgid "Could not run {action}: {reason}"
-msgstr "No se ha podido ejecutar {action}: {reason}"
-
-#: app/src/app/automatic.rs:278
-msgid "{action} could not change the message: {reason}"
-msgstr "{action} no pudo cambiar el mensaje: {reason}"
 
 #. The description is the overlay's alt text, read aloud.
 #: app/src/app/dock_badge/windows.rs:50
@@ -3896,6 +3870,10 @@ msgstr "Listo: proyecto Penguin Mail"
 #: app/src/ui/preferences.rs:142
 msgid "Reading"
 msgstr "Lectura"
+
+#: app/src/ui/preferences.rs:147 app/src/ui/smart_editor.rs:109
+msgid "Inbox"
+msgstr "Bandeja de entrada"
 
 #: app/src/ui/preferences.rs:151
 msgid "Group Messages into Conversations"
@@ -12103,106 +12081,128 @@ msgstr "Ejecutando {action}…"
 msgid "{action} is done"
 msgstr "{action} ha terminado"
 
-#: client/src/message_actions/words.rs:52
+#: client/src/message_actions/words.rs:23
+msgid "Could not run {action}: {reason}"
+msgstr "No se ha podido ejecutar {action}: {reason}"
+
+#: client/src/message_actions/words.rs:33
+msgid "{action} found no label or folder named “{name}”"
+msgstr "{action} no encontró ninguna etiqueta ni carpeta llamada «{name}»"
+
+#: client/src/message_actions/words.rs:41
+msgid "{action}: {said}"
+msgstr "{action}: {said}"
+
+#: client/src/message_actions/words.rs:49
+msgid "A lot of new mail came at once, so message actions left some of it out"
+msgstr ""
+"Llegó mucho correo nuevo a la vez, así que las acciones de mensaje dejaron "
+"fuera una parte"
+
+#: client/src/message_actions/words.rs:55
+msgid "{action} could not change the message: {reason}"
+msgstr "{action} no pudo cambiar el mensaje: {reason}"
+
+#: client/src/message_actions/words.rs:75
 msgid "{action} failed with status {code}: {reason}"
 msgstr "{action} ha fallado con el estado {code}: {reason}"
 
-#: client/src/message_actions/words.rs:56
+#: client/src/message_actions/words.rs:79
 msgid "{action} failed with status {code}"
 msgstr "{action} ha fallado con el estado {code}"
 
-#: client/src/message_actions/words.rs:60
+#: client/src/message_actions/words.rs:83
 msgid "{action} failed: {reason}"
 msgstr "{action} ha fallado: {reason}"
 
-#: client/src/message_actions/words.rs:61
+#: client/src/message_actions/words.rs:84
 msgid "{action} was stopped"
 msgstr "{action} se ha detenido"
 
-#: client/src/message_actions/words.rs:63
+#: client/src/message_actions/words.rs:86
 msgid "{action} took too long and was stopped"
 msgstr "{action} ha tardado demasiado y se ha detenido"
 
-#: client/src/message_actions/words.rs:65
+#: client/src/message_actions/words.rs:88
 msgid "Could not start {action}: {reason}"
 msgstr "No se ha podido iniciar {action}: {reason}"
 
-#: client/src/message_actions/words.rs:74
+#: client/src/message_actions/words.rs:97
 msgid "Testing {action}…"
 msgstr "Probando {action}…"
 
-#: client/src/message_actions/words.rs:79
+#: client/src/message_actions/words.rs:102
 msgid ""
 "Open a conversation in the window first, to test with its newest message"
 msgstr ""
 "Abre primero una conversación en la ventana para probar con su mensaje más "
 "reciente"
 
-#: client/src/message_actions/words.rs:90
+#: client/src/message_actions/words.rs:113
 msgid "It worked and asked for nothing"
 msgstr "Funcionó y no pidió nada"
 
-#: client/src/message_actions/words.rs:91
+#: client/src/message_actions/words.rs:114
 msgid "It worked and said: {said}"
 msgstr "Funcionó y dijo: {said}"
 
-#: client/src/message_actions/words.rs:93
+#: client/src/message_actions/words.rs:116
 msgid "It worked and asked for: {changes}"
 msgstr "Funcionó y pidió: {changes}"
 
-#: client/src/message_actions/words.rs:97
+#: client/src/message_actions/words.rs:120
 msgid "It worked and said: {said}. It asked for: {changes}"
 msgstr "Funcionó y dijo: {said}. Pidió: {changes}"
 
-#: client/src/message_actions/words.rs:107
+#: client/src/message_actions/words.rs:130
 msgid "label {label}"
 msgstr "etiqueta {label}"
 
-#: client/src/message_actions/words.rs:111
+#: client/src/message_actions/words.rs:134
 msgid "take off label {label}"
 msgstr "quitar la etiqueta {label}"
 
-#: client/src/message_actions/words.rs:117
+#: client/src/message_actions/words.rs:140
 msgid "{color} flag"
 msgstr "bandera {color}"
 
-#: client/src/message_actions/words.rs:119
+#: client/src/message_actions/words.rs:142
 msgid "take off the flag"
 msgstr "quitar la marca"
 
-#: client/src/message_actions/words.rs:123
+#: client/src/message_actions/words.rs:146
 msgid "mark read"
 msgstr "marcar como leído"
 
-#: client/src/message_actions/words.rs:124
+#: client/src/message_actions/words.rs:147
 msgid "mark unread"
 msgstr "marcar como no leído"
 
-#: client/src/message_actions/words.rs:128
+#: client/src/message_actions/words.rs:151
 msgid "draft a reply"
 msgstr "redactar un borrador de respuesta"
 
-#: client/src/message_actions/words.rs:131
+#: client/src/message_actions/words.rs:154
 msgid "mark as junk"
 msgstr "marcar como correo no deseado"
 
-#: client/src/message_actions/words.rs:132
+#: client/src/message_actions/words.rs:155
 msgid "mark as not junk"
 msgstr "marcar como correo deseado"
 
-#: client/src/message_actions/words.rs:134
+#: client/src/message_actions/words.rs:157
 msgid "move to {folder}"
 msgstr "mover a {folder}"
 
-#: client/src/message_actions/words.rs:137
+#: client/src/message_actions/words.rs:160
 msgid "remind you {when}"
 msgstr "recordártelo {when}"
 
-#: client/src/message_actions/words.rs:140
+#: client/src/message_actions/words.rs:163
 msgid "archive"
 msgstr "archivar"
 
-#: client/src/message_actions/words.rs:152
+#: client/src/message_actions/words.rs:175
 msgid ""
 "Off in this package: {sandbox} keeps Penguin Mail from starting programs on "
 "your computer. Install Penguin Mail another way to use message actions."
@@ -12211,7 +12211,7 @@ msgstr ""
 "programas en tu equipo. Instala Penguin Mail de otra forma para usar las "
 "acciones de mensaje."
 
-#: client/src/message_actions/words.rs:158
+#: client/src/message_actions/words.rs:181
 msgid ""
 "Programs a message can be handed to from its menu. The program gets the "
 "message as an .eml file in place of %f, a JSON payload on its input, and its "
@@ -12223,7 +12223,7 @@ msgstr ""
 "entrada y sus cabeceras en variables que empiezan por PENGUIN_MAIL_. Un "
 "mensaje cifrado se entrega tal como llegó, todavía cifrado."
 
-#: client/src/message_actions/words.rs:169
+#: client/src/message_actions/words.rs:192
 msgid ""
 "The command runs on this computer with no shell, as in file-message --to "
 "support %f. Put NAME=value in front for the environment. Exit status 0 means "
@@ -12233,7 +12233,7 @@ msgstr ""
 "support %f. Ponga NOMBRE=valor delante para el entorno. Un estado de salida "
 "0 significa que ha funcionado."
 
-#: client/src/message_actions/words.rs:178
+#: client/src/message_actions/words.rs:201
 msgid ""
 "Hands the newest message of the open conversation to the program with the "
 "event test, and shows what it answered. Nothing it asks for is done."
@@ -12241,37 +12241,37 @@ msgstr ""
 "Entrega al programa el mensaje más reciente de la conversación abierta con "
 "el evento test y muestra lo que respondió. No se hace nada de lo que pida."
 
-#: client/src/message_actions/words.rs:189
+#: client/src/message_actions/words.rs:212
 msgid "Runs on new mail in every account"
 msgstr "Se ejecuta con el correo nuevo de todas las cuentas"
 
-#: client/src/message_actions/words.rs:191
+#: client/src/message_actions/words.rs:214
 msgid "Runs on new mail in {accounts}"
 msgstr "Se ejecuta con el correo nuevo de {accounts}"
 
-#: client/src/message_actions/words.rs:213
+#: client/src/message_actions/words.rs:236
 msgid "Runs On"
 msgstr "Se ejecuta con"
 
-#: client/src/message_actions/words.rs:214
+#: client/src/message_actions/words.rs:237
 msgid "Message Menus"
 msgstr "Menús de mensajes"
 
-#: client/src/message_actions/words.rs:215
+#: client/src/message_actions/words.rs:238
 msgid "List it in a message's menu and the More menu"
 msgstr "Mostrarla en el menú de un mensaje y en el menú Más"
 
-#: client/src/message_actions/words.rs:216
+#: client/src/message_actions/words.rs:239
 msgid "New Mail"
 msgstr "Correo nuevo"
 
-#: client/src/message_actions/words.rs:217
+#: client/src/message_actions/words.rs:240
 msgid "Hand it each new message in the inbox while Penguin Mail runs"
 msgstr ""
 "Entregarle cada mensaje nuevo de la bandeja de entrada mientras Penguin Mail "
 "esté en marcha"
 
-#: client/src/message_actions/words.rs:220
+#: client/src/message_actions/words.rs:243
 msgid ""
 "Anyone can send mail that reaches this program. If it is an AI agent, what a "
 "message says can steer it, so give it only the tools the job needs."
@@ -12280,15 +12280,15 @@ msgstr ""
 "de IA, lo que diga un mensaje puede dirigirlo, así que dale solo las "
 "herramientas que necesita la tarea."
 
-#: client/src/message_actions/words.rs:228
+#: client/src/message_actions/words.rs:251
 msgid "Turn {action} On or Off"
 msgstr "Activar o desactivar {action}"
 
-#: client/src/message_actions/words.rs:233
+#: client/src/message_actions/words.rs:256
 msgid "Edit {action}"
 msgstr "Editar {action}"
 
-#: client/src/message_actions/words.rs:238
+#: client/src/message_actions/words.rs:261
 msgid "Remove {action}"
 msgstr "Quitar {action}"
 

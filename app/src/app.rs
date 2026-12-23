@@ -117,7 +117,7 @@ pub struct App {
     announcer: notify::run::Announcer<gtk_desk::GtkDesk>,
     notifications: notifications::Notifications,
     /// The message actions new mail started, waiting for their turn.
-    automatic: automatic::Queue,
+    automatic: automatic::Automatic,
     skip_first_window: Cell<bool>,
     filter_requested: Cell<bool>,
     /// Main window plus open composers.
@@ -265,7 +265,10 @@ impl App {
             chosen,
             announcer: notify::run::Announcer::new(gtk_desk::GtkDesk::new(weak.clone(), Rc::clone(&desk_core))),
             notifications: notifications::Notifications::new(gio_app, core_demo),
-            automatic: automatic::Queue::default(),
+            automatic: mailrs_client::message_actions::new_mail::NewMail::new(
+                Rc::clone(&desk_core),
+                automatic::GtkHost::new(weak.clone()),
+            ),
             skip_first_window: Cell::new(background),
             filter_requested: Cell::new(false),
             open_windows: Cell::new(0),
@@ -1810,7 +1813,7 @@ impl App {
     fn after_rules(self: &Rc<Self>, account_id: AccountId, message_ids: Vec<String>) {
         let this = Rc::clone(self);
         if !self.core.rules_here(account_id) {
-            self.read_for_actions(account_id, message_ids.clone());
+            self.automatic.arrived(account_id, message_ids.clone());
             glib::spawn_future_local(async move {
                 this.announcer.announce(account_id, message_ids).await;
             });
@@ -1831,7 +1834,7 @@ impl App {
                 .await
             {
                 Ok(found) => {
-                    this.hand_to_actions(account_id, &found);
+                    this.automatic.found(account_id, &found);
                     this.announcer.announce_found(account_id, found).await;
                 }
                 Err(err) => {

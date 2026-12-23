@@ -4,7 +4,6 @@ client/src/add_account.rs
 client/src/add_account/lookup.rs
 client/src/add_account/post.rs
 app/src/app.rs
-app/src/app/automatic.rs
 app/src/app/dock_badge/windows.rs
 app/src/app/mail_file.rs
 app/src/app/notifications.rs
@@ -112,6 +111,7 @@ app/src/ui/message_actions.rs
 client/src/message_actions/words.rs
 client/src/message_actions/form.rs
 client/src/message_actions/hand.rs
+client/src/message_actions/new_mail.rs
 app/src/ui/find.rs
 app/src/ui/gmail_password_page.rs
 app/src/ui/goa_page.rs

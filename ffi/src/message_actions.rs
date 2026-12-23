@@ -1,6 +1,6 @@
 //! Message actions: the programs the person hands a message to, for Swift.
-//! Their list and editor in Settings, a test from the editor, and a run
-//! from a menu.
+//! Their list and editor in Settings, a test from the editor, a run from a
+//! menu, and the runs new mail starts.
 //!
 //! What a program is given, how its reply is read and what the reply
 //! asks for are `mailrs_client::message_actions`, as in the GTK app. A
@@ -26,9 +26,9 @@ use mailrs_domain::{MessageMeta, Role, Target};
 use crate::accounts::{self, MailboxKey};
 use crate::actions::{ActOutcome, Do, act_do};
 use crate::compose::{DraftData, ReplyKindData, respond_with};
-use crate::events::EngineListener;
+use crate::events::{EngineEvent, EngineListener};
 use crate::listing::ThreadKey;
-use crate::owner::{Owned, lock};
+use crate::owner::{Owned, TaskSpawner, lock};
 use crate::settings::SettingsHandle;
 use crate::{FfiError, PenguinMail};
 
@@ -39,6 +39,15 @@ pub struct MessageActionRow {
     /// The command line, as the person typed it.
     pub command: String,
     pub enabled: bool,
+    /// Which new mail runs it, for the line under the command, or none
+    /// when no new mail does.
+    pub new_mail_line: Option<String>,
+    /// What its editor opens with.
+    pub in_menus: bool,
+    pub on_new_mail: bool,
+    /// The choices of the editor's Accounts row, and the one it has.
+    pub choices: Vec<AccountChoiceData>,
+    pub chosen: u32,
     /// The accessible names of its switch and its two buttons.
     pub switch_name: String,
     pub edit_name: String,
@@ -53,6 +62,84 @@ pub struct MessageActionsData {
     /// The editor's lines, over the command and over the test.
     pub about_command: String,
     pub about_test: String,
+    /// The words of the editor's Runs On group.
+    pub runs_on: RunsOnData,
+    /// The Accounts row of a new action, which has every account.
+    pub new_choices: Vec<AccountChoiceData>,
+}
+
+/// One choice of the editor's Accounts row.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct AccountChoiceData {
+    pub label: String,
+    /// The addresses it stands for, none for every account. They go back
+    /// in `MessageActionInput.accounts`.
+    pub accounts: Vec<String>,
+}
+
+/// What hands the program a message: the menus, and new mail, which is
+/// off until the person turns it on.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct RunsOnData {
+    pub title: String,
+    pub menus: String,
+    pub menus_detail: String,
+    pub new_mail: String,
+    pub new_mail_detail: String,
+    pub accounts: String,
+    /// Under the group while New Mail is on.
+    pub caution: String,
+}
+
+impl From<words::RunsOn> for RunsOnData {
+    fn from(words: words::RunsOn) -> RunsOnData {
+        RunsOnData {
+            title: words.title,
+            menus: words.menus,
+            menus_detail: words.menus_detail,
+            new_mail: words.new_mail,
+            new_mail_detail: words.new_mail_detail,
+            accounts: words.accounts,
+            caution: words.caution,
+        }
+    }
+}
+
+fn choices_data(choices: Vec<form::AccountChoice>) -> Vec<AccountChoiceData> {
+    choices
+        .into_iter()
+        .map(|choice| AccountChoiceData {
+            label: choice.label,
+            accounts: choice.accounts,
+        })
+        .collect()
+}
+
+/// The runs new mail starts, over the owner's core.
+pub(crate) type NewMailRuns = Rc<mailrs_client::message_actions::new_mail::NewMail<OwnHost>>;
+
+/// What the runs of new mail ask of the Mac app: the saved actions, the
+/// main window's toast, and the owner's thread.
+pub(crate) struct OwnHost {
+    pub(crate) settings: Rc<dyn crate::owner::Preferences>,
+    pub(crate) listener: Arc<dyn EngineListener>,
+    pub(crate) tasks: TaskSpawner,
+}
+
+impl mailrs_client::message_actions::new_mail::Host for OwnHost {
+    fn actions(&self) -> Vec<MessageAction> {
+        self.settings.settings().message_actions
+    }
+
+    fn say(&self, words: &str) {
+        self.listener.changed(EngineEvent::Notice {
+            line: words.to_string(),
+        });
+    }
+
+    fn spawn(&self, work: LocalBoxFuture<'static, ()>) {
+        self.tasks.spawn(work);
+    }
 }
 
 /// What the editor of an action holds. `was` is the name the action had,
@@ -110,7 +197,16 @@ impl From<MessageActionInput> for form::Typed {
     }
 }
 
-fn actions_data(owned: &Owned) -> MessageActionsData {
+async fn actions_data(owned: &Owned) -> MessageActionsData {
+    let addresses: Vec<String> = owned
+        .core
+        .read(mailrs_store::accounts::list_accounts)
+        .await
+        .map(|accounts| mailrs_domain::mail_accounts(&accounts))
+        .unwrap_or_default()
+        .into_iter()
+        .map(|account| account.email)
+        .collect();
     MessageActionsData {
         line: words::about(BUILT_FOR),
         rows: owned
@@ -118,17 +214,28 @@ fn actions_data(owned: &Owned) -> MessageActionsData {
             .settings()
             .message_actions
             .iter()
-            .map(|action| MessageActionRow {
-                name: action.name.clone(),
-                command: form::command_line(action),
-                enabled: action.enabled,
-                switch_name: words::switch_name(&action.name),
-                edit_name: words::edit_name(&action.name),
-                remove_name: words::remove_name(&action.name),
+            .map(|action| {
+                let typed = form::Typed::of(Some(action));
+                let (choices, chosen) = form::account_choices(&addresses, &typed.accounts);
+                MessageActionRow {
+                    name: action.name.clone(),
+                    command: typed.command,
+                    enabled: action.enabled,
+                    new_mail_line: words::new_mail_in_words(action),
+                    in_menus: typed.in_menus,
+                    on_new_mail: typed.on_new_mail,
+                    choices: choices_data(choices),
+                    chosen: chosen as u32,
+                    switch_name: words::switch_name(&action.name),
+                    edit_name: words::edit_name(&action.name),
+                    remove_name: words::remove_name(&action.name),
+                }
             })
             .collect(),
         about_command: words::about_command(),
         about_test: words::about_test(),
+        runs_on: words::runs_on().into(),
+        new_choices: choices_data(form::account_choices(&addresses, &[]).0),
     }
 }
 
@@ -148,7 +255,7 @@ pub(crate) fn listed(owned: &Owned) -> Vec<String> {
 impl SettingsHandle {
     /// The Message Actions group.
     pub async fn message_actions(&self) -> Result<MessageActionsData, FfiError> {
-        self.ask(|owned, _| Box::pin(async move { actions_data(&owned) }))
+        self.ask(|owned, _| Box::pin(async move { actions_data(&owned).await }))
             .await
     }
 
@@ -302,11 +409,12 @@ impl PenguinMail {
         .await?
     }
 
-    /// Ends every program a message action started, and the runs with
-    /// messages still to hand over. The main window calls it as it closes,
-    /// since nobody is left to read how they went.
+    /// Ends every program the person started from a message action, and
+    /// the runs with messages still to hand over. The main window calls it
+    /// as it closes, since nobody is left to read how they went. The ones
+    /// new mail started go on until the app quits.
     pub fn stop_message_actions(&self) {
-        message_actions::stop_all();
+        message_actions::stop_picked();
     }
 }
 
@@ -482,5 +590,37 @@ impl ActionRun {
                 Err(err) => lines.push(err.to_string()),
             }
         }
+    }
+}
+
+#[cfg(feature = "fake")]
+impl PenguinMail {
+    /// For tests: treats the newest message of each of `keys` as mail that
+    /// just arrived, as a new-mail event does, and the demo gets none. One
+    /// event for each account, as the engine sends.
+    pub async fn pretend_new_mail(&self, keys: Vec<ThreadKey>) -> Result<(), FfiError> {
+        self.run(move |owned| -> LocalBoxFuture<'static, ()> {
+            Box::pin(async move {
+                let mut arrived: Vec<(i64, Vec<String>)> = Vec::new();
+                for key in keys {
+                    let (account, thread) = (key.account, key.thread_id);
+                    let newest = owned
+                        .core
+                        .read(move |c| mailrs_store::messages::thread_messages(c, account, &thread))
+                        .await
+                        .ok()
+                        .and_then(|messages| messages.last().map(|m| m.id.clone()));
+                    let Some(id) = newest else { continue };
+                    match arrived.iter_mut().find(|(a, _)| *a == account) {
+                        Some((_, ids)) => ids.push(id),
+                        None => arrived.push((account, vec![id])),
+                    }
+                }
+                for (account, ids) in arrived {
+                    owned.announce_after_rules(account, ids).await;
+                }
+            })
+        })
+        .await
     }
 }

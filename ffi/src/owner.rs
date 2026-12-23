@@ -189,6 +189,8 @@ pub(crate) struct Owned {
     pub(crate) unread: crate::unread::Run,
     /// The new-mail notifications.
     pub(crate) flow: crate::notify::Flow,
+    /// The message actions new mail runs, and those waiting their turn.
+    pub(crate) new_mail: crate::message_actions::NewMailRuns,
     pub(crate) latest: Rc<crate::unread::Latest>,
     pub(crate) updates: crate::update::Updates,
     /// Swift's listener, which a list or a conversation tells what the
@@ -319,6 +321,14 @@ impl Owned {
             Rc::clone(&core),
             Rc::clone(&settings),
         ));
+        let new_mail = mailrs_client::message_actions::new_mail::NewMail::new(
+            Rc::clone(&core),
+            crate::message_actions::OwnHost {
+                settings: Rc::clone(&settings),
+                listener: Arc::clone(&listener),
+                tasks: tasks.spawner(),
+            },
+        );
         Owned {
             settings,
             tasks,
@@ -344,6 +354,7 @@ impl Owned {
             composing,
             sending,
             flow,
+            new_mail,
             unread: mailrs_client::unread::Unread::new(crate::unread::OwnCounts(Rc::clone(&core))),
             latest: Rc::default(),
             updates: crate::update::Updates::new(core.demo),

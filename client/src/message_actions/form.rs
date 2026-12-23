@@ -195,7 +195,7 @@ mod tests {
         quiet.accounts = vec!["work@example.com".into()];
         let read = read(&quiet, &[]).unwrap();
         assert!(!read.listed() && read.takes_new_mail("work@example.com"));
-        assert!(named(&[read.clone()], "File").is_none(), "out of the menus");
+        assert!(named(std::slice::from_ref(&read), "File").is_none(), "out of the menus");
         let again = Typed::of(Some(&read));
         assert_eq!((again.in_menus, again.on_new_mail), (false, true));
         assert_eq!(again.accounts, read.accounts);
