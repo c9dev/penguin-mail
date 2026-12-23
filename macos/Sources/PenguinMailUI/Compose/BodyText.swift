@@ -141,16 +141,20 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
             }
             before = (line.kind, line.quote)
             if line.kind.isItem {
-                out.append(BodyStyle.marker(for: line.kind, number: number, quote: quote))
+                out.append(
+                    BodyStyle.marker(for: line.kind, number: number, quote: quote, align: line.align))
             }
             for span in line.spans {
                 out.append(
                     BodyStyle.span(
-                        span, kind: line.kind, quote: quote,
+                        span, kind: line.kind, quote: quote, align: line.align,
                         image: span.image.flatMap { images[$0] }))
             }
             if index < lines.count - 1 {
-                out.append(NSAttributedString(string: "\n", attributes: BodyStyle.line(kind: line.kind, quote: quote)))
+                out.append(
+                    NSAttributedString(
+                        string: "\n",
+                        attributes: BodyStyle.line(kind: line.kind, quote: quote, align: line.align)))
             }
         }
         return out
@@ -187,12 +191,21 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
         return (name.map(BodyKind.init(name:)) ?? .paragraph, quote ?? 0)
     }
 
+    /// How the line that starts at `start` sits across the width; none is
+    /// left.
+    func align(at start: Int) -> BodyAlign? {
+        guard start < storage.length else { return nil }
+        let key = storage.attribute(BodyKey.align, at: start, effectiveRange: nil) as? String
+        return key.flatMap(BodyAlign.init(key:))
+    }
+
     /// What the storage holds, as Rust's lines.
     public func lines() -> [BodyLine] {
         let starts = lineStarts()
         return starts.enumerated().map { index, start in
             let end = index + 1 < starts.count ? starts[index + 1] - 1 : storage.length
             let (kind, quote) = kind(at: start)
+            let align = align(at: start)
             let from = start + markerLength(at: start)
             var spans: [BodySpan] = []
             if from < end {
@@ -200,15 +213,20 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
                     attributes, range, _ in
                     var text = (storage.string as NSString).substring(with: range)
                     let traits = (attributes[.font] as? NSFont).map(BodyStyle.traits(of:))
+                    let looks = Self.looks(of: attributes)
                     var span = BodySpan(
                         text: text,
                         bold: (traits?.bold ?? false) && !kind.isHeading,
                         italic: traits?.italic ?? false,
                         strike: attributes[.strikethroughStyle] != nil,
-                        code: (traits?.monospaced ?? false) && kind != .code,
+                        // Courier New is monospaced and no code.
+                        code: (traits?.monospaced ?? false) && kind != .code && looks.face == nil,
                         link: (attributes[.link] as? URL)?.absoluteString
                             ?? (attributes[.link] as? String),
-                        image: attributes[BodyKey.picture] as? String)
+                        image: attributes[BodyKey.picture] as? String,
+                        underline: looks.underline && attributes[.link] == nil,
+                        color: looks.color, highlight: looks.highlight, font: looks.face,
+                        size: looks.points)
                     if span.image != nil {
                         if let alt = attributes[BodyKey.alt] as? String, PictureAttachment.isDrawn(attributes) {
                             text = alt
@@ -220,10 +238,14 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
                         span.bold = false
                         span.italic = false
                         span.code = false
+                        span.underline = false
+                        span.color = nil
+                        span.highlight = nil
+                        span.font = nil
+                        span.size = nil
                     }
                     if let last = spans.last, last.image == nil, span.image == nil,
-                        last.bold == span.bold, last.italic == span.italic,
-                        last.strike == span.strike, last.code == span.code, last.link == span.link
+                        Self.sameLook(last, span)
                     {
                         spans[spans.count - 1].text += span.text
                     } else {
@@ -231,7 +253,7 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
                     }
                 }
             }
-            return BodyLine(kind: kind, quote: UInt8(clamping: quote), spans: spans)
+            return BodyLine(kind: kind, quote: UInt8(clamping: quote), spans: spans, align: align)
         }
     }
 
@@ -299,9 +321,12 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
         storage.beginEditing()
         for (range, span) in found.reversed() {
             let (kind, quote) = kind(at: range.location)
+            let align = storage.attribute(BodyKey.align, at: range.location, effectiveRange: nil) as? String
             storage.replaceCharacters(
                 in: range,
-                with: BodyStyle.span(span, kind: kind, quote: quote, image: images[span.image ?? ""]))
+                with: BodyStyle.span(
+                    span, kind: kind, quote: quote, align: align.flatMap(BodyAlign.init(key:)),
+                    image: images[span.image ?? ""]))
         }
         storage.endEditing()
         // The characters moved under any earlier step of Undo.
@@ -317,7 +342,9 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
         let starts = lineStarts()
         let line = starts.lastIndex { $0 <= selection.location } ?? 0
         let (kind, quote) = kind(at: starts[line])
-        let drawn = BodyStyle.span(span, kind: kind.isItem ? .paragraph : kind, quote: quote, image: image)
+        let drawn = BodyStyle.span(
+            span, kind: kind.isItem ? .paragraph : kind, quote: quote, align: align(at: starts[line]),
+            image: image)
         let at = selection.location
         replace(selection, with: drawn)
         select(NSRange(location: at + drawn.length, length: 0))
@@ -463,6 +490,8 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
         switch style {
         case .strike:
             return (attributes[.strikethroughStyle] as? Int ?? 0) != 0
+        case .underline:
+            return (attributes[.underlineStyle] as? Int ?? 0) != 0 && attributes[.link] == nil
         case .bold, .italic, .code:
             guard let font = attributes[.font] as? NSFont else { return false }
             let traits = BodyStyle.traits(of: font)
@@ -497,13 +526,21 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
             out[.strikethroughStyle] = on ? NSUnderlineStyle.single.rawValue : nil
             return out
         }
+        if style == .underline {
+            out[.underlineStyle] = on ? NSUnderlineStyle.single.rawValue : nil
+            return out
+        }
         guard let font = attributes[.font] as? NSFont else { return out }
         let traits = BodyStyle.traits(of: font)
         let kind = (attributes[BodyKey.kind] as? String).map(BodyKind.init(name:)) ?? .paragraph
+        let looks = Self.looks(of: attributes)
+        // Code is the mail's monospace, so it takes no face of its own.
+        let code = style == .code ? on : (traits.monospaced && kind != .code && looks.face == nil)
         out[.font] = BodyStyle.font(
             kind: kind, bold: style == .bold ? on : traits.bold,
             italic: style == .italic ? on : traits.italic,
-            code: style == .code ? on : (traits.monospaced && kind != .code))
+            code: code, face: code ? nil : looks.face, points: looks.points)
+        if code { out[BodyKey.face] = nil }
         return out
     }
 
@@ -523,6 +560,80 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
         }
         replace(kept, with: changed)
         select(kept)
+    }
+
+    // MARK: Looks
+
+    /// The face, size, colors and underline of some characters.
+    public struct Looks: Equatable {
+        public var face: BodyFont?
+        public var points: UInt8?
+        public var color: String?
+        public var highlight: String?
+        public var underline: Bool
+    }
+
+    /// Whether two runs differ in their words alone, and read as one.
+    static func sameLook(_ one: BodySpan, _ other: BodySpan) -> Bool {
+        var one = one
+        one.text = other.text
+        return one == other
+    }
+
+    static func looks(of attributes: [NSAttributedString.Key: Any]) -> Looks {
+        Looks(
+            face: (attributes[BodyKey.face] as? String).flatMap(BodyFont.init(key:)),
+            points: (attributes[BodyKey.size] as? Int).map { UInt8(clamping: $0) },
+            color: attributes[BodyKey.color] as? String,
+            highlight: attributes[BodyKey.highlight] as? String,
+            underline: (attributes[.underlineStyle] as? Int ?? 0) != 0)
+    }
+
+    /// The looks where the selection starts, or the cursor would type with.
+    public var looks: Looks {
+        let attributes =
+            selection.length > 0
+            ? storage.attributes(at: selection.location, effectiveRange: nil) : typing()
+        return Self.looks(of: attributes)
+    }
+
+    /// Changes the looks of the selection, or of what the cursor types
+    /// next. Pictures and list markers keep theirs.
+    public func setLooks(_ edit: (inout Looks) -> Void) {
+        func restyle(_ attributes: [NSAttributedString.Key: Any]) -> [NSAttributedString.Key: Any] {
+            var looks = Self.looks(of: attributes)
+            edit(&looks)
+            return BodyStyle.looks(
+                attributes, face: looks.face, points: looks.points, color: looks.color,
+                highlight: looks.highlight, underline: looks.underline)
+        }
+        guard selection.length > 0 else {
+            if let view {
+                view.typingAttributes = restyle(view.typingAttributes)
+                onSelection()
+            }
+            return
+        }
+        let kept = selection
+        let changed = NSMutableAttributedString(attributedString: storage.attributedSubstring(from: kept))
+        changed.enumerateAttributes(in: NSRange(location: 0, length: changed.length)) { attributes, range, _ in
+            guard attributes[BodyKey.picture] == nil, attributes[BodyKey.marker] == nil else { return }
+            changed.setAttributes(restyle(attributes), range: range)
+        }
+        replace(kept, with: changed)
+        select(kept)
+    }
+
+    /// How the lines the selection touches sit across the width.
+    public var alignment: BodyAlign {
+        let starts = lineStarts()
+        let line = starts.lastIndex { $0 <= selection.location } ?? 0
+        return align(at: starts[line]) ?? .left
+    }
+
+    /// Sets how the lines the selection touches sit across the width.
+    public func align(_ align: BodyAlign) {
+        change { $0.align = align == .left ? nil : align }
     }
 
     /// Links the selection to `url`, or takes the link off for none.
@@ -640,6 +751,7 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
         guard selection.length > 0 else {
             for index in lines.indices {
                 lines[index].kind = .paragraph
+                lines[index].align = nil
                 lines[index].spans = Self.clearing(lines[index].spans, from: 0, to: Int.max)
             }
             redraw(lines, keeping: ends)
@@ -650,6 +762,7 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
             let to = index == last.line ? last.offset : Int.max
             lines[index].spans = Self.clearing(lines[index].spans, from: from, to: to)
             lines[index].kind = .paragraph
+            lines[index].align = nil
         }
         redraw(lines, keeping: ends)
     }
@@ -665,6 +778,11 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
             span.strike = false
             span.code = false
             span.link = nil
+            span.underline = false
+            span.color = nil
+            span.highlight = nil
+            span.font = nil
+            span.size = nil
             return span
         }
         return head + plain + tail

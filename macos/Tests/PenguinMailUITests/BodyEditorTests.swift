@@ -227,6 +227,54 @@ struct BodyEditorTests {
         #expect(line.spans[0].link == nil)
     }
 
+    @Test func fontSizeColorsUnderlineAndAlignmentReadBackAsRustSentThem() {
+        var span = BodySpan(
+            text: "Hello", bold: true, italic: false, strike: false, code: false, link: nil,
+            image: nil)
+        span.underline = true
+        span.font = .georgia
+        span.size = 14
+        span.color = "#0000ff"
+        span.highlight = "#fff59d"
+        let courier = BodySpan(
+            text: " typed", bold: false, italic: false, strike: false, code: false, link: nil,
+            image: nil, font: .courier)
+        let line = BodyLine(kind: .paragraph, quote: 0, spans: [span, courier], align: .center)
+        let body = BodyText(lines: [line])
+        #expect(body.lines() == [line], "Courier New is a face, not code")
+        let font = body.storage.attribute(.font, at: 0, effectiveRange: nil) as? NSFont
+        #expect(font?.familyName == "Georgia")
+        #expect(font?.pointSize == 14)
+        let paragraph = body.storage.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle
+        #expect(paragraph?.alignment == .center)
+    }
+
+    @Test func looksChangeTheSelectionAndBoldKeepsThem() {
+        let body = BodyText(lines: [plain("make this word red")])
+        body.select(NSRange(location: 10, length: 4))
+        body.setLooks {
+            $0.color = "#ff0000"
+            $0.face = .verdana
+            $0.points = 18
+        }
+        body.toggle(.bold)
+        body.toggle(.underline)
+        let spans = body.lines()[0].spans
+        #expect(spans.map(\.text) == ["make this ", "word", " red"])
+        #expect(spans[1].color == "#ff0000" && spans[1].font == .verdana && spans[1].size == 18)
+        #expect(spans[1].bold && spans[1].underline)
+        #expect(spans[0].color == nil && spans[2].font == nil)
+        #expect(body.isActive(.underline))
+        body.align(.right)
+        #expect(body.alignment == .right)
+        #expect(body.lines()[0].align == .right)
+        body.select(NSRange(location: 0, length: body.string.utf16.count))
+        body.clearFormatting()
+        let cleared = body.lines()[0]
+        #expect(cleared.align == nil)
+        #expect(cleared.spans.count == 1 && cleared.spans[0].color == nil)
+    }
+
     @Test func clearFormattingOnAPartLeavesTheRestStyled() {
         let line = BodyLine(
             kind: .paragraph, quote: 0,

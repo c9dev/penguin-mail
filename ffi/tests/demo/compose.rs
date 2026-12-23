@@ -1757,3 +1757,74 @@ fn remove_quoted_text_finds_a_replys_quote_and_its_heading() {
         );
     }
 }
+
+#[test]
+fn the_default_text_style_goes_into_the_writers_own_words() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (account, _) = account(&mut running);
+        let mail = Arc::clone(&running.mail);
+        let settings = running
+            .wait(30, async move { mail.open_settings().await })
+            .expect("settings open");
+        // Default, Arial, Georgia: the third choice is Georgia.
+        assert!(
+            running
+                .wait(30, async move { settings.set_choice("default-font".into(), 2).await })
+                .expect("the font changes")
+        );
+        let mut draft = blank(&mut running, account);
+        draft.to = vec!["ann@example.com".into()];
+        draft.subject = "Styled by default".into();
+        draft.html = mailrs_ffi::body_html(vec![
+            mailrs_ffi::BodyLine {
+                kind: mailrs_ffi::BodyKind::Paragraph,
+                quote: 0,
+                spans: vec![span("Mine")],
+                align: None,
+            },
+            mailrs_ffi::BodyLine {
+                kind: mailrs_ffi::BodyKind::Paragraph,
+                quote: 1,
+                spans: vec![span("Quoted")],
+                align: None,
+            },
+        ]);
+        let mail = Arc::clone(&running.mail);
+        let saved = running
+            .wait(30, mail.save(draft))
+            .expect("the draft saves");
+        let back = reopen(&mut running, account, saved);
+        let rich = back.rich.expect("a rich body");
+        let mine = &rich.blocks[0].spans[0];
+        assert_eq!(
+            mine.style.font,
+            Some(mailrs_client::richtext::Font::Georgia),
+            "{mode:?}"
+        );
+        let quoted = rich
+            .blocks
+            .iter()
+            .find(|block| block.quote > 0)
+            .expect("the quote");
+        assert_eq!(quoted.spans[0].style.font, None, "{mode:?}: the quote keeps its look");
+    }
+}
+
+fn span(text: &str) -> mailrs_ffi::BodySpan {
+    mailrs_ffi::BodySpan {
+        text: text.into(),
+        bold: false,
+        italic: false,
+        strike: false,
+        code: false,
+        link: None,
+        image: None,
+        underline: false,
+        color: None,
+        highlight: None,
+        font: None,
+        size: None,
+    }
+}

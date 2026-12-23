@@ -65,6 +65,23 @@ pub struct AttachmentFile {
     pub content_id: Option<String>,
 }
 
+/// The line over the files a message carries, "2 attachments  ·  1.4
+/// MB", for their sizes in bytes. None for no files.
+#[uniffi::export]
+pub fn files_line(sizes: Vec<u64>) -> Option<String> {
+    let sizes: Vec<i64> = sizes
+        .into_iter()
+        .map(|size| i64::try_from(size).unwrap_or(i64::MAX))
+        .collect();
+    compose::files_line(&sizes)
+}
+
+/// A file's size as people read it: "1.4 MB".
+#[uniffi::export]
+pub fn file_size(bytes: u64) -> String {
+    mailrs_client::format::human_size(i64::try_from(bytes).unwrap_or(i64::MAX))
+}
+
 /// How a body is written: with its styles on the words, or as Markdown
 /// source. The settings name the one a message starts as.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
@@ -865,7 +882,16 @@ fn draft_to_replace(composer: &Composer, account: AccountId) -> Option<String> {
 
 /// The message `data` describes, over what its composer keeps, as the GTK
 /// composer collects its fields over its base draft.
-fn collect(composer: &Composer, data: DraftData, outgoing: &Outgoing) -> Draft {
+///
+/// The writer's default font, size and color, `defaults`, go into the words
+/// that have none of their own, as the GTK composer writes them; the quote
+/// keeps the look it arrived with.
+fn collect(
+    composer: &Composer,
+    data: DraftData,
+    outgoing: &Outgoing,
+    defaults: &mailrs_client::richtext::TypeDefaults,
+) -> Draft {
     let mut draft = composer.base.clone();
     draft.forwarded = composer.forwarding.borrow().clone();
     let from = outgoing
@@ -907,7 +933,7 @@ fn collect(composer: &Composer, data: DraftData, outgoing: &Outgoing) -> Draft {
                 });
             }
             draft.markdown = rich.to_markdown();
-            draft.rich = (!rich.is_empty()).then_some(rich);
+            draft.rich = (!rich.is_empty()).then(|| rich.with_defaults(defaults));
         }
         WritingFormat::Markdown => {
             draft.markdown = data.markdown;
@@ -1486,7 +1512,7 @@ impl PenguinMail {
                     &*owned.settings,
                     &settings,
                     &accounts,
-                    |outgoing| collect(&composer, draft, outgoing),
+                    |outgoing| collect(&composer, draft, outgoing, &settings.compose_defaults),
                 );
                 Ok(problems(&draft))
             })
@@ -1513,7 +1539,7 @@ impl PenguinMail {
                     &*owned.settings,
                     &settings,
                     &accounts,
-                    |outgoing| collect(&composer, draft, outgoing),
+                    |outgoing| collect(&composer, draft, outgoing, &settings.compose_defaults),
                 );
                 composer.saving.began(draft.account_id);
                 let saved = mailrs_client::protection::saving::save(
@@ -1936,7 +1962,7 @@ impl PenguinMail {
                     &*owned.settings,
                     &settings,
                     &accounts,
-                    |outgoing| collect(&composer, draft, outgoing),
+                    |outgoing| collect(&composer, draft, outgoing, &settings.compose_defaults),
                 );
                 let when = SendWhen::from(when);
                 match step(

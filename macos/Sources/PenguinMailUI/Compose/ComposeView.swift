@@ -352,6 +352,23 @@ public struct ComposeView: View {
     }
 
     private var files: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // Pictures in the body are counted with the body, as in the
+            // Linux app.
+            if let line = filesLine(
+                sizes: model.attachments.filter { $0.contentId == nil }.map { UInt64($0.data.count) })
+            {
+                Text(line)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 12)
+                    .padding(.top, 6)
+            }
+            fileChips
+        }
+    }
+
+    private var fileChips: some View {
         ScrollView(.horizontal) {
             HStack {
                 ForEach(Array(model.attachments.enumerated()), id: \.offset) { index, file in
@@ -364,6 +381,9 @@ public struct ComposeView: View {
                             HStack(spacing: 4) {
                                 Image(systemName: "doc")
                                 Text(file.filename).lineLimit(1)
+                                Text(fileSize(bytes: UInt64(file.data.count)))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
                             }
                         }
                         .buttonStyle(.plain)

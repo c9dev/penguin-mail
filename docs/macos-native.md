@@ -181,8 +181,12 @@ as missing. Recipients are chips with
 suggestions from the address book, and a chip drags between To, Cc and Bcc.
 The From row offers each address an account sends as, a suffix on it
 (`name+suffix@`) and a masked address Rust makes. The body is written in a
-text view with a Format menu and a toolbar: bold, italic, strikethrough,
-code, links, headings, lists and quote levels. Write in Markdown shows the
+text view with a Format menu and a toolbar: bold, italic, underline,
+strikethrough, code, links, headings, lists and quote levels, and from the
+Format menu a font, a size, a text and a highlight color and the alignment.
+What Settings > Writing > Default Text Style names goes into the writer's own
+words when the message is saved or sent, as in the GTK app. The files a
+message carries are counted over their chips, each with its size. Write in Markdown shows the
 source with a preview, a typed `**word**` offers to turn into formatting, and
 pasted Markdown can be pasted as plain text instead. Pictures go in from
 Insert Image, a paste or a drop, drawn in the body and named by their alt
@@ -416,9 +420,6 @@ The sweep of 2026-12-21 compared every string only the GTK app shows with
 the Mac app and found these besides. `scripts/mac-parity.py --missing` lists
 the strings of each, from `macos/parity.toml`.
 
-- **Composer formatting:** font, size, text and highlight color, underline
-  and alignment (`ui/composer/mod.rs`); ffi's `BodySpan` carries none of
-  them. Default Text Style in Settings goes with it. Medium to large.
 - **Seasonal Touches** (`ui/seasonal/`): the dressed-up penguin, the
   holiday scenes in the empty reading pane with the greeting, the season's
   accent, the moving decorations and the per-holiday switches. The owner

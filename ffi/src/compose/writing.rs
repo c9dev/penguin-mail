@@ -177,7 +177,7 @@ impl PenguinMail {
                 let settings = owned.settings.settings();
                 let known = accounts(&owned, &settings).await?;
                 let draft = with_outgoing(&owned.core, &*owned.settings, &settings, &known, |o| {
-                    collect(&composer, draft, o)
+                    collect(&composer, draft, o, &settings.compose_defaults)
                 });
                 let ai = settings.ai.clone();
                 let words = |error: anyhow::Error| FfiError::Failed {

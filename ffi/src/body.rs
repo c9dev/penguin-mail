@@ -3,7 +3,9 @@
 //! windows keep the words; these say what they become.
 
 use mailrs_client::compose::{self, pictures, web_picture};
-use mailrs_client::richtext::{Block, BlockKind, RichBody, Span, Style};
+use mailrs_client::richtext::{
+    Align, Block, BlockKind, Font, RichBody, SIZES, Span, Style, choices, hex_color, parse_color,
+};
 use mailrs_client::stray_markdown;
 use mailrs_domain::translate::gettext;
 
@@ -55,6 +57,85 @@ pub struct BodySpan {
     pub link: Option<String>,
     /// A picture's source, such as `cid:` and the picture's name.
     pub image: Option<String>,
+    #[uniffi(default = false)]
+    pub underline: bool,
+    /// The words' color as `#rrggbb`, when one is set.
+    #[uniffi(default = None)]
+    pub color: Option<String>,
+    /// The color the words sit highlighted on, as `#rrggbb`.
+    #[uniffi(default = None)]
+    pub highlight: Option<String>,
+    /// The font family, when one is set; none is the mail's own sans.
+    #[uniffi(default = None)]
+    pub font: Option<BodyFont>,
+    /// The size in points, when one is set.
+    #[uniffi(default = None)]
+    pub size: Option<u8>,
+}
+
+/// The font families the composer offers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum BodyFont {
+    Arial,
+    Georgia,
+    Times,
+    Verdana,
+    Courier,
+}
+
+impl From<Font> for BodyFont {
+    fn from(font: Font) -> Self {
+        match font {
+            Font::Arial => BodyFont::Arial,
+            Font::Georgia => BodyFont::Georgia,
+            Font::Times => BodyFont::Times,
+            Font::Verdana => BodyFont::Verdana,
+            Font::Courier => BodyFont::Courier,
+        }
+    }
+}
+
+impl From<BodyFont> for Font {
+    fn from(font: BodyFont) -> Self {
+        match font {
+            BodyFont::Arial => Font::Arial,
+            BodyFont::Georgia => Font::Georgia,
+            BodyFont::Times => Font::Times,
+            BodyFont::Verdana => Font::Verdana,
+            BodyFont::Courier => Font::Courier,
+        }
+    }
+}
+
+/// How a line's words sit across the width.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum BodyAlign {
+    Left,
+    Center,
+    Right,
+    Justify,
+}
+
+impl From<Align> for BodyAlign {
+    fn from(align: Align) -> Self {
+        match align {
+            Align::Left => BodyAlign::Left,
+            Align::Center => BodyAlign::Center,
+            Align::Right => BodyAlign::Right,
+            Align::Justify => BodyAlign::Justify,
+        }
+    }
+}
+
+impl From<BodyAlign> for Align {
+    fn from(align: BodyAlign) -> Self {
+        match align {
+            BodyAlign::Left => Align::Left,
+            BodyAlign::Center => Align::Center,
+            BodyAlign::Right => Align::Right,
+            BodyAlign::Justify => Align::Justify,
+        }
+    }
 }
 
 /// One line of the body, as the editor holds it: its kind, how many quotes
@@ -66,6 +147,9 @@ pub struct BodyLine {
     /// that message quoted in turn.
     pub quote: u8,
     pub spans: Vec<BodySpan>,
+    /// How the line sits across the width; none is left.
+    #[uniffi(default = None)]
+    pub align: Option<BodyAlign>,
 }
 
 impl From<BlockKind> for BodyKind {
@@ -112,6 +196,7 @@ pub fn body_lines(html: String) -> Vec<BodyLine> {
         .map(|block| BodyLine {
             kind: block.kind.into(),
             quote: block.quote,
+            align: (block.align != Align::Left).then(|| block.align.into()),
             spans: block
                 .spans
                 .into_iter()
@@ -123,6 +208,11 @@ pub fn body_lines(html: String) -> Vec<BodyLine> {
                     code: span.style.code,
                     link: span.link,
                     image: span.image,
+                    underline: span.style.underline,
+                    color: span.style.color.map(hex_color),
+                    highlight: span.style.highlight.map(hex_color),
+                    font: span.style.font.map(Into::into),
+                    size: span.style.size,
                 })
                 .collect(),
         })
@@ -147,7 +237,11 @@ pub fn body_html(lines: Vec<BodyLine>) -> String {
                                 italic: span.italic,
                                 strike: span.strike,
                                 code: span.code,
-                                ..Style::default()
+                                underline: span.underline,
+                                color: span.color.as_deref().and_then(parse_color),
+                                highlight: span.highlight.as_deref().and_then(parse_color),
+                                font: span.font.map(Into::into),
+                                size: span.size,
                             },
                             link: span.link,
                             image: span.image,
@@ -155,10 +249,102 @@ pub fn body_html(lines: Vec<BodyLine>) -> String {
                         .collect(),
                 )
                 .quoted(line.quote)
+                .aligned(line.align.map_or(Align::Left, Into::into))
             })
             .collect(),
     }
     .to_html()
+}
+
+/// A font a picker offers.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct FontPick {
+    pub font: BodyFont,
+    pub name: String,
+}
+
+/// A size a picker offers: "12 pt".
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SizePick {
+    pub size: u8,
+    pub label: String,
+}
+
+/// A color a palette offers.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ColorPick {
+    /// `#rrggbb`.
+    pub hex: String,
+    pub name: String,
+}
+
+/// What the composer's Font, Size, color and alignment pickers offer,
+/// with their words.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct TextPicks {
+    pub fonts: Vec<FontPick>,
+    pub sizes: Vec<SizePick>,
+    pub text_colors: Vec<ColorPick>,
+    pub highlights: Vec<ColorPick>,
+    pub font: String,
+    pub default_font: String,
+    pub size: String,
+    pub default_size: String,
+    pub text_color: String,
+    pub highlight_color: String,
+    pub no_color: String,
+    pub underline: String,
+    pub alignment: String,
+    pub align_left: String,
+    pub align_center: String,
+    pub align_right: String,
+    pub justify: String,
+}
+
+/// The composer's text pickers, in Rust's words.
+#[uniffi::export]
+pub fn text_picks() -> TextPicks {
+    let palette = |background| {
+        choices::palette(background)
+            .into_iter()
+            .map(|(color, name)| ColorPick {
+                hex: hex_color(color),
+                name,
+            })
+            .collect()
+    };
+    let words = choices::picker_words();
+    TextPicks {
+        fonts: Font::ALL
+            .iter()
+            .map(|font| FontPick {
+                font: (*font).into(),
+                name: font.name().to_string(),
+            })
+            .collect(),
+        sizes: SIZES
+            .iter()
+            .map(|size| SizePick {
+                size: *size,
+                label: choices::size_label(*size),
+            })
+            .collect(),
+        text_colors: palette(false),
+        highlights: palette(true),
+        font: words.font,
+        default_font: words.default_font,
+        size: words.size,
+        default_size: words.default_size,
+        text_color: words.text_color,
+        highlight_color: words.highlight_color,
+        no_color: words.no_color,
+        underline: words.underline,
+        alignment: words.alignment,
+        align_left: words.align_left,
+        align_center: words.align_center,
+        align_right: words.align_right,
+        justify: words.justify,
+    }
 }
 
 /// `draft`'s rich body with the lines `convert` finds styled, or None when
@@ -347,8 +533,39 @@ mod tests {
                 code: false,
                 link: None,
                 image: None,
+                underline: false,
+                color: None,
+                highlight: None,
+                font: None,
+                size: None,
             }],
+            align: None,
         }]);
         assert!(html.contains("<h3"), "{html}");
+    }
+
+    #[test]
+    fn fonts_sizes_colors_underline_and_alignment_cross_both_ways() {
+        let html = "<p style=\"text-align: center\"><span style=\"font-family: Georgia,'Times New Roman',serif; font-size: 14pt; color: #0000ff; background-color: #fff59d\"><u>Hello</u></span> there</p>";
+        let lines = body_lines(html.into());
+        assert_eq!(lines[0].align, Some(BodyAlign::Center));
+        let hello = &lines[0].spans[0];
+        assert_eq!(hello.text, "Hello");
+        assert!(hello.underline);
+        assert_eq!(hello.font, Some(BodyFont::Georgia));
+        assert_eq!(hello.size, Some(14));
+        assert_eq!(hello.color.as_deref(), Some("#0000ff"));
+        assert_eq!(hello.highlight.as_deref(), Some("#fff59d"));
+        assert_eq!(body_lines(body_html(lines.clone())), lines);
+    }
+
+    #[test]
+    fn the_pickers_offer_rusts_fonts_sizes_and_palettes() {
+        let picks = text_picks();
+        assert_eq!(picks.fonts.len(), 5);
+        assert_eq!(picks.sizes[3].label, "12 pt");
+        assert_eq!(picks.text_colors[0].name, "Black");
+        assert_eq!(picks.highlights[0].hex, "#fff59d");
+        assert_eq!(picks.no_color, "No Color");
     }
 }

@@ -4,7 +4,8 @@ import SwiftUI
 
 /// What the Format menu and the composer's toolbar can do to the body.
 public enum FormatCommand: CaseIterable, Sendable, Hashable {
-    case bold, italic, strikethrough, code, link, describePicture
+    case bold, italic, underline, strikethrough, code, link, describePicture
+    case alignLeft, alignCenter, alignRight, justify
     case paragraph, heading1, heading2, heading3, codeBlock
     case bulletedList, numberedList
     case increaseQuote, decreaseQuote, removeQuotedText
@@ -19,6 +20,11 @@ public enum FormatCommand: CaseIterable, Sendable, Hashable {
         case .sendAsPlainText: tr("Send as Plain Text")
         case .bold: tr("Bold")
         case .italic: tr("Italic")
+        case .underline: tr("Underline")
+        case .alignLeft: tr("Align Left")
+        case .alignCenter: tr("Align Center")
+        case .alignRight: tr("Align Right")
+        case .justify: tr("Justify")
         case .strikethrough: tr("Strikethrough")
         case .code: tr("Code")
         case .link: tr("Add Link")
@@ -49,10 +55,26 @@ public enum FormatCommand: CaseIterable, Sendable, Hashable {
         }
     }
 
+    /// The alignment a command names, if it names one.
+    var alignment: BodyAlign? {
+        switch self {
+        case .alignLeft: .left
+        case .alignCenter: .center
+        case .alignRight: .right
+        case .justify: .justify
+        default: nil
+        }
+    }
+
     var shortcut: KeyboardShortcut? {
         switch self {
         case .bold: KeyboardShortcut("b")
         case .italic: KeyboardShortcut("i")
+        case .underline: KeyboardShortcut("u")
+        // The keys every Mac text editor aligns with.
+        case .alignLeft: KeyboardShortcut("{", modifiers: [.command])
+        case .alignCenter: KeyboardShortcut("|", modifiers: [.command])
+        case .alignRight: KeyboardShortcut("}", modifiers: [.command])
         case .strikethrough: KeyboardShortcut("x", modifiers: [.command, .shift])
         case .link: KeyboardShortcut("k")
         case .bulletedList: KeyboardShortcut("8", modifiers: [.command, .shift])
@@ -68,9 +90,11 @@ extension ComposeModel {
     /// Does what a Format command says to the words the selection holds.
     public func run(_ command: FormatCommand) {
         if let kind = command.paragraph { return setStyle(kind) }
+        if let alignment = command.alignment { return align(alignment) }
         switch command {
         case .bold: toggle(.bold)
         case .italic: toggle(.italic)
+        case .underline: toggle(.underline)
         case .strikethrough: toggle(.strike)
         case .code: toggle(.code)
         case .link: linkRequested = true
@@ -92,9 +116,11 @@ extension ComposeModel {
     public func isOn(_ command: FormatCommand) -> Bool {
         _ = bodyState
         if let kind = command.paragraph { return body.paragraphKind == kind }
+        if let wanted = command.alignment { return alignment == wanted }
         switch command {
         case .bold: return isActive(.bold)
         case .italic: return isActive(.italic)
+        case .underline: return isActive(.underline)
         case .strikethrough: return isActive(.strike)
         case .code: return isActive(.code)
         case .bulletedList: return body.paragraphKind == .bullet
@@ -146,12 +172,51 @@ public struct FormatItems: View {
     }
 
     public var body: some View {
+        let picks = textPicks()
+        let can = model?.canFormat ?? false
+        let looks = model?.looks
         item(.bold)
         item(.italic)
+        item(.underline)
         item(.strikethrough)
         item(.code)
         item(.link)
         item(.describePicture)
+        Divider()
+        Menu(picks.font) {
+            choice(picks.defaultFont, on: can && looks?.face == nil) { model?.setFace(nil) }
+            Divider()
+            ForEach(picks.fonts, id: \.name) { pick in
+                choice(pick.name, on: looks?.face == pick.font) { model?.setFace(pick.font) }
+            }
+        }
+        .disabled(!can)
+        Menu(picks.size) {
+            choice(picks.defaultSize, on: can && looks?.points == nil) { model?.setSize(nil) }
+            Divider()
+            ForEach(picks.sizes, id: \.size) { pick in
+                choice(pick.label, on: looks?.points == pick.size) { model?.setSize(pick.size) }
+            }
+        }
+        .disabled(!can)
+        Menu(picks.textColor) {
+            colors(picks.textColors, chosen: looks?.color) { model?.setColor($0) }
+            Divider()
+            Button(picks.noColor) { model?.setColor(nil) }
+        }
+        .disabled(!can)
+        Menu(picks.highlightColor) {
+            colors(picks.highlights, chosen: looks?.highlight) { model?.setHighlight($0) }
+            Divider()
+            Button(picks.noColor) { model?.setHighlight(nil) }
+        }
+        .disabled(!can)
+        Menu(picks.alignment) {
+            ForEach([FormatCommand.alignLeft, .alignCenter, .alignRight, .justify], id: \.self) {
+                item($0)
+            }
+        }
+        .disabled(!can)
         Divider()
         Menu(tr("Paragraph Style")) {
             ForEach([FormatCommand.paragraph, .heading1, .heading2, .heading3, .codeBlock], id: \.self) {
@@ -173,6 +238,26 @@ public struct FormatItems: View {
         item(.sendAsPlainText)
     }
 
+    /// A choice with a check mark on the one in use.
+    private func choice(_ title: String, on: Bool, _ action: @escaping () -> Void) -> some View {
+        Toggle(title, isOn: Binding(get: { on }, set: { _ in action() }))
+    }
+
+    /// A palette's colors, each with its swatch.
+    private func colors(
+        _ picks: [ColorPick], chosen: String?, _ action: @escaping (String) -> Void
+    ) -> some View {
+        ForEach(picks, id: \.hex) { pick in
+            Toggle(isOn: Binding(get: { chosen == pick.hex }, set: { _ in action(pick.hex) })) {
+                Label {
+                    Text(pick.name)
+                } icon: {
+                    Image(nsImage: Swatch.image(pick.hex))
+                }
+            }
+        }
+    }
+
     @ViewBuilder private func item(_ command: FormatCommand) -> some View {
         Toggle(
             command.title,
@@ -188,5 +273,20 @@ public struct FormatItems: View {
 extension View {
     @ViewBuilder fileprivate func optionalShortcut(_ shortcut: KeyboardShortcut?) -> some View {
         if let shortcut { keyboardShortcut(shortcut) } else { self }
+    }
+}
+
+/// A round sample of a palette's color, for its menu item.
+enum Swatch {
+    @MainActor static func image(_ hex: String) -> NSImage {
+        let image = NSImage(size: NSSize(width: 12, height: 12), flipped: false) { rect in
+            (NSColor(hex: hex) ?? .clear).setFill()
+            NSBezierPath(ovalIn: rect.insetBy(dx: 0.5, dy: 0.5)).fill()
+            NSColor.separatorColor.setStroke()
+            NSBezierPath(ovalIn: rect.insetBy(dx: 0.5, dy: 0.5)).stroke()
+            return true
+        }
+        image.isTemplate = false
+        return image
     }
 }

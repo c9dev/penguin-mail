@@ -86,7 +86,8 @@ pub use auto_reply::{
 };
 pub use autosave::{AutosaveState, CloseQuestionData};
 pub use body::{
-    BodyKind, BodyLine, BodySpan, InlinePictureData, QuotedPartData, body_html, body_lines,
+    BodyAlign, BodyFont, BodyKind, BodyLine, BodySpan, ColorPick, FontPick, InlinePictureData,
+    QuotedPartData, SizePick, TextPicks, body_html, body_lines, text_picks,
 };
 #[cfg(feature = "fake")]
 pub use calendar::CalendarHold;
@@ -127,8 +128,8 @@ pub use commands::{
 pub use compose::{
     AttachmentFile, BodyLinkData, DraftData, FromRowData, Identity, LaterChoice, LockedData,
     QuitOutcome, ReplyKindData, SendAnswer, SendListener, SendOutcome, SendQuestion,
-    SendQuestionKind, SendWhenData, WritingFormat, new_body_link, quit_patience_seconds,
-    scheduled_line,
+    SendQuestionKind, SendWhenData, WritingFormat, file_size, files_line, new_body_link,
+    quit_patience_seconds, scheduled_line,
 };
 pub use compose::{
     WritingItem, WritingMenu, WritingReview, WritingStop, writing_apply_problem,

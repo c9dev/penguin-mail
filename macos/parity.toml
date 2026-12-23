@@ -254,7 +254,7 @@ mac_has = [
 ]
 
 [files."app/src/ui/composer/mod.rs"]
-why = "mac_has: fields, Format menu, Markdown, templates, Send Later, masked/suffix From, Security menu and drafts are in macos/Sources/PenguinMailUI/Compose (ComposeView, FormatMenu, SecurityMenu, TemplateMenu), the reply quote in the body with Format > Remove Quoted Text and the forwarded original under the editor (ForwardedOriginal), with GTK tooltip/key wording differing; missing: the Mac body (BodyStyle.swift, ffi BodySpan) has no font, size, text or highlight color, underline or alignment, and no attachment count/size summary."
+why = "mac_has: fields, Format menu, Markdown, templates, Send Later, masked/suffix From, Security menu and drafts are in macos/Sources/PenguinMailUI/Compose (ComposeView, FormatMenu, SecurityMenu, TemplateMenu), the reply quote in the body with Format > Remove Quoted Text and the forwarded original under the editor (ForwardedOriginal), the Format menu's Font, Size, Text Color, Highlight Color, Underline and Alignment (FormatMenu.swift, ffi text_picks and BodySpan), and the files line, with GTK tooltip/key wording differing ('{file}, preview' for Open {file})."
 mac_has = [
     "Add a Link",
     "Add a recipient this computer can encrypt to.",
@@ -275,6 +275,7 @@ mac_has = [
     "Link (Ctrl+K)",
     "More Formatting",
     "Numbered List (Ctrl+Shift+7)",
+    "Open {file}",
     "Penguin Mail sends it at this time while it runs, even in the tray.",
     "Quote (Ctrl+Shift+9)",
     "Recipients",
@@ -282,27 +283,7 @@ mac_has = [
     "Sending from {address}",
     "Show Cc and Bcc",
     "Strikethrough (Ctrl+Shift+X)",
-]
-missing = [
-    "Align Center",
-    "Align Left",
-    "Align Right",
-    "Alignment",
-    "Black",
-    "Default Font",
-    "Default Size",
-    "Font",
-    "Highlight Color",
-    "Justify",
-    "No Color",
-    "Open {file}",
-    "Pink",
-    "Size",
-    "Teal",
-    "Text Color",
     "Underline (Ctrl+U)",
-    "{files}  ·  {size}",
-    "{size} pt",
 ]
 
 [files."app/src/ui/composer/richbuffer.rs"]
@@ -475,7 +456,7 @@ mac_has = [
 ]
 
 [files."app/src/ui/preferences.rs"]
-why = "linux_only: the AppImage update check, the tray icon and start-at-login, the GPU switch (Rust offers it on Linux only), pull to check (docs list it Linux only), and Hunspell dictionary hints (the Mac uses the system speller); mac_has: the general pane rows come from client/src/preferences/pane.rs and keyboard/protection/account rows from client and ffi, drawn by macos/Sources/PenguinMailUI/Settings/*.swift (working hours in CalendarPane.swift, spelling in SpellingGroup.swift, image senders in ReadingPane.swift, signing in ProtectionGroup.swift with Rust's own description and no loading line); missing: the Default Text Style group (font, size, color for new rich text; settings.compose_defaults is never read outside app/)."
+why = "linux_only: the AppImage update check, the tray icon and start-at-login, the GPU switch (Rust offers it on Linux only), pull to check (docs list it Linux only), and Hunspell dictionary hints (the Mac uses the system speller); mac_has: the general pane rows come from client/src/preferences/pane.rs and keyboard/protection/account rows from client and ffi, drawn by macos/Sources/PenguinMailUI/Settings/*.swift (working hours in CalendarPane.swift, spelling in SpellingGroup.swift, image senders in ReadingPane.swift, signing in ProtectionGroup.swift with Rust's own description and no loading line); Default Text Style is a group of the Writing pane from client::richtext::choices."
 linux_only = [
     "Check for Updates",
     "Hidden removes the icon; Penguin Mail keeps syncing",
@@ -494,14 +475,6 @@ mac_has = [
     "Hours",
     "Penguin Mail signs and encrypts through GnuPG, which holds your keys and asks for your passphrase itself.",
     "–",
-]
-missing = [
-    "Default Text Style",
-    "Font",
-    "Size",
-    "Text Color",
-    "Used for what you type in new messages, replies and forwards. Rich text only; quoted text keeps its own look.",
-    "{size} pt",
 ]
 
 [files."app/src/ui/preferences/accounts.rs"]

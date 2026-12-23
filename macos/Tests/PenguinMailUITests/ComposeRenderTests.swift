@@ -135,6 +135,28 @@ struct ComposeRenderTests {
         #expect(drawn > 500, "the body draws its lines: \(drawn) inked pixels")
     }
 
+    @Test func fontsColorsAlignmentAndTheFilesLineDraw() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        var draft = try await mail.blank(account: nil)
+        draft.html =
+            "<p style=\"text-align: center\"><span style=\"font-family: Georgia,serif; font-size: 18pt\">A centered Georgia title</span></p>"
+            + "<p>Some <span style=\"color: #ff0000\">red</span>, <span style=\"background-color: #fff59d\">highlighted</span>"
+            + " and <u>underlined</u> words in <span style=\"font-family: 'Courier New',monospace\">Courier New</span>.</p>"
+            + "<p style=\"text-align: right\">Signed on the right</p>"
+        draft.attachments = [
+            AttachmentFile(
+                filename: "budget.pdf", mimeType: "application/pdf", data: Data(count: 48_000),
+                contentId: nil)
+        ]
+        let model = ComposeModel(mail: mail, draft: draft)
+        defer { model.stop() }
+        let drawn = try ThreadRowRenderTests().render(
+            ComposeView(model: model), named: "body-looks", dark: false,
+            size: CGSize(width: 640, height: 560))
+        #expect(drawn > 500, "the body draws its lines: \(drawn) inked pixels")
+    }
+
     @Test func theMarkdownBarAndTheSourceAndThePreviewDraw() async throws {
         let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
         defer { mail.close() }

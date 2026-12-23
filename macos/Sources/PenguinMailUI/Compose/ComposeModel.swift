@@ -7,7 +7,7 @@ import AppKit
 
 /// The character styles the toolbar and the keyboard change.
 public enum TextStyle: CaseIterable, Sendable {
-    case bold, italic, strike, code
+    case bold, italic, strike, code, underline
 }
 
 /// The two kinds of list a line can start.
@@ -969,6 +969,47 @@ public final class ComposeModel {
     /// Links the selection to `url`, or takes the link off for none.
     public func setLink(_ url: URL?) {
         body.setLink(url)
+    }
+
+    /// The face, size and colors where the selection starts.
+    public var looks: BodyText.Looks {
+        _ = bodyState
+        return body.looks
+    }
+
+    /// Sets the font of the selection, or none for the mail's own.
+    public func setFace(_ face: BodyFont?) {
+        body.setLooks { $0.face = face }
+        bodyState += 1
+    }
+
+    /// Sets the size of the selection in points, or none for the default.
+    public func setSize(_ points: UInt8?) {
+        body.setLooks { $0.points = points }
+        bodyState += 1
+    }
+
+    /// Colors the selection's words, or takes the color off for none.
+    public func setColor(_ hex: String?) {
+        body.setLooks { $0.color = hex }
+        bodyState += 1
+    }
+
+    /// Highlights the selection, or takes the highlight off for none.
+    public func setHighlight(_ hex: String?) {
+        body.setLooks { $0.highlight = hex }
+        bodyState += 1
+    }
+
+    /// How the lines the selection touches sit across the width.
+    public var alignment: BodyAlign {
+        _ = bodyState
+        return body.alignment
+    }
+
+    public func align(_ align: BodyAlign) {
+        body.align(align)
+        bodyState += 1
     }
 
     /// The selected words, which Add Link starts its Text field with.

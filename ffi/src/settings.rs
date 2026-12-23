@@ -366,7 +366,8 @@ impl SettingsHandle {
     pub async fn set_choice(&self, key: String, index: u32) -> Result<bool, FfiError> {
         self.ask(move |owned, _| {
             Box::pin(async move {
-                let Some(change) = pane::choice_change(&key, index as usize) else {
+                let settings = owned.settings.settings();
+                let Some(change) = pane::choice_change(&settings, &key, index as usize) else {
                     return false;
                 };
                 owned.change_settings(change);

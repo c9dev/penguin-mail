@@ -286,7 +286,7 @@ msgstr "{version} の新機能"
 
 #: app/src/tray.rs:253 app/src/ui/about.rs:196 app/src/ui/about.rs:313
 #: app/src/ui/about.rs:321 app/src/ui/about.rs:328
-#: app/src/ui/preferences.rs:1422 app/src/update/mod.rs:108
+#: app/src/ui/preferences.rs:1359 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "更新を確認"
 
@@ -454,8 +454,8 @@ msgstr "再試行"
 #: app/src/ui/calendar/editor.rs:208 app/src/ui/calendar/manage.rs:227
 #: app/src/ui/calendar/manage.rs:359 app/src/ui/calendar/manage.rs:407
 #: app/src/ui/calendar/manage.rs:461 app/src/ui/composer/editor.rs:362
-#: app/src/ui/composer/mod.rs:2463 app/src/ui/composer/mod.rs:2933
-#: app/src/ui/composer/mod.rs:3378 app/src/ui/confirm.rs:29
+#: app/src/ui/composer/mod.rs:2463 app/src/ui/composer/mod.rs:2919
+#: app/src/ui/composer/mod.rs:3364 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:513 app/src/ui/contacts/mod.rs:1035
 #: app/src/ui/contacts/person.rs:555 app/src/ui/contacts/person.rs:700
 #: app/src/ui/preferences/keyboard.rs:166 app/src/ui/rules.rs:698
@@ -632,7 +632,7 @@ msgid "Penguin Mail keeps every message it downloads on this computer."
 msgstr "ダウンロードしたすべてのメッセージをこのコンピューターに保存します。"
 
 #: app/src/ui/add_account.rs:1608 app/src/ui/add_account.rs:1609
-#: app/src/ui/preferences.rs:1650
+#: app/src/ui/preferences.rs:1587
 msgid "Days"
 msgstr "日数"
 
@@ -887,7 +887,7 @@ msgid "Current model"
 msgstr "現在のモデル"
 
 #: app/src/ui/assistant/files.rs:70 app/src/ui/calendar/editor.rs:1881
-#: app/src/ui/composer/mod.rs:2607
+#: app/src/ui/composer/mod.rs:2592
 msgid "Remove {file}"
 msgstr "{file} を削除"
 
@@ -931,7 +931,7 @@ msgid "Edit {server}"
 msgstr "{server} を編集"
 
 #: app/src/ui/assistant_mcp_prefs.rs:138 app/src/ui/calendar/editor.rs:1876
-#: app/src/ui/composer/mod.rs:2603 app/src/ui/composer/recipients.rs:568
+#: app/src/ui/composer/mod.rs:2588 app/src/ui/composer/recipients.rs:568
 #: app/src/ui/contacts/editor.rs:694 app/src/ui/sender_prefs.rs:192
 #: app/src/ui/window.rs:3362
 msgid "Remove"
@@ -960,7 +960,7 @@ msgstr ""
 "NAME=value を付けて設定します。URL は HTTP でサーバーに接続します。"
 
 #: app/src/ui/assistant_mcp_prefs.rs:249 app/src/ui/calendar/manage.rs:326
-#: app/src/ui/composer/mod.rs:3373 app/src/ui/contacts/editor.rs:268
+#: app/src/ui/composer/mod.rs:3359 app/src/ui/contacts/editor.rs:268
 #: app/src/ui/smart_editor.rs:31 app/src/ui/templates.rs:177
 #: app/src/ui/theme_gallery.rs:923
 msgid "Name"
@@ -997,7 +997,7 @@ msgstr "テスト"
 
 #: app/src/ui/assistant_mcp_prefs.rs:337 app/src/ui/calendar/editor.rs:204
 #: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:362
-#: app/src/ui/composer/mod.rs:3378 app/src/ui/contacts/editor.rs:458
+#: app/src/ui/composer/mod.rs:3364 app/src/ui/contacts/editor.rs:458
 #: app/src/ui/contacts/editor.rs:535 app/src/ui/dav_edit.rs:77
 #: app/src/ui/rules.rs:691 app/src/ui/sender_prefs.rs:187
 #: app/src/ui/sender_prefs/signature.rs:77 app/src/ui/smart_editor.rs:310
@@ -1579,11 +1579,11 @@ msgstr "終了日"
 msgid "End time"
 msgstr "終了時刻"
 
-#: app/src/ui/calendar/editor.rs:779 app/src/ui/preferences.rs:1602
+#: app/src/ui/calendar/editor.rs:779 app/src/ui/preferences.rs:1539
 msgid "Starts"
 msgstr "開始"
 
-#: app/src/ui/calendar/editor.rs:784 app/src/ui/preferences.rs:1604
+#: app/src/ui/calendar/editor.rs:784 app/src/ui/preferences.rs:1541
 msgid "Ends"
 msgstr "終了"
 
@@ -1900,7 +1900,7 @@ msgid "All-day"
 msgstr "終日"
 
 #: app/src/ui/calendar/mod.rs:1879 app/src/ui/calendar/mod.rs:3182
-#: app/src/ui/preferences.rs:1658
+#: app/src/ui/preferences.rs:1595
 msgid "%a"
 msgstr "%a"
 
@@ -2186,17 +2186,15 @@ msgstr "不透明度"
 msgid "Hex color"
 msgstr "16進数の色"
 
-#: app/src/ui/color_picker.rs:408 app/src/ui/composer/mod.rs:3623
+#: app/src/ui/color_picker.rs:408
 msgid "Red"
 msgstr "赤"
 
-#: app/src/ui/color_picker.rs:409 app/src/ui/composer/mod.rs:3611
-#: app/src/ui/composer/mod.rs:3626
+#: app/src/ui/color_picker.rs:409
 msgid "Green"
 msgstr "緑"
 
-#: app/src/ui/color_picker.rs:410 app/src/ui/composer/mod.rs:3613
-#: app/src/ui/composer/mod.rs:3627
+#: app/src/ui/color_picker.rs:410
 msgid "Blue"
 msgstr "青"
 
@@ -2477,254 +2475,165 @@ msgstr "下書きを保存"
 msgid "Attach Files"
 msgstr "ファイルを添付"
 
-#: app/src/ui/composer/mod.rs:2545
-msgid "{files}  ·  {size}"
-msgstr "{files}  ·  {size}"
-
-#: app/src/ui/composer/mod.rs:2550
-msgid "{count} attachment"
-msgid_plural "{count} attachments"
-msgstr[0] "{count} 個の添付ファイル"
-
-#: app/src/ui/composer/mod.rs:2591
+#: app/src/ui/composer/mod.rs:2576
 msgid "Open {file}"
 msgstr "{file}を開く"
 
-#: app/src/ui/composer/mod.rs:2644
-msgid "Default Font"
-msgstr "既定のフォント"
-
-#: app/src/ui/composer/mod.rs:2651 app/src/ui/preferences.rs:985
-msgid "Font"
-msgstr "フォント"
-
-#: app/src/ui/composer/mod.rs:2663
-msgid "Default Size"
-msgstr "既定のサイズ"
-
-#: app/src/ui/composer/mod.rs:2666 app/src/ui/preferences.rs:962
-msgid "{size} pt"
-msgstr "{size} pt"
-
-#: app/src/ui/composer/mod.rs:2674 app/src/ui/preferences.rs:1002
-msgid "Size"
-msgstr "サイズ"
-
-#: app/src/ui/composer/mod.rs:2690 app/src/ui/signature_format.rs:29
+#: app/src/ui/composer/mod.rs:2676 app/src/ui/signature_format.rs:29
 msgid "Bold (Ctrl+B)"
 msgstr "太字（Ctrl+B）"
 
-#: app/src/ui/composer/mod.rs:2691 app/src/ui/signature_format.rs:35
+#: app/src/ui/composer/mod.rs:2677 app/src/ui/signature_format.rs:35
 msgid "Italic (Ctrl+I)"
 msgstr "斜体（Ctrl+I）"
 
-#: app/src/ui/composer/mod.rs:2692
+#: app/src/ui/composer/mod.rs:2678
 msgid "Underline (Ctrl+U)"
 msgstr "下線（Ctrl+U）"
 
-#: app/src/ui/composer/mod.rs:2695
+#: app/src/ui/composer/mod.rs:2681
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "取り消し線（Ctrl+Shift+X）"
 
-#: app/src/ui/composer/mod.rs:2698
+#: app/src/ui/composer/mod.rs:2684
 msgid "Code (Ctrl+E)"
 msgstr "コード（Ctrl+E）"
 
-#: app/src/ui/composer/mod.rs:2719 app/src/ui/preferences.rs:1019
-msgid "Text Color"
-msgstr "文字色"
-
-#: app/src/ui/composer/mod.rs:2720
-msgid "Highlight Color"
-msgstr "ハイライトの色"
-
-#: app/src/ui/composer/mod.rs:2744 app/src/ui/signature_format.rs:38
+#: app/src/ui/composer/mod.rs:2730 app/src/ui/signature_format.rs:38
 msgid "Link (Ctrl+K)"
 msgstr "リンク（Ctrl+K）"
 
-#: app/src/ui/composer/mod.rs:2754
+#: app/src/ui/composer/mod.rs:2740
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "箇条書き（Ctrl+Shift+8）"
 
-#: app/src/ui/composer/mod.rs:2759
+#: app/src/ui/composer/mod.rs:2745
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "番号付きリスト（Ctrl+Shift+7）"
 
-#: app/src/ui/composer/mod.rs:2764
+#: app/src/ui/composer/mod.rs:2750
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "引用（Ctrl+Shift+9）"
 
-#: app/src/ui/composer/mod.rs:2780
-msgid "Align Left"
-msgstr "左揃え"
-
-#: app/src/ui/composer/mod.rs:2781
-msgid "Align Center"
-msgstr "中央揃え"
-
-#: app/src/ui/composer/mod.rs:2782
-msgid "Align Right"
-msgstr "右揃え"
-
-#: app/src/ui/composer/mod.rs:2783
-msgid "Justify"
-msgstr "両端揃え"
-
-#: app/src/ui/composer/mod.rs:2794 app/src/ui/composer/mod.rs:2798
-msgid "Alignment"
-msgstr "配置"
-
-#: app/src/ui/composer/mod.rs:2809
+#: app/src/ui/composer/mod.rs:2795
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "画像を挿入（Ctrl+Shift+P）"
 
-#: app/src/ui/composer/mod.rs:2819
+#: app/src/ui/composer/mod.rs:2805
 msgid "Paragraph"
 msgstr "段落"
 
-#: app/src/ui/composer/mod.rs:2820
+#: app/src/ui/composer/mod.rs:2806
 msgid "Heading 1"
 msgstr "見出し 1"
 
-#: app/src/ui/composer/mod.rs:2821
+#: app/src/ui/composer/mod.rs:2807
 msgid "Heading 2"
 msgstr "見出し 2"
 
-#: app/src/ui/composer/mod.rs:2822
+#: app/src/ui/composer/mod.rs:2808
 msgid "Heading 3"
 msgstr "見出し 3"
 
-#: app/src/ui/composer/mod.rs:2823
+#: app/src/ui/composer/mod.rs:2809
 msgid "Code Block"
 msgstr "コードブロック"
 
-#: app/src/ui/composer/mod.rs:2837
+#: app/src/ui/composer/mod.rs:2823
 msgid "Turn Markdown into Formatting"
 msgstr "Markdown を書式に変換"
 
-#: app/src/ui/composer/mod.rs:2841
+#: app/src/ui/composer/mod.rs:2827
 msgid "Clear Formatting"
 msgstr "書式をクリア"
 
-#: app/src/ui/composer/mod.rs:2847
+#: app/src/ui/composer/mod.rs:2833
 msgid "Write in Markdown"
 msgstr "Markdown で作成"
 
-#: app/src/ui/composer/mod.rs:2854 app/src/ui/composer/mod.rs:2858
+#: app/src/ui/composer/mod.rs:2840 app/src/ui/composer/mod.rs:2844
 msgid "More Formatting"
 msgstr "その他の書式"
 
-#: app/src/ui/composer/mod.rs:2916
+#: app/src/ui/composer/mod.rs:2902
 msgid "Add a Link"
 msgstr "リンクを追加"
 
-#: app/src/ui/composer/mod.rs:2922 app/src/ui/theme_gallery.rs:729
+#: app/src/ui/composer/mod.rs:2908 app/src/ui/theme_gallery.rs:729
 msgid "Text"
 msgstr "テキスト"
 
-#: app/src/ui/composer/mod.rs:2934
+#: app/src/ui/composer/mod.rs:2920
 msgid "Add Link"
 msgstr "リンクを追加"
 
-#: app/src/ui/composer/mod.rs:2959
+#: app/src/ui/composer/mod.rs:2945
 msgid "Markdown formatted"
 msgstr "Markdown の書式を適用しました"
 
-#: app/src/ui/composer/mod.rs:3102
+#: app/src/ui/composer/mod.rs:3088
 msgid "Pasted as rich text"
 msgstr "リッチテキストとして貼り付けました"
 
-#: app/src/ui/composer/mod.rs:3103
+#: app/src/ui/composer/mod.rs:3089
 msgid "Paste as Plain Text"
 msgstr "プレーンテキストとして貼り付け"
 
-#: app/src/ui/composer/mod.rs:3137
+#: app/src/ui/composer/mod.rs:3123
 msgid "Editing as Markdown"
 msgstr "Markdown として編集中"
 
-#: app/src/ui/composer/mod.rs:3193
+#: app/src/ui/composer/mod.rs:3179
 msgid "Images"
 msgstr "画像"
 
-#: app/src/ui/composer/mod.rs:3198
+#: app/src/ui/composer/mod.rs:3184
 msgid "Insert Image"
 msgstr "画像を挿入"
 
-#: app/src/ui/composer/mod.rs:3245
+#: app/src/ui/composer/mod.rs:3231
 msgid "Could not read the file: {reason}"
 msgstr "ファイルを読み取れませんでした: {reason}"
 
-#: app/src/ui/composer/mod.rs:3319
+#: app/src/ui/composer/mod.rs:3305
 msgid "No Templates Yet"
 msgstr "テンプレートはまだありません"
 
-#: app/src/ui/composer/mod.rs:3367
+#: app/src/ui/composer/mod.rs:3353
 msgid "Save as Template"
 msgstr "テンプレートとして保存"
 
-#: app/src/ui/composer/mod.rs:3369
+#: app/src/ui/composer/mod.rs:3355
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr "{{first_name}} などのプレースホルダーは、使用するたびに置き換えます。"
 
-#: app/src/ui/composer/mod.rs:3397
+#: app/src/ui/composer/mod.rs:3383
 msgid "Give the template a name"
 msgstr "テンプレート名を入力"
 
-#: app/src/ui/composer/mod.rs:3405
+#: app/src/ui/composer/mod.rs:3391
 msgid "Template saved"
 msgstr "テンプレートを保存しました"
 
-#: app/src/ui/composer/mod.rs:3408
+#: app/src/ui/composer/mod.rs:3394
 msgid "Template not saved: {reason}"
 msgstr "テンプレートを保存できませんでした: {reason}"
 
-#: app/src/ui/composer/mod.rs:3531
+#: app/src/ui/composer/mod.rs:3517
 msgid "This looks like Markdown"
 msgstr "Markdown 形式のようです"
 
-#: app/src/ui/composer/mod.rs:3537
+#: app/src/ui/composer/mod.rs:3523
 msgid "Format"
 msgstr "書式を適用"
 
-#: app/src/ui/composer/mod.rs:3538
+#: app/src/ui/composer/mod.rs:3524
 msgid "Turn the Markdown into rich text"
 msgstr "Markdown をリッチテキストに変換"
 
-#: app/src/ui/composer/mod.rs:3544 app/src/ui/composer/mod.rs:3548
+#: app/src/ui/composer/mod.rs:3530 app/src/ui/composer/mod.rs:3534
 msgid "Dismiss"
 msgstr "閉じる"
-
-#: app/src/ui/composer/mod.rs:3610 app/src/ui/composer/mod.rs:3625
-msgid "Yellow"
-msgstr "黄"
-
-#: app/src/ui/composer/mod.rs:3612
-msgid "Teal"
-msgstr "青緑"
-
-#: app/src/ui/composer/mod.rs:3614
-msgid "Pink"
-msgstr "ピンク"
-
-#: app/src/ui/composer/mod.rs:3615 app/src/ui/composer/mod.rs:3628
-msgid "Purple"
-msgstr "紫"
-
-#: app/src/ui/composer/mod.rs:3616 app/src/ui/composer/mod.rs:3624
-msgid "Orange"
-msgstr "オレンジ"
-
-#: app/src/ui/composer/mod.rs:3617 app/src/ui/composer/mod.rs:3622
-msgid "Gray"
-msgstr "灰色"
-
-#: app/src/ui/composer/mod.rs:3621
-msgid "Black"
-msgstr "黒"
-
-#: app/src/ui/composer/mod.rs:3718 app/src/ui/composer/mod.rs:3721
-msgid "No Color"
-msgstr "色なし"
 
 #: app/src/ui/composer/recipients.rs:573
 msgid "Remove {recipient}"
@@ -3638,11 +3547,11 @@ msgid "Icon Style"
 msgstr "アイコンスタイル"
 
 #: app/src/ui/icon_style_prefs.rs:52 app/src/ui/icon_style_prefs.rs:100
-#: app/src/ui/preferences.rs:1822
+#: app/src/ui/preferences.rs:1759
 msgid "Follow System"
 msgstr "システムに従う"
 
-#: app/src/ui/icon_style_prefs.rs:95 app/src/ui/preferences.rs:954
+#: app/src/ui/icon_style_prefs.rs:95
 msgid "Default"
 msgstr "標準"
 
@@ -4350,23 +4259,11 @@ msgid ""
 "Put a \"-- \" line above your signature, as mail programs have long done"
 msgstr "署名の上に、メールソフトで昔から使われている「-- 」の行を入れます"
 
-#: app/src/ui/preferences.rs:947
-msgid "Default Text Style"
-msgstr "既定の文字スタイル"
-
-#: app/src/ui/preferences.rs:949
-msgid ""
-"Used for what you type in new messages, replies and forwards. Rich text "
-"only; quoted text keeps its own look."
-msgstr ""
-"新規メッセージ、返信、転送で入力する文字に使われます。リッチテキストのみで、"
-"引用文は元の見た目のままです。"
-
-#: app/src/ui/preferences.rs:1056
+#: app/src/ui/preferences.rs:993
 msgid "Signing and Encryption"
 msgstr "署名と暗号化"
 
-#: app/src/ui/preferences.rs:1058
+#: app/src/ui/preferences.rs:995
 msgid ""
 "Penguin Mail signs and encrypts through GnuPG, which holds your keys and "
 "asks for your passphrase itself."
@@ -4374,39 +4271,39 @@ msgstr ""
 "Penguin MailはGnuPGで署名と暗号化を行います。GnuPGが鍵を管理し、パスフレーズ"
 "を求めます。"
 
-#: app/src/ui/preferences.rs:1063
+#: app/src/ui/preferences.rs:1000
 msgid "Your OpenPGP Keys"
 msgstr "自分のOpenPGP鍵"
 
-#: app/src/ui/preferences.rs:1064
+#: app/src/ui/preferences.rs:1001
 msgid "Asking gpg…"
 msgstr "gpgに問い合わせ中…"
 
-#: app/src/ui/preferences.rs:1068
+#: app/src/ui/preferences.rs:1005
 msgid "Your S/MIME Certificates"
 msgstr "自分のS/MIME証明書"
 
-#: app/src/ui/preferences.rs:1069
+#: app/src/ui/preferences.rs:1006
 msgid "Asking gpgsm…"
 msgstr "gpgsmに問い合わせ中…"
 
-#: app/src/ui/preferences.rs:1076
+#: app/src/ui/preferences.rs:1013
 msgid "Sign My Messages by Default"
 msgstr "標準でメッセージに署名"
 
-#: app/src/ui/preferences.rs:1077
+#: app/src/ui/preferences.rs:1014
 msgid "New messages open with Sign turned on"
 msgstr "新規メッセージで署名を有効にします"
 
-#: app/src/ui/preferences.rs:1083
+#: app/src/ui/preferences.rs:1020
 msgid "Encrypt When I Can"
 msgstr "可能な場合は暗号化"
 
-#: app/src/ui/preferences.rs:1085
+#: app/src/ui/preferences.rs:1022
 msgid "Turn Encrypt on as soon as every recipient has a key or a certificate"
 msgstr "すべての宛先に鍵または証明書がそろったら暗号化を有効にします"
 
-#: app/src/ui/preferences.rs:1177
+#: app/src/ui/preferences.rs:1114
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. "
 "Install a Hunspell dictionary, such as hunspell-en-us or hunspell-pt-pt, and "
@@ -4416,7 +4313,7 @@ msgstr ""
 "やhunspell-pt-ptなどのHunspell辞書をインストールして、作成ウィンドウを開き直"
 "してください。"
 
-#: app/src/ui/preferences.rs:1190
+#: app/src/ui/preferences.rs:1127
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. Put "
 "a dictionary's .aff and .dic files in {folder} and reopen the composer."
@@ -4425,58 +4322,58 @@ msgstr ""
 "ファイルと .dic ファイルを {folder} に置いて、作成ウィンドウを開き直してくだ"
 "さい。"
 
-#: app/src/ui/preferences.rs:1211 app/src/ui/preferences.rs:1220
+#: app/src/ui/preferences.rs:1148 app/src/ui/preferences.rs:1157
 msgid "Spelling"
 msgstr "スペルチェック"
 
-#: app/src/ui/preferences.rs:1222
+#: app/src/ui/preferences.rs:1159
 msgid ""
 "The language each account checks spelling in. Dictionaries installed: "
 "{languages}."
 msgstr ""
 "各アカウントでスペルを確認する言語。インストール済みの辞書: {languages}。"
 
-#: app/src/ui/preferences.rs:1234
+#: app/src/ui/preferences.rs:1171
 msgid "System: {language}"
 msgstr "システム: {language}"
 
-#: app/src/ui/preferences.rs:1249
+#: app/src/ui/preferences.rs:1186
 msgid "All Installed Languages"
 msgstr "インストール済みのすべての言語"
 
-#: app/src/ui/preferences.rs:1292
+#: app/src/ui/preferences.rs:1229
 msgid "Sync"
 msgstr "同期"
 
-#: app/src/ui/preferences.rs:1300
+#: app/src/ui/preferences.rs:1237
 msgid "Checking"
 msgstr "確認"
 
-#: app/src/ui/preferences.rs:1306
+#: app/src/ui/preferences.rs:1243
 msgid "Check for New Mail"
 msgstr "新着メールを確認"
 
-#: app/src/ui/preferences.rs:1315
+#: app/src/ui/preferences.rs:1252
 msgid "Storage"
 msgstr "保存"
 
-#: app/src/ui/preferences.rs:1323
+#: app/src/ui/preferences.rs:1260
 msgid "Keep Mail on This Computer For"
 msgstr "このコンピューターにメールを保存する期間"
 
-#: app/src/ui/preferences.rs:1344
+#: app/src/ui/preferences.rs:1281
 msgid "Message text kept for opening offline"
 msgstr "オフラインで開くために保存するメッセージ本文"
 
-#: app/src/ui/preferences.rs:1347
+#: app/src/ui/preferences.rs:1284
 msgid "Message Cache"
 msgstr "メッセージキャッシュ"
 
-#: app/src/ui/preferences.rs:1357
+#: app/src/ui/preferences.rs:1294
 msgid "Download Recent Inbox Messages"
 msgstr "受信トレイの最近のメッセージをダウンロード"
 
-#: app/src/ui/preferences.rs:1358
+#: app/src/ui/preferences.rs:1295
 msgid ""
 "Download message text in each account for faster opening and offline "
 "reading. Attachments and remote images aren't downloaded."
@@ -4485,100 +4382,100 @@ msgstr ""
 "ラインでも読めるようにします。添付ファイルとリモート画像はダウンロードしませ"
 "ん。"
 
-#: app/src/ui/preferences.rs:1385
+#: app/src/ui/preferences.rs:1322
 msgid "Startup"
 msgstr "起動"
 
-#: app/src/ui/preferences.rs:1388
+#: app/src/ui/preferences.rs:1325
 msgid "Start in the Tray at Login"
 msgstr "ログイン時にトレイで起動"
 
-#: app/src/ui/preferences.rs:1403
+#: app/src/ui/preferences.rs:1340
 msgid "Not available in demo mode"
 msgstr "デモモードでは利用できません"
 
-#: app/src/ui/preferences.rs:1411
+#: app/src/ui/preferences.rs:1348
 msgid "Top Bar Icon"
 msgstr "トップバーのアイコン"
 
-#: app/src/ui/preferences.rs:1413
+#: app/src/ui/preferences.rs:1350
 msgid "Hidden removes the icon; Penguin Mail keeps syncing"
 msgstr "「非表示」はアイコンを消します。Penguin Mail は同期を続けます"
 
-#: app/src/ui/preferences.rs:1423
+#: app/src/ui/preferences.rs:1360
 msgid "Look for a new release once a day"
 msgstr "1日1回、新しいリリースを確認します"
 
-#: app/src/ui/preferences.rs:1430
+#: app/src/ui/preferences.rs:1367
 msgid "Updates"
 msgstr "新着情報"
 
-#: app/src/ui/preferences.rs:1445
+#: app/src/ui/preferences.rs:1382
 msgid "Senders Who May Load Images"
 msgstr "画像の読み込みを許可する差出人"
 
-#: app/src/ui/preferences.rs:1446 app/src/ui/preferences.rs:1455
+#: app/src/ui/preferences.rs:1383 app/src/ui/preferences.rs:1392
 msgid "Nobody yet"
 msgstr "まだいません"
 
-#: app/src/ui/preferences.rs:1457
+#: app/src/ui/preferences.rs:1394
 msgid "{count} sender"
 msgid_plural "{count} senders"
 msgstr[0] "{count}人の差出人"
 
-#: app/src/ui/preferences.rs:1467
+#: app/src/ui/preferences.rs:1404
 msgid "Anyone at this domain"
 msgstr "このドメインの全員"
 
-#: app/src/ui/preferences.rs:1469
+#: app/src/ui/preferences.rs:1406
 msgid "This address"
 msgstr "このアドレス"
 
-#: app/src/ui/preferences.rs:1474
+#: app/src/ui/preferences.rs:1411
 msgid "Stop Loading Images from This Sender"
 msgstr "この差出人の画像の自動読み込みを停止"
 
-#: app/src/ui/preferences.rs:1481
+#: app/src/ui/preferences.rs:1418
 msgid "Stop loading images from {sender}"
 msgstr "{sender}の画像の自動読み込みを停止"
 
-#: app/src/ui/preferences.rs:1538
+#: app/src/ui/preferences.rs:1475
 msgid "Time Format"
 msgstr "時刻の形式"
 
-#: app/src/ui/preferences.rs:1542
+#: app/src/ui/preferences.rs:1479
 msgid "Automatic follows the system clock format"
 msgstr "自動ではシステムの時刻形式に従います"
 
-#: app/src/ui/preferences.rs:1556
+#: app/src/ui/preferences.rs:1493
 msgid "Week Starts On"
 msgstr "週の始まり"
 
-#: app/src/ui/preferences.rs:1561
+#: app/src/ui/preferences.rs:1498
 msgid "Automatic follows the locale's own first day of the week"
 msgstr "自動では、ロケールに応じた週の始まりを使います"
 
-#: app/src/ui/preferences.rs:1575
+#: app/src/ui/preferences.rs:1512
 msgid "Working Hours"
 msgstr "勤務時間"
 
-#: app/src/ui/preferences.rs:1594
+#: app/src/ui/preferences.rs:1531
 msgid "Hours"
 msgstr "時間"
 
-#: app/src/ui/preferences.rs:1645
+#: app/src/ui/preferences.rs:1582
 msgid "–"
 msgstr "～"
 
-#: app/src/ui/preferences.rs:1668
+#: app/src/ui/preferences.rs:1605
 msgid "%A"
 msgstr "%A"
 
-#: app/src/ui/preferences.rs:1703
+#: app/src/ui/preferences.rs:1640
 msgid "Show Only Subscribed Folders"
 msgstr "購読中のフォルダーのみ表示"
 
-#: app/src/ui/preferences.rs:1705
+#: app/src/ui/preferences.rs:1642
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
@@ -4586,23 +4483,23 @@ msgstr ""
 "購読していないフォルダーはサイドバーに表示されません。アカウントのメニューの"
 "「フォルダーを管理」で選べます。"
 
-#: app/src/ui/preferences.rs:1749
+#: app/src/ui/preferences.rs:1686
 msgid "Could not change the folders: {reason}"
 msgstr "フォルダーを変更できませんでした: {reason}"
 
-#: app/src/ui/preferences.rs:1793
+#: app/src/ui/preferences.rs:1730
 msgid "Never Translate"
 msgstr "翻訳しない言語"
 
-#: app/src/ui/preferences.rs:1795
+#: app/src/ui/preferences.rs:1732
 msgid "Messages in these languages get no offer to translate them"
 msgstr "これらの言語のメッセージでは翻訳を提案しません"
 
-#: app/src/ui/preferences.rs:1826
+#: app/src/ui/preferences.rs:1763
 msgid "Language"
 msgstr "言語"
 
-#: app/src/ui/preferences.rs:1827
+#: app/src/ui/preferences.rs:1764
 msgid "Penguin Mail shows a new language after a restart"
 msgstr "再起動後に新しい言語で表示します"
 
@@ -9990,68 +9887,77 @@ msgstr "Cc に移動"
 msgid "Move to Bcc"
 msgstr "Bcc に移動"
 
-#: client/src/compose.rs:413
+#: client/src/compose.rs:419
+msgid "{count} attachment"
+msgid_plural "{count} attachments"
+msgstr[0] "{count} 個の添付ファイル"
+
+#: client/src/compose.rs:427
+msgid "{files}  ·  {size}"
+msgstr "{files}  ·  {size}"
+
+#: client/src/compose.rs:434
 msgid "Quoted text removed"
 msgstr "引用文を削除しました"
 
-#: client/src/compose.rs:474
+#: client/src/compose.rs:495
 msgid "Forwarded message removed"
 msgstr "転送メッセージを削除しました"
 
-#: client/src/compose.rs:792 client/src/compose.rs:4205
+#: client/src/compose.rs:813 client/src/compose.rs:4236
 msgid "Add at least one recipient."
 msgstr "宛先を少なくとも一つ追加してください。"
 
-#: client/src/compose.rs:801
+#: client/src/compose.rs:822
 msgid "“{address}” is not an email address."
 msgstr "「{address}」はメールアドレスではありません。"
 
-#: client/src/compose.rs:1027 client/src/compose.rs:4211
+#: client/src/compose.rs:1048 client/src/compose.rs:4242
 msgid "Choose a time in the future"
 msgstr "未来の時刻を選んでください"
 
-#: client/src/compose.rs:1068
+#: client/src/compose.rs:1089
 msgid "Attachment Missing?"
 msgstr "添付ファイルを忘れていませんか？"
 
-#: client/src/compose.rs:1070
+#: client/src/compose.rs:1091
 msgid "The message says “{sentence}” and carries no file."
 msgstr "本文に「{sentence}」とありますが、ファイルを添付していません。"
 
-#: client/src/compose.rs:1073
+#: client/src/compose.rs:1094
 msgid "Add Attachment"
 msgstr "添付ファイルを追加"
 
-#: client/src/compose.rs:1074
+#: client/src/compose.rs:1095
 msgid "Send Anyway"
 msgstr "そのまま送信"
 
-#: client/src/compose.rs:1082
+#: client/src/compose.rs:1103
 msgid "Send Without Encryption?"
 msgstr "暗号化せずに送信しますか？"
 
-#: client/src/compose.rs:1084
+#: client/src/compose.rs:1105
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "このメッセージは暗号化して送信する予定でしたが、暗号化できません。{reason}"
 
-#: client/src/compose.rs:1088
+#: client/src/compose.rs:1109
 msgid "Send Readable"
 msgstr "暗号化せず送信"
 
-#: client/src/compose.rs:1436
+#: client/src/compose.rs:1457
 msgid "On {date}, {sender} wrote:"
 msgstr "{date}、{sender} は書きました:"
 
-#: client/src/compose.rs:1442
+#: client/src/compose.rs:1463
 msgid "{sender} wrote:"
 msgstr "{sender} は書きました:"
 
-#: client/src/compose.rs:1833
+#: client/src/compose.rs:1854
 msgid "Penguin Mail could not put the message together."
 msgstr "メッセージを組み立てられませんでした。"
 
-#: client/src/compose.rs:1857
+#: client/src/compose.rs:1878
 msgid "The list did not give one address to write to."
 msgstr "メーリングリストの送信先アドレスを特定できませんでした。"
 
@@ -11082,9 +10988,33 @@ msgstr "%-m月%-d日 %A"
 msgid "{day} {time}"
 msgstr "{day} {time}"
 
+#: client/src/format.rs:323 client/src/format.rs:464
+msgid "Teal"
+msgstr "青緑"
+
+#: client/src/format.rs:325 client/src/format.rs:462
+msgid "Yellow"
+msgstr "黄"
+
+#: client/src/format.rs:326 client/src/format.rs:461
+msgid "Orange"
+msgstr "オレンジ"
+
+#: client/src/format.rs:328 client/src/format.rs:467
+msgid "Pink"
+msgstr "ピンク"
+
+#: client/src/format.rs:329 client/src/format.rs:466
+msgid "Purple"
+msgstr "紫"
+
 #: client/src/format.rs:330
 msgid "Slate"
 msgstr "スレート"
+
+#: client/src/format.rs:468
+msgid "Gray"
+msgstr "灰色"
 
 #: client/src/gmail_password.rs:54
 msgid "Sign In Another Way"
@@ -14599,6 +14529,80 @@ msgstr "{who} が {when} に開封"
 msgid "Deleted by {who} without being read"
 msgstr "{who} が未読のまま削除"
 
+#: client/src/richtext/choices.rs:28
+msgid "Black"
+msgstr "黒"
+
+#: client/src/richtext/choices.rs:41
+msgid "{size} pt"
+msgstr "{size} pt"
+
+#: client/src/richtext/choices.rs:64 client/src/richtext/choices.rs:111
+msgid "Font"
+msgstr "フォント"
+
+#: client/src/richtext/choices.rs:65
+msgid "Default Font"
+msgstr "既定のフォント"
+
+#: client/src/richtext/choices.rs:66 client/src/richtext/choices.rs:119
+msgid "Size"
+msgstr "サイズ"
+
+#: client/src/richtext/choices.rs:67
+msgid "Default Size"
+msgstr "既定のサイズ"
+
+#: client/src/richtext/choices.rs:68 client/src/richtext/choices.rs:127
+msgid "Text Color"
+msgstr "文字色"
+
+#: client/src/richtext/choices.rs:69
+msgid "Highlight Color"
+msgstr "ハイライトの色"
+
+#: client/src/richtext/choices.rs:70
+msgid "No Color"
+msgstr "色なし"
+
+#: client/src/richtext/choices.rs:71
+#, fuzzy
+#| msgid "Underline (Ctrl+U)"
+msgid "Underline"
+msgstr "下線（Ctrl+U）"
+
+#: client/src/richtext/choices.rs:72
+msgid "Alignment"
+msgstr "配置"
+
+#: client/src/richtext/choices.rs:73
+msgid "Align Left"
+msgstr "左揃え"
+
+#: client/src/richtext/choices.rs:74
+msgid "Align Center"
+msgstr "中央揃え"
+
+#: client/src/richtext/choices.rs:75
+msgid "Align Right"
+msgstr "右揃え"
+
+#: client/src/richtext/choices.rs:76
+msgid "Justify"
+msgstr "両端揃え"
+
+#: client/src/richtext/choices.rs:93
+msgid "Default Text Style"
+msgstr "既定の文字スタイル"
+
+#: client/src/richtext/choices.rs:95
+msgid ""
+"Used for what you type in new messages, replies and forwards. Rich text "
+"only; quoted text keeps its own look."
+msgstr ""
+"新規メッセージ、返信、転送で入力する文字に使われます。リッチテキストのみで、"
+"引用文は元の見た目のままです。"
+
 #. Translators: Gmail and Penguin Mail are names; keep them as they are.
 #: client/src/route_choice.rs:86
 msgid "Choose how Penguin Mail signs in to Gmail"
@@ -16127,7 +16131,7 @@ msgstr "このスレッド"
 msgid "That account is gone."
 msgstr "そのアカウントは接続されていません。"
 
-#: ffi/src/setup.rs:598
+#: ffi/src/setup.rs:601
 #, fuzzy
 msgid "Session"
 msgstr "セッション URL"
@@ -16172,13 +16176,13 @@ msgid "Header Fields"
 msgstr "項目を削除"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:182
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:20
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
 msgid "Bold"
 msgstr ""
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:183
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:22
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
 #, fuzzy
 msgid "Italic"
@@ -16187,7 +16191,7 @@ msgstr "イタリア語"
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:214
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:216
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:217
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:31
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:37
 #, fuzzy
 msgid "Bulleted List"
 msgstr "{list} を削除しました。"
@@ -16195,7 +16199,7 @@ msgstr "{list} を削除しました。"
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:221
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:223
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:224
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:32
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:38
 #, fuzzy
 msgid "Numbered List"
 msgstr "繰り返す回数"
@@ -16229,25 +16233,25 @@ msgstr "差出人"
 msgid "Remove Link"
 msgstr "削除"
 
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:22
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:28
 #, fuzzy
 msgid "Strikethrough"
 msgstr "取り消し線（Ctrl+Shift+X）"
 
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:23
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:29
 #, fuzzy
 msgid "Code"
 msgstr "コードをコピー"
 
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:33
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:39
 msgid "Increase Quote Level"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:34
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:40
 msgid "Decrease Quote Level"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:156
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:221
 #, fuzzy
 msgid "Paragraph Style"
 msgstr "段落"

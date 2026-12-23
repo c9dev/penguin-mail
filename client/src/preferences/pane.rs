@@ -499,51 +499,77 @@ pub fn protection(settings: &Settings) -> Vec<Group> {
 }
 
 pub fn writing(settings: &Settings) -> Vec<Group> {
-    vec![group(
-        Some(gettext("New Messages")),
-        vec![
-            choice(
-                "compose-format",
-                gettext("New Messages Start As"),
-                Some(gettext(
-                    "Rich text styles the words themselves; Markdown shows its marks",
-                )),
-                settings.compose_format,
-            ),
-            choice(
-                "undo-send",
-                gettext("Undo Send"),
-                Some(gettext(
-                    "How long you can take a message back after sending it",
-                )),
-                settings.undo_send,
-            ),
-            switch(
-                "check-attachments",
-                gettext("Check for Missing Attachments"),
-                Some(gettext(
-                    "Ask before sending a message that promises a file and carries none",
-                )),
-                settings.check_attachments,
-            ),
-            switch(
-                "autosave-drafts",
-                gettext("Save Drafts While Writing"),
-                Some(gettext(
-                    "Keep an open message in Drafts as you write, so closing early loses nothing",
-                )),
-                settings.autosave_drafts,
-            ),
-            switch(
-                "signature-separator",
-                gettext("Signature Separator"),
-                Some(gettext(
-                    "Put a \"-- \" line above your signature, as mail programs have long done",
-                )),
-                settings.signature_separator,
-            ),
-        ],
-    )]
+    vec![
+        group(
+            Some(gettext("New Messages")),
+            vec![
+                choice(
+                    "compose-format",
+                    gettext("New Messages Start As"),
+                    Some(gettext(
+                        "Rich text styles the words themselves; Markdown shows its marks",
+                    )),
+                    settings.compose_format,
+                ),
+                choice(
+                    "undo-send",
+                    gettext("Undo Send"),
+                    Some(gettext(
+                        "How long you can take a message back after sending it",
+                    )),
+                    settings.undo_send,
+                ),
+                switch(
+                    "check-attachments",
+                    gettext("Check for Missing Attachments"),
+                    Some(gettext(
+                        "Ask before sending a message that promises a file and carries none",
+                    )),
+                    settings.check_attachments,
+                ),
+                switch(
+                    "autosave-drafts",
+                    gettext("Save Drafts While Writing"),
+                    Some(gettext(
+                        "Keep an open message in Drafts as you write, so closing early loses nothing",
+                    )),
+                    settings.autosave_drafts,
+                ),
+                switch(
+                    "signature-separator",
+                    gettext("Signature Separator"),
+                    Some(gettext(
+                        "Put a \"-- \" line above your signature, as mail programs have long done",
+                    )),
+                    settings.signature_separator,
+                ),
+            ],
+        ),
+        text_style(settings),
+    ]
+}
+
+/// The font, size and color new text is written in. They go out as inline
+/// styles on what the writer types, so Markdown and plain text ignore them,
+/// and quoted text keeps the look it arrived with.
+fn text_style(settings: &Settings) -> Group {
+    use crate::richtext::choices;
+    let (title, description) = choices::default_style_heading();
+    Group {
+        title: Some(title),
+        description: Some(description),
+        rows: choices::default_style_rows(&settings.compose_defaults)
+            .into_iter()
+            .map(|row| Row::Choice {
+                key: row.key.into(),
+                title: row.title,
+                line: None,
+                labels: row.labels,
+                selected: row.selected,
+                enabled: true,
+            })
+            .collect(),
+    }
 }
 
 fn sync_choice(key: &str, title: String, line: Option<String>, choices: &[(i64, String)], at: u32) -> Row {
@@ -668,9 +694,17 @@ pub fn switch_change(key: &str, on: bool) -> Option<Change> {
     })
 }
 
-/// The change a choice makes, or `None` for a key or index that names
-/// nothing.
-pub fn choice_change(key: &str, index: usize) -> Option<Change> {
+/// The change a choice makes over `settings`, or `None` for a key or
+/// index that names nothing.
+pub fn choice_change(settings: &Settings, key: &str, index: usize) -> Option<Change> {
+    if matches!(key, "default-font" | "default-size" | "default-color") {
+        let defaults = crate::richtext::choices::default_style_changed(
+            settings.compose_defaults,
+            key,
+            index,
+        )?;
+        return Some(Change::ComposeDefaults(defaults));
+    }
     match key {
         "default-category" => pick(index, Change::DefaultCategory),
         "mark-read" => pick(index, Change::MarkRead),
@@ -715,6 +749,18 @@ mod tests {
     }
 
     #[test]
+    fn no_two_rows_share_a_key() {
+        let mut keys: Vec<String> = all(&Settings::default())
+            .iter()
+            .map(|row| row.key().to_string())
+            .collect();
+        let count = keys.len();
+        keys.sort();
+        keys.dedup();
+        assert_eq!(keys.len(), count, "a key names two rows, so one changes the other");
+    }
+
+    #[test]
     fn the_reading_pane_says_what_the_settings_hold() {
         let settings = Settings {
             threading: false,
@@ -737,9 +783,9 @@ mod tests {
                 }
                 Row::Choice { key, labels, .. } => {
                     for index in 0..labels.len() {
-                        assert!(choice_change(key, index).is_some(), "choice {key} {index}");
+                        assert!(choice_change(&settings, key, index).is_some(), "choice {key} {index}");
                     }
-                    assert!(choice_change(key, labels.len() + 10).is_none(), "{key}");
+                    assert!(choice_change(&settings, key, labels.len() + 10).is_none(), "{key}");
                 }
             }
         }
@@ -779,7 +825,7 @@ mod tests {
     #[test]
     fn a_choice_saves_and_reads_back() {
         let mut settings = Settings::default();
-        choice_change("style", 2).unwrap().apply_to(&mut settings);
+        choice_change(&Settings::default(), "style", 2).unwrap().apply_to(&mut settings);
         let rows = appearance(&settings);
         let style = rows[0].rows.iter().find(|r| r.key() == "style").unwrap();
         assert!(matches!(style, Row::Choice { selected: 2, .. }));

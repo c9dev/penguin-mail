@@ -408,6 +408,27 @@ pub fn forwarded_page(forwarded: &Forwarded, parts: &[OutgoingAttachment], dark:
     )
 }
 
+/// The line over the files a message carries: how many and how big
+/// together, "2 attachments  ·  1.4 MB". None for no files.
+pub fn files_line(sizes: &[i64]) -> Option<String> {
+    if sizes.is_empty() {
+        return None;
+    }
+    let count = sizes.len();
+    let files = mailrs_domain::translate::fill_plural(
+        "{count} attachment",
+        "{count} attachments",
+        count,
+        &[("count", &count.to_string())],
+    );
+    let total = sizes.iter().fold(0_i64, |sum, size| sum.saturating_add(*size));
+    let size = crate::format::human_size(total);
+    Some(fill(
+        &gettext("{files}  ·  {size}"),
+        &[("files", &files), ("size", &size)],
+    ))
+}
+
 /// What the composer says once the writer took the quote out.
 pub fn quote_removed_line() -> String {
     gettext("Quoted text removed")
@@ -2233,6 +2254,16 @@ mod tests {
     use mail_parser::MessageParser;
 
     use super::*;
+
+    #[test]
+    fn the_files_line_counts_the_files_and_adds_their_sizes() {
+        assert_eq!(files_line(&[]), None);
+        assert_eq!(
+            files_line(&[1024, 2048]).as_deref(),
+            Some("2 attachments  ·  3.0 KB")
+        );
+        assert!(files_line(&[10]).unwrap().starts_with("1 attachment  ·  "));
+    }
 
     #[test]
     fn remove_quoted_text_takes_the_quote_its_heading_and_the_blank_lines_around() {

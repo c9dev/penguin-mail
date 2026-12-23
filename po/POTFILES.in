@@ -54,6 +54,7 @@ client/src/protection.rs
 client/src/render.rs
 client/src/render/cards.rs
 client/src/render/receipt.rs
+client/src/richtext/choices.rs
 client/src/route_choice.rs
 client/src/rules.rs
 client/src/search.rs

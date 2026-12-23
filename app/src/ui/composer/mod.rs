@@ -47,7 +47,7 @@ use mailrs_client::settings::ComposeFormat;
 use mailrs_client::stray_markdown;
 use mailrs_client::templates::{self, Filling};
 use mailrs_domain::Address;
-use mailrs_domain::translate::{fill, fill_plural, gettext, with_reason};
+use mailrs_domain::translate::{fill, gettext, with_reason};
 use mailrs_sync::MailBackend;
 
 pub use mailrs_client::compose::Identity;
@@ -2537,25 +2537,10 @@ impl Composer {
         if listed.is_empty() {
             return;
         }
-        let total: i64 = listed.iter().map(|(_, a)| a.data.len() as i64).sum();
-        let count = listed.len();
+        let sizes: Vec<i64> = listed.iter().map(|(_, a)| a.data.len() as i64).collect();
         self.files.append(
             &gtk::Label::builder()
-                .label(fill(
-                    &gettext("{files}  ·  {size}"),
-                    &[
-                        (
-                            "files",
-                            &fill_plural(
-                                "{count} attachment",
-                                "{count} attachments",
-                                count,
-                                &[("count", &count.to_string())],
-                            ),
-                        ),
-                        ("size", &human_size(total)),
-                    ],
-                ))
+                .label(mailrs_client::compose::files_line(&sizes).unwrap_or_default())
                 .xalign(0.0)
                 .css_classes(["dim-label", "caption"])
                 .build(),
@@ -2641,14 +2626,15 @@ impl Composer {
         // The font and size come first, as in other mail composers. Markdown
         // has no marks for them, so they hide there with the colors.
         let faces = group();
-        let mut items = vec![(gettext("Default Font"), None, None)];
+        let words = mailrs_client::richtext::choices::picker_words();
+        let mut items = vec![(words.default_font.clone(), None, None)];
         for font in Font::ALL {
             items.push((font.name().to_string(), Some(font), Some(font.name())));
         }
         let weak = Rc::downgrade(self);
         let picker = choice_picker(
             "penguin-mail-font-symbolic",
-            &gettext("Font"),
+            &words.font,
             items,
             move |font| {
                 if let Some(c) = weak.upgrade() {
@@ -2660,10 +2646,10 @@ impl Composer {
         faces.append(&picker);
         members.borrow_mut().push(picker.clone().upcast());
         self.color_pickers.borrow_mut().push(picker);
-        let mut items = vec![(gettext("Default Size"), None, None)];
+        let mut items = vec![(words.default_size.clone(), None, None)];
         for pt in SIZES {
             items.push((
-                fill(&gettext("{size} pt"), &[("size", &pt.to_string())]),
+                mailrs_client::richtext::choices::size_label(pt),
                 Some(pt),
                 None,
             ));
@@ -2671,7 +2657,7 @@ impl Composer {
         let weak = Rc::downgrade(self);
         let picker = choice_picker(
             "penguin-mail-text-size-symbolic",
-            &gettext("Size"),
+            &words.size,
             items,
             move |points| {
                 if let Some(c) = weak.upgrade() {
@@ -2716,8 +2702,8 @@ impl Composer {
             self.toggles.borrow_mut().push((button, tag));
         }
         for (markup, tip, background) in [
-            (Some("<b>A</b>"), gettext("Text Color"), false),
-            (None, gettext("Highlight Color"), true),
+            (Some("<b>A</b>"), words.text_color.clone(), false),
+            (None, words.highlight_color.clone(), true),
         ] {
             let picker = color_picker(self, &tip, markup, background);
             styles.append(&picker);
@@ -2777,10 +2763,10 @@ impl Composer {
         }
         let alignment = gio::Menu::new();
         for (label, align) in [
-            (gettext("Align Left"), Align::Left),
-            (gettext("Align Center"), Align::Center),
-            (gettext("Align Right"), Align::Right),
-            (gettext("Justify"), Align::Justify),
+            (words.align_left.clone(), Align::Left),
+            (words.align_center.clone(), Align::Center),
+            (words.align_right.clone(), Align::Right),
+            (words.justify.clone(), Align::Justify),
         ] {
             let item = gio::MenuItem::new(Some(&label), None);
             item.set_action_and_target_value(
@@ -2791,11 +2777,11 @@ impl Composer {
         }
         let align_button = gtk::MenuButton::builder()
             .icon_name("format-justify-left-symbolic")
-            .tooltip_text(gettext("Alignment"))
+            .tooltip_text(&words.alignment)
             .menu_model(&alignment)
             .css_classes(["flat"])
             .build();
-        name(&align_button, &gettext("Alignment"));
+        name(&align_button, &words.alignment);
         super::name_menu_items_of(&align_button);
         blocks.append(&align_button);
         members.borrow_mut().push(align_button.clone().upcast());
@@ -3601,32 +3587,8 @@ async fn built_off_thread(draft: &Draft) -> Result<Built, String> {
 }
 
 /// The colors a palette offers, with the names a person reads them by.
-/// Text colors are dark enough to read on white, yellow and orange as a
-/// gold and a burnt orange; highlights are pastels, so the words on them
-/// stay readable.
 pub(crate) fn palette(background: bool) -> [([u8; 3], String); 8] {
-    if background {
-        return [
-            ([0xff, 0xf5, 0x9d], gettext("Yellow")),
-            ([0xa5, 0xd6, 0xa7], gettext("Green")),
-            ([0x80, 0xcb, 0xc4], gettext("Teal")),
-            ([0x90, 0xca, 0xf9], gettext("Blue")),
-            ([0xf4, 0x8f, 0xb1], gettext("Pink")),
-            ([0xce, 0x93, 0xd8], gettext("Purple")),
-            ([0xff, 0xcc, 0x80], gettext("Orange")),
-            ([0xe0, 0xe0, 0xe0], gettext("Gray")),
-        ];
-    }
-    [
-        ([0x00, 0x00, 0x00], gettext("Black")),
-        ([0x80, 0x80, 0x80], gettext("Gray")),
-        ([0xff, 0x00, 0x00], gettext("Red")),
-        ([0xb8, 0x50, 0x00], gettext("Orange")),
-        ([0x8a, 0x6d, 0x00], gettext("Yellow")),
-        ([0x00, 0x80, 0x00], gettext("Green")),
-        ([0x00, 0x00, 0xff], gettext("Blue")),
-        ([0x80, 0x00, 0x80], gettext("Purple")),
-    ]
+    mailrs_client::richtext::choices::palette(background)
 }
 
 /// The stylesheet the swatches draw with, loaded once. A provider per
@@ -3714,11 +3676,12 @@ fn color_picker(
     }
     content.append(&grid);
     content.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
+    let no_color = mailrs_client::richtext::choices::picker_words().no_color;
     let clear = gtk::Button::builder()
-        .label(gettext("No Color"))
+        .label(&no_color)
         .css_classes(["flat"])
         .build();
-    name(&clear, &gettext("No Color"));
+    name(&clear, &no_color);
     let weak = Rc::downgrade(composer);
     let pop = popover.clone();
     clear.connect_clicked(move |_| {

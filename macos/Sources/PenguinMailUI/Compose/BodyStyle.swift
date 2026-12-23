@@ -14,6 +14,86 @@ enum BodyKey {
     static let picture = NSAttributedString.Key("penguinMail.picture")
     /// The words a picture is called by, on the picture drawn as an image.
     static let alt = NSAttributedString.Key("penguinMail.alt")
+    /// The looks the writer chose, kept as Rust names them so that reading
+    /// the lines back never guesses from a drawn font or color.
+    static let face = NSAttributedString.Key("penguinMail.face")
+    static let size = NSAttributedString.Key("penguinMail.size")
+    /// `#rrggbb`.
+    static let color = NSAttributedString.Key("penguinMail.color")
+    static let highlight = NSAttributedString.Key("penguinMail.highlight")
+    /// On every character of a line, how it sits across the width.
+    static let align = NSAttributedString.Key("penguinMail.align")
+}
+
+extension BodyFont {
+    /// How a font is kept in the characters.
+    var key: String {
+        switch self {
+        case .arial: "arial"
+        case .georgia: "georgia"
+        case .times: "times"
+        case .verdana: "verdana"
+        case .courier: "courier"
+        }
+    }
+
+    init?(key: String) {
+        guard let found = [BodyFont.arial, .georgia, .times, .verdana, .courier].first(where: { $0.key == key })
+        else { return nil }
+        self = found
+    }
+
+    /// The family the Mac draws it with; every Mac has these five.
+    var family: String {
+        switch self {
+        case .arial: "Arial"
+        case .georgia: "Georgia"
+        case .times: "Times New Roman"
+        case .verdana: "Verdana"
+        case .courier: "Courier New"
+        }
+    }
+}
+
+extension BodyAlign {
+    var key: String {
+        switch self {
+        case .left: "left"
+        case .center: "center"
+        case .right: "right"
+        case .justify: "justify"
+        }
+    }
+
+    init?(key: String) {
+        switch key {
+        case "center": self = .center
+        case "right": self = .right
+        case "justify": self = .justify
+        case "left": self = .left
+        default: return nil
+        }
+    }
+
+    var textAlignment: NSTextAlignment {
+        switch self {
+        case .left: .natural
+        case .center: .center
+        case .right: .right
+        case .justify: .justified
+        }
+    }
+}
+
+extension NSColor {
+    /// The color `#rrggbb` names.
+    convenience init?(hex: String) {
+        guard hex.hasPrefix("#"), hex.count == 7, let value = UInt32(hex.dropFirst(), radix: 16)
+        else { return nil }
+        self.init(
+            srgbRed: CGFloat((value >> 16) & 0xff) / 255, green: CGFloat((value >> 8) & 0xff) / 255,
+            blue: CGFloat(value & 0xff) / 255, alpha: 1)
+    }
 }
 
 extension BodyKind {
@@ -47,12 +127,17 @@ extension BodyKind {
 enum BodyStyle {
     static let size = NSFont.systemFontSize
 
-    static func font(kind: BodyKind, bold: Bool, italic: Bool, code: Bool) -> NSFont {
-        var size = Self.size
+    static func font(
+        kind: BodyKind, bold: Bool, italic: Bool, code: Bool, face: BodyFont? = nil,
+        points: UInt8? = nil
+    ) -> NSFont {
+        var size = points.map { CGFloat($0) } ?? Self.size
         var bold = bold
         switch kind {
-        case .heading(let level):
+        case .heading(let level) where points == nil:
             size *= level == 1 ? 1.6 : (level == 2 ? 1.35 : 1.15)
+            bold = true
+        case .heading:
             bold = true
         case .code:
             size *= 0.95
@@ -66,7 +151,7 @@ enum BodyStyle {
         let base =
             monospaced
             ? NSFont.monospacedSystemFont(ofSize: size, weight: .regular)
-            : NSFont.systemFont(ofSize: size)
+            : face.flatMap { NSFont(name: $0.family, size: size) } ?? NSFont.systemFont(ofSize: size)
         guard !traits.isEmpty else { return base }
         return NSFont(descriptor: base.fontDescriptor.withSymbolicTraits(traits), size: size) ?? base
     }
@@ -77,8 +162,9 @@ enum BodyStyle {
         return (traits.contains(.bold), traits.contains(.italic), traits.contains(.monoSpace))
     }
 
-    static func paragraph(kind: BodyKind, quote: Int) -> NSParagraphStyle {
+    static func paragraph(kind: BodyKind, quote: Int, align: BodyAlign? = nil) -> NSParagraphStyle {
         let style = NSMutableParagraphStyle()
+        style.alignment = align?.textAlignment ?? .natural
         let indent = CGFloat(quote) * 16
         style.firstLineHeadIndent = indent
         style.headIndent = indent + (kind.isItem ? 14 : 0)
@@ -102,22 +188,64 @@ enum BodyStyle {
     }
 
     /// What every character of a line carries.
-    static func line(kind: BodyKind, quote: Int) -> [NSAttributedString.Key: Any] {
-        [
+    static func line(kind: BodyKind, quote: Int, align: BodyAlign? = nil) -> [NSAttributedString.Key: Any] {
+        var attributes: [NSAttributedString.Key: Any] = [
             BodyKey.kind: kind.name,
             BodyKey.quote: quote,
-            .paragraphStyle: paragraph(kind: kind, quote: quote),
+            .paragraphStyle: paragraph(kind: kind, quote: quote, align: align),
             .foregroundColor: quote > 0 ? NSColor.secondaryLabelColor : NSColor.labelColor,
         ]
+        if let align, align != .left { attributes[BodyKey.align] = align.key }
+        return attributes
+    }
+
+    /// `attributes` with the writer's looks set: face, size, colors and
+    /// underline, drawn and kept. Bold, italic and code stay as the font
+    /// already has them.
+    static func looks(
+        _ attributes: [NSAttributedString.Key: Any], face: BodyFont?, points: UInt8?,
+        color: String?, highlight: String?, underline: Bool
+    ) -> [NSAttributedString.Key: Any] {
+        var out = attributes
+        out[BodyKey.face] = face?.key
+        out[BodyKey.size] = points.map { Int($0) }
+        out[BodyKey.color] = color
+        out[BodyKey.highlight] = highlight
+        out[.underlineStyle] = underline ? NSUnderlineStyle.single.rawValue : nil
+        let quote = attributes[BodyKey.quote] as? Int ?? 0
+        out[.foregroundColor] =
+            color.flatMap(NSColor.init(hex:))
+            ?? (quote > 0 ? NSColor.secondaryLabelColor : NSColor.labelColor)
+        out[.backgroundColor] = highlight.flatMap(NSColor.init(hex:))
+        if let font = attributes[.font] as? NSFont {
+            let kind = (attributes[BodyKey.kind] as? String).map(BodyKind.init(name:)) ?? .paragraph
+            let traits = traits(of: font)
+            out[.font] = self.font(
+                kind: kind, bold: traits.bold && !kind.isHeading, italic: traits.italic,
+                code: traits.monospaced && kind != .code && face == nil, face: face, points: points)
+        }
+        return out
     }
 
     static func span(
-        _ span: BodySpan, kind: BodyKind, quote: Int, image: NSImage? = nil
+        _ span: BodySpan, kind: BodyKind, quote: Int, align: BodyAlign? = nil, image: NSImage? = nil
     ) -> NSAttributedString {
-        var attributes = line(kind: kind, quote: quote)
+        var attributes = line(kind: kind, quote: quote, align: align)
         attributes[.font] = font(
-            kind: kind, bold: span.bold, italic: span.italic, code: span.code)
+            kind: kind, bold: span.bold, italic: span.italic, code: span.code, face: span.font,
+            points: span.size)
         if span.strike { attributes[.strikethroughStyle] = NSUnderlineStyle.single.rawValue }
+        if span.image == nil {
+            attributes[BodyKey.face] = span.font?.key
+            attributes[BodyKey.size] = span.size.map { Int($0) }
+            attributes[BodyKey.color] = span.color
+            attributes[BodyKey.highlight] = span.highlight
+            if span.underline { attributes[.underlineStyle] = NSUnderlineStyle.single.rawValue }
+            if let color = span.color.flatMap(NSColor.init(hex:)) { attributes[.foregroundColor] = color }
+            if let highlight = span.highlight.flatMap(NSColor.init(hex:)) {
+                attributes[.backgroundColor] = highlight
+            }
+        }
         if let link = span.link, let url = URL(string: link) { attributes[.link] = url }
         if let source = span.image {
             attributes[BodyKey.picture] = source
@@ -131,8 +259,8 @@ enum BodyStyle {
         return NSAttributedString(string: span.text, attributes: attributes)
     }
 
-    static func marker(for kind: BodyKind, number: Int, quote: Int) -> NSAttributedString {
-        var attributes = line(kind: kind, quote: quote)
+    static func marker(for kind: BodyKind, number: Int, quote: Int, align: BodyAlign? = nil) -> NSAttributedString {
+        var attributes = line(kind: kind, quote: quote, align: align)
         attributes[.font] = font(kind: kind, bold: false, italic: false, code: false)
         attributes[BodyKey.marker] = true
         return NSAttributedString(
