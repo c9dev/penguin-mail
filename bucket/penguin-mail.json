@@ -1,10 +1,10 @@
 {
-    "version": "1.1.2",
+    "version": "1.1.3",
     "description": "Mail and calendar",
     "homepage": "https://penguin-mail.com",
     "license": "GPL-3.0-or-later",
-    "url": "https://github.com/c9dev/penguin-mail/releases/download/v1.1.2/penguin-mail-1.1.2-setup.exe",
-    "hash": "16a819af5a8a31a3ade0ff1d7122104e165d177969df6be8ee8ebf83645059e3",
+    "url": "https://github.com/c9dev/penguin-mail/releases/download/v1.1.3/penguin-mail-1.1.3-setup.exe",
+    "hash": "1f5fdfa91598da8bfda5981f6bbad90346c86cf128688c99d8b548c6c3dba23e",
     "installer": {
         "script": [
             "$setup = Get-ChildItem \"$dir\" -Filter \"penguin-mail-*-setup.exe\" | Select-Object -First 1",
