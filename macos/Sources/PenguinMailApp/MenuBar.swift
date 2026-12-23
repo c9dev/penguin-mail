@@ -33,13 +33,16 @@ struct MenuBar: Commands {
                 switch UndoRoute.route(
                     windowCanUndo: manager?.canUndo == true, mainWindowIsKey: target is MainModel,
                     calendarCanUndo: (target as? MainModel)?.calendarCanUndo == true,
-                    contactsCanUndo: (target as? MainModel)?.contactsCanUndo == true)
+                    contactsCanUndo: (target as? MainModel)?.contactsCanUndo == true,
+                    tasksCanUndo: (target as? MainModel)?.tasksCanUndo == true)
                 {
                 case .window: manager?.undo()
                 case .calendar:
                     if let core { Task { await core.main.eventChanges.undo() } }
                 case .contacts:
                     if let core { Task { await core.main.contacts.undo() } }
+                case .tasks:
+                    if let core { Task { await core.main.tasks.undo() } }
                 case .mail:
                     if let core { Task { await core.main.undo() } }
                 case .nothing: break
@@ -61,16 +64,17 @@ struct MenuBar: Commands {
         }
         // Find in the conversation, beside the text editing commands.
         CommandGroup(after: .textEditing) {
-            // Command-F is Contacts' Find while Contacts shows.
+            // Command-F is the search of the space on screen while another
+            // one than Mail shows.
             Button(tr("Find in the conversation")) { run(.open) }
                 .keyboardShortcut("f")
-                .disabled(target == nil || core?.main.showsContacts == true)
+                .disabled(!showsConversation)
             Button(tr("Next Match")) { run(.next) }
                 .keyboardShortcut("g")
-                .disabled(target == nil)
+                .disabled(!showsConversation)
             Button(tr("Previous Match")) { run(.previous) }
                 .keyboardShortcut("g", modifiers: [.command, .shift])
-                .disabled(target == nil)
+                .disabled(!showsConversation)
         }
         CommandGroup(after: .toolbar) {
             // Named, and keyed, by Rust's shortcut table.
@@ -176,7 +180,7 @@ struct MenuBar: Commands {
                     Task { await target.menuStepTextSize(command.step) }
                 }
                 .optionalShortcut(keyboardShortcut(command.key))
-                .disabled(target == nil || core?.main.showsContacts == true)
+                .disabled(!showsConversation)
             }
         }
     }
@@ -211,6 +215,13 @@ struct MenuBar: Commands {
                     .disabled(!(target is MainModel) || !command.enabled)
             }
         }
+    }
+
+    /// Whether the window in front shows a conversation: a message window
+    /// does, the main window only while Mail shows.
+    private var showsConversation: Bool {
+        guard let target else { return false }
+        return (target as? MainModel)?.showsMail ?? true
     }
 
     private func title(_ command: MenuCommandData) -> String {

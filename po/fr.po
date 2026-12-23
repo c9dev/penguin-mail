@@ -174,7 +174,7 @@ msgstr "Une réponse, avec l’historique cité replié"
 msgid "The assistant beside your mail"
 msgstr "L’assistant à côté de votre courrier"
 
-#: app/src/app.rs:592
+#: app/src/app.rs:598
 msgid "Could not mark all mail as read: {reason}"
 msgstr "Impossible de marquer tout le courrier comme lu : {reason}"
 
@@ -188,14 +188,6 @@ msgstr[1] "{count} messages non lus"
 #: app/src/app/mail_file.rs:77
 msgid "This file could not be read."
 msgstr "Impossible de lire ce fichier."
-
-#: app/src/app/notifications.rs:125
-msgid "Mark Done"
-msgstr "Terminée"
-
-#: app/src/app/task_reminders.rs:53
-msgid "Task: {title}"
-msgstr "Tâche : {title}"
 
 #: app/src/app/updates.rs:142
 msgid "Penguin Mail {version} is up to date"
@@ -249,7 +241,7 @@ msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail : option inconnue {option}"
 
 #: app/src/main.rs:327 app/src/main.rs:598 app/src/ui/about.rs:126
-#: app/src/ui/window.rs:900
+#: app/src/ui/window.rs:901
 msgid "Penguin Mail"
 msgstr "Penguin Mail"
 
@@ -293,7 +285,7 @@ msgstr "Ouvrir Penguin Mail"
 msgid "New Message"
 msgstr "Nouveau message"
 
-#: app/src/tray.rs:237 app/src/ui/sidebar.rs:2916 app/src/ui/window.rs:3829
+#: app/src/tray.rs:237 app/src/ui/sidebar.rs:2916 app/src/ui/window.rs:3830
 msgid "Check for Mail"
 msgstr "Relever le courrier"
 
@@ -311,7 +303,7 @@ msgstr "Nouveautés de la version {version}"
 msgid "Check for Updates"
 msgstr "Rechercher des mises à jour"
 
-#: app/src/tray.rs:258 app/src/ui/window.rs:3851
+#: app/src/tray.rs:258 app/src/ui/window.rs:3852
 msgid "Quit"
 msgstr "Quitter"
 
@@ -339,7 +331,7 @@ msgstr "Crédits"
 msgid "Icon sets and their licenses"
 msgstr "Jeux d’icônes et leurs licences"
 
-#: app/src/ui/about.rs:288 app/src/ui/window.rs:3849
+#: app/src/ui/about.rs:288 app/src/ui/window.rs:3850
 msgid "About Penguin Mail"
 msgstr "À propos de Penguin Mail"
 
@@ -483,7 +475,7 @@ msgstr "Réessayer"
 #: app/src/ui/rules.rs:700 app/src/ui/rules.rs:908 app/src/ui/rules/run.rs:117
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:316 app/src/ui/switch_jmap.rs:174
-#: app/src/ui/switch_jmap.rs:225 app/src/ui/tasks/make.rs:126
+#: app/src/ui/switch_jmap.rs:225 app/src/ui/tasks/make.rs:100
 #: app/src/ui/templates.rs:226 app/src/ui/unsubscribe.rs:50
 #: app/src/ui/unsubscribe.rs:113 app/src/ui/vacation.rs:46
 #: app/src/ui/when.rs:52 app/src/ui/window/arrange.rs:166
@@ -595,7 +587,7 @@ msgstr "Changer l’adresse et la rechercher à nouveau"
 msgid "Choose another provider"
 msgstr "Choisir un autre fournisseur"
 
-#: app/src/ui/add_account.rs:1338 app/src/ui/tasks/pane.rs:43
+#: app/src/ui/add_account.rs:1338 app/src/ui/tasks/pane.rs:44
 msgid "Back to the list"
 msgstr "Retour à la liste"
 
@@ -820,13 +812,13 @@ msgstr ""
 msgid "Choose a Model"
 msgstr "Choisir un modèle"
 
-#: app/src/ui/assistant.rs:117 app/src/ui/window.rs:3970
-#: app/src/ui/window.rs:3971
+#: app/src/ui/assistant.rs:117 app/src/ui/window.rs:3971
+#: app/src/ui/window.rs:3972
 msgid "Detach"
 msgstr "Détacher"
 
 #: app/src/ui/assistant.rs:118 app/src/ui/key_import.rs:184
-#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5060
+#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5012
 #: app/src/ui/window/cards.rs:373
 msgid "Close"
 msgstr "Fermer"
@@ -881,8 +873,6 @@ msgstr "En cours"
 
 #: app/src/ui/assistant.rs:1101 app/src/ui/assistant.rs:1264
 #: app/src/ui/calendar/editor.rs:290 app/src/ui/hide_my_email.rs:791
-#: app/src/ui/tasks/mod.rs:837 app/src/ui/tasks/rows.rs:247
-#: app/src/ui/tasks/side.rs:77
 msgid "Done"
 msgstr "Terminé"
 
@@ -960,7 +950,7 @@ msgstr "Modifier {server}"
 #: app/src/ui/assistant_mcp_prefs.rs:138 app/src/ui/calendar/editor.rs:1840
 #: app/src/ui/composer/mod.rs:2801 app/src/ui/composer/recipients.rs:562
 #: app/src/ui/contacts/editor.rs:704 app/src/ui/message_actions.rs:230
-#: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3532
+#: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3533
 msgid "Remove"
 msgstr "Supprimer"
 
@@ -972,8 +962,7 @@ msgstr "Supprimer {server}"
 msgid "Removed {server}"
 msgstr "{server} supprimé"
 
-#: app/src/ui/assistant_mcp_prefs.rs:204 app/src/ui/tasks/pane.rs:453
-#: app/src/ui/tasks/pane.rs:609
+#: app/src/ui/assistant_mcp_prefs.rs:204 app/src/ui/tasks/pane.rs:455
 msgid "Off"
 msgstr "Désactivé"
 
@@ -991,7 +980,7 @@ msgstr ""
 #: app/src/ui/assistant_mcp_prefs.rs:251 app/src/ui/calendar/manage.rs:327
 #: app/src/ui/composer/mod.rs:3651 app/src/ui/contacts/editor.rs:271
 #: app/src/ui/message_actions.rs:427 app/src/ui/smart_editor.rs:31
-#: app/src/ui/tasks/menus.rs:154 app/src/ui/templates.rs:177
+#: app/src/ui/tasks/menus.rs:156 app/src/ui/templates.rs:177
 #: app/src/ui/theme_gallery.rs:927
 msgid "Name"
 msgstr "Nom"
@@ -1038,7 +1027,7 @@ msgid "Save"
 msgstr "Enregistrer"
 
 #: app/src/ui/assistant_mcp_prefs.rs:322 app/src/ui/calendar/manage.rs:542
-#: app/src/ui/message_actions.rs:475 app/src/ui/tasks/mod.rs:224
+#: app/src/ui/message_actions.rs:475 app/src/ui/tasks/mod.rs:191
 #: app/src/ui/window/cards.rs:293
 msgid "Add"
 msgstr "Ajouter"
@@ -1647,7 +1636,7 @@ msgid "Stops"
 msgstr "Fin"
 
 #: app/src/ui/calendar/editor.rs:1080 app/src/ui/calendar/editor.rs:1085
-#: app/src/ui/tasks/pane.rs:462 app/src/ui/tasks/pane.rs:705
+#: app/src/ui/tasks/pane.rs:464
 msgid "Never"
 msgstr "Jamais"
 
@@ -1730,8 +1719,8 @@ msgstr "Supprimer le rappel"
 
 #: app/src/ui/calendar/editor.rs:1712 app/src/ui/calendar/editor.rs:1723
 #: app/src/ui/calendar/popover.rs:247 app/src/ui/contacts/editor.rs:334
-#: app/src/ui/contacts/editor.rs:377 app/src/ui/tasks/pane.rs:1019
-#: app/src/ui/tasks/pane.rs:1027
+#: app/src/ui/contacts/editor.rs:377 app/src/ui/tasks/pane.rs:961
+#: app/src/ui/tasks/pane.rs:969
 msgid "Notes"
 msgstr "Notes"
 
@@ -1785,8 +1774,8 @@ msgid "Time zone"
 msgstr "Fuseau horaire"
 
 #: app/src/ui/calendar/editor.rs:2100 app/src/ui/composer/mod.rs:500
-#: app/src/ui/rules/run.rs:70 app/src/ui/tasks/mod.rs:188
-#: app/src/ui/tasks/mod.rs:192 app/src/ui/thread_list.rs:492
+#: app/src/ui/rules/run.rs:70 app/src/ui/tasks/mod.rs:155
+#: app/src/ui/tasks/mod.rs:159 app/src/ui/thread_list.rs:492
 #: app/src/ui/thread_list.rs:498 app/src/ui/thread_list.rs:1556
 msgid "More"
 msgstr "Plus"
@@ -1805,8 +1794,8 @@ msgstr "Seules les personnes pouvant modifier cet agenda voient les détails"
 
 #: app/src/ui/calendar/editor.rs:2132 app/src/ui/calendar/manage.rs:335
 #: app/src/ui/calendar/sidebar.rs:1246 app/src/ui/sidebar.rs:2558
-#: app/src/ui/sidebar.rs:2934 app/src/ui/tasks/menus.rs:199
-#: app/src/ui/tasks/side.rs:236
+#: app/src/ui/sidebar.rs:2934 app/src/ui/tasks/menus.rs:201
+#: app/src/ui/tasks/side.rs:175
 msgid "Color"
 msgstr "Couleur"
 
@@ -1827,8 +1816,8 @@ msgstr "Impossible de changer la couleur : {reason}"
 msgid "Calendar name"
 msgstr "Nom de l’agenda"
 
-#: app/src/ui/calendar/manage.rs:229 app/src/ui/tasks/side.rs:231
-#: app/src/ui/tasks/side.rs:298 app/src/ui/window/organize.rs:129
+#: app/src/ui/calendar/manage.rs:229 app/src/ui/tasks/side.rs:170
+#: app/src/ui/tasks/side.rs:223 app/src/ui/window/organize.rs:129
 msgid "Rename"
 msgstr "Renommer"
 
@@ -1846,7 +1835,7 @@ msgstr "Impossible de se désabonner : {reason}"
 
 #: app/src/ui/calendar/manage.rs:361 app/src/ui/hide_my_email.rs:641
 #: app/src/ui/rules.rs:694 app/src/ui/smart_editor.rs:312
-#: app/src/ui/tasks/side.rs:261 app/src/ui/templates.rs:222
+#: app/src/ui/tasks/side.rs:200 app/src/ui/templates.rs:222
 #: app/src/ui/window/organize.rs:80 app/src/ui/window/organize.rs:388
 msgid "Create"
 msgstr "Créer"
@@ -1891,9 +1880,7 @@ msgstr "Ajouter les jours fériés : {region}"
 msgid "Could not add the holidays: {reason}"
 msgstr "Impossible d’ajouter les jours fériés : {reason}"
 
-#: app/src/ui/calendar/mod.rs:335 app/src/ui/tasks/make.rs:62
-#: app/src/ui/tasks/mod.rs:833 app/src/ui/tasks/mod.rs:1477
-#: app/src/ui/tasks/pane.rs:570 app/src/ui/tasks/side.rs:53
+#: app/src/ui/calendar/mod.rs:335
 msgid "Today"
 msgstr "Aujourd’hui"
 
@@ -1950,7 +1937,7 @@ msgstr "%a"
 #: app/src/ui/calendar/mod.rs:2405 app/src/ui/composer/mod.rs:1688
 #: app/src/ui/rules/run.rs:264 app/src/ui/theme_gallery.rs:465
 #: app/src/ui/undo_lane.rs:31 app/src/ui/undo_lane.rs:69
-#: app/src/ui/window.rs:4342 app/src/ui/window/cards.rs:132
+#: app/src/ui/window.rs:4326 app/src/ui/window/cards.rs:132
 #: app/src/ui/window/in_flight.rs:80 app/src/ui/window/scheduled.rs:99
 msgid "Undo"
 msgstr "Annuler"
@@ -1958,9 +1945,8 @@ msgstr "Annuler"
 #: app/src/ui/calendar/popover.rs:192 app/src/ui/calendar/popover.rs:194
 #: app/src/ui/contacts/person.rs:578 app/src/ui/conversation.rs:540
 #: app/src/ui/hide_my_email.rs:514 app/src/ui/hide_my_email.rs:544
-#: app/src/ui/queued.rs:58 app/src/ui/tasks/side.rs:240
-#: app/src/ui/tasks/side.rs:391 app/src/ui/templates.rs:136
-#: app/src/ui/window/arrange.rs:128
+#: app/src/ui/queued.rs:58 app/src/ui/tasks/side.rs:179
+#: app/src/ui/templates.rs:136 app/src/ui/window/arrange.rs:128
 msgid "Delete"
 msgstr "Supprimer"
 
@@ -2051,9 +2037,9 @@ msgid "Birthdays"
 msgstr "Anniversaires"
 
 #: app/src/ui/calendar/sidebar.rs:335 app/src/ui/calendar/sidebar.rs:339
-#: app/src/ui/calendar/task_lane.rs:42 app/src/ui/sidebar.rs:479
-#: app/src/ui/sidebar.rs:971 app/src/ui/tasks/make.rs:111
-#: app/src/ui/tasks/mod.rs:164 app/src/ui/tasks/mod.rs:1065
+#: app/src/ui/calendar/task_lane.rs:39 app/src/ui/sidebar.rs:479
+#: app/src/ui/sidebar.rs:971 app/src/ui/tasks/make.rs:85
+#: app/src/ui/tasks/mod.rs:131
 msgid "Tasks"
 msgstr "Tâches"
 
@@ -2164,7 +2150,7 @@ msgstr "Couper les rappels"
 msgid "Original Color"
 msgstr "Couleur d’origine"
 
-#: app/src/ui/calendar/sidebar.rs:1250 app/src/ui/window.rs:3810
+#: app/src/ui/calendar/sidebar.rs:1250 app/src/ui/window.rs:3811
 msgid "Refresh"
 msgstr "Actualiser"
 
@@ -2196,19 +2182,13 @@ msgid_plural "{count} hidden calendars"
 msgstr[0] "{count} agenda masqué"
 msgstr[1] "{count} agendas masqués"
 
-#: app/src/ui/calendar/task_lane.rs:124 app/src/ui/tasks/rows.rs:390
+#: app/src/ui/calendar/task_lane.rs:105 app/src/ui/tasks/rows.rs:267
 msgid "Mark done"
 msgstr "Marquer comme terminée"
 
-#: app/src/ui/calendar/task_lane.rs:128 app/src/ui/tasks/rows.rs:399
+#: app/src/ui/calendar/task_lane.rs:109 app/src/ui/tasks/rows.rs:276
 msgid "Mark done: {title}"
 msgstr "Marquer comme terminée : {title}"
-
-#: app/src/ui/calendar/task_lane.rs:172
-msgid "{count} more"
-msgid_plural "{count} more"
-msgstr[0] "{count} autre"
-msgstr[1] "{count} autres"
 
 #: app/src/ui/calendar/time_grid.rs:193
 msgid ""
@@ -2847,7 +2827,7 @@ msgstr "Impossible d’enregistrer le contact : {reason}"
 #: app/src/ui/contacts_prefs.rs:249 app/src/ui/contacts_prefs.rs:257
 #: app/src/ui/contacts_prefs.rs:262 app/src/ui/contacts_prefs.rs:271
 #: app/src/ui/preferences/google_route.rs:232 app/src/ui/sidebar.rs:485
-#: app/src/ui/sidebar.rs:957 app/src/ui/window.rs:3830
+#: app/src/ui/sidebar.rs:957 app/src/ui/window.rs:3831
 msgid "Contacts"
 msgstr "Contacts"
 
@@ -2856,7 +2836,7 @@ msgid "Turn Off Contacts"
 msgstr "Désactiver les contacts"
 
 #: app/src/ui/contacts/mod.rs:262 app/src/ui/contacts/mod.rs:267
-#: app/src/ui/tasks/mod.rs:195 app/src/ui/tasks/mod.rs:200
+#: app/src/ui/tasks/mod.rs:162 app/src/ui/tasks/mod.rs:167
 msgid "Show Lists"
 msgstr "Afficher les listes"
 
@@ -2942,7 +2922,7 @@ msgstr "Photo du contact"
 msgid "Could Not Open Photo"
 msgstr "Impossible d’ouvrir la photo"
 
-#: app/src/ui/contacts/side.rs:53 app/src/ui/tasks/side.rs:85
+#: app/src/ui/contacts/side.rs:53 app/src/ui/tasks/side.rs:49
 msgid "Lists"
 msgstr "Listes"
 
@@ -3024,7 +3004,7 @@ msgid "Add {account} to GNOME Online Accounts"
 msgstr "Ajouter {account} aux Comptes en ligne GNOME"
 
 #: app/src/ui/conversation.rs:165 app/src/ui/conversation.rs:548
-#: app/src/ui/tasks/pane.rs:791 app/src/ui/toolbar/customize.rs:16
+#: app/src/ui/tasks/pane.rs:733 app/src/ui/toolbar/customize.rs:16
 msgid "Reply"
 msgstr "Répondre"
 
@@ -3053,7 +3033,7 @@ msgid "Export…"
 msgstr "Exporter…"
 
 #: app/src/ui/conversation.rs:175 app/src/ui/conversation.rs:593
-#: app/src/ui/window.rs:3840
+#: app/src/ui/window.rs:3841
 msgid "Customize Toolbar…"
 msgstr "Personnaliser la barre d'outils…"
 
@@ -3114,7 +3094,7 @@ msgstr ""
 "sélection."
 
 #: app/src/ui/conversation.rs:468 app/src/ui/conversation.rs:473
-#: app/src/ui/conversation.rs:1951 app/src/ui/tasks/make.rs:127
+#: app/src/ui/conversation.rs:1951 app/src/ui/tasks/make.rs:101
 #: app/src/ui/toolbar/customize.rs:29
 msgid "Add Task"
 msgstr "Ajouter une tâche"
@@ -3592,7 +3572,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Autoriser Masquer mon adresse"
 
-#: app/src/ui/hide_my_email.rs:592 app/src/ui/window.rs:4066
+#: app/src/ui/hide_my_email.rs:592 app/src/ui/window.rs:4067
 msgid "Add an account first"
 msgstr "Ajoutez d’abord un compte"
 
@@ -4120,7 +4100,7 @@ msgid "Steps look different?"
 msgstr "Les étapes sont différentes ?"
 
 #: app/src/ui/own_project.rs:761 app/src/ui/preferences/google_route.rs:208
-#: app/src/ui/window.rs:2322
+#: app/src/ui/window.rs:2323
 msgid "Open Google Cloud"
 msgstr "Ouvrir Google Cloud"
 
@@ -4466,7 +4446,7 @@ msgstr ""
 "Une notification avant chaque événement, aux moments définis par l’événement "
 "ou son agenda"
 
-#: app/src/ui/preferences.rs:559 app/src/ui/window.rs:3814
+#: app/src/ui/preferences.rs:559 app/src/ui/window.rs:3815
 msgid "Show Declined Events"
 msgstr "Afficher les événements refusés"
 
@@ -4909,7 +4889,7 @@ msgstr ""
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:3847
+#: app/src/ui/window.rs:3848
 msgid "Preferences"
 msgstr "Préférences"
 
@@ -5536,7 +5516,7 @@ msgstr "Réponse automatique…"
 msgid "Rules…"
 msgstr "Règles…"
 
-#: app/src/ui/sidebar.rs:2827 app/src/ui/window.rs:3833
+#: app/src/ui/sidebar.rs:2827 app/src/ui/window.rs:3834
 msgid "Hide My Email…"
 msgstr "Masquer mon adresse…"
 
@@ -5706,382 +5686,185 @@ msgstr "Basculer"
 msgid "Switch to JMAP"
 msgstr "Passer à JMAP"
 
-#: app/src/ui/tasks/make.rs:40
+#: app/src/ui/tasks/make.rs:33
 msgid "New Task"
 msgstr "Nouvelle tâche"
 
-#: app/src/ui/tasks/make.rs:41 app/src/ui/tasks/make.rs:46
-#: app/src/ui/tasks/pane.rs:79
+#: app/src/ui/tasks/make.rs:34 app/src/ui/tasks/make.rs:39
+#: app/src/ui/tasks/pane.rs:80
 msgid "Task"
 msgstr "Tâche"
 
-#: app/src/ui/tasks/make.rs:49 app/src/ui/tasks/pane.rs:443
+#: app/src/ui/tasks/make.rs:42 app/src/ui/tasks/pane.rs:445
 msgid "Due"
 msgstr "Échéance"
 
-#: app/src/ui/tasks/make.rs:63 app/src/ui/tasks/mod.rs:1478
-#: app/src/ui/tasks/pane.rs:576
-msgid "Tomorrow"
-msgstr "Demain"
-
-#: app/src/ui/tasks/make.rs:65 app/src/ui/tasks/mod.rs:1481
-#: app/src/ui/tasks/mod.rs:1562 app/src/ui/tasks/pane.rs:588
-msgid "No date"
-msgstr "Sans date"
-
-#: app/src/ui/tasks/make.rs:109 app/src/ui/tasks/make.rs:118
-#: app/src/ui/tasks/pane.rs:468
+#: app/src/ui/tasks/make.rs:83 app/src/ui/tasks/make.rs:92
+#: app/src/ui/tasks/pane.rs:470
 msgid "List"
 msgstr "Liste"
 
-#: app/src/ui/tasks/menus.rs:247
+#: app/src/ui/tasks/menus.rs:249
 msgid "Pick a date"
 msgstr "Choisir une date"
 
-#: app/src/ui/tasks/menus.rs:280
+#: app/src/ui/tasks/menus.rs:282
 msgid "Hour"
 msgstr "Heure"
 
-#: app/src/ui/tasks/menus.rs:281
+#: app/src/ui/tasks/menus.rs:283
 msgid "Minute"
 msgstr "Minute"
 
-#: app/src/ui/tasks/menus.rs:290
+#: app/src/ui/tasks/menus.rs:292
 msgid "Set"
 msgstr "Définir"
 
-#: app/src/ui/tasks/menus.rs:301
+#: app/src/ui/tasks/menus.rs:303
 msgid "Pick a time"
 msgstr "Choisir une heure"
 
-#: app/src/ui/tasks/mod.rs:184 app/src/ui/tasks/mod.rs:252
+#: app/src/ui/tasks/mod.rs:151 app/src/ui/tasks/mod.rs:219
 msgid "Search tasks"
 msgstr "Rechercher des tâches"
 
-#: app/src/ui/tasks/mod.rs:218
+#: app/src/ui/tasks/mod.rs:185
 msgid "Add a task, such as “Call the bank Friday 10:00 #work”"
 msgstr ""
 "Ajoutez une tâche, par exemple « Appeler la banque vendredi 10:00 #travail »"
 
-#: app/src/ui/tasks/mod.rs:222
+#: app/src/ui/tasks/mod.rs:189
 msgid "Add a task"
 msgstr "Ajouter une tâche"
 
-#: app/src/ui/tasks/mod.rs:238
+#: app/src/ui/tasks/mod.rs:205
 msgid "What was read"
 msgstr "Ce qui a été reconnu"
 
-#: app/src/ui/tasks/mod.rs:248
+#: app/src/ui/tasks/mod.rs:215
 msgid "Search tasks and people"
 msgstr "Rechercher des tâches et des personnes"
 
-#: app/src/ui/tasks/mod.rs:661
+#: app/src/ui/tasks/mod.rs:631
 msgid "Could not load tasks: {reason}"
 msgstr "Impossible de charger les tâches : {reason}"
 
-#: app/src/ui/tasks/mod.rs:815
-msgid "free from {from} to {to}"
-msgstr "libre de {from} à {to}"
-
-#: app/src/ui/tasks/mod.rs:834 app/src/ui/tasks/side.rs:59
-msgid "Upcoming"
-msgstr "À venir"
-
-#: app/src/ui/tasks/mod.rs:835 app/src/ui/tasks/side.rs:65
-msgid "All Tasks"
-msgstr "Toutes les tâches"
-
-#: app/src/ui/tasks/mod.rs:836 app/src/ui/tasks/side.rs:71
-msgid "From Mail"
-msgstr "Du courrier"
-
-#: app/src/ui/tasks/mod.rs:868
-msgid "{count} task"
-msgid_plural "{count} tasks"
-msgstr[0] "{count} tâche"
-msgstr[1] "{count} tâches"
-
-#: app/src/ui/tasks/mod.rs:889 app/src/ui/tasks/side.rs:296
+#: app/src/ui/tasks/mod.rs:752 app/src/ui/tasks/side.rs:221
 msgid "Rename List"
 msgstr "Renommer la liste"
 
-#: app/src/ui/tasks/mod.rs:890
+#: app/src/ui/tasks/mod.rs:753
 msgid "Change Color"
 msgstr "Changer la couleur"
 
-#: app/src/ui/tasks/mod.rs:891
+#: app/src/ui/tasks/mod.rs:754
 msgid "Delete List"
 msgstr "Supprimer la liste"
 
-#: app/src/ui/tasks/mod.rs:895 app/src/ui/tasks/side.rs:116
-#: app/src/ui/tasks/side.rs:118 app/src/ui/tasks/side.rs:259
+#: app/src/ui/tasks/mod.rs:758 app/src/ui/tasks/side.rs:66
+#: app/src/ui/tasks/side.rs:68 app/src/ui/tasks/side.rs:198
 msgid "New List"
 msgstr "Nouvelle liste"
 
-#: app/src/ui/tasks/mod.rs:947
+#: app/src/ui/tasks/mod.rs:810
 msgid "Could not save the task: {reason}"
 msgstr "Impossible d’enregistrer la tâche : {reason}"
 
-#: app/src/ui/tasks/mod.rs:1079
-msgid "Added “{title}”"
-msgstr "« {title} » ajoutée"
-
-#: app/src/ui/tasks/mod.rs:1163 app/src/ui/window.rs:4382
-msgid "Done: “{title}”"
-msgstr "Terminée : « {title} »"
-
-#: app/src/ui/tasks/mod.rs:1303
-msgid "Moved {count} task to today"
-msgid_plural "Moved {count} tasks to today"
-msgstr[0] "{count} tâche déplacée à aujourd’hui"
-msgstr[1] "{count} tâches déplacées à aujourd’hui"
-
-#: app/src/ui/tasks/mod.rs:1326
-msgid "Deleted “{title}”"
-msgstr "« {title} » supprimé"
-
-#: app/src/ui/tasks/mod.rs:1476
-msgid "Overdue"
-msgstr "En retard"
-
-#: app/src/ui/tasks/mod.rs:1479
-msgid "This week"
-msgstr "Cette semaine"
-
-#: app/src/ui/tasks/mod.rs:1480
-msgid "Later"
-msgstr "Plus tard"
-
-#: app/src/ui/tasks/mod.rs:1559
-msgid "Due {day}"
-msgstr "Échéance {day}"
-
-#: app/src/ui/tasks/mod.rs:1577
+#: app/src/ui/tasks/mod.rs:1310
 msgid "Show Task"
 msgstr "Afficher la tâche"
 
-#: app/src/ui/tasks/pane.rs:46
+#: app/src/ui/tasks/pane.rs:47
 msgid "Delete Task"
 msgstr "Supprimer la tâche"
 
-#: app/src/ui/tasks/pane.rs:50
+#: app/src/ui/tasks/pane.rs:51
 msgid "Delete task"
 msgstr "Supprimer la tâche"
 
-#: app/src/ui/tasks/pane.rs:51
+#: app/src/ui/tasks/pane.rs:52
 msgid "Close task"
 msgstr "Fermer la tâche"
 
-#: app/src/ui/tasks/pane.rs:347
+#: app/src/ui/tasks/pane.rs:349
 msgid "Task name"
 msgstr "Nom de la tâche"
 
-#: app/src/ui/tasks/pane.rs:450
+#: app/src/ui/tasks/pane.rs:452
 msgid "Remind me"
 msgstr "Me le rappeler"
 
-#: app/src/ui/tasks/pane.rs:459
+#: app/src/ui/tasks/pane.rs:461
 msgid "Repeat"
 msgstr "Répétition"
 
-#: app/src/ui/tasks/pane.rs:582
-msgid "Next week"
-msgstr "La semaine prochaine"
-
-#: app/src/ui/tasks/pane.rs:587
-msgid "Pick a date…"
-msgstr "Choisir une date…"
-
-#: app/src/ui/tasks/pane.rs:652
-msgid "Pick a time…"
-msgstr "Choisir une heure…"
-
-#: app/src/ui/tasks/pane.rs:730
+#: app/src/ui/tasks/pane.rs:672
 msgid "Moved to the list “{name}”"
 msgstr "Déplacée vers la liste « {name} »"
 
-#: app/src/ui/tasks/pane.rs:747
+#: app/src/ui/tasks/pane.rs:689
 msgid "From this message"
 msgstr "De ce message"
 
-#: app/src/ui/tasks/pane.rs:794
+#: app/src/ui/tasks/pane.rs:736
 msgid "Open Message"
 msgstr "Ouvrir le message"
 
-#: app/src/ui/tasks/pane.rs:826 app/src/ui/tasks/pane.rs:837
+#: app/src/ui/tasks/pane.rs:768 app/src/ui/tasks/pane.rs:779
 msgid "Mark done when I reply"
 msgstr "Marquer comme terminée quand je réponds"
 
-#: app/src/ui/tasks/pane.rs:884
+#: app/src/ui/tasks/pane.rs:826
 msgid "This message is gone. The task keeps the sender and the subject."
 msgstr "Ce message n’existe plus. La tâche garde l’expéditeur et l’objet."
 
-#: app/src/ui/tasks/pane.rs:894
+#: app/src/ui/tasks/pane.rs:836
 msgid "Steps"
 msgstr "Étapes"
 
-#: app/src/ui/tasks/pane.rs:942
+#: app/src/ui/tasks/pane.rs:884
 msgid "Remove step"
 msgstr "Retirer l’étape"
 
-#: app/src/ui/tasks/pane.rs:948
+#: app/src/ui/tasks/pane.rs:890
 msgid "Remove step: {title}"
 msgstr "Retirer l’étape : {title}"
 
-#: app/src/ui/tasks/pane.rs:969 app/src/ui/tasks/pane.rs:972
+#: app/src/ui/tasks/pane.rs:911 app/src/ui/tasks/pane.rs:914
 msgid "Add a step"
 msgstr "Ajouter une étape"
 
-#: app/src/ui/tasks/rows.rs:131
-msgid "No task matches"
-msgstr "Aucune tâche ne correspond"
-
-#: app/src/ui/tasks/rows.rs:132
-msgid "Try a word from the task, or the name of the person who wrote to you."
-msgstr "Essayez un mot de la tâche ou le nom de la personne qui vous a écrit."
-
-#: app/src/ui/tasks/rows.rs:136
-msgid "Nothing left for today"
-msgstr "Il ne reste rien pour aujourd’hui"
-
-#: app/src/ui/tasks/rows.rs:138
-msgid "Add a task above, or make one from a message."
-msgstr "Ajoutez une tâche ci-dessus ou créez-en une à partir d’un message."
-
-#: app/src/ui/tasks/rows.rs:140
-msgid "{count} task is coming up."
-msgid_plural "{count} tasks are coming up."
-msgstr[0] "{count} tâche est à venir."
-msgstr[1] "{count} tâches sont à venir."
-
-#: app/src/ui/tasks/rows.rs:149
-msgid "Nothing done yet"
-msgstr "Rien de terminé pour l’instant"
-
-#: app/src/ui/tasks/rows.rs:150
-msgid "Tasks you tick off stay here for 30 days."
-msgstr "Les tâches que vous cochez restent ici 30 jours."
-
-#: app/src/ui/tasks/rows.rs:154
-msgid "No tasks here"
-msgstr "Aucune tâche ici"
-
-#: app/src/ui/tasks/rows.rs:155
-msgid "Add one above, or press Add Task on a message."
-msgstr ""
-"Ajoutez-en une ci-dessus ou appuyez sur Ajouter une tâche dans un message."
-
-#: app/src/ui/tasks/rows.rs:160
+#: app/src/ui/tasks/rows.rs:60
 msgid "Show Upcoming"
 msgstr "Afficher les tâches à venir"
 
-#: app/src/ui/tasks/rows.rs:355
+#: app/src/ui/tasks/rows.rs:232
 msgid "Move to Today"
 msgstr "Déplacer à aujourd’hui"
 
-#: app/src/ui/tasks/rows.rs:388
+#: app/src/ui/tasks/rows.rs:265
 msgid "Mark not done"
 msgstr "Marquer comme non terminée"
 
-#: app/src/ui/tasks/rows.rs:397
+#: app/src/ui/tasks/rows.rs:274
 msgid "Mark not done: {title}"
 msgstr "Marquer comme non terminée : {title}"
 
-#: app/src/ui/tasks/rows.rs:486
-msgid "{done} of {total}"
-msgstr "{done} sur {total}"
-
-#: app/src/ui/tasks/rows.rs:511
+#: app/src/ui/tasks/rows.rs:348
 msgid "Move to Tomorrow"
 msgstr "Déplacer à demain"
 
-#: app/src/ui/tasks/rows.rs:517
+#: app/src/ui/tasks/rows.rs:354
 msgid "Move to tomorrow: {title}"
 msgstr "Déplacer à demain : {title}"
 
-#: app/src/ui/tasks/rows.rs:532
+#: app/src/ui/tasks/rows.rs:369
 msgid "Change Date"
 msgstr "Changer la date"
 
-#: app/src/ui/tasks/rows.rs:537
+#: app/src/ui/tasks/rows.rs:374
 msgid "Change date: {title}"
 msgstr "Changer la date : {title}"
-
-#: app/src/ui/tasks/side.rs:162
-msgid "{name}, {count} task"
-msgid_plural "{name}, {count} tasks"
-msgstr[0] "{name}, {count} tâche"
-msgstr[1] "{name}, {count} tâches"
-
-#: app/src/ui/tasks/side.rs:310
-msgid "Renamed to “{name}”"
-msgstr "Renommée en « {name} »"
-
-#: app/src/ui/tasks/side.rs:366
-msgid "Deleted the list “{name}”"
-msgstr "Liste « {name} » supprimée"
-
-#: app/src/ui/tasks/side.rs:382
-msgid "Delete “{name}”?"
-msgstr "Supprimer « {name} » ?"
-
-#: app/src/ui/tasks/side.rs:386
-msgid ""
-"The {count} task in this list is deleted with it. You can undo this right "
-"after."
-msgid_plural ""
-"The {count} tasks in this list are deleted with it. You can undo this right "
-"after."
-msgstr[0] ""
-"La {count} tâche de cette liste est supprimée avec elle. Vous pouvez "
-"l’annuler juste après."
-msgstr[1] ""
-"Les {count} tâches de cette liste sont supprimées avec elle. Vous pouvez "
-"l’annuler juste après."
-
-#: app/src/ui/tasks/side.rs:446
-msgid "Lavender"
-msgstr "Lavande"
-
-#: app/src/ui/tasks/side.rs:447
-msgid "Sage"
-msgstr "Sauge"
-
-#: app/src/ui/tasks/side.rs:448
-msgid "Grape"
-msgstr "Raisin"
-
-#: app/src/ui/tasks/side.rs:449
-msgid "Flamingo"
-msgstr "Flamant rose"
-
-#: app/src/ui/tasks/side.rs:450
-msgid "Banana"
-msgstr "Banane"
-
-#: app/src/ui/tasks/side.rs:451
-msgid "Tangerine"
-msgstr "Mandarine"
-
-#: app/src/ui/tasks/side.rs:452
-msgid "Peacock"
-msgstr "Paon"
-
-#: app/src/ui/tasks/side.rs:453
-msgid "Graphite"
-msgstr "Graphite"
-
-#: app/src/ui/tasks/side.rs:454
-msgid "Blueberry"
-msgstr "Myrtille"
-
-#: app/src/ui/tasks/side.rs:455
-msgid "Basil"
-msgstr "Basilic"
-
-#: app/src/ui/tasks/side.rs:456
-msgid "Tomato"
-msgstr "Tomate"
 
 #: app/src/ui/templates.rs:25
 msgid ""
@@ -6586,73 +6369,73 @@ msgstr ""
 msgid "Only Reply to My Contacts"
 msgstr "Ne répondre qu’à mes contacts"
 
-#: app/src/ui/window.rs:299
+#: app/src/ui/window.rs:300
 msgid "Could not load mail: {reason}"
 msgstr "Impossible de charger le courrier : {reason}"
 
-#: app/src/ui/window.rs:309
+#: app/src/ui/window.rs:310
 msgid "Added {account}. Downloading mail…"
 msgstr "{account} ajouté. Téléchargement du courrier…"
 
-#: app/src/ui/window.rs:313 app/src/ui/window.rs:3112
+#: app/src/ui/window.rs:314 app/src/ui/window.rs:3113
 msgid "{account} is signed in again."
 msgstr "{account} est de nouveau connecté."
 
-#: app/src/ui/window.rs:898
+#: app/src/ui/window.rs:899
 msgid "Penguin Mail (Demo)"
 msgstr "Penguin Mail (démo)"
 
-#: app/src/ui/window.rs:1405
+#: app/src/ui/window.rs:1406
 msgid "Could not read accounts: {reason}"
 msgstr "Impossible de lire les comptes : {reason}"
 
-#: app/src/ui/window.rs:1659
+#: app/src/ui/window.rs:1660
 msgid "Could not keep the certificate"
 msgstr "Impossible de conserver le certificat"
 
-#: app/src/ui/window.rs:2213
+#: app/src/ui/window.rs:2214
 msgid "Could not delete the mail: {reason}"
 msgstr "Impossible de supprimer le courrier : {reason}"
 
-#: app/src/ui/window.rs:2320
+#: app/src/ui/window.rs:2321
 msgid "Turn On the {service}"
 msgstr "Activer {service}"
 
-#: app/src/ui/window.rs:2525 app/src/ui/window.rs:2528
+#: app/src/ui/window.rs:2526 app/src/ui/window.rs:2529
 msgid "Move to Inbox"
 msgstr "Déplacer vers la boîte de réception"
 
-#: app/src/ui/window.rs:2705
+#: app/src/ui/window.rs:2706
 msgid "Search all folders"
 msgstr "Rechercher dans tous les dossiers"
 
-#: app/src/ui/window.rs:2892
+#: app/src/ui/window.rs:2893
 msgid "Add an account to reply or forward"
 msgstr "Ajoutez un compte pour répondre ou transférer"
 
-#: app/src/ui/window.rs:3269
+#: app/src/ui/window.rs:3270
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr ""
 "Cette version de Penguin Mail a été compilée sans la connexion Microsoft."
 
-#: app/src/ui/window.rs:3284 app/src/ui/window.rs:3296
+#: app/src/ui/window.rs:3285 app/src/ui/window.rs:3297
 msgid "Continue in your browser"
 msgstr "Continuez dans votre navigateur"
 
-#: app/src/ui/window.rs:3347
+#: app/src/ui/window.rs:3348
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "Cette version de Penguin Mail a été compilée sans la connexion Google."
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3350
+#: app/src/ui/window.rs:3351
 msgid "Set up your own Google project"
 msgstr "Configurer votre propre projet Google"
 
-#: app/src/ui/window.rs:3369
+#: app/src/ui/window.rs:3370
 msgid "Get a Release"
 msgstr "Obtenir une version publiée"
 
-#: app/src/ui/window.rs:3493
+#: app/src/ui/window.rs:3494
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -6660,115 +6443,105 @@ msgstr ""
 "Impossible de vérifier les messages que le serveur garde pour un envoi "
 "ultérieur, donc {account} reste : {reason}"
 
-#: app/src/ui/window.rs:3511
+#: app/src/ui/window.rs:3512
 msgid "Could not check for unsent messages, so {account} stays: {reason}"
 msgstr ""
 "Impossible de vérifier les messages non envoyés, {account} reste donc : "
 "{reason}"
 
-#: app/src/ui/window.rs:3529
+#: app/src/ui/window.rs:3530
 msgid "Remove {account}?"
 msgstr "Supprimer {account} ?"
 
-#: app/src/ui/window.rs:3547
+#: app/src/ui/window.rs:3548
 msgid "Could not save its unsent messages, so {account} stays: {reason}"
 msgstr ""
 "Impossible d’enregistrer ses messages non envoyés, {account} reste donc : "
 "{reason}"
 
-#: app/src/ui/window.rs:3559
+#: app/src/ui/window.rs:3560
 msgid "Remove Anyway"
 msgstr "Supprimer quand même"
 
-#: app/src/ui/window.rs:3572
+#: app/src/ui/window.rs:3573
 msgid "Removed {account}"
 msgstr "{account} supprimé"
 
-#: app/src/ui/window.rs:3574
+#: app/src/ui/window.rs:3575
 msgid "Could not remove {account}: {reason}"
 msgstr "Impossible de supprimer {account} : {reason}"
 
-#: app/src/ui/window.rs:3823 app/src/ui/window.rs:3923
+#: app/src/ui/window.rs:3824 app/src/ui/window.rs:3924
 msgid "Assistant"
 msgstr "Assistant"
 
-#: app/src/ui/window.rs:3831
+#: app/src/ui/window.rs:3832
 msgid "Add Account…"
 msgstr "Ajouter un compte…"
 
-#: app/src/ui/window.rs:3832
+#: app/src/ui/window.rs:3833
 msgid "New Smart Mailbox…"
 msgstr "Nouvelle boîte intelligente…"
 
-#: app/src/ui/window.rs:3844
+#: app/src/ui/window.rs:3845
 msgid "Customize Mailboxes…"
 msgstr "Personnaliser les boîtes…"
 
-#: app/src/ui/window.rs:3848 app/src/ui/window/shortcuts.rs:231
+#: app/src/ui/window.rs:3849 app/src/ui/window/shortcuts.rs:231
 msgid "Keyboard Shortcuts"
 msgstr "Raccourcis clavier"
 
-#: app/src/ui/window.rs:3850
+#: app/src/ui/window.rs:3851
 msgid "Donate"
 msgstr "Faire un don"
 
-#: app/src/ui/window.rs:3857 app/src/ui/window.rs:3859
+#: app/src/ui/window.rs:3858 app/src/ui/window.rs:3860
 msgid "Main Menu"
 msgstr "Menu principal"
 
-#: app/src/ui/window.rs:3935 app/src/ui/window.rs:3936
+#: app/src/ui/window.rs:3936 app/src/ui/window.rs:3937
 msgid "Dock"
 msgstr "Ancrer"
 
-#: app/src/ui/window.rs:4016
+#: app/src/ui/window.rs:4017
 msgid "Open a conversation first."
 msgstr "Ouvrez d'abord une conversation."
 
-#: app/src/ui/window.rs:4067
+#: app/src/ui/window.rs:4068
 msgid "Add a mail account first"
 msgstr "Ajoutez d’abord un compte de courrier"
 
-#: app/src/ui/window.rs:4315
-msgid "Sent. Task done: {task}"
-msgstr "Envoyé. Tâche terminée : {task}"
-
-#: app/src/ui/window.rs:4319
-msgid "Sent. {count} task done"
-msgid_plural "Sent. {count} tasks done"
-msgstr[0] "Envoyé. {count} tâche terminée"
-msgstr[1] "Envoyé. {count} tâches terminées"
-
-#: app/src/ui/window.rs:4523
+#: app/src/ui/window.rs:4475
 msgid "The message did not load, so there is nothing to reply to yet"
 msgstr ""
 "Le message n’a pas été chargé, il n’y a donc encore rien à qui répondre"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4635
+#: app/src/ui/window.rs:4587
 msgid "The calendar and contacts of {account} are connected."
 msgstr "L’agenda et les contacts de {account} sont connectés."
 
-#: app/src/ui/window.rs:4751
+#: app/src/ui/window.rs:4703
 msgid "Open a message from the person first"
 msgstr "Ouvrez d’abord un message de cette personne"
 
-#: app/src/ui/window.rs:4942
+#: app/src/ui/window.rs:4894
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail affiche la nouvelle langue après un redémarrage"
 
-#: app/src/ui/window.rs:4944 app/src/update/mod.rs:143
+#: app/src/ui/window.rs:4896 app/src/update/mod.rs:143
 msgid "Restart"
 msgstr "Redémarrer"
 
-#: app/src/ui/window.rs:5009
+#: app/src/ui/window.rs:4961
 msgid "Show Rules"
 msgstr "Afficher les règles"
 
-#: app/src/ui/window.rs:5035
+#: app/src/ui/window.rs:4987
 msgid "Messages That Will Not Download"
 msgstr "Messages qui ne se téléchargent pas"
 
-#: app/src/ui/window.rs:5037
+#: app/src/ui/window.rs:4989
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -9121,6 +8894,14 @@ msgstr[1] "Faire plutôt revenir {count} conversations {when} ?"
 msgid "Undo “{action}”?"
 msgstr "Annuler « {action} » ?"
 
+#: client/src/assistant/run/tasks.rs:222
+msgid "Added “{title}”"
+msgstr "« {title} » ajoutée"
+
+#: client/src/assistant/run/tasks.rs:277
+msgid "Done: “{title}”"
+msgstr "Terminée : « {title} »"
+
 #: client/src/assistant/run/tasks.rs:278
 msgid "Changed “{title}”"
 msgstr "« {title} » modifiée"
@@ -9128,6 +8909,10 @@ msgstr "« {title} » modifiée"
 #: client/src/assistant/run/tasks.rs:293
 msgid "Delete the task “{title}”?"
 msgstr "Supprimer la tâche « {title} » ?"
+
+#: client/src/assistant/run/tasks.rs:299
+msgid "Deleted “{title}”"
+msgstr "« {title} » supprimé"
 
 #: client/src/assistant/run/unsubscribe.rs:394
 msgid "this list"
@@ -9843,6 +9628,50 @@ msgstr "Samedi"
 msgid "Sunday"
 msgstr "Dimanche"
 
+#: client/src/calendar/editor.rs:107
+msgid "Lavender"
+msgstr "Lavande"
+
+#: client/src/calendar/editor.rs:108
+msgid "Sage"
+msgstr "Sauge"
+
+#: client/src/calendar/editor.rs:109
+msgid "Grape"
+msgstr "Raisin"
+
+#: client/src/calendar/editor.rs:110
+msgid "Flamingo"
+msgstr "Flamant rose"
+
+#: client/src/calendar/editor.rs:111
+msgid "Banana"
+msgstr "Banane"
+
+#: client/src/calendar/editor.rs:112
+msgid "Tangerine"
+msgstr "Mandarine"
+
+#: client/src/calendar/editor.rs:113
+msgid "Peacock"
+msgstr "Paon"
+
+#: client/src/calendar/editor.rs:114
+msgid "Graphite"
+msgstr "Graphite"
+
+#: client/src/calendar/editor.rs:115
+msgid "Blueberry"
+msgstr "Myrtille"
+
+#: client/src/calendar/editor.rs:116
+msgid "Basil"
+msgstr "Basilic"
+
+#: client/src/calendar/editor.rs:117
+msgid "Tomato"
+msgstr "Tomate"
+
 #: client/src/calendar/editor.rs:125 client/src/calendar/editor.rs:1113
 msgid "By email"
 msgstr "Par courriel"
@@ -10552,6 +10381,12 @@ msgstr "Rejoindre l’appel"
 #: client/src/calendar_words.rs:416
 msgid "Open {place} in Maps"
 msgstr "Ouvrir {place} dans Cartes"
+
+#: client/src/calendar_words.rs:431
+msgid "{count} more"
+msgid_plural "{count} more"
+msgstr[0] "{count} autre"
+msgstr[1] "{count} autres"
 
 #: client/src/calendar_words.rs:442
 msgid "{count} more event on {date}"
@@ -11833,6 +11668,14 @@ msgstr[1] "Dans {count} heures"
 #: client/src/event_reminders/notice.rs:133
 msgid "{when}, {start} to {end}"
 msgstr "{when}, de {start} à {end}"
+
+#: client/src/event_reminders/notice.rs:185
+msgid "Tomorrow"
+msgstr "Demain"
+
+#: client/src/filing/organize.rs:55
+msgid "Delete “{name}”?"
+msgstr "Supprimer « {name} » ?"
 
 #: client/src/filing/organize.rs:63
 msgid "Deleted “{name}”"
@@ -15438,6 +15281,10 @@ msgstr "Référence"
 msgid "Due today"
 msgstr "À régler aujourd’hui"
 
+#: client/src/render/cards.rs:1878
+msgid "Overdue"
+msgstr "En retard"
+
 #: client/src/render/cards.rs:1883
 msgid "Invoice {number}"
 msgstr "Facture {number}"
@@ -16850,9 +16697,155 @@ msgstr "Le compte {address} est plein et peut refuser le nouveau courrier"
 msgid "{address} is {percent}% full"
 msgstr "Le compte {address} est plein à {percent} %"
 
+#: client/src/tasks/change.rs:76
+msgid "Moved {count} task to today"
+msgid_plural "Moved {count} tasks to today"
+msgstr[0] "{count} tâche déplacée à aujourd’hui"
+msgstr[1] "{count} tâches déplacées à aujourd’hui"
+
+#: client/src/tasks/change.rs:139
+msgid "Renamed to “{name}”"
+msgstr "Renommée en « {name} »"
+
+#: client/src/tasks/change.rs:158
+msgid "Deleted the list “{name}”"
+msgstr "Liste « {name} » supprimée"
+
+#: client/src/tasks/change.rs:169
+msgid "Sent. Task done: {task}"
+msgstr "Envoyé. Tâche terminée : {task}"
+
+#: client/src/tasks/change.rs:171
+msgid "Sent. {count} task done"
+msgid_plural "Sent. {count} tasks done"
+msgstr[0] "Envoyé. {count} tâche terminée"
+msgstr[1] "Envoyé. {count} tâches terminées"
+
 #: client/src/tasks/entry.rs:67
 msgid "in {count} days"
 msgstr "dans {count} jours"
+
+#: client/src/tasks/page.rs:141
+msgid "{done} of {total}"
+msgstr "{done} sur {total}"
+
+#: client/src/tasks/page.rs:248
+msgid "This week"
+msgstr "Cette semaine"
+
+#: client/src/tasks/page.rs:249
+msgid "Later"
+msgstr "Plus tard"
+
+#: client/src/tasks/page.rs:250 client/src/tasks/page.rs:592
+#: client/src/tasks/page.rs:647 client/src/tasks/page.rs:673
+msgid "No date"
+msgstr "Sans date"
+
+#: client/src/tasks/page.rs:362
+msgid "Upcoming"
+msgstr "À venir"
+
+#: client/src/tasks/page.rs:363
+msgid "All Tasks"
+msgstr "Toutes les tâches"
+
+#: client/src/tasks/page.rs:364
+msgid "From Mail"
+msgstr "Du courrier"
+
+#: client/src/tasks/page.rs:376
+msgid "{count} task"
+msgid_plural "{count} tasks"
+msgstr[0] "{count} tâche"
+msgstr[1] "{count} tâches"
+
+#: client/src/tasks/page.rs:405
+msgid "No task matches"
+msgstr "Aucune tâche ne correspond"
+
+#: client/src/tasks/page.rs:406
+msgid "Try a word from the task, or the name of the person who wrote to you."
+msgstr "Essayez un mot de la tâche ou le nom de la personne qui vous a écrit."
+
+#: client/src/tasks/page.rs:410
+msgid "Nothing left for today"
+msgstr "Il ne reste rien pour aujourd’hui"
+
+#: client/src/tasks/page.rs:412
+msgid "Add a task above, or make one from a message."
+msgstr "Ajoutez une tâche ci-dessus ou créez-en une à partir d’un message."
+
+#: client/src/tasks/page.rs:414
+msgid "{count} task is coming up."
+msgid_plural "{count} tasks are coming up."
+msgstr[0] "{count} tâche est à venir."
+msgstr[1] "{count} tâches sont à venir."
+
+#: client/src/tasks/page.rs:423
+msgid "Nothing done yet"
+msgstr "Rien de terminé pour l’instant"
+
+#: client/src/tasks/page.rs:424
+msgid "Tasks you tick off stay here for 30 days."
+msgstr "Les tâches que vous cochez restent ici 30 jours."
+
+#: client/src/tasks/page.rs:428
+msgid "No tasks here"
+msgstr "Aucune tâche ici"
+
+#: client/src/tasks/page.rs:429
+msgid "Add one above, or press Add Task on a message."
+msgstr ""
+"Ajoutez-en une ci-dessus ou appuyez sur Ajouter une tâche dans un message."
+
+#: client/src/tasks/page.rs:452
+msgid "{name}, {count} task"
+msgid_plural "{name}, {count} tasks"
+msgstr[0] "{name}, {count} tâche"
+msgstr[1] "{name}, {count} tâches"
+
+#: client/src/tasks/page.rs:536
+msgid ""
+"The {count} task in this list is deleted with it. You can undo this right "
+"after."
+msgid_plural ""
+"The {count} tasks in this list are deleted with it. You can undo this right "
+"after."
+msgstr[0] ""
+"La {count} tâche de cette liste est supprimée avec elle. Vous pouvez "
+"l’annuler juste après."
+msgstr[1] ""
+"Les {count} tâches de cette liste sont supprimées avec elle. Vous pouvez "
+"l’annuler juste après."
+
+#: client/src/tasks/page.rs:589
+msgid "Next week"
+msgstr "La semaine prochaine"
+
+#: client/src/tasks/page.rs:591
+msgid "Pick a date…"
+msgstr "Choisir une date…"
+
+#: client/src/tasks/page.rs:615
+msgid "Pick a time…"
+msgstr "Choisir une heure…"
+
+#: client/src/tasks/page.rs:670
+msgid "Due {day}"
+msgstr "Échéance {day}"
+
+#: client/src/tasks/page.rs:741
+msgid "free from {from} to {to}"
+msgstr "libre de {from} à {to}"
+
+#: client/src/tasks/reminding.rs:37
+msgid "Mark Done"
+msgstr "Terminée"
+
+#: client/src/tasks/reminding.rs:59
+msgid "Task: {title}"
+msgstr "Tâche : {title}"
 
 #: client/src/tasks/suggest.rs:79
 msgid "Pay {sender}, {amount}"
@@ -17405,7 +17398,7 @@ msgstr "Est non lu"
 msgid "Is flagged"
 msgstr "A un drapeau"
 
-#: ffi/src/calendar/spaces.rs:327
+#: ffi/src/calendar/spaces.rs:338
 #, fuzzy
 msgid "Go to Date…"
 msgstr "Aller à la date"
@@ -17415,15 +17408,15 @@ msgstr "Aller à la date"
 msgid "Allow Categorize Sender"
 msgstr "Classer l’expéditeur"
 
-#: ffi/src/commands.rs:155
+#: ffi/src/commands.rs:156
 msgid "Make Text Bigger"
 msgstr ""
 
-#: ffi/src/commands.rs:156
+#: ffi/src/commands.rs:157
 msgid "Make Text Smaller"
 msgstr ""
 
-#: ffi/src/commands.rs:157
+#: ffi/src/commands.rs:158
 #, fuzzy
 msgid "Normal Text Size"
 msgstr "Taille de texte normale"
@@ -17448,11 +17441,11 @@ msgstr "URL de session"
 msgid "That template is gone."
 msgstr "Modèle enregistré"
 
-#: macos/Sources/PenguinMailApp/MenuBar.swift:49
+#: macos/Sources/PenguinMailApp/MenuBar.swift:52
 msgid "Redo"
 msgstr ""
 
-#: macos/Sources/PenguinMailApp/MenuBar.swift:109
+#: macos/Sources/PenguinMailApp/MenuBar.swift:113
 #, fuzzy
 msgid "Card"
 msgstr "Modifier le brouillon"

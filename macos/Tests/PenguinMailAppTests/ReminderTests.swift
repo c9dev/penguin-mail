@@ -172,4 +172,24 @@ struct ReminderTests {
         try await until("the held click") { answered.count == 1 }
         #expect(answered == ["event-reminder/x:snooze:T"], "its target comes with it")
     }
+
+    @Test func aTasksReminderOpensItAndItsButtonsStayInTheBackground() async throws {
+        let category = MacReminders.category(for: [
+            ReminderButtonData(kind: .markDone, title: "Mark Done"),
+            ReminderButtonData(kind: .snooze, title: "Snooze 5 Minutes"),
+        ])
+        #expect(category.actions.map(\.id) == ["done", "snooze"])
+        #expect(category.actions.allSatisfy { !$0.foreground })
+        let responses = NoticeResponses()
+        var asked: [ReminderButtonKind?] = []
+        var shown: [Int64] = []
+        responses.chooseReminder = { _, button in
+            asked.append(button)
+            return button == nil ? .showTask(id: 7) : .done
+        }
+        responses.showTask = { shown.append($0) }
+        await responses.picked(id: "task-7", action: nil, target: "task-7")
+        await responses.picked(id: "task-7", action: "done", target: "task-7")
+        #expect(asked == [nil, .markDone] && shown == [7])
+    }
 }

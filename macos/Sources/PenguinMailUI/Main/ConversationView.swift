@@ -129,6 +129,9 @@ struct ConversationView: View {
                     if let card = conversation.queued, let queuedPress {
                         QueuedCard(card: card, press: queuedPress)
                     }
+                    if !conversation.taskStrips.isEmpty {
+                        TaskStrips(conversation: conversation)
+                    }
                     WebPage(
                         page: conversation.page,
                         patch: conversation.patch,
@@ -219,6 +222,17 @@ struct ConversationView: View {
                     conversation.closeCard()
                     Task { await conversation.blockSender() }
                 })
+        }
+        // New Task hangs under the toolbar's button rather than off it: a
+        // narrow window keeps that button behind the double arrow, and the
+        // Message menu opens the same popover.
+        .overlay(alignment: .topTrailing) {
+            Color.clear.frame(width: 1, height: 1).padding(.trailing, 90)
+                .popover(item: Bindable(conversation).newTask, arrowEdge: .bottom) { form in
+                    NewTaskView(
+                        form: form, add: { Task { await conversation.addTask() } },
+                        cancel: { conversation.newTask = nil })
+                }
         }
         .alert(
             tr("Load Images from Multiple Senders?"),

@@ -52,18 +52,6 @@ mac_has = [
     "This file could not be read.",
 ]
 
-[files."app/src/app/notifications.rs"]
-why = "missing (large): the Tasks space, see Follow-ups in docs/macos-native.md."
-missing = [
-    "Mark Done",
-]
-
-[files."app/src/app/task_reminders.rs"]
-why = "missing (large): the Tasks space, see Follow-ups in docs/macos-native.md."
-missing = [
-    "Task: {title}",
-]
-
 [files."app/src/app/updates.rs"]
 why = "linux_only: the AppImage update check is listed as Linux only in docs/macos-native.md."
 linux_only = [
@@ -248,14 +236,6 @@ mac_has = [
     "{count} hidden calendar",
 ]
 
-[files."app/src/ui/calendar/task_lane.rs"]
-why = "missing (large): the Tasks space, see Follow-ups in docs/macos-native.md."
-missing = [
-    "Mark done",
-    "Mark done: {title}",
-    "{count} more",
-]
-
 [files."app/src/ui/color_picker.rs"]
 why = "linux_only: the color picker serves only the GTK theme gallery's Customize editor (app/src/ui/theme_gallery.rs); GTK themes have no Mac counterpart."
 linux_only = [
@@ -374,7 +354,7 @@ mac_has = [
 ]
 
 [files."app/src/ui/conversation.rs"]
-why = "mac_has: toolbar, menu bar (ffi/src/commands.rs via MenuBar.swift), row menu (Commands.swift), ManySelected.swift, SenderPopover.swift (VIP), UnsubscribeSheet.swift, ConversationView.swift (images), QueuedCard/Queued.swift (Outbox), RemindSheet.swift, Message > Flag Color with Rust's keys (MenuBar.swift); linux_only: Customize Toolbar is an owner-decided difference; missing: the Tags picker for accounts with tags (Outlook categories, window.rs tag_popover_for), which the Mac never offers though ffi gates CommandId::Tag. The Message menu's Flag Color carries Option-Command-1 to 7 from Rust's table (flag_color_commands, MenuBar.swift) in place of the GTK tooltips. missing (large): Add Task, with the Tasks space."
+why = "mac_has: toolbar, menu bar (ffi/src/commands.rs via MenuBar.swift), row menu (Commands.swift), ManySelected.swift, SenderPopover.swift (VIP), UnsubscribeSheet.swift, ConversationView.swift (images), QueuedCard/Queued.swift (Outbox), RemindSheet.swift, Message > Flag Color with Rust's keys (MenuBar.swift); linux_only: Customize Toolbar is an owner-decided difference; missing: the Tags picker for accounts with tags (Outlook categories, window.rs tag_popover_for), which the Mac never offers though ffi gates CommandId::Tag. The Message menu's Flag Color carries Option-Command-1 to 7 from Rust's table (flag_color_commands, MenuBar.swift) in place of the GTK tooltips."
 linux_only = [
     "Customize Toolbar…",
 ]
@@ -403,12 +383,6 @@ mac_has = [
     "Several Conversations Selected",
     "Unflag (Ctrl+Shift+L)",
     "{color} (Ctrl+Alt+{number})",
-]
-missing = [
-    "Add Task",
-    "Add Task…",
-    "Add a task for this message",
-    "Task Added",
 ]
 
 [files."app/src/ui/goa_page.rs"]
@@ -616,113 +590,28 @@ mac_has = [
     "Matches",
 ]
 
-[files."app/src/ui/tasks/make.rs"]
-why = "missing (large): the Tasks space, see Follow-ups in docs/macos-native.md."
-missing = [
-    "Add Task",
-    "List",
-    "New Task",
-    "Task",
-]
-
 [files."app/src/ui/tasks/menus.rs"]
-why = "missing (large): the Tasks space, see Follow-ups in docs/macos-native.md."
-missing = [
+why = "mac_has: Pick a time is the system's own time field (Tasks/TaskPane.swift), which names its parts."
+mac_has = [
     "Hour",
     "Minute",
-    "Pick a date",
-    "Pick a time",
-    "Set",
 ]
+
 
 [files."app/src/ui/tasks/mod.rs"]
-why = "missing (large): the Tasks space, see Follow-ups in docs/macos-native.md."
-missing = [
-    "Add a task",
-    "Add a task, such as “Call the bank Friday 10:00 #work”",
-    "All Tasks",
-    "Change Color",
-    "Could not load tasks: {reason}",
-    "Could not save the task: {reason}",
-    "Delete List",
-    "Due {day}",
-    "From Mail",
-    "Moved {count} task to today",
-    "New List",
-    "Rename List",
+why = "mac_has: the toolbar's search field says Search tasks and people, and the system's sidebar button shows and hides the lists (Tasks/TasksSpace.swift)."
+mac_has = [
     "Search tasks",
-    "Search tasks and people",
     "Show Lists",
-    "Show Task",
-    "Upcoming",
-    "What was read",
-    "free from {from} to {to}",
-    "{count} task",
 ]
+
 
 [files."app/src/ui/tasks/pane.rs"]
-why = "missing (large): the Tasks space, see Follow-ups in docs/macos-native.md."
-missing = [
-    "Add a step",
-    "Close task",
-    "Delete Task",
+why = "mac_has: the button is named Delete Task (Tasks/TaskPane.swift)."
+mac_has = [
     "Delete task",
-    "From this message",
-    "List",
-    "Mark done when I reply",
-    "Moved to the list “{name}”",
-    "Next week",
-    "Open Message",
-    "Pick a date…",
-    "Pick a time…",
-    "Remind me",
-    "Remove step",
-    "Remove step: {title}",
-    "Repeat",
-    "Steps",
-    "Task",
-    "Task name",
-    "This message is gone. The task keeps the sender and the subject.",
 ]
 
-[files."app/src/ui/tasks/rows.rs"]
-why = "missing (large): the Tasks space, see Follow-ups in docs/macos-native.md."
-missing = [
-    "Add a task above, or make one from a message.",
-    "Add one above, or press Add Task on a message.",
-    "Change Date",
-    "Change date: {title}",
-    "Mark done",
-    "Mark done: {title}",
-    "Mark not done",
-    "Mark not done: {title}",
-    "Move to Today",
-    "Move to Tomorrow",
-    "Move to tomorrow: {title}",
-    "No task matches",
-    "No tasks here",
-    "Nothing done yet",
-    "Nothing left for today",
-    "Show Upcoming",
-    "Tasks you tick off stay here for 30 days.",
-    "Try a word from the task, or the name of the person who wrote to you.",
-    "{count} task is coming up.",
-    "{done} of {total}",
-]
-
-[files."app/src/ui/tasks/side.rs"]
-why = "missing (large): the Tasks space, see Follow-ups in docs/macos-native.md."
-missing = [
-    "All Tasks",
-    "Deleted the list “{name}”",
-    "From Mail",
-    "New List",
-    "Rename List",
-    "Renamed to “{name}”",
-    "The {count} task in this list is deleted with it. You can undo this right after.",
-    "Upcoming",
-    "{name}, {count} task",
-]
 
 [files."app/src/ui/templates.rs"]
 why = "mac_has: a template that cannot be saved stays open with the reason (SettingsModel.swift)."
@@ -815,14 +704,8 @@ linux_only = [
     "Pull to check for mail",
 ]
 
-[files."app/src/ui/thread_row.rs"]
-why = "missing (large): the Tasks space, see Follow-ups in docs/macos-native.md."
-missing = [
-    "Has a task",
-]
-
 [files."app/src/ui/toolbar/customize.rs"]
-why = "linux_only: no Customize Toolbar dialog on the Mac is an owner-decided difference in docs/macos-native.md. missing (large): the Tasks space, see Follow-ups in docs/macos-native.md."
+why = "linux_only: no Customize Toolbar dialog on the Mac is an owner-decided difference in docs/macos-native.md."
 linux_only = [
     "Choose buttons, then drag them or use the arrows to change their order.",
     "Customize Toolbar",
@@ -831,12 +714,9 @@ linux_only = [
     "Labels or Move to Folder",
     "Mark Read or Unread",
 ]
-missing = [
-    "Add Task",
-]
 
 [files."app/src/ui/window.rs"]
-why = "linux_only: GTK header-bar menu button, Customize Toolbar and Donate are owner-decided differences in docs/macos-native.md, and the demo title is window chrome; mac_has: account adding, sign-in toasts, removal with held-back mail (ffi/src/account_menu.rs), Messages That Will Not Download (SidebarMenus.swift), API-off and calendar consent, Move to, VIPs, Detach/Dock and the rest exist in Swift or come from ffi words, and the Tags picker for Outlook tags (TagsButton in LabelPicker.swift, rows from client::filing::picker::tags). missing: tasks done by a reply (large, with Tasks)."
+why = "linux_only: GTK header-bar menu button, Customize Toolbar and Donate are owner-decided differences in docs/macos-native.md, and the demo title is window chrome; mac_has: account adding, sign-in toasts, removal with held-back mail (ffi/src/account_menu.rs), Messages That Will Not Download (SidebarMenus.swift), API-off and calendar consent, Move to, VIPs, Detach/Dock and the rest exist in Swift or come from ffi words, and the Tags picker for Outlook tags (TagsButton in LabelPicker.swift, rows from client::filing::picker::tags). Reply on a task goes through ffi's respond, which loads the message and says when it cannot (MainModel.showMessage)."
 linux_only = [
     "Customize Toolbar…",
     "Main Menu",
@@ -852,13 +732,9 @@ mac_has = [
     "Get a Release",
     "Open a message from the person first",
     "The calendar and contacts of {account} are connected.",
+    "The message did not load, so there is nothing to reply to yet",
     "This copy of Penguin Mail was built without Google sign-in.",
     "Turn On the {service}",
-]
-missing = [
-    "Sent. Task done: {task}",
-    "Sent. {count} task done",
-    "The message did not load, so there is nothing to reply to yet",
 ]
 
 [files."app/src/ui/window/attachments.rs"]

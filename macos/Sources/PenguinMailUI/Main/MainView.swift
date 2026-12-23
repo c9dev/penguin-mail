@@ -23,6 +23,8 @@ public struct MainView: View {
                 CalendarSpace(model: model, searchShown: $searchShown)
             } else if model.spaces.shown == .contacts {
                 ContactsSpace(model: model, searchShown: $searchShown)
+            } else if model.spaces.shown == .tasks {
+                TasksSpace(model: model, searchShown: $searchShown)
             } else {
                 mailSpace
             }
@@ -52,7 +54,7 @@ public struct MainView: View {
         }
         .overlay(alignment: .bottom) {
             ToastBar(
-                text: model.toast, canUndo: model.undoToken != nil, button: model.toastButton,
+                text: model.toast, canUndo: model.toastCanUndo, button: model.toastButton,
                 undo: { await model.undo() }, dismiss: { model.dismissToast() })
         }
         .modifier(SeasonColor(accent: model.season.dress?.accent))
@@ -63,7 +65,7 @@ public struct MainView: View {
     private var mailSpace: some View {
         NavigationSplitView(columnVisibility: $visibility) {
             Sidebar(model: model)
-                .navigationSplitViewColumnWidth(min: 240, ideal: 250, max: 320)
+                .navigationSplitViewColumnWidth(min: 246, ideal: 250, max: 320)
         } content: {
             ThreadList(model: model)
                 .navigationSplitViewColumnWidth(min: 260, ideal: 340, max: 480)
@@ -124,6 +126,7 @@ private struct SpaceSearch: ViewModifier {
                         switch space {
                         case .calendar: model.calendar.searchText
                         case .contacts: contacts.searchText
+                        case .tasks: model.tasks.searchText
                         default: model.searchText
                         }
                     },
@@ -131,6 +134,7 @@ private struct SpaceSearch: ViewModifier {
                         switch space {
                         case .calendar: model.calendar.search($0)
                         case .contacts: contacts.search($0)
+                        case .tasks: model.tasks.search($0)
                         default: model.searchText = $0
                         }
                     }),
@@ -154,6 +158,7 @@ private struct SpaceSearch: ViewModifier {
         switch space {
         case .calendar: tr("Search the Calendar")
         case .contacts: model.contacts.list?.placeholder ?? tr("Search contacts")
+        case .tasks: tr("Search tasks and people")
         default: tr("Search mail")
         }
     }

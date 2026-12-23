@@ -141,7 +141,8 @@ struct MonthView: View {
 
 /// One event in a month cell, a single line: a bar tinted in the calendar's
 /// color when it runs over days (square where it carries on past a week's
-/// edge), a dot, the title and the start time when it does not.
+/// edge), a dot, the title and the start time when it does not. A task has a
+/// ring to press in place of the dot.
 struct MonthChip: View {
     @Environment(\.accent) private var accent
     let bar: MonthBarData
@@ -156,6 +157,14 @@ struct MonthChip: View {
     private var struck: Bool { block.state == .declined || block.state == .canceled }
 
     var body: some View {
+        if let task = block.task {
+            TaskChip(task: task, model: model).padding(.horizontal, 2)
+        } else {
+            event
+        }
+    }
+
+    private var event: some View {
         Button {
             open(block.spot)
         } label: {

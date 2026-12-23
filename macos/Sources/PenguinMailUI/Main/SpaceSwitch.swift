@@ -2,14 +2,19 @@ import PenguinMailFFI
 import PenguinMailModel
 import SwiftUI
 
-/// The switch between Mail, the Calendar and Contacts: a rounded capsule of
-/// icons at the top of the sidebar, as the GTK app draws it, an envelope, a
-/// calendar and a person, the one shown on a round pill.
+/// The switch between Mail, the Calendar, Contacts and Tasks: a rounded
+/// capsule of icons at the top of the sidebar, as the GTK app draws it, an
+/// envelope, a calendar, a person and a tick, the one shown on a round pill.
 /// The words are in the tooltip and the spoken name, with the count Rust
 /// says. Rust says whether the switch shows, which toggles it has and which
 /// is on.
 struct SpaceSwitchView: View {
     let spaces: Spaces
+    /// One icon. Four of them stand between the window buttons and the
+    /// sidebar's own button, at the narrowest sidebar too.
+    static let icon = CGSize(width: 25, height: 24)
+    /// The capsule around four icons.
+    static let width = icon.width * 4 + 3 + 4
 
     var body: some View {
         if spaces.visible {
@@ -32,6 +37,7 @@ struct SpaceSwitchView: View {
         case .mail: "envelope"
         case .calendar: "calendar"
         case .contacts: "person"
+        case .tasks: "checkmark.circle"
         }
     }
 
@@ -54,7 +60,7 @@ private struct SpaceButton: View {
             Image(systemName: SpaceSwitchView.symbol(toggle.kind))
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(chosen ? Color.primary : Color.secondary)
-                .frame(width: 28, height: 24)
+                .frame(width: SpaceSwitchView.icon.width, height: SpaceSwitchView.icon.height)
                 .background(chosen ? Color.primary.opacity(0.16) : .clear, in: Capsule())
                 .overlay(alignment: .topTrailing) {
                     if let badge = toggle.badgeText {

@@ -9,6 +9,8 @@ enum UndoRoute: Equatable {
     case calendar
     /// The last contact change, while Contacts shows and its lane offers Undo.
     case contacts
+    /// The last change of a task, while Tasks shows and its lane offers Undo.
+    case tasks
     case nothing
 
     /// A window with its own Undo gets it. Without one, only the main window
@@ -16,11 +18,12 @@ enum UndoRoute: Equatable {
     /// window must not archive a thread back from another window.
     static func route(
         windowCanUndo: Bool, mainWindowIsKey: Bool, calendarCanUndo: Bool = false,
-        contactsCanUndo: Bool = false
+        contactsCanUndo: Bool = false, tasksCanUndo: Bool = false
     ) -> UndoRoute {
         if windowCanUndo { return .window }
         guard mainWindowIsKey else { return .nothing }
         if contactsCanUndo { return .contacts }
+        if tasksCanUndo { return .tasks }
         return calendarCanUndo ? .calendar : .mail
     }
 }

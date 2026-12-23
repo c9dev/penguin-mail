@@ -290,6 +290,22 @@ searches, and Show in Contacts opens the person.
 The Servers sheet under Settings, Accounts, Edit holds an account's calendar
 and contacts servers: a bad address says why, and what was typed is kept.
 
+Tasks is the last space of the switch (Option-4, in the View menu). The lists
+sit at the left, the tasks of the chosen view in the middle under the line you
+type a task in, and the open task at the right. N puts the cursor in that
+line, the slash and Command-F in the search; on a row Space ticks, Delete
+deletes and Escape closes the task, and each change has its Undo in a lane.
+Words typed in the open task are saved a moment later, and when the window
+closes or the app quits. Add Task, in the toolbar and the Message menu, opens
+New Task with a name and a day read from the message. A conversation with an
+open task has a strip above it with a ring and Show Task, and its row carries a
+mark. Day and Week list the tasks in a row of their own over the all-day
+events, Month and Agenda show them with a ring, and Tasks in the calendar's
+sidebar hides them. A reminder has Mark Done and Snooze 5 Minutes, and a click
+opens the task. A reply that goes out ticks the task made from its
+conversation. What was ticked or made outside the page is said in the main
+window's toast, with Undo.
+
 Differences from the GTK app the owner decides on: three fixed columns, the
 contact form in place of the page rather than a sheet, picking several rows
 with Command or Shift rather than a Select mode, the photo cropped in Swift
@@ -423,11 +439,6 @@ with what it costs, so the owner can order it. Each has a task in
 or came with `main` on 2026-12-23. `macos/parity.toml` lists the words of
 the ones that came with `main`.
 
-- **Tasks (large).** The space beside Mail, Calendar and Contacts: its
-  lists, rows, the typed entry, the task pane, repeats and steps; Add Task on
-  a message and its strip in the conversation, the row's mark, the
-  calendar's Tasks row, reminders, and a task ticked off by a reply. Until
-  then a window left on Tasks opens on Mail.
 - **Message actions (medium).** The list, editor and test in Settings >
   Reading, and running one from a message's menu.
 - **Assistant (small to medium).** Undo does not reach what the assistant

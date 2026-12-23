@@ -166,7 +166,7 @@ msgstr "引用した履歴を折りたたんだ返信画面"
 msgid "The assistant beside your mail"
 msgstr "メールの横に表示したアシスタント"
 
-#: app/src/app.rs:592
+#: app/src/app.rs:598
 msgid "Could not mark all mail as read: {reason}"
 msgstr "すべてのメールを既読にできませんでした: {reason}"
 
@@ -179,14 +179,6 @@ msgstr[0] "{count} 件の未読メッセージ"
 #: app/src/app/mail_file.rs:77
 msgid "This file could not be read."
 msgstr "このファイルを読み込めませんでした。"
-
-#: app/src/app/notifications.rs:125
-msgid "Mark Done"
-msgstr "完了"
-
-#: app/src/app/task_reminders.rs:53
-msgid "Task: {title}"
-msgstr "タスク: {title}"
 
 #: app/src/app/updates.rs:142
 msgid "Penguin Mail {version} is up to date"
@@ -236,7 +228,7 @@ msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: 不明なオプション {option}"
 
 #: app/src/main.rs:327 app/src/main.rs:598 app/src/ui/about.rs:126
-#: app/src/ui/window.rs:900
+#: app/src/ui/window.rs:901
 msgid "Penguin Mail"
 msgstr "Penguin Mail"
 
@@ -280,7 +272,7 @@ msgstr "Penguin Mail を開く"
 msgid "New Message"
 msgstr "新規メッセージ"
 
-#: app/src/tray.rs:237 app/src/ui/sidebar.rs:2916 app/src/ui/window.rs:3829
+#: app/src/tray.rs:237 app/src/ui/sidebar.rs:2916 app/src/ui/window.rs:3830
 msgid "Check for Mail"
 msgstr "メールを確認"
 
@@ -298,7 +290,7 @@ msgstr "{version} の新機能"
 msgid "Check for Updates"
 msgstr "更新を確認"
 
-#: app/src/tray.rs:258 app/src/ui/window.rs:3851
+#: app/src/tray.rs:258 app/src/ui/window.rs:3852
 msgid "Quit"
 msgstr "終了"
 
@@ -326,7 +318,7 @@ msgstr "クレジット"
 msgid "Icon sets and their licenses"
 msgstr "アイコンセットとそのライセンス"
 
-#: app/src/ui/about.rs:288 app/src/ui/window.rs:3849
+#: app/src/ui/about.rs:288 app/src/ui/window.rs:3850
 msgid "About Penguin Mail"
 msgstr "Penguin Mail について"
 
@@ -470,7 +462,7 @@ msgstr "再試行"
 #: app/src/ui/rules.rs:700 app/src/ui/rules.rs:908 app/src/ui/rules/run.rs:117
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:316 app/src/ui/switch_jmap.rs:174
-#: app/src/ui/switch_jmap.rs:225 app/src/ui/tasks/make.rs:126
+#: app/src/ui/switch_jmap.rs:225 app/src/ui/tasks/make.rs:100
 #: app/src/ui/templates.rs:226 app/src/ui/unsubscribe.rs:50
 #: app/src/ui/unsubscribe.rs:113 app/src/ui/vacation.rs:46
 #: app/src/ui/when.rs:52 app/src/ui/window/arrange.rs:166
@@ -582,7 +574,7 @@ msgstr "アドレスを変更して再検索"
 msgid "Choose another provider"
 msgstr "別のプロバイダーを選択"
 
-#: app/src/ui/add_account.rs:1338 app/src/ui/tasks/pane.rs:43
+#: app/src/ui/add_account.rs:1338 app/src/ui/tasks/pane.rs:44
 msgid "Back to the list"
 msgstr "一覧に戻る"
 
@@ -804,13 +796,13 @@ msgstr ""
 msgid "Choose a Model"
 msgstr "モデルを選択"
 
-#: app/src/ui/assistant.rs:117 app/src/ui/window.rs:3970
-#: app/src/ui/window.rs:3971
+#: app/src/ui/assistant.rs:117 app/src/ui/window.rs:3971
+#: app/src/ui/window.rs:3972
 msgid "Detach"
 msgstr "切り離す"
 
 #: app/src/ui/assistant.rs:118 app/src/ui/key_import.rs:184
-#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5060
+#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5012
 #: app/src/ui/window/cards.rs:373
 msgid "Close"
 msgstr "閉じる"
@@ -865,8 +857,6 @@ msgstr "実行中"
 
 #: app/src/ui/assistant.rs:1101 app/src/ui/assistant.rs:1264
 #: app/src/ui/calendar/editor.rs:290 app/src/ui/hide_my_email.rs:791
-#: app/src/ui/tasks/mod.rs:837 app/src/ui/tasks/rows.rs:247
-#: app/src/ui/tasks/side.rs:77
 msgid "Done"
 msgstr "完了"
 
@@ -942,7 +932,7 @@ msgstr "{server} を編集"
 #: app/src/ui/assistant_mcp_prefs.rs:138 app/src/ui/calendar/editor.rs:1840
 #: app/src/ui/composer/mod.rs:2801 app/src/ui/composer/recipients.rs:562
 #: app/src/ui/contacts/editor.rs:704 app/src/ui/message_actions.rs:230
-#: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3532
+#: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3533
 msgid "Remove"
 msgstr "削除"
 
@@ -954,8 +944,7 @@ msgstr "{server} を削除"
 msgid "Removed {server}"
 msgstr "{server} を削除しました"
 
-#: app/src/ui/assistant_mcp_prefs.rs:204 app/src/ui/tasks/pane.rs:453
-#: app/src/ui/tasks/pane.rs:609
+#: app/src/ui/assistant_mcp_prefs.rs:204 app/src/ui/tasks/pane.rs:455
 msgid "Off"
 msgstr "無効"
 
@@ -972,7 +961,7 @@ msgstr ""
 #: app/src/ui/assistant_mcp_prefs.rs:251 app/src/ui/calendar/manage.rs:327
 #: app/src/ui/composer/mod.rs:3651 app/src/ui/contacts/editor.rs:271
 #: app/src/ui/message_actions.rs:427 app/src/ui/smart_editor.rs:31
-#: app/src/ui/tasks/menus.rs:154 app/src/ui/templates.rs:177
+#: app/src/ui/tasks/menus.rs:156 app/src/ui/templates.rs:177
 #: app/src/ui/theme_gallery.rs:927
 msgid "Name"
 msgstr "名前"
@@ -1019,7 +1008,7 @@ msgid "Save"
 msgstr "保存"
 
 #: app/src/ui/assistant_mcp_prefs.rs:322 app/src/ui/calendar/manage.rs:542
-#: app/src/ui/message_actions.rs:475 app/src/ui/tasks/mod.rs:224
+#: app/src/ui/message_actions.rs:475 app/src/ui/tasks/mod.rs:191
 #: app/src/ui/window/cards.rs:293
 msgid "Add"
 msgstr "追加"
@@ -1617,7 +1606,7 @@ msgid "Stops"
 msgstr "終了条件"
 
 #: app/src/ui/calendar/editor.rs:1080 app/src/ui/calendar/editor.rs:1085
-#: app/src/ui/tasks/pane.rs:462 app/src/ui/tasks/pane.rs:705
+#: app/src/ui/tasks/pane.rs:464
 msgid "Never"
 msgstr "なし"
 
@@ -1699,8 +1688,8 @@ msgstr "リマインダーを削除"
 
 #: app/src/ui/calendar/editor.rs:1712 app/src/ui/calendar/editor.rs:1723
 #: app/src/ui/calendar/popover.rs:247 app/src/ui/contacts/editor.rs:334
-#: app/src/ui/contacts/editor.rs:377 app/src/ui/tasks/pane.rs:1019
-#: app/src/ui/tasks/pane.rs:1027
+#: app/src/ui/contacts/editor.rs:377 app/src/ui/tasks/pane.rs:961
+#: app/src/ui/tasks/pane.rs:969
 msgid "Notes"
 msgstr "メモ"
 
@@ -1753,8 +1742,8 @@ msgid "Time zone"
 msgstr "タイムゾーン"
 
 #: app/src/ui/calendar/editor.rs:2100 app/src/ui/composer/mod.rs:500
-#: app/src/ui/rules/run.rs:70 app/src/ui/tasks/mod.rs:188
-#: app/src/ui/tasks/mod.rs:192 app/src/ui/thread_list.rs:492
+#: app/src/ui/rules/run.rs:70 app/src/ui/tasks/mod.rs:155
+#: app/src/ui/tasks/mod.rs:159 app/src/ui/thread_list.rs:492
 #: app/src/ui/thread_list.rs:498 app/src/ui/thread_list.rs:1556
 msgid "More"
 msgstr "その他"
@@ -1773,8 +1762,8 @@ msgstr "このカレンダーを変更できる人だけが詳細を表示でき
 
 #: app/src/ui/calendar/editor.rs:2132 app/src/ui/calendar/manage.rs:335
 #: app/src/ui/calendar/sidebar.rs:1246 app/src/ui/sidebar.rs:2558
-#: app/src/ui/sidebar.rs:2934 app/src/ui/tasks/menus.rs:199
-#: app/src/ui/tasks/side.rs:236
+#: app/src/ui/sidebar.rs:2934 app/src/ui/tasks/menus.rs:201
+#: app/src/ui/tasks/side.rs:175
 msgid "Color"
 msgstr "色"
 
@@ -1795,8 +1784,8 @@ msgstr "色を変更できませんでした: {reason}"
 msgid "Calendar name"
 msgstr "カレンダー名"
 
-#: app/src/ui/calendar/manage.rs:229 app/src/ui/tasks/side.rs:231
-#: app/src/ui/tasks/side.rs:298 app/src/ui/window/organize.rs:129
+#: app/src/ui/calendar/manage.rs:229 app/src/ui/tasks/side.rs:170
+#: app/src/ui/tasks/side.rs:223 app/src/ui/window/organize.rs:129
 msgid "Rename"
 msgstr "名前を変更"
 
@@ -1814,7 +1803,7 @@ msgstr "購読を解除できませんでした: {reason}"
 
 #: app/src/ui/calendar/manage.rs:361 app/src/ui/hide_my_email.rs:641
 #: app/src/ui/rules.rs:694 app/src/ui/smart_editor.rs:312
-#: app/src/ui/tasks/side.rs:261 app/src/ui/templates.rs:222
+#: app/src/ui/tasks/side.rs:200 app/src/ui/templates.rs:222
 #: app/src/ui/window/organize.rs:80 app/src/ui/window/organize.rs:388
 msgid "Create"
 msgstr "作成"
@@ -1859,9 +1848,7 @@ msgstr "{region} の祝日を追加"
 msgid "Could not add the holidays: {reason}"
 msgstr "祝日を追加できませんでした: {reason}"
 
-#: app/src/ui/calendar/mod.rs:335 app/src/ui/tasks/make.rs:62
-#: app/src/ui/tasks/mod.rs:833 app/src/ui/tasks/mod.rs:1477
-#: app/src/ui/tasks/pane.rs:570 app/src/ui/tasks/side.rs:53
+#: app/src/ui/calendar/mod.rs:335
 msgid "Today"
 msgstr "今日"
 
@@ -1918,7 +1905,7 @@ msgstr "%a"
 #: app/src/ui/calendar/mod.rs:2405 app/src/ui/composer/mod.rs:1688
 #: app/src/ui/rules/run.rs:264 app/src/ui/theme_gallery.rs:465
 #: app/src/ui/undo_lane.rs:31 app/src/ui/undo_lane.rs:69
-#: app/src/ui/window.rs:4342 app/src/ui/window/cards.rs:132
+#: app/src/ui/window.rs:4326 app/src/ui/window/cards.rs:132
 #: app/src/ui/window/in_flight.rs:80 app/src/ui/window/scheduled.rs:99
 msgid "Undo"
 msgstr "元に戻す"
@@ -1926,9 +1913,8 @@ msgstr "元に戻す"
 #: app/src/ui/calendar/popover.rs:192 app/src/ui/calendar/popover.rs:194
 #: app/src/ui/contacts/person.rs:578 app/src/ui/conversation.rs:540
 #: app/src/ui/hide_my_email.rs:514 app/src/ui/hide_my_email.rs:544
-#: app/src/ui/queued.rs:58 app/src/ui/tasks/side.rs:240
-#: app/src/ui/tasks/side.rs:391 app/src/ui/templates.rs:136
-#: app/src/ui/window/arrange.rs:128
+#: app/src/ui/queued.rs:58 app/src/ui/tasks/side.rs:179
+#: app/src/ui/templates.rs:136 app/src/ui/window/arrange.rs:128
 msgid "Delete"
 msgstr "削除"
 
@@ -2018,9 +2004,9 @@ msgid "Birthdays"
 msgstr "誕生日"
 
 #: app/src/ui/calendar/sidebar.rs:335 app/src/ui/calendar/sidebar.rs:339
-#: app/src/ui/calendar/task_lane.rs:42 app/src/ui/sidebar.rs:479
-#: app/src/ui/sidebar.rs:971 app/src/ui/tasks/make.rs:111
-#: app/src/ui/tasks/mod.rs:164 app/src/ui/tasks/mod.rs:1065
+#: app/src/ui/calendar/task_lane.rs:39 app/src/ui/sidebar.rs:479
+#: app/src/ui/sidebar.rs:971 app/src/ui/tasks/make.rs:85
+#: app/src/ui/tasks/mod.rs:131
 msgid "Tasks"
 msgstr "タスク"
 
@@ -2131,7 +2117,7 @@ msgstr "リマインダーをミュート"
 msgid "Original Color"
 msgstr "元の色"
 
-#: app/src/ui/calendar/sidebar.rs:1250 app/src/ui/window.rs:3810
+#: app/src/ui/calendar/sidebar.rs:1250 app/src/ui/window.rs:3811
 msgid "Refresh"
 msgstr "更新"
 
@@ -2162,18 +2148,13 @@ msgid "{count} hidden calendar"
 msgid_plural "{count} hidden calendars"
 msgstr[0] "{count} 個の非表示のカレンダー"
 
-#: app/src/ui/calendar/task_lane.rs:124 app/src/ui/tasks/rows.rs:390
+#: app/src/ui/calendar/task_lane.rs:105 app/src/ui/tasks/rows.rs:267
 msgid "Mark done"
 msgstr "完了にする"
 
-#: app/src/ui/calendar/task_lane.rs:128 app/src/ui/tasks/rows.rs:399
+#: app/src/ui/calendar/task_lane.rs:109 app/src/ui/tasks/rows.rs:276
 msgid "Mark done: {title}"
 msgstr "完了にする: {title}"
-
-#: app/src/ui/calendar/task_lane.rs:172
-msgid "{count} more"
-msgid_plural "{count} more"
-msgstr[0] "他 {count} 件"
 
 #: app/src/ui/calendar/time_grid.rs:193
 msgid ""
@@ -2812,7 +2793,7 @@ msgstr "連絡先を保存できませんでした: {reason}"
 #: app/src/ui/contacts_prefs.rs:249 app/src/ui/contacts_prefs.rs:257
 #: app/src/ui/contacts_prefs.rs:262 app/src/ui/contacts_prefs.rs:271
 #: app/src/ui/preferences/google_route.rs:232 app/src/ui/sidebar.rs:485
-#: app/src/ui/sidebar.rs:957 app/src/ui/window.rs:3830
+#: app/src/ui/sidebar.rs:957 app/src/ui/window.rs:3831
 msgid "Contacts"
 msgstr "連絡先"
 
@@ -2821,7 +2802,7 @@ msgid "Turn Off Contacts"
 msgstr "連絡先をオフにする"
 
 #: app/src/ui/contacts/mod.rs:262 app/src/ui/contacts/mod.rs:267
-#: app/src/ui/tasks/mod.rs:195 app/src/ui/tasks/mod.rs:200
+#: app/src/ui/tasks/mod.rs:162 app/src/ui/tasks/mod.rs:167
 msgid "Show Lists"
 msgstr "一覧を表示"
 
@@ -2906,7 +2887,7 @@ msgstr "連絡先の写真"
 msgid "Could Not Open Photo"
 msgstr "写真を開けませんでした"
 
-#: app/src/ui/contacts/side.rs:53 app/src/ui/tasks/side.rs:85
+#: app/src/ui/contacts/side.rs:53 app/src/ui/tasks/side.rs:49
 msgid "Lists"
 msgstr "一覧"
 
@@ -2985,7 +2966,7 @@ msgid "Add {account} to GNOME Online Accounts"
 msgstr "{account}をGNOMEオンラインアカウントに追加"
 
 #: app/src/ui/conversation.rs:165 app/src/ui/conversation.rs:548
-#: app/src/ui/tasks/pane.rs:791 app/src/ui/toolbar/customize.rs:16
+#: app/src/ui/tasks/pane.rs:733 app/src/ui/toolbar/customize.rs:16
 msgid "Reply"
 msgstr "返信"
 
@@ -3014,7 +2995,7 @@ msgid "Export…"
 msgstr "エクスポート…"
 
 #: app/src/ui/conversation.rs:175 app/src/ui/conversation.rs:593
-#: app/src/ui/window.rs:3840
+#: app/src/ui/window.rs:3841
 msgid "Customize Toolbar…"
 msgstr "ツールバーをカスタマイズ…"
 
@@ -3075,7 +3056,7 @@ msgstr ""
 "ます。"
 
 #: app/src/ui/conversation.rs:468 app/src/ui/conversation.rs:473
-#: app/src/ui/conversation.rs:1951 app/src/ui/tasks/make.rs:127
+#: app/src/ui/conversation.rs:1951 app/src/ui/tasks/make.rs:101
 #: app/src/ui/toolbar/customize.rs:29
 msgid "Add Task"
 msgstr "タスクを追加"
@@ -3544,7 +3525,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "メールアドレスの非公開を許可"
 
-#: app/src/ui/hide_my_email.rs:592 app/src/ui/window.rs:4066
+#: app/src/ui/hide_my_email.rs:592 app/src/ui/window.rs:4067
 msgid "Add an account first"
 msgstr "先にアカウントを追加してください"
 
@@ -4062,7 +4043,7 @@ msgid "Steps look different?"
 msgstr "手順の表示が違いますか？"
 
 #: app/src/ui/own_project.rs:761 app/src/ui/preferences/google_route.rs:208
-#: app/src/ui/window.rs:2322
+#: app/src/ui/window.rs:2323
 msgid "Open Google Cloud"
 msgstr "Google Cloudを開く"
 
@@ -4393,7 +4374,7 @@ msgid ""
 "A notification before each event, at the times the event or its calendar sets"
 msgstr "予定またはカレンダーで設定した時刻に、開始前の通知を表示します"
 
-#: app/src/ui/preferences.rs:559 app/src/ui/window.rs:3814
+#: app/src/ui/preferences.rs:559 app/src/ui/window.rs:3815
 msgid "Show Declined Events"
 msgstr "辞退した予定を表示"
 
@@ -4822,7 +4803,7 @@ msgstr ""
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:3847
+#: app/src/ui/window.rs:3848
 msgid "Preferences"
 msgstr "設定"
 
@@ -5445,7 +5426,7 @@ msgstr "自動返信…"
 msgid "Rules…"
 msgstr "ルール…"
 
-#: app/src/ui/sidebar.rs:2827 app/src/ui/window.rs:3833
+#: app/src/ui/sidebar.rs:2827 app/src/ui/window.rs:3834
 msgid "Hide My Email…"
 msgstr "メールアドレスを非公開…"
 
@@ -5612,373 +5593,184 @@ msgstr "切り替える"
 msgid "Switch to JMAP"
 msgstr "JMAPに切り替え"
 
-#: app/src/ui/tasks/make.rs:40
+#: app/src/ui/tasks/make.rs:33
 msgid "New Task"
 msgstr "新規タスク"
 
-#: app/src/ui/tasks/make.rs:41 app/src/ui/tasks/make.rs:46
-#: app/src/ui/tasks/pane.rs:79
+#: app/src/ui/tasks/make.rs:34 app/src/ui/tasks/make.rs:39
+#: app/src/ui/tasks/pane.rs:80
 msgid "Task"
 msgstr "タスク"
 
-#: app/src/ui/tasks/make.rs:49 app/src/ui/tasks/pane.rs:443
+#: app/src/ui/tasks/make.rs:42 app/src/ui/tasks/pane.rs:445
 msgid "Due"
 msgstr "期限"
 
-#: app/src/ui/tasks/make.rs:63 app/src/ui/tasks/mod.rs:1478
-#: app/src/ui/tasks/pane.rs:576
-msgid "Tomorrow"
-msgstr "明日"
-
-#: app/src/ui/tasks/make.rs:65 app/src/ui/tasks/mod.rs:1481
-#: app/src/ui/tasks/mod.rs:1562 app/src/ui/tasks/pane.rs:588
-msgid "No date"
-msgstr "日付なし"
-
-#: app/src/ui/tasks/make.rs:109 app/src/ui/tasks/make.rs:118
-#: app/src/ui/tasks/pane.rs:468
+#: app/src/ui/tasks/make.rs:83 app/src/ui/tasks/make.rs:92
+#: app/src/ui/tasks/pane.rs:470
 msgid "List"
 msgstr "リスト"
 
-#: app/src/ui/tasks/menus.rs:247
+#: app/src/ui/tasks/menus.rs:249
 msgid "Pick a date"
 msgstr "日付を選択"
 
-#: app/src/ui/tasks/menus.rs:280
+#: app/src/ui/tasks/menus.rs:282
 msgid "Hour"
 msgstr "時"
 
-#: app/src/ui/tasks/menus.rs:281
+#: app/src/ui/tasks/menus.rs:283
 msgid "Minute"
 msgstr "分"
 
-#: app/src/ui/tasks/menus.rs:290
+#: app/src/ui/tasks/menus.rs:292
 msgid "Set"
 msgstr "設定"
 
-#: app/src/ui/tasks/menus.rs:301
+#: app/src/ui/tasks/menus.rs:303
 msgid "Pick a time"
 msgstr "時刻を選択"
 
-#: app/src/ui/tasks/mod.rs:184 app/src/ui/tasks/mod.rs:252
+#: app/src/ui/tasks/mod.rs:151 app/src/ui/tasks/mod.rs:219
 msgid "Search tasks"
 msgstr "タスクを検索"
 
-#: app/src/ui/tasks/mod.rs:218
+#: app/src/ui/tasks/mod.rs:185
 msgid "Add a task, such as “Call the bank Friday 10:00 #work”"
 msgstr "タスクを追加します。例: 「金曜 10:00 銀行に電話 #仕事」"
 
-#: app/src/ui/tasks/mod.rs:222
+#: app/src/ui/tasks/mod.rs:189
 msgid "Add a task"
 msgstr "タスクを追加"
 
-#: app/src/ui/tasks/mod.rs:238
+#: app/src/ui/tasks/mod.rs:205
 msgid "What was read"
 msgstr "読み取った内容"
 
-#: app/src/ui/tasks/mod.rs:248
+#: app/src/ui/tasks/mod.rs:215
 msgid "Search tasks and people"
 msgstr "タスクと人を検索"
 
-#: app/src/ui/tasks/mod.rs:661
+#: app/src/ui/tasks/mod.rs:631
 msgid "Could not load tasks: {reason}"
 msgstr "タスクを読み込めませんでした: {reason}"
 
-#: app/src/ui/tasks/mod.rs:815
-msgid "free from {from} to {to}"
-msgstr "{from} から {to} まで空き"
-
-#: app/src/ui/tasks/mod.rs:834 app/src/ui/tasks/side.rs:59
-msgid "Upcoming"
-msgstr "今後"
-
-#: app/src/ui/tasks/mod.rs:835 app/src/ui/tasks/side.rs:65
-msgid "All Tasks"
-msgstr "すべてのタスク"
-
-#: app/src/ui/tasks/mod.rs:836 app/src/ui/tasks/side.rs:71
-msgid "From Mail"
-msgstr "メールから"
-
-#: app/src/ui/tasks/mod.rs:868
-msgid "{count} task"
-msgid_plural "{count} tasks"
-msgstr[0] "{count} 件のタスク"
-
-#: app/src/ui/tasks/mod.rs:889 app/src/ui/tasks/side.rs:296
+#: app/src/ui/tasks/mod.rs:752 app/src/ui/tasks/side.rs:221
 msgid "Rename List"
 msgstr "リスト名を変更"
 
-#: app/src/ui/tasks/mod.rs:890
+#: app/src/ui/tasks/mod.rs:753
 msgid "Change Color"
 msgstr "色を変更"
 
-#: app/src/ui/tasks/mod.rs:891
+#: app/src/ui/tasks/mod.rs:754
 msgid "Delete List"
 msgstr "リストを削除"
 
-#: app/src/ui/tasks/mod.rs:895 app/src/ui/tasks/side.rs:116
-#: app/src/ui/tasks/side.rs:118 app/src/ui/tasks/side.rs:259
+#: app/src/ui/tasks/mod.rs:758 app/src/ui/tasks/side.rs:66
+#: app/src/ui/tasks/side.rs:68 app/src/ui/tasks/side.rs:198
 msgid "New List"
 msgstr "新規リスト"
 
-#: app/src/ui/tasks/mod.rs:947
+#: app/src/ui/tasks/mod.rs:810
 msgid "Could not save the task: {reason}"
 msgstr "タスクを保存できませんでした: {reason}"
 
-#: app/src/ui/tasks/mod.rs:1079
-msgid "Added “{title}”"
-msgstr "「{title}」を追加しました"
-
-#: app/src/ui/tasks/mod.rs:1163 app/src/ui/window.rs:4382
-msgid "Done: “{title}”"
-msgstr "完了: 「{title}」"
-
-#: app/src/ui/tasks/mod.rs:1303
-msgid "Moved {count} task to today"
-msgid_plural "Moved {count} tasks to today"
-msgstr[0] "{count} 件のタスクを今日に移動しました"
-
-#: app/src/ui/tasks/mod.rs:1326
-msgid "Deleted “{title}”"
-msgstr "「{title}」を削除しました"
-
-#: app/src/ui/tasks/mod.rs:1476
-msgid "Overdue"
-msgstr "期限超過"
-
-#: app/src/ui/tasks/mod.rs:1479
-msgid "This week"
-msgstr "今週"
-
-#: app/src/ui/tasks/mod.rs:1480
-msgid "Later"
-msgstr "後で"
-
-#: app/src/ui/tasks/mod.rs:1559
-msgid "Due {day}"
-msgstr "期限 {day}"
-
-#: app/src/ui/tasks/mod.rs:1577
+#: app/src/ui/tasks/mod.rs:1310
 msgid "Show Task"
 msgstr "タスクを表示"
 
-#: app/src/ui/tasks/pane.rs:46
+#: app/src/ui/tasks/pane.rs:47
 msgid "Delete Task"
 msgstr "タスクを削除"
 
-#: app/src/ui/tasks/pane.rs:50
+#: app/src/ui/tasks/pane.rs:51
 msgid "Delete task"
 msgstr "タスクを削除"
 
-#: app/src/ui/tasks/pane.rs:51
+#: app/src/ui/tasks/pane.rs:52
 msgid "Close task"
 msgstr "タスクを閉じる"
 
-#: app/src/ui/tasks/pane.rs:347
+#: app/src/ui/tasks/pane.rs:349
 msgid "Task name"
 msgstr "タスク名"
 
-#: app/src/ui/tasks/pane.rs:450
+#: app/src/ui/tasks/pane.rs:452
 msgid "Remind me"
 msgstr "後で通知"
 
-#: app/src/ui/tasks/pane.rs:459
+#: app/src/ui/tasks/pane.rs:461
 msgid "Repeat"
 msgstr "繰り返し"
 
-#: app/src/ui/tasks/pane.rs:582
-msgid "Next week"
-msgstr "来週"
-
-#: app/src/ui/tasks/pane.rs:587
-msgid "Pick a date…"
-msgstr "日付を選択…"
-
-#: app/src/ui/tasks/pane.rs:652
-msgid "Pick a time…"
-msgstr "時刻を選択…"
-
-#: app/src/ui/tasks/pane.rs:730
+#: app/src/ui/tasks/pane.rs:672
 msgid "Moved to the list “{name}”"
 msgstr "リスト「{name}」に移動しました"
 
-#: app/src/ui/tasks/pane.rs:747
+#: app/src/ui/tasks/pane.rs:689
 msgid "From this message"
 msgstr "このメッセージから"
 
-#: app/src/ui/tasks/pane.rs:794
+#: app/src/ui/tasks/pane.rs:736
 msgid "Open Message"
 msgstr "メッセージを開く"
 
-#: app/src/ui/tasks/pane.rs:826 app/src/ui/tasks/pane.rs:837
+#: app/src/ui/tasks/pane.rs:768 app/src/ui/tasks/pane.rs:779
 msgid "Mark done when I reply"
 msgstr "返信したら完了にする"
 
-#: app/src/ui/tasks/pane.rs:884
+#: app/src/ui/tasks/pane.rs:826
 msgid "This message is gone. The task keeps the sender and the subject."
 msgstr "このメッセージはもうありません。タスクには送信者と件名が残ります。"
 
-#: app/src/ui/tasks/pane.rs:894
+#: app/src/ui/tasks/pane.rs:836
 msgid "Steps"
 msgstr "ステップ"
 
-#: app/src/ui/tasks/pane.rs:942
+#: app/src/ui/tasks/pane.rs:884
 msgid "Remove step"
 msgstr "ステップを削除"
 
-#: app/src/ui/tasks/pane.rs:948
+#: app/src/ui/tasks/pane.rs:890
 msgid "Remove step: {title}"
 msgstr "ステップを削除: {title}"
 
-#: app/src/ui/tasks/pane.rs:969 app/src/ui/tasks/pane.rs:972
+#: app/src/ui/tasks/pane.rs:911 app/src/ui/tasks/pane.rs:914
 msgid "Add a step"
 msgstr "ステップを追加"
 
-#: app/src/ui/tasks/rows.rs:131
-msgid "No task matches"
-msgstr "一致するタスクはありません"
-
-#: app/src/ui/tasks/rows.rs:132
-msgid "Try a word from the task, or the name of the person who wrote to you."
-msgstr "タスクにある言葉や、メールをくれた人の名前で検索してみてください。"
-
-#: app/src/ui/tasks/rows.rs:136
-msgid "Nothing left for today"
-msgstr "今日の残りはありません"
-
-#: app/src/ui/tasks/rows.rs:138
-msgid "Add a task above, or make one from a message."
-msgstr "上でタスクを追加するか、メッセージから作成してください。"
-
-#: app/src/ui/tasks/rows.rs:140
-msgid "{count} task is coming up."
-msgid_plural "{count} tasks are coming up."
-msgstr[0] "今後のタスクが {count} 件あります。"
-
-#: app/src/ui/tasks/rows.rs:149
-msgid "Nothing done yet"
-msgstr "完了したものはまだありません"
-
-#: app/src/ui/tasks/rows.rs:150
-msgid "Tasks you tick off stay here for 30 days."
-msgstr "完了したタスクは 30 日間ここに残ります。"
-
-#: app/src/ui/tasks/rows.rs:154
-msgid "No tasks here"
-msgstr "ここにタスクはありません"
-
-#: app/src/ui/tasks/rows.rs:155
-msgid "Add one above, or press Add Task on a message."
-msgstr "上で追加するか、メッセージで「タスクを追加」を押してください。"
-
-#: app/src/ui/tasks/rows.rs:160
+#: app/src/ui/tasks/rows.rs:60
 msgid "Show Upcoming"
 msgstr "今後を表示"
 
-#: app/src/ui/tasks/rows.rs:355
+#: app/src/ui/tasks/rows.rs:232
 msgid "Move to Today"
 msgstr "今日に移動"
 
-#: app/src/ui/tasks/rows.rs:388
+#: app/src/ui/tasks/rows.rs:265
 msgid "Mark not done"
 msgstr "未完了に戻す"
 
-#: app/src/ui/tasks/rows.rs:397
+#: app/src/ui/tasks/rows.rs:274
 msgid "Mark not done: {title}"
 msgstr "未完了に戻す: {title}"
 
-#: app/src/ui/tasks/rows.rs:486
-msgid "{done} of {total}"
-msgstr "{total} 件中 {done} 件"
-
-#: app/src/ui/tasks/rows.rs:511
+#: app/src/ui/tasks/rows.rs:348
 msgid "Move to Tomorrow"
 msgstr "明日に移動"
 
-#: app/src/ui/tasks/rows.rs:517
+#: app/src/ui/tasks/rows.rs:354
 msgid "Move to tomorrow: {title}"
 msgstr "明日に移動: {title}"
 
-#: app/src/ui/tasks/rows.rs:532
+#: app/src/ui/tasks/rows.rs:369
 msgid "Change Date"
 msgstr "日付を変更"
 
-#: app/src/ui/tasks/rows.rs:537
+#: app/src/ui/tasks/rows.rs:374
 msgid "Change date: {title}"
 msgstr "日付を変更: {title}"
-
-#: app/src/ui/tasks/side.rs:162
-msgid "{name}, {count} task"
-msgid_plural "{name}, {count} tasks"
-msgstr[0] "{name}、{count} 件のタスク"
-
-#: app/src/ui/tasks/side.rs:310
-msgid "Renamed to “{name}”"
-msgstr "「{name}」に名前を変更しました"
-
-#: app/src/ui/tasks/side.rs:366
-msgid "Deleted the list “{name}”"
-msgstr "リスト「{name}」を削除しました"
-
-#: app/src/ui/tasks/side.rs:382
-msgid "Delete “{name}”?"
-msgstr "「{name}」を削除しますか？"
-
-#: app/src/ui/tasks/side.rs:386
-msgid ""
-"The {count} task in this list is deleted with it. You can undo this right "
-"after."
-msgid_plural ""
-"The {count} tasks in this list are deleted with it. You can undo this right "
-"after."
-msgstr[0] ""
-"このリストの {count} 件のタスクはリストと一緒に削除されます。直後なら元に戻せ"
-"ます。"
-
-#: app/src/ui/tasks/side.rs:446
-msgid "Lavender"
-msgstr "ラベンダー"
-
-#: app/src/ui/tasks/side.rs:447
-msgid "Sage"
-msgstr "セージ"
-
-#: app/src/ui/tasks/side.rs:448
-msgid "Grape"
-msgstr "グレープ"
-
-#: app/src/ui/tasks/side.rs:449
-msgid "Flamingo"
-msgstr "フラミンゴ"
-
-#: app/src/ui/tasks/side.rs:450
-msgid "Banana"
-msgstr "バナナ"
-
-#: app/src/ui/tasks/side.rs:451
-msgid "Tangerine"
-msgstr "タンジェリン"
-
-#: app/src/ui/tasks/side.rs:452
-msgid "Peacock"
-msgstr "ピーコック"
-
-#: app/src/ui/tasks/side.rs:453
-msgid "Graphite"
-msgstr "グラファイト"
-
-#: app/src/ui/tasks/side.rs:454
-msgid "Blueberry"
-msgstr "ブルーベリー"
-
-#: app/src/ui/tasks/side.rs:455
-msgid "Basil"
-msgstr "バジル"
-
-#: app/src/ui/tasks/side.rs:456
-msgid "Tomato"
-msgstr "トマト"
 
 #: app/src/ui/templates.rs:25
 msgid ""
@@ -6475,73 +6267,73 @@ msgstr "組織内と組織外に同じ返信を送ります。"
 msgid "Only Reply to My Contacts"
 msgstr "連絡先の相手にのみ返信"
 
-#: app/src/ui/window.rs:299
+#: app/src/ui/window.rs:300
 msgid "Could not load mail: {reason}"
 msgstr "メールを読み込めませんでした: {reason}"
 
-#: app/src/ui/window.rs:309
+#: app/src/ui/window.rs:310
 msgid "Added {account}. Downloading mail…"
 msgstr "{account}を追加しました。メールをダウンロード中…"
 
-#: app/src/ui/window.rs:313 app/src/ui/window.rs:3112
+#: app/src/ui/window.rs:314 app/src/ui/window.rs:3113
 msgid "{account} is signed in again."
 msgstr "{account}に再ログインしました。"
 
-#: app/src/ui/window.rs:898
+#: app/src/ui/window.rs:899
 msgid "Penguin Mail (Demo)"
 msgstr "Penguin Mail（デモ）"
 
-#: app/src/ui/window.rs:1405
+#: app/src/ui/window.rs:1406
 msgid "Could not read accounts: {reason}"
 msgstr "アカウントを読み取れませんでした: {reason}"
 
-#: app/src/ui/window.rs:1659
+#: app/src/ui/window.rs:1660
 msgid "Could not keep the certificate"
 msgstr "証明書を保存できませんでした"
 
-#: app/src/ui/window.rs:2213
+#: app/src/ui/window.rs:2214
 msgid "Could not delete the mail: {reason}"
 msgstr "メールを削除できませんでした: {reason}"
 
-#: app/src/ui/window.rs:2320
+#: app/src/ui/window.rs:2321
 msgid "Turn On the {service}"
 msgstr "{service}を有効にする"
 
-#: app/src/ui/window.rs:2525 app/src/ui/window.rs:2528
+#: app/src/ui/window.rs:2526 app/src/ui/window.rs:2529
 msgid "Move to Inbox"
 msgstr "受信トレイに移動"
 
-#: app/src/ui/window.rs:2705
+#: app/src/ui/window.rs:2706
 msgid "Search all folders"
 msgstr "すべてのフォルダーを検索"
 
-#: app/src/ui/window.rs:2892
+#: app/src/ui/window.rs:2893
 msgid "Add an account to reply or forward"
 msgstr "返信や転送をするにはアカウントを追加してください"
 
-#: app/src/ui/window.rs:3269
+#: app/src/ui/window.rs:3270
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr ""
 "この Penguin Mail は Microsoft へのログインに対応せずにビルドされています。"
 
-#: app/src/ui/window.rs:3284 app/src/ui/window.rs:3296
+#: app/src/ui/window.rs:3285 app/src/ui/window.rs:3297
 msgid "Continue in your browser"
 msgstr "ブラウザーで続けてください"
 
-#: app/src/ui/window.rs:3347
+#: app/src/ui/window.rs:3348
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "このPenguin Mailは、Googleログイン機能なしでビルドされています。"
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3350
+#: app/src/ui/window.rs:3351
 msgid "Set up your own Google project"
 msgstr "自分の Google プロジェクトを設定する"
 
-#: app/src/ui/window.rs:3369
+#: app/src/ui/window.rs:3370
 msgid "Get a Release"
 msgstr "リリース版を入手"
 
-#: app/src/ui/window.rs:3493
+#: app/src/ui/window.rs:3494
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -6549,111 +6341,102 @@ msgstr ""
 "サーバーが保持する予約送信メッセージを確認できなかったため、{account}を削除し"
 "ません: {reason}"
 
-#: app/src/ui/window.rs:3511
+#: app/src/ui/window.rs:3512
 msgid "Could not check for unsent messages, so {account} stays: {reason}"
 msgstr ""
 "未送信のメッセージを確認できなかったため、{account} は残ります: {reason}"
 
-#: app/src/ui/window.rs:3529
+#: app/src/ui/window.rs:3530
 msgid "Remove {account}?"
 msgstr "{account}を削除しますか？"
 
-#: app/src/ui/window.rs:3547
+#: app/src/ui/window.rs:3548
 msgid "Could not save its unsent messages, so {account} stays: {reason}"
 msgstr ""
 "未送信のメッセージを保存できなかったため、{account} は残ります: {reason}"
 
-#: app/src/ui/window.rs:3559
+#: app/src/ui/window.rs:3560
 msgid "Remove Anyway"
 msgstr "確認せずに削除"
 
-#: app/src/ui/window.rs:3572
+#: app/src/ui/window.rs:3573
 msgid "Removed {account}"
 msgstr "{account}を削除しました"
 
-#: app/src/ui/window.rs:3574
+#: app/src/ui/window.rs:3575
 msgid "Could not remove {account}: {reason}"
 msgstr "{account}を削除できませんでした: {reason}"
 
-#: app/src/ui/window.rs:3823 app/src/ui/window.rs:3923
+#: app/src/ui/window.rs:3824 app/src/ui/window.rs:3924
 msgid "Assistant"
 msgstr "アシスタント"
 
-#: app/src/ui/window.rs:3831
+#: app/src/ui/window.rs:3832
 msgid "Add Account…"
 msgstr "アカウントを追加…"
 
-#: app/src/ui/window.rs:3832
+#: app/src/ui/window.rs:3833
 msgid "New Smart Mailbox…"
 msgstr "新しいスマートメールボックス…"
 
-#: app/src/ui/window.rs:3844
+#: app/src/ui/window.rs:3845
 msgid "Customize Mailboxes…"
 msgstr "メールボックスをカスタマイズ…"
 
-#: app/src/ui/window.rs:3848 app/src/ui/window/shortcuts.rs:231
+#: app/src/ui/window.rs:3849 app/src/ui/window/shortcuts.rs:231
 msgid "Keyboard Shortcuts"
 msgstr "キーボードショートカット"
 
-#: app/src/ui/window.rs:3850
+#: app/src/ui/window.rs:3851
 msgid "Donate"
 msgstr "寄付"
 
-#: app/src/ui/window.rs:3857 app/src/ui/window.rs:3859
+#: app/src/ui/window.rs:3858 app/src/ui/window.rs:3860
 msgid "Main Menu"
 msgstr "メインメニュー"
 
-#: app/src/ui/window.rs:3935 app/src/ui/window.rs:3936
+#: app/src/ui/window.rs:3936 app/src/ui/window.rs:3937
 msgid "Dock"
 msgstr "Dock"
 
-#: app/src/ui/window.rs:4016
+#: app/src/ui/window.rs:4017
 msgid "Open a conversation first."
 msgstr "先に会話を開いてください。"
 
-#: app/src/ui/window.rs:4067
+#: app/src/ui/window.rs:4068
 msgid "Add a mail account first"
 msgstr "先にメールアカウントを追加してください"
 
-#: app/src/ui/window.rs:4315
-msgid "Sent. Task done: {task}"
-msgstr "送信しました。タスクを完了: {task}"
-
-#: app/src/ui/window.rs:4319
-msgid "Sent. {count} task done"
-msgid_plural "Sent. {count} tasks done"
-msgstr[0] "送信しました。{count} 件のタスクを完了しました"
-
-#: app/src/ui/window.rs:4523
+#: app/src/ui/window.rs:4475
 msgid "The message did not load, so there is nothing to reply to yet"
 msgstr "メッセージを読み込めなかったため、まだ返信する相手がありません"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4635
+#: app/src/ui/window.rs:4587
 msgid "The calendar and contacts of {account} are connected."
 msgstr "{account} のカレンダーと連絡先を接続しました。"
 
-#: app/src/ui/window.rs:4751
+#: app/src/ui/window.rs:4703
 msgid "Open a message from the person first"
 msgstr "先にその人からのメッセージを開いてください"
 
-#: app/src/ui/window.rs:4942
+#: app/src/ui/window.rs:4894
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "再起動後に新しい言語で表示します"
 
-#: app/src/ui/window.rs:4944 app/src/update/mod.rs:143
+#: app/src/ui/window.rs:4896 app/src/update/mod.rs:143
 msgid "Restart"
 msgstr "再起動"
 
-#: app/src/ui/window.rs:5009
+#: app/src/ui/window.rs:4961
 msgid "Show Rules"
 msgstr "ルールを表示"
 
-#: app/src/ui/window.rs:5035
+#: app/src/ui/window.rs:4987
 msgid "Messages That Will Not Download"
 msgstr "ダウンロードできないメッセージ"
 
-#: app/src/ui/window.rs:5037
+#: app/src/ui/window.rs:4989
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -8908,6 +8691,14 @@ msgstr[0] "{count} 件のスレッドを戻す日時を {when} に変更しま�
 msgid "Undo “{action}”?"
 msgstr "「{action}」を元に戻しますか？"
 
+#: client/src/assistant/run/tasks.rs:222
+msgid "Added “{title}”"
+msgstr "「{title}」を追加しました"
+
+#: client/src/assistant/run/tasks.rs:277
+msgid "Done: “{title}”"
+msgstr "完了: 「{title}」"
+
 #: client/src/assistant/run/tasks.rs:278
 msgid "Changed “{title}”"
 msgstr "「{title}」を変更しました"
@@ -8915,6 +8706,10 @@ msgstr "「{title}」を変更しました"
 #: client/src/assistant/run/tasks.rs:293
 msgid "Delete the task “{title}”?"
 msgstr "タスク「{title}」を削除しますか？"
+
+#: client/src/assistant/run/tasks.rs:299
+msgid "Deleted “{title}”"
+msgstr "「{title}」を削除しました"
 
 #: client/src/assistant/run/unsubscribe.rs:394
 msgid "this list"
@@ -9612,6 +9407,50 @@ msgstr "土曜日"
 msgid "Sunday"
 msgstr "日曜日"
 
+#: client/src/calendar/editor.rs:107
+msgid "Lavender"
+msgstr "ラベンダー"
+
+#: client/src/calendar/editor.rs:108
+msgid "Sage"
+msgstr "セージ"
+
+#: client/src/calendar/editor.rs:109
+msgid "Grape"
+msgstr "グレープ"
+
+#: client/src/calendar/editor.rs:110
+msgid "Flamingo"
+msgstr "フラミンゴ"
+
+#: client/src/calendar/editor.rs:111
+msgid "Banana"
+msgstr "バナナ"
+
+#: client/src/calendar/editor.rs:112
+msgid "Tangerine"
+msgstr "タンジェリン"
+
+#: client/src/calendar/editor.rs:113
+msgid "Peacock"
+msgstr "ピーコック"
+
+#: client/src/calendar/editor.rs:114
+msgid "Graphite"
+msgstr "グラファイト"
+
+#: client/src/calendar/editor.rs:115
+msgid "Blueberry"
+msgstr "ブルーベリー"
+
+#: client/src/calendar/editor.rs:116
+msgid "Basil"
+msgstr "バジル"
+
+#: client/src/calendar/editor.rs:117
+msgid "Tomato"
+msgstr "トマト"
+
 #: client/src/calendar/editor.rs:125 client/src/calendar/editor.rs:1113
 msgid "By email"
 msgstr "メールで通知"
@@ -10301,6 +10140,11 @@ msgstr "通話に参加"
 #: client/src/calendar_words.rs:416
 msgid "Open {place} in Maps"
 msgstr "{place} を地図で開く"
+
+#: client/src/calendar_words.rs:431
+msgid "{count} more"
+msgid_plural "{count} more"
+msgstr[0] "他 {count} 件"
 
 #: client/src/calendar_words.rs:442
 msgid "{count} more event on {date}"
@@ -11526,6 +11370,14 @@ msgstr[0] "{count} 時間後"
 #: client/src/event_reminders/notice.rs:133
 msgid "{when}, {start} to {end}"
 msgstr "{when}、{start} から {end}"
+
+#: client/src/event_reminders/notice.rs:185
+msgid "Tomorrow"
+msgstr "明日"
+
+#: client/src/filing/organize.rs:55
+msgid "Delete “{name}”?"
+msgstr "「{name}」を削除しますか？"
 
 #: client/src/filing/organize.rs:63
 msgid "Deleted “{name}”"
@@ -14983,6 +14835,10 @@ msgstr "参照番号"
 msgid "Due today"
 msgstr "本日が期限"
 
+#: client/src/render/cards.rs:1878
+msgid "Overdue"
+msgstr "期限超過"
+
 #: client/src/render/cards.rs:1883
 msgid "Invoice {number}"
 msgstr "請求書 {number}"
@@ -16366,9 +16222,146 @@ msgstr "{address}の空き容量がなく、新着メールを受信できない
 msgid "{address} is {percent}% full"
 msgstr "{address}の使用率は{percent}%です"
 
+#: client/src/tasks/change.rs:76
+msgid "Moved {count} task to today"
+msgid_plural "Moved {count} tasks to today"
+msgstr[0] "{count} 件のタスクを今日に移動しました"
+
+#: client/src/tasks/change.rs:139
+msgid "Renamed to “{name}”"
+msgstr "「{name}」に名前を変更しました"
+
+#: client/src/tasks/change.rs:158
+msgid "Deleted the list “{name}”"
+msgstr "リスト「{name}」を削除しました"
+
+#: client/src/tasks/change.rs:169
+msgid "Sent. Task done: {task}"
+msgstr "送信しました。タスクを完了: {task}"
+
+#: client/src/tasks/change.rs:171
+msgid "Sent. {count} task done"
+msgid_plural "Sent. {count} tasks done"
+msgstr[0] "送信しました。{count} 件のタスクを完了しました"
+
 #: client/src/tasks/entry.rs:67
 msgid "in {count} days"
 msgstr "{count} 日後"
+
+#: client/src/tasks/page.rs:141
+msgid "{done} of {total}"
+msgstr "{total} 件中 {done} 件"
+
+#: client/src/tasks/page.rs:248
+msgid "This week"
+msgstr "今週"
+
+#: client/src/tasks/page.rs:249
+msgid "Later"
+msgstr "後で"
+
+#: client/src/tasks/page.rs:250 client/src/tasks/page.rs:592
+#: client/src/tasks/page.rs:647 client/src/tasks/page.rs:673
+msgid "No date"
+msgstr "日付なし"
+
+#: client/src/tasks/page.rs:362
+msgid "Upcoming"
+msgstr "今後"
+
+#: client/src/tasks/page.rs:363
+msgid "All Tasks"
+msgstr "すべてのタスク"
+
+#: client/src/tasks/page.rs:364
+msgid "From Mail"
+msgstr "メールから"
+
+#: client/src/tasks/page.rs:376
+msgid "{count} task"
+msgid_plural "{count} tasks"
+msgstr[0] "{count} 件のタスク"
+
+#: client/src/tasks/page.rs:405
+msgid "No task matches"
+msgstr "一致するタスクはありません"
+
+#: client/src/tasks/page.rs:406
+msgid "Try a word from the task, or the name of the person who wrote to you."
+msgstr "タスクにある言葉や、メールをくれた人の名前で検索してみてください。"
+
+#: client/src/tasks/page.rs:410
+msgid "Nothing left for today"
+msgstr "今日の残りはありません"
+
+#: client/src/tasks/page.rs:412
+msgid "Add a task above, or make one from a message."
+msgstr "上でタスクを追加するか、メッセージから作成してください。"
+
+#: client/src/tasks/page.rs:414
+msgid "{count} task is coming up."
+msgid_plural "{count} tasks are coming up."
+msgstr[0] "今後のタスクが {count} 件あります。"
+
+#: client/src/tasks/page.rs:423
+msgid "Nothing done yet"
+msgstr "完了したものはまだありません"
+
+#: client/src/tasks/page.rs:424
+msgid "Tasks you tick off stay here for 30 days."
+msgstr "完了したタスクは 30 日間ここに残ります。"
+
+#: client/src/tasks/page.rs:428
+msgid "No tasks here"
+msgstr "ここにタスクはありません"
+
+#: client/src/tasks/page.rs:429
+msgid "Add one above, or press Add Task on a message."
+msgstr "上で追加するか、メッセージで「タスクを追加」を押してください。"
+
+#: client/src/tasks/page.rs:452
+msgid "{name}, {count} task"
+msgid_plural "{name}, {count} tasks"
+msgstr[0] "{name}、{count} 件のタスク"
+
+#: client/src/tasks/page.rs:536
+msgid ""
+"The {count} task in this list is deleted with it. You can undo this right "
+"after."
+msgid_plural ""
+"The {count} tasks in this list are deleted with it. You can undo this right "
+"after."
+msgstr[0] ""
+"このリストの {count} 件のタスクはリストと一緒に削除されます。直後なら元に戻せ"
+"ます。"
+
+#: client/src/tasks/page.rs:589
+msgid "Next week"
+msgstr "来週"
+
+#: client/src/tasks/page.rs:591
+msgid "Pick a date…"
+msgstr "日付を選択…"
+
+#: client/src/tasks/page.rs:615
+msgid "Pick a time…"
+msgstr "時刻を選択…"
+
+#: client/src/tasks/page.rs:670
+msgid "Due {day}"
+msgstr "期限 {day}"
+
+#: client/src/tasks/page.rs:741
+msgid "free from {from} to {to}"
+msgstr "{from} から {to} まで空き"
+
+#: client/src/tasks/reminding.rs:37
+msgid "Mark Done"
+msgstr "完了"
+
+#: client/src/tasks/reminding.rs:59
+msgid "Task: {title}"
+msgstr "タスク: {title}"
 
 #: client/src/tasks/suggest.rs:79
 msgid "Pay {sender}, {amount}"
@@ -16910,7 +16903,7 @@ msgstr "未読"
 msgid "Is flagged"
 msgstr "フラグあり"
 
-#: ffi/src/calendar/spaces.rs:327
+#: ffi/src/calendar/spaces.rs:338
 #, fuzzy
 msgid "Go to Date…"
 msgstr "日付へ移動"
@@ -16920,15 +16913,15 @@ msgstr "日付へ移動"
 msgid "Allow Categorize Sender"
 msgstr "差出人のカテゴリを設定"
 
-#: ffi/src/commands.rs:155
+#: ffi/src/commands.rs:156
 msgid "Make Text Bigger"
 msgstr ""
 
-#: ffi/src/commands.rs:156
+#: ffi/src/commands.rs:157
 msgid "Make Text Smaller"
 msgstr ""
 
-#: ffi/src/commands.rs:157
+#: ffi/src/commands.rs:158
 #, fuzzy
 msgid "Normal Text Size"
 msgstr "標準の文字サイズ"
@@ -16953,11 +16946,11 @@ msgstr "セッション URL"
 msgid "That template is gone."
 msgstr "テンプレートを保存しました"
 
-#: macos/Sources/PenguinMailApp/MenuBar.swift:49
+#: macos/Sources/PenguinMailApp/MenuBar.swift:52
 msgid "Redo"
 msgstr ""
 
-#: macos/Sources/PenguinMailApp/MenuBar.swift:109
+#: macos/Sources/PenguinMailApp/MenuBar.swift:113
 #, fuzzy
 msgid "Card"
 msgstr "下書きを編集"

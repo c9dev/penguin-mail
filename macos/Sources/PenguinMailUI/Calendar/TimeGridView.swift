@@ -3,7 +3,7 @@ import PenguinMailModel
 import SwiftUI
 
 /// A day or a week as Calendar.app draws it: the day headings with the
-/// working place under each, the all-day strip, the hour gutter, the
+/// working place under each, the Tasks row, the all-day strip, the hour gutter, the
 /// columns with the hours outside work shaded, the blocks in their lanes
 /// and the red line at now. Rust placed every block; this draws them where
 /// it said.
@@ -56,6 +56,17 @@ struct TimeGridView: View {
             VStack(spacing: 0) {
                 headings(width: width)
                 Divider()
+                if !page.tasks.isEmpty {
+                    HStack(alignment: .top, spacing: 0) {
+                        Text(tr("Tasks"))
+                            .font(.caption2).foregroundStyle(.secondary)
+                            .frame(width: Self.gutter - 4, alignment: .trailing).padding(.trailing, 4)
+                            .padding(.top, 5)
+                            .accessibilityAddTraits(.isHeader)
+                        TaskLaneView(days: page.tasks, columnWidth: width, model: model)
+                    }
+                    Divider()
+                }
                 HStack(alignment: .top, spacing: 0) {
                     Text(page.strip.isEmpty && page.more.filter(\.allDay).isEmpty ? "" : tr("All day"))
                         .font(.caption2).foregroundStyle(.secondary)

@@ -4,11 +4,13 @@ import SwiftUI
 
 /// One row of the agenda or of a search's results: a dot in the calendar's
 /// color, the time, the title and Rust's second line. The dot is a ring
-/// while the invitation is unanswered and faded when declined.
+/// while the invitation is unanswered and faded when declined. A task has a
+/// ring to press.
 struct AgendaRowView: View {
     @Environment(\.accent) private var accent
     let row: AgendaRowData
     let open: (EventSpotData) -> Void
+    @Environment(CalendarModel.self) private var calendar: CalendarModel?
 
     private var tint: Color {
         row.block.color.isEmpty ? accent : Color(hex: row.block.color)
@@ -16,6 +18,46 @@ struct AgendaRowView: View {
     private var struck: Bool { row.block.state == .declined || row.block.state == .canceled }
 
     var body: some View {
+        if let task = row.block.task, let calendar {
+            line(task, calendar)
+        } else {
+            event
+        }
+    }
+
+    /// A task: its ring ticks it, and the rest of the row opens it.
+    private func line(_ task: TaskRingData, _ calendar: CalendarModel) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 7) {
+            TaskCircle(done: false, color: task.color, help: task.tickHelp, name: task.tickName, size: 12) {
+                calendar.tick(task: task.id)
+            }
+            Button { calendar.show(task: task.id) } label: { words }
+                .buttonStyle(.plain)
+                .accessibilityLabel(row.block.spoken)
+        }
+        .padding(.vertical, 4).padding(.horizontal, 12)
+        .accessibilityElement(children: .contain)
+    }
+
+    private var words: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(row.when)
+                .font(.callout).foregroundStyle(.secondary)
+                .frame(width: 96, alignment: .leading)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(row.block.title)
+                    .strikethrough(struck)
+                    .foregroundStyle(struck ? .secondary : .primary)
+                if !row.subtitle.isEmpty {
+                    Text(row.subtitle).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .contentShape(Rectangle())
+    }
+
+    private var event: some View {
         Button {
             open(row.block.spot)
         } label: {
@@ -25,20 +67,8 @@ struct AgendaRowView: View {
                     .background(Circle().fill(row.block.state == .unanswered ? .clear : tint))
                     .frame(width: 9, height: 9)
                     .opacity(struck ? 0.4 : 1)
-                Text(row.when)
-                    .font(.callout).foregroundStyle(.secondary)
-                    .frame(width: 96, alignment: .leading)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(row.block.title)
-                        .strikethrough(struck)
-                        .foregroundStyle(struck ? .secondary : .primary)
-                    if !row.subtitle.isEmpty {
-                        Text(row.subtitle).font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-                Spacer(minLength: 0)
+                words
             }
-            .contentShape(Rectangle())
             .padding(.vertical, 4).padding(.horizontal, 12)
         }
         .buttonStyle(.plain)

@@ -88,11 +88,11 @@ private struct TitlebarSwitchHost: NSViewRepresentable {
         private var switchView: NSHostingView<AnyView>?
         private var observers: [NSObjectProtocol] = []
 
-        /// The size of the switch: three icons in a capsule, with room for a
-        /// count on a corner.
-        private static let size = CGSize(width: 98, height: 34)
+        /// The room a count on a corner takes at either side.
+        private static let corner: CGFloat = 4
+        private static let size = CGSize(width: SpaceSwitchView.width + 2 * corner, height: 34)
         /// The gap to the right of the window buttons.
-        private static let gap: CGFloat = 8
+        private static let gap: CGFloat = 8 - corner
 
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()

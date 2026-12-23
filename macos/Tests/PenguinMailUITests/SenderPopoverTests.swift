@@ -77,7 +77,7 @@ struct SenderPopoverTests {
         // Rust refuses a space until the accounts have started.
         for _ in 0..<300 {
             await main.spaces.refresh()
-            if main.spaces.toggles.count == 3 { break }
+            if main.spaces.toggles.contains(where: { $0.kind == .contacts }) { break }
             try await Task.sleep(for: .milliseconds(100))
         }
         await main.conversation.openCard(priya)

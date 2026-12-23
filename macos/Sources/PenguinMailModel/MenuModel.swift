@@ -30,7 +30,7 @@ public final class MenuModel {
     /// the window itself.
     public static let runnable: Set<CommandId> = [
         .reply, .replyAll, .forward, .toggleFlag, .toggleRead, .markRead, .markUnread, .mute,
-        .archive, .trash, .junk, .createRule, .unsubscribe, .blockSender, .openWindow,
+        .archive, .trash, .junk, .addTask, .createRule, .unsubscribe, .blockSender, .openWindow,
         .print, .export, .viewSource,
     ]
 
@@ -91,6 +91,7 @@ extension MainModel {
         case .markRead: await perform(.markRead)
         case .markUnread: await perform(.markUnread)
         case .toggleRead: await perform(flags(for: nil).unread ? .markRead : .markUnread)
+        case .addTask: await conversation.beginTask()
         case .createRule: await createRule()
         case .unsubscribe: await conversation.unsubscribe()
         case .blockSender: await conversation.blockSender()
@@ -110,6 +111,7 @@ extension MainModel {
         // The calendar's own keys answer first while it shows.
         if spaces.shown == .calendar, calendar.letter(press, typing: typing) { return true }
         if spaces.shown == .contacts, contacts.letter(press, typing: typing) { return true }
+        if spaces.shown == .tasks, tasks.letter(press, typing: typing) { return true }
         guard let action = mail.letter(press: press, typing: typing, textSelected: false) else {
             return false
         }
@@ -126,7 +128,14 @@ extension MainModel {
         case .previousConversation: step(by: -1)
         case .openFocused, .selectFocused, .wait: break
         case .clearSelection, .backToList: select(thread: nil)
-        case .search: searching = true
+        case .search:
+            // The search key goes to the space on screen.
+            switch spaces.shown {
+            case .tasks: tasks.requestSearch()
+            case .contacts: contacts.requestSearch()
+            case .calendar: calendar.run(.search)
+            default: searching = true
+            }
         case .selectAll: select(many: Set(rows.map(\.key)))
         case .undo: await undo()
         case .goTo(let name):
@@ -174,13 +183,17 @@ extension MainModel {
     /// Whether Contacts is what the window shows.
     public var showsContacts: Bool { spaces.shown == .contacts }
 
+    /// Whether the mail is what the window shows. The commands about a
+    /// conversation do nothing while another space hides it.
+    public var showsMail: Bool { spaces.shown == .mail }
+
     /// Whether a calendar command can run now: the switch between Mail and
     /// the Calendar always can, the rest only while the calendar shows, and
     /// New Event and Delete only with somewhere to put an event or one to
     /// delete.
     public func calendarCommandIsOn(_ kind: CalendarCommandKind) -> Bool {
         switch kind {
-        case .showMail, .showCalendar, .showContacts: return spaces.visible
+        case .showMail, .showCalendar, .showContacts, .showTasks: return spaces.visible
         default: break
         }
         guard spaces.shown == .calendar else { return false }
@@ -198,6 +211,7 @@ extension MainModel {
         case .showMail: spaces.shown == .mail
         case .showCalendar: spaces.shown == .calendar
         case .showContacts: spaces.shown == .contacts
+        case .showTasks: spaces.shown == .tasks
         case .showDeclinedEvents: calendar.bar?.showDeclined ?? false
         case .day: calendar.bar?.view == .day
         case .week: calendar.bar?.view == .week
@@ -214,6 +228,7 @@ extension MainModel {
         case .showMail: await spaces.show(.mail)
         case .showCalendar: await spaces.show(.calendar)
         case .showContacts: await spaces.show(.contacts)
+        case .showTasks: await spaces.show(.tasks)
         case .newEvent: await calendar.newEvent()
         case .delete:
             if let spot = calendar.focused { _ = await calendar.delete(spot) }
@@ -264,6 +279,7 @@ extension MainModel: MenuTarget {
     public func menuRun(_ id: CommandId) async { await runMenu(id) }
 
     public func menuIsOn(_ id: CommandId) -> Bool {
+        guard showsMail else { return false }
         // Before Rust's first answer the items follow the selection.
         if commands.states.isEmpty { return hasTarget }
         if id == .trash { return commands.isOn(.trash) || commands.isOn(.deleteForever) }
@@ -290,7 +306,7 @@ extension MainModel: MenuTarget {
     }
 
     public var menuFlagColorIsOn: Bool {
-        commands.states.isEmpty ? hasTarget : commands.isOn(.flagColor)
+        showsMail && (commands.states.isEmpty ? hasTarget : commands.isOn(.flagColor))
     }
 }
 
@@ -309,6 +325,7 @@ extension MessageModel: MenuTarget {
         case .viewSource: await conversation.viewSource()
         case .unsubscribe: await conversation.unsubscribe()
         case .blockSender: await conversation.blockSender()
+        case .addTask: await conversation.beginTask()
         default: break
         }
     }
@@ -316,7 +333,7 @@ extension MessageModel: MenuTarget {
     public func menuIsOn(_ id: CommandId) -> Bool {
         switch id {
         case .reply, .replyAll, .forward, .archive, .trash, .junk, .toggleFlag, .print, .export,
-            .viewSource, .unsubscribe, .blockSender:
+            .viewSource, .unsubscribe, .blockSender, .addTask:
             true
         default: false
         }

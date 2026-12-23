@@ -29,6 +29,13 @@ public final class Conversation {
     public internal(set) var translation: TranslationCardData?
     /// What Never Translate said, while its Undo is on offer.
     public internal(set) var neverNote: NeverTranslated?
+    /// One strip for each open task made from the conversation.
+    public internal(set) var taskStrips: [TaskStripData] = []
+    /// New Task, while its popover is up.
+    public var newTask: NewTaskForm?
+    @ObservationIgnored var taskTicket = 0
+    /// Shows a task on the Tasks page. The host sets it.
+    public var showTask: (Int64) -> Void = { _ in }
     /// The find bar over the page.
     public let find: FindModel
     /// Times an open, from the pick in the list to the page loaded, when
@@ -209,6 +216,7 @@ public final class Conversation {
         let handle = begin(key)
         handle.show(key: key)
         Task { [weak self] in await self?.readTextSize() }
+        Task { [weak self] in await self?.readTasks() }
     }
 
     /// The thread a loose message stands in as until Rust says its own: it
@@ -268,6 +276,8 @@ public final class Conversation {
         listBand = false
         invitation = nil
         neverNote = nil
+        taskStrips = []
+        newTask = nil
         find.close()
         session?.end()
         let (events, sink) = ThreadBridge.make()
@@ -325,6 +335,8 @@ public final class Conversation {
         listBand = false
         invitation = nil
         neverNote = nil
+        taskStrips = []
+        newTask = nil
         find.close()
         session?.end()
         session = nil

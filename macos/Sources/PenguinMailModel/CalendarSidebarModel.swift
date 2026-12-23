@@ -135,6 +135,11 @@ public final class CalendarSidebarModel {
         try? await handle?.setBirthdays(on: on)
     }
 
+    /// Shows the tasks with a date in the calendar, or hides them.
+    public func tasks(on: Bool) async {
+        try? await handle?.setTasks(on: on)
+    }
+
     public func hide(_ row: CalendarListRowData) async {
         await setListed(account: row.account, calendar: row.calendar, listed: false)
     }

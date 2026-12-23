@@ -12,7 +12,7 @@ struct CalendarSpace: View {
     var body: some View {
         NavigationSplitView {
             CalendarSidebarColumn(model: model)
-                .navigationSplitViewColumnWidth(min: 240, ideal: 250, max: 320)
+                .navigationSplitViewColumnWidth(min: 246, ideal: 250, max: 320)
         } detail: {
             CalendarContent(model: model.calendar)
                 // On the detail column, where the room is: on the split view

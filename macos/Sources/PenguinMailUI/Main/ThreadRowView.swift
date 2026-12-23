@@ -29,6 +29,8 @@ struct ThreadRowView: View {
     let look: ListLookData?
     let faces: Faces
     let showsFace: Bool
+    /// The conversation has a task still open.
+    var hasTask = false
 
     private var compact: Bool { look?.density == .compact }
     private var palette: [String] { look?.palette ?? [] }
@@ -126,7 +128,7 @@ struct ThreadRowView: View {
         }
         .padding(.vertical, compact ? 2 : 5)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(row.spoken)
+        .accessibilityLabel(hasTask ? "\(row.spoken), \(tr("Has a task"))" : row.spoken)
     }
 
     private var emphasizeSender: Bool {
@@ -135,9 +137,14 @@ struct ThreadRowView: View {
 
     private var emphasizeSubject: Bool { row.unread && look?.boldUnread != false }
 
-    /// The small marks after the sender: muted, attached,
+    /// The small marks after the sender: a task, muted, attached,
     /// invited, booked and protected.
     @ViewBuilder private var marks: some View {
+        if hasTask {
+            Image(systemName: "checkmark.circle").font(.caption).foregroundStyle(.secondary)
+                .help(tr("Has a task"))
+                .accessibilityLabel(tr("Has a task"))
+        }
         if row.muted {
             Image(systemName: "bell.slash").font(.caption).foregroundStyle(.secondary)
                 .accessibilityLabel(tr("Mute"))

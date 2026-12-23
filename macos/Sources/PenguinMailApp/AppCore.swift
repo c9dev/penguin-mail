@@ -188,6 +188,7 @@ final class AppCore {
             Dock.badge(count)
             self?.refreshDock()
         }
+        main.tasksChanged = { [unowned self] in conversations.tasksChanged() }
         main.settingsChanged = { [unowned self] effects in
             if effects.contains(.theme) { Task { await applyAppearance() } }
         }
@@ -267,8 +268,8 @@ final class AppCore {
         return await main.contacts.mayLeaveForm()
     }
 
-    /// Keeps what a quit would lose: every open composer's words, then every
-    /// message held for Undo Send. True when the app may go. False when it
+    /// Keeps what a quit would lose: every open composer's words, the open task's,
+    /// then every message held for Undo Send. True when the app may go. False when it
     /// stays open, because a composer could not save or a message could be
     /// kept nowhere: the person sees it on screen. A second call while one
     /// runs answers False and leaves the first to finish.
@@ -280,6 +281,13 @@ final class AppCore {
         // A person reading the question takes the time they need.
         guard await mayLeaveContact() else { return false }
         guard await composers.saveAll(patience: patience) else { return false }
+        // The open task's text, saved as typed. A store that does not answer
+        // holds the quit no longer than a composer may.
+        main.tasks.saveText()
+        _ = await Composers.race(patience: patience) { [tasks = main.tasks] in
+            await tasks.settled()
+            return true
+        }
         do {
             switch try await mail.prepareToQuit() {
             case .ready:
@@ -598,6 +606,10 @@ final class AppCore {
             await main.spaces.show(.contacts)
             await step(9, "contacts")
             await checkSidebar("contacts", step: step)
+            await main.spaces.show(.tasks)
+            if let first = main.tasks.page?.rows.dropFirst().first { main.tasks.open(first.id) }
+            await step(11, "tasks")
+            await checkSidebar("tasks", step: step)
             await main.spaces.show(.mail)
             await main.respond(.reply)
             await step(10, "reply")
@@ -608,7 +620,7 @@ final class AppCore {
             let rounds = Int(ProcessInfo.processInfo.environment["PENGUIN_TOUR_ROUNDS"] ?? "") ?? 0
             for round in 0..<max(rounds, 0) {
                 FileHandle.standardError.write(Data("penguin-mail: tour round \(round + 1)\n".utf8))
-                for space in [SpaceKind.calendar, .contacts, .calendar, .mail, .contacts, .mail] {
+                for space in [SpaceKind.calendar, .contacts, .tasks, .calendar, .mail, .contacts, .mail, .tasks, .mail] {
                     await main.spaces.show(space)
                     try? await Task.sleep(for: .milliseconds(1500))
                 }
@@ -834,6 +846,13 @@ final class AppCore {
             NSApp.activate()
             Task { await core.main.spaces.refresh() }
         }
+        // Show Task on a strip does the same.
+        conversation.showTask = { [weak core] id in
+            guard let core else { return }
+            core.showWindow("main")
+            NSApp.activate()
+            Task { await core.main.showTask(id) }
+        }
         conversation.openFile = { url in NSWorkspace.shared.open(url) }
         conversation.openMessage = { [weak core] file in core?.openLoose(file) }
         conversation.copyText = { text in
@@ -866,6 +885,11 @@ final class AppCore {
             self?.showWindow("main")
             NSApp.activate()
             await self?.main.showEvent(spot)
+        }
+        notices.showTask = { [weak self] id in
+            self?.showWindow("main")
+            NSApp.activate()
+            await self?.main.showTask(id)
         }
         notices.open = { NSWorkspace.shared.open($0) }
         guard let center else { return }

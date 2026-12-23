@@ -245,7 +245,7 @@ struct ListToolbar: ToolbarContent {
 }
 
 /// The toolbar over the open conversation, in Mail's order: the answers,
-/// what files the conversation away, the flag, then the assistant. A window
+/// what files the conversation away, the flag, Add Task, then the assistant. A window
 /// too narrow for all of them pushes the last behind the double arrow
 /// first. It is not customizable: a customizable toolbar in the mail space
 /// and plain ones in the calendar and contacts spaces of the same window
@@ -280,6 +280,12 @@ struct MainToolbar: ToolbarContent {
         }
         ToolbarSpacer(.fixed, placement: .primaryAction)
         ToolbarItem(placement: .primaryAction) {
+            AddTaskButton(
+                conversation: model.conversation,
+                enabled: model.commands.states.isEmpty ? model.hasTarget : model.commands.isOn(.addTask))
+        }
+        ToolbarSpacer(.fixed, placement: .primaryAction)
+        ToolbarItem(placement: .primaryAction) {
             AssistantToggle(model: model.assistant)
         }
     }
@@ -305,6 +311,9 @@ struct MessageToolbar: ToolbarContent {
             ForEach([MainAction.reply, .replyAll, .forward]) { button($0) }
         }
         ToolbarItem(placement: .primaryAction) { button(.flag) }
+        ToolbarItem(placement: .primaryAction) {
+            AddTaskButton(conversation: model.conversation, enabled: true)
+        }
     }
 
     private func button(_ action: MainAction) -> some View {

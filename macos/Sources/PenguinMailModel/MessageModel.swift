@@ -209,6 +209,11 @@ public final class MessageWindows {
         return (model, true)
     }
 
+    /// A task changed: each window reads its strips again.
+    public func tasksChanged() {
+        for model in models.values { Task { await model.conversation.readTasks() } }
+    }
+
     /// Forgets the window of `model`, which closed.
     public func closed(_ model: MessageModel) {
         if models[model.key] === model { models[model.key] = nil }

@@ -41,7 +41,7 @@ protocol NoticeCenter: AnyObject {
 }
 
 /// The one center and its one authorization, shared by the mail notices and
-/// the event reminders. The center keeps one set of categories for the whole
+/// the reminders. The center keeps one set of categories for the whole
 /// app, so both register theirs here.
 @MainActor
 final class NoticeDesk {
@@ -142,6 +142,7 @@ extension ReminderButtonKind {
         switch self {
         case .join: "join"
         case .snooze: "snooze"
+        case .markDone: "done"
         }
     }
 
@@ -149,16 +150,17 @@ extension ReminderButtonKind {
         switch action {
         case "join": self = .join
         case "snooze": self = .snooze
+        case "done": self = .markDone
         default: return nil
         }
     }
 
-    /// Join opens the call, so the app comes forward with it; Snooze works in
-    /// the background.
+    /// Join opens the call, so the app comes forward with it; Snooze and Mark
+    /// Done work in the background.
     var foreground: Bool { self == .join }
 }
 
-/// Posts the event reminders Rust plans, and tells Rust whether the system
+/// Posts the reminders Rust plans for events and tasks, and tells Rust whether the system
 /// took each one, so one it refused is posted again.
 final class MacReminders: PenguinMailFFI.ReminderPoster, @unchecked Sendable {
     private let desk: NoticeDesk
@@ -215,6 +217,7 @@ final class NoticeResponses {
     /// Asks Rust what a pick on a reminder means: `PenguinMail.reminderChosen`.
     var chooseReminder: (String, ReminderButtonKind?) async -> ReminderOutcome = { _, _ in .done }
     var showEvent: (EventSpotData) async -> Void = { _ in }
+    var showTask: (Int64) async -> Void = { _ in }
     var open: (URL) -> Void = { _ in }
 
     /// `action` is the center's action id: nil for a click on the notice
@@ -242,6 +245,7 @@ final class NoticeResponses {
         if action != nil, kind == nil { return }
         switch await chooseReminder(target, kind) {
         case .show(let spot): await showEvent(spot)
+        case .showTask(let id): await showTask(id)
         case .join(let url):
             // Rust gives an https link from the event itself; nothing else
             // is opened on the strength of a notification.

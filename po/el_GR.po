@@ -173,7 +173,7 @@ msgstr "Απάντηση, με το παρατιθέμενο ιστορικό σ
 msgid "The assistant beside your mail"
 msgstr "Ο βοηθός δίπλα στην αλληλογραφία σας"
 
-#: app/src/app.rs:592
+#: app/src/app.rs:598
 msgid "Could not mark all mail as read: {reason}"
 msgstr "Δεν ήταν δυνατή η σήμανση όλων των μηνυμάτων ως αναγνωσμένων: {reason}"
 
@@ -187,14 +187,6 @@ msgstr[1] "{count} μη αναγνωσμένα μηνύματα"
 #: app/src/app/mail_file.rs:77
 msgid "This file could not be read."
 msgstr "Δεν ήταν δυνατή η ανάγνωση αυτού του αρχείου."
-
-#: app/src/app/notifications.rs:125
-msgid "Mark Done"
-msgstr "Ολοκληρώθηκε"
-
-#: app/src/app/task_reminders.rs:53
-msgid "Task: {title}"
-msgstr "Εργασία: {title}"
 
 #: app/src/app/updates.rs:142
 msgid "Penguin Mail {version} is up to date"
@@ -246,7 +238,7 @@ msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: άγνωστη επιλογή {option}"
 
 #: app/src/main.rs:327 app/src/main.rs:598 app/src/ui/about.rs:126
-#: app/src/ui/window.rs:900
+#: app/src/ui/window.rs:901
 msgid "Penguin Mail"
 msgstr "Penguin Mail"
 
@@ -290,7 +282,7 @@ msgstr "Άνοιγμα του Penguin Mail"
 msgid "New Message"
 msgstr "Νέο μήνυμα"
 
-#: app/src/tray.rs:237 app/src/ui/sidebar.rs:2916 app/src/ui/window.rs:3829
+#: app/src/tray.rs:237 app/src/ui/sidebar.rs:2916 app/src/ui/window.rs:3830
 msgid "Check for Mail"
 msgstr "Έλεγχος για αλληλογραφία"
 
@@ -308,7 +300,7 @@ msgstr "Τι νέο υπάρχει στην έκδοση {version}"
 msgid "Check for Updates"
 msgstr "Έλεγχος για ενημερώσεις"
 
-#: app/src/tray.rs:258 app/src/ui/window.rs:3851
+#: app/src/tray.rs:258 app/src/ui/window.rs:3852
 msgid "Quit"
 msgstr "Έξοδος"
 
@@ -336,7 +328,7 @@ msgstr "Πιστώσεις"
 msgid "Icon sets and their licenses"
 msgstr "Σύνολα εικονιδίων και οι άδειές τους"
 
-#: app/src/ui/about.rs:288 app/src/ui/window.rs:3849
+#: app/src/ui/about.rs:288 app/src/ui/window.rs:3850
 msgid "About Penguin Mail"
 msgstr "Σχετικά με το Penguin Mail"
 
@@ -483,7 +475,7 @@ msgstr "Δοκιμή ξανά"
 #: app/src/ui/rules.rs:700 app/src/ui/rules.rs:908 app/src/ui/rules/run.rs:117
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:316 app/src/ui/switch_jmap.rs:174
-#: app/src/ui/switch_jmap.rs:225 app/src/ui/tasks/make.rs:126
+#: app/src/ui/switch_jmap.rs:225 app/src/ui/tasks/make.rs:100
 #: app/src/ui/templates.rs:226 app/src/ui/unsubscribe.rs:50
 #: app/src/ui/unsubscribe.rs:113 app/src/ui/vacation.rs:46
 #: app/src/ui/when.rs:52 app/src/ui/window/arrange.rs:166
@@ -597,7 +589,7 @@ msgstr "Αλλάξτε τη διεύθυνση και αναζητήστε τη�
 msgid "Choose another provider"
 msgstr "Επιλογή άλλου παρόχου"
 
-#: app/src/ui/add_account.rs:1338 app/src/ui/tasks/pane.rs:43
+#: app/src/ui/add_account.rs:1338 app/src/ui/tasks/pane.rs:44
 msgid "Back to the list"
 msgstr "Επιστροφή στη λίστα"
 
@@ -821,13 +813,13 @@ msgstr ""
 msgid "Choose a Model"
 msgstr "Επιλογή μοντέλου"
 
-#: app/src/ui/assistant.rs:117 app/src/ui/window.rs:3970
-#: app/src/ui/window.rs:3971
+#: app/src/ui/assistant.rs:117 app/src/ui/window.rs:3971
+#: app/src/ui/window.rs:3972
 msgid "Detach"
 msgstr "Αποκόλληση"
 
 #: app/src/ui/assistant.rs:118 app/src/ui/key_import.rs:184
-#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5060
+#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5012
 #: app/src/ui/window/cards.rs:373
 msgid "Close"
 msgstr "Κλείσιμο"
@@ -882,8 +874,6 @@ msgstr "Εκτελείται"
 
 #: app/src/ui/assistant.rs:1101 app/src/ui/assistant.rs:1264
 #: app/src/ui/calendar/editor.rs:290 app/src/ui/hide_my_email.rs:791
-#: app/src/ui/tasks/mod.rs:837 app/src/ui/tasks/rows.rs:247
-#: app/src/ui/tasks/side.rs:77
 msgid "Done"
 msgstr "Τέλος"
 
@@ -961,7 +951,7 @@ msgstr "Επεξεργασία του {server}"
 #: app/src/ui/assistant_mcp_prefs.rs:138 app/src/ui/calendar/editor.rs:1840
 #: app/src/ui/composer/mod.rs:2801 app/src/ui/composer/recipients.rs:562
 #: app/src/ui/contacts/editor.rs:704 app/src/ui/message_actions.rs:230
-#: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3532
+#: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3533
 msgid "Remove"
 msgstr "Αφαίρεση"
 
@@ -973,8 +963,7 @@ msgstr "Αφαίρεση του {server}"
 msgid "Removed {server}"
 msgstr "Ο {server} αφαιρέθηκε"
 
-#: app/src/ui/assistant_mcp_prefs.rs:204 app/src/ui/tasks/pane.rs:453
-#: app/src/ui/tasks/pane.rs:609
+#: app/src/ui/assistant_mcp_prefs.rs:204 app/src/ui/tasks/pane.rs:455
 msgid "Off"
 msgstr "Ανενεργό"
 
@@ -992,7 +981,7 @@ msgstr ""
 #: app/src/ui/assistant_mcp_prefs.rs:251 app/src/ui/calendar/manage.rs:327
 #: app/src/ui/composer/mod.rs:3651 app/src/ui/contacts/editor.rs:271
 #: app/src/ui/message_actions.rs:427 app/src/ui/smart_editor.rs:31
-#: app/src/ui/tasks/menus.rs:154 app/src/ui/templates.rs:177
+#: app/src/ui/tasks/menus.rs:156 app/src/ui/templates.rs:177
 #: app/src/ui/theme_gallery.rs:927
 msgid "Name"
 msgstr "Όνομα"
@@ -1039,7 +1028,7 @@ msgid "Save"
 msgstr "Αποθήκευση"
 
 #: app/src/ui/assistant_mcp_prefs.rs:322 app/src/ui/calendar/manage.rs:542
-#: app/src/ui/message_actions.rs:475 app/src/ui/tasks/mod.rs:224
+#: app/src/ui/message_actions.rs:475 app/src/ui/tasks/mod.rs:191
 #: app/src/ui/window/cards.rs:293
 msgid "Add"
 msgstr "Προσθήκη"
@@ -1653,7 +1642,7 @@ msgid "Stops"
 msgstr "Τέλος επανάληψης"
 
 #: app/src/ui/calendar/editor.rs:1080 app/src/ui/calendar/editor.rs:1085
-#: app/src/ui/tasks/pane.rs:462 app/src/ui/tasks/pane.rs:705
+#: app/src/ui/tasks/pane.rs:464
 msgid "Never"
 msgstr "Ποτέ"
 
@@ -1736,8 +1725,8 @@ msgstr "Αφαίρεση υπενθύμισης"
 
 #: app/src/ui/calendar/editor.rs:1712 app/src/ui/calendar/editor.rs:1723
 #: app/src/ui/calendar/popover.rs:247 app/src/ui/contacts/editor.rs:334
-#: app/src/ui/contacts/editor.rs:377 app/src/ui/tasks/pane.rs:1019
-#: app/src/ui/tasks/pane.rs:1027
+#: app/src/ui/contacts/editor.rs:377 app/src/ui/tasks/pane.rs:961
+#: app/src/ui/tasks/pane.rs:969
 msgid "Notes"
 msgstr "Σημειώσεις"
 
@@ -1792,8 +1781,8 @@ msgid "Time zone"
 msgstr "Ζώνη ώρας"
 
 #: app/src/ui/calendar/editor.rs:2100 app/src/ui/composer/mod.rs:500
-#: app/src/ui/rules/run.rs:70 app/src/ui/tasks/mod.rs:188
-#: app/src/ui/tasks/mod.rs:192 app/src/ui/thread_list.rs:492
+#: app/src/ui/rules/run.rs:70 app/src/ui/tasks/mod.rs:155
+#: app/src/ui/tasks/mod.rs:159 app/src/ui/thread_list.rs:492
 #: app/src/ui/thread_list.rs:498 app/src/ui/thread_list.rs:1556
 msgid "More"
 msgstr "Περισσότερα"
@@ -1813,8 +1802,8 @@ msgstr ""
 
 #: app/src/ui/calendar/editor.rs:2132 app/src/ui/calendar/manage.rs:335
 #: app/src/ui/calendar/sidebar.rs:1246 app/src/ui/sidebar.rs:2558
-#: app/src/ui/sidebar.rs:2934 app/src/ui/tasks/menus.rs:199
-#: app/src/ui/tasks/side.rs:236
+#: app/src/ui/sidebar.rs:2934 app/src/ui/tasks/menus.rs:201
+#: app/src/ui/tasks/side.rs:175
 msgid "Color"
 msgstr "Χρώμα"
 
@@ -1835,8 +1824,8 @@ msgstr "Αδυναμία αλλαγής του χρώματος: {reason}"
 msgid "Calendar name"
 msgstr "Όνομα ημερολογίου"
 
-#: app/src/ui/calendar/manage.rs:229 app/src/ui/tasks/side.rs:231
-#: app/src/ui/tasks/side.rs:298 app/src/ui/window/organize.rs:129
+#: app/src/ui/calendar/manage.rs:229 app/src/ui/tasks/side.rs:170
+#: app/src/ui/tasks/side.rs:223 app/src/ui/window/organize.rs:129
 msgid "Rename"
 msgstr "Μετονομασία"
 
@@ -1854,7 +1843,7 @@ msgstr "Αδυναμία κατάργησης εγγραφής: {reason}"
 
 #: app/src/ui/calendar/manage.rs:361 app/src/ui/hide_my_email.rs:641
 #: app/src/ui/rules.rs:694 app/src/ui/smart_editor.rs:312
-#: app/src/ui/tasks/side.rs:261 app/src/ui/templates.rs:222
+#: app/src/ui/tasks/side.rs:200 app/src/ui/templates.rs:222
 #: app/src/ui/window/organize.rs:80 app/src/ui/window/organize.rs:388
 msgid "Create"
 msgstr "Δημιουργία"
@@ -1899,9 +1888,7 @@ msgstr "Προσθήκη αργιών: {region}"
 msgid "Could not add the holidays: {reason}"
 msgstr "Αδυναμία προσθήκης των αργιών: {reason}"
 
-#: app/src/ui/calendar/mod.rs:335 app/src/ui/tasks/make.rs:62
-#: app/src/ui/tasks/mod.rs:833 app/src/ui/tasks/mod.rs:1477
-#: app/src/ui/tasks/pane.rs:570 app/src/ui/tasks/side.rs:53
+#: app/src/ui/calendar/mod.rs:335
 msgid "Today"
 msgstr "Σήμερα"
 
@@ -1958,7 +1945,7 @@ msgstr "%a"
 #: app/src/ui/calendar/mod.rs:2405 app/src/ui/composer/mod.rs:1688
 #: app/src/ui/rules/run.rs:264 app/src/ui/theme_gallery.rs:465
 #: app/src/ui/undo_lane.rs:31 app/src/ui/undo_lane.rs:69
-#: app/src/ui/window.rs:4342 app/src/ui/window/cards.rs:132
+#: app/src/ui/window.rs:4326 app/src/ui/window/cards.rs:132
 #: app/src/ui/window/in_flight.rs:80 app/src/ui/window/scheduled.rs:99
 msgid "Undo"
 msgstr "Αναίρεση"
@@ -1966,9 +1953,8 @@ msgstr "Αναίρεση"
 #: app/src/ui/calendar/popover.rs:192 app/src/ui/calendar/popover.rs:194
 #: app/src/ui/contacts/person.rs:578 app/src/ui/conversation.rs:540
 #: app/src/ui/hide_my_email.rs:514 app/src/ui/hide_my_email.rs:544
-#: app/src/ui/queued.rs:58 app/src/ui/tasks/side.rs:240
-#: app/src/ui/tasks/side.rs:391 app/src/ui/templates.rs:136
-#: app/src/ui/window/arrange.rs:128
+#: app/src/ui/queued.rs:58 app/src/ui/tasks/side.rs:179
+#: app/src/ui/templates.rs:136 app/src/ui/window/arrange.rs:128
 msgid "Delete"
 msgstr "Διαγραφή"
 
@@ -2059,9 +2045,9 @@ msgid "Birthdays"
 msgstr "Γενέθλια"
 
 #: app/src/ui/calendar/sidebar.rs:335 app/src/ui/calendar/sidebar.rs:339
-#: app/src/ui/calendar/task_lane.rs:42 app/src/ui/sidebar.rs:479
-#: app/src/ui/sidebar.rs:971 app/src/ui/tasks/make.rs:111
-#: app/src/ui/tasks/mod.rs:164 app/src/ui/tasks/mod.rs:1065
+#: app/src/ui/calendar/task_lane.rs:39 app/src/ui/sidebar.rs:479
+#: app/src/ui/sidebar.rs:971 app/src/ui/tasks/make.rs:85
+#: app/src/ui/tasks/mod.rs:131
 msgid "Tasks"
 msgstr "Εργασίες"
 
@@ -2172,7 +2158,7 @@ msgstr "Σίγαση υπενθυμίσεων"
 msgid "Original Color"
 msgstr "Αρχικό χρώμα"
 
-#: app/src/ui/calendar/sidebar.rs:1250 app/src/ui/window.rs:3810
+#: app/src/ui/calendar/sidebar.rs:1250 app/src/ui/window.rs:3811
 msgid "Refresh"
 msgstr "Ανανέωση"
 
@@ -2204,19 +2190,13 @@ msgid_plural "{count} hidden calendars"
 msgstr[0] "{count} κρυφό ημερολόγιο"
 msgstr[1] "{count} κρυφά ημερολόγια"
 
-#: app/src/ui/calendar/task_lane.rs:124 app/src/ui/tasks/rows.rs:390
+#: app/src/ui/calendar/task_lane.rs:105 app/src/ui/tasks/rows.rs:267
 msgid "Mark done"
 msgstr "Επισήμανση ως ολοκληρωμένης"
 
-#: app/src/ui/calendar/task_lane.rs:128 app/src/ui/tasks/rows.rs:399
+#: app/src/ui/calendar/task_lane.rs:109 app/src/ui/tasks/rows.rs:276
 msgid "Mark done: {title}"
 msgstr "Επισήμανση ως ολοκληρωμένης: {title}"
-
-#: app/src/ui/calendar/task_lane.rs:172
-msgid "{count} more"
-msgid_plural "{count} more"
-msgstr[0] "{count} ακόμη"
-msgstr[1] "{count} ακόμη"
 
 #: app/src/ui/calendar/time_grid.rs:193
 msgid ""
@@ -2861,7 +2841,7 @@ msgstr "Δεν ήταν δυνατή η αποθήκευση της επαφής
 #: app/src/ui/contacts_prefs.rs:249 app/src/ui/contacts_prefs.rs:257
 #: app/src/ui/contacts_prefs.rs:262 app/src/ui/contacts_prefs.rs:271
 #: app/src/ui/preferences/google_route.rs:232 app/src/ui/sidebar.rs:485
-#: app/src/ui/sidebar.rs:957 app/src/ui/window.rs:3830
+#: app/src/ui/sidebar.rs:957 app/src/ui/window.rs:3831
 msgid "Contacts"
 msgstr "Επαφές"
 
@@ -2870,7 +2850,7 @@ msgid "Turn Off Contacts"
 msgstr "Απενεργοποίηση επαφών"
 
 #: app/src/ui/contacts/mod.rs:262 app/src/ui/contacts/mod.rs:267
-#: app/src/ui/tasks/mod.rs:195 app/src/ui/tasks/mod.rs:200
+#: app/src/ui/tasks/mod.rs:162 app/src/ui/tasks/mod.rs:167
 msgid "Show Lists"
 msgstr "Εμφάνιση λιστών"
 
@@ -2956,7 +2936,7 @@ msgstr "Φωτογραφία επαφής"
 msgid "Could Not Open Photo"
 msgstr "Δεν ήταν δυνατό το άνοιγμα της φωτογραφίας"
 
-#: app/src/ui/contacts/side.rs:53 app/src/ui/tasks/side.rs:85
+#: app/src/ui/contacts/side.rs:53 app/src/ui/tasks/side.rs:49
 msgid "Lists"
 msgstr "Λίστες"
 
@@ -3038,7 +3018,7 @@ msgid "Add {account} to GNOME Online Accounts"
 msgstr "Προσθήκη του {account} στους Διαδικτυακούς λογαριασμούς GNOME"
 
 #: app/src/ui/conversation.rs:165 app/src/ui/conversation.rs:548
-#: app/src/ui/tasks/pane.rs:791 app/src/ui/toolbar/customize.rs:16
+#: app/src/ui/tasks/pane.rs:733 app/src/ui/toolbar/customize.rs:16
 msgid "Reply"
 msgstr "Απάντηση"
 
@@ -3067,7 +3047,7 @@ msgid "Export…"
 msgstr "Εξαγωγή…"
 
 #: app/src/ui/conversation.rs:175 app/src/ui/conversation.rs:593
-#: app/src/ui/window.rs:3840
+#: app/src/ui/window.rs:3841
 msgid "Customize Toolbar…"
 msgstr "Προσαρμογή γραμμής εργαλείων…"
 
@@ -3129,7 +3109,7 @@ msgstr ""
 "επιλογή."
 
 #: app/src/ui/conversation.rs:468 app/src/ui/conversation.rs:473
-#: app/src/ui/conversation.rs:1951 app/src/ui/tasks/make.rs:127
+#: app/src/ui/conversation.rs:1951 app/src/ui/tasks/make.rs:101
 #: app/src/ui/toolbar/customize.rs:29
 msgid "Add Task"
 msgstr "Προσθήκη εργασίας"
@@ -3610,7 +3590,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Να επιτραπεί το Hide My Email"
 
-#: app/src/ui/hide_my_email.rs:592 app/src/ui/window.rs:4066
+#: app/src/ui/hide_my_email.rs:592 app/src/ui/window.rs:4067
 msgid "Add an account first"
 msgstr "Προσθέστε πρώτα έναν λογαριασμό"
 
@@ -4136,7 +4116,7 @@ msgid "Steps look different?"
 msgstr "Τα βήματα φαίνονται διαφορετικά;"
 
 #: app/src/ui/own_project.rs:761 app/src/ui/preferences/google_route.rs:208
-#: app/src/ui/window.rs:2322
+#: app/src/ui/window.rs:2323
 msgid "Open Google Cloud"
 msgstr "Άνοιγμα του Google Cloud"
 
@@ -4486,7 +4466,7 @@ msgstr ""
 "Ειδοποίηση πριν από κάθε συμβάν, τις ώρες που ορίζει το συμβάν ή το "
 "ημερολόγιό του"
 
-#: app/src/ui/preferences.rs:559 app/src/ui/window.rs:3814
+#: app/src/ui/preferences.rs:559 app/src/ui/window.rs:3815
 msgid "Show Declined Events"
 msgstr "Εμφάνιση απορριφθέντων συμβάντων"
 
@@ -4933,7 +4913,7 @@ msgstr ""
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:3847
+#: app/src/ui/window.rs:3848
 msgid "Preferences"
 msgstr "Προτιμήσεις"
 
@@ -5565,7 +5545,7 @@ msgstr "Αυτόματη απάντηση…"
 msgid "Rules…"
 msgstr "Κανόνες…"
 
-#: app/src/ui/sidebar.rs:2827 app/src/ui/window.rs:3833
+#: app/src/ui/sidebar.rs:2827 app/src/ui/window.rs:3834
 msgid "Hide My Email…"
 msgstr "Hide My Email…"
 
@@ -5737,384 +5717,187 @@ msgstr "Αλλαγή"
 msgid "Switch to JMAP"
 msgstr "Αλλαγή σε JMAP"
 
-#: app/src/ui/tasks/make.rs:40
+#: app/src/ui/tasks/make.rs:33
 msgid "New Task"
 msgstr "Νέα εργασία"
 
-#: app/src/ui/tasks/make.rs:41 app/src/ui/tasks/make.rs:46
-#: app/src/ui/tasks/pane.rs:79
+#: app/src/ui/tasks/make.rs:34 app/src/ui/tasks/make.rs:39
+#: app/src/ui/tasks/pane.rs:80
 msgid "Task"
 msgstr "Εργασία"
 
-#: app/src/ui/tasks/make.rs:49 app/src/ui/tasks/pane.rs:443
+#: app/src/ui/tasks/make.rs:42 app/src/ui/tasks/pane.rs:445
 msgid "Due"
 msgstr "Λήξη"
 
-#: app/src/ui/tasks/make.rs:63 app/src/ui/tasks/mod.rs:1478
-#: app/src/ui/tasks/pane.rs:576
-msgid "Tomorrow"
-msgstr "Αύριο"
-
-#: app/src/ui/tasks/make.rs:65 app/src/ui/tasks/mod.rs:1481
-#: app/src/ui/tasks/mod.rs:1562 app/src/ui/tasks/pane.rs:588
-msgid "No date"
-msgstr "Χωρίς ημερομηνία"
-
-#: app/src/ui/tasks/make.rs:109 app/src/ui/tasks/make.rs:118
-#: app/src/ui/tasks/pane.rs:468
+#: app/src/ui/tasks/make.rs:83 app/src/ui/tasks/make.rs:92
+#: app/src/ui/tasks/pane.rs:470
 msgid "List"
 msgstr "Λίστα"
 
-#: app/src/ui/tasks/menus.rs:247
+#: app/src/ui/tasks/menus.rs:249
 msgid "Pick a date"
 msgstr "Επιλογή ημερομηνίας"
 
-#: app/src/ui/tasks/menus.rs:280
+#: app/src/ui/tasks/menus.rs:282
 msgid "Hour"
 msgstr "Ώρα"
 
-#: app/src/ui/tasks/menus.rs:281
+#: app/src/ui/tasks/menus.rs:283
 msgid "Minute"
 msgstr "Λεπτά"
 
-#: app/src/ui/tasks/menus.rs:290
+#: app/src/ui/tasks/menus.rs:292
 msgid "Set"
 msgstr "Ορισμός"
 
-#: app/src/ui/tasks/menus.rs:301
+#: app/src/ui/tasks/menus.rs:303
 msgid "Pick a time"
 msgstr "Επιλογή ώρας"
 
-#: app/src/ui/tasks/mod.rs:184 app/src/ui/tasks/mod.rs:252
+#: app/src/ui/tasks/mod.rs:151 app/src/ui/tasks/mod.rs:219
 msgid "Search tasks"
 msgstr "Αναζήτηση εργασιών"
 
-#: app/src/ui/tasks/mod.rs:218
+#: app/src/ui/tasks/mod.rs:185
 msgid "Add a task, such as “Call the bank Friday 10:00 #work”"
 msgstr ""
 "Προσθέστε μια εργασία, για παράδειγμα «Τηλεφώνημα στην τράπεζα Παρασκευή "
 "10:00 #δουλειά»"
 
-#: app/src/ui/tasks/mod.rs:222
+#: app/src/ui/tasks/mod.rs:189
 msgid "Add a task"
 msgstr "Προσθήκη εργασίας"
 
-#: app/src/ui/tasks/mod.rs:238
+#: app/src/ui/tasks/mod.rs:205
 msgid "What was read"
 msgstr "Τι αναγνωρίστηκε"
 
-#: app/src/ui/tasks/mod.rs:248
+#: app/src/ui/tasks/mod.rs:215
 msgid "Search tasks and people"
 msgstr "Αναζήτηση εργασιών και ατόμων"
 
-#: app/src/ui/tasks/mod.rs:661
+#: app/src/ui/tasks/mod.rs:631
 msgid "Could not load tasks: {reason}"
 msgstr "Δεν ήταν δυνατή η φόρτωση των εργασιών: {reason}"
 
-#: app/src/ui/tasks/mod.rs:815
-msgid "free from {from} to {to}"
-msgstr "ελεύθερος από {from} έως {to}"
-
-#: app/src/ui/tasks/mod.rs:834 app/src/ui/tasks/side.rs:59
-msgid "Upcoming"
-msgstr "Επερχόμενες"
-
-#: app/src/ui/tasks/mod.rs:835 app/src/ui/tasks/side.rs:65
-msgid "All Tasks"
-msgstr "Όλες οι εργασίες"
-
-#: app/src/ui/tasks/mod.rs:836 app/src/ui/tasks/side.rs:71
-msgid "From Mail"
-msgstr "Από την αλληλογραφία"
-
-#: app/src/ui/tasks/mod.rs:868
-msgid "{count} task"
-msgid_plural "{count} tasks"
-msgstr[0] "{count} εργασία"
-msgstr[1] "{count} εργασίες"
-
-#: app/src/ui/tasks/mod.rs:889 app/src/ui/tasks/side.rs:296
+#: app/src/ui/tasks/mod.rs:752 app/src/ui/tasks/side.rs:221
 msgid "Rename List"
 msgstr "Μετονομασία λίστας"
 
-#: app/src/ui/tasks/mod.rs:890
+#: app/src/ui/tasks/mod.rs:753
 msgid "Change Color"
 msgstr "Αλλαγή χρώματος"
 
-#: app/src/ui/tasks/mod.rs:891
+#: app/src/ui/tasks/mod.rs:754
 msgid "Delete List"
 msgstr "Διαγραφή λίστας"
 
-#: app/src/ui/tasks/mod.rs:895 app/src/ui/tasks/side.rs:116
-#: app/src/ui/tasks/side.rs:118 app/src/ui/tasks/side.rs:259
+#: app/src/ui/tasks/mod.rs:758 app/src/ui/tasks/side.rs:66
+#: app/src/ui/tasks/side.rs:68 app/src/ui/tasks/side.rs:198
 msgid "New List"
 msgstr "Νέα λίστα"
 
-#: app/src/ui/tasks/mod.rs:947
+#: app/src/ui/tasks/mod.rs:810
 msgid "Could not save the task: {reason}"
 msgstr "Δεν ήταν δυνατή η αποθήκευση της εργασίας: {reason}"
 
-#: app/src/ui/tasks/mod.rs:1079
-msgid "Added “{title}”"
-msgstr "Προστέθηκε η «{title}»"
-
-#: app/src/ui/tasks/mod.rs:1163 app/src/ui/window.rs:4382
-msgid "Done: “{title}”"
-msgstr "Ολοκληρώθηκε: «{title}»"
-
-#: app/src/ui/tasks/mod.rs:1303
-msgid "Moved {count} task to today"
-msgid_plural "Moved {count} tasks to today"
-msgstr[0] "Μετακινήθηκε {count} εργασία στη σημερινή ημέρα"
-msgstr[1] "Μετακινήθηκαν {count} εργασίες στη σημερινή ημέρα"
-
-#: app/src/ui/tasks/mod.rs:1326
-msgid "Deleted “{title}”"
-msgstr "Το «{title}» διαγράφηκε"
-
-#: app/src/ui/tasks/mod.rs:1476
-msgid "Overdue"
-msgstr "Εκπρόθεσμο"
-
-#: app/src/ui/tasks/mod.rs:1479
-msgid "This week"
-msgstr "Αυτή την εβδομάδα"
-
-#: app/src/ui/tasks/mod.rs:1480
-msgid "Later"
-msgstr "Αργότερα"
-
-#: app/src/ui/tasks/mod.rs:1559
-msgid "Due {day}"
-msgstr "Προθεσμία {day}"
-
-#: app/src/ui/tasks/mod.rs:1577
+#: app/src/ui/tasks/mod.rs:1310
 msgid "Show Task"
 msgstr "Εμφάνιση εργασίας"
 
-#: app/src/ui/tasks/pane.rs:46
+#: app/src/ui/tasks/pane.rs:47
 msgid "Delete Task"
 msgstr "Διαγραφή εργασίας"
 
-#: app/src/ui/tasks/pane.rs:50
+#: app/src/ui/tasks/pane.rs:51
 msgid "Delete task"
 msgstr "Διαγραφή εργασίας"
 
-#: app/src/ui/tasks/pane.rs:51
+#: app/src/ui/tasks/pane.rs:52
 msgid "Close task"
 msgstr "Κλείσιμο εργασίας"
 
-#: app/src/ui/tasks/pane.rs:347
+#: app/src/ui/tasks/pane.rs:349
 msgid "Task name"
 msgstr "Όνομα εργασίας"
 
-#: app/src/ui/tasks/pane.rs:450
+#: app/src/ui/tasks/pane.rs:452
 msgid "Remind me"
 msgstr "Υπενθύμιση"
 
-#: app/src/ui/tasks/pane.rs:459
+#: app/src/ui/tasks/pane.rs:461
 msgid "Repeat"
 msgstr "Επανάληψη"
 
-#: app/src/ui/tasks/pane.rs:582
-msgid "Next week"
-msgstr "Την επόμενη εβδομάδα"
-
-#: app/src/ui/tasks/pane.rs:587
-msgid "Pick a date…"
-msgstr "Επιλογή ημερομηνίας…"
-
-#: app/src/ui/tasks/pane.rs:652
-msgid "Pick a time…"
-msgstr "Επιλογή ώρας…"
-
-#: app/src/ui/tasks/pane.rs:730
+#: app/src/ui/tasks/pane.rs:672
 msgid "Moved to the list “{name}”"
 msgstr "Μετακινήθηκε στη λίστα «{name}»"
 
-#: app/src/ui/tasks/pane.rs:747
+#: app/src/ui/tasks/pane.rs:689
 msgid "From this message"
 msgstr "Από αυτό το μήνυμα"
 
-#: app/src/ui/tasks/pane.rs:794
+#: app/src/ui/tasks/pane.rs:736
 msgid "Open Message"
 msgstr "Άνοιγμα μηνύματος"
 
-#: app/src/ui/tasks/pane.rs:826 app/src/ui/tasks/pane.rs:837
+#: app/src/ui/tasks/pane.rs:768 app/src/ui/tasks/pane.rs:779
 msgid "Mark done when I reply"
 msgstr "Επισήμανση ως ολοκληρωμένης όταν απαντήσω"
 
-#: app/src/ui/tasks/pane.rs:884
+#: app/src/ui/tasks/pane.rs:826
 msgid "This message is gone. The task keeps the sender and the subject."
 msgstr ""
 "Αυτό το μήνυμα δεν υπάρχει πια. Η εργασία κρατά τον αποστολέα και το θέμα."
 
-#: app/src/ui/tasks/pane.rs:894
+#: app/src/ui/tasks/pane.rs:836
 msgid "Steps"
 msgstr "Βήματα"
 
-#: app/src/ui/tasks/pane.rs:942
+#: app/src/ui/tasks/pane.rs:884
 msgid "Remove step"
 msgstr "Αφαίρεση βήματος"
 
-#: app/src/ui/tasks/pane.rs:948
+#: app/src/ui/tasks/pane.rs:890
 msgid "Remove step: {title}"
 msgstr "Αφαίρεση βήματος: {title}"
 
-#: app/src/ui/tasks/pane.rs:969 app/src/ui/tasks/pane.rs:972
+#: app/src/ui/tasks/pane.rs:911 app/src/ui/tasks/pane.rs:914
 msgid "Add a step"
 msgstr "Προσθήκη βήματος"
 
-#: app/src/ui/tasks/rows.rs:131
-msgid "No task matches"
-msgstr "Καμία εργασία δεν ταιριάζει"
-
-#: app/src/ui/tasks/rows.rs:132
-msgid "Try a word from the task, or the name of the person who wrote to you."
-msgstr ""
-"Δοκιμάστε μια λέξη από την εργασία ή το όνομα του ατόμου που σας έγραψε."
-
-#: app/src/ui/tasks/rows.rs:136
-msgid "Nothing left for today"
-msgstr "Δεν έμεινε τίποτα για σήμερα"
-
-#: app/src/ui/tasks/rows.rs:138
-msgid "Add a task above, or make one from a message."
-msgstr "Προσθέστε μια εργασία παραπάνω ή δημιουργήστε μία από ένα μήνυμα."
-
-#: app/src/ui/tasks/rows.rs:140
-msgid "{count} task is coming up."
-msgid_plural "{count} tasks are coming up."
-msgstr[0] "Έρχεται {count} εργασία."
-msgstr[1] "Έρχονται {count} εργασίες."
-
-#: app/src/ui/tasks/rows.rs:149
-msgid "Nothing done yet"
-msgstr "Τίποτα ολοκληρωμένο ακόμη"
-
-#: app/src/ui/tasks/rows.rs:150
-msgid "Tasks you tick off stay here for 30 days."
-msgstr "Οι εργασίες που ολοκληρώνετε μένουν εδώ για 30 ημέρες."
-
-#: app/src/ui/tasks/rows.rs:154
-msgid "No tasks here"
-msgstr "Δεν υπάρχουν εργασίες εδώ"
-
-#: app/src/ui/tasks/rows.rs:155
-msgid "Add one above, or press Add Task on a message."
-msgstr "Προσθέστε μία παραπάνω ή πατήστε Προσθήκη εργασίας σε ένα μήνυμα."
-
-#: app/src/ui/tasks/rows.rs:160
+#: app/src/ui/tasks/rows.rs:60
 msgid "Show Upcoming"
 msgstr "Εμφάνιση επερχόμενων"
 
-#: app/src/ui/tasks/rows.rs:355
+#: app/src/ui/tasks/rows.rs:232
 msgid "Move to Today"
 msgstr "Μετακίνηση στη σημερινή ημέρα"
 
-#: app/src/ui/tasks/rows.rs:388
+#: app/src/ui/tasks/rows.rs:265
 msgid "Mark not done"
 msgstr "Επισήμανση ως μη ολοκληρωμένης"
 
-#: app/src/ui/tasks/rows.rs:397
+#: app/src/ui/tasks/rows.rs:274
 msgid "Mark not done: {title}"
 msgstr "Επισήμανση ως μη ολοκληρωμένης: {title}"
 
-#: app/src/ui/tasks/rows.rs:486
-msgid "{done} of {total}"
-msgstr "{done} από {total}"
-
-#: app/src/ui/tasks/rows.rs:511
+#: app/src/ui/tasks/rows.rs:348
 msgid "Move to Tomorrow"
 msgstr "Μετακίνηση στην αυριανή ημέρα"
 
-#: app/src/ui/tasks/rows.rs:517
+#: app/src/ui/tasks/rows.rs:354
 msgid "Move to tomorrow: {title}"
 msgstr "Μετακίνηση στην αυριανή ημέρα: {title}"
 
-#: app/src/ui/tasks/rows.rs:532
+#: app/src/ui/tasks/rows.rs:369
 msgid "Change Date"
 msgstr "Αλλαγή ημερομηνίας"
 
-#: app/src/ui/tasks/rows.rs:537
+#: app/src/ui/tasks/rows.rs:374
 msgid "Change date: {title}"
 msgstr "Αλλαγή ημερομηνίας: {title}"
-
-#: app/src/ui/tasks/side.rs:162
-msgid "{name}, {count} task"
-msgid_plural "{name}, {count} tasks"
-msgstr[0] "{name}, {count} εργασία"
-msgstr[1] "{name}, {count} εργασίες"
-
-#: app/src/ui/tasks/side.rs:310
-msgid "Renamed to “{name}”"
-msgstr "Μετονομάστηκε σε «{name}»"
-
-#: app/src/ui/tasks/side.rs:366
-msgid "Deleted the list “{name}”"
-msgstr "Η λίστα «{name}» διαγράφηκε"
-
-#: app/src/ui/tasks/side.rs:382
-msgid "Delete “{name}”?"
-msgstr "Διαγραφή του «{name}»;"
-
-#: app/src/ui/tasks/side.rs:386
-msgid ""
-"The {count} task in this list is deleted with it. You can undo this right "
-"after."
-msgid_plural ""
-"The {count} tasks in this list are deleted with it. You can undo this right "
-"after."
-msgstr[0] ""
-"Η {count} εργασία αυτής της λίστας διαγράφεται μαζί της. Μπορείτε να το "
-"αναιρέσετε αμέσως μετά."
-msgstr[1] ""
-"Οι {count} εργασίες αυτής της λίστας διαγράφονται μαζί της. Μπορείτε να το "
-"αναιρέσετε αμέσως μετά."
-
-#: app/src/ui/tasks/side.rs:446
-msgid "Lavender"
-msgstr "Λεβάντα"
-
-#: app/src/ui/tasks/side.rs:447
-msgid "Sage"
-msgstr "Φασκόμηλο"
-
-#: app/src/ui/tasks/side.rs:448
-msgid "Grape"
-msgstr "Σταφύλι"
-
-#: app/src/ui/tasks/side.rs:449
-msgid "Flamingo"
-msgstr "Φλαμίνγκο"
-
-#: app/src/ui/tasks/side.rs:450
-msgid "Banana"
-msgstr "Μπανάνα"
-
-#: app/src/ui/tasks/side.rs:451
-msgid "Tangerine"
-msgstr "Μανταρίνι"
-
-#: app/src/ui/tasks/side.rs:452
-msgid "Peacock"
-msgstr "Παγώνι"
-
-#: app/src/ui/tasks/side.rs:453
-msgid "Graphite"
-msgstr "Γραφίτης"
-
-#: app/src/ui/tasks/side.rs:454
-msgid "Blueberry"
-msgstr "Μύρτιλο"
-
-#: app/src/ui/tasks/side.rs:455
-msgid "Basil"
-msgstr "Βασιλικός"
-
-#: app/src/ui/tasks/side.rs:456
-msgid "Tomato"
-msgstr "Ντομάτα"
 
 #: app/src/ui/templates.rs:25
 msgid ""
@@ -6618,73 +6401,73 @@ msgstr "Η ίδια απάντηση πηγαίνει σε άτομα εντός
 msgid "Only Reply to My Contacts"
 msgstr "Απάντηση μόνο στις επαφές μου"
 
-#: app/src/ui/window.rs:299
+#: app/src/ui/window.rs:300
 msgid "Could not load mail: {reason}"
 msgstr "Δεν ήταν δυνατή η φόρτωση της αλληλογραφίας: {reason}"
 
-#: app/src/ui/window.rs:309
+#: app/src/ui/window.rs:310
 msgid "Added {account}. Downloading mail…"
 msgstr "Προστέθηκε ο λογαριασμός {account}. Λήψη αλληλογραφίας…"
 
-#: app/src/ui/window.rs:313 app/src/ui/window.rs:3112
+#: app/src/ui/window.rs:314 app/src/ui/window.rs:3113
 msgid "{account} is signed in again."
 msgstr "Ο λογαριασμός {account} συνδέθηκε ξανά."
 
-#: app/src/ui/window.rs:898
+#: app/src/ui/window.rs:899
 msgid "Penguin Mail (Demo)"
 msgstr "Penguin Mail (Επίδειξη)"
 
-#: app/src/ui/window.rs:1405
+#: app/src/ui/window.rs:1406
 msgid "Could not read accounts: {reason}"
 msgstr "Δεν ήταν δυνατή η ανάγνωση των λογαριασμών: {reason}"
 
-#: app/src/ui/window.rs:1659
+#: app/src/ui/window.rs:1660
 msgid "Could not keep the certificate"
 msgstr "Δεν ήταν δυνατή η αποθήκευση του πιστοποιητικού"
 
-#: app/src/ui/window.rs:2213
+#: app/src/ui/window.rs:2214
 msgid "Could not delete the mail: {reason}"
 msgstr "Δεν ήταν δυνατή η διαγραφή της αλληλογραφίας: {reason}"
 
-#: app/src/ui/window.rs:2320
+#: app/src/ui/window.rs:2321
 msgid "Turn On the {service}"
 msgstr "Ενεργοποίηση του {service}"
 
-#: app/src/ui/window.rs:2525 app/src/ui/window.rs:2528
+#: app/src/ui/window.rs:2526 app/src/ui/window.rs:2529
 msgid "Move to Inbox"
 msgstr "Μετακίνηση στα Εισερχόμενα"
 
-#: app/src/ui/window.rs:2705
+#: app/src/ui/window.rs:2706
 msgid "Search all folders"
 msgstr "Αναζήτηση σε όλους τους φακέλους"
 
-#: app/src/ui/window.rs:2892
+#: app/src/ui/window.rs:2893
 msgid "Add an account to reply or forward"
 msgstr "Προσθέστε έναν λογαριασμό για απάντηση ή προώθηση"
 
-#: app/src/ui/window.rs:3269
+#: app/src/ui/window.rs:3270
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr ""
 "Αυτό το αντίγραφο του Penguin Mail δημιουργήθηκε χωρίς σύνδεση Microsoft."
 
-#: app/src/ui/window.rs:3284 app/src/ui/window.rs:3296
+#: app/src/ui/window.rs:3285 app/src/ui/window.rs:3297
 msgid "Continue in your browser"
 msgstr "Συνεχίστε στο πρόγραμμα περιήγησης"
 
-#: app/src/ui/window.rs:3347
+#: app/src/ui/window.rs:3348
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "Αυτό το αντίγραφο του Penguin Mail δημιουργήθηκε χωρίς σύνδεση Google."
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3350
+#: app/src/ui/window.rs:3351
 msgid "Set up your own Google project"
 msgstr "Ρύθμιση δικού σας έργου Google"
 
-#: app/src/ui/window.rs:3369
+#: app/src/ui/window.rs:3370
 msgid "Get a Release"
 msgstr "Λήψη έκδοσης"
 
-#: app/src/ui/window.rs:3493
+#: app/src/ui/window.rs:3494
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -6692,114 +6475,104 @@ msgstr ""
 "Δεν ήταν δυνατός ο έλεγχος για μηνύματα που κρατά ο διακομιστής για αποστολή "
 "αργότερα, οπότε ο λογαριασμός {account} παραμένει: {reason}"
 
-#: app/src/ui/window.rs:3511
+#: app/src/ui/window.rs:3512
 msgid "Could not check for unsent messages, so {account} stays: {reason}"
 msgstr ""
 "Δεν ήταν δυνατός ο έλεγχος για μη σταλμένα μηνύματα, οπότε ο λογαριασμός "
 "{account} παραμένει: {reason}"
 
-#: app/src/ui/window.rs:3529
+#: app/src/ui/window.rs:3530
 msgid "Remove {account}?"
 msgstr "Αφαίρεση του {account};"
 
-#: app/src/ui/window.rs:3547
+#: app/src/ui/window.rs:3548
 msgid "Could not save its unsent messages, so {account} stays: {reason}"
 msgstr ""
 "Δεν ήταν δυνατή η αποθήκευση των μη σταλμένων μηνυμάτων, οπότε ο λογαριασμός "
 "{account} παραμένει: {reason}"
 
-#: app/src/ui/window.rs:3559
+#: app/src/ui/window.rs:3560
 msgid "Remove Anyway"
 msgstr "Αφαίρεση παρ' όλα αυτά"
 
-#: app/src/ui/window.rs:3572
+#: app/src/ui/window.rs:3573
 msgid "Removed {account}"
 msgstr "Αφαιρέθηκε ο λογαριασμός {account}"
 
-#: app/src/ui/window.rs:3574
+#: app/src/ui/window.rs:3575
 msgid "Could not remove {account}: {reason}"
 msgstr "Δεν ήταν δυνατή η αφαίρεση του {account}: {reason}"
 
-#: app/src/ui/window.rs:3823 app/src/ui/window.rs:3923
+#: app/src/ui/window.rs:3824 app/src/ui/window.rs:3924
 msgid "Assistant"
 msgstr "Βοηθός"
 
-#: app/src/ui/window.rs:3831
+#: app/src/ui/window.rs:3832
 msgid "Add Account…"
 msgstr "Προσθήκη λογαριασμού…"
 
-#: app/src/ui/window.rs:3832
+#: app/src/ui/window.rs:3833
 msgid "New Smart Mailbox…"
 msgstr "Νέο έξυπνο γραμματοκιβώτιο…"
 
-#: app/src/ui/window.rs:3844
+#: app/src/ui/window.rs:3845
 msgid "Customize Mailboxes…"
 msgstr "Προσαρμογή γραμματοκιβωτίων…"
 
-#: app/src/ui/window.rs:3848 app/src/ui/window/shortcuts.rs:231
+#: app/src/ui/window.rs:3849 app/src/ui/window/shortcuts.rs:231
 msgid "Keyboard Shortcuts"
 msgstr "Συντομεύσεις πληκτρολογίου"
 
-#: app/src/ui/window.rs:3850
+#: app/src/ui/window.rs:3851
 msgid "Donate"
 msgstr "Δωρεά"
 
-#: app/src/ui/window.rs:3857 app/src/ui/window.rs:3859
+#: app/src/ui/window.rs:3858 app/src/ui/window.rs:3860
 msgid "Main Menu"
 msgstr "Κύριο μενού"
 
-#: app/src/ui/window.rs:3935 app/src/ui/window.rs:3936
+#: app/src/ui/window.rs:3936 app/src/ui/window.rs:3937
 msgid "Dock"
 msgstr "Προσάρτηση"
 
-#: app/src/ui/window.rs:4016
+#: app/src/ui/window.rs:4017
 msgid "Open a conversation first."
 msgstr "Ανοίξτε πρώτα μια συνομιλία."
 
-#: app/src/ui/window.rs:4067
+#: app/src/ui/window.rs:4068
 msgid "Add a mail account first"
 msgstr "Προσθέστε πρώτα έναν λογαριασμό αλληλογραφίας"
 
-#: app/src/ui/window.rs:4315
-msgid "Sent. Task done: {task}"
-msgstr "Στάλθηκε. Ολοκληρώθηκε η εργασία: {task}"
-
-#: app/src/ui/window.rs:4319
-msgid "Sent. {count} task done"
-msgid_plural "Sent. {count} tasks done"
-msgstr[0] "Στάλθηκε. Ολοκληρώθηκε {count} εργασία"
-msgstr[1] "Στάλθηκε. Ολοκληρώθηκαν {count} εργασίες"
-
-#: app/src/ui/window.rs:4523
+#: app/src/ui/window.rs:4475
 msgid "The message did not load, so there is nothing to reply to yet"
 msgstr "Το μήνυμα δεν φορτώθηκε, οπότε δεν υπάρχει ακόμη κάτι να απαντήσετε"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4635
+#: app/src/ui/window.rs:4587
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Το ημερολόγιο και οι επαφές του {account} είναι συνδεδεμένα."
 
-#: app/src/ui/window.rs:4751
+#: app/src/ui/window.rs:4703
 msgid "Open a message from the person first"
 msgstr "Ανοίξτε πρώτα ένα μήνυμα από το άτομο"
 
-#: app/src/ui/window.rs:4942
+#: app/src/ui/window.rs:4894
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Το Penguin Mail θα εμφανίσει τη νέα γλώσσα μετά από επανεκκίνηση"
 
-#: app/src/ui/window.rs:4944 app/src/update/mod.rs:143
+#: app/src/ui/window.rs:4896 app/src/update/mod.rs:143
 msgid "Restart"
 msgstr "Επανεκκίνηση"
 
-#: app/src/ui/window.rs:5009
+#: app/src/ui/window.rs:4961
 msgid "Show Rules"
 msgstr "Εμφάνιση κανόνων"
 
-#: app/src/ui/window.rs:5035
+#: app/src/ui/window.rs:4987
 msgid "Messages That Will Not Download"
 msgstr "Μηνύματα που δεν γίνεται λήψη τους"
 
-#: app/src/ui/window.rs:5037
+#: app/src/ui/window.rs:4989
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -9171,6 +8944,14 @@ msgstr[1] "Να επιστρέψουν {count} συζητήσεις {when} αν�
 msgid "Undo “{action}”?"
 msgstr "Αναίρεση της ενέργειας «{action}»;"
 
+#: client/src/assistant/run/tasks.rs:222
+msgid "Added “{title}”"
+msgstr "Προστέθηκε η «{title}»"
+
+#: client/src/assistant/run/tasks.rs:277
+msgid "Done: “{title}”"
+msgstr "Ολοκληρώθηκε: «{title}»"
+
 #: client/src/assistant/run/tasks.rs:278
 msgid "Changed “{title}”"
 msgstr "Η «{title}» άλλαξε"
@@ -9178,6 +8959,10 @@ msgstr "Η «{title}» άλλαξε"
 #: client/src/assistant/run/tasks.rs:293
 msgid "Delete the task “{title}”?"
 msgstr "Διαγραφή της εργασίας «{title}»;"
+
+#: client/src/assistant/run/tasks.rs:299
+msgid "Deleted “{title}”"
+msgstr "Το «{title}» διαγράφηκε"
 
 #: client/src/assistant/run/unsubscribe.rs:394
 msgid "this list"
@@ -9893,6 +9678,50 @@ msgstr "Σάββατο"
 msgid "Sunday"
 msgstr "Κυριακή"
 
+#: client/src/calendar/editor.rs:107
+msgid "Lavender"
+msgstr "Λεβάντα"
+
+#: client/src/calendar/editor.rs:108
+msgid "Sage"
+msgstr "Φασκόμηλο"
+
+#: client/src/calendar/editor.rs:109
+msgid "Grape"
+msgstr "Σταφύλι"
+
+#: client/src/calendar/editor.rs:110
+msgid "Flamingo"
+msgstr "Φλαμίνγκο"
+
+#: client/src/calendar/editor.rs:111
+msgid "Banana"
+msgstr "Μπανάνα"
+
+#: client/src/calendar/editor.rs:112
+msgid "Tangerine"
+msgstr "Μανταρίνι"
+
+#: client/src/calendar/editor.rs:113
+msgid "Peacock"
+msgstr "Παγώνι"
+
+#: client/src/calendar/editor.rs:114
+msgid "Graphite"
+msgstr "Γραφίτης"
+
+#: client/src/calendar/editor.rs:115
+msgid "Blueberry"
+msgstr "Μύρτιλο"
+
+#: client/src/calendar/editor.rs:116
+msgid "Basil"
+msgstr "Βασιλικός"
+
+#: client/src/calendar/editor.rs:117
+msgid "Tomato"
+msgstr "Ντομάτα"
+
 #: client/src/calendar/editor.rs:125 client/src/calendar/editor.rs:1113
 msgid "By email"
 msgstr "Με email"
@@ -10604,6 +10433,12 @@ msgstr "Συμμετοχή στην κλήση"
 #: client/src/calendar_words.rs:416
 msgid "Open {place} in Maps"
 msgstr "Άνοιγμα του {place} στους Χάρτες"
+
+#: client/src/calendar_words.rs:431
+msgid "{count} more"
+msgid_plural "{count} more"
+msgstr[0] "{count} ακόμη"
+msgstr[1] "{count} ακόμη"
 
 #: client/src/calendar_words.rs:442
 msgid "{count} more event on {date}"
@@ -11898,6 +11733,14 @@ msgstr[1] "Σε {count} ώρες"
 #: client/src/event_reminders/notice.rs:133
 msgid "{when}, {start} to {end}"
 msgstr "{when}, {start} έως {end}"
+
+#: client/src/event_reminders/notice.rs:185
+msgid "Tomorrow"
+msgstr "Αύριο"
+
+#: client/src/filing/organize.rs:55
+msgid "Delete “{name}”?"
+msgstr "Διαγραφή του «{name}»;"
 
 #: client/src/filing/organize.rs:63
 msgid "Deleted “{name}”"
@@ -15565,6 +15408,10 @@ msgstr "Αναφορά"
 msgid "Due today"
 msgstr "Λήγει σήμερα"
 
+#: client/src/render/cards.rs:1878
+msgid "Overdue"
+msgstr "Εκπρόθεσμο"
+
 #: client/src/render/cards.rs:1883
 msgid "Invoice {number}"
 msgstr "Τιμολόγιο {number}"
@@ -16976,9 +16823,155 @@ msgstr "Ο χώρος του {address} είναι πλήρης και ίσως �
 msgid "{address} is {percent}% full"
 msgstr "Ο χώρος του {address} είναι πλήρης κατά {percent}%"
 
+#: client/src/tasks/change.rs:76
+msgid "Moved {count} task to today"
+msgid_plural "Moved {count} tasks to today"
+msgstr[0] "Μετακινήθηκε {count} εργασία στη σημερινή ημέρα"
+msgstr[1] "Μετακινήθηκαν {count} εργασίες στη σημερινή ημέρα"
+
+#: client/src/tasks/change.rs:139
+msgid "Renamed to “{name}”"
+msgstr "Μετονομάστηκε σε «{name}»"
+
+#: client/src/tasks/change.rs:158
+msgid "Deleted the list “{name}”"
+msgstr "Η λίστα «{name}» διαγράφηκε"
+
+#: client/src/tasks/change.rs:169
+msgid "Sent. Task done: {task}"
+msgstr "Στάλθηκε. Ολοκληρώθηκε η εργασία: {task}"
+
+#: client/src/tasks/change.rs:171
+msgid "Sent. {count} task done"
+msgid_plural "Sent. {count} tasks done"
+msgstr[0] "Στάλθηκε. Ολοκληρώθηκε {count} εργασία"
+msgstr[1] "Στάλθηκε. Ολοκληρώθηκαν {count} εργασίες"
+
 #: client/src/tasks/entry.rs:67
 msgid "in {count} days"
 msgstr "σε {count} ημέρες"
+
+#: client/src/tasks/page.rs:141
+msgid "{done} of {total}"
+msgstr "{done} από {total}"
+
+#: client/src/tasks/page.rs:248
+msgid "This week"
+msgstr "Αυτή την εβδομάδα"
+
+#: client/src/tasks/page.rs:249
+msgid "Later"
+msgstr "Αργότερα"
+
+#: client/src/tasks/page.rs:250 client/src/tasks/page.rs:592
+#: client/src/tasks/page.rs:647 client/src/tasks/page.rs:673
+msgid "No date"
+msgstr "Χωρίς ημερομηνία"
+
+#: client/src/tasks/page.rs:362
+msgid "Upcoming"
+msgstr "Επερχόμενες"
+
+#: client/src/tasks/page.rs:363
+msgid "All Tasks"
+msgstr "Όλες οι εργασίες"
+
+#: client/src/tasks/page.rs:364
+msgid "From Mail"
+msgstr "Από την αλληλογραφία"
+
+#: client/src/tasks/page.rs:376
+msgid "{count} task"
+msgid_plural "{count} tasks"
+msgstr[0] "{count} εργασία"
+msgstr[1] "{count} εργασίες"
+
+#: client/src/tasks/page.rs:405
+msgid "No task matches"
+msgstr "Καμία εργασία δεν ταιριάζει"
+
+#: client/src/tasks/page.rs:406
+msgid "Try a word from the task, or the name of the person who wrote to you."
+msgstr ""
+"Δοκιμάστε μια λέξη από την εργασία ή το όνομα του ατόμου που σας έγραψε."
+
+#: client/src/tasks/page.rs:410
+msgid "Nothing left for today"
+msgstr "Δεν έμεινε τίποτα για σήμερα"
+
+#: client/src/tasks/page.rs:412
+msgid "Add a task above, or make one from a message."
+msgstr "Προσθέστε μια εργασία παραπάνω ή δημιουργήστε μία από ένα μήνυμα."
+
+#: client/src/tasks/page.rs:414
+msgid "{count} task is coming up."
+msgid_plural "{count} tasks are coming up."
+msgstr[0] "Έρχεται {count} εργασία."
+msgstr[1] "Έρχονται {count} εργασίες."
+
+#: client/src/tasks/page.rs:423
+msgid "Nothing done yet"
+msgstr "Τίποτα ολοκληρωμένο ακόμη"
+
+#: client/src/tasks/page.rs:424
+msgid "Tasks you tick off stay here for 30 days."
+msgstr "Οι εργασίες που ολοκληρώνετε μένουν εδώ για 30 ημέρες."
+
+#: client/src/tasks/page.rs:428
+msgid "No tasks here"
+msgstr "Δεν υπάρχουν εργασίες εδώ"
+
+#: client/src/tasks/page.rs:429
+msgid "Add one above, or press Add Task on a message."
+msgstr "Προσθέστε μία παραπάνω ή πατήστε Προσθήκη εργασίας σε ένα μήνυμα."
+
+#: client/src/tasks/page.rs:452
+msgid "{name}, {count} task"
+msgid_plural "{name}, {count} tasks"
+msgstr[0] "{name}, {count} εργασία"
+msgstr[1] "{name}, {count} εργασίες"
+
+#: client/src/tasks/page.rs:536
+msgid ""
+"The {count} task in this list is deleted with it. You can undo this right "
+"after."
+msgid_plural ""
+"The {count} tasks in this list are deleted with it. You can undo this right "
+"after."
+msgstr[0] ""
+"Η {count} εργασία αυτής της λίστας διαγράφεται μαζί της. Μπορείτε να το "
+"αναιρέσετε αμέσως μετά."
+msgstr[1] ""
+"Οι {count} εργασίες αυτής της λίστας διαγράφονται μαζί της. Μπορείτε να το "
+"αναιρέσετε αμέσως μετά."
+
+#: client/src/tasks/page.rs:589
+msgid "Next week"
+msgstr "Την επόμενη εβδομάδα"
+
+#: client/src/tasks/page.rs:591
+msgid "Pick a date…"
+msgstr "Επιλογή ημερομηνίας…"
+
+#: client/src/tasks/page.rs:615
+msgid "Pick a time…"
+msgstr "Επιλογή ώρας…"
+
+#: client/src/tasks/page.rs:670
+msgid "Due {day}"
+msgstr "Προθεσμία {day}"
+
+#: client/src/tasks/page.rs:741
+msgid "free from {from} to {to}"
+msgstr "ελεύθερος από {from} έως {to}"
+
+#: client/src/tasks/reminding.rs:37
+msgid "Mark Done"
+msgstr "Ολοκληρώθηκε"
+
+#: client/src/tasks/reminding.rs:59
+msgid "Task: {title}"
+msgstr "Εργασία: {title}"
 
 #: client/src/tasks/suggest.rs:79
 msgid "Pay {sender}, {amount}"
@@ -17534,7 +17527,7 @@ msgstr "Είναι μη αναγνωσμένο"
 msgid "Is flagged"
 msgstr "Έχει σημαία"
 
-#: ffi/src/calendar/spaces.rs:327
+#: ffi/src/calendar/spaces.rs:338
 #, fuzzy
 msgid "Go to Date…"
 msgstr "Μετάβαση σε ημερομηνία"
@@ -17544,15 +17537,15 @@ msgstr "Μετάβαση σε ημερομηνία"
 msgid "Allow Categorize Sender"
 msgstr "Κατηγοριοποίηση αποστολέα"
 
-#: ffi/src/commands.rs:155
+#: ffi/src/commands.rs:156
 msgid "Make Text Bigger"
 msgstr ""
 
-#: ffi/src/commands.rs:156
+#: ffi/src/commands.rs:157
 msgid "Make Text Smaller"
 msgstr ""
 
-#: ffi/src/commands.rs:157
+#: ffi/src/commands.rs:158
 #, fuzzy
 msgid "Normal Text Size"
 msgstr "Κανονικό μέγεθος κειμένου"
@@ -17577,11 +17570,11 @@ msgstr "URL συνεδρίας"
 msgid "That template is gone."
 msgstr "Το πρότυπο αποθηκεύτηκε"
 
-#: macos/Sources/PenguinMailApp/MenuBar.swift:49
+#: macos/Sources/PenguinMailApp/MenuBar.swift:52
 msgid "Redo"
 msgstr ""
 
-#: macos/Sources/PenguinMailApp/MenuBar.swift:109
+#: macos/Sources/PenguinMailApp/MenuBar.swift:113
 #, fuzzy
 msgid "Card"
 msgstr "Επεξεργασία πρόχειρου"

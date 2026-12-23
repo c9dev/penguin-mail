@@ -112,7 +112,12 @@ public final class MainModel {
     /// What to say at the bottom of the window, once.
     public private(set) var toast: String?
     /// The token that takes back the last action, while it can be.
-    public private(set) var undoToken: UInt64?
+    public private(set) var undoToken: UInt64? { didSet { taskToken = nil } }
+    /// The change of tasks the toast can take back, made by the assistant, a
+    /// reply that went out or a ring in the calendar.
+    public private(set) var taskToken: UInt64?
+    /// Whether the toast carries Undo.
+    public var toastCanUndo: Bool { undoToken != nil || taskToken != nil }
 
     /// Where a draft goes once Rust has made one. The host sets it to open
     /// the composer window.
@@ -154,6 +159,12 @@ public final class MainModel {
     public let calendar: CalendarModel
     /// The Contacts space, opened when it first shows.
     public let contacts: ContactsModel
+    /// The Tasks page.
+    public let tasks: TasksModel
+    /// The conversations with a task still open, whose rows carry the mark.
+    public internal(set) var taskThreads: Set<TaskThreadData> = []
+    /// A task changed. The host sets it, for the message windows.
+    @ObservationIgnored public var tasksChanged: () -> Void = {}
     /// The next event, under the mailboxes.
     public let next: NextEventModel
     /// The holiday dressing the window.
@@ -370,6 +381,7 @@ public final class MainModel {
         spaces = Spaces(mail: mail)
         calendar = CalendarModel(mail: mail)
         contacts = ContactsModel(mail: mail)
+        tasks = TasksModel(mail: mail)
         eventChanges = CalendarChanges(mail: mail)
         next = NextEventModel(mail: mail)
         season = SeasonModel(mail: mail)
@@ -427,6 +439,8 @@ public final class MainModel {
                 account: ask.account, heading: ask.heading, body: ask.body, browser: ask.browser)
         }
         calendar.say = { [weak self] text in self?.say(text) }
+        calendar.openTask = { [weak self] id in Task { await self?.showTask(id) } }
+        calendar.tickTask = { [mail] id in Task { _ = try? await mail.tickTask(id: id) } }
         conversation.writeTo = { [weak self] address in
             guard let self else { return }
             Task { await self.write(to: address, from: self.selection?.account) }
@@ -456,6 +470,13 @@ public final class MainModel {
                 await self.spaces.show(.mail)
                 self.reveal(thread: key)
             }
+        }
+        conversation.showTask = { [weak self] id in
+            Task { await self?.showTask(id) }
+        }
+        tasks.openMail = { [weak self] key, reply in
+            guard let self else { return }
+            Task { await self.showMessage(of: key, reply: reply) }
         }
         contacts.searchMail = { [weak self] query in
             guard let self else { return }
@@ -563,6 +584,8 @@ public final class MainModel {
         // Contacts opens with the window too: opening it on the first switch
         // put its read in the middle of the switch, as a second stall.
         await contacts.open()
+        await tasks.open()
+        await readTaskMarks()
         await spaces.refresh()
         if dayTask == nil {
             // "Yesterday" goes stale at midnight: Rust words the dates again.
@@ -612,6 +635,14 @@ public final class MainModel {
         select(thread: key, byReader: false)
     }
 
+    /// Shows the conversation a task came from, and starts a reply to it
+    /// when asked.
+    func showMessage(of key: ThreadKey, reply: Bool) async {
+        await spaces.show(.mail)
+        reveal(thread: key)
+        if reply { await respond(.reply, to: key) }
+    }
+
     /// Lets go of the core's handles. A window closing calls it.
     public func stop() {
         closed = true
@@ -631,6 +662,7 @@ public final class MainModel {
         greetTask = nil
         calendar.close()
         contacts.close()
+        tasks.close()
         listTask?.cancel()
         listTask = nil
         dayTask?.cancel()
@@ -667,6 +699,12 @@ public final class MainModel {
         case .settingsChanged(let effects):
             apply(effects)
             settingsChanged(effects)
+        case .tasksChanged:
+            tasksMoved()
+        case .tasksSaid(let line, let token):
+            say(line)
+            undoToken = nil
+            taskToken = token
         case .storageChanged:
             storageChanged()
             Task { await refreshStorageBands() }
@@ -1160,6 +1198,10 @@ public final class MainModel {
     /// its lane offers Undo.
     public var contactsCanUndo: Bool { spaces.shown == .contacts && contacts.canUndo }
 
+    /// Whether Edit > Undo takes a change of a task back: Tasks shows and
+    /// its lane offers Undo.
+    public var tasksCanUndo: Bool { spaces.shown == .tasks && tasks.canUndo }
+
     /// Shows the calendar and opens the event `spot` names.
     public func showEvent(_ spot: EventSpotData) async {
         await spaces.show(.calendar)
@@ -1258,6 +1300,12 @@ public final class MainModel {
     }
 
     public func undo() async {
+        if let token = taskToken {
+            taskToken = nil
+            toast = nil
+            _ = try? await mail.undoTasks(token: token)
+            return
+        }
         guard let token = undoToken else { return }
         undoToken = nil
         do {

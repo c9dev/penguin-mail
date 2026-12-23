@@ -109,7 +109,7 @@ struct MenuBarTests {
     func showingContacts(_ model: MainModel) async throws {
         for _ in 0..<300 {
             await model.spaces.refresh()
-            if model.spaces.toggles.count == 3 { break }
+            if model.spaces.toggles.contains(where: { $0.kind == .contacts }) { break }
             try await Task.sleep(for: .milliseconds(100))
         }
         await model.spaces.show(.contacts)
@@ -183,7 +183,7 @@ struct MenuBarTests {
         #expect(key.option && key.key == "3", "Option-3 shows Contacts")
         for _ in 0..<300 {
             await model.spaces.refresh()
-            if model.spaces.toggles.count == 3 { break }
+            if model.spaces.toggles.contains(where: { $0.kind == .contacts }) { break }
             try await Task.sleep(for: .milliseconds(100))
         }
         await model.runCalendarCommand(.showContacts)
@@ -421,6 +421,15 @@ struct MenuBarTests {
         #expect(UndoRoute.route(windowCanUndo: false, mainWindowIsKey: false) == .nothing)
         // The main window takes back its last mail action.
         #expect(UndoRoute.route(windowCanUndo: false, mainWindowIsKey: true) == .mail)
+    }
+
+    @Test func undoInTheMenuTakesTheLastTaskChangeBackOnlyWhileTasksShows() {
+        #expect(
+            UndoRoute.route(windowCanUndo: false, mainWindowIsKey: true, tasksCanUndo: true) == .tasks)
+        #expect(
+            UndoRoute.route(windowCanUndo: true, mainWindowIsKey: true, tasksCanUndo: true) == .window)
+        #expect(
+            UndoRoute.route(windowCanUndo: false, mainWindowIsKey: false, tasksCanUndo: true) == .nothing)
     }
 
     @Test func undoInTheMenuTakesTheLastContactChangeBackOnlyWhileContactsShows() {

@@ -3,8 +3,8 @@ import PenguinMailModel
 import SwiftUI
 
 /// The calendar's sidebar: the invitations waiting for an answer, each
-/// account's calendars with a check in the calendar's color, Birthdays and
-/// the hidden calendars, with the mini month and Add Calendar at the foot.
+/// account's calendars with a check in the calendar's color, Birthdays,
+/// Tasks and the hidden calendars, with the mini month and Add Calendar at the foot.
 /// Rust says what each row and menu holds; this draws it and hands back what
 /// the person chose.
 struct CalendarSidebar: View {
@@ -25,6 +25,11 @@ struct CalendarSidebar: View {
                         get: { bar.birthdays }, set: { on in Task { await side.birthdays(on: on) } })
                 )
                 .accessibilityLabel(tr("Birthdays"))
+                Toggle(
+                    tr("Tasks"),
+                    isOn: Binding(get: { bar.tasks }, set: { on in Task { await side.tasks(on: on) } })
+                )
+                .accessibilityLabel(tr("Tasks"))
                 if let title = bar.hiddenTitle {
                     HiddenCalendarsMenu(title: title, hidden: bar.hidden, side: side)
                 }

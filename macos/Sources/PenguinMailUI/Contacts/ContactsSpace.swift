@@ -14,7 +14,7 @@ struct ContactsSpace: View {
         let contacts = model.contacts
         NavigationSplitView(columnVisibility: $visibility) {
             ContactsSidebar(model: model)
-                .navigationSplitViewColumnWidth(min: 240, ideal: 250, max: 320)
+                .navigationSplitViewColumnWidth(min: 246, ideal: 250, max: 320)
         } content: {
             ContactList(model: contacts, palette: model.listLook?.palette ?? [])
                 .navigationSplitViewColumnWidth(min: 260, ideal: 320, max: 460)

@@ -111,7 +111,8 @@ private struct ListRow: View {
     let last: Bool
 
     var body: some View {
-        ThreadRowView(row: row, look: look, faces: faces, showsFace: showsFace)
+        ThreadRowView(
+            row: row, look: look, faces: faces, showsFace: showsFace, hasTask: model.hasTask(row.key))
             .draggable(DraggedThreads(model.dragged(row.key)))
             .onAppear {
                 if last { model.loadMore() }

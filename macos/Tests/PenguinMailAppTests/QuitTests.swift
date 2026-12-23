@@ -72,6 +72,26 @@ struct QuitTests {
         #expect(written.savedDraftId != nil)
     }
 
+    @Test func quitSavesTheOpenTasksText() async throws {
+        let core = try AppCore.open(demo: true)
+        defer { core.close() }
+        let tasks = core.main.tasks
+        await tasks.open()
+        try await until("the tasks") { tasks.page?.rows.isEmpty == false }
+        tasks.pause = .seconds(600)
+        let id = try #require(tasks.page?.rows.first?.id)
+        tasks.open(id)
+        try await until("the pane") { tasks.page?.open?.id == id }
+        tasks.notes = "Typed, then quit"
+        #expect(await core.prepareToQuit())
+        let after = TasksModel(mail: core.mail)
+        defer { after.close() }
+        await after.open()
+        after.open(id)
+        try await until("the pane again") { after.page?.open?.id == id }
+        #expect(after.notes == "Typed, then quit")
+    }
+
     @Test func windowsThatNeverAnswerHoldTheQuitOnlyAsLongAsThePatience() async {
         let slow = await Composers.race(patience: .milliseconds(50)) {
             try? await Task.sleep(for: .seconds(30))

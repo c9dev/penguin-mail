@@ -28,7 +28,7 @@ struct ContactsTests {
         let spaces = Spaces(mail: mail)
         for _ in 0..<300 {
             await spaces.refresh()
-            if spaces.toggles.count == 3 { break }
+            if spaces.toggles.contains(where: { $0.kind == .contacts }) { break }
             try await Task.sleep(for: .milliseconds(100))
         }
         let toggle = try #require(spaces.toggles.first { $0.kind == .contacts })

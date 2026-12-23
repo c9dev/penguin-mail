@@ -301,6 +301,24 @@ public final class CalendarModel {
     /// it as those parts arrive.
     @ObservationIgnored public var requested: (CalendarKeyKind) -> Void = { _ in }
 
+    // MARK: Tasks
+
+    /// Shows a task on the Tasks page, and ticks one. The host sets them.
+    @ObservationIgnored public var openTask: (Int64) -> Void = { _ in }
+    @ObservationIgnored public var tickTask: (Int64) -> Void = { _ in }
+
+    /// A press on a task's name, wherever the calendar lists it.
+    public func show(task id: Int64) {
+        closeMore()
+        openTask(id)
+    }
+
+    /// A press on a task's ring.
+    public func tick(task id: Int64) {
+        closeMore()
+        tickTask(id)
+    }
+
     // MARK: What Rust says
 
     func heard(bar: CalendarBarData) {
