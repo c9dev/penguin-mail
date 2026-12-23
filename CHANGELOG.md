@@ -5,10 +5,9 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ## Unreleased
 
-## 1.1.3 (2026-12-23)
-
 ### New
 
+- Point at a message in the list to flag it or move it to the Trash with one click, without opening it.
 - Set up Claude Code in the snap using one copy shared across snap updates.
 - Tasks sits beside Mail, Calendar and Contacts. Type a day, a time or a #list into the entry and Penguin Mail reads it, tick a task off and undo it, repeat tasks, add steps and notes, and make a task from a message with Add Task. A task made from a message ticks itself when you reply. Tasks with a day show in the calendar. Tasks stay on this computer.
 - Hand a message to a program of your own, such as a script that files it in a ticket system. Add message actions in Preferences, under Reading, try them with Send Test Message, and run one from a message's menu or the More menu. The program can ask Penguin Mail to label, flag, mark, move or archive the message, to file it as junk or not junk, to bring it back later, or to open a reply with a draft in it for you to send. docs/message-actions.md has the details.
@@ -30,6 +29,17 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 - The Nix package brings the Adwaita icons it draws, so the sidebar has its icons on a system without them.
 - IMAP accounts on servers that number mail by the clock, such as Coremail, no longer hang and go offline after the first sync, for folders of up to 50,000 messages.
+- Quit works again after you save a contact. The app used to ask itself about the closed form without end.
+- Archive and Delete reach the conversation on screen when you move away from it and straight back.
+- A reply quotes indented code, such as a command or a Windows path, without adding backslashes.
+- The note that a reply goes to another address also shows when only a second reply address is elsewhere.
+- Escape while rules run no longer closes a rule you opened since, or hides the run's Undo.
+- A step typed for a task but not entered yet stays when you change the task, and is added when you close it.
+- Undoing a change to a repeating task's date keeps the day of the month it repeats on.
+- An account that stopped syncing through Online Accounts shows a card over the list again, not only the bell.
+- The first screen of the snap says again when the keyring is not connected.
+- The assistant no longer takes a signed or encrypted message out of Send Later without saying so, and can rename an event that has no length.
+- A VS Code theme with a comment after its last entry imports.
 - Notifications on Linux name the app "Penguin Mail" on desktops that show the name they are sent, such as niri with DankMaterialShell. They used to show `io.github.c9dev.PenguinMail`.
 - A signature copied from another mail app or a web page keeps its table, colors and logo when you paste it into Preferences. Before, only the words, bold and links stayed. HTML copied from an editor that colors its text now pastes as it is too.
 - The message list stays still while you write a reply. Each saved draft used to move the conversation to the top.
@@ -56,6 +66,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - A brief problem with the accept of outside tools no longer turns them off until the next restart.
 - On Windows, Claude Subscription finds Claude Code when it is installed as claude.exe or claude.cmd. On macOS a second demo no longer deletes the first one's folder.
 - A PDF that holds a huge amount of text no longer fills the memory when the assistant reads it.
+
 - Verification codes are offered for mail on Outlook.com and Microsoft 365 accounts. Penguin Mail fetched these messages without the result of the sender checks, so it did not trust the code.
 - On Windows, a sender's name can no longer run a command on your computer when the assistant uses Copilot or OpenCode. Your mail also no longer shows on the command line of those two programs, on any system.
 - A reply the assistant writes goes to the address the message asks for, such as a help desk's.
@@ -235,6 +246,12 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - The message list no longer wakes the computer at every frame while the window sits idle.
 - The cards above a message (translation, encryption, waiting to be sent and tasks) are as wide as the message, show all their text in a narrow window, and no longer sit on the edge of the bar when a desktop theme colors the message page.
 - Removing an account, or using Cancel Send, saves the last words you typed to Drafts, not an older save of the message.
+- If you call off removing an account, a message already saved to Drafts is sent from that draft, and trying again makes no second copy.
+- A calendar change the server fails on for hours no longer holds back every later change. Penguin Mail gives up on that one and tells you.
+- Moving a message on an IMAP account no longer goes wrong when the connection drops and the folder already holds another copy.
+- A Remind Me for a conversation that was deleted for good goes away two weeks after its time.
+- An Outlook event saved over a poor connection no longer says it has no Teams meeting when it has one.
+- When an update of the mail store fails on a full disk, your newest mail stays.
 
 ## 1.1.2 (2026-12-20)
 

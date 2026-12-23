@@ -90,7 +90,8 @@ pub(super) enum Press {
 pub(super) enum Scope {
     /// What the view shows: the open conversation or the selected rows.
     Shown,
-    /// Rows that need not be the ones on screen, as a drag carries.
+    /// Rows that need not be the ones on screen, as a drag carries or a
+    /// row's own button acts on.
     Carried {
         /// The open conversation is among them.
         open: bool,
@@ -1330,6 +1331,28 @@ mod tests {
         )
         .await;
         assert_eq!(did, ["move on", "act Triage(Archive) on 2"]);
+    }
+
+    /// A row's own button acts on a row that need not be the open one, and
+    /// only the open one leaving takes the window to the next.
+    #[tokio::test]
+    async fn a_rows_button_moves_on_only_from_the_open_conversation() {
+        for (button, open, wanted) in [
+            (Button::Trash, false, vec!["act Triage(Trash) on 2"]),
+            (
+                Button::Trash,
+                true,
+                vec!["move on", "act Triage(Trash) on 2"],
+            ),
+            (
+                Button::ToggleStar,
+                true,
+                vec!["act Flag(Some(Orange)) on 2"],
+            ),
+        ] {
+            let press = pressed(Press::Button(button), inbox(), Scope::Carried { open });
+            assert_eq!(run(press, true).await, wanted);
+        }
     }
 
     #[tokio::test]
