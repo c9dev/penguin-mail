@@ -549,6 +549,9 @@ public final class AccountSetup {
     /// these, so it goes.
     private func leave(to last: Page) {
         page = last
+        // Secrets typed for other servers stay with them.
+        smtpPassword = ""
+        davPassword = ""
         guard case .password(let shown) = last else { return }
         confirmed = false
         password = ""

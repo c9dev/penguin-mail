@@ -512,8 +512,9 @@ pub(crate) fn review_of(review: certificate::Review, issue: &CertIssue) -> Certi
     }
 }
 
-/// The certificate question of a sign-in run.
-struct Asks(Rc<OpenSetup>);
+/// The certificate question of a sign-in run, and the page it started
+/// on, whose servers alone it may record.
+struct Asks(Rc<OpenSetup>, u64);
 
 impl Asker for Asks {
     async fn accept(&self, issue: Arc<CertIssue>) -> bool {
@@ -528,11 +529,13 @@ impl Asker for Asks {
     }
 
     fn trying(&self, next: &Proposal) {
-        self.0.proposal.replace(Some(next.clone()));
-        // Sign In again on the same page goes on from the servers tried.
-        let held = self.0.held.get();
-        if let Some(shown) = self.0.shown.borrow_mut().get_mut(&held) {
+        // Sign In again on the same page goes on from the servers tried. A
+        // page Back moved to keeps its own.
+        if let Some(shown) = self.0.shown.borrow_mut().get_mut(&self.1) {
             shown.servers = Held::Servers(next.clone());
+        }
+        if self.0.held.get() == self.1 {
+            self.0.proposal.replace(Some(next.clone()));
         }
     }
 }
@@ -649,6 +652,9 @@ impl OpenSetup {
         let Some(shown) = self.shown.borrow().get(&id).cloned() else {
             return false;
         };
+        // A sign-in still running for the page left stops trying more
+        // servers, and its answer goes unsaid.
+        self.asking.forget();
         self.typed.replace(shown.typed);
         self.keep_held(id, shown.servers);
         true
@@ -1250,7 +1256,7 @@ async fn sign_in(owned: &Rc<Owned>, setup: &Rc<OpenSetup>, form: SignInForm) -> 
             }
             run::servers(
                 &*owned.core,
-                &Asks(Rc::clone(setup)),
+                &Asks(Rc::clone(setup), form.page),
                 &address,
                 proposal,
                 (&form.secret, &form.smtp_secret),
@@ -1772,7 +1778,8 @@ impl SetupHandle {
                     let ticket = setup.asking.ask();
                     let ended = add_account::run::exchange(
                         &*owned.core,
-                        &Asks(Rc::clone(&setup)),
+                        // Exchange has no password page, so it records no servers.
+                        &Asks(Rc::clone(&setup), 0),
                         (email.trim(), &server, user.trim(), &password),
                         || setup.asking.wants(ticket),
                     )
@@ -1997,7 +2004,7 @@ mod tests {
         let mut pool = LocalPool::new();
         let answer = Rc::new(Cell::new(None));
         let asked = Rc::clone(&answer);
-        let asking = Asks(Rc::clone(&setup));
+        let asking = Asks(Rc::clone(&setup), 0);
         pool.spawner()
             .spawn_local(async move {
                 asked.set(Some(asking.accept(issue()).await));
@@ -2018,7 +2025,7 @@ mod tests {
         let mut pool = LocalPool::new();
         let answer = Rc::new(Cell::new(None));
         let asked = Rc::clone(&answer);
-        let asking = Asks(Rc::clone(&setup));
+        let asking = Asks(Rc::clone(&setup), 0);
         pool.spawner()
             .spawn_local(async move {
                 asked.set(Some(asking.accept(issue()).await));

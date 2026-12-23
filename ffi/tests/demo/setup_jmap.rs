@@ -199,6 +199,9 @@ fn closing_the_setup_drops_a_jmap_browser_answer() {
         });
         running.wait(30, async { reaching.recv().await }).unwrap();
         setup.close();
+        // A call to the owner's thread after the close lands behind it.
+        let mail = Arc::clone(&running.mail);
+        let _ = running.wait(30, mail.accounts()).unwrap();
         running.wait(30, async { let_go.send(()).await }).unwrap();
         let answer = running.wait(30, async { late.recv().await }).unwrap();
         // The failure goes unsaid on a sheet that is gone.

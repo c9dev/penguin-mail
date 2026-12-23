@@ -319,8 +319,11 @@ struct AccountSetupTests {
         #expect(setup.server.incoming.host == "pop.fastmail.com")
         setup.back()
         setup.confirmed = true
+        setup.smtpPassword = "for-the-imap-servers"
+        setup.davPassword = "typed-elsewhere"
         setup.back()
         #expect(setup.page == .password(jmap), "Back returns to the session")
+        #expect(setup.smtpPassword.isEmpty && setup.davPassword.isEmpty)
         #expect(!setup.confirmed, "a yes to other servers is not a yes to these")
         // Rust holds the session again, so a token typed here goes to it
         // and not to the IMAP server as a password.
