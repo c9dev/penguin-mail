@@ -951,6 +951,12 @@ pub struct Unfolding {
 }
 
 impl Draft {
+    /// Starts the body with `words`, which a message action's program
+    /// wrote, and leaves the cursor's line under them.
+    pub fn begin_with(&mut self, words: &str) {
+        self.markdown = format!("{words}\n\n");
+    }
+
     /// Puts the folded quote into the body under the writer's words, and
     /// gives back what went in. From here on
     /// the history is part of the body and the writer can trim it. `None`

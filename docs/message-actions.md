@@ -33,6 +33,9 @@ TICKETS_URL=https://tickets.example.com file-message %f
 The switch on an action's row takes it out of the menus without removing
 it.
 
+On a Mac the program is also looked for in the folders of Homebrew and
+MacPorts, which an app started from the Finder does not see by itself.
+
 ## Testing one
 
 Press **Send Test Message** in the action's dialog to run the command
@@ -44,8 +47,9 @@ labels, flags or archives anything.
 ## Running one from a menu
 
 Right-click a message in an open conversation, or press the Menu key,
-and pick the action below the message's own items. The More menu, and
-the menu of a row in the list, list the actions too. From there an
+and pick the action below the message's own items. The More menu (the
+Message menu on a Mac), and the menu of a row in the list, list the actions
+too. From there an
 action runs once for each selected conversation, or for the open one
 when nothing is selected, and a conversation hands over its newest
 message that is not an unsent draft. A loose message, opened from an

@@ -2923,7 +2923,7 @@ impl MainWindow {
         let app = Rc::clone(app);
         let mut draft = app.outgoing(|outgoing| outgoing.answer(kind, &answering));
         if let Some(words) = words {
-            draft.markdown = format!("{words}\n\n");
+            draft.begin_with(words);
         }
         if answering.attachments.is_empty() {
             app.open_composer(draft, Signature::Add);
