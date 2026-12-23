@@ -181,9 +181,13 @@ impl Tasks {
             .build();
         titles.append(&head_title);
         titles.append(&head_sub);
-        let search_button = parts::icon_button("search", &gettext("Search tasks"), &["tk-headbtn"]);
-        search_button.set_icon_name("system-search-symbolic");
-        search_button.set_valign(gtk::Align::Start);
+        let search_button = gtk::Button::builder()
+            .icon_name("system-search-symbolic")
+            .tooltip_text(gettext("Search tasks"))
+            .valign(gtk::Align::Start)
+            .css_classes(["cts-iconbtn", "tk-headbtn"])
+            .build();
+        super::name(&search_button, &gettext("Search tasks"));
         let more_button = gtk::MenuButton::builder()
             .icon_name("view-more-symbolic")
             .tooltip_text(gettext("More"))

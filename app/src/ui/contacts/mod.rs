@@ -310,14 +310,12 @@ impl Contacts {
         let sidebar_button = gtk::ToggleButton::builder()
             .child(&gtk::Image::from_icon_name("sidebar-show-symbolic"))
             .tooltip_text(gettext("Show Lists"))
-            .valign(gtk::Align::Center)
+            .valign(gtk::Align::Start)
             .css_classes(["cts-iconbtn"])
             .visible(false)
             .build();
         super::name(&sidebar_button, &gettext("Show Lists"));
         let list_controls = parts::window_controls();
-        list_controls.set_hexpand(true);
-        list_controls.set_halign(gtk::Align::End);
         let this = Rc::new(Self {
             app: Rc::downgrade(app),
             hooks,
@@ -1329,6 +1327,7 @@ impl Contacts {
                 self.head.append(&grey);
                 let heading = gtk::Box::builder()
                     .orientation(gtk::Orientation::Vertical)
+                    .hexpand(true)
                     .build();
                 heading.append(&parts::label(&title, &["cts-h2"]));
                 heading.append(&parts::label(&sub, &["cts-count"]));

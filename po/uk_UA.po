@@ -730,7 +730,7 @@ msgid "Copy Link"
 msgstr "Копіювати посилання"
 
 #: app/src/ui/add_account.rs:955 app/src/ui/add_account.rs:1180
-#: app/src/ui/contacts/mod.rs:594 app/src/ui/hide_my_email.rs:379
+#: app/src/ui/contacts/mod.rs:592 app/src/ui/hide_my_email.rs:379
 #: app/src/ui/hide_my_email.rs:383 app/src/ui/key_import.rs:213
 #: app/src/ui/switch_jmap.rs:640
 msgid "Try Again"
@@ -744,8 +744,8 @@ msgstr "Повторити спробу"
 #: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:2428
 #: app/src/ui/composer/mod.rs:2695 app/src/ui/composer/mod.rs:3202
 #: app/src/ui/composer/mod.rs:3714 app/src/ui/confirm.rs:29
-#: app/src/ui/contacts/editor.rs:598 app/src/ui/contacts/mod.rs:1237
-#: app/src/ui/contacts/mod.rs:1363 app/src/ui/contacts/person.rs:789
+#: app/src/ui/contacts/editor.rs:598 app/src/ui/contacts/mod.rs:1235
+#: app/src/ui/contacts/mod.rs:1362 app/src/ui/contacts/person.rs:789
 #: app/src/ui/contacts/person.rs:988 app/src/ui/message_actions.rs:559
 #: app/src/ui/preferences/keyboard.rs:166 app/src/ui/rules.rs:700
 #: app/src/ui/rules.rs:908 app/src/ui/rules/run.rs:123
@@ -1089,7 +1089,7 @@ msgid "Use your Google project again"
 msgstr "Знову використати ваш проєкт Google"
 
 #: app/src/ui/add_account.rs:4178 app/src/ui/contacts/mod.rs:295
-#: app/src/ui/contacts/mod.rs:583 app/src/ui/own_project.rs:761
+#: app/src/ui/contacts/mod.rs:581 app/src/ui/own_project.rs:761
 #: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2595
 msgid "Open Google Cloud"
 msgstr "Відкрити Google Cloud"
@@ -1307,7 +1307,7 @@ msgstr "Виконується"
 
 #: app/src/ui/assistant.rs:1134 app/src/ui/assistant.rs:1297
 #: app/src/ui/calendar/editor.rs:285 app/src/ui/hide_my_email.rs:854
-#: app/src/ui/tasks/mod.rs:834 app/src/ui/tasks/rows.rs:247
+#: app/src/ui/tasks/mod.rs:838 app/src/ui/tasks/rows.rs:247
 #: app/src/ui/tasks/side.rs:77
 msgid "Done"
 msgstr "Готово"
@@ -1527,7 +1527,7 @@ msgid "Save"
 msgstr "Зберегти"
 
 #: app/src/ui/assistant_mcp_prefs.rs:347 app/src/ui/calendar/manage.rs:666
-#: app/src/ui/message_actions.rs:555 app/src/ui/tasks/mod.rs:221
+#: app/src/ui/message_actions.rs:555 app/src/ui/tasks/mod.rs:225
 #: app/src/ui/window/cards.rs:357
 msgid "Add"
 msgstr "Додати"
@@ -2223,8 +2223,8 @@ msgstr "Зустрічі"
 msgid "Decline"
 msgstr "Відхилити"
 
-#: app/src/ui/calendar/editor.rs:646 app/src/ui/contacts/mod.rs:1465
-#: app/src/ui/contacts/mod.rs:1478
+#: app/src/ui/calendar/editor.rs:646 app/src/ui/contacts/mod.rs:1464
+#: app/src/ui/contacts/mod.rs:1477
 msgid "None"
 msgstr "Жодних"
 
@@ -2436,8 +2436,8 @@ msgid "Time zone"
 msgstr "Часовий пояс"
 
 #: app/src/ui/calendar/editor.rs:2095 app/src/ui/composer/mod.rs:505
-#: app/src/ui/rules/run.rs:76 app/src/ui/tasks/mod.rs:189
-#: app/src/ui/tasks/mod.rs:193 app/src/ui/thread_list.rs:500
+#: app/src/ui/rules/run.rs:76 app/src/ui/tasks/mod.rs:193
+#: app/src/ui/tasks/mod.rs:197 app/src/ui/thread_list.rs:500
 #: app/src/ui/thread_list.rs:506 app/src/ui/thread_list.rs:1602
 msgid "More"
 msgstr "Більше"
@@ -2967,7 +2967,7 @@ msgid "Could not add the holidays: {reason}"
 msgstr "Не вдалося додати свята: {reason}"
 
 #: app/src/ui/calendar/mod.rs:341 app/src/ui/tasks/make.rs:62
-#: app/src/ui/tasks/mod.rs:830 app/src/ui/tasks/mod.rs:1482
+#: app/src/ui/tasks/mod.rs:834 app/src/ui/tasks/mod.rs:1486
 #: app/src/ui/tasks/pane.rs:576 app/src/ui/tasks/side.rs:53
 msgid "Today"
 msgstr "Сьогодні"
@@ -3063,7 +3063,7 @@ msgid "Removed “{title}” from your calendar"
 msgstr "«{title}» прибрано з вашого календаря"
 
 #: app/src/ui/calendar/mod.rs:2323 app/src/ui/calendar/mod.rs:2381
-#: app/src/ui/tasks/mod.rs:1331
+#: app/src/ui/tasks/mod.rs:1335
 msgid "Deleted “{title}”"
 msgstr "Вилучено «{title}»"
 
@@ -3388,7 +3388,7 @@ msgstr "Дні народження"
 #: app/src/ui/calendar/task_lane.rs:42 app/src/ui/sidebar.rs:480
 #: app/src/ui/sidebar.rs:972 app/src/ui/sidebar.rs:2270
 #: app/src/ui/tasks/make.rs:111 app/src/ui/tasks/mod.rs:164
-#: app/src/ui/tasks/mod.rs:1062
+#: app/src/ui/tasks/mod.rs:1066
 msgid "Tasks"
 msgstr "Завдання"
 
@@ -4021,7 +4021,7 @@ msgstr "Чернетку збережено"
 msgid "Save as Draft?"
 msgstr "Зберегти як чернетку?"
 
-#: app/src/ui/composer/mod.rs:2694 app/src/ui/contacts/mod.rs:1696
+#: app/src/ui/composer/mod.rs:2694 app/src/ui/contacts/mod.rs:1695
 #: app/src/ui/mod.rs:338
 msgid "Discard"
 msgstr "Відкинути"
@@ -4531,7 +4531,7 @@ msgstr "Є незбережені зміни"
 msgid "Back"
 msgstr "Назад"
 
-#: app/src/ui/contacts/editor.rs:591 app/src/ui/contacts/mod.rs:1407
+#: app/src/ui/contacts/editor.rs:591 app/src/ui/contacts/mod.rs:1406
 msgid "New contact"
 msgstr "Новий контакт"
 
@@ -4539,7 +4539,7 @@ msgstr "Новий контакт"
 msgid "Edit contact"
 msgstr "Змінити контакт"
 
-#: app/src/ui/contacts/editor.rs:649 app/src/ui/contacts/mod.rs:1144
+#: app/src/ui/contacts/editor.rs:649 app/src/ui/contacts/mod.rs:1142
 #: app/src/ui/contacts/person.rs:1252
 msgid "Turn contacts on for an account first."
 msgstr "Спершу ввімкніть контакти для облікового запису."
@@ -4644,38 +4644,38 @@ msgid "Turn on Contacts for your Google project"
 msgstr "Увімкніть Контакти для вашого проєкту Google"
 
 #: app/src/ui/contacts/mod.rs:312 app/src/ui/contacts/mod.rs:317
-#: app/src/ui/tasks/mod.rs:196 app/src/ui/tasks/mod.rs:201
+#: app/src/ui/tasks/mod.rs:200 app/src/ui/tasks/mod.rs:205
 msgid "Show Lists"
 msgstr "Показати списки"
 
-#: app/src/ui/contacts/mod.rs:477
+#: app/src/ui/contacts/mod.rs:475
 msgid "Selected"
 msgstr "Вибрано"
 
-#: app/src/ui/contacts/mod.rs:761
+#: app/src/ui/contacts/mod.rs:759
 msgid "Could not load contacts: {reason}"
 msgstr "Не вдалося завантажити контакти: {reason}"
 
-#: app/src/ui/contacts/mod.rs:906
+#: app/src/ui/contacts/mod.rs:904
 msgid "Deletes {name} in {account}"
 msgstr "Видаляє {name} у {account}"
 
-#: app/src/ui/contacts/mod.rs:932
+#: app/src/ui/contacts/mod.rs:930
 msgid "Keeps both contacts. Nothing is deleted."
 msgstr "Обидва контакти лишаються. Нічого не видаляється."
 
-#: app/src/ui/contacts/mod.rs:965
+#: app/src/ui/contacts/mod.rs:963
 msgid "Seen in {count} message"
 msgid_plural "Seen in {count} messages"
 msgstr[0] "Трапляється в {count} листі"
 msgstr[1] "Трапляється в {count} листах"
 msgstr[2] "Трапляється в {count} листах"
 
-#: app/src/ui/contacts/mod.rs:1091 app/src/ui/contacts/mod.rs:1143
+#: app/src/ui/contacts/mod.rs:1089 app/src/ui/contacts/mod.rs:1141
 msgid "Contacts are off"
 msgstr "Контакти вимкнені"
 
-#: app/src/ui/contacts/mod.rs:1095
+#: app/src/ui/contacts/mod.rs:1093
 msgid ""
 "{account} keeps its address book on this computer. Turn contacts on to show "
 "it here."
@@ -4683,7 +4683,7 @@ msgstr ""
 "{account} зберігає адресну книгу на цьому комп’ютері. Увімкніть контакти, "
 "щоб показати її тут."
 
-#: app/src/ui/contacts/mod.rs:1099
+#: app/src/ui/contacts/mod.rs:1097
 msgid ""
 "{account} can keep an address book. That book is on the server, not on this "
 "computer. Turn contacts on to copy it here. Turning contacts off later "
@@ -4693,19 +4693,19 @@ msgstr ""
 "комп’ютері. Увімкніть контакти, щоб скопіювати її сюди. Якщо пізніше "
 "вимкнути контакти, цю копію буде видалено."
 
-#: app/src/ui/contacts/mod.rs:1112
+#: app/src/ui/contacts/mod.rs:1110
 msgid "No matching contacts"
 msgstr "Немає відповідних контактів"
 
-#: app/src/ui/contacts/mod.rs:1113
+#: app/src/ui/contacts/mod.rs:1111
 msgid "Nothing matches that search."
 msgstr "Нічого не знайдено."
 
-#: app/src/ui/contacts/mod.rs:1119
+#: app/src/ui/contacts/mod.rs:1117
 msgid "No shared addresses"
 msgstr "Немає спільних адрес"
 
-#: app/src/ui/contacts/mod.rs:1121
+#: app/src/ui/contacts/mod.rs:1119
 msgid ""
 "No two contacts in one account share an address. Nothing is waiting to be "
 "deleted."
@@ -4713,60 +4713,60 @@ msgstr ""
 "Немає двох контактів в одному обліковому записі з однією адресою. Нічого "
 "видаляти."
 
-#: app/src/ui/contacts/mod.rs:1126
+#: app/src/ui/contacts/mod.rs:1124
 msgid "No close names"
 msgstr "Немає схожих імен"
 
-#: app/src/ui/contacts/mod.rs:1127
+#: app/src/ui/contacts/mod.rs:1125
 msgid "No two accounts hold a close name that is not linked yet."
 msgstr "Немає облікових записів зі схожими іменами, які ще не пов’язані."
 
-#: app/src/ui/contacts/mod.rs:1131
+#: app/src/ui/contacts/mod.rs:1129
 msgid "Everyone is a contact"
 msgstr "Усі вже контакти"
 
-#: app/src/ui/contacts/mod.rs:1132
+#: app/src/ui/contacts/mod.rs:1130
 msgid "Everyone the mailbox has seen is saved as a contact already."
 msgstr "Усі, кого бачила поштова скринька, уже збережені як контакти."
 
-#: app/src/ui/contacts/mod.rs:1136
+#: app/src/ui/contacts/mod.rs:1134
 msgid "No VIPs yet"
 msgstr "VIP поки немає"
 
-#: app/src/ui/contacts/mod.rs:1138
+#: app/src/ui/contacts/mod.rs:1136
 msgid ""
 "Add a person to VIPs from their page, so you can open them from this list."
 msgstr ""
 "Додайте людину до VIP на її сторінці, щоб відкривати її з цього списку."
 
-#: app/src/ui/contacts/mod.rs:1148
+#: app/src/ui/contacts/mod.rs:1146
 msgid "No contacts yet"
 msgstr "Контактів поки немає"
 
-#: app/src/ui/contacts/mod.rs:1150
+#: app/src/ui/contacts/mod.rs:1148
 msgid ""
 "Contacts are on for this account. Nothing has been copied onto this computer."
 msgstr ""
 "Контакти для цього облікового запису ввімкнені. На цей комп’ютер поки нічого "
 "не скопійовано."
 
-#: app/src/ui/contacts/mod.rs:1175
+#: app/src/ui/contacts/mod.rs:1173
 msgid "Turn On"
 msgstr "Увімкнути"
 
-#: app/src/ui/contacts/mod.rs:1203
+#: app/src/ui/contacts/mod.rs:1201
 msgid "Contacts are on for {account}."
 msgstr "Контакти для {account} увімкнено."
 
-#: app/src/ui/contacts/mod.rs:1204
+#: app/src/ui/contacts/mod.rs:1202
 msgid "Contacts are on for {account}. The book on this computer is empty."
 msgstr "Контакти для {account} ввімкнені. Книга на цьому комп’ютері порожня."
 
-#: app/src/ui/contacts/mod.rs:1226
+#: app/src/ui/contacts/mod.rs:1224
 msgid "Turn Off Contacts?"
 msgstr "Вимкнути контакти?"
 
-#: app/src/ui/contacts/mod.rs:1229
+#: app/src/ui/contacts/mod.rs:1227
 msgid ""
 "Turn off contacts for {account}? Its contacts stay saved on this computer "
 "and come back when you turn them on."
@@ -4774,7 +4774,7 @@ msgstr ""
 "Вимкнути контакти для {account}? Вони залишаться на цьому комп'ютері й "
 "повернуться, коли ви їх увімкнете."
 
-#: app/src/ui/contacts/mod.rs:1231
+#: app/src/ui/contacts/mod.rs:1229
 msgid ""
 "Turn off contacts for {account}? Its contacts are removed from this "
 "computer; the server keeps them."
@@ -4782,114 +4782,114 @@ msgstr ""
 "Вимкнути контакти для {account}? Їх буде видалено з цього комп'ютера; сервер "
 "збереже їх."
 
-#: app/src/ui/contacts/mod.rs:1238 app/src/ui/seasonal/mod.rs:394
+#: app/src/ui/contacts/mod.rs:1236 app/src/ui/seasonal/mod.rs:394
 msgid "Turn Off"
 msgstr "Вимкнути"
 
-#: app/src/ui/contacts/mod.rs:1265
+#: app/src/ui/contacts/mod.rs:1263
 msgid "Contacts are off for {account}."
 msgstr "Контакти для {account} вимкнено."
 
-#: app/src/ui/contacts/mod.rs:1342
+#: app/src/ui/contacts/mod.rs:1341
 msgid "Search same address"
 msgstr "Шукати ту саму адресу"
 
-#: app/src/ui/contacts/mod.rs:1343
+#: app/src/ui/contacts/mod.rs:1342
 msgid "Search same person"
 msgstr "Шукати ту саму людину"
 
-#: app/src/ui/contacts/mod.rs:1344
+#: app/src/ui/contacts/mod.rs:1343
 msgid "Search correspondents"
 msgstr "Шукати кореспондентів"
 
-#: app/src/ui/contacts/mod.rs:1345
+#: app/src/ui/contacts/mod.rs:1344
 msgid "Search contacts"
 msgstr "Шукати контакти"
 
-#: app/src/ui/contacts/mod.rs:1354
+#: app/src/ui/contacts/mod.rs:1353
 msgid "{count} selected"
 msgid_plural "{count} selected"
 msgstr[0] "Вибрано: {count}"
 msgstr[1] "Вибрано: {count}"
 msgstr[2] "Вибрано: {count}"
 
-#: app/src/ui/contacts/mod.rs:1371
+#: app/src/ui/contacts/mod.rs:1370
 msgid "Delete {count}"
 msgstr "Видалити: {count}"
 
-#: app/src/ui/contacts/mod.rs:1394
+#: app/src/ui/contacts/mod.rs:1393
 msgid "Select several contacts"
 msgstr "Вибрати кілька контактів"
 
-#: app/src/ui/contacts/mod.rs:1431 app/src/ui/contacts/mod.rs:1455
+#: app/src/ui/contacts/mod.rs:1430 app/src/ui/contacts/mod.rs:1454
 msgid "{count} person"
 msgid_plural "{count} people"
 msgstr[0] "{count} людина"
 msgstr[1] "{count} людини"
 msgstr[2] "{count} людей"
 
-#: app/src/ui/contacts/mod.rs:1442
+#: app/src/ui/contacts/mod.rs:1441
 msgid "{count} of {total}"
 msgstr "{count} із {total}"
 
-#: app/src/ui/contacts/mod.rs:1451 app/src/ui/contacts/side.rs:90
+#: app/src/ui/contacts/mod.rs:1450 app/src/ui/contacts/side.rs:90
 msgid "All contacts"
 msgstr "Усі контакти"
 
-#: app/src/ui/contacts/mod.rs:1453 app/src/ui/contacts/side.rs:92
+#: app/src/ui/contacts/mod.rs:1452 app/src/ui/contacts/side.rs:92
 #: app/src/ui/sidebar.rs:1752 app/src/ui/sidebar.rs:1754
 #: app/src/ui/sidebar.rs:2404 app/src/ui/sidebar.rs:2406
 msgid "VIPs"
 msgstr "VIP-контакти"
 
-#: app/src/ui/contacts/mod.rs:1461 app/src/ui/contacts/side.rs:98
+#: app/src/ui/contacts/mod.rs:1460 app/src/ui/contacts/side.rs:98
 msgid "From mail"
 msgstr "Із пошти"
 
-#: app/src/ui/contacts/mod.rs:1461
+#: app/src/ui/contacts/mod.rs:1460
 msgid "Not contacts yet"
 msgstr "Поки не контакти"
 
-#: app/src/ui/contacts/mod.rs:1463 app/src/ui/contacts/side.rs:104
+#: app/src/ui/contacts/mod.rs:1462 app/src/ui/contacts/side.rs:104
 msgid "Same address"
 msgstr "Та сама адреса"
 
-#: app/src/ui/contacts/mod.rs:1468 app/src/ui/contacts/mod.rs:1481
+#: app/src/ui/contacts/mod.rs:1467 app/src/ui/contacts/mod.rs:1480
 msgid "{count} pair"
 msgid_plural "{count} pairs"
 msgstr[0] "{count} пара"
 msgstr[1] "{count} пари"
 msgstr[2] "{count} пар"
 
-#: app/src/ui/contacts/mod.rs:1476 app/src/ui/contacts/person.rs:984
+#: app/src/ui/contacts/mod.rs:1475 app/src/ui/contacts/person.rs:984
 #: app/src/ui/contacts/side.rs:110
 msgid "Same person"
 msgstr "Та сама людина"
 
-#: app/src/ui/contacts/mod.rs:1575
+#: app/src/ui/contacts/mod.rs:1574
 msgid "{count} contact could not be deleted: {reason}"
 msgid_plural "{count} contacts could not be deleted: {reason}"
 msgstr[0] "Не вдалося видалити {count} контакт: {reason}"
 msgstr[1] "Не вдалося видалити {count} контакти: {reason}"
 msgstr[2] "Не вдалося видалити {count} контактів: {reason}"
 
-#: app/src/ui/contacts/mod.rs:1691
+#: app/src/ui/contacts/mod.rs:1690
 msgid "Discard Contact Changes?"
 msgstr "Відкинути зміни контакту?"
 
-#: app/src/ui/contacts/mod.rs:1692
+#: app/src/ui/contacts/mod.rs:1691
 msgid "Your changes have not been saved to the account."
 msgstr "Ваші зміни не збережено в обліковому записі."
 
-#: app/src/ui/contacts/mod.rs:1695 app/src/ui/mod.rs:337
+#: app/src/ui/contacts/mod.rs:1694 app/src/ui/mod.rs:337
 msgid "Keep Editing"
 msgstr "Продовжити"
 
-#: app/src/ui/contacts/mod.rs:1759
+#: app/src/ui/contacts/mod.rs:1758
 msgid "{name} from {account}"
 msgstr "{name} з {account}"
 
-#: app/src/ui/contacts/mod.rs:1768
+#: app/src/ui/contacts/mod.rs:1767
 msgid "Deleted {list}."
 msgstr "Видалено: {list}."
 
@@ -8882,13 +8882,13 @@ msgstr "Завдання"
 msgid "Due"
 msgstr "Термін"
 
-#: app/src/ui/tasks/make.rs:63 app/src/ui/tasks/mod.rs:1483
+#: app/src/ui/tasks/make.rs:63 app/src/ui/tasks/mod.rs:1487
 #: app/src/ui/tasks/pane.rs:582
 msgid "Tomorrow"
 msgstr "Завтра"
 
-#: app/src/ui/tasks/make.rs:65 app/src/ui/tasks/mod.rs:1486
-#: app/src/ui/tasks/mod.rs:1567 app/src/ui/tasks/pane.rs:594
+#: app/src/ui/tasks/make.rs:65 app/src/ui/tasks/mod.rs:1490
+#: app/src/ui/tasks/mod.rs:1571 app/src/ui/tasks/pane.rs:594
 msgid "No date"
 msgstr "Без дати"
 
@@ -8917,107 +8917,108 @@ msgstr "Задати"
 msgid "Pick a time"
 msgstr "Вибрати час"
 
-#: app/src/ui/tasks/mod.rs:184 app/src/ui/tasks/mod.rs:249
+#: app/src/ui/tasks/mod.rs:186 app/src/ui/tasks/mod.rs:190
+#: app/src/ui/tasks/mod.rs:253
 msgid "Search tasks"
 msgstr "Пошук завдань"
 
-#: app/src/ui/tasks/mod.rs:215
+#: app/src/ui/tasks/mod.rs:219
 msgid "Add a task, such as “Call the bank Friday 10:00 #work”"
 msgstr ""
 "Додайте завдання, наприклад «Зателефонувати в банк у п’ятницю 10:00 #робота»"
 
-#: app/src/ui/tasks/mod.rs:219
+#: app/src/ui/tasks/mod.rs:223
 msgid "Add a task"
 msgstr "Додати завдання"
 
-#: app/src/ui/tasks/mod.rs:235
+#: app/src/ui/tasks/mod.rs:239
 msgid "What was read"
 msgstr "Що розпізнано"
 
-#: app/src/ui/tasks/mod.rs:245
+#: app/src/ui/tasks/mod.rs:249
 msgid "Search tasks and people"
 msgstr "Пошук завдань і людей"
 
-#: app/src/ui/tasks/mod.rs:658
+#: app/src/ui/tasks/mod.rs:662
 msgid "Could not load tasks: {reason}"
 msgstr "Не вдалося завантажити завдання: {reason}"
 
-#: app/src/ui/tasks/mod.rs:812
+#: app/src/ui/tasks/mod.rs:816
 msgid "free from {from} to {to}"
 msgstr "вільно з {from} до {to}"
 
-#: app/src/ui/tasks/mod.rs:831 app/src/ui/tasks/side.rs:59
+#: app/src/ui/tasks/mod.rs:835 app/src/ui/tasks/side.rs:59
 msgid "Upcoming"
 msgstr "Майбутні"
 
-#: app/src/ui/tasks/mod.rs:832 app/src/ui/tasks/side.rs:65
+#: app/src/ui/tasks/mod.rs:836 app/src/ui/tasks/side.rs:65
 msgid "All Tasks"
 msgstr "Усі завдання"
 
-#: app/src/ui/tasks/mod.rs:833 app/src/ui/tasks/side.rs:71
+#: app/src/ui/tasks/mod.rs:837 app/src/ui/tasks/side.rs:71
 msgid "From Mail"
 msgstr "З пошти"
 
-#: app/src/ui/tasks/mod.rs:865
+#: app/src/ui/tasks/mod.rs:869
 msgid "{count} task"
 msgid_plural "{count} tasks"
 msgstr[0] "{count} завдання"
 msgstr[1] "{count} завдання"
 msgstr[2] "{count} завдань"
 
-#: app/src/ui/tasks/mod.rs:886 app/src/ui/tasks/side.rs:296
+#: app/src/ui/tasks/mod.rs:890 app/src/ui/tasks/side.rs:296
 msgid "Rename List"
 msgstr "Перейменувати список"
 
-#: app/src/ui/tasks/mod.rs:887
+#: app/src/ui/tasks/mod.rs:891
 msgid "Change Color"
 msgstr "Змінити колір"
 
-#: app/src/ui/tasks/mod.rs:888
+#: app/src/ui/tasks/mod.rs:892
 msgid "Delete List"
 msgstr "Вилучити список"
 
-#: app/src/ui/tasks/mod.rs:892 app/src/ui/tasks/side.rs:116
+#: app/src/ui/tasks/mod.rs:896 app/src/ui/tasks/side.rs:116
 #: app/src/ui/tasks/side.rs:118 app/src/ui/tasks/side.rs:259
 msgid "New List"
 msgstr "Новий список"
 
-#: app/src/ui/tasks/mod.rs:944
+#: app/src/ui/tasks/mod.rs:948
 msgid "Could not save the task: {reason}"
 msgstr "Не вдалося зберегти завдання: {reason}"
 
-#: app/src/ui/tasks/mod.rs:1076
+#: app/src/ui/tasks/mod.rs:1080
 msgid "Added “{title}”"
 msgstr "Додано завдання «{title}»"
 
-#: app/src/ui/tasks/mod.rs:1160 app/src/ui/window.rs:4916
+#: app/src/ui/tasks/mod.rs:1164 app/src/ui/window.rs:4916
 msgid "Done: “{title}”"
 msgstr "Виконано: «{title}»"
 
-#: app/src/ui/tasks/mod.rs:1308
+#: app/src/ui/tasks/mod.rs:1312
 msgid "Moved {count} task to today"
 msgid_plural "Moved {count} tasks to today"
 msgstr[0] "{count} завдання перенесено на сьогодні"
 msgstr[1] "{count} завдання перенесено на сьогодні"
 msgstr[2] "{count} завдань перенесено на сьогодні"
 
-#: app/src/ui/tasks/mod.rs:1481
+#: app/src/ui/tasks/mod.rs:1485
 msgid "Overdue"
 msgstr "Прострочено"
 
-#: app/src/ui/tasks/mod.rs:1484
+#: app/src/ui/tasks/mod.rs:1488
 msgid "This week"
 msgstr "Цього тижня"
 
-#: app/src/ui/tasks/mod.rs:1485
+#: app/src/ui/tasks/mod.rs:1489
 msgid "Later"
 msgstr "Пізніше"
 
-#: app/src/ui/tasks/mod.rs:1564
+#: app/src/ui/tasks/mod.rs:1568
 msgid "Due {day}"
 msgstr "Строк: {day}"
 
-#: app/src/ui/tasks/mod.rs:1582
+#: app/src/ui/tasks/mod.rs:1586
 msgid "Show Task"
 msgstr "Показати завдання"
 
