@@ -1466,6 +1466,11 @@ pub fn open_connection(path: &Path) -> Result<Connection> {
 /// `open_connection` up to the end of `migrations`, so a test can hand it
 /// one that fails.
 fn open_with(path: &Path, migrations: &[&str]) -> Result<Connection> {
+    // A copy ready to go back means the app stopped while putting it back,
+    // and the store may already lack its log.
+    if beside(path, READY).exists() {
+        finish_restore(path).map_err(|err| StoreError::SafetyCopy(err.to_string()))?;
+    }
     let mut conn = Connection::open(path)?;
     configure(&conn)?;
     conn.pragma_update_and_check(None, "journal_mode", "WAL", |row| row.get::<_, String>(0))?;
@@ -1557,8 +1562,8 @@ fn copy_beside(path: &Path) -> Option<PathBuf> {
 }
 
 /// Copies the store into `copy` as one file, write-ahead log included. A
-/// copy an earlier failed attempt left is the same store, since that
-/// attempt put it back, so it is replaced.
+/// copy an earlier failed attempt left is replaced: that attempt put it
+/// back, or could not and left the store and its log whole.
 fn safety_copy(conn: &Connection, copy: &Path) -> Result<()> {
     let target = copy
         .to_str()
@@ -1569,27 +1574,54 @@ fn safety_copy(conn: &Connection, copy: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Puts `copy` back over the store. The write-ahead log and its index
-/// belong to the store the failed migration left, so they go first.
+/// The name a copy waits under once it is whole and on disk.
+const READY: &str = ".restored";
+
+/// `path` with `suffix` after its whole name.
+fn beside(path: &Path, suffix: &str) -> PathBuf {
+    let mut name = path.as_os_str().to_os_string();
+    name.push(suffix);
+    PathBuf::from(name)
+}
+
+/// Puts `copy` back over the store. It is copied beside the store and
+/// synced before anything of the store goes, so a full disk leaves the
+/// store and its log as they were.
 fn restore(path: &Path, copy: &Path) -> io::Result<()> {
-    for suffix in ["-wal", "-shm"] {
-        let mut side = path.as_os_str().to_os_string();
-        side.push(suffix);
-        remove_if_present(Path::new(&side))?;
+    let aside = beside(path, ".restoring");
+    if let Err(err) = whole_copy(copy, &aside) {
+        // On a full disk the piece written would hold the last space.
+        let _ = remove_if_present(&aside);
+        return Err(err);
     }
-    // Copied beside the store and synced first, then renamed over it: a
-    // copy straight over the store empties it before the bytes are on disk.
-    let mut aside = path.as_os_str().to_os_string();
-    aside.push(".restoring");
-    let aside = PathBuf::from(aside);
-    std::fs::copy(copy, &aside)?;
+    std::fs::rename(&aside, beside(path, READY))?;
+    finish_restore(path)
+}
+
+fn whole_copy(copy: &Path, aside: &Path) -> io::Result<()> {
+    // SQLite would roll a journal an earlier try left into this copy.
+    remove_if_present(&beside(aside, "-journal"))?;
+    std::fs::copy(copy, aside)?;
+    // Before the swap, so an app that stops during it loses no mark.
+    mark_tally_stale(aside).map_err(io::Error::other)?;
     // Windows flushes only a file opened for writing.
     std::fs::OpenOptions::new()
         .write(true)
-        .open(&aside)?
-        .sync_all()?;
-    std::fs::rename(&aside, path)?;
-    mark_tally_stale(path).map_err(io::Error::other)
+        .open(aside)?
+        .sync_all()
+}
+
+/// Swaps the whole copy in for the store. The write-ahead log and its index
+/// belong to the store the failed migration left, so they go first. The
+/// next start does this again if the app stops partway.
+// shortcut: an older version run between the two starts knows nothing of the
+// waiting copy, and what it saved goes when the copy is swapped in; date the
+// copy if people are seen to go back after a failed update.
+fn finish_restore(path: &Path) -> io::Result<()> {
+    for suffix in ["-wal", "-shm"] {
+        remove_if_present(&beside(path, suffix))?;
+    }
+    std::fs::rename(beside(path, READY), path)
 }
 
 /// The copy came from a VACUUM, which may number the messages' rowids

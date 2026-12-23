@@ -1436,7 +1436,7 @@ pub fn calendar_problem(err: &anyhow::Error, again: Option<&Account>) -> String 
                 "The server did not take that user name and password. Where it uses two-step \
                  sign-in, it needs an app password.",
             ),
-            BackendError::Offline(_) => gettext(
+            BackendError::Offline(_) | BackendError::ServerFault(_) => gettext(
                 "Penguin Mail could not reach that server. Check the address and your connection.",
             ),
             // A web page at the address, or no CalDAV there, is refused in

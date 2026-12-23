@@ -1101,7 +1101,7 @@ impl Tasks {
         let (id, forward, back) = (
             after.id,
             store::diff(&before, &after),
-            store::diff(&after, &before),
+            store::undo(&before, &after),
         );
         self.run(
             move |c| store::set(c, id, &forward),
@@ -1286,14 +1286,22 @@ impl Tasks {
             return;
         }
         let count = before.len();
-        let forward: Vec<(i64, Option<NaiveDate>)> =
-            before.iter().map(|t| (t.id, Some(today))).collect();
-        let back: Vec<(i64, Option<NaiveDate>)> = before.iter().map(|t| (t.id, t.due)).collect();
-        let write = |changes: Vec<(i64, Option<NaiveDate>)>| {
+        let (forward, back): (Vec<_>, Vec<_>) = before
+            .iter()
+            .map(|t| {
+                let mut after = t.clone();
+                after.due = Some(today);
+                (
+                    (t.id, store::diff(t, &after)),
+                    (t.id, store::undo(t, &after)),
+                )
+            })
+            .unzip();
+        let write = |changes: Vec<(i64, Vec<store::Field>)>| {
             move |c: &rusqlite::Connection| {
                 changes
                     .iter()
-                    .try_for_each(|(id, due)| store::set(c, *id, &[store::Field::Due(*due)]))
+                    .try_for_each(|(id, fields)| store::set(c, *id, fields))
             }
         };
         self.run(write(forward), move |this, ()| {

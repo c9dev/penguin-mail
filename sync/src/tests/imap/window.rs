@@ -1,7 +1,7 @@
-use super::{adapter, days_ago, fill, message};
+use super::{adapter, days_ago, fake_settings, fill, message, offering};
 use crate::MailBackend;
 use crate::fake::FakeImap;
-use crate::tests::imap_harness;
+use crate::tests::{imap_harness, imap_harness_on};
 
 #[tokio::test]
 async fn the_window_holds_the_inbox_and_recent_mail_under_the_locations_it_was_met_at() {
@@ -268,4 +268,42 @@ async fn a_sparse_uid_mailbox_costs_one_search_not_one_per_window() {
     );
     let searches = h.imap.calls_to("search");
     assert!(searches <= 10, "{searches} searches for 3 messages");
+}
+
+/// The looks after the first sync ask no more of such a mailbox, whether the
+/// server names what changed or leaves the flags to be compared.
+#[tokio::test]
+async fn a_look_at_a_sparse_uid_mailbox_costs_a_few_commands() {
+    for condstore in [true, false] {
+        let imap = offering(|c| {
+            c.qresync = false;
+            c.condstore = condstore;
+        });
+        // Years of mail lie between the first UID and the last.
+        for (n, uid) in [1_520_000_000, 1_600_000_000, 1_657_256_601]
+            .into_iter()
+            .enumerate()
+        {
+            imap.with(|s| s.mailbox_mut("INBOX").uidnext = uid);
+            imap.deliver_flagged(
+                "INBOX",
+                &message(&format!("s{n}"), "Sparse", ""),
+                &["\\Seen"],
+                days_ago(1),
+            );
+        }
+        let h = imap_harness_on(imap, fake_settings()).await;
+        h.bootstrap().await;
+        h.sync.incremental().await.unwrap();
+        h.imap
+            .set_flags("INBOX", 1_657_256_601, &["\\Seen", "\\Flagged"]);
+
+        h.sync.incremental().await.unwrap();
+
+        // The fake keeps the last thousand, which the windows filled.
+        let calls = h.imap.calls().len();
+        assert!(calls < 200, "{calls} commands, condstore {condstore}");
+        let kept = h.stored("INBOX/1001/1657256601").await.unwrap();
+        assert!(kept.is_flagged(), "condstore {condstore}");
+    }
 }

@@ -60,6 +60,12 @@
             inherit package;
             command = ''env HOME="$TMPDIR" penguin-mail --version'';
           };
+          # The icons come with the package, not from the system it runs on.
+          icons = pkgs.runCommand "penguin-mail-icons" { } ''
+            test -d ${pkgs.adwaita-icon-theme}/share/icons/Adwaita/symbolic
+            grep -qaF ${pkgs.adwaita-icon-theme}/share ${package}/bin/penguin-mail
+            touch $out
+          '';
         }
       );
 

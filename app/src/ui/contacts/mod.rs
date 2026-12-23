@@ -1657,6 +1657,13 @@ impl Contacts {
         self.leave_form_or(then, |this| this.draw_list());
     }
 
+    /// Whether a form is open with something typed that is not saved. The
+    /// mark for typed text outlives the form it was set by, so alone it
+    /// says nothing.
+    pub fn has_unsaved_form(&self) -> bool {
+        self.form_dirty.get() && matches!(self.state.borrow().pane, Some(Pane::Edit(_) | Pane::New))
+    }
+
     /// Whether the person lets go of the open form: true at once when it
     /// holds nothing unsaved, else after the question.
     pub async fn may_leave_form(self: &Rc<Self>) -> bool {
@@ -1679,8 +1686,7 @@ impl Contacts {
         then: impl FnOnce(&Rc<Self>) + 'static,
         stay: impl FnOnce(&Rc<Self>) + 'static,
     ) {
-        let editing = matches!(self.state.borrow().pane, Some(Pane::Edit(_) | Pane::New));
-        if !editing || !self.form_dirty.get() {
+        if !self.has_unsaved_form() {
             return then(self);
         }
         let dialog = adw::AlertDialog::new(
@@ -1872,5 +1878,10 @@ pub(crate) mod checks {
         fixes::spin(std::time::Duration::from_millis(300));
         assert!(win.window.is_visible(), "the window went with the form");
         assert!(win.window.visible_dialog().is_some(), "no question is up");
+        // Once saved, the pane goes back to the contact and nothing is left
+        // to ask about, or Quit would ask itself again without end.
+        win.contacts.state.borrow_mut().pane = Some(Pane::View);
+        assert!(win.contacts.form_dirty.get());
+        assert!(!win.contacts.has_unsaved_form());
     }
 }

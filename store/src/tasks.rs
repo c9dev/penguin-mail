@@ -514,6 +514,11 @@ pub enum Field {
     List(i64),
     DoneOnReply(bool),
     Steps(Vec<Step>),
+    /// What a new date, reminder or repeat clears, for Undo to put back.
+    Kept {
+        repeat_from: Option<NaiveDate>,
+        reminded: Option<NaiveDate>,
+    },
 }
 
 /// The fields in which `after` differs from `before`, with `after`'s values.
@@ -544,6 +549,22 @@ pub fn diff(before: &Task, after: &Task) -> Vec<Field> {
         found.push(Field::Steps(after.steps.clone()));
     }
     found
+}
+
+/// The fields that take the change from `before` to `after` back.
+pub fn undo(before: &Task, after: &Task) -> Vec<Field> {
+    let mut back = diff(after, before);
+    if back
+        .iter()
+        .any(|f| matches!(f, Field::Due(_) | Field::Remind(_) | Field::Repeat(_)))
+    {
+        // Last, since each of those clears these when written.
+        back.push(Field::Kept {
+            repeat_from: before.repeat_from,
+            reminded: before.reminded,
+        });
+    }
+    back
 }
 
 /// Writes `fields` to task `id` and nothing else. A task ticked in the
@@ -577,6 +598,13 @@ pub fn set(conn: &Connection, id: i64, fields: &[Field]) -> Result<()> {
             Field::DoneOnReply(on) => conn.execute(
                 "UPDATE tasks SET done_on_reply = ?2 WHERE id = ?1",
                 params![id, on],
+            )?,
+            Field::Kept {
+                repeat_from,
+                reminded,
+            } => conn.execute(
+                "UPDATE tasks SET repeat_from = ?2, reminded = ?3 WHERE id = ?1",
+                params![id, day(repeat_from), day(reminded)],
             )?,
             Field::Steps(steps) => {
                 conn.execute("DELETE FROM task_steps WHERE task_id = ?1", params![id])?;

@@ -1763,6 +1763,7 @@ impl App {
         if let Some(window) = self.window() {
             window.contacts.send_held_deletes();
             window.tasks.commit_pane();
+            window.tasks.commit_step();
         }
         // A copy that restarted into the tray has no window and has not
         // started GTK, which panics when asked for its windows.
@@ -1814,7 +1815,7 @@ impl App {
                 .window
                 .borrow()
                 .as_ref()
-                .is_some_and(|window| window.contacts.form_dirty.get())
+                .is_some_and(|window| window.contacts.has_unsaved_form())
     }
 
     /// Whether the person has anything unfinished open: what quitting asks
@@ -1868,7 +1869,7 @@ impl App {
             .as_ref()
             .map(|w| Rc::clone(&w.contacts));
         match form {
-            Some(contacts) if contacts.form_dirty.get() => {
+            Some(contacts) if contacts.has_unsaved_form() => {
                 self.show_window();
                 contacts.may_leave_form().await
             }

@@ -1651,6 +1651,15 @@ impl ConversationView {
         self.loading.set(self.loading.get() + 1);
     }
 
+    /// Drops a thread on its way in, unless it is the one on screen being
+    /// read again.
+    pub fn stop_loading_another(&self) {
+        if self.loading_target().is_some_and(|t| !self.is_showing(&t)) {
+            self.stop_loading();
+            *self.loading_for.borrow_mut() = None;
+        }
+    }
+
     /// Whether `target` is what the view shows now: the same account and
     /// thread, and the same one message when it shows one.
     pub fn is_showing(&self, target: &Target) -> bool {

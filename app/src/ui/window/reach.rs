@@ -52,6 +52,16 @@ impl Open {
 }
 
 impl Reach {
+    /// One row of the list showing `mailbox`, selected or not.
+    pub(super) fn row(row: &ThreadSummary, mailbox: Mailbox) -> Reach {
+        Reach {
+            targets: vec![Target::from_row(row)],
+            marks: Marks::from_row(row),
+            muted: row.muted,
+            mailbox,
+        }
+    }
+
     /// Several selected rows win over the open conversation, which shows
     /// only one of them. With one row or none selected, the open
     /// conversation stands for the selection, and a lone row counts when
@@ -333,6 +343,20 @@ mod tests {
             }
         );
         assert!(reach.muted);
+    }
+
+    #[test]
+    fn a_row_reaches_itself_with_its_own_marks() {
+        let reach = Reach::row(&row("b", true, true, false), inbox());
+        assert_eq!(reach.targets, vec![Target::thread(1, "b")]);
+        assert_eq!(
+            reach.marks,
+            Marks {
+                unread: true,
+                flagged: true
+            }
+        );
+        assert!(!reach.muted);
     }
 
     #[test]

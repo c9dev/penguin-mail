@@ -190,6 +190,25 @@ fn the_calendar_and_the_badge_read_by_day() {
 }
 
 #[test]
+fn undoing_a_date_keeps_the_day_a_repeat_counts_from_and_the_reminder_shown() {
+    let conn = mailrs_store::open_in_memory().unwrap();
+    let home = list(&conn, "Home");
+    let mut task = Task::new(home, "Rent", 1);
+    task.due = Some(day(28));
+    task.repeat = Some(tasks::Repeat::Monthly);
+    task.repeat_from = Some(day(31));
+    task.reminded = Some(day(28));
+    let id = tasks::save(&conn, &task).unwrap();
+    let before = tasks::tasks(&conn).unwrap().pop().unwrap();
+    let mut moved = before.clone();
+    moved.due = Some(day(29));
+    tasks::set(&conn, id, &tasks::diff(&before, &moved)).unwrap();
+    assert_eq!(tasks::tasks(&conn).unwrap()[0].repeat_from, None);
+    tasks::set(&conn, id, &tasks::undo(&before, &moved)).unwrap();
+    assert_eq!(tasks::tasks(&conn).unwrap().pop().unwrap(), before);
+}
+
+#[test]
 fn undo_puts_back_only_the_field_a_change_touched() {
     let conn = mailrs_store::open_in_memory().unwrap();
     let home = list(&conn, "Home");

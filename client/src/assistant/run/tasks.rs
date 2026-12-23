@@ -241,7 +241,7 @@ impl<A: Accounts> Tools<A> {
                 // Only the fields that changed are written, and Undo puts
                 // back only those, as a change on the Tasks page does.
                 let (forward, back): (Vec<Field>, _) =
-                    (store::diff(&before, &after), store::diff(&after, &before));
+                    (store::diff(&before, &after), store::undo(&before, &after));
                 let mut undo = Vec::new();
                 if !forward.is_empty() {
                     store::set(c, id, &forward)?;
@@ -249,6 +249,10 @@ impl<A: Accounts> Tools<A> {
                 }
                 match (done, before.done_at) {
                     (Some(true), _) => {
+                        // A new date or repeat starts the count afresh.
+                        if (after.due, after.repeat) != (before.due, before.repeat) {
+                            after.repeat_from = None;
+                        }
                         let next = repeat::next_copy(&after, today);
                         let ticked = store::tick(c, id, now, next)?;
                         undo.push(Undo::Untick(id, ticked.next.map(Box::new)));

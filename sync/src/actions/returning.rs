@@ -6,7 +6,11 @@ use mailrs_domain::{EpochMillis, MailSet, MessageMeta, Role, Target};
 use mailrs_store::{messages, reminders};
 
 use super::MailActions;
-use crate::{Accounts, SyncError, TriageAction};
+use crate::{Accounts, BackendError, SyncError, TriageAction};
+
+/// How long past its hour a reminder waits for a conversation this computer
+/// lacks. Two weeks covers a computer left off and a slow first load.
+const GIVE_UP_AFTER: EpochMillis = 14 * 24 * 60 * 60 * 1000;
 
 /// A conversation its reminder brought back.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -21,7 +25,8 @@ impl<A: Accounts> MailActions<A> {
     /// Puts each conversation whose reminder is due by `now` back in the
     /// inbox, unread, and drops the reminder. A conversation whose account
     /// is not syncing, or that Gmail would not take back, keeps its
-    /// reminder and comes back on a later pass.
+    /// reminder and comes back on a later pass. One whose conversation is
+    /// neither here nor on the server goes [`GIVE_UP_AFTER`] its hour.
     pub async fn return_due(&self, now: EpochMillis) -> Result<Vec<Returned>, SyncError> {
         let due = self.db.read(move |c| reminders::due(c, now)).await?;
         let back = TriageAction::Relabel {
@@ -38,16 +43,8 @@ impl<A: Accounts> MailActions<A> {
             let target = Target::thread(item.account_id, &item.thread_id);
             let archive = MailSet::Role(Role::Archive);
             let returning = sync.triage_all(std::slice::from_ref(&target), &back, Some(&archive));
-            let applied = match returning.await {
-                Ok(applied) => applied,
-                Err(err) => {
-                    tracing::warn!(error = %err, "a reminder could not return its conversation; will retry");
-                    continue;
-                }
-            };
+            let outcome = returning.await;
             let (account_id, thread) = (item.account_id, item.thread_id);
-            // Nothing changed and the store has no such conversation: the
-            // reminder has nothing to bring back yet, so it stays.
             let held = {
                 let thread = thread.clone();
                 self.db
@@ -56,7 +53,25 @@ impl<A: Accounts> MailActions<A> {
                     .map(|found| !found.is_empty())
                     .unwrap_or(true)
             };
-            if applied.is_empty() && !held {
+            // Nothing changed and the store has no such conversation: the
+            // reminder has nothing to bring back yet, so it stays a while.
+            let lost = !held
+                && match &outcome {
+                    Ok(applied) => applied.is_empty(),
+                    Err(err) => matches!(err, SyncError::Backend(BackendError::NotFound)),
+                };
+            if lost && now - item.remind_at > GIVE_UP_AFTER {
+                tracing::warn!("a reminder's conversation never came back; dropping the reminder");
+                self.db
+                    .write(move |c| reminders::remove(c, account_id, &thread))
+                    .await?;
+                continue;
+            }
+            if let Err(err) = outcome {
+                tracing::warn!(error = %err, "a reminder could not return its conversation; will retry");
+                continue;
+            }
+            if lost {
                 tracing::warn!(
                     "a reminder came due for a conversation this computer lacks; will retry"
                 );

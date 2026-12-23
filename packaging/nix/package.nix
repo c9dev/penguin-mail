@@ -104,6 +104,8 @@ rustPlatform.buildRustPackage {
         bubblewrap
       ]
     })
+    # The hook adds no icon theme, and the app draws most icons from Adwaita.
+    gappsWrapperArgs+=(--prefix XDG_DATA_DIRS : ${adwaita-icon-theme}/share)
     gappsWrapperArgs+=(--set-default SSL_CERT_FILE ${cacert}/etc/ssl/certs/ca-bundle.crt)
   '';
 

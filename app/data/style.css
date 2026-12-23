@@ -163,6 +163,24 @@ row.account-heading { transition: background-color 120ms ease, color 120ms ease;
   background: alpha(currentColor, 0.1); opacity: 0.8;
 }
 .thread-row .marker { opacity: 0.55; }
+/* Move to Trash and Flag, in the date's place while the pointer is over the
+   row. The negative margin keeps them from making the line taller. The
+   trash can fills more of its box than the row's other marks. */
+.thread-row .row-end { min-width: 42px; }
+.thread-row .row-buttons { margin: -6px 0; }
+.thread-row .row-button {
+  min-width: 20px; min-height: 20px; padding: 0; border-radius: 5px;
+  -gtk-icon-size: 14px;
+}
+.thread-row .row-button.trash { -gtk-icon-size: 13px; }
+.thread-row .row-button:not(:hover) { opacity: 0.55; }
+.thread-row .row-button.flag-red,
+.thread-row .row-button.flag-orange,
+.thread-row .row-button.flag-yellow,
+.thread-row .row-button.flag-green,
+.thread-row .row-button.flag-blue,
+.thread-row .row-button.flag-purple,
+.thread-row .row-button.flag-gray { opacity: 1; }
 .thread-row .starred.marker { opacity: 1; }
 .thread-row .invite.marker { color: var(--accent-color); opacity: 1; }
 /* A booking's mark takes the invitation's place, in the accent and, on

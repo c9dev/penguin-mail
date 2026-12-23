@@ -408,9 +408,7 @@ async fn the_keywords_to_compare_come_a_window_at_a_time() {
     );
 }
 
-/// A change in a later window reaches the store: the engine asks for
-/// every window of the comparison, here an empty one below the Inbox's
-/// UIDs and the one that holds them.
+/// A change past the first 50,000 UIDs reaches the store.
 #[tokio::test]
 async fn with_neither_a_change_past_the_first_window_reaches_the_store() {
     let imap = offering(|c| {
