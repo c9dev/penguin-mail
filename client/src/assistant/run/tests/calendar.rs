@@ -251,6 +251,26 @@ async fn a_delete_question_names_the_stored_event_not_the_models_title() {
 }
 
 #[tokio::test]
+async fn an_event_with_no_length_can_be_renamed() {
+    let h = harness().await;
+    let made = kite_day(&h, monday()).await;
+    let id = made["created"]["id"].as_str().expect("an id").to_string();
+    h.db.write(|c| {
+        c.execute("UPDATE events SET ends_at = starts_at", [])
+            .map_err(Into::into)
+    })
+    .await
+    .expect("the event is stored");
+    let changed = h
+        .ok(
+            "update_event",
+            json!({"id": id, "current_title": "Kite day", "title": "Kite call"}),
+        )
+        .await;
+    assert_eq!(changed["updated"]["title"], "Kite call");
+}
+
+#[tokio::test]
 async fn an_event_changes_and_goes_once_the_user_agrees() {
     let h = harness().await;
     let day = monday();

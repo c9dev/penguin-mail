@@ -16,7 +16,7 @@ use mailrs_domain::calendar::{Access, Calendar};
 use mailrs_store::calendar as store;
 use mailrs_store::calendar_list as store_list;
 
-use super::{CalendarCopy, TurnedDown, holds_the_queue};
+use super::{CalendarCopy, Queue, TurnedDown, holds_the_queue};
 use crate::settings::Permitted;
 use crate::{Accounts, AnyCalendar, BackendError, CalendarService, SyncError, Withheld};
 
@@ -338,7 +338,8 @@ impl<A: Accounts> CalendarCopy<A> {
             .await?
         {
             let seq = queued.seq;
-            match calendar.edit_list(&queued.calendar, &queued.edit).await {
+            let answer = calendar.edit_list(&queued.calendar, &queued.edit).await;
+            match self.count_fault(Queue::List, seq, answer) {
                 Ok(answer) => {
                     let (local, edit) = (queued.calendar.clone(), queued.edit.clone());
                     self.db

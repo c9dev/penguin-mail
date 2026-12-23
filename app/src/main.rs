@@ -344,7 +344,7 @@ fn main() -> glib::ExitCode {
     // Wayland and X11 name the window after the program; matching the
     // desktop entry lets the dock show the right icon.
     glib::set_prgname(Some(if demo { DEMO_ID } else { APP_ID }));
-    #[cfg(target_os = "macos")]
+    // Notifications carry this name. Without it GLib sends the one above.
     glib::set_application_name(&gettext("Penguin Mail"));
     // Linux starts GTK only when a window is needed. macOS needs
     // GtkApplication to own the native menu and route its actions.

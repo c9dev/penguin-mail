@@ -306,10 +306,12 @@ fn classify(err: &SyncError, password: bool) -> Failure {
             state: AccountState::NeedsCertificate,
             retry_after: None,
         },
-        SyncError::Backend(BackendError::Offline(_)) => Failure::Retry {
-            state: AccountState::Offline,
-            retry_after: None,
-        },
+        SyncError::Backend(BackendError::Offline(_) | BackendError::ServerFault(_)) => {
+            Failure::Retry {
+                state: AccountState::Offline,
+                retry_after: None,
+            }
+        }
         SyncError::Backend(BackendError::DownloadLimit) => Failure::Retry {
             state: AccountState::DownloadLimit,
             retry_after: Some(crate::error::DOWNLOAD_LIMIT_WAIT),

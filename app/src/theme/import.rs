@@ -136,11 +136,11 @@ fn strip_jsonc(text: &str) -> String {
             }
             i += 2;
             continue;
-        } else if c == ',' {
-            let next = chars[i + 1..].iter().find(|c| !c.is_whitespace());
-            if !matches!(next, Some('}' | ']')) {
-                out.push(c);
-            }
+        } else if matches!(c, '}' | ']') {
+            // Only here are the comments after a last comma gone too.
+            let kept = out.trim_end();
+            out.truncate(kept.strip_suffix(',').unwrap_or(kept).len());
+            out.push(c);
         } else {
             out.push(c);
         }
@@ -387,6 +387,13 @@ mod tests {
             t.colors.accent_color, "#89b4fa",
             "focusBorder without its alpha"
         );
+    }
+
+    #[test]
+    fn a_comment_after_the_last_comma_goes_with_it() {
+        let text = "{\"a\": [1, 2, // two\n ], \"b\": \"x, ]\", /* end */ }";
+        let read: serde_json::Value = serde_json::from_str(&strip_jsonc(text)).unwrap();
+        assert_eq!(read, serde_json::json!({"a": [1, 2], "b": "x, ]"}));
     }
 
     #[test]

@@ -160,6 +160,8 @@ pub struct MainWindow {
     /// Preferences while it is open, so another press brings it back
     /// rather than stacking a second one.
     preferences: RefCell<Option<Rc<super::preferences::dialog::Dialog>>>,
+    /// The keyring notice while there is no account, and so no bell.
+    keyring_banner: adw::Banner,
     stack: gtk::Stack,
     split: adw::OverlaySplitView,
     /// The mail's list and conversation, or the calendar, beside the
@@ -1115,6 +1117,14 @@ impl MainWindow {
             stack.add_named(&room, Some("mail"));
             stack.add_named(&first_page, Some("first-account"));
             let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
+            // The bell sits in the mail list, which the first-account page has
+            // not got, so there the keyring notice goes across the top.
+            let keyring_banner = adw::Banner::builder()
+                .use_markup(true)
+                .title(crate::keyring_plug::notice_markup())
+                .button_label(gettext("Copy Command"))
+                .build();
+            content.append(&keyring_banner);
             content.append(&stack);
             stack.set_vexpand(true);
             let toasts = adw::ToastOverlay::new();
@@ -1207,6 +1217,7 @@ impl MainWindow {
                 contacts,
                 tasks,
                 preferences: RefCell::new(None),
+                keyring_banner,
                 stack,
                 split,
                 spaces,
@@ -1479,6 +1490,12 @@ impl MainWindow {
         window.refresh_accounts(Reload::Yes);
         window.reload_image_senders();
         window.check_keyring_plug();
+        let weak = Rc::downgrade(&window);
+        window.keyring_banner.connect_button_clicked(move |_| {
+            if let Some(win) = weak.upgrade() {
+                win.press_notice(notices::Act::CopyCommand);
+            }
+        });
         // Copies another program opened in an earlier run have had their
         // chance; nothing else deletes them.
         // The handle is dropped; the sweep runs on to the end regardless.
@@ -1640,6 +1657,7 @@ impl MainWindow {
             "mail"
         };
         self.stack.set_visible_child_name(page);
+        self.show_keyring_banner();
         let live: HashSet<AccountId> = data.iter().map(|(a, _)| a.id).collect();
         // Any account can need to sign in again, a calendar account too.
         let linked = data.iter().any(|(a, _)| {
@@ -2090,10 +2108,13 @@ impl MainWindow {
 
     fn open_thread(self: &Rc<Self>, summary: ThreadSummary) {
         self.nav.set_show_content(true);
+        self.follow_sender_actions(summary.account_id);
         if self.conversation.is_showing_row(&summary) {
+            // Coming back before another one loaded: drop that one, or the
+            // next key would reach it.
+            self.conversation.stop_loading_another();
             return;
         }
-        self.follow_sender_actions(summary.account_id);
         self.load_into(Rc::clone(&self.conversation), summary);
         self.refresh_task_strips();
     }
@@ -4250,7 +4271,7 @@ impl MainWindow {
             // A contact form with unsaved changes asks before the window
             // takes it along, as it does for each other way out of it.
             if let Some(win) = weak.upgrade()
-                && win.contacts.form_dirty.get()
+                && win.contacts.has_unsaved_form()
             {
                 let window = win.window.clone();
                 win.contacts.leave_form(move |contacts| {

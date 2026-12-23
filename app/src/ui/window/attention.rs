@@ -14,6 +14,7 @@ impl MainWindow {
     /// Draws the bell, its popover and the urgent cards from the notices,
     /// unless they are what was drawn last.
     pub(super) fn redraw_notices(self: &Rc<Self>) {
+        self.show_keyring_banner();
         // The borrow ends before any widget is touched.
         let drawn = self.notices.borrow_mut().changed();
         let Some(items) = drawn else { return };
@@ -24,6 +25,16 @@ impl MainWindow {
             }
         });
         self.list.bell.show(&items, &on);
+    }
+
+    /// Shows the keyring notice across the window while no account is there.
+    pub(super) fn show_keyring_banner(&self) {
+        let wanted = self
+            .notices
+            .borrow()
+            .holds(crate::ui::notices::Kind::Keyring);
+        let first = self.stack.visible_child_name().as_deref() == Some("first-account");
+        self.keyring_banner.set_revealed(wanted && first);
     }
 
     fn notice_event(self: &Rc<Self>, event: Event) {
@@ -43,7 +54,7 @@ impl MainWindow {
         }
     }
 
-    fn press_notice(self: &Rc<Self>, act: Act) {
+    pub(super) fn press_notice(self: &Rc<Self>, act: Act) {
         match act {
             Act::Action(name) => {
                 if let Err(err) = self.window.activate_action(name, None) {
