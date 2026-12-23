@@ -214,7 +214,7 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
     pub(super) fn spans(&self, mailbox: &str, from: u32, to: u32) -> Vec<RangeInclusive<u32>> {
         let from = from.max(1);
         match self.fits_one_answer(mailbox) && to >= from {
-            true => vec![from..=to],
+            true => std::iter::once(from..=to).collect(),
             false => windows(from, to).collect(),
         }
     }
