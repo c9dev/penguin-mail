@@ -113,7 +113,7 @@ struct TimedCardView: View {
             .frame(width: size.width, height: size.height)
             .opacity(opacity(landed))
             .offset(x: place.x, y: place.y)
-            .highPriorityGesture(gesture, isEnabled: card.block.movable)
+            .highPriorityGesture(gesture, isEnabled: model.draggable(card.block))
             .animation(drag == nil ? .snappy(duration: 0.18) : nil, value: landed)
             .zIndex(drag == nil ? 0 : 1)
     }
@@ -210,7 +210,7 @@ struct StripCardView: View {
         EventBlockView(block: block, open: open)
             .frame(width: size.width + stretch.1, height: size.height)
             .offset(x: origin.x + stretch.0, y: origin.y)
-            .highPriorityGesture(gesture, isEnabled: block.movable)
+            .highPriorityGesture(gesture, isEnabled: model.draggable(block))
             .zIndex(dragging ? 1 : 0)
             .animation(dragging ? nil : .snappy(duration: 0.18), value: days)
     }

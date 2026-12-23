@@ -194,6 +194,13 @@ extension CalendarModel {
         landed[spot] = to
     }
 
+    /// Whether a drag may take hold of the card. One still on its way from a
+    /// drop or a nudge waits: its event is at the old time until Rust has
+    /// written the new one, and a drag would start from there.
+    public func draggable(_ block: EventBlockData) -> Bool {
+        block.movable && landed[block.spot] == nil
+    }
+
     /// Gives the block the keyboard focus, for the keys that nudge it.
     public func focus(_ spot: EventSpotData?) { focused = spot }
 

@@ -38,6 +38,7 @@ struct EventDragTests {
         let moving = Task { await model.move(block.spot, to: to) }
         try await until("Rust's question") { main.eventChanges.question != nil }
         #expect(model.landed[block.spot] == to, "the card stays where it landed while Rust asks")
+        #expect(!model.draggable(block), "a second drag would start from the old time")
         let question = try #require(main.eventChanges.question)
         await main.eventChanges.answer(question.defaultResponse)
         #expect(await moving.value == .done)
@@ -45,6 +46,8 @@ struct EventDragTests {
             model.page?.timed.contains { $0.block.title == "Dentist" && $0.block.spot.start == to.start } == true
         }
         #expect(model.landed.isEmpty, "the page draws it there now")
+        let there = try #require(model.page?.timed.first { $0.block.title == "Dentist" && $0.block.spot.start == to.start })
+        #expect(model.draggable(there.block))
         try await until("the offer") { main.eventChanges.offer != nil }
     }
 
