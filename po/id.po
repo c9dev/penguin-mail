@@ -259,48 +259,6 @@ msgstr "Tema yang diimpor"
 msgid "The file is too large"
 msgstr "Berkas terlalu besar"
 
-#: app/src/tray.rs:231 app/src/ui/sidebar.rs:2615
-msgid "Mark All as Read"
-msgstr "Tandai Semua Sudah Dibaca"
-
-#: app/src/tray.rs:235
-msgid "Open Penguin Mail"
-msgstr "Buka Penguin Mail"
-
-#: app/src/tray.rs:236 app/src/ui/composer/mod.rs:455
-#: app/src/ui/composer/mod.rs:816 app/src/ui/composer/mod.rs:1867
-#: app/src/ui/contact_card.rs:170 app/src/ui/contacts/person.rs:300
-#: app/src/ui/contacts/person.rs:305 app/src/ui/contacts/person.rs:308
-#: app/src/ui/thread_list.rs:657
-msgid "New Message"
-msgstr "Pesan Baru"
-
-#: app/src/tray.rs:237 app/src/ui/sidebar.rs:2916 app/src/ui/window.rs:3830
-msgid "Check for Mail"
-msgstr "Periksa Email"
-
-#: app/src/tray.rs:242 app/src/update/mod.rs:111
-msgid "Install Update {version}"
-msgstr "Pasang Pembaruan {version}"
-
-#: app/src/tray.rs:248
-msgid "What's New in {version}"
-msgstr "Yang Baru di {version}"
-
-#: app/src/tray.rs:253 app/src/ui/about.rs:196 app/src/ui/about.rs:313
-#: app/src/ui/about.rs:321 app/src/ui/about.rs:328
-#: app/src/ui/preferences.rs:1364 app/src/update/mod.rs:121
-msgid "Check for Updates"
-msgstr "Periksa Pembaruan"
-
-#: app/src/tray.rs:258 app/src/ui/window.rs:3852
-msgid "Quit"
-msgstr "Keluar"
-
-#: app/src/tray.rs:270 app/src/tray.rs:329 app/src/tray/windows.rs:179
-msgid "Penguin Mail: {summary}"
-msgstr "Penguin Mail: {summary}"
-
 #: app/src/ui/about.rs:21
 msgid "Icon Sets"
 msgstr "Set Ikon"
@@ -316,6 +274,12 @@ msgstr ""
 #: app/src/ui/about.rs:72 app/src/ui/about.rs:262
 msgid "Credits"
 msgstr "Kredit"
+
+#: app/src/ui/about.rs:196 app/src/ui/about.rs:313 app/src/ui/about.rs:321
+#: app/src/ui/about.rs:328 app/src/ui/preferences.rs:1364
+#: app/src/update/mod.rs:121
+msgid "Check for Updates"
+msgstr "Periksa Pembaruan"
 
 #: app/src/ui/about.rs:263
 msgid "Icon sets and their licenses"
@@ -805,7 +769,7 @@ msgid "Detach"
 msgstr "Pisahkan"
 
 #: app/src/ui/assistant.rs:118 app/src/ui/key_import.rs:184
-#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5012
+#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5014
 #: app/src/ui/window/cards.rs:373
 msgid "Close"
 msgstr "Tutup"
@@ -2327,6 +2291,13 @@ msgstr "Enkripsi"
 #: app/src/ui/composer/mod.rs:177
 msgid "Request Read Receipt"
 msgstr "Minta Konfirmasi Baca"
+
+#: app/src/ui/composer/mod.rs:455 app/src/ui/composer/mod.rs:816
+#: app/src/ui/composer/mod.rs:1867 app/src/ui/contact_card.rs:170
+#: app/src/ui/contacts/person.rs:300 app/src/ui/contacts/person.rs:305
+#: app/src/ui/contacts/person.rs:308 app/src/ui/thread_list.rs:657
+msgid "New Message"
+msgstr "Pesan Baru"
 
 #: app/src/ui/composer/mod.rs:464 app/src/ui/conversation.rs:1846
 msgid "Choose a Time…"
@@ -5270,6 +5241,10 @@ msgstr "Pindahkan ke Atas"
 msgid "Move Down"
 msgstr "Pindahkan ke Bawah"
 
+#: app/src/ui/sidebar.rs:2615
+msgid "Mark All as Read"
+msgstr "Tandai Semua Sudah Dibaca"
+
 #: app/src/ui/sidebar.rs:2651
 msgid "Unmute Notifications"
 msgstr "Bunyikan Kembali Notifikasi"
@@ -5309,6 +5284,10 @@ msgstr "Di komputer ini. Tampilkan atau sembunyikan kotak surat akun ini"
 #: app/src/ui/sidebar.rs:2845
 msgid "Show or hide this account's mailboxes"
 msgstr "Tampilkan atau sembunyikan kotak surat akun ini"
+
+#: app/src/ui/sidebar.rs:2916 app/src/ui/window.rs:3830
+msgid "Check for Mail"
+msgstr "Periksa Email"
 
 #: app/src/ui/sidebar.rs:2921
 msgid "Manage Folders…"
@@ -6264,6 +6243,10 @@ msgstr "Pintasan Papan Ketik"
 msgid "Donate"
 msgstr "Donasi"
 
+#: app/src/ui/window.rs:3852
+msgid "Quit"
+msgstr "Keluar"
+
 #: app/src/ui/window.rs:3858 app/src/ui/window.rs:3860
 msgid "Main Menu"
 msgstr "Menu Utama"
@@ -6293,23 +6276,23 @@ msgstr "Kalender dan kontak {account} telah terhubung."
 msgid "Open a message from the person first"
 msgstr "Buka pesan dari orang tersebut terlebih dahulu"
 
-#: app/src/ui/window.rs:4894
+#: app/src/ui/window.rs:4896
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail menampilkan bahasa baru setelah dimulai ulang"
 
-#: app/src/ui/window.rs:4896 app/src/update/mod.rs:143
+#: app/src/ui/window.rs:4898 app/src/update/mod.rs:143
 msgid "Restart"
 msgstr "Mulai Ulang"
 
-#: app/src/ui/window.rs:4961
+#: app/src/ui/window.rs:4963
 msgid "Show Rules"
 msgstr "Tampilkan Aturan"
 
-#: app/src/ui/window.rs:4987
+#: app/src/ui/window.rs:4989
 msgid "Messages That Will Not Download"
 msgstr "Pesan yang Tidak Dapat Diunduh"
 
-#: app/src/ui/window.rs:4989
+#: app/src/ui/window.rs:4991
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -6656,6 +6639,10 @@ msgstr "Tautan disalin tanpa pelacak"
 #: app/src/ui/window/spaces.rs:260
 msgid "Show Event"
 msgstr "Tampilkan Acara"
+
+#: app/src/update/mod.rs:111
+msgid "Install Update {version}"
+msgstr "Pasang Pembaruan {version}"
 
 #: app/src/update/mod.rs:116
 msgid "Installing Update…"
@@ -13828,6 +13815,16 @@ msgstr ", "
 msgid "{time}, {days}"
 msgstr "{time}, {days}"
 
+#: client/src/preferences/pane.rs:648
+#, fuzzy
+#| msgid "Top Bar Icon"
+msgid "Menu Bar Icon"
+msgstr "Ikon Bilah Atas"
+
+#: client/src/preferences/pane.rs:649
+msgid "Shows unread mail and the next event"
+msgstr ""
+
 #: client/src/preferences/protection.rs:45
 msgid ""
 "Penguin Mail signs and encrypts through {programs}, which holds your keys "
@@ -13854,7 +13851,13 @@ msgstr "Tidak dapat meminta gpgsm: {reason}"
 msgid "Holidays"
 msgstr "Hari Raya"
 
-#: client/src/preferences/search.rs:112
+#: client/src/preferences/search.rs:101
+#, fuzzy
+#| msgid "Start in the Tray at Login"
+msgid "Start at Login"
+msgstr "Mulai di Baki Saat Masuk"
+
+#: client/src/preferences/search.rs:114
 msgid "Rules"
 msgstr "Aturan"
 
@@ -15914,237 +15917,237 @@ msgstr "Ditemukan di {host}. Gunakan?"
 msgid "{host} refused the login: {reason}"
 msgstr "{host} menolak masuk: {reason}"
 
-#: client/src/settings/mod.rs:339
+#: client/src/settings/mod.rs:341
 msgid "Local Server"
 msgstr "Server Lokal"
 
-#: client/src/settings/mod.rs:340
+#: client/src/settings/mod.rs:342
 msgid "Anthropic API"
 msgstr "API Anthropic"
 
-#: client/src/settings/mod.rs:341
+#: client/src/settings/mod.rs:343
 msgid "Claude Subscription"
 msgstr "Langganan Claude"
 
-#: client/src/settings/mod.rs:345
+#: client/src/settings/mod.rs:347
 msgid "API Key"
 msgstr "Kunci API"
 
 #. The assistant's running label says "Unsubscribing" too, and
 #. means the act rather than the feature, which Portuguese
 #. words differently.
-#: client/src/settings/mod.rs:398
+#: client/src/settings/mod.rs:400
 msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "Berhenti Berlangganan"
 
-#: client/src/settings/mod.rs:405
+#: client/src/settings/mod.rs:407
 msgid "Answers questions and acts on your mail"
 msgstr "Menjawab pertanyaan dan melakukan tindakan pada email Anda"
 
-#: client/src/settings/mod.rs:406
+#: client/src/settings/mod.rs:408
 msgid "Translates a message when you ask"
 msgstr "Menerjemahkan pesan saat Anda meminta"
 
-#: client/src/settings/mod.rs:408
+#: client/src/settings/mod.rs:410
 msgid "Reads a newsletter's unsubscribe page when the rules cannot"
 msgstr ""
 "Membaca halaman berhenti berlangganan nawala jika aturan tidak dapat "
 "melakukannya"
 
-#: client/src/settings/mod.rs:411
+#: client/src/settings/mod.rs:413
 msgid "Fills in a card for booking mail that has no details built in"
 msgstr "Mengisi kartu untuk email pemesanan yang tidak membawa rincian bawaan"
 
-#: client/src/settings/mod.rs:449
+#: client/src/settings/mod.rs:451
 msgid "Same as the Assistant"
 msgstr "Sama dengan Asisten"
 
-#: client/src/settings/mod.rs:595
+#: client/src/settings/mod.rs:597
 msgid "Claude's own only"
 msgstr "Hanya milik Claude"
 
-#: client/src/settings/mod.rs:596
+#: client/src/settings/mod.rs:598
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: client/src/settings/mod.rs:597
+#: client/src/settings/mod.rs:599
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: client/src/settings/mod.rs:598
+#: client/src/settings/mod.rs:600
 msgid "Keenable"
 msgstr "Keenable"
 
-#: client/src/settings/mod.rs:842
+#: client/src/settings/mod.rs:845
 msgid "Rich text"
 msgstr "Teks berformat"
 
-#: client/src/settings/mod.rs:843
+#: client/src/settings/mod.rs:846
 msgid "Markdown"
 msgstr "Markdown"
 
-#: client/src/settings/mod.rs:885
+#: client/src/settings/mod.rs:888
 msgid "12-hour (AM/PM)"
 msgstr "12 jam (AM/PM)"
 
-#: client/src/settings/mod.rs:886
+#: client/src/settings/mod.rs:889
 msgid "24-hour"
 msgstr "24 jam"
 
-#: client/src/settings/mod.rs:924
+#: client/src/settings/mod.rs:927
 msgid "When opened"
 msgstr "Saat dibuka"
 
-#: client/src/settings/mod.rs:925
+#: client/src/settings/mod.rs:928
 msgid "After 2 seconds"
 msgstr "Setelah 2 detik"
 
-#: client/src/settings/mod.rs:926
+#: client/src/settings/mod.rs:929
 msgid "Only when I choose"
 msgstr "Hanya saat saya memilih"
 
-#: client/src/settings/mod.rs:942 client/src/settings/mod.rs:960
+#: client/src/settings/mod.rs:945 client/src/settings/mod.rs:963
 msgid "Ask each time"
 msgstr "Tanyakan setiap kali"
 
-#: client/src/settings/mod.rs:943
+#: client/src/settings/mod.rs:946
 msgid "Always load"
 msgstr "Selalu muat"
 
-#: client/src/settings/mod.rs:961
+#: client/src/settings/mod.rs:964
 msgid "Never ask"
 msgstr "Jangan tanya"
 
-#: client/src/settings/mod.rs:988
+#: client/src/settings/mod.rs:991
 msgid "No Preview"
 msgstr "Tanpa Pratinjau"
 
-#: client/src/settings/mod.rs:989
+#: client/src/settings/mod.rs:992
 msgid "1 Line"
 msgstr "1 Baris"
 
-#: client/src/settings/mod.rs:990
+#: client/src/settings/mod.rs:993
 msgid "2 Lines"
 msgstr "2 Baris"
 
-#: client/src/settings/mod.rs:1023
+#: client/src/settings/mod.rs:1026
 msgid "Comfortable"
 msgstr "Longgar"
 
-#: client/src/settings/mod.rs:1024
+#: client/src/settings/mod.rs:1027
 msgid "Compact"
 msgstr "Ringkas"
 
-#: client/src/settings/mod.rs:1049
+#: client/src/settings/mod.rs:1052
 msgid "Beside the Message"
 msgstr "Di samping pesan"
 
-#: client/src/settings/mod.rs:1050
+#: client/src/settings/mod.rs:1053
 msgid "Full Window Width"
 msgstr "Selebar jendela"
 
-#: client/src/settings/mod.rs:1077
+#: client/src/settings/mod.rs:1080
 msgid "Short (80 Characters)"
 msgstr "Pendek (80 Karakter)"
 
-#: client/src/settings/mod.rs:1078
+#: client/src/settings/mod.rs:1081
 msgid "Medium (140 Characters)"
 msgstr "Sedang (140 Karakter)"
 
-#: client/src/settings/mod.rs:1079
+#: client/src/settings/mod.rs:1082
 msgid "Long (280 Characters)"
 msgstr "Panjang (280 Karakter)"
 
-#: client/src/settings/mod.rs:1097
+#: client/src/settings/mod.rs:1100
 msgid "With Unread Count"
 msgstr "Dengan Jumlah Belum Dibaca"
 
-#: client/src/settings/mod.rs:1098
+#: client/src/settings/mod.rs:1101
 msgid "Icon Only"
 msgstr "Hanya Ikon"
 
-#: client/src/settings/mod.rs:1099
+#: client/src/settings/mod.rs:1102
 msgid "Hidden"
 msgstr "Disembunyikan"
 
-#: client/src/settings/mod.rs:1133
+#: client/src/settings/mod.rs:1136
 msgid "Small"
 msgstr "Kecil"
 
-#: client/src/settings/mod.rs:1135
+#: client/src/settings/mod.rs:1138
 msgid "Large"
 msgstr "Besar"
 
-#: client/src/settings/mod.rs:1136
+#: client/src/settings/mod.rs:1139
 msgid "Larger"
 msgstr "Lebih besar"
 
-#: client/src/settings/mod.rs:1174
+#: client/src/settings/mod.rs:1177
 msgid "5 seconds"
 msgstr "5 detik"
 
-#: client/src/settings/mod.rs:1175
+#: client/src/settings/mod.rs:1178
 msgid "10 seconds"
 msgstr "10 detik"
 
-#: client/src/settings/mod.rs:1176
+#: client/src/settings/mod.rs:1179
 msgid "20 seconds"
 msgstr "20 detik"
 
-#: client/src/settings/mod.rs:1177
+#: client/src/settings/mod.rs:1180
 msgid "30 seconds"
 msgstr "30 detik"
 
-#: client/src/settings/mod.rs:1194
+#: client/src/settings/mod.rs:1197
 msgid "Follow system"
 msgstr "Ikuti sistem"
 
-#: client/src/settings/mod.rs:1195
+#: client/src/settings/mod.rs:1198
 msgid "Light"
 msgstr "Terang"
 
-#: client/src/settings/mod.rs:1196
+#: client/src/settings/mod.rs:1199
 msgid "Dark"
 msgstr "Gelap"
 
-#: client/src/settings/mod.rs:1233
+#: client/src/settings/mod.rs:1236
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "Setiap {count} detik"
 msgstr[1] "Setiap {count} detik"
 
-#: client/src/settings/mod.rs:1241
+#: client/src/settings/mod.rs:1244
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "Setiap {count} menit"
 msgstr[1] "Setiap {count} menit"
 
-#: client/src/settings/mod.rs:1258
+#: client/src/settings/mod.rs:1261
 msgid "2 weeks"
 msgstr "2 minggu"
 
-#: client/src/settings/mod.rs:1259
+#: client/src/settings/mod.rs:1262
 msgid "30 days"
 msgstr "30 hari"
 
-#: client/src/settings/mod.rs:1260
+#: client/src/settings/mod.rs:1263
 msgid "90 days"
 msgstr "90 hari"
 
-#: client/src/settings/mod.rs:1261
+#: client/src/settings/mod.rs:1264
 msgid "1 year"
 msgstr "1 tahun"
 
-#: client/src/settings/mod.rs:1262
+#: client/src/settings/mod.rs:1265
 msgid "2 years"
 msgstr "2 tahun"
 
-#: client/src/settings/mod.rs:1263
+#: client/src/settings/mod.rs:1266
 msgid "5 years"
 msgstr "5 tahun"
 
-#: client/src/settings/mod.rs:1285
+#: client/src/settings/mod.rs:1288
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -16152,20 +16155,20 @@ msgstr ""
 "Semua pesan tetap di komputer ini. Akun besar memerlukan banyak ruang disk "
 "dan memori, dan email lamanya diunduh di latar belakang."
 
-#: client/src/settings/mod.rs:1287
+#: client/src/settings/mod.rs:1290
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr ""
 "Semua isi kotak masuk juga tetap disimpan, dan email lama tetap dapat dicari"
 
-#: client/src/settings/mod.rs:1294
+#: client/src/settings/mod.rs:1297
 msgid "256 MB"
 msgstr "256 MB"
 
-#: client/src/settings/mod.rs:1295
+#: client/src/settings/mod.rs:1298
 msgid "1 GB"
 msgstr "1 GB"
 
-#: client/src/settings/mod.rs:1296
+#: client/src/settings/mod.rs:1299
 msgid "4 GB"
 msgstr "4 GB"
 
@@ -16799,6 +16802,18 @@ msgstr ""
 msgid "No unread mail"
 msgstr "Tidak ada email belum dibaca"
 
+#: client/src/tray_menu.rs:127
+msgid "Penguin Mail: {summary}"
+msgstr "Penguin Mail: {summary}"
+
+#: client/src/tray_menu.rs:169
+msgid "Open Penguin Mail"
+msgstr "Buka Penguin Mail"
+
+#: client/src/tray_menu.rs:182
+msgid "What's New in {version}"
+msgstr "Yang Baru di {version}"
+
 #: client/src/unsubscribe.rs:62
 msgid "Unsubscribe from {sender}?"
 msgstr "Berhenti berlangganan dari {sender}?"
@@ -17225,15 +17240,15 @@ msgstr "Buka tanggal"
 msgid "Allow Categorize Sender"
 msgstr "Kategorikan Pengirim"
 
-#: ffi/src/commands.rs:156
+#: ffi/src/commands.rs:196
 msgid "Make Text Bigger"
 msgstr ""
 
-#: ffi/src/commands.rs:157
+#: ffi/src/commands.rs:197
 msgid "Make Text Smaller"
 msgstr ""
 
-#: ffi/src/commands.rs:158
+#: ffi/src/commands.rs:198
 #, fuzzy
 msgid "Normal Text Size"
 msgstr "Ukuran teks normal"
@@ -17437,6 +17452,18 @@ msgstr ""
 #: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:67
 #: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:68
 msgid "Forget {word}"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Settings/StartupSection.swift:32
+#, fuzzy
+#| msgid "Open Gmail Settings"
+msgid "Open System Settings"
+msgstr "Buka Pengaturan Gmail"
+
+#: macos/Sources/PenguinMailUI/Settings/StartupSection.swift:55
+msgid ""
+"macOS waits for you to allow Penguin Mail under Login Items in System "
+"Settings"
 msgstr ""
 
 #: sync/src/account/outbox.rs:111

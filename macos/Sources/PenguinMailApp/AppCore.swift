@@ -36,6 +36,13 @@ final class AppCore {
     private(set) var settings: SettingsModel?
     /// What the About window says.
     let about: AboutModel
+    /// The icon in the menu bar.
+    let menuBarIcon: MenuBarIconModel
+    /// Start at Login.
+    let login: LoginItemModel
+    /// The main window waited at launch for `firstWindow`, since the icon in
+    /// the menu bar is enough for a copy macOS started at login.
+    let holdsFirstWindow: Bool
     /// The hidden web view Rust reads unsubscribe pages with.
     @ObservationIgnored private var unsubscribeHost: UnsubscribeWebHost?
     /// The Automatic Reply sheet, while one is open.
@@ -117,8 +124,13 @@ final class AppCore {
     @ObservationIgnored private(set) var sources: [UInt64: SourceModel] = [:]
     @ObservationIgnored private var nextSource: UInt64 = 0
 
-    private init(mail: PenguinMail) {
+    private init(mail: PenguinMail, demo: Bool) {
         self.mail = mail
+        menuBarIcon = MenuBarIconModel(mail: mail)
+        // The demo starts from fresh settings, which have the icon off.
+        if demo, CommandLine.arguments.contains("--demo-menu-bar") { menuBarIcon.show(true) }
+        holdsFirstWindow = menuBarIcon.shown
+        login = LoginItem.model(demo: demo)
         main = MainModel(mail: mail)
         about = AboutModel(mail: mail)
         sending = SendingModel(mail: mail)
@@ -182,15 +194,24 @@ final class AppCore {
         side.removeAccount = { [unowned self] account in
             Task { await main.accountSheets.beginRemove(account: account) }
         }
-        main.accountsChanged = { [weak self] in Task { await self?.settings?.accountsChanged() } }
+        main.accountsChanged = { [weak self] in
+            self?.refreshMenuBarIcon()
+            Task { await self?.settings?.accountsChanged() }
+        }
+        main.nextEventChanged = { [weak self] in self?.refreshMenuBarIcon() }
         main.storageChanged = { [weak self] in Task { await self?.settings?.accountsChanged() } }
         main.badge = { [weak self] count in
             Dock.badge(count)
             self?.refreshDock()
+            self?.refreshMenuBarIcon()
         }
         main.tasksChanged = { [unowned self] in conversations.tasksChanged() }
         main.settingsChanged = { [unowned self] effects in
             if effects.contains(.theme) { Task { await applyAppearance() } }
+            if effects.contains(.menuBarIcon) {
+                refreshMenuBarIcon()
+                Task { await settings?.load(.sync) }
+            }
         }
         // A message Undo or a failure gave back is written again, unsaved.
         sending.reopen = { [unowned self] draft in openComposer(draft, unsaved: true) }
@@ -207,13 +228,19 @@ final class AppCore {
     static func open(demo: Bool) throws -> AppCore {
         let relay = Relay()
         let mail = try PenguinMail.openOnOwnThread(demo: demo, listener: relay)
-        let core = AppCore(mail: mail)
+        let core = AppCore(mail: mail, demo: demo)
+        if core.holdsFirstWindow {
+            // macOS brings back the window of the last run before the app
+            // can say it waits. Registered, the default lasts for this run.
+            UserDefaults.standard.register(defaults: ["ApplePersistenceIgnoreState": true])
+        }
         // Until this arrives the attachment rows keep their paperclips.
         mail.setScaler(scaler: ImageScaler())
         relay.model = core.main
         if !demo { core.networkWatch = NetworkWatch(mail: mail) }
         Task { await core.applyAppearance() }
         core.refreshDock()
+        core.refreshMenuBarIcon()
         core.wireNotices(center: SystemCenter.available ? SystemCenter() : nil)
         core.letters = LetterKeys(main: core.main)
         core.letters?.start()
@@ -430,6 +457,7 @@ final class AppCore {
         guard settings == nil, opening.insert("settings").inserted else { return }
         defer { opening.remove("settings") }
         let model = await SettingsModel.open(mail: mail)
+        model?.login = login
         // The window went while the core was answering: nothing keeps it.
         guard settingsWanted else { return model?.close() ?? () }
         model?.say = { [unowned self] text in main.say(text) }
@@ -526,11 +554,28 @@ final class AppCore {
         windowsAreReady = true
         if first {
             startWindowCheck()
+            startMenuBarCheck()
             startTour()
         }
         let waiting = waitingForWindows
         waitingForWindows = []
         for job in waiting { job() }
+    }
+
+    /// The demo started with `--demo-menu-bar` shows the icon, and says a few
+    /// seconds later whether a main window opened too, which one started
+    /// with `--background`, as if at login, must not do.
+    private func startMenuBarCheck() {
+        guard CommandLine.arguments.contains("--demo-menu-bar") else { return }
+        Task {
+            // The counts come with the first pass over the accounts.
+            for _ in 0..<100 where menuBarIcon.menu?.unread != true { try? await Task.sleep(for: .milliseconds(200)) }
+            try? await Task.sleep(for: .seconds(2))
+            let open = NSApp.windows.contains { $0.isVisible && $0.frame.width > 400 }
+            let rows = menuBarIcon.menu?.rows.map { $0.kind == .separator ? "-" : $0.title } ?? []
+            let line = "penguin-mail: main window \(open ? "open" : "closed"), menu \(rows.joined(separator: " | "))\n"
+            FileHandle.standardError.write(Data(line.utf8))
+        }
     }
 
     /// `scripts/check-macos-app.sh --start` starts the demo with
@@ -908,6 +953,17 @@ final class AppCore {
             try? await mail.setNotifier(notifier: notifier)
             await mail.setReminderPoster(poster: reminders)
         }
+    }
+
+    func refreshMenuBarIcon() {
+        Task { [menuBarIcon] in await menuBarIcon.refresh() }
+    }
+
+    /// Opens the main window that waited at launch. A copy macOS started at
+    /// login stays in the menu bar.
+    func firstWindow(atLogin: Bool) {
+        guard holdsFirstWindow, !atLogin else { return }
+        whenWindowsAreReady { [self] in showWindow("main") }
     }
 
     /// Reads the Dock menu's rows again, for the next time it opens.

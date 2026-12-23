@@ -6,7 +6,7 @@ import SwiftUI
 
 /// Gives the core the one way to open windows, which only a view can
 /// reach. Every scene's root passes it on as it appears.
-private struct WindowOpener: ViewModifier {
+struct WindowOpener: ViewModifier {
     let core: AppCore
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openSettings) private var openSettings

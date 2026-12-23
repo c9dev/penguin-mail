@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     var start: Start? {
         didSet {
             guard case .running(let core) = start else { return }
+            openFirstWindow()
             clicks.ready { id, action, target in
                 await core.notices.picked(id: id, action: action, target: target)
             }
@@ -33,6 +34,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     /// or the click that launched it is delivered to nobody.
     func applicationWillFinishLaunching(_ notification: Notification) {
         if SystemCenter.available { UNUserNotificationCenter.current().delegate = self }
+    }
+
+    /// Set once the app has launched: whether macOS did it at login. The
+    /// event that says so is gone after the launch.
+    private var atLogin: Bool?
+    private var firstWindowDone = false
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        atLogin = LoginItem.startedThisCopy
+        openFirstWindow()
+    }
+
+    /// The core and the launch arrive in either order.
+    private func openFirstWindow() {
+        guard !firstWindowDone, let atLogin, case .running(let core) = start else { return }
+        firstWindowDone = true
+        core.firstWindow(atLogin: atLogin)
+    }
+
+    /// A click on the Dock icon, or the app opened again, with no window
+    /// open.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        guard !hasVisibleWindows, case .running(let core) = start, core.holdsFirstWindow else { return true }
+        core.showMain()
+        return false
     }
 
     /// A banner shows even while the app is in front, as Mail's does.

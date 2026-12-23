@@ -46,6 +46,12 @@ struct PenguinMailApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var start = Start.open()
 
+    private var core: AppCore? {
+        if case .running(let core) = start { core } else { nil }
+    }
+
+    private var holdsFirstWindow: Bool { core?.holdsFirstWindow ?? false }
+
     var body: some Scene {
         Window(tr("Penguin Mail"), id: "main") {
             Group {
@@ -60,6 +66,10 @@ struct PenguinMailApp: App {
         }
         .defaultSize(width: 1180, height: 760)
         .windowToolbarStyle(.unified)
+        // With the icon in the menu bar the delegate opens it, once it knows
+        // whether macOS started the app at login.
+        .defaultLaunchBehavior(holdsFirstWindow ? .suppressed : .automatic)
+        .restorationBehavior(holdsFirstWindow ? .disabled : .automatic)
         .commands {
             MenuBar(core: { if case .running(let core) = start { core } else { nil } }())
             // About is a window of Rust's words, which has the links and,
@@ -92,6 +102,21 @@ struct PenguinMailApp: App {
                     if case .running(let core) = start { core.hideMyEmail() }
                 }
                 .disabled({ if case .running = start { false } else { true } }())
+            }
+        }
+
+        MenuBarExtra(
+            isInserted: Binding(
+                get: { core?.menuBarIcon.shown ?? false }, set: { core?.menuBarIcon.show($0) })
+        ) {
+            if let core {
+                MenuBarIconMenu(rows: core.menuBarIcon.menu?.rows ?? []) { core.menuBarChosen($0) }
+            }
+        } label: {
+            if let core {
+                MenuBarIconLabel(menu: core.menuBarIcon.menu)
+                    .modifier(WindowOpener(core: core))
+                    .onAppear { delegate.start = start }
             }
         }
 

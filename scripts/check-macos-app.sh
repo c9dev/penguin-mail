@@ -7,7 +7,9 @@
 # line of log, so a bundle that cannot start fails here. It then opens a
 # message window, a composer and a problem window and waits for each to say
 # it got its content, since a window that stays empty is a bug nothing else
-# here sees. That needs this Mac's architecture, and a window server.
+# here sees. Last it starts the demo as if at login, with its icon in the
+# menu bar, which must open no window. That needs this Mac's architecture,
+# and a window server.
 #
 #   scripts/check-macos-app.sh [--start] "target/macos-app/Penguin Mail.app"
 set -eu
@@ -100,4 +102,22 @@ if [ -n "$start" ]; then
         exit 1
     fi
     echo "The demo's windows got their content."
+
+    # Started as if at login with the icon in the menu bar, no main window
+    # opens. The app says so once the icon's menu has its counts.
+    "$binary" --demo --demo-menu-bar --background >"$log" 2>&1 &
+    pid=$!
+    for _ in $(seq 1 80); do
+        grep -q "penguin-mail: main window" "$log" 2>/dev/null && break
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 0.5
+    done
+    kill "$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null || true
+    if ! grep -q "penguin-mail: main window closed, menu .*unread message" "$log"; then
+        echo "The copy started at login did not stay in the menu bar:" >&2
+        cat "$log" >&2
+        exit 1
+    fi
+    echo "The copy started at login stayed in the menu bar."
 fi

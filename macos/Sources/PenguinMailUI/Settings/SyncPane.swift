@@ -13,6 +13,11 @@ struct SyncPane: View {
                 groups: model.sync,
                 setSwitch: { _, _ in },
                 choose: { key, index in Task { await model.setSync(key, index) } })
+            ForEach(Array(model.startup.enumerated()), id: \.offset) { _, group in
+                StartupSection(
+                    group: group, login: model.login,
+                    setSwitch: { key, on in Task { await model.set(key, on: on, in: .sync) } })
+            }
         }
         .formStyle(.grouped)
         .task { await model.load(.sync) }

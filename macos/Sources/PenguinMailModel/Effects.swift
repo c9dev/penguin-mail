@@ -53,7 +53,7 @@ extension MainModel {
         .listShape, .pullToRefresh, .bookings, .accounts, .rowColors, .rowAppearance, .shortcuts,
         .mailLayout, .smartMailboxes, .vips, .followUps, .categories, .assistant, .textSize,
         .contacts, .theme, .language, .calendar, .translation, .toolbar, .listNotices, .seasonal,
-        .iconStyle, .messageActions,
+        .iconStyle, .messageActions, .menuBarIcon,
     ]
 
     public static func handling(_ kind: EffectKind) -> EffectHandling {
@@ -79,6 +79,7 @@ extension MainModel {
         case .seasonal: .steps([.season])
         case .iconStyle: .elsewhere("The Mac app draws SF Symbols, not the GTK icon styles.")
         case .messageActions: .steps([.messageActions])
+        case .menuBarIcon: .elsewhere("The app shows or removes its icon itself.")
         }
     }
 

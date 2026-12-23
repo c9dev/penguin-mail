@@ -29,6 +29,10 @@ public final class SettingsModel {
     public private(set) var calendar: [PaneGroup] = []
     public private(set) var workingHours: WorkingHoursData?
     public private(set) var sync: [PaneGroup] = []
+    /// The Startup rows, under the Sync pane's own.
+    public private(set) var startup: [PaneGroup] = []
+    /// Start at Login. The host sets it.
+    public var login: LoginItemModel?
     public private(set) var keyboard: KeyboardPane?
     /// The key recording sheet, while one is open.
     public var recording: KeyRecording?
@@ -214,8 +218,10 @@ public final class SettingsModel {
             keyboard = pane
         case .sync:
             let rows = try? await handle.sync()
+            let starting = try? await handle.startup()
             guard !closed, let rows else { return }
             sync = rows
+            if let starting { startup = starting }
         default:
             break
         }

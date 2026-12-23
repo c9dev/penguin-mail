@@ -71,6 +71,17 @@ struct SettingsRenderTests {
         try render(AppearancePane(model: model), named: "settings-appearance")
     }
 
+    @Test func theStartupGroupDrawsWithAnApprovalWaiting() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        model.login = LoginItemModel(read: { .needsApproval }, change: { _ in })
+        await model.load(.sync)
+        await model.set("menu-bar-icon", on: true, in: .sync)
+        #expect(model.startup.first?.rows.count == 1)
+        try await Task.sleep(for: .milliseconds(300))
+        try render(SyncPane(model: model), named: "settings-startup", size: CGSize(width: 600, height: 620))
+    }
+
     @Test func theAIPaneDrawsWithItsGroups() async throws {
         let (model, mail) = try await opened()
         defer { model.close(); mail.close() }
@@ -108,7 +119,7 @@ struct SettingsRenderTests {
         await model.load(.sync)
         try render(NotificationsPane(model: model), named: "settings-notifications")
         try render(CalendarPane(model: model), named: "settings-calendar")
-        try render(SyncPane(model: model), named: "settings-sync")
+        try render(SyncPane(model: model), named: "settings-startup")
     }
 
     @Test func theWritingPaneAndTheTemplateSheetDraw() async throws {

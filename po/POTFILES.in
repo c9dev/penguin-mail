@@ -66,8 +66,6 @@ client/src/settings/mod.rs
 client/src/smime.rs
 client/src/templates.rs
 client/src/translation.rs
-app/src/tray.rs
-app/src/tray/windows.rs
 app/src/ui/about.rs
 app/src/ui/add_account.rs
 app/src/ui/add_account/routes.rs

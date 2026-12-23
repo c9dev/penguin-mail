@@ -323,6 +323,18 @@ Left to the GTK app for now: typing a rules server by hand, dragging accounts
 into order (they move up or down), and the start-at-login switch, which the
 Mac app hides.
 
+**The menu bar icon and Start at Login.** Both are switches under Settings >
+Sync > Startup, and both start off. `client/src/tray_menu.rs` words the menu
+for the GTK tray and for the icon, which adds the next event
+(`PenguinMail.menu_bar_menu`, `MenuBarIconModel`). Turning the switch off or
+dragging the icon out of the menu bar removes it at once. Start at Login is
+`SMAppService.mainApp`: macOS keeps the answer and the switch shows it, with a
+button to System Settings while macOS waits for an approval. The demo has no
+login item. With the icon on, the main window waits at launch until the
+delegate knows whether macOS started the app at login, and then stays closed.
+`--background` starts a copy the same way, and `--demo-menu-bar` shows the icon
+in the demo; `scripts/check-macos-app.sh --start` uses both.
+
 ## Signing in
 
 The browser opens for the Google project and Microsoft sign-ins, where the
@@ -432,9 +444,6 @@ the system's own way of doing each.
   (`client/src/appimage.rs`, `app/src/app/updates.rs`, `update/`,
   `app.check-for-updates` and its three companions). The Mac app is updated
   where it came from.
-- **The tray icon** (`app/src/tray*`). The Dock icon, its badge and its menu
-  do the same work.
-- **Start in the Tray at Login** (`autostart.rs`). See the follow-ups.
 - **Pull to check for mail** (`ui/thread_list/pull.rs`). A Mac has Check for
   Mail, Command-Shift-N.
 
@@ -446,9 +455,8 @@ with what it costs, so the owner can order it. Each has a task in
 or came with `main` on 2026-12-23. `macos/parity.toml` lists the words of
 the ones that came with `main`.
 
-- **A menu bar extra, start at login, and an update check.** New on a
-  Mac rather than a gap: they need decisions about a Login Item and where the
-  app is updated from.
+- **An update check.** New on a Mac rather than a gap: it needs a decision
+  about where the app is updated from.
 
 macOS conventions held as differences unless the owner asks otherwise:
 no search field in Settings, and toolbars that customize through the system

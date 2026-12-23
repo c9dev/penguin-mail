@@ -59,12 +59,6 @@ linux_only = [
     "Penguin Mail {version} is up to date",
 ]
 
-[files."app/src/autostart.rs"]
-why = "linux_only: start in the tray at login, listed as Linux only in docs/macos-native.md."
-linux_only = [
-    "Penguin Mail keeps syncing with no window open",
-]
-
 [files."app/src/keyring_plug.rs"]
 why = "linux_only: the snap keyring notice; the keychain replaces it (docs/macos-native.md)."
 linux_only = [
@@ -95,26 +89,9 @@ linux_only = [
     "The file is too large",
 ]
 
-[files."app/src/tray.rs"]
-why = "linux_only: the tray icon and its menu, listed as Linux only; the Dock menu does the same work (macos/Sources/PenguinMailApp/Dock.swift)."
-linux_only = [
-    "Check for Updates",
-    "Install Update {version}",
-    "Open Penguin Mail",
-    "Penguin Mail: {summary}",
-    "What's New in {version}",
-]
-
-[files."app/src/tray/windows.rs"]
-why = "linux_only: the Windows tray tooltip; the tray is not on the Mac."
-linux_only = [
-    "Penguin Mail: {summary}",
-]
-
 [files."app/src/ui/about.rs"]
 why = "mac_has: About Penguin Mail is a window (About/AboutView.swift); linux_only: the AppImage update check, install and log, and the Credits dialog for GTK icon sets, which the Mac does not draw (docs/macos-native.md lists the updater as Linux only and About without an update line)."
 linux_only = [
-    "Check for Updates",
     "Could not reach GitHub. Check your connection and try again.",
     "Credits",
     "Icon Sets",
@@ -457,16 +434,13 @@ mac_has = [
 ]
 
 [files."app/src/ui/preferences.rs"]
-why = "linux_only: the AppImage update check, the tray icon and start-at-login, the GPU switch (Rust offers it on Linux only), pull to check (docs list it Linux only), and Hunspell dictionary hints (the Mac uses the system speller); mac_has: the general pane rows come from client/src/preferences/pane.rs and keyboard/protection/account rows from client and ffi, drawn by macos/Sources/PenguinMailUI/Settings/*.swift (working hours in CalendarPane.swift, spelling in SpellingGroup.swift, image senders in ReadingPane.swift, signing in ProtectionGroup.swift with Rust's own description and no loading line); Default Text Style is a group of the Writing pane from client::richtext::choices."
+why = "linux_only: the AppImage update check, the words of the tray's switches (the Mac has Menu Bar Icon and Start at Login in StartupSection.swift), the GPU switch (Rust offers it on Linux only), pull to check (docs list it Linux only), and Hunspell dictionary hints (the Mac uses the system speller); mac_has: the general pane rows come from client/src/preferences/pane.rs and keyboard/protection/account rows from client and ffi, drawn by macos/Sources/PenguinMailUI/Settings/*.swift (working hours in CalendarPane.swift, spelling in SpellingGroup.swift, image senders in ReadingPane.swift, signing in ProtectionGroup.swift with Rust's own description and no loading line); Default Text Style is a group of the Writing pane from client::richtext::choices."
 linux_only = [
-    "Check for Updates",
     "Hidden removes the icon; Penguin Mail keeps syncing",
     "Look for a new release once a day",
     "No dictionaries are installed, so Penguin Mail is not checking spelling. Install a Hunspell dictionary, such as hunspell-en-us or hunspell-pt-pt, and reopen the composer.",
     "No dictionaries are installed, so Penguin Mail is not checking spelling. Put a dictionary's .aff and .dic files in {folder} and reopen the composer.",
-    "Not available in demo mode",
     "Start in the Tray at Login",
-    "Startup",
     "Top Bar Icon",
 ]
 mac_has = [
@@ -793,10 +767,8 @@ mac_has = [
 [files."app/src/update/mod.rs"]
 why = "linux_only: the AppImage updater, listed as Linux only in docs/macos-native.md."
 linux_only = [
-    "Check for Updates",
     "Checking for Updates…",
     "Install",
-    "Install Update {version}",
     "Install it now, or later from the tray.",
     "Installing Penguin Mail {version}",
     "Installing Update…",

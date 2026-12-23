@@ -249,48 +249,6 @@ msgstr "已匯入的佈景主題"
 msgid "The file is too large"
 msgstr "檔案太大"
 
-#: app/src/tray.rs:231 app/src/ui/sidebar.rs:2615
-msgid "Mark All as Read"
-msgstr "全部標示為已讀"
-
-#: app/src/tray.rs:235
-msgid "Open Penguin Mail"
-msgstr "開啟 Penguin Mail"
-
-#: app/src/tray.rs:236 app/src/ui/composer/mod.rs:455
-#: app/src/ui/composer/mod.rs:816 app/src/ui/composer/mod.rs:1867
-#: app/src/ui/contact_card.rs:170 app/src/ui/contacts/person.rs:300
-#: app/src/ui/contacts/person.rs:305 app/src/ui/contacts/person.rs:308
-#: app/src/ui/thread_list.rs:657
-msgid "New Message"
-msgstr "新增郵件"
-
-#: app/src/tray.rs:237 app/src/ui/sidebar.rs:2916 app/src/ui/window.rs:3830
-msgid "Check for Mail"
-msgstr "檢查郵件"
-
-#: app/src/tray.rs:242 app/src/update/mod.rs:111
-msgid "Install Update {version}"
-msgstr "安裝 {version} 更新"
-
-#: app/src/tray.rs:248
-msgid "What's New in {version}"
-msgstr "{version} 的新功能"
-
-#: app/src/tray.rs:253 app/src/ui/about.rs:196 app/src/ui/about.rs:313
-#: app/src/ui/about.rs:321 app/src/ui/about.rs:328
-#: app/src/ui/preferences.rs:1364 app/src/update/mod.rs:121
-msgid "Check for Updates"
-msgstr "檢查更新"
-
-#: app/src/tray.rs:258 app/src/ui/window.rs:3852
-msgid "Quit"
-msgstr "結束"
-
-#: app/src/tray.rs:270 app/src/tray.rs:329 app/src/tray/windows.rs:179
-msgid "Penguin Mail: {summary}"
-msgstr "Penguin Mail：{summary}"
-
 #: app/src/ui/about.rs:21
 msgid "Icon Sets"
 msgstr "圖示集"
@@ -305,6 +263,12 @@ msgstr ""
 #: app/src/ui/about.rs:72 app/src/ui/about.rs:262
 msgid "Credits"
 msgstr "致謝"
+
+#: app/src/ui/about.rs:196 app/src/ui/about.rs:313 app/src/ui/about.rs:321
+#: app/src/ui/about.rs:328 app/src/ui/preferences.rs:1364
+#: app/src/update/mod.rs:121
+msgid "Check for Updates"
+msgstr "檢查更新"
 
 #: app/src/ui/about.rs:263
 msgid "Icon sets and their licenses"
@@ -787,7 +751,7 @@ msgid "Detach"
 msgstr "分離視窗"
 
 #: app/src/ui/assistant.rs:118 app/src/ui/key_import.rs:184
-#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5012
+#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5014
 #: app/src/ui/window/cards.rs:373
 msgid "Close"
 msgstr "關閉"
@@ -2271,6 +2235,13 @@ msgstr "加密"
 #: app/src/ui/composer/mod.rs:177
 msgid "Request Read Receipt"
 msgstr "要求讀取回條"
+
+#: app/src/ui/composer/mod.rs:455 app/src/ui/composer/mod.rs:816
+#: app/src/ui/composer/mod.rs:1867 app/src/ui/contact_card.rs:170
+#: app/src/ui/contacts/person.rs:300 app/src/ui/contacts/person.rs:305
+#: app/src/ui/contacts/person.rs:308 app/src/ui/thread_list.rs:657
+msgid "New Message"
+msgstr "新增郵件"
 
 #: app/src/ui/composer/mod.rs:464 app/src/ui/conversation.rs:1846
 msgid "Choose a Time…"
@@ -5123,6 +5094,10 @@ msgstr "上移"
 msgid "Move Down"
 msgstr "下移"
 
+#: app/src/ui/sidebar.rs:2615
+msgid "Mark All as Read"
+msgstr "全部標示為已讀"
+
 #: app/src/ui/sidebar.rs:2651
 msgid "Unmute Notifications"
 msgstr "取消通知靜音"
@@ -5162,6 +5137,10 @@ msgstr "在此電腦上。顯示或隱藏此帳號的信箱"
 #: app/src/ui/sidebar.rs:2845
 msgid "Show or hide this account's mailboxes"
 msgstr "顯示或隱藏此帳號的信箱"
+
+#: app/src/ui/sidebar.rs:2916 app/src/ui/window.rs:3830
+msgid "Check for Mail"
+msgstr "檢查郵件"
 
 #: app/src/ui/sidebar.rs:2921
 msgid "Manage Folders…"
@@ -6097,6 +6076,10 @@ msgstr "鍵盤快速鍵"
 msgid "Donate"
 msgstr "捐款"
 
+#: app/src/ui/window.rs:3852
+msgid "Quit"
+msgstr "結束"
+
 #: app/src/ui/window.rs:3858 app/src/ui/window.rs:3860
 msgid "Main Menu"
 msgstr "主選單"
@@ -6126,23 +6109,23 @@ msgstr "{account} 的行事曆和聯絡人已連接。"
 msgid "Open a message from the person first"
 msgstr "請先開啟此人的郵件"
 
-#: app/src/ui/window.rs:4894
+#: app/src/ui/window.rs:4896
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "重新啟動後，Penguin Mail 會顯示新的語言"
 
-#: app/src/ui/window.rs:4896 app/src/update/mod.rs:143
+#: app/src/ui/window.rs:4898 app/src/update/mod.rs:143
 msgid "Restart"
 msgstr "重新啟動"
 
-#: app/src/ui/window.rs:4961
+#: app/src/ui/window.rs:4963
 msgid "Show Rules"
 msgstr "顯示規則"
 
-#: app/src/ui/window.rs:4987
+#: app/src/ui/window.rs:4989
 msgid "Messages That Will Not Download"
 msgstr "無法下載的郵件"
 
-#: app/src/ui/window.rs:4989
+#: app/src/ui/window.rs:4991
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -6480,6 +6463,10 @@ msgstr "已複製不含追蹤參數的連結"
 #: app/src/ui/window/spaces.rs:260
 msgid "Show Event"
 msgstr "顯示活動"
+
+#: app/src/update/mod.rs:111
+msgid "Install Update {version}"
+msgstr "安裝 {version} 更新"
 
 #: app/src/update/mod.rs:116
 msgid "Installing Update…"
@@ -13274,6 +13261,16 @@ msgstr "、"
 msgid "{time}, {days}"
 msgstr "{time}，{days}"
 
+#: client/src/preferences/pane.rs:648
+#, fuzzy
+#| msgid "Top Bar Icon"
+msgid "Menu Bar Icon"
+msgstr "頂端列圖示"
+
+#: client/src/preferences/pane.rs:649
+msgid "Shows unread mail and the next event"
+msgstr ""
+
 #: client/src/preferences/protection.rs:45
 msgid ""
 "Penguin Mail signs and encrypts through {programs}, which holds your keys "
@@ -13297,7 +13294,13 @@ msgstr "無法查詢 gpgsm：{reason}"
 msgid "Holidays"
 msgstr "節日"
 
-#: client/src/preferences/search.rs:112
+#: client/src/preferences/search.rs:101
+#, fuzzy
+#| msgid "Start in the Tray at Login"
+msgid "Start at Login"
+msgstr "登入時在系統匣中啟動"
+
+#: client/src/preferences/search.rs:114
 msgid "Rules"
 msgstr "規則"
 
@@ -15237,233 +15240,233 @@ msgstr "在 {host} 找到。是否使用？"
 msgid "{host} refused the login: {reason}"
 msgstr "{host} 拒絕登入：{reason}"
 
-#: client/src/settings/mod.rs:339
+#: client/src/settings/mod.rs:341
 msgid "Local Server"
 msgstr "本機伺服器"
 
-#: client/src/settings/mod.rs:340
+#: client/src/settings/mod.rs:342
 msgid "Anthropic API"
 msgstr "Anthropic API"
 
-#: client/src/settings/mod.rs:341
+#: client/src/settings/mod.rs:343
 msgid "Claude Subscription"
 msgstr "Claude 訂閱"
 
-#: client/src/settings/mod.rs:345
+#: client/src/settings/mod.rs:347
 msgid "API Key"
 msgstr "API 金鑰"
 
 #. The assistant's running label says "Unsubscribing" too, and
 #. means the act rather than the feature, which Portuguese
 #. words differently.
-#: client/src/settings/mod.rs:398
+#: client/src/settings/mod.rs:400
 msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "取消訂閱"
 
-#: client/src/settings/mod.rs:405
+#: client/src/settings/mod.rs:407
 msgid "Answers questions and acts on your mail"
 msgstr "回答問題並處理郵件"
 
-#: client/src/settings/mod.rs:406
+#: client/src/settings/mod.rs:408
 msgid "Translates a message when you ask"
 msgstr "依要求翻譯郵件"
 
-#: client/src/settings/mod.rs:408
+#: client/src/settings/mod.rs:410
 msgid "Reads a newsletter's unsubscribe page when the rules cannot"
 msgstr "規則無法處理時，讀取電子報的取消訂閱頁面"
 
-#: client/src/settings/mod.rs:411
+#: client/src/settings/mod.rs:413
 msgid "Fills in a card for booking mail that has no details built in"
 msgstr "為沒有內建詳細資料的訂位郵件填寫卡片"
 
-#: client/src/settings/mod.rs:449
+#: client/src/settings/mod.rs:451
 msgid "Same as the Assistant"
 msgstr "與助理相同"
 
-#: client/src/settings/mod.rs:595
+#: client/src/settings/mod.rs:597
 msgid "Claude's own only"
 msgstr "僅限 Claude 內建搜尋"
 
-#: client/src/settings/mod.rs:596
+#: client/src/settings/mod.rs:598
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: client/src/settings/mod.rs:597
+#: client/src/settings/mod.rs:599
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: client/src/settings/mod.rs:598
+#: client/src/settings/mod.rs:600
 msgid "Keenable"
 msgstr "Keenable"
 
-#: client/src/settings/mod.rs:842
+#: client/src/settings/mod.rs:845
 msgid "Rich text"
 msgstr "富文字"
 
-#: client/src/settings/mod.rs:843
+#: client/src/settings/mod.rs:846
 msgid "Markdown"
 msgstr "Markdown"
 
-#: client/src/settings/mod.rs:885
+#: client/src/settings/mod.rs:888
 msgid "12-hour (AM/PM)"
 msgstr "12 小時制（AM/PM）"
 
-#: client/src/settings/mod.rs:886
+#: client/src/settings/mod.rs:889
 msgid "24-hour"
 msgstr "24 小時制"
 
-#: client/src/settings/mod.rs:924
+#: client/src/settings/mod.rs:927
 msgid "When opened"
 msgstr "開啟時"
 
-#: client/src/settings/mod.rs:925
+#: client/src/settings/mod.rs:928
 msgid "After 2 seconds"
 msgstr "2 秒後"
 
-#: client/src/settings/mod.rs:926
+#: client/src/settings/mod.rs:929
 msgid "Only when I choose"
 msgstr "僅在手動選擇時"
 
-#: client/src/settings/mod.rs:942 client/src/settings/mod.rs:960
+#: client/src/settings/mod.rs:945 client/src/settings/mod.rs:963
 msgid "Ask each time"
 msgstr "每次詢問"
 
-#: client/src/settings/mod.rs:943
+#: client/src/settings/mod.rs:946
 msgid "Always load"
 msgstr "一律載入"
 
-#: client/src/settings/mod.rs:961
+#: client/src/settings/mod.rs:964
 msgid "Never ask"
 msgstr "永不詢問"
 
-#: client/src/settings/mod.rs:988
+#: client/src/settings/mod.rs:991
 msgid "No Preview"
 msgstr "不顯示預覽"
 
-#: client/src/settings/mod.rs:989
+#: client/src/settings/mod.rs:992
 msgid "1 Line"
 msgstr "1 行"
 
-#: client/src/settings/mod.rs:990
+#: client/src/settings/mod.rs:993
 msgid "2 Lines"
 msgstr "2 行"
 
-#: client/src/settings/mod.rs:1023
+#: client/src/settings/mod.rs:1026
 msgid "Comfortable"
 msgstr "舒適"
 
-#: client/src/settings/mod.rs:1024
+#: client/src/settings/mod.rs:1027
 msgid "Compact"
 msgstr "緊湊"
 
-#: client/src/settings/mod.rs:1049
+#: client/src/settings/mod.rs:1052
 msgid "Beside the Message"
 msgstr "在郵件旁邊"
 
-#: client/src/settings/mod.rs:1050
+#: client/src/settings/mod.rs:1053
 msgid "Full Window Width"
 msgstr "整個視窗寬度"
 
-#: client/src/settings/mod.rs:1077
+#: client/src/settings/mod.rs:1080
 msgid "Short (80 Characters)"
 msgstr "簡短（80 個字元）"
 
-#: client/src/settings/mod.rs:1078
+#: client/src/settings/mod.rs:1081
 msgid "Medium (140 Characters)"
 msgstr "中等（140 個字元）"
 
-#: client/src/settings/mod.rs:1079
+#: client/src/settings/mod.rs:1082
 msgid "Long (280 Characters)"
 msgstr "較長（280 個字元）"
 
-#: client/src/settings/mod.rs:1097
+#: client/src/settings/mod.rs:1100
 msgid "With Unread Count"
 msgstr "顯示未讀數"
 
-#: client/src/settings/mod.rs:1098
+#: client/src/settings/mod.rs:1101
 msgid "Icon Only"
 msgstr "僅圖示"
 
-#: client/src/settings/mod.rs:1099
+#: client/src/settings/mod.rs:1102
 msgid "Hidden"
 msgstr "隱藏"
 
-#: client/src/settings/mod.rs:1133
+#: client/src/settings/mod.rs:1136
 msgid "Small"
 msgstr "小"
 
-#: client/src/settings/mod.rs:1135
+#: client/src/settings/mod.rs:1138
 msgid "Large"
 msgstr "大"
 
-#: client/src/settings/mod.rs:1136
+#: client/src/settings/mod.rs:1139
 msgid "Larger"
 msgstr "更大"
 
-#: client/src/settings/mod.rs:1174
+#: client/src/settings/mod.rs:1177
 msgid "5 seconds"
 msgstr "5 秒"
 
-#: client/src/settings/mod.rs:1175
+#: client/src/settings/mod.rs:1178
 msgid "10 seconds"
 msgstr "10 秒"
 
-#: client/src/settings/mod.rs:1176
+#: client/src/settings/mod.rs:1179
 msgid "20 seconds"
 msgstr "20 秒"
 
-#: client/src/settings/mod.rs:1177
+#: client/src/settings/mod.rs:1180
 msgid "30 seconds"
 msgstr "30 秒"
 
-#: client/src/settings/mod.rs:1194
+#: client/src/settings/mod.rs:1197
 msgid "Follow system"
 msgstr "跟隨系統"
 
-#: client/src/settings/mod.rs:1195
+#: client/src/settings/mod.rs:1198
 msgid "Light"
 msgstr "淺色"
 
-#: client/src/settings/mod.rs:1196
+#: client/src/settings/mod.rs:1199
 msgid "Dark"
 msgstr "深色"
 
-#: client/src/settings/mod.rs:1233
+#: client/src/settings/mod.rs:1236
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "每 {count} 秒"
 
-#: client/src/settings/mod.rs:1241
+#: client/src/settings/mod.rs:1244
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "每 {count} 分鐘"
 
-#: client/src/settings/mod.rs:1258
+#: client/src/settings/mod.rs:1261
 msgid "2 weeks"
 msgstr "2 週"
 
-#: client/src/settings/mod.rs:1259
+#: client/src/settings/mod.rs:1262
 msgid "30 days"
 msgstr "30 天"
 
-#: client/src/settings/mod.rs:1260
+#: client/src/settings/mod.rs:1263
 msgid "90 days"
 msgstr "90 天"
 
-#: client/src/settings/mod.rs:1261
+#: client/src/settings/mod.rs:1264
 msgid "1 year"
 msgstr "1 年"
 
-#: client/src/settings/mod.rs:1262
+#: client/src/settings/mod.rs:1265
 msgid "2 years"
 msgstr "2 年"
 
-#: client/src/settings/mod.rs:1263
+#: client/src/settings/mod.rs:1266
 msgid "5 years"
 msgstr "5 年"
 
-#: client/src/settings/mod.rs:1285
+#: client/src/settings/mod.rs:1288
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -15471,19 +15474,19 @@ msgstr ""
 "每封郵件都會保留在此電腦上。大型帳號會占用大量磁碟空間和記憶體，較舊的郵件會"
 "在背景下載。"
 
-#: client/src/settings/mod.rs:1287
+#: client/src/settings/mod.rs:1290
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr "收件匣中的所有郵件也會保留，較舊的郵件仍可搜尋"
 
-#: client/src/settings/mod.rs:1294
+#: client/src/settings/mod.rs:1297
 msgid "256 MB"
 msgstr "256 MB"
 
-#: client/src/settings/mod.rs:1295
+#: client/src/settings/mod.rs:1298
 msgid "1 GB"
 msgstr "1 GB"
 
-#: client/src/settings/mod.rs:1296
+#: client/src/settings/mod.rs:1299
 msgid "4 GB"
 msgstr "4 GB"
 
@@ -16091,6 +16094,18 @@ msgstr "郵件會傳送至 Anthropic，透過 Claude 訂閱供 Claude 讀取。"
 msgid "No unread mail"
 msgstr "沒有未讀郵件"
 
+#: client/src/tray_menu.rs:127
+msgid "Penguin Mail: {summary}"
+msgstr "Penguin Mail：{summary}"
+
+#: client/src/tray_menu.rs:169
+msgid "Open Penguin Mail"
+msgstr "開啟 Penguin Mail"
+
+#: client/src/tray_menu.rs:182
+msgid "What's New in {version}"
+msgstr "{version} 的新功能"
+
 #: client/src/unsubscribe.rs:62
 msgid "Unsubscribe from {sender}?"
 msgstr "是否取消訂閱 {sender}？"
@@ -16500,15 +16515,15 @@ msgstr "跳至日期"
 msgid "Allow Categorize Sender"
 msgstr "將寄件者分類"
 
-#: ffi/src/commands.rs:156
+#: ffi/src/commands.rs:196
 msgid "Make Text Bigger"
 msgstr ""
 
-#: ffi/src/commands.rs:157
+#: ffi/src/commands.rs:197
 msgid "Make Text Smaller"
 msgstr ""
 
-#: ffi/src/commands.rs:158
+#: ffi/src/commands.rs:198
 #, fuzzy
 msgid "Normal Text Size"
 msgstr "一般文字大小"
@@ -16710,6 +16725,18 @@ msgstr ""
 #: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:67
 #: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:68
 msgid "Forget {word}"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Settings/StartupSection.swift:32
+#, fuzzy
+#| msgid "Open Gmail Settings"
+msgid "Open System Settings"
+msgstr "開啟 Gmail 設定"
+
+#: macos/Sources/PenguinMailUI/Settings/StartupSection.swift:55
+msgid ""
+"macOS waits for you to allow Penguin Mail under Login Items in System "
+"Settings"
 msgstr ""
 
 #: sync/src/account/outbox.rs:111

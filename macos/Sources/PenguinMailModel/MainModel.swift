@@ -46,6 +46,9 @@ public final class MainModel {
     /// Says how many unread messages All Inboxes holds, for the Dock badge.
     /// The host sets it.
     public var badge: (UInt32) -> Void = { _ in }
+    /// Says the next event's card changed, for the menu bar icon. The host
+    /// sets it.
+    @ObservationIgnored public var nextEventChanged: () -> Void = {}
     /// What the sidebar shows, as Rust words it: sections, rows, counts.
     public private(set) var sidebar: SidebarData?
     /// Accounts the person opened or closed in the sidebar; the others
@@ -716,6 +719,7 @@ public final class MainModel {
             // contacts: Rust words the question, the window puts it.
             Task { await askForContactsPermission(account) }
         case .nextEventChanged:
+            nextEventChanged()
             Task { await next.refresh() }
         case .writeFailed(let message):
             // The action did not happen, so there is nothing to take back.

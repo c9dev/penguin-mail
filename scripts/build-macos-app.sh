@@ -81,6 +81,11 @@ cp "$set_dir/1024.png" "$set_dir/icon_512x512@2x.png"
 rm "$set_dir"/[0-9]*.png
 iconutil -c icns "$set_dir" -o "$bundle/Contents/Resources/PenguinMail.icns"
 
+# The menu bar icon: the one-color drawings, which the menu bar colors.
+symbolic=$icons/scalable/apps/io.github.c9dev.PenguinMail
+cp "$symbolic-symbolic.svg" "$bundle/Contents/Resources/MenuBar.svg"
+cp "$symbolic-unread-symbolic.svg" "$bundle/Contents/Resources/MenuBarUnread.svg"
+
 # The providers' marks on Add Account's tiles, as pictures the app can
 # load: the drawings as they are, the SVGs rendered with rsvg-convert, since
 # ImageMagick mangles gradients.
