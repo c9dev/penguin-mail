@@ -39,9 +39,12 @@ pub(super) struct Pointed {
     /// The row that shows its buttons, and the mail it showed then.
     over: glib::WeakRef<ThreadRow>,
     mail: RefCell<Option<Target>>,
+    place: Cell<Option<u32>>,
     offered: Cell<RowButtons>,
     /// The button the pointer went down on.
     down: glib::WeakRef<gtk::Button>,
+    /// The first click of this run was on a button.
+    on_button: Cell<bool>,
     /// A look is on its way.
     looking: Cell<bool>,
 }
@@ -55,8 +58,10 @@ impl Pointed {
             at: Cell::new(None),
             over: glib::WeakRef::new(),
             mail: RefCell::default(),
+            place: Cell::new(None),
             offered: Cell::default(),
             down: glib::WeakRef::new(),
+            on_button: Cell::new(false),
             looking: Cell::new(false),
         }
     }
@@ -120,7 +125,11 @@ impl Pointed {
     fn pressed(&self, count: i32, x: f64, y: f64) -> bool {
         let button = self.button_at(x, y);
         self.down.set(button.as_ref().filter(|_| count == 1));
-        button.is_some()
+        if count == 1 {
+            self.on_button.set(button.is_some());
+        }
+        // The next row may have no buttons yet, and must not be opened.
+        button.is_some() || self.on_button.get()
     }
 
     fn released(&self, x: f64, y: f64) {
@@ -152,7 +161,9 @@ impl Pointed {
     /// is not asked here.
     pub(super) fn drawn(self: &Rc<Self>, widget: &ThreadRow, row: &ThreadSummary) {
         if self.at.get().is_some() {
-            if self.mail.borrow().as_ref() == Some(&Target::from_row(row)) {
+            let rests = widget.position() == self.place.get()
+                && self.mail.borrow().as_ref() == Some(&Target::from_row(row));
+            if rests {
                 widget.show_buttons(self.offered.get(), false);
                 self.over.set(Some(widget));
             } else if self.over.upgrade().as_ref() == Some(widget) {
@@ -168,12 +179,22 @@ impl Pointed {
         if self.at.get().is_none() || self.looking.replace(true) {
             return;
         }
-        let this = Rc::clone(self);
-        // Idle work runs after the frame's layout.
-        glib::idle_add_local_once(move || {
-            this.looking.set(false);
-            this.look();
-        });
+        let Some(clock) = self.view.upgrade().and_then(|view| view.frame_clock()) else {
+            self.looking.set(false);
+            return;
+        };
+        // An idle can run before the layout while something else moves, and
+        // would find no row there.
+        let handler: Rc<Cell<Option<glib::SignalHandlerId>>> = Rc::default();
+        let (this, own) = (Rc::clone(self), Rc::clone(&handler));
+        handler.set(Some(clock.connect_after_paint(move |clock| {
+            if let Some(handler) = own.take() {
+                clock.disconnect(handler);
+                this.looking.set(false);
+                this.look();
+            }
+        })));
+        clock.request_phase(gdk::FrameClockPhase::AFTER_PAINT);
     }
 
     /// Shows the buttons of the row under the pointer, and puts away those
@@ -197,6 +218,7 @@ impl Pointed {
         // The same mail in a new row was only redrawn, as after a click, so
         // its buttons stay up rather than fade in again.
         let fade = self.mail.replace(mail.clone()) != mail;
+        self.place.set(now.as_ref().and_then(ThreadRow::position));
         let acts = self.acts.borrow().clone();
         if let (Some(widget), Some(row), Some(acts)) = (now, row, acts) {
             let offered = (acts.offers)(&row);
