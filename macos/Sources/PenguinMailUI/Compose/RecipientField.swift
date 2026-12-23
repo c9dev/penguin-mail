@@ -103,7 +103,7 @@ struct RecipientRow: View {
                 .labelsHidden()
                 .focused($focused)
                 .accessibilityLabel(title)
-                .onSubmit { submit() }
+                .onSubmit { Task { await field.submit() } }
                 .onKeyPress(.downArrow) { arrow(1) }
                 .onKeyPress(.upArrow) { arrow(-1) }
                 .onKeyPress(.escape) { dismiss() }
@@ -136,14 +136,6 @@ struct RecipientRow: View {
         .zIndex(field.suggestions.isEmpty ? 0 : 1)
     }
 
-    private func submit() {
-        if let row = field.chosen, !field.suggestions.isEmpty {
-            field.pick(row)
-        } else {
-            field.commit()
-        }
-    }
-
     private func arrow(_ delta: Int) -> KeyPress.Result {
         guard !field.suggestions.isEmpty else { return .ignored }
         field.step(delta)
@@ -157,6 +149,10 @@ struct RecipientRow: View {
     }
 
     private func tab() -> KeyPress.Result {
+        if field.isLookingUp {
+            Task { await field.submit() }
+            return .handled
+        }
         if let row = field.chosen, !field.suggestions.isEmpty {
             field.pick(row)
             return .handled

@@ -19,13 +19,7 @@ struct EditorGuestsSections: View {
                 TextField(tr("Add guests"), text: $editor.guests)
                     .focused($typing)
                     .disabled(locked)
-                    .onSubmit {
-                        if let chosen = editor.chosen, editor.suggestions.indices.contains(chosen) {
-                            Task { await editor.pick(chosen) }
-                        } else {
-                            Task { await editor.addGuests() }
-                        }
-                    }
+                    .onSubmit { Task { await editor.submitGuests() } }
                     .onKeyPress(.downArrow) {
                         editor.step(1)
                         return .handled

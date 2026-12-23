@@ -25,6 +25,7 @@ use mailrs_client::compose::{
 use mailrs_client::richtext::{Align, Block, BlockKind, Font, RichBody, Style, TypeDefaults};
 use mailrs_client::settings::ComposeFormat;
 use mailrs_client::stray_markdown;
+use mailrs_client::templates;
 
 /// The body read out once, in the two forms a draft keeps.
 pub struct Written {
@@ -121,31 +122,6 @@ pub struct Editor {
     /// Times the styled body was read out of the buffer.
     #[cfg(test)]
     reads: Cell<usize>,
-}
-
-/// `markdown` without its `![alt](cid:…)` pictures, and whether any was there.
-fn without_cid_pictures(markdown: &str) -> (String, bool) {
-    let mut out = String::new();
-    let mut rest = markdown;
-    let mut left = false;
-    while let Some(at) = rest.find("![") {
-        let picture = rest[at..]
-            .find("](cid:")
-            .and_then(|mid| rest[at + mid..].find(')').map(|end| at + mid + end + 1));
-        match picture {
-            Some(end) => {
-                out.push_str(&rest[..at]);
-                rest = &rest[end..];
-                left = true;
-            }
-            None => {
-                out.push_str(&rest[..at + 2]);
-                rest = &rest[at + 2..];
-            }
-        }
-    }
-    out.push_str(rest);
-    (out, left)
 }
 
 impl Editor {
@@ -932,23 +908,15 @@ impl Editor {
         match self.format.get() {
             ComposeFormat::Rich => {
                 let upto = end.line() + i32::from(!end.starts_line());
-                let mut body = richbuffer::read_until(buffer, &self.anchors.borrow(), upto);
-                let mut left = false;
-                for block in &mut body.blocks {
-                    block.spans.retain(|span| {
-                        left |= span.image.is_some();
-                        span.image.is_none()
-                    });
-                }
-                while body.blocks.last().is_some_and(Block::is_blank) {
-                    body.blocks.pop();
-                }
-                (body.to_markdown(), left)
+                templates::without_pictures(richbuffer::read_until(
+                    buffer,
+                    &self.anchors.borrow(),
+                    upto,
+                ))
             }
             ComposeFormat::Markdown => {
                 let text = buffer.text(&buffer.start_iter(), &end, false).to_string();
-                let (text, left) = without_cid_pictures(&text);
-                (text.trim_end().to_string(), left)
+                templates::without_markdown_pictures(&text)
             }
         }
     }

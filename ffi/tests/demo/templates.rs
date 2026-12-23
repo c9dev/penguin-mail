@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use crate::common::{BOTH, Running, demo_lock};
-use crate::compose::{account, blank};
+use crate::compose::{account, blank, on_owner};
 use futures::future::BoxFuture;
 use mailrs_domain::AccountId;
 use mailrs_ffi::{DraftData, TemplatesHold};
@@ -151,6 +151,8 @@ fn saving_a_body_as_a_template_keeps_its_placeholders() {
                 mail.save_as_template(draft.clone(), "  Thanks  ".into()),
             )
             .unwrap();
+        assert_eq!(saved.said, "Template saved", "{mode:?}");
+        let saved = saved.template;
         assert_eq!(saved.name, "Thanks", "{mode:?}");
         let mail = Arc::clone(&running.mail);
         let listed = running.wait(30, mail.composer_templates()).unwrap();
@@ -164,6 +166,30 @@ fn saving_a_body_as_a_template_keeps_its_placeholders() {
             .unwrap();
         assert!(got.html.contains("Hi Bob"), "{mode:?}: {}", got.html);
         assert!(!got.html.contains("{{"), "{mode:?}");
+    }
+}
+
+#[test]
+fn a_template_leaves_the_signature_and_the_pictures_in_the_message() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (_, mut draft) = writing(&mut running);
+        let signature = draft.html.clone();
+        assert!(!signature.trim().is_empty(), "{mode:?}: a signed message");
+        draft.html = format!(
+            "<p>See you there.</p><p><img src=\"cid:a@mailrs\" alt=\"a map\"></p>{signature}"
+        );
+        let mail = Arc::clone(&running.mail);
+        let saved = running
+            .wait(30, mail.save_as_template(draft, "Meet".into()))
+            .unwrap();
+        assert_eq!(saved.said, "Template saved without its pictures", "{mode:?}");
+        let kept = on_owner(&mut running, move |core| {
+            Box::pin(async move { core.read(mailrs_store::templates::list).await.unwrap() })
+        });
+        let kept = kept.iter().find(|t| t.id == saved.template.id).unwrap();
+        assert_eq!(kept.markdown, "See you there.", "{mode:?}");
     }
 }
 

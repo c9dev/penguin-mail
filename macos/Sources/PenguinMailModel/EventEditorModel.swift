@@ -174,6 +174,9 @@ public final class EventEditorModel: Identifiable {
         tell { try await $0.setNotes(text: text) }
     }
 
+    /// The question out for the word in the Guests field.
+    @ObservationIgnored private var suggesting: Task<Void, Never>?
+
     private func guestsTyped() {
         guestEdits += 1
         guestsWrong = nil
@@ -188,12 +191,14 @@ public final class EventEditorModel: Identifiable {
         suggestTicket += 1
         let mine = suggestTicket
         let word = guests.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Return may not take a person found for the word as it was.
+        chosen = nil
         guard !word.isEmpty else {
             suggestions = []
-            chosen = nil
+            suggesting = nil
             return
         }
-        Task { await suggest(word, ticket: mine) }
+        suggesting = Task { await suggest(word, ticket: mine) }
     }
 
     private static func lastSeparator(in text: String) -> String.Index? {
@@ -224,8 +229,24 @@ public final class EventEditorModel: Identifiable {
         }
         // The person typed on, or the sheet closed, while Rust looked.
         guard !closed, mine == suggestTicket else { return }
+        suggesting = nil
         suggestions = found
-        chosen = found.isEmpty ? nil : 0
+        chosen = calendar?.mail.preselectedRecipient(typed: word, offered: found).map { Int($0) }
+    }
+
+    /// Return in the Guests field: takes the person highlighted, or the
+    /// words as they were typed, once Rust answered for the word typed.
+    public func submitGuests() async {
+        if let suggesting {
+            let mine = suggestTicket
+            await suggesting.value
+            guard !closed, mine == suggestTicket else { return }
+        }
+        if let chosen, suggestions.indices.contains(chosen) {
+            await pick(chosen)
+        } else {
+            await addGuests()
+        }
     }
 
     /// Adds the guests the field holds: what is no address stays in the
@@ -238,6 +259,7 @@ public final class EventEditorModel: Identifiable {
             return
         }
         suggestTicket += 1
+        suggesting = nil
         suggestions = []
         chosen = nil
         let edits = guestEdits
@@ -269,6 +291,7 @@ public final class EventEditorModel: Identifiable {
 
     public func closeSuggestions() {
         suggestTicket += 1
+        suggesting = nil
         suggestions = []
         chosen = nil
     }

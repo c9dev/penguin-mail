@@ -36,6 +36,7 @@ use mailrs_client::add_account::browser::{self, Again};
 use mailrs_client::assistant::ToolRequest;
 use mailrs_client::compose::{self, ReplyKind};
 use mailrs_client::core::Core;
+use mailrs_client::drafts::editing::{self, Ask};
 use mailrs_client::listing::ListingRun;
 use mailrs_client::listing::on_screen::{self, OnScreen, Redraw, Reveal};
 use mailrs_client::offered::Filing;
@@ -63,7 +64,6 @@ mod customize_mailboxes;
 pub(crate) use customize_mailboxes::check_released;
 mod attention;
 mod detached;
-mod editing;
 mod export;
 mod flags;
 mod followup;
@@ -156,8 +156,6 @@ pub struct MainWindow {
     /// back to the space it showed last.
     space_restored: Cell<bool>,
     startup_account_applied: Cell<bool>,
-    /// The drafts being opened or open in a composer.
-    editing: editing::Editing<crate::ui::composer::Composer>,
     sidebar: Rc<Sidebar>,
     list: Rc<ThreadList>,
     conversation: Rc<ConversationView>,
@@ -989,7 +987,6 @@ impl MainWindow {
                 calendar,
                 space_restored: Cell::new(false),
                 startup_account_applied: Cell::new(false),
-                editing: editing::Editing::default(),
                 sidebar,
                 list,
                 conversation,
@@ -2900,9 +2897,7 @@ impl MainWindow {
             None => return,
             Some(BodyState::Loading) => return self.answer_when_loaded(view, kind, only),
             Some(BodyState::Failed) if kind == ReplyKind::Forward => {
-                return self.toast(&gettext(
-                    "Could not load the message, so it was not forwarded.",
-                ));
+                return self.toast(&compose::forwarding::not_loaded());
             }
             Some(_) => {}
         }
@@ -2929,69 +2924,19 @@ impl MainWindow {
         if let Some(words) = words {
             draft.markdown = format!("{words}\n\n");
         }
-        let mailrs_client::open_thread::Answering {
-            account_id,
-            target,
-            html,
-            attachments,
-            ..
-        } = answering;
-        let forwarded_html = html;
-        if attachments.is_empty() {
+        if answering.attachments.is_empty() {
             app.open_composer(draft, Signature::Add);
             return;
         }
-        // Files the window already holds, by index: a loose message's, or
-        // the ones an engine cut out of an encrypted one. Only the rest
-        // are fetched.
-        // Each file is taken out as it is attached rather than copied: a
-        // loose message can hold tens of megabytes of them.
-        let mut held: Vec<Option<Vec<u8>>> = view
-            .find(|open| open.opened_files.get(&target.id).cloned())
-            .unwrap_or_default()
-            .into_iter()
-            .map(Some)
-            .collect();
-        let sync = self.core.account(account_id);
-        let fetches = attachments
-            .iter()
-            .any(|(index, a)| held.get(*index).is_none() && a.attachment_id.is_some());
-        if fetches && sync.is_none() {
-            return;
-        }
+        let held = view
+            .find(|open| open.opened_files.get(&answering.target.id).cloned())
+            .unwrap_or_default();
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            for (index, attachment) in attachments {
-                if let Some(bytes) = held.get_mut(index).and_then(Option::take) {
-                    draft.attachments.push(compose::forwarded_file(
-                        attachment,
-                        bytes,
-                        forwarded_html.as_deref(),
-                    ));
-                    continue;
-                }
-                let (Some(sync), Some(attachment_id)) =
-                    (sync.as_ref(), attachment.attachment_id.clone())
-                else {
-                    continue;
-                };
-                let (s, m) = (sync.clone(), target.id.clone());
-                match this
-                    .core
-                    .call(async move { s.attachment(&m, &attachment_id).await })
-                    .await
-                {
-                    Ok(data) => draft.attachments.push(compose::forwarded_file(
-                        attachment,
-                        data,
-                        forwarded_html.as_deref(),
-                    )),
-                    Err(err) => this.toast(&with_reason(
-                        &gettext("Could not include {file}: {reason}"),
-                        &err,
-                        &[("file", &attachment.filename)],
-                    )),
-                }
+            let files = compose::forwarding::files(&this.core, &answering, held).await;
+            draft.attachments.extend(files.attachments);
+            for line in files.missing {
+                this.toast(&line);
             }
             app.open_composer(draft, Signature::Add);
         });
@@ -3012,7 +2957,7 @@ impl MainWindow {
             return;
         }
         if kind == ReplyKind::Forward {
-            self.toast(&gettext("Loading the message to forward…"));
+            self.toast(&compose::forwarding::loading());
         }
         let (this, view, only) = (Rc::clone(self), Rc::clone(view), only.map(str::to_string));
         glib::spawn_future_local(async move {
@@ -3051,10 +2996,10 @@ impl MainWindow {
         let Some((account_id, thread_id, in_thread, message)) = found else {
             return;
         };
-        let claim = match self.editing.ask(format!("{account_id}/{}", message.id)) {
-            editing::Ask::Free(claim) => claim,
-            editing::Ask::Open(composer) => return composer.window().present(),
-            editing::Ask::Loading => return,
+        let claim = match app.editing.ask(editing::key(account_id, &message.id)) {
+            Ask::Free(claim) => claim,
+            Ask::Open(composer) => return composer.window().present(),
+            Ask::Loading => return,
         };
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {

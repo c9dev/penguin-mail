@@ -78,7 +78,7 @@ pub(crate) fn next(running: &mut Running, hearing: &async_channel::Receiver<Hear
 }
 
 /// Runs `job` on the owner with its core.
-fn on_owner<T: Send + 'static>(
+pub(crate) fn on_owner<T: Send + 'static>(
     running: &mut Running,
     job: impl FnOnce(Rc<Core>) -> LocalBoxFuture<'static, T> + Send + 'static,
 ) -> T {
@@ -159,6 +159,23 @@ pub(crate) fn written_to_me_and_others(
             .await
             .unwrap()
             .expect("the demo has a message to the account and others")
+        })
+    })
+}
+
+/// A message of the account that carries a file the demo can fetch.
+fn message_with_a_file(running: &mut Running, account: AccountId) -> MessageMeta {
+    on_owner(running, move |core| {
+        Box::pin(async move {
+            let found = core.demo_gmail(account).unwrap().with(|gmail| {
+                gmail.attachments.keys().map(|(id, _)| id.clone()).collect::<Vec<_>>()
+            });
+            core.read(move |c| mailrs_store::messages::by_ids(c, account, &found))
+                .await
+                .unwrap()
+                .into_iter()
+                .next()
+                .expect("the demo has a message with a file")
         })
     })
 }
@@ -342,7 +359,8 @@ fn a_saved_draft_reopens_with_its_text() {
         let mail = Arc::clone(&running.mail);
         let saved = running
             .wait(30, mail.save(draft.clone()))
-            .expect("the draft saves");
+            .expect("the draft saves")
+            .draft_id;
         let back = reopen(&mut running, account, saved.clone());
         assert_eq!(back.subject, "Milk", "{mode:?}");
         assert_eq!(back.to.len(), 1, "{mode:?}");
@@ -358,7 +376,8 @@ fn a_saved_draft_reopens_with_its_text() {
         let mail = Arc::clone(&running.mail);
         let again = running
             .wait(30, mail.save(draft.clone()))
-            .expect("the draft saves again");
+            .expect("the draft saves again")
+            .draft_id;
         let back = reopen(&mut running, account, again.clone());
         assert!(
             back.markdown.contains("Remember the bread."),
@@ -402,7 +421,8 @@ fn the_html_body_survives_rich_text_and_back() {
         let mail = Arc::clone(&running.mail);
         let saved = running
             .wait(30, mail.save(draft.clone()))
-            .expect("the draft saves");
+            .expect("the draft saves")
+            .draft_id;
         let back = reopen(&mut running, account, saved);
         assert_eq!(
             back.rich.as_ref().map(RichBody::to_html),
@@ -747,6 +767,137 @@ fn a_reply_that_names_no_message_answers_the_newest_of_the_thread() {
 }
 
 #[test]
+fn a_forward_whose_message_will_not_load_is_refused() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (account, _) = fernwood(&mut running);
+        let original = message_with_a_file(&mut running, account);
+        on_owner(&mut running, move |core| {
+            Box::pin(async move {
+                core.write(|c| mailrs_store::bodies::evict_bodies(c, 0))
+                    .await
+                    .unwrap();
+                core.demo_gmail(account)
+                    .unwrap()
+                    .with(|gmail| gmail.offline = true);
+            })
+        });
+        for (kind, opens) in [(ReplyKindData::Forward, false), (ReplyKindData::Reply, true)] {
+            let mail = Arc::clone(&running.mail);
+            let got = running.wait(
+                30,
+                mail.respond(kind, key(&original, account), Some(original.id.clone())),
+            );
+            match (&got, opens) {
+                (Ok(_), true) => {}
+                (Err(FfiError::Failed { reason }), false) => assert_eq!(
+                    reason, "Could not load the message, so it was not forwarded.",
+                    "{mode:?}"
+                ),
+                _ => panic!("{mode:?} {kind:?}: {got:?}"),
+            }
+        }
+    }
+}
+
+#[test]
+fn a_forward_names_the_file_it_could_not_fetch() {
+    for lost in [false, true] {
+        let _demo = demo_lock();
+        let mut running = Running::open(BOTH[0]);
+        let (account, _) = fernwood(&mut running);
+        let original = message_with_a_file(&mut running, account);
+        if lost {
+            on_owner(&mut running, move |core| {
+                Box::pin(async move {
+                    core.demo_gmail(account)
+                        .unwrap()
+                        .with(|gmail| gmail.attachments.clear());
+                })
+            });
+        }
+        let mail = Arc::clone(&running.mail);
+        let draft = running
+            .wait(
+                30,
+                mail.respond(
+                    ReplyKindData::Forward,
+                    key(&original, account),
+                    Some(original.id.clone()),
+                ),
+            )
+            .expect("the forward opens");
+        assert_eq!(draft.attachments.is_empty(), lost);
+        assert_eq!(
+            draft
+                .notice
+                .as_deref()
+                .is_some_and(|line| line.starts_with("Could not include ")),
+            lost,
+            "{:?}",
+            draft.notice
+        );
+    }
+}
+
+#[test]
+fn a_reply_to_a_reply_to_address_on_another_domain_says_so() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (account, email) = account(&mut running);
+        let mine = mine(&mut running, &email);
+        let original = written_to_me_and_others(&mut running, account, mine);
+        let id = original.id.clone();
+        on_owner(&mut running, move |core| {
+            Box::pin(async move {
+                let body = mailrs_domain::MessageBody {
+                    text: Some("Hello".into()),
+                    provenance: mailrs_domain::Provenance {
+                        reply_to: Some(vec![mailrs_domain::Address {
+                            name: None,
+                            email: "customer@elsewhere.example".into(),
+                        }]),
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                };
+                core.write(move |c| mailrs_store::bodies::put_body(c, account, &id, &body, 0))
+                    .await
+                    .unwrap();
+            })
+        });
+        let mail = Arc::clone(&running.mail);
+        let draft = running
+            .wait(
+                30,
+                mail.respond(
+                    ReplyKindData::Reply,
+                    key(&original, account),
+                    Some(original.id.clone()),
+                ),
+            )
+            .expect("the reply opens");
+        let redirected = draft.redirected.expect("the reply goes elsewhere");
+        let line = mailrs_ffi::redirect_line(redirected.clone(), emails(&draft.to));
+        assert_eq!(
+            line,
+            Some(format!(
+                "Replies to this message go to customer@elsewhere.example, not to {}.",
+                original.from.as_ref().unwrap().display()
+            )),
+            "{mode:?}"
+        );
+        assert_eq!(
+            mailrs_ffi::redirect_line(redirected, vec!["ann@example.com".into()]),
+            None,
+            "{mode:?}: the writer took the address out"
+        );
+    }
+}
+
+#[test]
 fn a_mailto_link_fills_in_a_new_message() {
     for mode in BOTH {
         let _demo = demo_lock();
@@ -858,7 +1009,8 @@ fn a_markdown_draft_keeps_its_source_through_a_save() {
         let mail = Arc::clone(&running.mail);
         let saved = running
             .wait(30, mail.save(draft.clone()))
-            .expect("the draft saves");
+            .expect("the draft saves")
+            .draft_id;
         let back = reopen(&mut running, account, saved);
         assert!(
             back.markdown.contains("**Hello**"),
@@ -994,7 +1146,10 @@ fn a_read_receipt_reaches_the_saved_draft() {
         assert!(!draft.receipt, "{mode:?}: off unless asked for");
         draft.receipt = true;
         let mail = Arc::clone(&running.mail);
-        let saved = running.wait(30, mail.save(draft)).expect("the draft saves");
+        let saved = running
+            .wait(30, mail.save(draft))
+            .expect("the draft saves")
+            .draft_id;
         let back = reopen(&mut running, account, saved);
         assert!(back.receipt, "{mode:?}");
     }
@@ -1794,7 +1949,8 @@ fn the_default_text_style_goes_into_the_writers_own_words() {
         let mail = Arc::clone(&running.mail);
         let saved = running
             .wait(30, mail.save(draft))
-            .expect("the draft saves");
+            .expect("the draft saves")
+            .draft_id;
         let back = reopen(&mut running, account, saved);
         let rich = back.rich.expect("a rich body");
         let mine = &rich.blocks[0].spans[0];

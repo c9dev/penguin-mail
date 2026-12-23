@@ -33,7 +33,7 @@ struct AutosaveTests {
         var saves = 0
         model.saver = { _ in
             saves += 1
-            return "draft-1"
+            return SavedDraftData(draftId: "draft-1", unscheduled: nil)
         }
         model.autosaveDelay = .milliseconds(30)
         model.body.insertText("Hello")
@@ -66,7 +66,7 @@ struct AutosaveTests {
         var saves = 0
         model.saver = { _ in
             saves += 1
-            return "d"
+            return SavedDraftData(draftId: "d", unscheduled: nil)
         }
         // Only the explicit looks below may save: the clock is out of the way.
         model.autosaveDelay = .seconds(600)
@@ -133,7 +133,7 @@ struct AutosaveTests {
         let (gate, release) = AsyncStream<Void>.makeStream()
         model.saver = { _ in
             for await _ in gate { break }
-            return "draft-9"
+            return SavedDraftData(draftId: "draft-9", unscheduled: nil)
         }
         model.body.insertText("Words")
         var closed = false
@@ -176,7 +176,7 @@ struct AutosaveTests {
         model.saver = { _ in
             saves += 1
             for await _ in gate { break }
-            return "draft-1"
+            return SavedDraftData(draftId: "draft-1", unscheduled: nil)
         }
         model.body.insertText("Words")
         let autosaving = Task { await model.autosaveNow() }
@@ -209,7 +209,7 @@ struct AutosaveTests {
         var saves = 0
         model.saver = { _ in
             saves += 1
-            return "draft-1"
+            return SavedDraftData(draftId: "draft-1", unscheduled: nil)
         }
         // Each edit waits 300 ms, so a steady typist would never be saved.
         model.autosaveDelay = .milliseconds(300)
@@ -265,7 +265,7 @@ struct AutosaveTests {
         var saves = 0
         model.saver = { _ in
             saves += 1
-            return "draft-1"
+            return SavedDraftData(draftId: "draft-1", unscheduled: nil)
         }
         model.autosaveDelay = .milliseconds(30)
         await model.start()
@@ -282,7 +282,7 @@ struct AutosaveTests {
         var saves = 0
         model.saver = { _ in
             saves += 1
-            return "draft-1"
+            return SavedDraftData(draftId: "draft-1", unscheduled: nil)
         }
         model.autosaveDelay = .seconds(600)
         await model.saveDraft()

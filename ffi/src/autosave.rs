@@ -65,7 +65,10 @@ impl PenguinMail {
                     closing: state.closing,
                     prompting: state.prompting,
                     send_queued: state.send_queued,
-                    holding: state.holding,
+                    // A message called back from the server's hold goes back
+                    // for its hour when it closes as it opened; a quiet
+                    // save would keep it here instead.
+                    holding: state.holding || composer.holds_for_server(),
                     busy: state.busy,
                     dirty: state.dirty,
                     blank: state.blank,

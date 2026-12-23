@@ -430,14 +430,6 @@ the ones that came with `main`.
   then a window left on Tasks opens on Mail.
 - **Message actions (medium).** The list, editor and test in Settings >
   Reading, and running one from a message's menu.
-- **Sending what was meant (medium, in small parts).** Send does not wait for
-  a file still being read or for a masked address still being made. Return
-  in To takes the first suggestion over a full address. A Send Later
-  message open past its hour, or saved signed or encrypted, does not say it
-  left the queue. Edit Draft pressed twice opens two windows on one draft.
-  Forward does not wait for the message and its files. The composer does not say
-  that a reply goes to a Reply-To address. A template keeps the signature,
-  the quote and the pictures.
 - **Losing what was typed (small).** Quitting or closing the main window drops
   an unsaved contact form, and so does typing on after Save. Escape closes a
   signature, template or automatic reply without asking.
@@ -452,11 +444,9 @@ the ones that came with `main`.
 - **Calendar and lists (small each).** A second drag right after a drop starts
   from the old time. Return over selected words in a bulleted list leaves the
   new line without its bullet on screen.
-- **Go to Mailbox 1 to 9.** The GTK app binds Alt+1..9; the Mac has no
+- **Go to Mailbox 1 to 9.** The GTK app binds Ctrl+1 to 9; the Mac has no
   numbered mailboxes. Flag Color is in the Message menu with
   Option-Command-1 to 7, as in Mail. (J19)
-- **Every conversation with this person, and picking several contacts
-  with a Select mode.** (J23)
 - **A menu bar extra, start at login, and an update check.** New on a
   Mac rather than a gap: they need decisions about a Login Item and where the
   app is updated from.

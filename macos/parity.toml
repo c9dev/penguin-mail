@@ -276,7 +276,7 @@ mac_has = [
 ]
 
 [files."app/src/ui/composer/mod.rs"]
-why = "mac_has: fields, Format menu, Markdown, templates, Send Later, masked/suffix From, Security menu and drafts are in macos/Sources/PenguinMailUI/Compose (ComposeView, FormatMenu, SecurityMenu, TemplateMenu), the reply quote in the body with Format > Remove Quoted Text and the forwarded original under the editor (ForwardedOriginal), the Format menu's Font, Size, Text Color, Highlight Color, Underline and Alignment (FormatMenu.swift, ffi text_picks and BodySpan), and the files line, with GTK tooltip/key wording differing ('{file}, preview' for Open {file}). missing (small each): the file still being read, the Reply-To note, a Send Later hour that passed or was dropped, and a template without its pictures."
+why = "mac_has: fields, Format menu, Markdown, templates, Send Later, masked/suffix From, Security menu and drafts are in macos/Sources/PenguinMailUI/Compose (ComposeView, FormatMenu, SecurityMenu, TemplateMenu), the reply quote in the body with Format > Remove Quoted Text and the forwarded original under the editor (ForwardedOriginal), the Format menu's Font, Size, Text Color, Highlight Color, Underline and Alignment (FormatMenu.swift, ffi text_picks and BodySpan), and the files line, with GTK tooltip/key wording differing ('{file}, preview' for Open {file})."
 mac_has = [
     "Add a Link",
     "Add a recipient this computer can encrypt to.",
@@ -305,13 +305,6 @@ mac_has = [
     "Show Cc and Bcc",
     "Strikethrough (Ctrl+Shift+X)",
     "Underline (Ctrl+U)",
-]
-missing = [
-    "Its time has passed. Send it now or pick a new time.",
-    "Reading {file}",
-    "Replies to this message go to {address}, not to {sender}.",
-    "Saved as a draft. Choose Send Later again to send it signed or encrypted.",
-    "Template saved without its pictures",
 ]
 
 [files."app/src/ui/composer/richbuffer.rs"]
@@ -850,7 +843,7 @@ missing = [
 ]
 
 [files."app/src/ui/window.rs"]
-why = "linux_only: GTK header-bar menu button, Customize Toolbar and Donate are owner-decided differences in docs/macos-native.md, and the demo title is window chrome; mac_has: account adding, sign-in toasts, removal with held-back mail (ffi/src/account_menu.rs), Messages That Will Not Download (SidebarMenus.swift), API-off and calendar consent, Move to, VIPs, Detach/Dock and the rest exist in Swift or come from ffi words, and the Tags picker for Outlook tags (TagsButton in LabelPicker.swift, rows from client::filing::picker::tags). missing: tasks done by a reply (large, with Tasks), and Forward waiting for the message to load (small)."
+why = "linux_only: GTK header-bar menu button, Customize Toolbar and Donate are owner-decided differences in docs/macos-native.md, and the demo title is window chrome; mac_has: account adding, sign-in toasts, removal with held-back mail (ffi/src/account_menu.rs), Messages That Will Not Download (SidebarMenus.swift), API-off and calendar consent, Move to, VIPs, Detach/Dock and the rest exist in Swift or come from ffi words, and the Tags picker for Outlook tags (TagsButton in LabelPicker.swift, rows from client::filing::picker::tags). missing: tasks done by a reply (large, with Tasks)."
 linux_only = [
     "Customize Toolbar…",
     "Main Menu",
@@ -862,7 +855,6 @@ mac_has = [
     "Added {account}. Downloading mail…",
     "Continue in your browser",
     "Could not delete the mail: {reason}",
-    "Could not include {file}: {reason}",
     "Could not read accounts: {reason}",
     "Get a Release",
     "Open a message from the person first",
@@ -871,8 +863,6 @@ mac_has = [
     "Turn On the {service}",
 ]
 missing = [
-    "Could not load the message, so it was not forwarded.",
-    "Loading the message to forward…",
     "Sent. Task done: {task}",
     "Sent. {count} task done",
     "The message did not load, so there is nothing to reply to yet",

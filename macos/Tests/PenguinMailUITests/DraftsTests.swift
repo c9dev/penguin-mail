@@ -64,7 +64,7 @@ struct DraftsTests {
         let (gate, release) = AsyncStream<Void>.makeStream()
         model.drafter = { _ in
             for await _ in gate { break }
-            return try await mail.blank(account: nil)
+            return .opened(draft: try await mail.blank(account: nil))
         }
         var opened: [DraftData] = []
         var given: [DraftData] = []
@@ -152,5 +152,48 @@ struct DraftsTests {
         var said: [String] = []
         model.told = { said.append($0) }
         #expect(said.isEmpty)
+    }
+
+    @Test func editDraftPressedTwiceBringsTheFirstWindowForward() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        model.select(mailbox: .unified(standard: .drafts))
+        try await until("the draft rows") { model.rows.first?.subject == "Estimate check" }
+        var opened: [DraftData] = []
+        var shown: [UInt64] = []
+        model.compose = { opened.append($0) }
+        model.showComposer = { shown.append($0) }
+        let key = model.rows[0].key
+        await model.editDraft(key)
+        await model.editDraft(key)
+        #expect(opened.count == 1, "one window per draft")
+        #expect(shown == opened.map(\.composer))
+    }
+
+    @Test func aMessageWhoseHourPassedSaysSoAndStopsPromisingIt() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        var draft = try await mail.blank(account: nil)
+        draft.sendAt = Int64(Date.now.timeIntervalSince1970 * 1000) + 200
+        let model = ComposeModel(mail: mail, draft: draft)
+        defer { model.stop(); mail.close() }
+        model.hourAsker = { "Its time has passed." }
+        #expect(model.scheduledLine != nil)
+        await model.start()
+        try await until("the hour") { model.scheduledLine == nil }
+        #expect(model.notice == "Its time has passed.")
+        #expect(model.draftData().sendAt == nil)
+    }
+
+    @Test func aSaveThatLeavesSendLaterSaysSoAndStopsPromisingTheHour() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        var draft = try await mail.blank(account: nil)
+        draft.sendAt = Int64.max / 2
+        let model = ComposeModel(mail: mail, draft: draft)
+        defer { model.stop(); mail.close() }
+        model.saver = { _ in SavedDraftData(draftId: "d", unscheduled: "Saved as a draft.") }
+        model.body.insertText("Words")
+        await model.saveDraft()
+        #expect(model.notice == "Saved as a draft.", "not the plain Draft saved")
+        #expect(model.scheduledLine == nil)
     }
 }

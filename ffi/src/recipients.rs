@@ -196,6 +196,17 @@ impl PenguinMail {
             .collect()
     }
 
+    /// Which of the people `offered` for the `typed` word Return and Tab
+    /// take; none when the word is a whole address of its own.
+    pub fn preselected_recipient(
+        &self,
+        typed: String,
+        offered: Vec<RecipientSuggestion>,
+    ) -> Option<u32> {
+        let emails = offered.iter().map(|person| person.email.as_str());
+        mailrs_client::contacts::preselected(&typed, emails).and_then(|at| u32::try_from(at).ok())
+    }
+
     /// The fields a chip in `here` may be moved to.
     pub fn recipient_moves(&self, here: RecipientField) -> Vec<MoveData> {
         chips::moves_from(here.into())

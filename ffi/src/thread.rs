@@ -22,7 +22,7 @@ use std::sync::{Arc, Weak};
 use futures::channel::oneshot;
 use mailrs_client::inline::{Address, Served};
 use mailrs_client::open_thread::run::{Fetched, InlinePictures, ThreadRun};
-use mailrs_client::open_thread::{Cleaned, ImagesAsked, OpenThread, Page, Unsent};
+use mailrs_client::open_thread::{BodyState, Cleaned, ImagesAsked, OpenThread, Page, Unsent};
 use mailrs_client::press::aftermath::Flag;
 use mailrs_client::render::{self, Theme};
 use mailrs_domain::translate::{fill, gettext, with_reason};
@@ -553,17 +553,28 @@ impl OpenConversation {
     /// this conversation shows that thread. It holds what the engines
     /// opened, so an encrypted message is quoted as read and answered
     /// encrypted, which the stored copy cannot say.
+    ///
+    /// None while the body is still on its way: what it holds then is one
+    /// line of preview. The files the window holds come along, by their
+    /// place in the message's list.
     pub(crate) fn answering(
         &self,
         key: &ThreadKey,
         id: Option<&str>,
         forward: bool,
-    ) -> Option<mailrs_client::open_thread::Answering> {
+    ) -> Option<(mailrs_client::open_thread::Answering, Vec<Vec<u8>>)> {
         self.view
             .read(|open| {
-                (open.account_id == key.account && open.thread_id == key.thread_id)
-                    .then(|| open.answering(id, forward))
-                    .flatten()
+                let shows = open.account_id == key.account && open.thread_id == key.thread_id;
+                if !shows || open.body_state(id) == Some(BodyState::Loading) {
+                    return None;
+                }
+                let answering = open.answering(id, forward)?;
+                let held = match forward {
+                    true => open.opened_files.get(&answering.target.id).cloned(),
+                    false => None,
+                };
+                Some((answering, held.unwrap_or_default()))
             })
             .flatten()
     }

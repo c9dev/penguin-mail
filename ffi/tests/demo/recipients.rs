@@ -247,3 +247,16 @@ fn the_offer_waits_while_someone_reads_it() {
     assert!(running.mail.offer_waits(false, true));
     assert!(!running.mail.offer_waits(false, false));
 }
+
+#[test]
+fn return_keeps_a_whole_address_over_a_longer_one() {
+    let _demo = demo_lock();
+    let mut running = Running::open(BOTH[0]);
+    let found = suggest(&mut running, "mara", Vec::new(), None);
+    assert_eq!(found[0].email, "mara.okafor@example.org");
+    let mail = Arc::clone(&running.mail);
+    let picks = |typed: &str| mail.preselected_recipient(typed.into(), found.clone());
+    assert_eq!(picks("mara"), Some(0));
+    assert_eq!(picks("mara.okafor@example.org"), Some(0));
+    assert_eq!(picks("mara.okafor@example.or"), None, "an address of its own");
+}

@@ -321,7 +321,10 @@ fn a_cid_with_no_part_goes_out_as_nothing() {
         draft.subject = "Pictures".into();
         let mail = Arc::clone(&running.mail);
         // The saved copy is what goes out: read it back from the draft.
-        let saved = running.wait(30, mail.save(draft)).expect("the draft saves");
+        let saved = running
+            .wait(30, mail.save(draft))
+            .expect("the draft saves")
+            .draft_id;
         let html = crate::compose::reopen(&mut running, id, saved)
             .rich
             .map(|rich| rich.to_html())

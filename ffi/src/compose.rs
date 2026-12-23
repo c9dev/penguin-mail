@@ -23,6 +23,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use futures::future::LocalBoxFuture;
+use mailrs_client::compose::forwarding;
 use mailrs_client::compose::outgoing::Outgoing;
 use mailrs_client::compose::saving::{self, Saving};
 use mailrs_client::compose::{
@@ -30,6 +31,7 @@ use mailrs_client::compose::{
     parse_recipients, unfolded_markdown, unfolded_rich,
 };
 use mailrs_client::core::Core;
+use mailrs_client::drafts::editing::{self, Claim, Editing};
 use mailrs_client::open_thread::Answering;
 use mailrs_client::open_thread::core_thread::CoreThread;
 use mailrs_client::richtext::RichBody;
@@ -109,6 +111,46 @@ pub struct LockedData {
     pub cancel: Option<ThreadKey>,
 }
 
+/// Where a reply goes in place of the address it was sent from.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct RedirectData {
+    pub address: String,
+    /// The sender's name, as the original shows it.
+    pub sender: String,
+}
+
+/// The line under the recipients of a redirected reply, while the address
+/// is still among `recipients`: "Replies to this message go to …".
+#[uniffi::export]
+pub fn redirect_line(redirected: RedirectData, recipients: Vec<String>) -> Option<String> {
+    compose::redirect_line(
+        Some(&(redirected.address, redirected.sender)),
+        recipients.iter().map(String::as_str),
+    )
+}
+
+/// What Edit Draft came to.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
+#[allow(clippy::large_enum_variant)] // A press makes one, and uniffi has no Box.
+pub enum EditedDraft {
+    /// The draft, for a new composer.
+    Opened { draft: DraftData },
+    /// The composer of this id has the draft already: bring it forward.
+    /// Two composers on one draft would save over each other.
+    Open { composer: u64 },
+    /// An earlier press is still opening it.
+    Loading,
+}
+
+/// What a save made.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SavedDraftData {
+    pub draft_id: String,
+    /// The save took the message out of Send Later: the line that says so.
+    /// The composer stops promising the hour.
+    pub unscheduled: Option<String>,
+}
+
 /// A message as a composer shows it.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct DraftData {
@@ -144,6 +186,14 @@ pub struct DraftData {
     /// The message forwards an original, which goes out under the
     /// writer's words; `forwarded_page` shows it. Set by Rust.
     pub forwards: bool,
+    /// The reply goes to an address the sender asked for on another
+    /// domain than their own; [`redirect_line`] says so. Set by Rust.
+    #[uniffi(default = None)]
+    pub redirected: Option<RedirectData>,
+    /// What the writer should hear as the composer opens, such as a file a
+    /// forward could not fetch. Set by Rust.
+    #[uniffi(default = None)]
+    pub notice: Option<String>,
     /// The composer it belongs to. Pass it back unchanged with every
     /// call about this message. Once the message is sent, discarded or
     /// closed, or 100 newer composers pushed it out, `check`, `save`,
@@ -399,7 +449,12 @@ pub trait SendListener: Send + Sync {
 
 /// One message Swift edits: what it does not edit, and its saves.
 pub(crate) struct Composer {
+    /// Its number, [`DraftData::composer`].
+    pub(crate) id: u64,
     base: Draft,
+    /// When the message is to go out, until its hour passes with the
+    /// composer open or a save takes it out of Send Later.
+    send_at: Cell<Option<mailrs_domain::EpochMillis>>,
     saving: Saving,
     /// Set once the writer answered Send Anyway about a promised file, so
     /// the same message is not asked about twice.
@@ -430,11 +485,21 @@ pub(crate) struct Composer {
     dropped: RefCell<Option<Box<mailrs_client::compose::Forwarded>>>,
 }
 
+impl Composer {
+    /// The message was called back from the server's hold for this
+    /// composer, which gives it back when it closes as it opened.
+    pub(crate) fn holds_for_server(&self) -> bool {
+        self.reopened.get().is_some()
+    }
+}
+
 /// The composers Swift has open, the messages inside their Undo delay, and
 /// the listener that hears of them. It is the window that hears of every
 /// send that starts here.
 #[derive(Default)]
 pub(crate) struct Composing {
+    /// The drafts being opened or open in a composer.
+    pub(crate) editing: Editing<Composer>,
     listener: RefCell<Option<Arc<dyn SendListener>>>,
     composers: RefCell<BTreeMap<u64, Rc<Composer>>>,
     next_composer: Cell<u64>,
@@ -576,11 +641,18 @@ impl Composing {
             reply_to,
             draft_id: draft.draft_id.clone(),
             forwards: draft.forwarded.is_some(),
+            redirected: draft
+                .redirected
+                .clone()
+                .map(|(address, sender)| RedirectData { address, sender }),
+            notice: None,
             composer: self.next_composer.get(),
         };
         self.next_composer.set(data.composer + 1);
         draft.html_signature = None;
         let composer = Rc::new(Composer {
+            id: data.composer,
+            send_at: Cell::new(draft.send_at),
             secret: Cell::new(draft.encrypt),
             forwarding: RefCell::new(draft.forwarded.clone()),
             dropped: RefCell::default(),
@@ -604,8 +676,12 @@ impl Composing {
 
     /// A draft from Drafts, opened as it was written: its composer knows the
     /// Send Later row it was called back from, and a message the server still
-    /// holds is read-only.
-    pub(crate) fn open_reopened(&self, reopening: mailrs_client::drafts::Reopening) -> DraftData {
+    /// holds is read-only. `claim` holds the draft for it.
+    pub(crate) fn open_reopened(
+        &self,
+        reopening: mailrs_client::drafts::Reopening,
+        claim: Claim<Composer>,
+    ) -> DraftData {
         let reply_to = reopening
             .draft
             .thread_id
@@ -619,6 +695,7 @@ impl Composing {
         let Some(composer) = self.composers.borrow().get(&data.composer).cloned() else {
             return data;
         };
+        claim.keep(&composer);
         composer.reopened.set(reopening.reopened);
         composer.open_row.replace(reopening.open_row);
         if let Some((notice, cancel)) = reopening.locked {
@@ -673,10 +750,25 @@ impl Composing {
             .ok_or_else(|| FfiError::failed("that composer is closed"))
     }
 
+    /// The hour of the message in the composer `id` passed while it was
+    /// open. The Send Later row waits for the composer, so nothing went
+    /// out: the message stops being scheduled, and this is what to say.
+    /// None when nothing waits on it, or its hour is not here yet.
+    fn hour_passed(&self, id: u64, now: mailrs_domain::EpochMillis) -> Option<String> {
+        let composer = self.composers.borrow().get(&id).cloned()?;
+        if composer.open_row.borrow().is_none() || composer.locked.borrow().is_some() {
+            return None;
+        }
+        composer.send_at.get().filter(|at| *at <= now)?;
+        composer.send_at.set(None);
+        Some(mailrs_client::drafts::hour_passed_line())
+    }
+
     fn close(&self, composer: u64) -> Option<Rc<Composer>> {
         let closed = self.composers.borrow_mut().remove(&composer);
         if let Some(closed) = &closed {
             closed.scratch.forget_all();
+            self.editing.let_go(closed);
         }
         closed
     }
@@ -899,6 +991,7 @@ fn collect(
 ) -> Draft {
     let mut draft = composer.base.clone();
     draft.forwarded = composer.forwarding.borrow().clone();
+    draft.send_at = composer.send_at.get();
     let from = outgoing
         .identities()
         .into_iter()
@@ -1200,63 +1293,10 @@ async fn answering(
             .into_iter()
             .find_map(|(_, body)| body.ok()),
     };
-    Ok(Answering {
-        account_id: to.account,
-        delivered_to: body
-            .as_ref()
-            .map(|b| b.provenance.delivery_addresses().to_vec())
-            .unwrap_or_default(),
-        reply_to: body
-            .as_ref()
-            .and_then(|b| b.provenance.reply_to.clone())
-            .unwrap_or_default(),
-        text: match &body {
-            Some(body) => compose::body_text(body),
-            None => target.snippet.clone(),
-        },
-        // A forward keeps the original's HTML and its files, so what goes
-        // out is the message that arrived.
-        html: body
-            .as_ref()
-            .filter(|_| forward)
-            .and_then(|body| body.html.clone()),
-        attachments: body
-            .filter(|_| forward)
-            .map(|body| body.attachments.into_iter().enumerate().collect())
-            .unwrap_or_default(),
-        // What arrived encrypted is known only to a window that opened it:
-        // `respond` asks that window first.
-        secret: false,
-        thread: stored.messages,
-        target,
-    })
-}
-
-/// The files a forward carries, fetched from the account. A file that
-/// will not come is left out, and the log says why.
-async fn forwarded_files(core: &Core, answering: &Answering, draft: &mut Draft) {
-    let Some(sync) = core.account(answering.account_id) else {
-        return;
-    };
-    for (_, attachment) in &answering.attachments {
-        let Some(attachment_id) = attachment.attachment_id.clone() else {
-            continue;
-        };
-        let (s, m) = (Arc::clone(&sync), answering.target.id.clone());
-        match core
-            .call(async move { s.attachment(&m, &attachment_id).await })
-            .await
-        {
-            Ok(data) => draft.attachments.push(compose::forwarded_file(
-                attachment.clone(),
-                data,
-                answering.html.as_deref(),
-            )),
-            Err(err) => {
-                tracing::warn!(error = %err, file = %attachment.filename, "could not include a forwarded file");
-            }
-        }
-    }
+    Answering::stored(to.account, stored.messages, target, body.as_ref(), forward)
+        .ok_or_else(|| FfiError::Failed {
+            reason: forwarding::not_loaded(),
+        })
 }
 
 impl Owned {
@@ -1443,9 +1483,12 @@ impl PenguinMail {
                     .open_threads()
                     .iter()
                     .find_map(|open| open.answering(&to, message_id.as_deref(), forward));
-                let answering = match shown {
+                let (answering, held) = match shown {
                     Some(shown) => shown,
-                    None => answering(&owned.core, &to, message_id.as_deref(), forward).await?,
+                    None => (
+                        answering(&owned.core, &to, message_id.as_deref(), forward).await?,
+                        Vec::new(),
+                    ),
                 };
                 let mut draft = with_outgoing(
                     &owned.core,
@@ -1454,7 +1497,8 @@ impl PenguinMail {
                     &accounts,
                     |outgoing| outgoing.answer(kind, &answering),
                 );
-                forwarded_files(&owned.core, &answering, &mut draft).await;
+                let files = forwarding::files(&owned.core, &answering, held).await;
+                draft.attachments.extend(files.attachments);
                 let draft = with_outgoing(
                     &owned.core,
                     &*owned.settings,
@@ -1470,7 +1514,9 @@ impl PenguinMail {
                     thread_id: to.thread_id,
                     message_id: Some(answering.target.id.clone()),
                 };
-                Ok(owned.composing.open(draft, Some(reply_to)))
+                let mut opened = owned.composing.open(draft, Some(reply_to));
+                opened.notice = (!files.missing.is_empty()).then(|| files.missing.join("\n"));
+                Ok(opened)
             })
         })
         .await?
@@ -1530,11 +1576,11 @@ impl PenguinMail {
     }
 
     /// Saves `draft` into the account's Drafts, over the draft its
-    /// composer saved last, and gives back the saved draft's id. A save
+    /// composer saved last, and gives back what that made. A save
     /// while another of the same composer runs waits for it, so the two
     /// make one draft. The error's reason is the sentence to show.
-    pub async fn save(&self, draft: DraftData) -> Result<String, FfiError> {
-        self.run(move |owned| -> Answer<String> {
+    pub async fn save(&self, draft: DraftData) -> Result<SavedDraftData, FfiError> {
+        self.run(move |owned| -> Answer<SavedDraftData> {
             Box::pin(async move {
                 let composer = owned.composing.writable(&draft)?;
                 settled(&composer).await;
@@ -1567,9 +1613,34 @@ impl PenguinMail {
                         .saving
                         .landed(draft.account_id, draft.draft_id.as_deref(), made);
                 saving::delete(&owned.core, gone);
-                saved
-                    .map(|saved| saved.draft.draft_id)
-                    .map_err(|reason| FfiError::Failed { reason })
+                let saved = saved.map_err(|reason| FfiError::Failed { reason })?;
+                // A composer that closed meanwhile holds no draft.
+                if owned.composing.composers.borrow().contains_key(&composer.id) {
+                    let key = editing::key(draft.account_id, &saved.draft.message_id);
+                    owned.composing.editing.follow(&composer, key);
+                }
+                if saved.unscheduled {
+                    composer.send_at.set(None);
+                }
+                Ok(SavedDraftData {
+                    draft_id: saved.draft.draft_id,
+                    unscheduled: saved
+                        .unscheduled
+                        .then(mailrs_client::drafts::unscheduled_line),
+                })
+            })
+        })
+        .await?
+    }
+
+    /// The hour of the Send Later message in `composer` came with the
+    /// composer open: what to say, or none when nothing waited on it.
+    pub async fn hour_passed(&self, composer: u64) -> Result<Option<String>, FfiError> {
+        self.run(move |owned| -> Answer<Option<String>> {
+            Box::pin(async move {
+                Ok(owned
+                    .composing
+                    .hour_passed(composer, mailrs_sync::now_millis()))
             })
         })
         .await?

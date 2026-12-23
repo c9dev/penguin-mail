@@ -1,11 +1,12 @@
 //! Opening a draft from Drafts, and giving back one that was called back
 //! from the server's hold and closed as it opened.
 
+use mailrs_client::drafts::editing::{self, Ask};
 use mailrs_domain::Role;
 use mailrs_domain::translate::gettext;
 use mailrs_sync::outbox::Reheld;
 
-use crate::compose::{Answer, DraftData, accounts, with_outgoing};
+use crate::compose::{Answer, DraftData, EditedDraft, accounts, with_outgoing};
 use crate::listing::ThreadKey;
 use crate::{FfiError, PenguinMail};
 
@@ -34,9 +35,10 @@ impl PenguinMail {
 impl PenguinMail {
     /// The draft of the conversation `key` in a composer, as it was
     /// written, Bcc and all. A message the server still holds for its hour
-    /// is called back first, or opens read-only under its notice.
-    pub async fn edit_draft(&self, key: ThreadKey) -> Result<DraftData, FfiError> {
-        self.run(move |owned| -> Answer<DraftData> {
+    /// is called back first, or opens read-only under its notice. A draft
+    /// another composer has opens no second one.
+    pub async fn edit_draft(&self, key: ThreadKey) -> Result<EditedDraft, FfiError> {
+        self.run(move |owned| -> Answer<EditedDraft> {
             Box::pin(async move {
                 let (account, thread) = (key.account, key.thread_id.clone());
                 let messages = owned
@@ -54,6 +56,19 @@ impl PenguinMail {
                     .ok_or_else(|| FfiError::Failed {
                         reason: gettext("This conversation has no draft."),
                     })?;
+                let asked = owned
+                    .composing
+                    .editing
+                    .ask(editing::key(account, &message.id));
+                let claim = match asked {
+                    Ask::Free(claim) => claim,
+                    Ask::Open(composer) => {
+                        return Ok(EditedDraft::Open {
+                            composer: composer.id,
+                        });
+                    }
+                    Ask::Loading => return Ok(EditedDraft::Loading),
+                };
                 let settings = owned.settings.settings();
                 let known = accounts(&owned, &settings).await?;
                 let blank = with_outgoing(&owned.core, &*owned.settings, &settings, &known, |o| {
@@ -72,7 +87,9 @@ impl PenguinMail {
                         if reopening.scheduled_changed {
                             crate::queued::changed(&owned);
                         }
-                        Ok(owned.composing.open_reopened(reopening))
+                        Ok(EditedDraft::Opened {
+                            draft: owned.composing.open_reopened(reopening, claim),
+                        })
                     }
                     Err(refused) => {
                         if refused.scheduled_changed {

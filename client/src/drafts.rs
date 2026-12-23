@@ -3,6 +3,8 @@
 //! for its hour is called back before the composer may touch it, or the
 //! server would send it beside whatever the person does here.
 
+pub mod editing;
+
 use std::sync::Arc;
 
 use mailrs_domain::translate::{gettext, with_reason};
@@ -56,6 +58,19 @@ pub struct Refusal {
     /// The Send Later list changed anyway, as when a copy turned out to be
     /// sent or canceled already.
     pub scheduled_changed: bool,
+}
+
+/// What a composer opened from Send Later says once the hour its message
+/// was to go passes. The row waits for the composer, so nothing went out.
+pub fn hour_passed_line() -> String {
+    gettext("Its time has passed. Send it now or pick a new time.")
+}
+
+/// What a composer says when saving took its message out of Send Later:
+/// the draft holds no signature or encryption for the recipients, so it
+/// could not go out at its hour as the writer means it to.
+pub fn unscheduled_line() -> String {
+    gettext("Saved as a draft. Choose Send Later again to send it signed or encrypted.")
 }
 
 /// Where opening has got to, between the server's answers.

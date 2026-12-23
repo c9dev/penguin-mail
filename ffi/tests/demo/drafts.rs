@@ -3,9 +3,9 @@
 use std::sync::Arc;
 
 use crate::common::{BOTH, Running, demo_lock};
-use crate::compose::fernwood;
+use crate::compose::{fernwood, on_owner};
 use mailrs_domain::AccountId;
-use mailrs_ffi::{DraftData, FfiError, ThreadKey};
+use mailrs_ffi::{DraftData, EditedDraft, FfiError, ThreadKey};
 
 fn sample(account: AccountId) -> ThreadKey {
     ThreadKey {
@@ -16,6 +16,14 @@ fn sample(account: AccountId) -> ThreadKey {
 }
 
 fn edit(running: &mut Running, key: ThreadKey) -> Result<DraftData, FfiError> {
+    match pressed(running, key)? {
+        EditedDraft::Opened { draft } => Ok(draft),
+        other => panic!("no composer has the draft yet: {other:?}"),
+    }
+}
+
+/// A press of Edit Draft.
+fn pressed(running: &mut Running, key: ThreadKey) -> Result<EditedDraft, FfiError> {
     let mail = Arc::clone(&running.mail);
     running.wait(30, mail.edit_draft(key))
 }
@@ -69,7 +77,10 @@ fn editing_a_demo_draft_gives_its_draft_with_the_bcc() {
         // Saved again, it writes over the draft it opened.
         let mail = Arc::clone(&running.mail);
         let saved = running.wait(30, mail.save(got)).expect("it saves");
-        assert_eq!(saved, "demo-draft", "{mode:?}: over the draft it opened");
+        assert_eq!(
+            saved.draft_id, "demo-draft",
+            "{mode:?}: over the draft it opened"
+        );
     }
 }
 
@@ -183,6 +194,151 @@ fn closing_a_reopened_draft_untouched_holds_it_again() {
         assert_eq!(
             running.wait(30, mail.hold_unchanged(got)).unwrap(),
             None,
+            "{mode:?}"
+        );
+    }
+}
+
+/// The conversation the demo's draft is in once the store heard of the
+/// message its last save made.
+fn the_draft_now(running: &mut Running, account: AccountId) -> ThreadKey {
+    let thread = on_owner(running, move |core| {
+        Box::pin(async move {
+            let message = core
+                .demo_gmail(account)
+                .unwrap()
+                .with(|gmail| gmail.draft_messages["demo-draft"].clone());
+            for _ in 0..200 {
+                let id = message.clone();
+                let found = core
+                    .read(move |c| mailrs_store::messages::thread_id_of(c, account, &id))
+                    .await
+                    .unwrap();
+                if let Some(thread) = found {
+                    return thread;
+                }
+                core.poke(account);
+                core.call(async {
+                    tokio::time::sleep(std::time::Duration::from_millis(25)).await;
+                    Ok::<_, anyhow::Error>(())
+                })
+                .await
+                .unwrap();
+            }
+            panic!("the store never heard of {message}");
+        })
+    });
+    ThreadKey {
+        account,
+        thread_id: thread,
+        message_id: None,
+    }
+}
+
+#[test]
+fn a_second_press_of_edit_draft_finds_the_composer_that_has_it() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (account, _) = fernwood(&mut running);
+        let first = edit(&mut running, sample(account)).expect("the draft opens");
+        let open = EditedDraft::Open {
+            composer: first.composer,
+        };
+        assert_eq!(pressed(&mut running, sample(account)).unwrap(), open);
+        // A save gives the draft a new message; the row then names that one.
+        let mail = Arc::clone(&running.mail);
+        running.wait(30, mail.save(first.clone())).expect("it saves");
+        let row = the_draft_now(&mut running, account);
+        assert_ne!(row, sample(account), "{mode:?}: the save moved the row");
+        assert_eq!(
+            pressed(&mut running, row.clone()).unwrap(),
+            open,
+            "{mode:?}: after a save"
+        );
+        let mail = Arc::clone(&running.mail);
+        running.wait(30, mail.close_composer(first)).unwrap();
+        edit(&mut running, row).expect("a closed composer frees its draft");
+    }
+}
+
+#[test]
+fn two_presses_at_once_open_one_composer() {
+    let _demo = demo_lock();
+    let mut running = Running::open(BOTH[0]);
+    let (account, _) = fernwood(&mut running);
+    let (one, two) = (Arc::clone(&running.mail), Arc::clone(&running.mail));
+    let (first, second) = running.wait(30, async move {
+        futures::join!(one.edit_draft(sample(account)), two.edit_draft(sample(account)))
+    });
+    assert!(matches!(first, Ok(EditedDraft::Opened { .. })), "{first:?}");
+    assert!(
+        matches!(second, Ok(EditedDraft::Loading | EditedDraft::Open { .. })),
+        "{second:?}"
+    );
+}
+
+/// Puts the demo's draft in Send Later, to go at `send_at`.
+fn schedule(running: &mut Running, account: AccountId, send_at: i64) {
+    on_owner(running, move |core| {
+        Box::pin(async move {
+            let queued = mailrs_store::outbox::Queued {
+                account_id: account,
+                draft_id: Some("demo-draft".into()),
+                subject: "Estimate check".into(),
+                send_at,
+                ..Default::default()
+            };
+            core.write(move |c| mailrs_store::outbox::put(c, &queued))
+                .await
+                .unwrap();
+        })
+    });
+}
+
+#[test]
+fn a_send_later_message_says_when_its_hour_passed_with_the_window_open() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (account, _) = fernwood(&mut running);
+        let soon = mailrs_sync::now_millis() + 1_500;
+        schedule(&mut running, account, soon);
+        let got = edit(&mut running, sample(account)).expect("the draft opens");
+        assert_eq!(got.send_at, Some(soon), "{mode:?}");
+        let mail = Arc::clone(&running.mail);
+        let early = running.wait(30, mail.hour_passed(got.composer)).unwrap();
+        assert_eq!(early, None, "{mode:?}: its hour is not here yet");
+        std::thread::sleep(std::time::Duration::from_millis(1_600));
+        let mail = Arc::clone(&running.mail);
+        assert_eq!(
+            running.wait(30, mail.hour_passed(got.composer)).unwrap().as_deref(),
+            Some("Its time has passed. Send it now or pick a new time."),
+            "{mode:?}"
+        );
+        let mail = Arc::clone(&running.mail);
+        let again = running.wait(30, mail.hour_passed(got.composer)).unwrap();
+        assert_eq!(again, None, "{mode:?}: said once");
+    }
+}
+
+#[test]
+fn a_signed_save_says_the_message_left_send_later() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (account, _) = fernwood(&mut running);
+        schedule(&mut running, account, i64::MAX / 2);
+        let mut got = edit(&mut running, sample(account)).expect("the draft opens");
+        let mail = Arc::clone(&running.mail);
+        let saved = running.wait(30, mail.save(got.clone())).unwrap();
+        assert_eq!(saved.unscheduled, None, "{mode:?}: it still goes at its hour");
+        got.sign = true;
+        let mail = Arc::clone(&running.mail);
+        let saved = running.wait(30, mail.save(got)).unwrap();
+        assert_eq!(
+            saved.unscheduled.as_deref(),
+            Some("Saved as a draft. Choose Send Later again to send it signed or encrypted."),
             "{mode:?}"
         );
     }

@@ -77,6 +77,19 @@ fn matches(contact: &Suggestion, query: &str) -> bool {
             .any(|part| part.starts_with(query))
 }
 
+/// Which of the people `offered` for `typed` Return and Tab take, if any.
+/// A whole address the person typed is theirs to keep: it selects its own
+/// row when it is listed, and none when it is not, so the key takes what
+/// was typed rather than a longer address that starts with it.
+pub fn preselected<'a>(typed: &str, offered: impl IntoIterator<Item = &'a str>) -> Option<usize> {
+    let typed = typed.trim();
+    let mut offered = offered.into_iter();
+    match crate::compose::is_address(typed) {
+        true => offered.position(|email| email.eq_ignore_ascii_case(typed)),
+        false => offered.next().map(|_| 0),
+    }
+}
+
 /// The part of a recipient field being typed: the text after the last
 /// comma or semicolon, trimmed.
 pub fn current_token(text: &str) -> (usize, &str) {
@@ -309,6 +322,20 @@ mod tests {
         assert_eq!(offer_timer(false, false), OfferTimer::End);
         assert_eq!(offer_timer(true, false), OfferTimer::Wait);
         assert_eq!(offer_timer(false, true), OfferTimer::Wait);
+    }
+
+    #[test]
+    fn a_whole_address_is_kept_over_a_longer_one_it_starts() {
+        let longer = ["ann@example.com.au", "ann@example.community"];
+        assert_eq!(preselected("ann", longer), Some(0));
+        assert_eq!(preselected("ann@exam", longer), Some(0));
+        assert_eq!(preselected(" ann@example.com ", longer), None);
+        assert_eq!(
+            preselected("Ann@example.com", ["ann@example.com.au", "ann@example.com"]),
+            Some(1),
+            "its own row brings the name along"
+        );
+        assert_eq!(preselected("ann", []), None);
     }
 
     #[test]

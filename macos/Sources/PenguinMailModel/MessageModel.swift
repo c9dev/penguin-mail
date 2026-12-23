@@ -166,10 +166,13 @@ public final class MessageModel {
         toast = nil
     }
 
+    @ObservationIgnored private(set) lazy var replying = Replying(mail: mail)
+
     public func respond(_ kind: ReplyKindData) async {
         do {
-            // The core answers the newest message unless the key names one.
-            compose(try await mail.respond(kind: kind, to: key, messageId: key.messageId))
+            guard let draft = try await replying.respond(kind, to: key, say: { [weak self] in self?.toast = $0 })
+            else { return }
+            compose(draft)
         } catch {
             toast = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription
         }

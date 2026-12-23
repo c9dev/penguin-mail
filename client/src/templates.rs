@@ -10,6 +10,7 @@ use chrono::{DateTime, Local};
 use mailrs_domain::Address;
 use mailrs_domain::translate::{date_locale, gettext};
 
+use crate::compose::writing::{rich_writing_lines, writing_lines};
 use crate::richtext::{Block, RichBody, Span};
 
 /// What the placeholders stand for at the moment a template goes in.
@@ -157,6 +158,78 @@ pub fn checked(
     })
 }
 
+/// The writer's own words in `body` as Markdown, for a template: nothing
+/// from `signature` or the quote below it, and no pictures, whose bytes a
+/// template does not keep. The flag says a picture was left out. A
+/// signature the writer changed is theirs, and stays.
+pub fn words_of(body: &RichBody, signature: &str, separator: bool) -> (String, bool) {
+    let end = rich_writing_lines(body, signature, separator)
+        .or_else(|_| rich_writing_lines(body, "", separator))
+        .unwrap_or(body.blocks.len());
+    without_pictures(RichBody {
+        blocks: body.blocks[..end].to_vec(),
+    })
+}
+
+/// [`words_of`] for a body written as Markdown.
+pub fn words_of_markdown(markdown: &str, signature: &str, separator: bool) -> (String, bool) {
+    let lines: Vec<String> = markdown.split('\n').map(str::to_string).collect();
+    let end = writing_lines(&lines, signature, separator)
+        .or_else(|_| writing_lines(&lines, "", separator))
+        .unwrap_or(lines.len());
+    without_markdown_pictures(&lines[..end].join("\n"))
+}
+
+/// `body` as Markdown without its pictures and the blank lines at its end,
+/// and whether a picture was there.
+pub fn without_pictures(mut body: RichBody) -> (String, bool) {
+    let mut left = false;
+    for block in &mut body.blocks {
+        block.spans.retain(|span| {
+            left |= span.image.is_some();
+            span.image.is_none()
+        });
+    }
+    while body.blocks.last().is_some_and(Block::is_blank) {
+        body.blocks.pop();
+    }
+    (body.to_markdown(), left)
+}
+
+/// `markdown` without its `![alt](cid:…)` pictures and the blank lines at
+/// its end, and whether a picture was there.
+pub fn without_markdown_pictures(markdown: &str) -> (String, bool) {
+    let mut out = String::new();
+    let mut rest = markdown;
+    let mut left = false;
+    while let Some(at) = rest.find("![") {
+        let picture = rest[at..]
+            .find("](cid:")
+            .and_then(|mid| rest[at + mid..].find(')').map(|end| at + mid + end + 1));
+        match picture {
+            Some(end) => {
+                out.push_str(&rest[..at]);
+                rest = &rest[end..];
+                left = true;
+            }
+            None => {
+                out.push_str(&rest[..at + 2]);
+                rest = &rest[at + 2..];
+            }
+        }
+    }
+    out.push_str(rest);
+    (out.trim_end().to_string(), left)
+}
+
+/// What the composer says once a template is kept.
+pub fn saved_line(left_pictures: bool) -> String {
+    match left_pictures {
+        true => gettext("Template saved without its pictures"),
+        false => gettext("Template saved"),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -171,6 +244,39 @@ mod tests {
             subject: "Lunch plans".into(),
             date: "9 June 2025".into(),
         }
+    }
+
+    #[test]
+    fn a_template_keeps_the_writers_words_and_nothing_below_them() {
+        let reply = "Hi {{first_name}},\n\n**Yes**, it is on.\n\n-- \nDana\n\n\
+                     On Monday, Ann wrote:\n> Is it on?";
+        let words = "Hi {{first_name}},\n\n**Yes**, it is on.";
+        assert_eq!(
+            words_of_markdown(reply, "Dana", true),
+            (words.to_string(), false)
+        );
+        let rich = RichBody::from_markdown(reply);
+        assert_eq!(words_of(&rich, "Dana", true), (words.to_string(), false));
+        // A sign-off the writer changed is their own words; the quote is not.
+        for (text, left) in [
+            words_of_markdown(reply, "Dana Reyes", true),
+            words_of(&rich, "Dana Reyes", true),
+        ] {
+            assert!(text.contains("Dana") && !text.contains("Is it on?"), "{text}");
+            assert!(!left);
+        }
+    }
+
+    #[test]
+    fn a_template_leaves_its_pictures_out_and_says_so() {
+        let body = "Look:\n\n![a chart](cid:abc@mail)\n\nBye ![web](https://x.example/a.png)";
+        let (text, left) = words_of_markdown(body, "", true);
+        assert_eq!(text, "Look:\n\n\n\nBye ![web](https://x.example/a.png)");
+        assert!(left);
+        let (text, left) = words_of(&RichBody::from_markdown(body), "", true);
+        assert!(left && !text.contains("chart") && text.contains("Bye"), "{text}");
+        assert_eq!(saved_line(left), "Template saved without its pictures");
+        assert_eq!(saved_line(false), "Template saved");
     }
 
     #[test]

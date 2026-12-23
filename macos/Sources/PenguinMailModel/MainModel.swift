@@ -1280,12 +1280,15 @@ public final class MainModel {
         rows.first { $0.key == key }
     }
 
+    @ObservationIgnored private(set) lazy var replying = Replying(mail: mail)
+
     /// Answers the conversation `key` names, or the one shown.
     public func respond(_ kind: ReplyKindData, to key: ThreadKey? = nil) async {
         guard let key = key ?? selection else { return }
         do {
-            // The core answers the newest message unless the row names one.
-            compose(try await mail.respond(kind: kind, to: key, messageId: key.messageId))
+            guard let draft = try await replying.respond(kind, to: key, say: { [weak self] in self?.toast = $0 })
+            else { return }
+            compose(draft)
         } catch {
             toast = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription
         }
@@ -1301,22 +1304,34 @@ public final class MainModel {
     }
 
     /// How a draft reaches Rust. A test holds an answer here.
-    @ObservationIgnored var drafter: (@MainActor (ThreadKey) async throws -> DraftData)?
+    @ObservationIgnored var drafter: (@MainActor (ThreadKey) async throws -> EditedDraft)?
+
+    /// Brings the composer window of this number forward. The host sets it.
+    public var showComposer: (UInt64) -> Void = { _ in }
 
     /// How a draft that opened in a window that was gone is given back. A
     /// test watches it.
     @ObservationIgnored var giveBack: ((DraftData) async -> Void)?
 
     /// Opens the draft of the conversation `key` names, or the one shown, in
-    /// its composer, as it was written, Bcc and all.
+    /// its composer, as it was written, Bcc and all. A draft a composer has
+    /// already brings that window forward.
     public func editDraft(_ key: ThreadKey? = nil) async {
         guard let key = key ?? selection else { return }
         do {
-            let draft: DraftData
+            let edited: EditedDraft
             if let drafter {
-                draft = try await drafter(key)
+                edited = try await drafter(key)
             } else {
-                draft = try await mail.editDraft(key: key)
+                edited = try await mail.editDraft(key: key)
+            }
+            let draft: DraftData
+            switch edited {
+            case .opened(let opened): draft = opened
+            case .open(let composer):
+                if !isClosed { showComposer(composer) }
+                return
+            case .loading: return
             }
             // A closed window opens nothing. Rust has already called a
             // server-held draft back, so it is handed back unchanged:

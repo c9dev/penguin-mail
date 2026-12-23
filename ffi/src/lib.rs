@@ -127,10 +127,10 @@ pub use commands::{
     DockRowData, DockRowKind, KeyEquivalentData, LetterAction, MenuCommandData, MenuKind,
 };
 pub use compose::{
-    AttachmentFile, BodyLinkData, DraftData, FromRowData, Identity, LaterChoice, LockedData,
-    QuitOutcome, ReplyKindData, SendAnswer, SendListener, SendOutcome, SendQuestion,
-    SendQuestionKind, SendWhenData, WritingFormat, file_size, files_line, new_body_link,
-    quit_patience_seconds, scheduled_line,
+    AttachmentFile, BodyLinkData, DraftData, EditedDraft, FromRowData, Identity, LaterChoice,
+    LockedData, QuitOutcome, RedirectData, ReplyKindData, SavedDraftData, SendAnswer,
+    SendListener, SendOutcome, SendQuestion, SendQuestionKind, SendWhenData, WritingFormat,
+    file_size, files_line, new_body_link, quit_patience_seconds, redirect_line, scheduled_line,
 };
 pub use compose::{
     WritingItem, WritingMenu, WritingReview, WritingStop, writing_apply_problem,
@@ -253,7 +253,7 @@ pub use storage_bands::StorageBandData;
 #[cfg(feature = "fake")]
 pub use switch::SwitchHold;
 pub use switch::{SwitchHandle, SwitchHelp, SwitchOffer, SwitchResult, SwitchRowData, SwitchSink};
-pub use templates::ComposerTemplate;
+pub use templates::{ComposerTemplate, SavedTemplate};
 #[cfg(feature = "fake")]
 pub use templates::TemplatesHold;
 #[cfg(feature = "fake")]

@@ -341,3 +341,49 @@ fn replying_to_a_loose_message_answers_its_sender_with_the_subject() {
         );
     }
 }
+
+const PACKED: &[u8] = b"From: Carl <carl@example.com>\r\nTo: me@example.com\r\n\
+    Subject: Kite parts\r\nDate: Mon, 19 Oct 2026 08:12:00 +0000\r\n\
+    Message-ID: <parts@example.com>\r\nMIME-Version: 1.0\r\n\
+    Content-Type: multipart/mixed; boundary=b\r\n\r\n\
+    --b\r\nContent-Type: text/plain\r\n\r\nThe list is attached.\r\n\
+    --b\r\nContent-Type: text/csv\r\n\
+    Content-Disposition: attachment; filename=\"parts.csv\"\r\n\r\n\
+    spar,2\r\n--b--\r\n";
+
+#[test]
+fn forwarding_a_loose_message_takes_its_files_along() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let dir = tempfile::tempdir().unwrap();
+        let path = write(&dir, "parts.eml", PACKED);
+        let mail = Arc::clone(&running.mail);
+        let file = running
+            .wait(30, async move { mail.read_mail_file(path).await })
+            .unwrap();
+        let (thread, heard) = window(&running);
+        let shown = Arc::clone(&thread);
+        running
+            .wait(30, async move { shown.show_loose(file.id).await })
+            .unwrap();
+        until_page_has(&mut running, &heard, "attached");
+        let titled = Arc::clone(&thread);
+        let title = running
+            .wait(30, async move { titled.title().await })
+            .unwrap()
+            .unwrap();
+        let mail = Arc::clone(&running.mail);
+        let (key, message) = (title.key.clone(), title.key.message_id.clone());
+        let draft = running
+            .wait(30, async move {
+                mail.respond(mailrs_ffi::ReplyKindData::Forward, key, message)
+                    .await
+            })
+            .expect("a forward is made");
+        assert_eq!(draft.attachments.len(), 1, "{mode:?}");
+        assert_eq!(draft.attachments[0].filename, "parts.csv");
+        assert!(draft.attachments[0].data.starts_with(b"spar,2"), "{mode:?}");
+        assert_eq!(draft.notice, None, "{mode:?}");
+    }
+}

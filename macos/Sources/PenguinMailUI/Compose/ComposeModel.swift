@@ -102,7 +102,7 @@ public final class ComposeModel {
     /// How a template reaches the draft and how one is kept. A test holds an
     /// answer here.
     @ObservationIgnored var templateInserter: (@MainActor (DraftData, Int64) async throws -> DraftData)?
-    @ObservationIgnored var templateSaver: (@MainActor (DraftData, String) async throws -> ComposerTemplate)?
+    @ObservationIgnored var templateSaver: (@MainActor (DraftData, String) async throws -> SavedTemplate)?
     /// The writer asked for the link form, from the toolbar or the menu.
     public var linkRequested = false
 
@@ -118,6 +118,16 @@ public final class ComposeModel {
     public private(set) var problems: [String] = []
     /// A line about the last save or file that failed.
     public internal(set) var notice: String?
+    /// The files being read, in the order they were picked. Each shows from
+    /// the start, and Send waits for the last of them.
+    public private(set) var reading: [ReadingFile] = []
+    /// Send was pressed and waits for a file or for the From address.
+    public private(set) var sendQueued = false
+    /// What the suffix field holds, committed or not. Send commits it.
+    public var typedSuffix = ""
+    /// When the message is to go out, until its hour passes with the
+    /// window open or a save takes it out of Send Later.
+    public private(set) var sendAt: Int64?
     /// The saved draft this composer wrote last.
     public private(set) var savedDraftId: String?
     /// The last close could not save, so the window stayed: the writer may
@@ -155,7 +165,18 @@ public final class ComposeModel {
     /// How many saves in a row failed, which Rust turns into a backoff.
     @ObservationIgnored private var saveFailures = 0
     /// How a draft is saved. A test holds an answer here.
-    @ObservationIgnored var saver: (@MainActor (DraftData) async throws -> String)?
+    @ObservationIgnored var saver: (@MainActor (DraftData) async throws -> SavedDraftData)?
+    /// How a file's bytes are read. A test holds an answer here.
+    @ObservationIgnored var fileReader: @Sendable (URL) async throws -> Data = { url in
+        try await Task.detached { try Data(contentsOf: url) }.value
+    }
+    @ObservationIgnored private var lastReading = 0
+    /// A file could not be read, or an address could not be made, since a
+    /// Send that waits for them was pressed. It then stays with the writer.
+    @ObservationIgnored private var waitFailed = false
+    /// How Rust hears that the message's hour came. A test answers here.
+    @ObservationIgnored var hourAsker: (@MainActor () async -> String?)?
+    @ObservationIgnored private var hourWatch: Task<Void, Never>?
     /// How the close question reaches Rust. A test holds an answer here.
     @ObservationIgnored var closeAsker: (@MainActor (DraftData) async throws -> CloseQuestionData)?
     /// The question a window with unsaved words asks on closing, while it asks.
@@ -199,10 +220,14 @@ public final class ComposeModel {
     private var autosave: Task<Void, Never>?
     /// An autosave is waiting out its delay.
     @ObservationIgnored private var autosavePending = false
-    /// A masked or suffixed address is being made.
+    /// The message is moving to another address: a masked or suffixed one
+    /// being made, or another of the From menu.
     @ObservationIgnored private var movingAddress = false
+    @ObservationIgnored private var movesOfFrom = 0
     /// The writer saved a draft with Save Draft.
     @ObservationIgnored private var keptByHand = false
+    /// What Rust said when the last save took the message out of Send Later.
+    @ObservationIgnored private var unscheduled: String?
     /// When a save last began, or the window opened.
     @ObservationIgnored private var lastAttempt = ContinuousClock.now
     private var chain: Task<Void, Never>?
@@ -240,6 +265,8 @@ public final class ComposeModel {
         receipt = draft.receipt
         plainOnly = draft.plainOnly
         forwards = draft.forwards
+        sendAt = draft.sendAt
+        notice = draft.notice
         savedDraftId = nil
         let html = body.snapshot()
         lastBodyHTML = html
@@ -360,6 +387,7 @@ public final class ComposeModel {
         let found = (try? await mail.identities()) ?? []
         guard !stopped else { return }
         identities = found
+        watchHour()
         await readFromRow()
         body.onLearn = { [weak self] word in
             guard let self else { return }
@@ -372,6 +400,44 @@ public final class ComposeModel {
         await loadTemplates()
         // A message that came back from Undo Send has no saved copy yet.
         if edits > savedEdits, !stopped { scheduleAutosave() }
+    }
+
+    /// Waits for the hour of a Send Later message this window holds. The
+    /// message waits for the window, so nothing goes out then: Rust says
+    /// so, and the title stops promising it.
+    private func watchHour() {
+        guard let at = sendAt, locked == nil, hourWatch == nil else { return }
+        hourWatch = Task { [weak self] in
+            while true {
+                let left = at - Int64(Date.now.timeIntervalSince1970 * 1000)
+                if left <= 0 { break }
+                // In steps, so a clock set forward meanwhile is noticed.
+                try? await Task.sleep(for: .milliseconds(min(left, 60_000)))
+                guard !Task.isCancelled else { return }
+            }
+            await self?.hourCame()
+        }
+    }
+
+    private func hourCame() async {
+        guard !stopped, phase == .editing, sendAt != nil else { return }
+        let line: String?
+        if let hourAsker {
+            line = await hourAsker()
+        } else {
+            line = (try? await mail.hourPassed(composer: base.composer)) ?? nil
+        }
+        guard !stopped, let line else { return }
+        sendAt = nil
+        notice = line
+    }
+
+    /// Under the recipients: this reply goes to the address the sender
+    /// asked for, while that address is one of them.
+    public var redirectLine: String? {
+        guard let redirected = base.redirected else { return nil }
+        return PenguinMailFFI.redirectLine(
+            redirected: redirected, recipients: to.chips.map(\.email))
     }
 
     // MARK: Templates
@@ -437,17 +503,18 @@ public final class ComposeModel {
         }
         do {
             let draft = draftData()
+            let kept: SavedTemplate
             if let templateSaver {
-                _ = try await templateSaver(draft, name)
+                kept = try await templateSaver(draft, name)
             } else {
-                _ = try await mail.saveAsTemplate(draft: draft, name: name)
+                kept = try await mail.saveAsTemplate(draft: draft, name: name)
             }
             // A sheet the writer closed meanwhile, or a window that is
             // gone, has nobody to tell.
             guard !stopped, savingTemplate else { return }
             savingTemplate = false
             templateProblem = nil
-            notice = tr("Template saved")
+            notice = kept.said
             await loadTemplates()
         } catch {
             guard !stopped, savingTemplate else { return }
@@ -585,6 +652,18 @@ public final class ComposeModel {
         let row = try? await mail.sender(draft: draftData())
         guard !stopped else { return }
         fromRow = row
+        typedSuffix = row?.suffix ?? ""
+    }
+
+    /// The writer typed a suffix the message does not go out from yet.
+    private var suffixWaits: Bool {
+        guard let fromRow, fromRow.suffixes, !fromRow.masked else { return false }
+        return typedSuffix.trimmingCharacters(in: .whitespaces) != fromRow.suffix
+    }
+
+    /// The suffix field was left, or Return pressed in it.
+    public func commitSuffix() async {
+        if suffixWaits { await useSuffix(typedSuffix.trimmingCharacters(in: .whitespaces)) }
     }
 
     /// Sends from the base address with `suffix` added, or from the base
@@ -613,7 +692,9 @@ public final class ComposeModel {
             } else {
                 changed = try await mail.makeMaskedAddress(draft: draft)
             }
-            guard !stopped, phase == .editing else { return }
+            // The writer moved the From row to another account meanwhile:
+            // the address belongs to the one it was made for.
+            guard !stopped, phase == .editing, account == draft.account else { return }
             from = changed.from
             // Rust's answer carries the body as it was when asked. Words typed
             // while it worked are kept, and the signature stays as it was.
@@ -622,6 +703,7 @@ public final class ComposeModel {
             await readFromRow()
             recipientsChanged()
         } catch {
+            waitFailed = true
             guard !stopped else { return }
             notice = Self.words(error)
         }
@@ -634,13 +716,14 @@ public final class ComposeModel {
         autosave?.cancel()
         markdownCheck?.cancel()
         keyCheck?.cancel()
+        hourWatch?.cancel()
         question = nil
         choosingTime = false
     }
 
     /// The line under the title of a message that waits for its time.
     public var scheduledLine: String? {
-        base.sendAt.map { PenguinMailFFI.scheduledLine(at: $0) }
+        sendAt.map { PenguinMailFFI.scheduledLine(at: $0) }
     }
 
     public var title: String {
@@ -665,6 +748,7 @@ public final class ComposeModel {
         data.cc = cc.texts
         data.bcc = bcc.texts
         data.subject = subject
+        data.sendAt = sendAt
         data.format = format
         if format == .markdown {
             data.markdown = body.string
@@ -732,7 +816,7 @@ public final class ComposeModel {
         let state = AutosaveState(
             enabled: autosaveOn, locked: locked != nil, handed: phase == .handed,
             closing: phase == .closing, prompting: question != nil || closeAsked != nil,
-            sendQueued: false, holding: false, busy: phase == .sending || phase == .closing,
+            sendQueued: sendQueued, holding: false, busy: phase == .sending || phase == .closing,
             dirty: hasUnsavedEdits, blank: isBlank, secret: encrypt)
         // Rust knows what the writer meant for the message, which Encrypt
         // being off for the moment does not say.
@@ -758,6 +842,8 @@ public final class ComposeModel {
         await save()
         guard !stopped, savedEdits >= edits else { return }
         keptByHand = true
+        // The message leaving Send Later is the news, not the save.
+        guard unscheduled == nil else { return }
         notice = encrypt ? tr("Draft saved, encrypted to your own key") : tr("Draft saved")
         keptLine = try? await mail.draftKeptLine(draft: draftData())
     }
@@ -779,14 +865,18 @@ public final class ComposeModel {
         lastAttempt = .now
         let seen = edits
         do {
+            let saved: SavedDraftData
             if let saver {
-                savedDraftId = try await saver(draftData())
+                saved = try await saver(draftData())
             } else {
-                savedDraftId = try await mail.save(draft: draftData())
+                saved = try await mail.save(draft: draftData())
             }
+            savedDraftId = saved.draftId
             savedEdits = max(savedEdits, seen)
             saveFailures = 0
-            notice = nil
+            unscheduled = saved.unscheduled
+            if unscheduled != nil { sendAt = nil }
+            notice = unscheduled
         } catch {
             saveFailures += 1
             notice = Self.words(error)
@@ -797,6 +887,8 @@ public final class ComposeModel {
 
     public func changeFrom(_ identity: Identity) async {
         guard phase == .editing, identity.email != from || identity.account != account else { return }
+        movesOfFrom += 1
+        defer { movesOfFrom -= 1 }
         do {
             let changed = try await mail.changeFrom(
                 draft: draftData(), account: identity.account, from: identity.email)
@@ -809,6 +901,7 @@ public final class ComposeModel {
             await readSpelling()
             recipientsChanged()
         } catch {
+            waitFailed = true
             notice = Self.words(error)
         }
     }
@@ -1067,25 +1160,49 @@ public final class ComposeModel {
         await attach(choosePictures(), inline: true)
     }
 
+    /// A file on its way into the message.
+    public struct ReadingFile: Identifiable, Equatable, Sendable {
+        public let id: Int
+        public let name: String
+    }
+
     /// Reads the files and adds them to the message. With `inline`, a
     /// picture goes into the body where the cursor is and any other file
-    /// attaches.
+    /// attaches. Every file counts as being read from the start, so a send
+    /// waits for the last one and not only for the one under way.
     public func attach(_ urls: [URL], inline: Bool = false) async {
-        for url in urls where url.isFileURL {
+        let files = urls.filter(\.isFileURL).map { url in
+            lastReading += 1
+            return (url, ReadingFile(id: lastReading, name: url.lastPathComponent))
+        }
+        reading += files.map(\.1)
+        var unread: [String] = []
+        for (url, file) in files {
+            let read: Result<Data, Error>
             do {
-                let data = try await Task.detached { try Data(contentsOf: url) }.value
-                guard !stopped else { return }
-                if inline, put(picture: data, named: url.lastPathComponent) { continue }
-                attachments.append(
-                    // No type: the core guesses it from the name.
-                    AttachmentFile(
-                        filename: url.lastPathComponent, mimeType: "",
-                        data: data, contentId: nil))
-                edited()
+                read = .success(try await fileReader(url))
             } catch {
-                guard !stopped else { return }
-                notice = fill(tr("Could not open {file}"), ["file": url.lastPathComponent])
+                read = .failure(error)
             }
+            guard !stopped else { return }
+            switch read {
+            case .success(let data):
+                if !(inline && put(picture: data, named: file.name)) {
+                    attachments.append(
+                        // No type: the core guesses it from the name.
+                        AttachmentFile(filename: file.name, mimeType: "", data: data, contentId: nil))
+                    edited()
+                }
+            case .failure(let error):
+                waitFailed = true
+                unread.append(
+                    fill(
+                        tr("Could not read {file}: {reason}"),
+                        ["file": file.name, "reason": error.localizedDescription]))
+            }
+            reading.removeAll { $0.id == file.id }
+            // A file read after it clears the line, as any edit does.
+            if !unread.isEmpty { notice = unread.joined(separator: "\n") }
         }
     }
 
@@ -1184,7 +1301,8 @@ public final class ComposeModel {
     /// Checks the message and hands it to sending. A problem stays in the
     /// window; a message the core took closes it.
     public func send(when: SendWhenData = .now, answer: SendAnswer? = nil) async {
-        guard phase == .editing, locked == nil else { return }
+        guard phase == .editing, locked == nil, !sendQueued else { return }
+        guard await readyToGo() else { return }
         autosave?.cancel()
         for fields in [to, cc, bcc] { fields.commit() }
         phase = .sending
@@ -1225,6 +1343,25 @@ public final class ComposeModel {
             phase = .editing
         }
     }
+
+    /// Waits for what the message still lacks: files being read, and the
+    /// address the writer asked for, since until that is made it would go
+    /// out from the one they are hiding. A suffix typed and not committed
+    /// is committed. False when one of them failed, or the window went or
+    /// asks something else by then: the message stays with the writer.
+    private func readyToGo() async -> Bool {
+        guard waits || suffixWaits else { return true }
+        sendQueued = true
+        waitFailed = false
+        defer { sendQueued = false }
+        repeat {
+            guard await Self.wait(while: { [self] in waits && !stopped }) else { return false }
+            if !stopped, !waitFailed { await commitSuffix() }
+        } while waits && !stopped
+        return !stopped && !waitFailed && phase == .editing && closeAsked == nil
+    }
+
+    private var waits: Bool { !reading.isEmpty || movingAddress || movesOfFrom > 0 }
 
     /// The writer answered the gate's question with the button that lets
     /// the message go.
@@ -1293,7 +1430,7 @@ public final class ComposeModel {
     /// words; a message that is saved, empty or locked just closes.
     public func closeRequested() async {
         guard phase == .editing, closeAsked == nil else { return }
-        if locked != nil || holdsNothing || edits <= savedEdits {
+        if locked != nil || (reading.isEmpty && (holdsNothing || edits <= savedEdits)) {
             await close()
             return
         }
@@ -1325,7 +1462,12 @@ public final class ComposeModel {
         guard closeAsked != nil else { return }
         closeAsked = nil
         switch answer {
-        case .save: await close()
+        case .save:
+            // The draft takes along the files still being read. One that
+            // cannot be read keeps the window, which names it.
+            waitFailed = false
+            guard await Self.wait(while: { [self] in !reading.isEmpty && !stopped }), !waitFailed else { return }
+            await close()
         case .discard: await discard()
         case .cancel: scheduleAutosave()
         }
@@ -1409,9 +1551,11 @@ public final class ComposeModel {
     /// saves nothing, and a save that fails answers false.
     public func flush() async -> Bool {
         autosave?.cancel()
-        guard await Self.wait(while: { [self] in phase == .sending || phase == .closing }) else {
-            return false
-        }
+        guard
+            await Self.wait(while: { [self] in
+                phase == .sending || phase == .closing || sendQueued || !reading.isEmpty
+            })
+        else { return false }
         guard phase == .editing else { return true }
         if holdsNothing {
             try? await mail.discard(draft: draftData())

@@ -30,6 +30,9 @@ public final class Recipients {
     @ObservationIgnored private let mail: PenguinMail
     @ObservationIgnored private var ticket = 0
     @ObservationIgnored private var stopped = false
+    /// The question out for the word typed. Until it answers, the people on
+    /// screen were found for an earlier one.
+    @ObservationIgnored private var asking: Task<Void, Never>?
 
     init(field: RecipientField, mail: PenguinMail, texts: [String]) {
         self.field = field
@@ -109,12 +112,15 @@ public final class Recipients {
         ticket += 1
         let mine = ticket
         let word = typing.trimmingCharacters(in: .whitespacesAndNewlines)
+        // The highlight goes at once: no key may take a person found for
+        // the word as it was.
+        chosen = nil
         guard !word.isEmpty else {
+            asking = nil
             suggestions = []
-            chosen = nil
             return
         }
-        Task { await ask(word, ticket: mine) }
+        asking = Task { await ask(word, ticket: mine) }
     }
 
     /// The last comma or semicolon outside quotes.
@@ -140,12 +146,38 @@ public final class Recipients {
                 found = try await mail.suggestRecipients(query: word, entered: emails, from: sending())
             }
         } catch {
+            if mine == ticket { asking = nil }
             return
         }
         // The writer typed on, or the window went, while Rust looked.
         guard !stopped, mine == ticket else { return }
+        asking = nil
         suggestions = found
-        chosen = found.isEmpty ? nil : 0
+        chosen = mail.preselectedRecipient(typed: word, offered: found).map { Int($0) }
+    }
+
+    /// The people for the word typed are still being looked up, and the
+    /// word is no address of its own, so what a key takes is not known yet.
+    public var isLookingUp: Bool {
+        guard asking != nil else { return false }
+        let made = mail.commitRecipients(text: typing)
+        return !(made.count == 1 && made[0].valid)
+    }
+
+    /// Return, and Tab: takes the person highlighted, or the words as they
+    /// were typed. A key pressed before Rust answered waits for the answer,
+    /// so it never takes a person found for an earlier word.
+    public func submit() async {
+        if isLookingUp, let asking {
+            let mine = ticket
+            await asking.value
+            guard !stopped, mine == ticket else { return }
+        }
+        if let row = chosen, suggestions.indices.contains(row) {
+            pick(row)
+        } else {
+            commit()
+        }
     }
 
     /// Takes suggestion `index` as a chip.
@@ -153,6 +185,7 @@ public final class Recipients {
         guard suggestions.indices.contains(index) else { return }
         let text = suggestions[index].text
         ticket += 1
+        asking = nil
         typing = ""
         add(mail.commitRecipients(text: text))
     }
@@ -165,6 +198,7 @@ public final class Recipients {
 
     public func closeSuggestions() {
         ticket += 1
+        asking = nil
         suggestions = []
         chosen = nil
     }

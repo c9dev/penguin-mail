@@ -46,7 +46,7 @@ struct TemplateTests {
         var kept: [String] = []
         model.templateSaver = { _, name in
             kept.append(name)
-            return ComposerTemplate(id: 1, name: name)
+            return SavedTemplate(template: ComposerTemplate(id: 1, name: name), said: "Template saved")
         }
         model.beginSavingTemplate()
         #expect(model.savingTemplate)
@@ -85,7 +85,7 @@ struct TemplateTests {
         let (gate, release) = AsyncStream<Void>.makeStream()
         model.templateSaver = { _, name in
             for await _ in gate { break }
-            return ComposerTemplate(id: 1, name: name)
+            return SavedTemplate(template: ComposerTemplate(id: 1, name: name), said: "Template saved")
         }
         model.beginSavingTemplate()
         model.templateName = "Thanks"

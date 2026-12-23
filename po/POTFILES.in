@@ -30,6 +30,7 @@ client/src/assistant/sources/web.rs
 client/src/assistant/turn.rs
 app/src/autostart.rs
 client/src/compose.rs
+client/src/compose/forwarding.rs
 client/src/compose/html_signature.rs
 client/src/compose/writing.rs
 client/src/contacts.rs

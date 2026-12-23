@@ -122,6 +122,68 @@ impl Answering {
             target,
         }
     }
+
+    /// What a reply to, or with `forward` a forward of, `target` starts
+    /// from, given its body when that came. `secret` says the message
+    /// arrived encrypted.
+    fn of(
+        account_id: AccountId,
+        thread: Vec<MessageMeta>,
+        target: MessageMeta,
+        body: Option<&MessageBody>,
+        forward: bool,
+        secret: bool,
+    ) -> Self {
+        Answering {
+            account_id,
+            delivered_to: body
+                .map(|b| b.provenance.delivery_addresses().to_vec())
+                .unwrap_or_default(),
+            reply_to: body
+                .and_then(|b| b.provenance.reply_to.clone())
+                .unwrap_or_default(),
+            text: match body {
+                Some(body) => crate::compose::body_text(body),
+                None => target.snippet.clone(),
+            },
+            // A forward keeps the original's HTML and its files, so what
+            // goes out is the message that arrived.
+            html: body.filter(|_| forward).and_then(|body| body.html.clone()),
+            attachments: body
+                .filter(|_| forward)
+                .map(|body| {
+                    body.files_to_carry()
+                        .into_iter()
+                        .map(|i| (i, body.attachments[i].clone()))
+                        .collect()
+                })
+                .unwrap_or_default(),
+            secret,
+            thread,
+            target,
+        }
+    }
+
+    /// As [`OpenThread::answering`], for a message no window shows, from
+    /// what the store and the server hold of it. `None` for a forward with
+    /// no body. Ciphertext is not quoted.
+    pub fn stored(
+        account_id: AccountId,
+        thread: Vec<MessageMeta>,
+        target: MessageMeta,
+        body: Option<&MessageBody>,
+        forward: bool,
+    ) -> Option<Self> {
+        if forward && body.is_none() {
+            return None;
+        }
+        let secret = body.is_some_and(protection::ciphertext);
+        let mut answering = Self::of(account_id, thread, target, body, forward, secret);
+        if secret && !forward {
+            answering.text.clear();
+        }
+        Some(answering)
+    }
 }
 
 /// Everything shown for one open thread.
@@ -352,34 +414,15 @@ impl OpenThread {
         if forward && body.is_none() {
             return None;
         }
-        Some(Answering {
-            account_id: self.account_id,
-            delivered_to: body
-                .map(|b| b.provenance.delivery_addresses().to_vec())
-                .unwrap_or_default(),
-            reply_to: body
-                .and_then(|b| b.provenance.reply_to.clone())
-                .unwrap_or_default(),
-            text: match body {
-                Some(body) => crate::compose::body_text(body),
-                None => target.snippet.clone(),
-            },
-            // A forward keeps the original's HTML and its files, so what
-            // goes out is the message that arrived.
-            html: body.filter(|_| forward).and_then(|body| body.html.clone()),
-            attachments: body
-                .filter(|_| forward)
-                .map(|body| {
-                    body.files_to_carry()
-                        .into_iter()
-                        .map(|i| (i, body.attachments[i].clone()))
-                        .collect()
-                })
-                .unwrap_or_default(),
-            secret: self.sealed.contains(&target.id),
-            thread: self.messages.clone(),
+        let secret = self.sealed.contains(&target.id);
+        Some(Answering::of(
+            self.account_id,
+            self.messages.clone(),
             target,
-        })
+            body.map(Arc::as_ref),
+            forward,
+            secret,
+        ))
     }
 
     /// The newest message that carries an invitation, with the
@@ -1053,6 +1096,24 @@ mod tests {
         );
         assert_eq!(open.body_state(None), Some(super::BodyState::Loaded));
         assert!(open.answering(None, true).is_some());
+    }
+
+    #[test]
+    fn a_message_no_window_shows_is_forwarded_only_with_its_body() {
+        let stored = |body: Option<&mailrs_domain::MessageBody>, forward| {
+            Answering::stored(1, Vec::new(), message("m1", false), body, forward)
+        };
+        assert!(stored(None, true).is_none(), "only a preview line to send");
+        let reply = stored(None, false).expect("a reply quotes the preview");
+        assert_eq!(reply.text, message("m1", false).snippet);
+
+        let sealed = mailrs_domain::MessageBody {
+            text: Some("-----BEGIN PGP MESSAGE-----\nhQE".into()),
+            ..Default::default()
+        };
+        let reply = stored(Some(&sealed), false).unwrap();
+        assert!(reply.secret, "the answer starts encrypted");
+        assert_eq!(reply.text, "", "ciphertext is not quoted");
     }
 
     #[test]

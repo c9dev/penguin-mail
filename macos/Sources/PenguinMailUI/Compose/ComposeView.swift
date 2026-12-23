@@ -46,7 +46,7 @@ public struct ComposeView: View {
                 Divider()
                 ForwardedOriginal(model: model)
             }
-            if !model.attachments.isEmpty {
+            if !model.attachments.isEmpty || !model.reading.isEmpty {
                 Divider()
                 files
             }
@@ -97,7 +97,7 @@ public struct ComposeView: View {
             // stays as a second way in.
             Button(tr("Send"), action: send)
                 .keyboardShortcut(.return, modifiers: .command)
-                .disabled(model.phase != .editing)
+                .disabled(model.phase != .editing || model.sendQueued)
                 .opacity(0)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
@@ -147,7 +147,7 @@ public struct ComposeView: View {
                 send()
             }
             .keyboardShortcut("d", modifiers: [.command, .shift])
-            .disabled(model.phase != .editing || model.locked != nil)
+            .disabled(model.phase != .editing || model.locked != nil || model.sendQueued)
             .help(tr("Send"))
             .accessibilityLabel(tr("Send"))
         }
@@ -231,6 +231,16 @@ public struct ComposeView: View {
         VStack(spacing: 0) {
             row(tr("To:")) { RecipientRow(field: model.to, model: model, title: tr("To")) }
             .zIndex(model.to.suggestions.isEmpty ? 0 : 2)
+            if let line = model.redirectLine {
+                Text(line)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, 72)
+                    .padding(.trailing, 14)
+                    .padding(.bottom, 6)
+            }
             hairline
             row(tr("Cc:")) { RecipientRow(field: model.cc, model: model, title: tr("Cc")) }
             .zIndex(model.cc.suggestions.isEmpty ? 0 : 2)
@@ -402,6 +412,17 @@ public struct ComposeView: View {
                     .padding(.vertical, 4)
                     .background(.quaternary, in: Capsule())
                 }
+                ForEach(model.reading) { file in
+                    HStack(spacing: 6) {
+                        ProgressView().controlSize(.small)
+                        Text(file.name).lineLimit(1).foregroundStyle(.secondary)
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(.quaternary, in: Capsule())
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(fill(tr("Reading {file}"), ["file": file.name]))
+                }
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
@@ -488,23 +509,21 @@ public struct SendingBanner: View {
 /// a masked address, and the address the message really goes out from once
 /// that is not the one in the menu.
 struct SenderExtras: View {
-    let model: ComposeModel
-    @State private var suffix = ""
+    @Bindable var model: ComposeModel
     @FocusState private var focused: Bool
 
     var body: some View {
         HStack(spacing: 8) {
             if let row = model.fromRow {
                 if row.suffixes && !row.masked {
-                    TextField(tr("Address Suffix"), text: $suffix, prompt: Text(tr("+suffix or .suffix")))
+                    TextField(tr("Address Suffix"), text: $model.typedSuffix, prompt: Text(tr("+suffix or .suffix")))
                         .textFieldStyle(.roundedBorder)
                         .frame(width: 130)
                         .focused($focused)
-                        .onSubmit { Task { await model.useSuffix(suffix) } }
+                        .onSubmit { Task { await model.commitSuffix() } }
                         .onChange(of: focused) { _, now in
-                            if !now, suffix != row.suffix { Task { await model.useSuffix(suffix) } }
+                            if !now { Task { await model.commitSuffix() } }
                         }
-                        .onChange(of: row.suffix, initial: true) { _, now in suffix = now }
                 }
                 if row.masks {
                     Button {

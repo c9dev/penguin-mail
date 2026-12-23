@@ -14,7 +14,7 @@ use mailrs_store::contacts::Suggestion;
 
 use crate::ui::safe_popover::safe_popup_at;
 use mailrs_client::compose::{format_recipients, parse_recipients};
-use mailrs_client::contacts::{SHOWN, cue, current_token, picked_text, suggest};
+use mailrs_client::contacts::{SHOWN, cue, current_token, picked_text, preselected, suggest};
 use mailrs_client::format::{account_color_index, account_label};
 
 /// Shared, replaceable list of people to suggest.
@@ -182,15 +182,7 @@ impl Completion {
         for contact in &found {
             self.list.append(&row(contact, from));
         }
-        // A whole address the person typed is theirs to keep: it selects its
-        // own row if it is listed, and none if it is not, so Enter takes
-        // what was typed rather than a longer address that starts with it.
-        let first = match mailrs_client::compose::is_address(token) {
-            true => found
-                .iter()
-                .position(|s| s.email.eq_ignore_ascii_case(token.trim())),
-            false => Some(0),
-        };
+        let first = preselected(token, found.iter().map(|s| s.email.as_str()));
         self.list.select_row(
             first
                 .and_then(|at| self.list.row_at_index(at as i32))

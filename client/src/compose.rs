@@ -9,6 +9,7 @@
 //! text stripped from the same blocks.
 
 pub mod autosave;
+pub mod forwarding;
 mod html_signature;
 pub mod links;
 pub mod outgoing;
@@ -767,6 +768,25 @@ pub struct Draft {
 
 fn yes() -> bool {
     true
+}
+
+/// The line under the recipients of a reply that goes to the address the
+/// sender asked for, [`Draft::redirected`], while that address is still
+/// among them.
+pub fn redirect_line<'a>(
+    redirected: Option<&(String, String)>,
+    recipients: impl IntoIterator<Item = &'a str>,
+) -> Option<String> {
+    let (address, sender) = redirected?;
+    recipients
+        .into_iter()
+        .any(|to| to.eq_ignore_ascii_case(address))
+        .then(|| {
+            fill(
+                &gettext("Replies to this message go to {address}, not to {sender}."),
+                &[("address", address), ("sender", sender)],
+            )
+        })
 }
 
 /// When the composer hands a message over for sending.
@@ -2952,6 +2972,17 @@ mod tests {
         );
         assert_eq!(draft.to, ask);
         assert_eq!(draft.cc, [addr(Some("Cy"), "cy@example.com")]);
+    }
+
+    #[test]
+    fn the_redirect_is_said_only_while_the_address_is_a_recipient() {
+        let asked = ("customer@example.org".to_string(), "Shop".to_string());
+        assert_eq!(
+            redirect_line(Some(&asked), ["cy@example.com", "Customer@example.org"]).as_deref(),
+            Some("Replies to this message go to customer@example.org, not to Shop.")
+        );
+        assert_eq!(redirect_line(Some(&asked), ["cy@example.com"]), None);
+        assert_eq!(redirect_line(None, ["customer@example.org"]), None);
     }
 
     #[test]

@@ -415,7 +415,12 @@ pub struct Composer {
     send_content: adw::ButtonContent,
     attach: gtk::Button,
     on_send: Box<dyn Fn(Draft, Built, SendWhen)>,
+    /// Hears the account and the new message of each draft a save made.
+    on_saved: RefCell<Option<OnSaved>>,
 }
+
+/// Hears the account and the new message of a draft a save made.
+pub type OnSaved = Box<dyn Fn(mailrs_domain::AccountId, &str)>;
 
 impl Composer {
     /// Opens a composer for `draft`. `writing` carries every address the
@@ -945,6 +950,7 @@ impl Composer {
             send_content,
             attach: attach.clone(),
             on_send: Box::new(on_send),
+            on_saved: RefCell::default(),
         });
         composer.fill_body();
         composer.refresh_files();
@@ -2020,19 +2026,14 @@ impl Composer {
     /// for, while that address is still among the recipients.
     fn show_redirect(&self) {
         let to = self.to.addresses();
-        let asked = self
-            .base
-            .borrow()
-            .redirected
-            .clone()
-            .filter(|(address, _)| to.iter().any(|a| a.email.eq_ignore_ascii_case(address)));
-        if let Some((address, sender)) = &asked {
-            self.redirect_note.set_label(&fill(
-                &gettext("Replies to this message go to {address}, not to {sender}."),
-                &[("address", address), ("sender", sender)],
-            ));
+        let line = mailrs_client::compose::redirect_line(
+            self.base.borrow().redirected.as_ref(),
+            to.iter().map(|a| a.email.as_str()),
+        );
+        if let Some(line) = &line {
+            self.redirect_note.set_label(line);
         }
-        self.redirect_row.set_visible(asked.is_some());
+        self.redirect_row.set_visible(line.is_some());
     }
 
     /// The draft as the fields describe it now.
@@ -2134,6 +2135,12 @@ impl Composer {
         });
     }
 
+    /// Runs `saved` with the account and the new message of the draft each
+    /// time a save lands.
+    pub fn on_saved(&self, saved: OnSaved) {
+        self.on_saved.replace(Some(saved));
+    }
+
     /// Runs `closed` when the window is gone, whichever way it closed.
     pub fn on_destroy(&self, closed: Box<dyn Fn()>) {
         self.window.connect_destroy(move |_| closed());
@@ -2154,9 +2161,7 @@ impl Composer {
             }
             composer.base.borrow_mut().send_at = None;
             composer.update_title();
-            composer.toast_wrapping(&gettext(
-                "Its time has passed. Send it now or pick a new time.",
-            ));
+            composer.toast_wrapping(&mailrs_client::drafts::hour_passed_line());
         });
     }
 
@@ -2521,6 +2526,9 @@ impl Composer {
                         this.base.borrow_mut().send_at = None;
                         this.update_title();
                     }
+                    if let Some(heard) = this.on_saved.borrow().as_ref() {
+                        heard(draft.account_id, &saved.draft.message_id);
+                    }
                     // `saving` holds the draft id for the next save, by
                     // account, so the base keeps the thread the window
                     // opened on for the writer who switches back.
@@ -2537,9 +2545,7 @@ impl Composer {
                         this.closing.set(true);
                         this.window.close();
                     } else if saved.unscheduled {
-                        this.toast(&gettext(
-                            "Saved as a draft. Choose Send Later again to send it signed or encrypted.",
-                        ));
+                        this.toast(&mailrs_client::drafts::unscheduled_line());
                     } else if quiet {
                         // Quiet as promised.
                     } else if secret {
@@ -3674,10 +3680,7 @@ impl Composer {
                 .await
             {
                 Ok(_) => {
-                    this.toast(&match left_pictures {
-                        true => gettext("Template saved without its pictures"),
-                        false => gettext("Template saved"),
-                    });
+                    this.toast(&templates::saved_line(left_pictures));
                     this.load_templates();
                 }
                 Err(err) => this.failed(&gettext("Template not saved: {reason}"), &err),

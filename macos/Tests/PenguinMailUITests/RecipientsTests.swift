@@ -139,4 +139,46 @@ struct RecipientsTests {
         try await Task.sleep(for: .milliseconds(50))
         #expect(compose.to.suggestions.isEmpty, "a closed window keeps no late suggestions")
     }
+
+    @Test func returnKeepsAWholeAddressOverALongerSuggestion() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let compose = try await model(mail)
+        compose.to.typing = "mara.okafor@example.or"
+        try await until("the longer address") { !compose.to.suggestions.isEmpty }
+        #expect(compose.to.chosen == nil, "a whole address is the writer's to keep")
+        await compose.to.submit()
+        #expect(compose.to.chips.map(\.email) == ["mara.okafor@example.or"])
+        // The arrows still reach the longer one.
+        compose.to.typing = "mara.okafor@example.or"
+        try await until("the longer address again") { !compose.to.suggestions.isEmpty }
+        compose.to.step(1)
+        await compose.to.submit()
+        #expect(compose.to.chips.last?.email == "mara.okafor@example.org")
+    }
+
+    @Test func returnBeforeTheAnswerTakesNobodyFoundForAnEarlierWord() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let compose = try await model(mail)
+        let gate = AsyncStream<Void>.makeStream()
+        compose.to.suggester = { word, _, _ in
+            if word == "mark" { for await _ in gate.0 { break } }
+            return [
+                RecipientSuggestion(
+                    text: "\(word)@found.example", name: nil, email: "\(word)@found.example", cue: "",
+                    spoken: "", accounts: [])
+            ]
+        }
+        compose.to.typing = "mar"
+        try await until("the first answer") { compose.to.chosen == 0 }
+        compose.to.typing = "mark"
+        #expect(compose.to.chosen == nil, "nobody found for \"mar\" is highlighted now")
+        let pressed = Task { await compose.to.submit() }
+        await Task.yield()
+        #expect(compose.to.chips.isEmpty, "the key waits for the answer")
+        gate.1.yield()
+        await pressed.value
+        #expect(compose.to.chips.map(\.email) == ["mark@found.example"])
+    }
 }

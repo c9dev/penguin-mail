@@ -22,6 +22,11 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- In the Mac app, Send waits for a file that is still being read and for a masked address that is still being made, and stays put when one of them fails, naming the file.
+- In the Mac app, Return in To, Cc, Bcc and a meeting's guests keeps the full address you typed instead of a longer one that starts the same.
+- The Mac app's composer says when a reply goes to another address than the sender's, when a Send Later message passed its hour while you had it open, and when signing or encrypting it took it out of Send Later.
+- In the Mac app, Edit Draft and Forward pressed twice open one window, and a forward names a file it could not fetch. Forwarding a message opened from a file keeps its attachments.
+- In the Mac app, Save as Template keeps your words and leaves out the signature, the quote and the pictures.
 - In the Mac app's composer, the Format menu sets a font, a size, a text and a highlight color, underline and alignment, and Settings > Writing has Default Text Style for what you type. The files a message carries show how many there are and their size.
 - In the Mac app, Add Account on Fastmail and other JMAP servers signs in through the server's own page in the browser, takes an API token with an optional calendar app password, or uses IMAP instead. A provider that also offers POP3 says so, and picking it opens Server Settings with POP3 chosen.
 - In the Mac app, an Outlook account's mail has a Tags button over the conversation and Tags in a message's menu, to put a tag on or take it off.

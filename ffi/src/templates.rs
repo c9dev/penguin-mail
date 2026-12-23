@@ -7,7 +7,7 @@ use mailrs_client::richtext::RichBody;
 use mailrs_client::templates::{self, Filling};
 use mailrs_domain::translate::gettext;
 
-use crate::compose::{Answer, DraftData, WritingFormat};
+use crate::compose::{Answer, DraftData, WritingFormat, accounts, with_outgoing};
 use crate::{FfiError, PenguinMail};
 
 /// A saved template as the composer's menu lists it.
@@ -15,6 +15,13 @@ use crate::{FfiError, PenguinMail};
 pub struct ComposerTemplate {
     pub id: i64,
     pub name: String,
+}
+
+/// A template Save as Template kept, and what to say about it.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SavedTemplate {
+    pub template: ComposerTemplate,
+    pub said: String,
 }
 
 /// Lets this crate's tests hold an answer back until the composer closed.
@@ -54,18 +61,35 @@ impl PenguinMail {
         self.inserting(draft, id, None).await
     }
 
-    /// Keeps the body of `draft` as a template called `name`, placeholders
-    /// and all, so they fill in again the next time it goes in.
+    /// Keeps the writer's words in `draft` as a template called `name`,
+    /// placeholders and all, so they fill in again the next time it goes
+    /// in. The signature, the quote and the pictures stay out of it.
     pub async fn save_as_template(
         &self,
         draft: DraftData,
         name: String,
-    ) -> Result<ComposerTemplate, FfiError> {
-        let markdown = written_markdown(&draft);
-        let template = templates::checked(None, &name, &draft.subject, &markdown)
-            .map_err(|reason| FfiError::Failed { reason })?;
-        self.run(move |owned| -> Answer<ComposerTemplate> {
+    ) -> Result<SavedTemplate, FfiError> {
+        self.run(move |owned| -> Answer<SavedTemplate> {
             Box::pin(async move {
+                let settings = owned.settings.settings();
+                let known = accounts(&owned, &settings).await?;
+                let signature =
+                    with_outgoing(&owned.core, &*owned.settings, &settings, &known, |o| {
+                        o.signature(draft.account, &draft.from)
+                    });
+                let separator = settings.signature_separator;
+                let (markdown, left_pictures) = match draft.format {
+                    WritingFormat::Markdown => {
+                        templates::words_of_markdown(&draft.markdown, &signature, separator)
+                    }
+                    WritingFormat::Rich => templates::words_of(
+                        &RichBody::from_html(&draft.html),
+                        &signature,
+                        separator,
+                    ),
+                };
+                let template = templates::checked(None, &name, &draft.subject, &markdown)
+                    .map_err(|reason| FfiError::Failed { reason })?;
                 let name = template.name.clone();
                 let id = owned
                     .core
@@ -74,7 +98,10 @@ impl PenguinMail {
                     .map_err(|err| FfiError::Failed {
                         reason: err.to_string(),
                     })?;
-                Ok(ComposerTemplate { id, name })
+                Ok(SavedTemplate {
+                    template: ComposerTemplate { id, name },
+                    said: templates::saved_line(left_pictures),
+                })
             })
         })
         .await?
@@ -143,13 +170,6 @@ impl PenguinMail {
 }
 
 /// The body of `draft` as Markdown, whichever way it is written.
-fn written_markdown(draft: &DraftData) -> String {
-    match draft.format {
-        WritingFormat::Markdown => draft.markdown.clone(),
-        WritingFormat::Rich => RichBody::from_html(&draft.html).to_markdown(),
-    }
-}
-
 fn put_in(mut draft: DraftData, template: &mailrs_store::templates::Template) -> DraftData {
     let mut filling = Filling {
         recipient: draft.to.iter().flat_map(|one| parse_recipients(one)).next(),

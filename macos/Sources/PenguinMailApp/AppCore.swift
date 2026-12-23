@@ -127,6 +127,7 @@ final class AppCore {
             showWindow(main.assistant.place == .detached ? "assistant" : "main")
         }
         main.compose = { [unowned self] draft in openComposer(draft) }
+        main.showComposer = { [unowned self] id in showComposer(id) }
         main.reopen = { [unowned self] draft in openComposer(draft, unsaved: true) }
         main.openWindow = { [unowned self] key in showConversation(key) }
         main.chooseFile = { name in await FilePanels.save(named: name) }
