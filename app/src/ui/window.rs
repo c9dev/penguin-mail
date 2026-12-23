@@ -1120,6 +1120,7 @@ impl MainWindow {
             // The bell sits in the mail list, which the first-account page has
             // not got, so there the keyring notice goes across the top.
             let keyring_banner = adw::Banner::builder()
+                .use_markup(true)
                 .title(crate::keyring_plug::notice_markup())
                 .button_label(gettext("Copy Command"))
                 .build();
