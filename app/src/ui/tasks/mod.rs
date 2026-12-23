@@ -3,17 +3,20 @@
 //! on this computer.
 
 use std::cell::{Cell, RefCell};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::rc::{Rc, Weak};
 
 use adw::prelude::*;
 use chrono::{Local, NaiveDate};
 use gtk::{gio, glib};
-use mailrs_client::tasks::group::{Group, groups};
-use mailrs_client::tasks::{entry, repeat, words};
-use mailrs_domain::translate::{fill, fill_plural, gettext};
-use mailrs_domain::{AccountId, EpochMillis, calendar::EVENT_COLORS};
-use mailrs_store::tasks::{self as store, List, Removed, Task};
+use mailrs_client::tasks::change::{self, Said};
+use mailrs_client::tasks::keys;
+use mailrs_client::tasks::page::{self, Filter, Page, Row, hue_of};
+use mailrs_client::tasks::run::KEEP_DONE_DAYS;
+use mailrs_client::tasks::words;
+use mailrs_domain::translate::{fill, gettext};
+use mailrs_domain::{AccountId, EpochMillis};
+use mailrs_store::tasks::{self as store, Task};
 
 use super::contacts::parts;
 use crate::app::App;
@@ -40,50 +43,27 @@ pub struct Hooks {
     pub changed: Box<dyn Fn()>,
 }
 
-/// What the list shows.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Filter {
-    Today,
-    Upcoming,
-    All,
-    FromMail,
-    Done,
-    List(i64),
-}
-
 /// How long a ticked row stays before it fades.
 const LINGER_MS: u32 = 450;
 /// How long the fade and the closing up take.
 const CLOSE_MS: u32 = 200;
-/// How long a done task is kept.
-const KEEP_DONE_DAYS: i64 = 30;
 
 /// What one Undo does.
 pub(super) type UndoRun = Box<dyn FnOnce(&Rc<Tasks>)>;
 
 pub(super) struct State {
-    pub lists: Vec<List>,
-    pub tasks: Vec<Task>,
-    pub filter: Filter,
-    /// The search text; `None` while the search is closed.
-    pub query: Option<String>,
-    /// The task whose pane is open.
-    pub open: Option<i64>,
-    /// Ticked tasks whose rows are still fading out.
-    pub leaving: HashSet<i64>,
+    /// What the page shows, as the Mac's page holds it too.
+    pub page: Page,
     /// The row under the pointer.
     hover: Option<i64>,
     /// The fade each leaving row is on, so an Undo can cancel its timers.
     fade: HashMap<i64, u64>,
     fades: u64,
-    pub today: NaiveDate,
-    /// "free from 13:00 to 15:00", read from the calendar for today.
-    pub free: Option<String>,
     pub undo: Option<UndoRun>,
     pub generation: u64,
     pub loaded: bool,
     /// The rows the list model holds now.
-    rows: Vec<rows::RowData>,
+    rows: Vec<Row>,
     /// The widgets of the rows on screen, by task id.
     pub shown: HashMap<i64, glib::WeakRef<gtk::Widget>>,
 }
@@ -122,26 +102,13 @@ pub struct Tasks {
     controls: gtk::WindowControls,
 }
 
-fn item_row(item: &glib::Object) -> Option<rows::RowData> {
+fn item_row(item: &glib::Object) -> Option<Row> {
     item.downcast_ref::<glib::BoxedAnyObject>()
-        .map(|o| o.borrow::<rows::RowData>().clone())
+        .map(|o| o.borrow::<Row>().clone())
 }
 
 pub(super) fn now_millis() -> EpochMillis {
     Local::now().timestamp_millis()
-}
-
-/// The `#rrggbb` of the palette colour at `index`.
-pub(super) fn hue_color(index: usize) -> &'static str {
-    EVENT_COLORS[index % EVENT_COLORS.len()].1
-}
-
-/// The palette place of a stored colour, 0 for one it does not know.
-pub(crate) fn hue_of(color: &str) -> usize {
-    EVENT_COLORS
-        .iter()
-        .position(|(_, hex)| hex.eq_ignore_ascii_case(color))
-        .unwrap_or(0)
 }
 
 impl Tasks {
@@ -365,17 +332,10 @@ impl Tasks {
             lane,
             narrow: Cell::new(false),
             state: RefCell::new(State {
-                lists: Vec::new(),
-                tasks: Vec::new(),
-                filter: Filter::Today,
-                query: None,
-                open: None,
-                leaving: HashSet::new(),
+                page: Page::new(today),
                 hover: None,
                 fade: HashMap::new(),
                 fades: 0,
-                today,
-                free: None,
                 undo: None,
                 generation: 0,
                 loaded: false,
@@ -473,9 +433,9 @@ impl Tasks {
         self.search.connect_search_changed(move |entry| {
             // The entry also answers when the search is set empty by a view change.
             if let Some(this) = weak.upgrade()
-                && this.state.borrow().query.is_some()
+                && this.state.borrow().page.query.is_some()
             {
-                this.state.borrow_mut().query = Some(entry.text().trim().to_string());
+                this.state.borrow_mut().page.query = Some(entry.text().trim().to_string());
                 this.rebuild();
             }
         });
@@ -515,7 +475,7 @@ impl Tasks {
     /// Lays the list and the pane out for the width: side by side, or one
     /// at a time below 700 px.
     pub(super) fn arrange(&self) {
-        let open = self.state.borrow().open.is_some();
+        let open = self.state.borrow().page.open.is_some();
         self.pane.root.set_visible(open);
         self.main.set_visible(!(open && self.narrow.get()));
         self.pane.root.set_hexpand(self.narrow.get());
@@ -538,15 +498,25 @@ impl Tasks {
         let plain = !modifiers.intersects(
             ModifierType::CONTROL_MASK | ModifierType::ALT_MASK | ModifierType::META_MASK,
         );
-        match key {
-            Key::f | Key::F if modifiers.contains(ModifierType::CONTROL_MASK) => {
+        let characters = key.to_unicode().map(String::from).unwrap_or_default();
+        let press = keys::Press {
+            characters: &characters,
+            command: modifiers.contains(ModifierType::CONTROL_MASK),
+            option: modifiers.contains(ModifierType::ALT_MASK),
+            control: modifiers.contains(ModifierType::META_MASK),
+        };
+        match keys::key(&press, typing) {
+            Some(keys::Key::Search) => {
                 self.open_search();
-                true
+                return true;
             }
-            Key::n | Key::N if plain && !typing => {
+            Some(keys::Key::Entry) => {
                 self.focus_entry();
-                true
+                return true;
             }
+            None => {}
+        }
+        match key {
             Key::Escape => self.escape(),
             // On a button inside the row, Space presses the button.
             Key::space if plain && !typing && !focus.is_some_and(|w| w.is::<gtk::Button>()) => {
@@ -566,11 +536,11 @@ impl Tasks {
             self.entry.set_text("");
             return true;
         }
-        if self.state.borrow().query.is_some() {
+        if self.state.borrow().page.query.is_some() {
             self.close_search();
             return true;
         }
-        let open = self.state.borrow().open;
+        let open = self.state.borrow().page.open;
         match open {
             Some(id) => {
                 self.close_pane(Some(id));
@@ -592,7 +562,7 @@ impl Tasks {
 
     pub fn focus_entry(self: &Rc<Self>) {
         self.close_pane(None);
-        if self.state.borrow().filter != Filter::Done && self.entry_frame.is_visible() {
+        if self.state.borrow().page.filter != Filter::Done && self.entry_frame.is_visible() {
             self.entry.grab_focus();
         }
     }
@@ -602,7 +572,7 @@ impl Tasks {
     }
 
     fn open_search(self: &Rc<Self>) {
-        self.state.borrow_mut().query = Some(String::new());
+        self.state.borrow_mut().page.query = Some(String::new());
         self.entry_frame.set_visible(false);
         self.search_frame.set_visible(true);
         self.search.grab_focus();
@@ -610,11 +580,11 @@ impl Tasks {
     }
 
     fn close_search(self: &Rc<Self>) {
-        self.state.borrow_mut().query = None;
+        self.state.borrow_mut().page.query = None;
         self.search.set_text("");
         self.search_frame.set_visible(false);
         self.entry_frame
-            .set_visible(self.state.borrow().filter != Filter::Done);
+            .set_visible(self.state.borrow().page.filter != Filter::Done);
         self.rebuild();
     }
 
@@ -649,9 +619,9 @@ impl Tasks {
             match loaded {
                 Ok((lists, tasks)) => {
                     let mut state = this.state.borrow_mut();
-                    state.lists = lists;
-                    state.tasks = tasks;
-                    state.today = Local::now().date_naive();
+                    state.page.lists = lists;
+                    state.page.tasks = tasks;
+                    state.page.today = Local::now().date_naive();
                     state.loaded = true;
                     drop(state);
                     this.after_load();
@@ -669,20 +639,7 @@ impl Tasks {
 
     /// Redraws everything the state shows.
     pub(super) fn after_load(self: &Rc<Self>) {
-        {
-            // A filter on a list that is gone goes back to Today.
-            let mut state = self.state.borrow_mut();
-            if let Filter::List(id) = state.filter
-                && !state.lists.iter().any(|l| l.id == id)
-            {
-                state.filter = Filter::Today;
-            }
-            if let Some(open) = state.open
-                && !state.tasks.iter().any(|t| t.id == open)
-            {
-                state.open = None;
-            }
-        }
+        self.state.borrow_mut().page.settle();
         self.draw_side();
         self.draw_head();
         self.rebuild();
@@ -694,12 +651,12 @@ impl Tasks {
 
     /// Fills the page as a load would, for the layout check.
     #[cfg(test)]
-    pub(super) fn fill_for_check(self: &Rc<Self>, lists: Vec<List>, tasks: Vec<Task>) {
+    pub(super) fn fill_for_check(self: &Rc<Self>, lists: Vec<store::List>, tasks: Vec<Task>) {
         {
             let mut state = self.state.borrow_mut();
-            state.lists = lists;
-            state.tasks = tasks;
-            state.today = Local::now().date_naive();
+            state.page.lists = lists;
+            state.page.tasks = tasks;
+            state.page.today = Local::now().date_naive();
             state.loaded = true;
         }
         self.after_load();
@@ -709,7 +666,7 @@ impl Tasks {
     /// badge, the strips and the calendar move on without a restart.
     pub fn day_may_have_turned(self: &Rc<Self>) {
         let today = Local::now().date_naive();
-        let turned = std::mem::replace(&mut self.state.borrow_mut().today, today) != today;
+        let turned = std::mem::replace(&mut self.state.borrow_mut().page.today, today) != today;
         if turned {
             if self.state.borrow().loaded {
                 self.after_load();
@@ -746,12 +703,7 @@ impl Tasks {
     }
 
     pub fn due_count(&self) -> i64 {
-        let state = self.state.borrow();
-        state
-            .tasks
-            .iter()
-            .filter(|t| !t.is_done() && t.due.is_some_and(|d| d <= state.today))
-            .count() as i64
+        self.state.borrow().page.due_count()
     }
 
     /// Reads today's events for the longest gap, which Today's header names.
@@ -759,67 +711,15 @@ impl Tasks {
         let Some(app) = self.app.upgrade() else {
             return;
         };
-        let today = self.state.borrow().today;
+        let today = self.state.borrow().page.today;
         let hours = app.settings_with(|s| s.working_hours);
         let ids: Vec<AccountId> = app.accounts().iter().map(|a| a.id).collect();
         let weak = Rc::downgrade(self);
         glib::spawn_future_local(async move {
-            use chrono::{Duration, TimeZone};
-            let day_start = Local
-                .from_local_datetime(&today.and_hms_opt(0, 0, 0).unwrap_or_default())
-                .earliest();
-            let Some(day_start) = day_start.map(|d| d.timestamp_millis()) else {
-                return;
-            };
-            let day_end = day_start + Duration::hours(24).num_milliseconds();
-            let found = app
-                .core
-                .read(move |c| {
-                    mailrs_store::calendar::occurrences(
-                        c,
-                        &ids,
-                        day_start,
-                        day_end,
-                        mailrs_store::calendar::CalendarScope::Shown,
-                    )
-                })
-                .await;
+            let text = page::free_time(&app.core, ids, hours, today).await;
             let Some(this) = weak.upgrade() else { return };
-            let text = found.ok().and_then(|found| {
-                if !hours.is_working_day(chrono::Datelike::weekday(&today)) {
-                    return None;
-                }
-                let minute =
-                    |at: EpochMillis| (((at - day_start) / 60_000).clamp(0, 24 * 60)) as u16;
-                let busy: Vec<(u16, u16)> = found
-                    .iter()
-                    .filter(|o| !o.event.all_day && o.event.busy)
-                    .map(|o| (minute(o.start), minute(o.end)))
-                    .collect();
-                let now = Local::now();
-                let now =
-                    (chrono::Timelike::hour(&now) * 60 + chrono::Timelike::minute(&now)) as u16;
-                words::longest_gap(&busy, now, hours.start_minutes, hours.end_minutes).map(
-                    |(from, to)| {
-                        let clock = |m: u16| {
-                            mailrs_client::clock_format::time_text(
-                                chrono::NaiveTime::from_hms_opt(
-                                    u32::from(m) / 60,
-                                    u32::from(m) % 60,
-                                    0,
-                                )
-                                .unwrap_or_default(),
-                            )
-                        };
-                        fill(
-                            &gettext("free from {from} to {to}"),
-                            &[("from", &clock(from)), ("to", &clock(to))],
-                        )
-                    },
-                )
-            });
-            if this.state.borrow().free != text {
-                this.state.borrow_mut().free = text;
+            if this.state.borrow().page.free != text {
+                this.state.borrow_mut().page.free = text;
                 this.draw_head();
             }
         });
@@ -827,63 +727,26 @@ impl Tasks {
 
     // The header
 
-    pub(super) fn filter_title(&self) -> String {
-        let state = self.state.borrow();
-        match state.filter {
-            Filter::Today => gettext("Today"),
-            Filter::Upcoming => gettext("Upcoming"),
-            Filter::All => gettext("All Tasks"),
-            Filter::FromMail => gettext("From Mail"),
-            Filter::Done => gettext("Done"),
-            Filter::List(id) => state
-                .lists
-                .iter()
-                .find(|l| l.id == id)
-                .map(|l| l.name.clone())
-                .unwrap_or_default(),
-        }
-    }
-
     pub(super) fn draw_head(self: &Rc<Self>) {
-        let title = self.filter_title();
-        self.head_title.set_label(&title);
-        let (sub, filter) = {
+        let (title, sub, entry) = {
             let state = self.state.borrow();
-            let shown = state.rows.len();
-            // A narrow header drops the free time first, and says the date
-            // short when even that does not fit.
-            let narrow = self.narrow.get();
-            let date = if narrow {
-                state
-                    .today
-                    .format_localized("%a %-d %b", mailrs_domain::translate::date_locale())
-                    .to_string()
-            } else {
-                mailrs_client::calendar_words::full_date_words(state.today)
-            };
-            let sub = match (state.filter, &state.free) {
-                (Filter::Today, Some(free)) if !narrow => format!("{date} \u{b7} {free}"),
-                (Filter::Today, _) => date,
-                _ => fill_plural(
-                    "{count} task",
-                    "{count} tasks",
-                    shown,
-                    &[("count", &shown.to_string())],
-                ),
-            };
-            (sub, state.filter)
+            (
+                state.page.title(),
+                state.page.sub(state.rows.len(), self.narrow.get()),
+                state.page.takes_entry(),
+            )
         };
+        self.head_title.set_label(&title);
         self.head_sub.set_label(&sub);
         self.head_sub.set_visible(!sub.is_empty());
-        self.entry_frame
-            .set_visible(filter != Filter::Done && self.state.borrow().query.is_none());
+        self.entry_frame.set_visible(entry);
         self.more_button.set_menu_model(Some(&self.more_menu()));
     }
 
     /// The header's menu: the open list's own choices, and New List.
     fn more_menu(&self) -> gio::Menu {
         let menu = gio::Menu::new();
-        let filter = self.state.borrow().filter;
+        let filter = self.state.borrow().page.filter;
         if let Filter::List(_) = filter {
             let list = gio::Menu::new();
             list.append(Some(&gettext("Rename List")), Some("tasks.rename"));
@@ -958,16 +821,10 @@ impl Tasks {
     // Making and changing tasks
 
     pub(super) fn current_list(&self) -> Option<i64> {
-        match self.state.borrow().filter {
+        match self.state.borrow().page.filter {
             Filter::List(id) => Some(id),
             _ => None,
         }
-    }
-
-    /// What the entry holds now, read for the chips.
-    pub(super) fn read_entry(&self) -> entry::Entry {
-        let state = self.state.borrow();
-        entry::read(self.entry.text().as_str(), state.today, &state.lists)
     }
 
     fn entry_changed(self: &Rc<Self>) {
@@ -985,30 +842,17 @@ impl Tasks {
         });
     }
 
-    /// The task the entry would make: what was read, and the day the view
-    /// implies when none was typed.
-    fn entry_task(&self) -> (entry::Entry, Option<NaiveDate>, Option<i64>) {
-        let found = self.read_entry();
-        let state = self.state.borrow();
-        let due = found.due.or_else(|| {
-            (found.remind.is_some() || state.filter == Filter::Today).then_some(state.today)
-        });
-        let list = found
-            .list
-            .or(match state.filter {
-                Filter::List(id) => Some(id),
-                _ => None,
-            })
-            .or_else(|| state.lists.first().map(|l| l.id));
-        (found, due, list)
+    /// What the entry would make now.
+    fn draft(&self) -> page::Draft {
+        self.state.borrow().page.draft(self.entry.text().as_str())
     }
 
     fn draw_chips(&self) {
         while let Some(child) = self.chips.first_child() {
             self.chips.remove(&child);
         }
-        let (found, due, list) = self.entry_task();
-        let today = self.state.borrow().today;
+        let draft = self.draft();
+        let today = self.state.borrow().page.today;
         let chip = |icon: Option<&str>, hue: Option<usize>, text: &str| {
             let chip = gtk::Box::builder()
                 .spacing(6)
@@ -1031,9 +875,9 @@ impl Tasks {
         self.chips.append(&chip(
             Some("penguin-mail-calendar-symbolic"),
             None,
-            &words::due_words(due, today),
+            &words::due_words(draft.due, today),
         ));
-        if let Some(at) = found.remind {
+        if let Some(at) = draft.remind {
             self.chips.append(&chip(
                 Some("alarm-symbolic"),
                 None,
@@ -1041,7 +885,7 @@ impl Tasks {
             ));
         }
         let state = self.state.borrow();
-        if let Some(list) = list.and_then(|id| state.lists.iter().find(|l| l.id == id)) {
+        if let Some(list) = draft.list.and_then(|id| state.page.list(id)) {
             self.chips
                 .append(&chip(None, Some(hue_of(&list.color)), &list.name));
         }
@@ -1049,89 +893,65 @@ impl Tasks {
 
     /// Makes the task the entry holds, then clears the entry.
     fn add_from_entry(self: &Rc<Self>) {
-        let (found, due, list) = self.entry_task();
-        if found.title.trim().is_empty() {
+        let Some(task) = self.draft().task(now_millis()) else {
             return;
-        }
-        let mut task = Task::new(list.unwrap_or(0), &found.title, now_millis());
-        task.due = due;
-        task.remind = found.remind;
+        };
         self.entry.set_text("");
         self.make_task(task);
     }
 
     /// Saves a new task, in the first list when there is none, and offers Undo.
     pub(super) fn make_task(self: &Rc<Self>, task: Task) {
-        let first = gettext("Tasks");
-        let title = task.title.clone();
         self.run(
-            move |c| {
-                let mut task = task;
-                // The first list is made when the first task is saved.
-                if task.list_id == 0 || !store::lists(c)?.iter().any(|l| l.id == task.list_id) {
-                    task.list_id = mailrs_client::tasks::list_for(c, None, &first)?;
-                }
-                store::save(c, &task)
-            },
-            move |this, id| {
+            move |c| change::make(c, task),
+            |this, said| {
                 this.reload();
-                this.tell(
-                    &fill(&gettext("Added “{title}”"), &[("title", &title)]),
-                    Some(Box::new(move |this| {
-                        this.run(
-                            move |c| store::delete(c, id).map(|_| ()),
-                            |this, ()| this.reload(),
-                        )
-                    })),
-                );
+                this.tell_said(said);
             },
         );
+    }
+
+    /// Draws the lane for a change, with the Undo it came with.
+    pub(super) fn tell_said(self: &Rc<Self>, said: Said) {
+        let Said { words, undo } = said;
+        let undo = (!undo.is_empty()).then(|| {
+            Box::new(move |this: &Rc<Self>| {
+                this.run(
+                    move |c| change::take_back(c, undo),
+                    |this, ()| {
+                        this.reload();
+                        this.sync_pane_force();
+                    },
+                )
+            }) as UndoRun
+        });
+        self.tell(&words, undo);
     }
 
     /// Saves `task` after a change, and offers Undo with `words` that put `before` back.
     pub(super) fn change_task(self: &Rc<Self>, before: Task, after: Task, words: Option<String>) {
         {
             let mut state = self.state.borrow_mut();
-            if let Some(slot) = state.tasks.iter_mut().find(|t| t.id == after.id) {
+            if let Some(slot) = state.page.tasks.iter_mut().find(|t| t.id == after.id) {
                 *slot = after.clone();
             }
         }
-        // Only the fields that changed are written, and only those are put
-        // back, so a note typed or a tick made since is never lost.
-        let (id, forward, back) = (
-            after.id,
-            store::diff(&before, &after),
-            store::diff(&after, &before),
-        );
         self.run(
-            move |c| store::set(c, id, &forward),
-            move |this, ()| {
+            move |c| change::edit(c, &before, &after),
+            move |this, undo| {
                 this.reload();
                 if let Some(words) = words {
-                    this.tell(
-                        &words,
-                        Some(Box::new(move |this| {
-                            this.run(
-                                move |c| store::set(c, id, &back),
-                                |this, ()| {
-                                    this.reload();
-                                    this.sync_pane_force();
-                                },
-                            )
-                        })),
-                    );
+                    this.tell_said(Said {
+                        words,
+                        undo: vec![undo],
+                    });
                 }
             },
         );
     }
 
     pub(super) fn task(&self, id: i64) -> Option<Task> {
-        self.state
-            .borrow()
-            .tasks
-            .iter()
-            .find(|t| t.id == id)
-            .cloned()
+        self.state.borrow().page.task(id).cloned()
     }
 
     /// Ticks a task, or opens it again. The circle fills at once and the row
@@ -1142,47 +962,46 @@ impl Tasks {
             return self.untick_done(task);
         }
         // A tick already on its way is not sent twice.
-        if self.state.borrow().leaving.contains(&id) {
+        if self.state.borrow().page.leaving.contains(&id) {
             return;
         }
-        let (today, now) = (self.state.borrow().today, now_millis());
-        let next = repeat::next_copy(&task, today);
+        let (today, now) = (self.state.borrow().page.today, now_millis());
         {
             let mut state = self.state.borrow_mut();
-            state.leaving.insert(id);
-            if let Some(slot) = state.tasks.iter_mut().find(|t| t.id == id) {
+            state.page.leaving.insert(id);
+            if let Some(slot) = state.page.tasks.iter_mut().find(|t| t.id == id) {
                 slot.done_at = Some(now);
             }
         }
         self.mark_row(id);
         let token = self.leave_later(id);
         self.run(
-            move |c| store::tick(c, id, now, next),
+            move |c| change::tick(c, id, today, now),
             move |this, ticked| {
-                let (title, repeats) = (task.title.clone(), ticked.next.clone());
-                let words = fill(&gettext("Done: “{title}”"), &[("title", &title)]);
+                let Some((next, said)) = ticked else { return };
+                let undo = said.undo;
                 this.tell(
-                    &words,
+                    &said.words,
                     Some(Box::new(move |this| {
                         // The fade and the closing up stop; the row comes back whole.
                         {
                             let mut state = this.state.borrow_mut();
-                            state.leaving.remove(&id);
+                            state.page.leaving.remove(&id);
                             state.fade.remove(&id);
-                            if let Some(slot) = state.tasks.iter_mut().find(|t| t.id == id) {
+                            if let Some(slot) = state.page.tasks.iter_mut().find(|t| t.id == id) {
                                 slot.done_at = None;
                             }
                         }
                         this.mark_row(id);
                         this.run(
-                            move |c| store::untick(c, id, repeats.as_ref()),
+                            move |c| change::take_back(c, undo),
                             |this, ()| this.reload(),
                         );
                     })),
                 );
                 let _ = token;
                 // The next copy shows once the ticked row has gone.
-                if ticked.next.is_some() {
+                if next.is_some() {
                     this.reload();
                 }
                 (this.hooks.due_changed)(this.due_count());
@@ -1228,7 +1047,7 @@ impl Tasks {
                         }
                         {
                             let mut state = this.state.borrow_mut();
-                            state.leaving.remove(&id);
+                            state.page.leaving.remove(&id);
                             state.fade.remove(&id);
                         }
                         this.rebuild();
@@ -1262,75 +1081,56 @@ impl Tasks {
 
     /// Moves a task to `due`, with Undo.
     pub(super) fn move_to(self: &Rc<Self>, id: i64, due: Option<NaiveDate>) {
-        let Some(before) = self.task(id) else { return };
-        let mut after = before.clone();
-        after.due = due;
-        after.reminded = None;
-        let today = self.state.borrow().today;
-        let words = words::moved_words(&before.title, due, today);
-        self.change_task(before, after, Some(words));
+        let Some(task) = self.task(id) else { return };
+        let today = self.state.borrow().page.today;
+        // The pane draws the new day before the store has answered.
+        if let Some(slot) = self
+            .state
+            .borrow_mut()
+            .page
+            .tasks
+            .iter_mut()
+            .find(|t| t.id == id)
+        {
+            slot.due = due;
+        }
+        self.run(
+            move |c| change::move_to(c, &task, due, today),
+            |this, said| {
+                this.reload();
+                this.tell_said(said);
+            },
+        );
     }
 
     /// Moves every overdue task in view to today.
     pub(super) fn overdue_to_today(self: &Rc<Self>) {
-        let today = self.state.borrow().today;
-        let before: Vec<Task> = self
-            .state
-            .borrow()
-            .rows
-            .iter()
-            .filter(|r| r.task.due.is_some_and(|d| d < today) && !r.task.is_done())
-            .map(|r| r.task.clone())
-            .collect();
-        if before.is_empty() {
+        let (late, today) = {
+            let state = self.state.borrow();
+            (state.page.overdue(), state.page.today)
+        };
+        if late.is_empty() {
             return;
         }
-        let count = before.len();
-        let forward: Vec<(i64, Option<NaiveDate>)> =
-            before.iter().map(|t| (t.id, Some(today))).collect();
-        let back: Vec<(i64, Option<NaiveDate>)> = before.iter().map(|t| (t.id, t.due)).collect();
-        let write = |changes: Vec<(i64, Option<NaiveDate>)>| {
-            move |c: &rusqlite::Connection| {
-                changes
-                    .iter()
-                    .try_for_each(|(id, due)| store::set(c, *id, &[store::Field::Due(*due)]))
-            }
-        };
-        self.run(write(forward), move |this, ()| {
-            this.reload();
-            this.tell(
-                &fill_plural(
-                    "Moved {count} task to today",
-                    "Moved {count} tasks to today",
-                    count,
-                    &[("count", &count.to_string())],
-                ),
-                Some(Box::new(move |this| {
-                    this.run(write(back), |this, ()| this.reload())
-                })),
-            );
-        });
+        self.run(
+            move |c| change::all_to_today(c, &late, today),
+            |this, said| {
+                this.reload();
+                this.tell_said(said);
+            },
+        );
     }
 
     pub(super) fn delete_task(self: &Rc<Self>, id: i64) {
         let Some(task) = self.task(id) else { return };
-        if self.state.borrow().open == Some(id) {
+        if self.state.borrow().page.open == Some(id) {
             self.close_pane(None);
         }
-        let title = task.title;
         self.run(
-            move |c| store::delete(c, id),
-            move |this, removed: Removed| {
+            move |c| change::delete(c, &task),
+            |this, said| {
                 this.reload();
-                this.tell(
-                    &fill(&gettext("Deleted “{title}”"), &[("title", &title)]),
-                    Some(Box::new(move |this| {
-                        this.run(
-                            move |c| store::restore(c, removed),
-                            |this, ()| this.reload(),
-                        )
-                    })),
-                );
+                this.tell_said(said);
             },
         );
     }
@@ -1339,8 +1139,8 @@ impl Tasks {
     pub(super) fn show_filter(self: &Rc<Self>, filter: Filter) {
         {
             let mut state = self.state.borrow_mut();
-            state.filter = filter;
-            state.query = None;
+            state.page.filter = filter;
+            state.page.query = None;
         }
         self.search.set_text("");
         self.search_frame.set_visible(false);
@@ -1357,7 +1157,7 @@ impl Tasks {
             self.reload();
         } else {
             let today = Local::now().date_naive();
-            self.state.borrow_mut().today = today;
+            self.state.borrow_mut().page.today = today;
             self.after_load();
         }
     }
@@ -1405,6 +1205,7 @@ impl Tasks {
                 let found = self
                     .state
                     .borrow()
+                    .page
                     .tasks
                     .iter()
                     .find(|t| !t.steps.is_empty() && t.link.is_some())
@@ -1430,7 +1231,7 @@ impl Tasks {
                 self.entry.set_position(-1);
             }
             "empty" => {
-                let today = self.state.borrow().today;
+                let today = self.state.borrow().page.today;
                 self.run(
                     move |c| {
                         for task in store::tasks(c)?
@@ -1454,7 +1255,7 @@ impl Tasks {
                     }
                     child = widget.next_sibling();
                 }
-                let first = self.state.borrow().lists.first().map(|l| l.id);
+                let first = self.state.borrow().page.lists.first().map(|l| l.id);
                 if let (Some(id), Some(anchor)) = (first, buttons.get(5)) {
                     self.list_menu(id, anchor);
                 }
@@ -1462,68 +1263,12 @@ impl Tasks {
             _ => {}
         }
         if mode == "repeat" {
-            let id = self.state.borrow().open;
+            let id = self.state.borrow().page.open;
             if let Some(id) = id {
                 self.demo_repeat(id);
             }
         }
     }
-}
-
-/// The group heading's words.
-pub(super) fn group_words(group: Group) -> String {
-    match group {
-        Group::Overdue => gettext("Overdue"),
-        Group::Today => gettext("Today"),
-        Group::Tomorrow => gettext("Tomorrow"),
-        Group::ThisWeek => gettext("This week"),
-        Group::Later => gettext("Later"),
-        Group::NoDate => gettext("No date"),
-    }
-}
-
-/// The tasks a view shows, in the order the rows take them.
-pub(super) fn visible(state: &State) -> Vec<(Option<Group>, Task)> {
-    let today = state.today;
-    let fits = |t: &Task| match state.filter {
-        Filter::Today => !t.is_done() && t.due.is_some_and(|d| d <= today),
-        Filter::Upcoming => !t.is_done() && t.due.is_some_and(|d| d > today),
-        Filter::All => !t.is_done(),
-        Filter::FromMail => !t.is_done() && t.link.is_some(),
-        Filter::Done => t.is_done(),
-        Filter::List(id) => !t.is_done() && t.list_id == id,
-    };
-    if let Some(query) = state.query.as_deref().filter(|q| !q.is_empty()) {
-        let needle = entry::fold(query);
-        let mut found: Vec<Task> = state
-            .tasks
-            .iter()
-            .filter(|t| {
-                let from = t.link.as_ref().map_or(String::new(), |l| {
-                    format!("{} {}", words::party_words(l), l.from.email)
-                });
-                entry::fold(&format!("{} {}", t.title, from)).contains(&needle)
-            })
-            .cloned()
-            .collect();
-        found.sort_by_key(|t| (t.is_done(), t.due, t.created_at));
-        return found.into_iter().map(|t| (None, t)).collect();
-    }
-    let mine: Vec<Task> = state
-        .tasks
-        .iter()
-        .filter(|t| fits(t) || state.leaving.contains(&t.id))
-        .cloned()
-        .collect();
-    if state.filter == Filter::Done {
-        let mut done = mine;
-        done.sort_by_key(|t| std::cmp::Reverse(t.done_at));
-        return done.into_iter().map(|t| (None, t)).collect();
-    }
-    groups(&mine, today)
-        .into_iter()
-        .flat_map(|(group, tasks)| tasks.into_iter().map(move |t| (Some(group), t)))
-        .collect()
 }
 
 /// The strip above a conversation's first message for one open task: its
@@ -1532,10 +1277,9 @@ pub(super) fn strip(
     tasks: &Rc<Tasks>,
     win: &Rc<crate::ui::window::MainWindow>,
     task: &Task,
-    list: Option<&List>,
-    today: NaiveDate,
+    strip: &page::Strip,
 ) -> gtk::Box {
-    let hue = list.map_or(0, |l| hue_of(&l.color));
+    let hue = strip.hue;
     let bar = gtk::Box::builder()
         .css_classes(["tk-strip".to_string(), format!("tk-hue-{hue}")])
         .build();
@@ -1548,26 +1292,15 @@ pub(super) fn strip(
         .build();
     text.append(
         &gtk::Label::builder()
-            .label(&task.title)
+            .label(&strip.title)
             .xalign(0.0)
             .ellipsize(gtk::pango::EllipsizeMode::End)
             .css_classes(["tk-name"])
             .build(),
     );
-    let due = match task.due {
-        Some(_) => fill(
-            &gettext("Due {day}"),
-            &[("day", &words::due_words(task.due, today))],
-        ),
-        None => gettext("No date"),
-    };
-    let sub = match list {
-        Some(l) => format!("{due} \u{b7} {}", l.name),
-        None => due,
-    };
     text.append(
         &gtk::Label::builder()
-            .label(sub)
+            .label(&strip.sub)
             .xalign(0.0)
             .css_classes(["tk-strip-sub"])
             .build(),

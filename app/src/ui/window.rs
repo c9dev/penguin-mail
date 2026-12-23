@@ -47,6 +47,7 @@ use mailrs_client::press::reach::Reach;
 use mailrs_client::press::triage;
 use mailrs_client::press::{self, Press, PressEffects, Pressed, Question};
 use mailrs_client::settings::{Change, Effect, Settings};
+use mailrs_client::tasks::from_mail::FromMail;
 use mailrs_client::unread::Counted;
 
 mod across;
@@ -4307,26 +4308,9 @@ impl MainWindow {
 
     /// Says which tasks a reply just finished, with Undo.
     pub(super) fn tasks_answered(self: &Rc<Self>, done: Vec<mailrs_client::tasks::Done>) {
-        let Some((first, _)) = done.first() else {
-            return;
-        };
-        let words = match done.len() {
-            1 => fill(
-                &gettext("Sent. Task done: {task}"),
-                &[("task", &first.title)],
-            ),
-            n => fill_plural(
-                "Sent. {count} task done",
-                "Sent. {count} tasks done",
-                n,
-                &[("count", &n.to_string())],
-            ),
-        };
-        let undo = done
-            .into_iter()
-            .map(|(task, next)| mailrs_client::tasks::Undo::Untick(task.id, next.map(Box::new)))
-            .collect();
-        self.offer_task_undo(&words, undo);
+        if let Some(said) = mailrs_client::tasks::change::answered(done) {
+            self.offer_task_undo(&said.words, said.undo);
+        }
     }
 
     /// Reads the tasks again and says `words` in a toast with Undo, which
@@ -4349,7 +4333,7 @@ impl MainWindow {
             let core = Rc::clone(&win.core);
             glib::spawn_future_local(async move {
                 let _ = core
-                    .write(move |c| undo.into_iter().try_for_each(|step| step.run(c)))
+                    .write(move |c| mailrs_client::tasks::change::take_back(c, undo))
                     .await;
                 win.tasks.reload();
             });
@@ -4362,26 +4346,14 @@ impl MainWindow {
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             let today = chrono::Local::now().date_naive();
+            let now = mailrs_sync::now_millis();
             let ticked = this
                 .core
-                .write(move |c| {
-                    let Some(task) = mailrs_store::tasks::tasks(c)?
-                        .into_iter()
-                        .find(|t| t.id == id && !t.is_done())
-                    else {
-                        return Ok(None);
-                    };
-                    let next = mailrs_client::tasks::repeat::next_copy(&task, today);
-                    let made = mailrs_store::tasks::tick(c, id, mailrs_sync::now_millis(), next)?;
-                    Ok(Some((task, made.next)))
-                })
+                .write(move |c| mailrs_client::tasks::change::tick(c, id, today, now))
                 .await;
-            let Ok(Some((task, next))) = ticked else {
-                return;
-            };
-            let words = fill(&gettext("Done: “{title}”"), &[("title", &task.title)]);
-            let undo = mailrs_client::tasks::Undo::Untick(task.id, next.map(Box::new));
-            this.offer_task_undo(&words, vec![undo]);
+            if let Ok(Some((_, said))) = ticked {
+                this.offer_task_undo(&said.words, said.undo);
+            }
         });
     }
 
@@ -4426,15 +4398,8 @@ impl MainWindow {
                 strips.remove(&child);
             }
             let today = chrono::Local::now().date_naive();
-            for task in tasks.into_iter().filter(|t| !t.is_done()) {
-                let list = lists.iter().find(|l| l.id == task.list_id);
-                strips.append(&crate::ui::tasks::strip(
-                    &this.tasks,
-                    &this,
-                    &task,
-                    list,
-                    today,
-                ));
+            for (task, strip) in mailrs_client::tasks::page::strips(&tasks, &lists, today) {
+                strips.append(&crate::ui::tasks::strip(&this.tasks, &this, task, &strip));
             }
             let any = strips.first_child().is_some();
             band.set_visible(any);
@@ -4456,37 +4421,24 @@ impl MainWindow {
     /// Opens the New Task popover for the newest message of `view`, filled
     /// from what the message says. A bill or a deadline gives its date.
     pub(super) fn add_task_from(self: &Rc<Self>, view: &Rc<ConversationView>) {
-        let Some((account_id, thread_id, meta)) = view
-            .read(|open| {
-                let meta = match &open.only_message {
-                    Some(id) => open.messages.iter().find(|m| &m.id == id),
-                    None => open.messages.last(),
-                };
-                meta.cloned()
-                    .map(|m| (open.account_id, open.thread_id.clone(), m))
-            })
-            .flatten()
-        else {
+        let Some((account_id, thread_id, only)) = view.read(|open| {
+            (
+                open.account_id,
+                open.thread_id.clone(),
+                open.only_message.clone(),
+            )
+        }) else {
             return;
         };
         let (this, view) = (Rc::clone(self), Rc::clone(view));
         glib::spawn_future_local(async move {
-            let id = meta.id.clone();
-            let booking = this
+            let found = this
                 .core
-                .read(move |c| mailrs_store::bookings::for_message(c, account_id, &id))
-                .await
-                .ok()
-                .and_then(|rows| rows.into_iter().next())
-                .map(|row| row.booking);
-            let suggested = mailrs_client::tasks::suggest::from_message(&meta, booking.as_ref());
-            let link = mailrs_store::tasks::Link {
-                account_id: Some(account_id),
-                thread_id,
-                ..mailrs_client::tasks::link_to(&meta)
-            };
+                .read(move |c| FromMail::read(c, account_id, &thread_id, only.as_deref()))
+                .await;
+            let Ok(Some(from)) = found else { return };
             let anchor = view.add_task_anchor();
-            this.tasks.new_task_popover(&anchor, link, suggested);
+            this.tasks.new_task_popover(&anchor, from);
         });
     }
 

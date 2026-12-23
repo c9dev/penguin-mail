@@ -3,35 +3,28 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
-use chrono::{Datelike, NaiveDate};
 use gtk::glib;
-use mailrs_client::tasks::suggest::Suggested;
-use mailrs_client::tasks::words;
+use mailrs_client::tasks::from_mail::FromMail;
+use mailrs_client::tasks::page;
 use mailrs_domain::translate::gettext;
-use mailrs_store::tasks::{Link, Task};
 
 use super::{Tasks, now_millis};
 use crate::ui::contacts::parts;
 
 impl Tasks {
-    /// Opens the New Task popover on `anchor`, filled by `suggested`, for a
-    /// task that will keep `link`.
-    pub fn new_task_popover(
-        self: &Rc<Self>,
-        anchor: &gtk::Widget,
-        link: Link,
-        suggested: Suggested,
-    ) {
+    /// Opens the New Task popover on `anchor`, filled `from` a message.
+    pub fn new_task_popover(self: &Rc<Self>, anchor: &gtk::Widget, from: FromMail) {
         let anchor = anchor.clone();
         // The lists may not be read yet when the page was never opened.
         self.reload_then(move |this| {
-            this.build_new_task(&anchor, link, suggested);
+            this.build_new_task(&anchor, from);
         });
     }
 
-    fn build_new_task(self: &Rc<Self>, anchor: &gtk::Widget, link: Link, suggested: Suggested) {
-        let today = self.state.borrow().today;
-        let lists = self.state.borrow().lists.clone();
+    fn build_new_task(self: &Rc<Self>, anchor: &gtk::Widget, from: FromMail) {
+        let suggested = from.suggested.clone();
+        let today = self.state.borrow().page.today;
+        let lists = self.state.borrow().page.lists.clone();
         let column = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(6)
@@ -52,26 +45,7 @@ impl Tasks {
             .child_spacing(6)
             .line_spacing(6)
             .build();
-        // The day the message names comes first when it is not one of the
-        // usual choices, so it shows as chosen.
-        let monday = (2..=8)
-            .map(|days| words::after(today, days))
-            .find(|day| day.weekday() == chrono::Weekday::Mon)
-            .unwrap_or(today);
-        let mut choices: Vec<(String, Option<NaiveDate>)> = vec![
-            (gettext("Today"), Some(today)),
-            (gettext("Tomorrow"), Some(words::after(today, 1))),
-            (words::due_words(Some(monday), today), Some(monday)),
-            (gettext("No date"), None),
-        ];
-        if let Some(day) = suggested.due
-            && !choices.iter().any(|(_, d)| *d == Some(day))
-        {
-            choices.insert(
-                0,
-                (mailrs_client::format::short_date(day, today), Some(day)),
-            );
-        }
+        let choices = page::new_task_days(suggested.due, today);
         let buttons: Vec<gtk::ToggleButton> = choices
             .iter()
             .map(|(label, day)| {
@@ -147,16 +121,11 @@ impl Tasks {
         cancel.connect_clicked(move |_| shown.popdown());
         let (shown, weak) = (popover.clone(), Rc::downgrade(self));
         let go = move |name: &gtk::Entry, list: &gtk::DropDown| {
-            let title = name.text().trim().to_string();
-            if title.is_empty() {
-                return;
-            }
             let Some(this) = weak.upgrade() else { return };
             let list_id = lists.get(list.selected() as usize).map_or(0, |l| l.id);
-            let mut task = Task::new(list_id, &title, now_millis());
-            task.due = due.get();
-            task.link = Some(link.clone());
-            task.done_on_reply = suggested.done_on_reply;
+            let Some(task) = from.task(&name.text(), due.get(), list_id, now_millis()) else {
+                return;
+            };
             shown.popdown();
             this.make_task(task);
         };
