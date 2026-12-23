@@ -121,6 +121,25 @@ struct BodyEditorTests {
         #expect(body.string == "1. one\ntwo\n1. three")
     }
 
+    @Test func returnOverSelectedWordsInAListStartsTheNextItem() {
+        let body = BodyText(lines: [plain("soup today"), plain("salad"), plain("bread rolls")])
+        body.select(NSRange(location: 0, length: body.string.utf16.count))
+        body.toggle(list: .bullets)
+        #expect(body.string == "• soup today\n• salad\n• bread rolls")
+        // " today" in the first item.
+        body.select(NSRange(location: 6, length: 6))
+        #expect(body.returnPressed())
+        #expect(body.string == "• soup\n• \n• salad\n• bread rolls")
+        #expect(body.lines().map(\.kind) == [.bullet, .bullet, .bullet, .bullet])
+        // From the end of "soup" into "bread ", across two items between.
+        let from = 6, to = (body.string as NSString).range(of: "rolls").location
+        body.select(NSRange(location: from, length: to - from))
+        #expect(body.returnPressed())
+        #expect(body.string == "• soup\n• rolls")
+        #expect(body.lines().map(\.kind) == [.bullet, .bullet])
+        #expect(body.selection == NSRange(location: 9, length: 0), "the cursor starts the new item")
+    }
+
     @Test func returnAfterAHeadingStartsAParagraph() {
         var heading = plain("Agenda")
         heading.kind = .heading(level: 1)
@@ -167,6 +186,63 @@ struct BodyEditorTests {
         let kept = coordinator.textView(view, shouldChangeTypingAttributes: [:], toAttributes: marked)
         #expect(kept[BodyKey.marker] == nil)
         #expect(kept[BodyKey.kind] as? String == "bullet")
+    }
+
+    @Test func wordsTypedAfterALinkAreNotPartOfIt() {
+        var linked = plain("our page")
+        linked.spans[0].link = "https://example.org"
+        let body = BodyText(lines: [linked])
+        let (window, view) = shown(body)
+        defer { withExtendedLifetime(window) {} }
+        let coordinator = BodyEditor.Coordinator(body: body)
+        view.delegate = coordinator
+        view.setSelectedRange(NSRange(location: 8, length: 0))
+        view.insertText(" is new", replacementRange: NSRange(location: NSNotFound, length: 0))
+        #expect(body.lines()[0].spans.map(\.text) == ["our page", " is new"])
+        #expect(body.lines()[0].spans.map(\.link) == ["https://example.org", nil])
+        // Inside the link the words belong to it.
+        view.setSelectedRange(NSRange(location: 3, length: 0))
+        view.insertText(" own", replacementRange: NSRange(location: NSNotFound, length: 0))
+        #expect(body.lines()[0].spans.map(\.text) == ["our own page", " is new"])
+    }
+
+    @Test func aCorrectedWordKeepsItsLook() {
+        var bold = plain("teh")
+        bold.spans[0].bold = true
+        var linked = plain("teh")
+        linked.spans[0].link = "https://example.org"
+        for line in [bold, linked] {
+            var whole = plain("see ")
+            whole.spans += line.spans + plain(" now").spans
+            let body = BodyText(lines: [whole])
+            let (window, view) = shown(body)
+            defer { withExtendedLifetime(window) {} }
+            let coordinator = BodyEditor.Coordinator(body: body)
+            view.delegate = coordinator
+            // As the spelling popover and autocorrection do it, with the
+            // cursor elsewhere.
+            view.setSelectedRange(NSRange(location: 11, length: 0))
+            view.insertText("the", replacementRange: NSRange(location: 4, length: 3))
+            var want = line.spans[0]
+            want.text = "the"
+            #expect(body.lines()[0].spans.dropFirst().first == want, "\(body.lines()[0].spans)")
+            // As the context menu does it, with the word selected.
+            view.setSelectedRange(NSRange(location: 4, length: 3))
+            view.changeSpelling(NSTextField(labelWithString: "thee"))
+            want.text = "thee"
+            #expect(body.lines()[0].spans.dropFirst().first == want, "\(body.lines()[0].spans)")
+        }
+    }
+
+    @Test func keysBelongToTheInputMethodWhileItComposes() {
+        let view = NSTextView(frame: NSRect(x: 0, y: 0, width: 100, height: 20))
+        #expect(!RecipientRow.composing(view) && !RecipientRow.composing(nil))
+        view.setMarkedText(
+            "たな", selectedRange: NSRange(location: 2, length: 0),
+            replacementRange: NSRange(location: NSNotFound, length: 0))
+        #expect(RecipientRow.composing(view))
+        view.unmarkText()
+        #expect(!RecipientRow.composing(view))
     }
 
     @Test func aClickOpensOnlyWebAndMailLinks() {

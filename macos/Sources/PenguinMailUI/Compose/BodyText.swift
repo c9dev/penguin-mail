@@ -791,23 +791,25 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
     // MARK: Keys
 
     /// Return in a list ends an empty item and otherwise starts the next
-    /// one; after a heading it starts a paragraph. False for any other
-    /// line, which the text view handles.
+    /// one; after a heading it starts a paragraph. The words selected go
+    /// first. False for any other line, which the text view handles.
     func returnPressed() -> Bool {
-        guard selection.length == 0 else { return false }
         var lines = lines()
         let here = place(of: selection.location)
-        guard lines.indices.contains(here.line) else { return false }
+        let end = place(of: NSMaxRange(selection))
+        guard lines.indices.contains(here.line), lines.indices.contains(end.line) else { return false }
         let line = lines[here.line]
         guard line.kind.isItem || line.kind.isHeading else { return false }
         let ends = (here, here)
-        if line.kind.isItem, line.spans.allSatisfy({ $0.text.isEmpty }) {
+        if selection.length == 0, line.kind.isItem, line.spans.allSatisfy({ $0.text.isEmpty }) {
             lines[here.line].kind = .paragraph
             redraw(lines, keeping: ends)
             return true
         }
-        let (before, after) = Self.split(line.spans, at: here.offset)
+        let before = Self.split(line.spans, at: here.offset).0
+        let after = Self.split(lines[end.line].spans, at: end.offset).1
         lines[here.line].spans = before
+        lines.removeSubrange(here.line + 1..<end.line + 1)
         var next = line
         next.spans = after
         if line.kind.isHeading { next.kind = .paragraph }

@@ -51,7 +51,16 @@ final class LetterKeys {
     }
 
     static func mainWindowIsKey() -> Bool {
-        guard let window = NSApp.keyWindow, window.sheetParent == nil else { return false }
-        return window.identifier?.rawValue.hasPrefix("main") ?? false
+        NSApp.keyWindow.map(takesLetters) ?? false
+    }
+
+    /// Whether the letters act on the page of `window`: it is the main
+    /// window, with no sheet and no popover over the page. A popover with
+    /// nothing to type in leaves the focus with the window under it.
+    static func takesLetters(_ window: NSWindow) -> Bool {
+        guard window.sheetParent == nil, window.attachedSheet == nil,
+            window.identifier?.rawValue.hasPrefix("main") == true
+        else { return false }
+        return !(window.childWindows ?? []).contains { $0.isVisible && $0.accessibilityRole() == .popover }
     }
 }

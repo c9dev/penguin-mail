@@ -104,13 +104,13 @@ struct RecipientRow: View {
                 .focused($focused)
                 .accessibilityLabel(title)
                 .onSubmit { Task { await field.submit() } }
-                .onKeyPress(.downArrow) { arrow(1) }
-                .onKeyPress(.upArrow) { arrow(-1) }
-                .onKeyPress(.escape) { dismiss() }
-                .onKeyPress(.tab) { tab() }
-                .onKeyPress(.leftArrow) { left() }
-                .onKeyPress(.delete) { delete(backspace: true) }
-                .onKeyPress(.deleteForward) { delete(backspace: false) }
+                .onKeyPress(.downArrow) { unlessComposing { arrow(1) } }
+                .onKeyPress(.upArrow) { unlessComposing { arrow(-1) } }
+                .onKeyPress(.escape) { unlessComposing(dismiss) }
+                .onKeyPress(.tab) { unlessComposing(tab) }
+                .onKeyPress(.leftArrow) { unlessComposing(left) }
+                .onKeyPress(.delete) { unlessComposing { delete(backspace: true) } }
+                .onKeyPress(.deleteForward) { unlessComposing { delete(backspace: false) } }
         }
         .onChange(of: focused) { _, now in
             if !now {
@@ -134,6 +134,16 @@ struct RecipientRow: View {
             }
         }
         .zIndex(field.suggestions.isEmpty ? 0 : 1)
+    }
+
+    /// A key pressed while an input method composes, as Japanese does,
+    /// belongs to its candidates: it must not pick a person or take a chip.
+    private func unlessComposing(_ act: () -> KeyPress.Result) -> KeyPress.Result {
+        Self.composing(NSApp.keyWindow?.firstResponder) ? .ignored : act()
+    }
+
+    static func composing(_ responder: NSResponder?) -> Bool {
+        (responder as? NSTextView)?.hasMarkedText() ?? false
     }
 
     private func arrow(_ delta: Int) -> KeyPress.Result {

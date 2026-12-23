@@ -329,6 +329,29 @@ struct MenuBarTests {
         #expect(!LetterKeys.typing(nil))
     }
 
+    @Test func lettersStayOffThePageUnderAPopover() async throws {
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 300, height: 200), styleMask: [.titled],
+            backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let view = NSView(frame: window.contentLayoutRect)
+        window.contentView = view
+        #expect(!LetterKeys.takesLetters(window), "not the main window")
+        window.identifier = NSUserInterfaceItemIdentifier("main-1")
+        window.orderFront(nil)
+        defer { window.close() }
+        #expect(LetterKeys.takesLetters(window))
+        let popover = NSPopover()
+        popover.animates = false
+        popover.contentViewController = NSViewController()
+        popover.contentViewController?.view = NSView(frame: NSRect(x: 0, y: 0, width: 80, height: 40))
+        popover.show(relativeTo: view.bounds, of: view, preferredEdge: .minY)
+        #expect(window.childWindows?.isEmpty == false)
+        #expect(!LetterKeys.takesLetters(window), "\(window.childWindows?.map { $0.accessibilityRole() as Any } ?? [])")
+        popover.close()
+        try await until("the popover to go") { LetterKeys.takesLetters(window) }
+    }
+
     @Test func theBadgeFollowsUnreadChanged() async throws {
         let (model, mail) = try await opened()
         defer { model.stop(); mail.close() }
