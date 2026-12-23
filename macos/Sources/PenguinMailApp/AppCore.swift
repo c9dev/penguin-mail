@@ -135,6 +135,7 @@ final class AppCore {
         holdsFirstWindow = menuBarIcon.shown
         login = LoginItem.model(demo: demo)
         main = MainModel(mail: mail)
+        main.doubleClickGap = .milliseconds(Int(NSEvent.doubleClickInterval * 1000))
         about = AboutModel(mail: mail)
         sending = SendingModel(mail: mail)
         sendingPanel = SendingPanel(model: sending)

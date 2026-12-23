@@ -49,6 +49,7 @@ mod protection;
 mod queued;
 mod recipients;
 mod reminders;
+mod row_buttons;
 mod rules;
 mod seasonal;
 mod settings;

@@ -25,12 +25,21 @@ enum FlagTint {
 /// script, with the writing direction left to the text itself.
 struct ThreadRowView: View {
     @Environment(\.accent) private var accent
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let row: ThreadRow
     let look: ListLookData?
     let faces: Faces
     let showsFace: Bool
     /// The conversation has a task still open.
     var hasTask = false
+    /// The pointer is over the row: its buttons stand in the date's place.
+    var pointed = false
+    /// Presses one of them.
+    var press: (RowButtonKind) -> Void = { _ in }
+
+    /// The row shows its buttons now. Rust says which it offers; a message
+    /// waiting to go offers none and keeps its date.
+    private var showsButtons: Bool { pointed && (row.buttons.trash || row.buttons.flag) }
 
     private var compact: Bool { look?.density == .compact }
     private var palette: [String] { look?.palette ?? [] }
@@ -90,10 +99,17 @@ struct ThreadRowView: View {
                             .background(.quaternary, in: Capsule())
                             .lineLimit(1)
                     } else if !row.scheduled {
+                        // The buttons fade in over the date, which keeps its
+                        // room so the line does not move.
                         Text(row.dateWords)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
+                            .opacity(showsButtons ? 0 : 1)
+                            .overlay(alignment: .trailing) {
+                                if showsButtons { rowButtons.transition(.opacity) }
+                            }
+                            .animation(reduceMotion ? nil : .easeInOut(duration: 0.16), value: showsButtons)
                     }
                 }
                 if !compact {
@@ -129,6 +145,37 @@ struct ThreadRowView: View {
         .padding(.vertical, compact ? 2 : 5)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(hasTask ? "\(row.spoken), \(tr("Has a task"))" : row.spoken)
+    }
+
+    /// Move to Trash and Flag, for the mouse. Neither takes the focus, so
+    /// the list stays one stop for the keyboard; Delete, the Message menu
+    /// and the row's menu do the same from the keyboard and VoiceOver.
+    private var rowButtons: some View {
+        HStack(spacing: 2) {
+            if row.buttons.trash {
+                rowButton("trash", tr("Move to Trash")) { press(.trash) }
+            }
+            if row.buttons.flag {
+                rowButton(row.flagged ? "flag.slash" : "flag", row.flagged ? tr("Unflag") : tr("Flag")) {
+                    press(.flag)
+                }
+            }
+        }
+        .fixedSize()
+    }
+
+    private func rowButton(_ symbol: String, _ name: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.subheadline)
+                .frame(width: 22, height: 18)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .focusable(false)
+        .foregroundStyle(.secondary)
+        .help(name)
+        .accessibilityLabel(name)
     }
 
     private var emphasizeSender: Bool {

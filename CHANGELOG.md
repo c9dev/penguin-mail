@@ -19,6 +19,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - The Mac app has Tasks too, with Option-4: the same lists, entry, repeats and steps, Add Task on a message, tasks in the calendar, and reminders with Mark Done and Snooze.
 - The Mac app has message actions too, in Settings > Reading, the Message menu and the menus of a message and a row. It also has Reply, Reply All, Forward and Tags in the menu of one message.
 - In the Mac app, a message action can run by itself on new mail too: turn on New Mail in its editor in Settings > Reading, for every account or one.
+- In the Mac app, point at a message in the list to flag it or move it to the Trash with one click, without opening it.
 
 ### Improved
 

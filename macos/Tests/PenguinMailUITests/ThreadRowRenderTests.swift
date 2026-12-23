@@ -86,6 +86,31 @@ struct ThreadRowRenderTests {
         #expect(chip > 0 && plain > 0)
     }
 
+    @Test func aRowUnderThePointerShowsItsButtonsInTheDatesPlace() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        let model = MainModel(mail: mail)
+        defer { model.stop(); mail.close() }
+        await model.start()
+        let limit = ContinuousClock.now + .seconds(60)
+        while model.rows.isEmpty {
+            if ContinuousClock.now > limit { Issue.record("no rows"); return }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let row = model.rows[0]
+        #expect(row.buttons.trash && row.buttons.flag, "an inbox row offers both")
+        var waiting = row
+        waiting.buttons = RowButtonsData(trash: false, flag: false)
+        for (name, shown, pointed) in [
+            ("row-buttons", row, true), ("row-buttons-dark", row, true), ("row-none", waiting, true),
+        ] {
+            let drawn = try render(
+                ThreadRowView(
+                    row: shown, look: model.listLook, faces: model.faces, showsFace: false, pointed: pointed),
+                named: name, dark: name.hasSuffix("dark"), size: CGSize(width: 420, height: 90))
+            #expect(drawn > 0)
+        }
+    }
+
     @Test func theManySelectedPageAndTheEmptyListDraw() async throws {
         let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
         let model = MainModel(mail: mail)

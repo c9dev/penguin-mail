@@ -26,6 +26,7 @@ use mailrs_client::core::Core;
 use mailrs_client::press::aftermath::{Aftermath, Cause, leaves, some_stayed};
 use mailrs_client::press::in_flight::{InFlight, Retitle, TOAST_SECONDS, press_undo};
 use mailrs_client::press::reach::Reach;
+use mailrs_client::press::row_buttons::{RowButton, offered};
 use mailrs_client::press::smart_trash::{self, Sent};
 use mailrs_client::press::triage::Cancel;
 use mailrs_client::press::undo::Run;
@@ -404,6 +405,31 @@ impl PenguinMail {
         .await?
     }
 
+    /// Presses `button` on the row `key` of the mailbox `from`, as a click
+    /// on the button the row shows under the pointer: it acts on that row
+    /// alone, whatever is selected, and leaves the selection as it is.
+    /// `open` says the row is the conversation on screen; only then does
+    /// the outcome move the window on when the row leaves the list.
+    pub async fn press_row(
+        &self,
+        key: ThreadKey,
+        button: RowButtonKind,
+        open: bool,
+        from: MailboxKey,
+    ) -> Result<ActOutcome, FfiError> {
+        let listener = Arc::clone(&self.listener);
+        let what = Do::Row {
+            button: button.into(),
+            open,
+        };
+        self.run(
+            move |owned| -> LocalBoxFuture<'static, Result<ActOutcome, FfiError>> {
+                Box::pin(act_do(owned, listener, what, vec![key], from))
+            },
+        )
+        .await?
+    }
+
     /// Reverses the action `token` names, once it has ended, and answers
     /// what to tell the person: what it took back, or why it could not.
     /// Fails for a token that names no action, or one undone already. An
@@ -489,11 +515,33 @@ pub(crate) async fn act(
     act_do(owned, listener, Do::Command(command), threads, from).await
 }
 
-/// What a press comes from: a command Swift named, or a press another
-/// part of the owner built, such as a pick in the label picker.
+/// What a press comes from: a command Swift named, a press another part
+/// of the owner built, such as a pick in the label picker, or a click on
+/// a row's own button.
 pub(crate) enum Do {
     Command(MailCommand),
     Press(Press),
+    /// The button on a row, which acts on that row alone. `open` says the
+    /// row is the conversation on screen, which alone moves the window on
+    /// when it leaves the list.
+    Row { button: RowButton, open: bool },
+}
+
+/// One of the buttons a row shows under the pointer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum RowButtonKind {
+    Trash,
+    /// Flags the row, or takes its flag off.
+    Flag,
+}
+
+impl From<RowButtonKind> for RowButton {
+    fn from(kind: RowButtonKind) -> RowButton {
+        match kind {
+            RowButtonKind::Trash => RowButton::Trash,
+            RowButtonKind::Flag => RowButton::Flag,
+        }
+    }
 }
 
 /// What `act` needs to know about the threads it acts on.
@@ -578,9 +626,10 @@ pub(crate) async fn act_do(
     threads: Vec<ThreadKey>,
     from: MailboxKey,
 ) -> Result<ActOutcome, FfiError> {
-    let (command, what_press) = match what {
-        Do::Command(command) => (Some(command), None),
-        Do::Press(press) => (None, Some(press)),
+    let (command, what_press, row) = match what {
+        Do::Command(command) => (Some(command), None, None),
+        Do::Press(press) => (None, Some(press), None),
+        Do::Row { button, open } => (None, None, Some((button, open))),
     };
     let settings = owned.settings.settings();
     let read = accounts::read(&owned.core, &settings)
@@ -604,9 +653,19 @@ pub(crate) async fn act_do(
         },
     );
     let threaded = settings.threading;
-    let pressed = match (&command, &what_press) {
-        (Some(command), _) => command.press(&mailbox, &read, &settings),
-        (None, press) => press.clone(),
+    let pressed = match (&command, &what_press, row) {
+        (Some(command), ..) => command.press(&mailbox, &read, &settings),
+        // A button the row does not offer here presses nothing.
+        (None, _, Some((button, _))) => rows
+            .first()
+            .filter(|_| rows.len() == 1)
+            .and_then(|row| offered(&mailbox, row).press(button))
+            .map(Press::Button),
+        (None, press, None) => press.clone(),
+    };
+    let scope = match row {
+        Some((_, open)) => Scope::Carried { open },
+        None => Scope::Shown,
     };
     let plan = match pressed {
         Some(press) => {
@@ -622,7 +681,7 @@ pub(crate) async fn act_do(
             press::plan(Pressed {
                 press,
                 reach,
-                scope: Scope::Shown,
+                scope,
                 flag_color: settings.flag_color,
                 threaded,
                 accounts: reached,

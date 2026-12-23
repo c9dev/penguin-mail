@@ -1292,6 +1292,43 @@ public final class MainModel {
         }
     }
 
+    /// When a row's own button was last pressed. The second click of a
+    /// double-click lands on the row that moved up into the pointer's
+    /// place, so it counts for nothing.
+    @ObservationIgnored private var lastRowPress: ContinuousClock.Instant?
+    /// How close two clicks come to make a double-click. The window sets
+    /// the system's.
+    @ObservationIgnored public var doubleClickGap: Duration = .milliseconds(500)
+
+    /// Presses the button the row `key` shows under the pointer: it acts on
+    /// that row alone, whatever is selected, and leaves the selection as it
+    /// is. Rust says whether the row offers the button here. Only the
+    /// conversation open leaving the list moves the window on.
+    public func pressRow(_ key: ThreadKey, _ button: RowButtonKind) async {
+        let now = ContinuousClock.now
+        if let last = lastRowPress, now - last < doubleClickGap { return }
+        lastRowPress = now
+        guard let from = mailbox else { return }
+        // Several selected rows reach more than this one, so losing one of
+        // them moves nothing on.
+        let open = targets(for: nil) == [key]
+        do {
+            let outcome = try await mail.pressRow(key: key, button: button, open: open, from: from)
+            guard !closed else { return }
+            if let text = outcome.toast { toast = text }
+            if outcome.undo != nil || outcome.toast != nil { undoToken = outcome.undo }
+            rememberAnswer = false
+            if let asked = outcome.question { question = asked }
+            refreshCommands()
+            if outcome.moveOn, selection == key {
+                if let next = outcome.next { select(thread: next, byReader: false) } else { deselect() }
+            }
+        } catch {
+            guard !closed else { return }
+            toast = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription
+        }
+    }
+
     /// The person's answer to Rust's question. A yes goes on with the
     /// command, and the answer says how it came out.
     public func answer(_ yes: Bool) async {

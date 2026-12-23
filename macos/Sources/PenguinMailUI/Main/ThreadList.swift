@@ -110,9 +110,14 @@ private struct ListRow: View {
     let showsFace: Bool
     let last: Bool
 
+    /// The pointer is over the row, which then shows its buttons.
+    @State private var pointed = false
+
     var body: some View {
         ThreadRowView(
-            row: row, look: look, faces: faces, showsFace: showsFace, hasTask: model.hasTask(row.key))
+            row: row, look: look, faces: faces, showsFace: showsFace, hasTask: model.hasTask(row.key),
+            pointed: pointed, press: { button in Task { await model.pressRow(row.key, button) } })
+            .onHover { pointed = $0 }
             .draggable(DraggedThreads(model.dragged(row.key)))
             .onAppear {
                 if last { model.loadMore() }

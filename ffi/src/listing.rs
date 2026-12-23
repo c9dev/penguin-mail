@@ -28,6 +28,7 @@ use mailrs_client::listing::row::{self, RowContext};
 use mailrs_client::listing::{ListingRun, Lists, Pane};
 use mailrs_client::listing::{header, selected};
 use mailrs_client::press::aftermath::{Aftermath, Cause, covers};
+use mailrs_client::press::row_buttons::{RowButtons, offered};
 use mailrs_client::seasonal::look::is_inbox_zero;
 use mailrs_client::seasonal::play::inbox_emptied;
 use mailrs_client::sending::Clock;
@@ -193,11 +194,26 @@ pub struct ThreadRow {
     /// A Send Later row the server holds.
     pub held: bool,
     pub outbox: bool,
+    /// The buttons the row shows under the pointer, in the date's place.
+    /// `PenguinMail::press_row` presses one.
+    pub buttons: RowButtonsData,
 }
 
-fn thread_row(row: ThreadSummary, context: &RowContext) -> ThreadRow {
+/// Which of Move to Trash and Flag a row offers under the pointer.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, uniffi::Record)]
+pub struct RowButtonsData {
+    pub trash: bool,
+    pub flag: bool,
+}
+
+fn thread_row(row: ThreadSummary, context: &RowContext, mailbox: Option<&Mailbox>) -> ThreadRow {
     let shown = row::shown(&row, context);
+    let buttons = mailbox.map_or_else(RowButtons::default, |mailbox| offered(mailbox, &row));
     ThreadRow {
+        buttons: RowButtonsData {
+            trash: buttons.trash,
+            flag: buttons.flag,
+        },
         account: row.account_id,
         outbox: mailrs_sync::mailbox::outbox_id(&row.id).is_some(),
         thread_id: row.id,
@@ -852,8 +868,9 @@ impl Shared {
             now: chrono::Local::now(),
             several_accounts: self.accounts.borrow().len() > 1,
         };
+        let mailbox = self.run.borrow().upgrade().map(|run| run.mailbox());
         rows.into_iter()
-            .map(|row| thread_row(row, &context))
+            .map(|row| thread_row(row, &context, mailbox.as_ref()))
             .collect()
     }
 

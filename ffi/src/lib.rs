@@ -76,7 +76,9 @@ pub use accounts::{
     AccountRow, AccountStatus, BannerRow, FixKind, FolderKind, MailboxKey, MailboxKind, MailboxRow,
     StandardBox, StatusKindData,
 };
-pub use actions::{ActOutcome, CommandId, CommandState, MailCommand, PresetData, QuestionData};
+pub use actions::{
+    ActOutcome, CommandId, CommandState, MailCommand, PresetData, QuestionData, RowButtonKind,
+};
 pub use assistant::{
     AnalysisKind, AssistantChange, AssistantHandle, AssistantMenuData, AssistantSink,
     AssistantState, AssistantWords, AttachmentChipData, BlockData, CardData, ItemData,
@@ -174,8 +176,8 @@ pub use keys::{ImportLineData, ImportPickerData, ImportReportData, KeyKind};
 pub use listing::Hold;
 pub use listing::{
     AvatarData, BookingLineData, DensityKind, EmptyData, FlagColorKind, ListFilterData, ListHandle,
-    ListHeader, ListLookData, ListSink, ListWords, SelectionData, ShieldData, ShieldKind,
-    SortByKind, SortData, SortField, SuggestionData, ThreadKey, ThreadRow,
+    ListHeader, ListLookData, ListSink, ListWords, RowButtonsData, SelectionData, ShieldData,
+    ShieldKind, SortByKind, SortData, SortField, SuggestionData, ThreadKey, ThreadRow,
 };
 pub use loose::{LooseFileData, TitleData};
 pub use menus::{FailingData, MenuChoiceData, MenuItemData, MenuItemKind};
