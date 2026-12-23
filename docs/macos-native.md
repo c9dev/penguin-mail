@@ -307,6 +307,12 @@ conversation. What was ticked or made outside the page is said in the main
 window's toast, with Undo; Mark Done on a reminder says nothing, as in the GTK
 app.
 
+Message actions, the programs a message can be handed to, are in Settings >
+Reading with Send Test Message, and run from the Message menu, a row's menu
+and the menu of one message. What the program answers and what it asks for are
+one toast with one Undo, where the GTK app shows a toast for each. A main
+window that closes stops the programs still running.
+
 Differences from the GTK app the owner decides on: three fixed columns, the
 contact form in place of the page rather than a sheet, picking several rows
 with Command or Shift rather than a Select mode, the photo cropped in Swift
@@ -440,8 +446,6 @@ with what it costs, so the owner can order it. Each has a task in
 or came with `main` on 2026-12-23. `macos/parity.toml` lists the words of
 the ones that came with `main`.
 
-- **Message actions (medium).** The list, editor and test in Settings >
-  Reading, and running one from a message's menu.
 - **Assistant (small to medium).** Undo does not reach what the assistant
   did. Stop pressed before a question shows does not call it off. Links in an
   answer skip the look-alike check, and hidden characters in a question are not marked.

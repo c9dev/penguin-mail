@@ -461,7 +461,7 @@ msgstr "Coba Lagi"
 #: app/src/ui/composer/mod.rs:3656 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1027
 #: app/src/ui/contacts/person.rs:552 app/src/ui/contacts/person.rs:723
-#: app/src/ui/message_actions.rs:479 app/src/ui/preferences/keyboard.rs:166
+#: app/src/ui/message_actions.rs:317 app/src/ui/preferences/keyboard.rs:166
 #: app/src/ui/rules.rs:700 app/src/ui/rules.rs:908 app/src/ui/rules/run.rs:117
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:316 app/src/ui/switch_jmap.rs:174
@@ -926,7 +926,7 @@ msgstr "Gunakan {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:128 app/src/ui/calendar/popover.rs:184
 #: app/src/ui/calendar/popover.rs:186 app/src/ui/contacts/person.rs:290
-#: app/src/ui/message_actions.rs:220
+#: app/src/ui/message_actions.rs:163
 msgid "Edit"
 msgstr "Edit"
 
@@ -936,7 +936,7 @@ msgstr "Edit {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:138 app/src/ui/calendar/editor.rs:1840
 #: app/src/ui/composer/mod.rs:2801 app/src/ui/composer/recipients.rs:562
-#: app/src/ui/contacts/editor.rs:704 app/src/ui/message_actions.rs:230
+#: app/src/ui/contacts/editor.rs:704 app/src/ui/message_actions.rs:170
 #: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3533
 msgid "Remove"
 msgstr "Hapus"
@@ -966,7 +966,7 @@ msgstr ""
 
 #: app/src/ui/assistant_mcp_prefs.rs:251 app/src/ui/calendar/manage.rs:327
 #: app/src/ui/composer/mod.rs:3651 app/src/ui/contacts/editor.rs:271
-#: app/src/ui/message_actions.rs:427 app/src/ui/smart_editor.rs:31
+#: app/src/ui/message_actions.rs:272 app/src/ui/smart_editor.rs:31
 #: app/src/ui/tasks/menus.rs:156 app/src/ui/templates.rs:177
 #: app/src/ui/theme_gallery.rs:927
 msgid "Name"
@@ -984,7 +984,7 @@ msgstr "URL"
 msgid "Connect With"
 msgstr "Hubungkan Dengan"
 
-#: app/src/ui/assistant_mcp_prefs.rs:259 app/src/ui/message_actions.rs:429
+#: app/src/ui/assistant_mcp_prefs.rs:259 app/src/ui/message_actions.rs:274
 msgid "Command Line"
 msgstr "Baris Perintah"
 
@@ -1005,7 +1005,7 @@ msgstr "Uji"
 #: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:378
 #: app/src/ui/composer/mod.rs:3656 app/src/ui/contacts/editor.rs:468
 #: app/src/ui/contacts/editor.rs:545 app/src/ui/dav_edit.rs:77
-#: app/src/ui/message_actions.rs:473 app/src/ui/rules.rs:693
+#: app/src/ui/message_actions.rs:311 app/src/ui/rules.rs:693
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:310 app/src/ui/templates.rs:220
 #: app/src/ui/vacation.rs:42 app/src/ui/window/arrange.rs:166
@@ -1014,7 +1014,7 @@ msgid "Save"
 msgstr "Simpan"
 
 #: app/src/ui/assistant_mcp_prefs.rs:322 app/src/ui/calendar/manage.rs:542
-#: app/src/ui/message_actions.rs:475 app/src/ui/tasks/mod.rs:191
+#: app/src/ui/message_actions.rs:313 app/src/ui/tasks/mod.rs:191
 #: app/src/ui/window/cards.rs:293
 msgid "Add"
 msgstr "Tambahkan"
@@ -3775,197 +3775,26 @@ msgstr "Akun ini belum menyinkronkan"
 msgid "Could not change the subscription: {reason}"
 msgstr "Tidak dapat mengubah langganan: {reason}"
 
-#: app/src/ui/message_actions.rs:69
-msgid "{action} failed with status {code}: {reason}"
-msgstr "{action} gagal dengan status {code}: {reason}"
-
-#: app/src/ui/message_actions.rs:73
-msgid "{action} failed with status {code}"
-msgstr "{action} gagal dengan status {code}"
-
-#: app/src/ui/message_actions.rs:77
-msgid "{action} failed: {reason}"
-msgstr "{action} gagal: {reason}"
-
-#: app/src/ui/message_actions.rs:78
-msgid "{action} was stopped"
-msgstr "{action} dihentikan"
-
-#: app/src/ui/message_actions.rs:80
-msgid "{action} took too long and was stopped"
-msgstr "{action} terlalu lama dan dihentikan"
-
-#: app/src/ui/message_actions.rs:82
-msgid "Could not start {action}: {reason}"
-msgstr "Tidak dapat memulai {action}: {reason}"
-
-#: app/src/ui/message_actions.rs:113
+#: app/src/ui/message_actions.rs:74
 msgid "Message Actions"
 msgstr "Aksi Pesan"
 
-#: app/src/ui/message_actions.rs:115
-msgid ""
-"Programs a message can be handed to from its menu. The program gets the "
-"message as an .eml file in place of %f, a JSON payload on its input, and its "
-"headers in variables that start with PENGUIN_MAIL_. An encrypted message is "
-"handed over as it arrived, still encrypted."
-msgstr ""
-"Program yang dapat menerima pesan dari menunya. Program menerima pesan "
-"sebagai berkas .eml di tempat %f, payload JSON di masukannya, dan header-nya "
-"dalam variabel yang diawali PENGUIN_MAIL_. Pesan terenkripsi diserahkan "
-"sebagaimana diterima, tetap terenkripsi."
-
-#: app/src/ui/message_actions.rs:124
-msgid ""
-"Off in this package: {sandbox} keeps Penguin Mail from starting programs on "
-"your computer. Install Penguin Mail another way to use message actions."
-msgstr ""
-"Nonaktif dalam paket ini: {sandbox} mencegah Penguin Mail menjalankan "
-"program di komputer Anda. Pasang Penguin Mail dengan cara lain untuk memakai "
-"aksi pesan."
-
-#: app/src/ui/message_actions.rs:135 app/src/ui/message_actions.rs:137
-#: app/src/ui/message_actions.rs:493
+#: app/src/ui/message_actions.rs:84 app/src/ui/message_actions.rs:86
+#: app/src/ui/message_actions.rs:331
 msgid "Add Action"
 msgstr "Tambahkan Aksi"
 
-#: app/src/ui/message_actions.rs:194
-msgid "Turn {action} On or Off"
-msgstr "Nyalakan atau matikan {action}"
-
-#: app/src/ui/message_actions.rs:224
-msgid "Edit {action}"
-msgstr "Edit {action}"
-
-#: app/src/ui/message_actions.rs:234
-msgid "Remove {action}"
-msgstr "Hapus {action}"
-
-#: app/src/ui/message_actions.rs:282
-msgid "It worked and asked for nothing"
-msgstr "Berhasil dan tidak meminta apa pun"
-
-#: app/src/ui/message_actions.rs:283
-msgid "It worked and said: {said}"
-msgstr "Berhasil dan berkata: {said}"
-
 #: app/src/ui/message_actions.rs:285
-msgid "It worked and asked for: {changes}"
-msgstr "Berhasil dan meminta: {changes}"
-
-#: app/src/ui/message_actions.rs:289
-msgid "It worked and said: {said}. It asked for: {changes}"
-msgstr "Berhasil dan berkata: {said}. Meminta: {changes}"
-
-#: app/src/ui/message_actions.rs:299
-msgid "label {label}"
-msgstr "label {label}"
-
-#: app/src/ui/message_actions.rs:303
-msgid "take off label {label}"
-msgstr "lepas label {label}"
-
-#: app/src/ui/message_actions.rs:309
-msgid "{color} flag"
-msgstr "bendera {color}"
-
-#: app/src/ui/message_actions.rs:311
-msgid "take off the flag"
-msgstr "lepas bendera"
-
-#: app/src/ui/message_actions.rs:315
-msgid "mark read"
-msgstr "tandai sudah dibaca"
-
-#: app/src/ui/message_actions.rs:316
-msgid "mark unread"
-msgstr "tandai belum dibaca"
-
-#: app/src/ui/message_actions.rs:320
-msgid "draft a reply"
-msgstr "buat draf balasan"
-
-#: app/src/ui/message_actions.rs:323
-msgid "mark as junk"
-msgstr "tandai sebagai spam"
-
-#: app/src/ui/message_actions.rs:324
-msgid "mark as not junk"
-msgstr "tandai bukan spam"
-
-#: app/src/ui/message_actions.rs:326
-msgid "move to {folder}"
-msgstr "pindahkan ke {folder}"
-
-#: app/src/ui/message_actions.rs:329
-msgid "remind you {when}"
-msgstr "ingatkan {when}"
-
-#: app/src/ui/message_actions.rs:335
-msgid "archive"
-msgstr "arsipkan"
-
-#: app/src/ui/message_actions.rs:349
-msgid ""
-"Open a conversation in the window first, to test with its newest message"
-msgstr ""
-"Buka percakapan di jendela terlebih dahulu untuk menguji dengan pesan "
-"terbarunya"
-
-#: app/src/ui/message_actions.rs:361
-msgid "Testing {action}…"
-msgstr "Menguji {action}…"
-
-#: app/src/ui/message_actions.rs:382
-msgid "the message is gone"
-msgstr "pesan sudah tidak ada"
-
-#: app/src/ui/message_actions.rs:394
-msgid "Could not run {action}: {reason}"
-msgstr "Tidak dapat menjalankan {action}: {reason}"
-
-#: app/src/ui/message_actions.rs:422
-msgid ""
-"The command runs on this computer with no shell, as in file-message --to "
-"support %f. Put NAME=value in front for the environment. Exit status 0 means "
-"it worked."
-msgstr ""
-"Perintah berjalan di komputer ini tanpa shell, misalnya file-message --to "
-"support %f. Tulis NAMA=nilai di depan untuk lingkungan. Status keluar 0 "
-"berarti berhasil."
-
-#: app/src/ui/message_actions.rs:438
-msgid ""
-"Hands the newest message of the open conversation to the program with the "
-"event test, and shows what it answered. Nothing it asks for is done."
-msgstr ""
-"Menyerahkan pesan terbaru dari percakapan yang terbuka ke program dengan "
-"peristiwa test, lalu menampilkan jawabannya. Tidak ada permintaannya yang "
-"dijalankan."
-
-#: app/src/ui/message_actions.rs:443
 msgid "Send Test Message"
 msgstr "Kirim Pesan Uji"
 
-#: app/src/ui/message_actions.rs:455
+#: app/src/ui/message_actions.rs:297
 msgid "Test Result"
 msgstr "Hasil Uji"
 
-#: app/src/ui/message_actions.rs:491
+#: app/src/ui/message_actions.rs:329
 msgid "Edit Action"
 msgstr "Edit Aksi"
-
-#: app/src/ui/message_actions.rs:508
-msgid "Give the action a name"
-msgstr "Beri nama aksi ini"
-
-#: app/src/ui/message_actions.rs:517
-msgid "Another action has that name"
-msgstr "Aksi lain menggunakan nama tersebut"
-
-#: app/src/ui/message_actions.rs:521
-msgid "The command line does not read: {problem}"
-msgstr "Baris perintah tidak dapat dibaca: {problem}"
 
 #: app/src/ui/mod.rs:331
 msgid "Discard Changes?"
@@ -6723,19 +6552,11 @@ msgstr "Penyelenggara yang memutuskan. {organizer} menerima usulan Anda."
 msgid "Propose"
 msgstr "Usulkan"
 
-#: app/src/ui/window/message_actions.rs:98
-msgid "Running {action}…"
-msgstr "Menjalankan {action}…"
+#: app/src/ui/window/message_actions.rs:262
+msgid "the message is gone"
+msgstr "pesan sudah tidak ada"
 
-#: app/src/ui/window/message_actions.rs:182
-msgid "{action} is done"
-msgstr "{action} selesai"
-
-#: app/src/ui/window/message_actions.rs:278
-msgid "{action} found no label or folder named “{name}”"
-msgstr "{action} tidak menemukan label atau folder bernama “{name}”"
-
-#: app/src/ui/window/message_actions.rs:371
+#: app/src/ui/window/message_actions.rs:272
 msgid "Could not open the reply: {reason}"
 msgstr "Tidak dapat membuka balasan: {reason}"
 
@@ -10522,7 +10343,7 @@ msgstr "Pesan yang diteruskan dihapus"
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "Balasan untuk pesan ini dikirim ke {address}, bukan ke {sender}."
 
-#: client/src/compose.rs:844 client/src/compose.rs:4719
+#: client/src/compose.rs:844 client/src/compose.rs:4725
 msgid "Add at least one recipient."
 msgstr "Tambahkan setidaknya satu penerima."
 
@@ -10530,49 +10351,49 @@ msgstr "Tambahkan setidaknya satu penerima."
 msgid "“{address}” is not an email address."
 msgstr "“{address}” bukan alamat email."
 
-#: client/src/compose.rs:1126
+#: client/src/compose.rs:1132
 msgid "Attachment Missing?"
 msgstr "Lampiran Terlupa?"
 
-#: client/src/compose.rs:1128
+#: client/src/compose.rs:1134
 msgid "The message says “{sentence}” and carries no file."
 msgstr "Pesan menyatakan “{sentence}” tetapi tidak menyertakan berkas."
 
-#: client/src/compose.rs:1131
+#: client/src/compose.rs:1137
 msgid "Add Attachment"
 msgstr "Tambahkan Lampiran"
 
-#: client/src/compose.rs:1132
+#: client/src/compose.rs:1138
 msgid "Send Anyway"
 msgstr "Tetap Kirim"
 
-#: client/src/compose.rs:1140
+#: client/src/compose.rs:1146
 msgid "Send Without Encryption?"
 msgstr "Kirim Tanpa Enkripsi?"
 
-#: client/src/compose.rs:1142
+#: client/src/compose.rs:1148
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "Pesan ini seharusnya dikirim dengan enkripsi, tetapi tidak dapat dienkripsi. "
 "{reason}"
 
-#: client/src/compose.rs:1146
+#: client/src/compose.rs:1152
 msgid "Send Readable"
 msgstr "Kirim Tanpa Enkripsi"
 
-#: client/src/compose.rs:1596
+#: client/src/compose.rs:1602
 msgid "On {date}, {sender} wrote:"
 msgstr "Pada {date}, {sender} menulis:"
 
-#: client/src/compose.rs:1602
+#: client/src/compose.rs:1608
 msgid "{sender} wrote:"
 msgstr "{sender} menulis:"
 
-#: client/src/compose.rs:2017
+#: client/src/compose.rs:2023
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail tidak dapat menyusun pesan."
 
-#: client/src/compose.rs:2041
+#: client/src/compose.rs:2047
 msgid "The list did not give one address to write to."
 msgstr "Daftar tidak menyediakan satu alamat tujuan."
 
@@ -12260,6 +12081,185 @@ msgstr "File ini kosong."
 msgid "This file does not hold a message."
 msgstr "File ini tidak berisi pesan."
 
+#: client/src/message_actions/form.rs:44
+msgid "Give the action a name"
+msgstr "Beri nama aksi ini"
+
+#: client/src/message_actions/form.rs:47
+msgid "Another action has that name"
+msgstr "Aksi lain menggunakan nama tersebut"
+
+#: client/src/message_actions/form.rs:51
+msgid "The command line does not read: {problem}"
+msgstr "Baris perintah tidak dapat dibaca: {problem}"
+
+#: client/src/message_actions/words.rs:11
+msgid "Running {action}…"
+msgstr "Menjalankan {action}…"
+
+#: client/src/message_actions/words.rs:16
+msgid "{action} is done"
+msgstr "{action} selesai"
+
+#: client/src/message_actions/words.rs:23
+msgid "Could not run {action}: {reason}"
+msgstr "Tidak dapat menjalankan {action}: {reason}"
+
+#: client/src/message_actions/words.rs:33
+msgid "{action} found no label or folder named “{name}”"
+msgstr "{action} tidak menemukan label atau folder bernama “{name}”"
+
+#: client/src/message_actions/words.rs:52
+msgid "{action} failed with status {code}: {reason}"
+msgstr "{action} gagal dengan status {code}: {reason}"
+
+#: client/src/message_actions/words.rs:56
+msgid "{action} failed with status {code}"
+msgstr "{action} gagal dengan status {code}"
+
+#: client/src/message_actions/words.rs:60
+msgid "{action} failed: {reason}"
+msgstr "{action} gagal: {reason}"
+
+#: client/src/message_actions/words.rs:61
+msgid "{action} was stopped"
+msgstr "{action} dihentikan"
+
+#: client/src/message_actions/words.rs:63
+msgid "{action} took too long and was stopped"
+msgstr "{action} terlalu lama dan dihentikan"
+
+#: client/src/message_actions/words.rs:65
+msgid "Could not start {action}: {reason}"
+msgstr "Tidak dapat memulai {action}: {reason}"
+
+#: client/src/message_actions/words.rs:74
+msgid "Testing {action}…"
+msgstr "Menguji {action}…"
+
+#: client/src/message_actions/words.rs:79
+msgid ""
+"Open a conversation in the window first, to test with its newest message"
+msgstr ""
+"Buka percakapan di jendela terlebih dahulu untuk menguji dengan pesan "
+"terbarunya"
+
+#: client/src/message_actions/words.rs:90
+msgid "It worked and asked for nothing"
+msgstr "Berhasil dan tidak meminta apa pun"
+
+#: client/src/message_actions/words.rs:91
+msgid "It worked and said: {said}"
+msgstr "Berhasil dan berkata: {said}"
+
+#: client/src/message_actions/words.rs:93
+msgid "It worked and asked for: {changes}"
+msgstr "Berhasil dan meminta: {changes}"
+
+#: client/src/message_actions/words.rs:97
+msgid "It worked and said: {said}. It asked for: {changes}"
+msgstr "Berhasil dan berkata: {said}. Meminta: {changes}"
+
+#: client/src/message_actions/words.rs:107
+msgid "label {label}"
+msgstr "label {label}"
+
+#: client/src/message_actions/words.rs:111
+msgid "take off label {label}"
+msgstr "lepas label {label}"
+
+#: client/src/message_actions/words.rs:117
+msgid "{color} flag"
+msgstr "bendera {color}"
+
+#: client/src/message_actions/words.rs:119
+msgid "take off the flag"
+msgstr "lepas bendera"
+
+#: client/src/message_actions/words.rs:123
+msgid "mark read"
+msgstr "tandai sudah dibaca"
+
+#: client/src/message_actions/words.rs:124
+msgid "mark unread"
+msgstr "tandai belum dibaca"
+
+#: client/src/message_actions/words.rs:128
+msgid "draft a reply"
+msgstr "buat draf balasan"
+
+#: client/src/message_actions/words.rs:131
+msgid "mark as junk"
+msgstr "tandai sebagai spam"
+
+#: client/src/message_actions/words.rs:132
+msgid "mark as not junk"
+msgstr "tandai bukan spam"
+
+#: client/src/message_actions/words.rs:134
+msgid "move to {folder}"
+msgstr "pindahkan ke {folder}"
+
+#: client/src/message_actions/words.rs:137
+msgid "remind you {when}"
+msgstr "ingatkan {when}"
+
+#: client/src/message_actions/words.rs:140
+msgid "archive"
+msgstr "arsipkan"
+
+#: client/src/message_actions/words.rs:152
+msgid ""
+"Off in this package: {sandbox} keeps Penguin Mail from starting programs on "
+"your computer. Install Penguin Mail another way to use message actions."
+msgstr ""
+"Nonaktif dalam paket ini: {sandbox} mencegah Penguin Mail menjalankan "
+"program di komputer Anda. Pasang Penguin Mail dengan cara lain untuk memakai "
+"aksi pesan."
+
+#: client/src/message_actions/words.rs:158
+msgid ""
+"Programs a message can be handed to from its menu. The program gets the "
+"message as an .eml file in place of %f, a JSON payload on its input, and its "
+"headers in variables that start with PENGUIN_MAIL_. An encrypted message is "
+"handed over as it arrived, still encrypted."
+msgstr ""
+"Program yang dapat menerima pesan dari menunya. Program menerima pesan "
+"sebagai berkas .eml di tempat %f, payload JSON di masukannya, dan header-nya "
+"dalam variabel yang diawali PENGUIN_MAIL_. Pesan terenkripsi diserahkan "
+"sebagaimana diterima, tetap terenkripsi."
+
+#: client/src/message_actions/words.rs:169
+msgid ""
+"The command runs on this computer with no shell, as in file-message --to "
+"support %f. Put NAME=value in front for the environment. Exit status 0 means "
+"it worked."
+msgstr ""
+"Perintah berjalan di komputer ini tanpa shell, misalnya file-message --to "
+"support %f. Tulis NAMA=nilai di depan untuk lingkungan. Status keluar 0 "
+"berarti berhasil."
+
+#: client/src/message_actions/words.rs:178
+msgid ""
+"Hands the newest message of the open conversation to the program with the "
+"event test, and shows what it answered. Nothing it asks for is done."
+msgstr ""
+"Menyerahkan pesan terbaru dari percakapan yang terbuka ke program dengan "
+"peristiwa test, lalu menampilkan jawabannya. Tidak ada permintaannya yang "
+"dijalankan."
+
+#: client/src/message_actions/words.rs:185
+msgid "Turn {action} On or Off"
+msgstr "Nyalakan atau matikan {action}"
+
+#: client/src/message_actions/words.rs:190
+msgid "Edit {action}"
+msgstr "Edit {action}"
+
+#: client/src/message_actions/words.rs:195
+msgid "Remove {action}"
+msgstr "Hapus {action}"
+
 #: client/src/moving.rs:41
 msgid "The mail is already there"
 msgstr "Email sudah ada di sana"
@@ -13850,11 +13850,11 @@ msgstr "Tidak dapat meminta gpg: {reason}"
 msgid "gpgsm could not be asked: {reason}"
 msgstr "Tidak dapat meminta gpgsm: {reason}"
 
-#: client/src/preferences/search.rs:90
+#: client/src/preferences/search.rs:91
 msgid "Holidays"
 msgstr "Hari Raya"
 
-#: client/src/preferences/search.rs:111
+#: client/src/preferences/search.rs:112
 msgid "Rules"
 msgstr "Aturan"
 

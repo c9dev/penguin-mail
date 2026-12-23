@@ -462,7 +462,7 @@ msgstr "Tekrar Dene"
 #: app/src/ui/composer/mod.rs:3656 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1027
 #: app/src/ui/contacts/person.rs:552 app/src/ui/contacts/person.rs:723
-#: app/src/ui/message_actions.rs:479 app/src/ui/preferences/keyboard.rs:166
+#: app/src/ui/message_actions.rs:317 app/src/ui/preferences/keyboard.rs:166
 #: app/src/ui/rules.rs:700 app/src/ui/rules.rs:908 app/src/ui/rules/run.rs:117
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:316 app/src/ui/switch_jmap.rs:174
@@ -927,7 +927,7 @@ msgstr "{server} kullan"
 
 #: app/src/ui/assistant_mcp_prefs.rs:128 app/src/ui/calendar/popover.rs:184
 #: app/src/ui/calendar/popover.rs:186 app/src/ui/contacts/person.rs:290
-#: app/src/ui/message_actions.rs:220
+#: app/src/ui/message_actions.rs:163
 msgid "Edit"
 msgstr "Düzenle"
 
@@ -937,7 +937,7 @@ msgstr "{server} düzenle"
 
 #: app/src/ui/assistant_mcp_prefs.rs:138 app/src/ui/calendar/editor.rs:1840
 #: app/src/ui/composer/mod.rs:2801 app/src/ui/composer/recipients.rs:562
-#: app/src/ui/contacts/editor.rs:704 app/src/ui/message_actions.rs:230
+#: app/src/ui/contacts/editor.rs:704 app/src/ui/message_actions.rs:170
 #: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3533
 msgid "Remove"
 msgstr "Kaldır"
@@ -967,7 +967,7 @@ msgstr ""
 
 #: app/src/ui/assistant_mcp_prefs.rs:251 app/src/ui/calendar/manage.rs:327
 #: app/src/ui/composer/mod.rs:3651 app/src/ui/contacts/editor.rs:271
-#: app/src/ui/message_actions.rs:427 app/src/ui/smart_editor.rs:31
+#: app/src/ui/message_actions.rs:272 app/src/ui/smart_editor.rs:31
 #: app/src/ui/tasks/menus.rs:156 app/src/ui/templates.rs:177
 #: app/src/ui/theme_gallery.rs:927
 msgid "Name"
@@ -985,7 +985,7 @@ msgstr "URL"
 msgid "Connect With"
 msgstr "Bağlantı Yöntemi"
 
-#: app/src/ui/assistant_mcp_prefs.rs:259 app/src/ui/message_actions.rs:429
+#: app/src/ui/assistant_mcp_prefs.rs:259 app/src/ui/message_actions.rs:274
 msgid "Command Line"
 msgstr "Komut Satırı"
 
@@ -1006,7 +1006,7 @@ msgstr "Sına"
 #: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:378
 #: app/src/ui/composer/mod.rs:3656 app/src/ui/contacts/editor.rs:468
 #: app/src/ui/contacts/editor.rs:545 app/src/ui/dav_edit.rs:77
-#: app/src/ui/message_actions.rs:473 app/src/ui/rules.rs:693
+#: app/src/ui/message_actions.rs:311 app/src/ui/rules.rs:693
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:310 app/src/ui/templates.rs:220
 #: app/src/ui/vacation.rs:42 app/src/ui/window/arrange.rs:166
@@ -1015,7 +1015,7 @@ msgid "Save"
 msgstr "Kaydet"
 
 #: app/src/ui/assistant_mcp_prefs.rs:322 app/src/ui/calendar/manage.rs:542
-#: app/src/ui/message_actions.rs:475 app/src/ui/tasks/mod.rs:191
+#: app/src/ui/message_actions.rs:313 app/src/ui/tasks/mod.rs:191
 #: app/src/ui/window/cards.rs:293
 msgid "Add"
 msgstr "Ekle"
@@ -3771,193 +3771,26 @@ msgstr "Bu hesap henüz eşitlenmiyor"
 msgid "Could not change the subscription: {reason}"
 msgstr "Abonelik değiştirilemedi: {reason}"
 
-#: app/src/ui/message_actions.rs:69
-msgid "{action} failed with status {code}: {reason}"
-msgstr "{action} {code} durumuyla başarısız oldu: {reason}"
-
-#: app/src/ui/message_actions.rs:73
-msgid "{action} failed with status {code}"
-msgstr "{action} {code} durumuyla başarısız oldu"
-
-#: app/src/ui/message_actions.rs:77
-msgid "{action} failed: {reason}"
-msgstr "{action} başarısız oldu: {reason}"
-
-#: app/src/ui/message_actions.rs:78
-msgid "{action} was stopped"
-msgstr "{action} durduruldu"
-
-#: app/src/ui/message_actions.rs:80
-msgid "{action} took too long and was stopped"
-msgstr "{action} çok uzun sürdü ve durduruldu"
-
-#: app/src/ui/message_actions.rs:82
-msgid "Could not start {action}: {reason}"
-msgstr "{action} başlatılamadı: {reason}"
-
-#: app/src/ui/message_actions.rs:113
+#: app/src/ui/message_actions.rs:74
 msgid "Message Actions"
 msgstr "İleti Eylemleri"
 
-#: app/src/ui/message_actions.rs:115
-msgid ""
-"Programs a message can be handed to from its menu. The program gets the "
-"message as an .eml file in place of %f, a JSON payload on its input, and its "
-"headers in variables that start with PENGUIN_MAIL_. An encrypted message is "
-"handed over as it arrived, still encrypted."
-msgstr ""
-"Bir iletinin menüsünden iletilebileceği programlar. Program iletiyi %f "
-"yerine bir .eml dosyası olarak, girdisinde bir JSON yükü olarak ve "
-"üstbilgilerini PENGUIN_MAIL_ ile başlayan değişkenlerde alır. Şifreli bir "
-"ileti geldiği gibi, şifreli olarak iletilir."
-
-#: app/src/ui/message_actions.rs:124
-msgid ""
-"Off in this package: {sandbox} keeps Penguin Mail from starting programs on "
-"your computer. Install Penguin Mail another way to use message actions."
-msgstr ""
-"Bu pakette kapalı: {sandbox}, Penguin Mail'in bilgisayarınızda program "
-"başlatmasını engelliyor. İleti eylemlerini kullanmak için Penguin Mail'i "
-"başka bir yolla kurun."
-
-#: app/src/ui/message_actions.rs:135 app/src/ui/message_actions.rs:137
-#: app/src/ui/message_actions.rs:493
+#: app/src/ui/message_actions.rs:84 app/src/ui/message_actions.rs:86
+#: app/src/ui/message_actions.rs:331
 msgid "Add Action"
 msgstr "Eylem Ekle"
 
-#: app/src/ui/message_actions.rs:194
-msgid "Turn {action} On or Off"
-msgstr "{action} açın veya kapatın"
-
-#: app/src/ui/message_actions.rs:224
-msgid "Edit {action}"
-msgstr "{action} Düzenle"
-
-#: app/src/ui/message_actions.rs:234
-msgid "Remove {action}"
-msgstr "{action} Kaldır"
-
-#: app/src/ui/message_actions.rs:282
-msgid "It worked and asked for nothing"
-msgstr "Çalıştı ve hiçbir şey istemedi"
-
-#: app/src/ui/message_actions.rs:283
-msgid "It worked and said: {said}"
-msgstr "Çalıştı ve şunu söyledi: {said}"
-
 #: app/src/ui/message_actions.rs:285
-msgid "It worked and asked for: {changes}"
-msgstr "Çalıştı ve şunları istedi: {changes}"
-
-#: app/src/ui/message_actions.rs:289
-msgid "It worked and said: {said}. It asked for: {changes}"
-msgstr "Çalıştı ve şunu söyledi: {said}. Şunları istedi: {changes}"
-
-#: app/src/ui/message_actions.rs:299
-msgid "label {label}"
-msgstr "etiket {label}"
-
-#: app/src/ui/message_actions.rs:303
-msgid "take off label {label}"
-msgstr "{label} etiketini kaldırma"
-
-#: app/src/ui/message_actions.rs:309
-msgid "{color} flag"
-msgstr "{color} bayrak"
-
-#: app/src/ui/message_actions.rs:311
-msgid "take off the flag"
-msgstr "bayrağı kaldırma"
-
-#: app/src/ui/message_actions.rs:315
-msgid "mark read"
-msgstr "okundu olarak işaretle"
-
-#: app/src/ui/message_actions.rs:316
-msgid "mark unread"
-msgstr "okunmadı olarak işaretle"
-
-#: app/src/ui/message_actions.rs:320
-msgid "draft a reply"
-msgstr "yanıt taslağı hazırlama"
-
-#: app/src/ui/message_actions.rs:323
-msgid "mark as junk"
-msgstr "gereksiz olarak işaretleme"
-
-#: app/src/ui/message_actions.rs:324
-msgid "mark as not junk"
-msgstr "gereksiz değil olarak işaretleme"
-
-#: app/src/ui/message_actions.rs:326
-msgid "move to {folder}"
-msgstr "{folder} konumuna taşıma"
-
-#: app/src/ui/message_actions.rs:329
-msgid "remind you {when}"
-msgstr "hatırlatma: {when}"
-
-#: app/src/ui/message_actions.rs:335
-msgid "archive"
-msgstr "arşivle"
-
-#: app/src/ui/message_actions.rs:349
-msgid ""
-"Open a conversation in the window first, to test with its newest message"
-msgstr "En yeni iletisiyle denemek için önce pencerede bir konuşma açın"
-
-#: app/src/ui/message_actions.rs:361
-msgid "Testing {action}…"
-msgstr "{action} deneniyor…"
-
-#: app/src/ui/message_actions.rs:382
-msgid "the message is gone"
-msgstr "ileti artık yok"
-
-#: app/src/ui/message_actions.rs:394
-msgid "Could not run {action}: {reason}"
-msgstr "{action} çalıştırılamadı: {reason}"
-
-#: app/src/ui/message_actions.rs:422
-msgid ""
-"The command runs on this computer with no shell, as in file-message --to "
-"support %f. Put NAME=value in front for the environment. Exit status 0 means "
-"it worked."
-msgstr ""
-"Komut bu bilgisayarda kabuk olmadan çalışır, örneğin file-message --to "
-"support %f. Ortam için başa AD=değer yazın. Çıkış durumu 0 başarılı demektir."
-
-#: app/src/ui/message_actions.rs:438
-msgid ""
-"Hands the newest message of the open conversation to the program with the "
-"event test, and shows what it answered. Nothing it asks for is done."
-msgstr ""
-"Açık konuşmanın en yeni iletisini test olayıyla programa iletir ve verdiği "
-"yanıtı gösterir. İstediği hiçbir şey yapılmaz."
-
-#: app/src/ui/message_actions.rs:443
 msgid "Send Test Message"
 msgstr "Deneme İletisi Gönder"
 
-#: app/src/ui/message_actions.rs:455
+#: app/src/ui/message_actions.rs:297
 msgid "Test Result"
 msgstr "Test sonucu"
 
-#: app/src/ui/message_actions.rs:491
+#: app/src/ui/message_actions.rs:329
 msgid "Edit Action"
 msgstr "Eylemi Düzenle"
-
-#: app/src/ui/message_actions.rs:508
-msgid "Give the action a name"
-msgstr "Eyleme bir ad verin"
-
-#: app/src/ui/message_actions.rs:517
-msgid "Another action has that name"
-msgstr "Başka bir eylem bu adı kullanıyor"
-
-#: app/src/ui/message_actions.rs:521
-msgid "The command line does not read: {problem}"
-msgstr "Komut satırı okunamadı: {problem}"
 
 #: app/src/ui/mod.rs:331
 msgid "Discard Changes?"
@@ -6709,19 +6542,11 @@ msgstr "Düzenleyici karar verir. {organizer} önerinizi alır."
 msgid "Propose"
 msgstr "Öner"
 
-#: app/src/ui/window/message_actions.rs:98
-msgid "Running {action}…"
-msgstr "{action} çalışıyor…"
+#: app/src/ui/window/message_actions.rs:262
+msgid "the message is gone"
+msgstr "ileti artık yok"
 
-#: app/src/ui/window/message_actions.rs:182
-msgid "{action} is done"
-msgstr "{action} tamamlandı"
-
-#: app/src/ui/window/message_actions.rs:278
-msgid "{action} found no label or folder named “{name}”"
-msgstr "{action}, “{name}” adlı bir etiket ya da klasör bulamadı"
-
-#: app/src/ui/window/message_actions.rs:371
+#: app/src/ui/window/message_actions.rs:272
 msgid "Could not open the reply: {reason}"
 msgstr "Yanıt açılamadı: {reason}"
 
@@ -10507,7 +10332,7 @@ msgstr "Yönlendirilen ileti kaldırıldı"
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "Bu iletiye verilen yanıtlar {sender} yerine {address} adresine gider."
 
-#: client/src/compose.rs:844 client/src/compose.rs:4719
+#: client/src/compose.rs:844 client/src/compose.rs:4725
 msgid "Add at least one recipient."
 msgstr "En az bir alıcı ekleyin."
 
@@ -10515,48 +10340,48 @@ msgstr "En az bir alıcı ekleyin."
 msgid "“{address}” is not an email address."
 msgstr "“{address}” bir e-posta adresi değil."
 
-#: client/src/compose.rs:1126
+#: client/src/compose.rs:1132
 msgid "Attachment Missing?"
 msgstr "Ek Eksik mi?"
 
-#: client/src/compose.rs:1128
+#: client/src/compose.rs:1134
 msgid "The message says “{sentence}” and carries no file."
 msgstr "İleti “{sentence}” diyor ancak dosya içermiyor."
 
-#: client/src/compose.rs:1131
+#: client/src/compose.rs:1137
 msgid "Add Attachment"
 msgstr "Ek Ekle"
 
-#: client/src/compose.rs:1132
+#: client/src/compose.rs:1138
 msgid "Send Anyway"
 msgstr "Yine de Gönder"
 
-#: client/src/compose.rs:1140
+#: client/src/compose.rs:1146
 msgid "Send Without Encryption?"
 msgstr "Şifrelemeden Gönderilsin mi?"
 
-#: client/src/compose.rs:1142
+#: client/src/compose.rs:1148
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "Bu iletinin şifreli gönderilmesi istendi ancak şifrelenemiyor. {reason}"
 
-#: client/src/compose.rs:1146
+#: client/src/compose.rs:1152
 msgid "Send Readable"
 msgstr "Okunabilir Gönder"
 
-#: client/src/compose.rs:1596
+#: client/src/compose.rs:1602
 msgid "On {date}, {sender} wrote:"
 msgstr "{date} tarihinde {sender} yazdı:"
 
-#: client/src/compose.rs:1602
+#: client/src/compose.rs:1608
 msgid "{sender} wrote:"
 msgstr "{sender} yazdı:"
 
-#: client/src/compose.rs:2017
+#: client/src/compose.rs:2023
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail iletiyi oluşturamadı."
 
-#: client/src/compose.rs:2041
+#: client/src/compose.rs:2047
 msgid "The list did not give one address to write to."
 msgstr "Liste, yazılabilecek tek bir adres vermedi."
 
@@ -12231,6 +12056,181 @@ msgstr "Bu dosya boş."
 msgid "This file does not hold a message."
 msgstr "Bu dosyada ileti yok."
 
+#: client/src/message_actions/form.rs:44
+msgid "Give the action a name"
+msgstr "Eyleme bir ad verin"
+
+#: client/src/message_actions/form.rs:47
+msgid "Another action has that name"
+msgstr "Başka bir eylem bu adı kullanıyor"
+
+#: client/src/message_actions/form.rs:51
+msgid "The command line does not read: {problem}"
+msgstr "Komut satırı okunamadı: {problem}"
+
+#: client/src/message_actions/words.rs:11
+msgid "Running {action}…"
+msgstr "{action} çalışıyor…"
+
+#: client/src/message_actions/words.rs:16
+msgid "{action} is done"
+msgstr "{action} tamamlandı"
+
+#: client/src/message_actions/words.rs:23
+msgid "Could not run {action}: {reason}"
+msgstr "{action} çalıştırılamadı: {reason}"
+
+#: client/src/message_actions/words.rs:33
+msgid "{action} found no label or folder named “{name}”"
+msgstr "{action}, “{name}” adlı bir etiket ya da klasör bulamadı"
+
+#: client/src/message_actions/words.rs:52
+msgid "{action} failed with status {code}: {reason}"
+msgstr "{action} {code} durumuyla başarısız oldu: {reason}"
+
+#: client/src/message_actions/words.rs:56
+msgid "{action} failed with status {code}"
+msgstr "{action} {code} durumuyla başarısız oldu"
+
+#: client/src/message_actions/words.rs:60
+msgid "{action} failed: {reason}"
+msgstr "{action} başarısız oldu: {reason}"
+
+#: client/src/message_actions/words.rs:61
+msgid "{action} was stopped"
+msgstr "{action} durduruldu"
+
+#: client/src/message_actions/words.rs:63
+msgid "{action} took too long and was stopped"
+msgstr "{action} çok uzun sürdü ve durduruldu"
+
+#: client/src/message_actions/words.rs:65
+msgid "Could not start {action}: {reason}"
+msgstr "{action} başlatılamadı: {reason}"
+
+#: client/src/message_actions/words.rs:74
+msgid "Testing {action}…"
+msgstr "{action} deneniyor…"
+
+#: client/src/message_actions/words.rs:79
+msgid ""
+"Open a conversation in the window first, to test with its newest message"
+msgstr "En yeni iletisiyle denemek için önce pencerede bir konuşma açın"
+
+#: client/src/message_actions/words.rs:90
+msgid "It worked and asked for nothing"
+msgstr "Çalıştı ve hiçbir şey istemedi"
+
+#: client/src/message_actions/words.rs:91
+msgid "It worked and said: {said}"
+msgstr "Çalıştı ve şunu söyledi: {said}"
+
+#: client/src/message_actions/words.rs:93
+msgid "It worked and asked for: {changes}"
+msgstr "Çalıştı ve şunları istedi: {changes}"
+
+#: client/src/message_actions/words.rs:97
+msgid "It worked and said: {said}. It asked for: {changes}"
+msgstr "Çalıştı ve şunu söyledi: {said}. Şunları istedi: {changes}"
+
+#: client/src/message_actions/words.rs:107
+msgid "label {label}"
+msgstr "etiket {label}"
+
+#: client/src/message_actions/words.rs:111
+msgid "take off label {label}"
+msgstr "{label} etiketini kaldırma"
+
+#: client/src/message_actions/words.rs:117
+msgid "{color} flag"
+msgstr "{color} bayrak"
+
+#: client/src/message_actions/words.rs:119
+msgid "take off the flag"
+msgstr "bayrağı kaldırma"
+
+#: client/src/message_actions/words.rs:123
+msgid "mark read"
+msgstr "okundu olarak işaretle"
+
+#: client/src/message_actions/words.rs:124
+msgid "mark unread"
+msgstr "okunmadı olarak işaretle"
+
+#: client/src/message_actions/words.rs:128
+msgid "draft a reply"
+msgstr "yanıt taslağı hazırlama"
+
+#: client/src/message_actions/words.rs:131
+msgid "mark as junk"
+msgstr "gereksiz olarak işaretleme"
+
+#: client/src/message_actions/words.rs:132
+msgid "mark as not junk"
+msgstr "gereksiz değil olarak işaretleme"
+
+#: client/src/message_actions/words.rs:134
+msgid "move to {folder}"
+msgstr "{folder} konumuna taşıma"
+
+#: client/src/message_actions/words.rs:137
+msgid "remind you {when}"
+msgstr "hatırlatma: {when}"
+
+#: client/src/message_actions/words.rs:140
+msgid "archive"
+msgstr "arşivle"
+
+#: client/src/message_actions/words.rs:152
+msgid ""
+"Off in this package: {sandbox} keeps Penguin Mail from starting programs on "
+"your computer. Install Penguin Mail another way to use message actions."
+msgstr ""
+"Bu pakette kapalı: {sandbox}, Penguin Mail'in bilgisayarınızda program "
+"başlatmasını engelliyor. İleti eylemlerini kullanmak için Penguin Mail'i "
+"başka bir yolla kurun."
+
+#: client/src/message_actions/words.rs:158
+msgid ""
+"Programs a message can be handed to from its menu. The program gets the "
+"message as an .eml file in place of %f, a JSON payload on its input, and its "
+"headers in variables that start with PENGUIN_MAIL_. An encrypted message is "
+"handed over as it arrived, still encrypted."
+msgstr ""
+"Bir iletinin menüsünden iletilebileceği programlar. Program iletiyi %f "
+"yerine bir .eml dosyası olarak, girdisinde bir JSON yükü olarak ve "
+"üstbilgilerini PENGUIN_MAIL_ ile başlayan değişkenlerde alır. Şifreli bir "
+"ileti geldiği gibi, şifreli olarak iletilir."
+
+#: client/src/message_actions/words.rs:169
+msgid ""
+"The command runs on this computer with no shell, as in file-message --to "
+"support %f. Put NAME=value in front for the environment. Exit status 0 means "
+"it worked."
+msgstr ""
+"Komut bu bilgisayarda kabuk olmadan çalışır, örneğin file-message --to "
+"support %f. Ortam için başa AD=değer yazın. Çıkış durumu 0 başarılı demektir."
+
+#: client/src/message_actions/words.rs:178
+msgid ""
+"Hands the newest message of the open conversation to the program with the "
+"event test, and shows what it answered. Nothing it asks for is done."
+msgstr ""
+"Açık konuşmanın en yeni iletisini test olayıyla programa iletir ve verdiği "
+"yanıtı gösterir. İstediği hiçbir şey yapılmaz."
+
+#: client/src/message_actions/words.rs:185
+msgid "Turn {action} On or Off"
+msgstr "{action} açın veya kapatın"
+
+#: client/src/message_actions/words.rs:190
+msgid "Edit {action}"
+msgstr "{action} Düzenle"
+
+#: client/src/message_actions/words.rs:195
+msgid "Remove {action}"
+msgstr "{action} Kaldır"
+
 #: client/src/moving.rs:41
 msgid "The mail is already there"
 msgstr "Posta zaten orada"
@@ -13817,11 +13817,11 @@ msgstr "gpg'ye sorulamadı: {reason}"
 msgid "gpgsm could not be asked: {reason}"
 msgstr "gpgsm'ye sorulamadı: {reason}"
 
-#: client/src/preferences/search.rs:90
+#: client/src/preferences/search.rs:91
 msgid "Holidays"
 msgstr "Bayramlar"
 
-#: client/src/preferences/search.rs:111
+#: client/src/preferences/search.rs:112
 msgid "Rules"
 msgstr "Kurallar"
 

@@ -19,6 +19,8 @@ public final class MenuModel {
     public private(set) var textSizeCommands: [TextSizeCommandData] = []
     /// The Message menu's Flag Color items, with Rust's names and keys.
     public private(set) var flagColorCommands: [FlagColorCommandData] = []
+    /// The person's message actions, by name.
+    public internal(set) var messageActions: [String] = []
     @ObservationIgnored private let flagColorSource: () -> [FlagColorCommandData]
     @ObservationIgnored private let textSizeSource: () -> [TextSizeCommandData]
     @ObservationIgnored private let assistantSource: () -> AssistantMenuData
@@ -264,11 +266,17 @@ public protocol MenuTarget: AnyObject {
     func menuFlagColor(_ color: FlagColorKind?) async
     /// Whether Flag Color applies to what the window shows.
     var menuFlagColorIsOn: Bool { get }
+    /// Hands the selection, or the conversation shown, to a message action.
+    func menuRunAction(_ name: String) async
+    /// Whether there is anything to hand over.
+    var menuRunsActions: Bool { get }
 }
 
 extension MenuTarget {
     public func menuFlagColor(_ color: FlagColorKind?) async {}
     public var menuFlagColorIsOn: Bool { false }
+    public func menuRunAction(_ name: String) async {}
+    public var menuRunsActions: Bool { false }
 }
 
 public enum FindStep: Sendable {
@@ -308,6 +316,10 @@ extension MainModel: MenuTarget {
     public var menuFlagColorIsOn: Bool {
         showsMail && (commands.states.isEmpty ? hasTarget : commands.isOn(.flagColor))
     }
+
+    public func menuRunAction(_ name: String) async { await runMessageAction(name) }
+
+    public var menuRunsActions: Bool { showsMail && hasTarget }
 }
 
 extension MessageModel: MenuTarget {
@@ -348,6 +360,10 @@ extension MessageModel: MenuTarget {
     }
 
     public var menuFlagColorIsOn: Bool { true }
+
+    public func menuRunAction(_ name: String) async { await runMessageAction(name) }
+
+    public var menuRunsActions: Bool { true }
 
     public func menuFind(_ step: FindStep) async {
         await conversation.menuFind(step)

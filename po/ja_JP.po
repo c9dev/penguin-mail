@@ -458,7 +458,7 @@ msgstr "再試行"
 #: app/src/ui/composer/mod.rs:3656 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1027
 #: app/src/ui/contacts/person.rs:552 app/src/ui/contacts/person.rs:723
-#: app/src/ui/message_actions.rs:479 app/src/ui/preferences/keyboard.rs:166
+#: app/src/ui/message_actions.rs:317 app/src/ui/preferences/keyboard.rs:166
 #: app/src/ui/rules.rs:700 app/src/ui/rules.rs:908 app/src/ui/rules/run.rs:117
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:316 app/src/ui/switch_jmap.rs:174
@@ -921,7 +921,7 @@ msgstr "{server} を使う"
 
 #: app/src/ui/assistant_mcp_prefs.rs:128 app/src/ui/calendar/popover.rs:184
 #: app/src/ui/calendar/popover.rs:186 app/src/ui/contacts/person.rs:290
-#: app/src/ui/message_actions.rs:220
+#: app/src/ui/message_actions.rs:163
 msgid "Edit"
 msgstr "編集"
 
@@ -931,7 +931,7 @@ msgstr "{server} を編集"
 
 #: app/src/ui/assistant_mcp_prefs.rs:138 app/src/ui/calendar/editor.rs:1840
 #: app/src/ui/composer/mod.rs:2801 app/src/ui/composer/recipients.rs:562
-#: app/src/ui/contacts/editor.rs:704 app/src/ui/message_actions.rs:230
+#: app/src/ui/contacts/editor.rs:704 app/src/ui/message_actions.rs:170
 #: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3533
 msgid "Remove"
 msgstr "削除"
@@ -960,7 +960,7 @@ msgstr ""
 
 #: app/src/ui/assistant_mcp_prefs.rs:251 app/src/ui/calendar/manage.rs:327
 #: app/src/ui/composer/mod.rs:3651 app/src/ui/contacts/editor.rs:271
-#: app/src/ui/message_actions.rs:427 app/src/ui/smart_editor.rs:31
+#: app/src/ui/message_actions.rs:272 app/src/ui/smart_editor.rs:31
 #: app/src/ui/tasks/menus.rs:156 app/src/ui/templates.rs:177
 #: app/src/ui/theme_gallery.rs:927
 msgid "Name"
@@ -978,7 +978,7 @@ msgstr "URL"
 msgid "Connect With"
 msgstr "接続方法"
 
-#: app/src/ui/assistant_mcp_prefs.rs:259 app/src/ui/message_actions.rs:429
+#: app/src/ui/assistant_mcp_prefs.rs:259 app/src/ui/message_actions.rs:274
 msgid "Command Line"
 msgstr "コマンドライン"
 
@@ -999,7 +999,7 @@ msgstr "テスト"
 #: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:378
 #: app/src/ui/composer/mod.rs:3656 app/src/ui/contacts/editor.rs:468
 #: app/src/ui/contacts/editor.rs:545 app/src/ui/dav_edit.rs:77
-#: app/src/ui/message_actions.rs:473 app/src/ui/rules.rs:693
+#: app/src/ui/message_actions.rs:311 app/src/ui/rules.rs:693
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:310 app/src/ui/templates.rs:220
 #: app/src/ui/vacation.rs:42 app/src/ui/window/arrange.rs:166
@@ -1008,7 +1008,7 @@ msgid "Save"
 msgstr "保存"
 
 #: app/src/ui/assistant_mcp_prefs.rs:322 app/src/ui/calendar/manage.rs:542
-#: app/src/ui/message_actions.rs:475 app/src/ui/tasks/mod.rs:191
+#: app/src/ui/message_actions.rs:313 app/src/ui/tasks/mod.rs:191
 #: app/src/ui/window/cards.rs:293
 msgid "Add"
 msgstr "追加"
@@ -3755,194 +3755,26 @@ msgstr "このアカウントはまだ同期していません"
 msgid "Could not change the subscription: {reason}"
 msgstr "購読を変更できませんでした: {reason}"
 
-#: app/src/ui/message_actions.rs:69
-msgid "{action} failed with status {code}: {reason}"
-msgstr "{action}はステータス {code} で失敗しました: {reason}"
-
-#: app/src/ui/message_actions.rs:73
-msgid "{action} failed with status {code}"
-msgstr "{action}はステータス {code} で失敗しました"
-
-#: app/src/ui/message_actions.rs:77
-msgid "{action} failed: {reason}"
-msgstr "{action}に失敗しました: {reason}"
-
-#: app/src/ui/message_actions.rs:78
-msgid "{action} was stopped"
-msgstr "{action}は停止されました"
-
-#: app/src/ui/message_actions.rs:80
-msgid "{action} took too long and was stopped"
-msgstr "{action}は時間がかかりすぎたため停止されました"
-
-#: app/src/ui/message_actions.rs:82
-msgid "Could not start {action}: {reason}"
-msgstr "{action}を開始できませんでした: {reason}"
-
-#: app/src/ui/message_actions.rs:113
+#: app/src/ui/message_actions.rs:74
 msgid "Message Actions"
 msgstr "メッセージアクション"
 
-#: app/src/ui/message_actions.rs:115
-msgid ""
-"Programs a message can be handed to from its menu. The program gets the "
-"message as an .eml file in place of %f, a JSON payload on its input, and its "
-"headers in variables that start with PENGUIN_MAIL_. An encrypted message is "
-"handed over as it arrived, still encrypted."
-msgstr ""
-"メニューからメッセージを渡せるプログラムです。プログラムは %f の代わり"
-"に .eml ファイルとしてメッセージを、入力として JSON ペイロードを、"
-"PENGUIN_MAIL_ で始まる変数としてヘッダーを受け取ります。暗号化されたメッセー"
-"ジは、届いたまま暗号化された状態で渡されます。"
-
-#: app/src/ui/message_actions.rs:124
-msgid ""
-"Off in this package: {sandbox} keeps Penguin Mail from starting programs on "
-"your computer. Install Penguin Mail another way to use message actions."
-msgstr ""
-"このパッケージでは利用できません。{sandbox} により、Penguin Mail はお使いのコ"
-"ンピューターのプログラムを起動できません。メッセージアクションを使うには、別"
-"の方法で Penguin Mail をインストールしてください。"
-
-#: app/src/ui/message_actions.rs:135 app/src/ui/message_actions.rs:137
-#: app/src/ui/message_actions.rs:493
+#: app/src/ui/message_actions.rs:84 app/src/ui/message_actions.rs:86
+#: app/src/ui/message_actions.rs:331
 msgid "Add Action"
 msgstr "アクションを追加"
 
-#: app/src/ui/message_actions.rs:194
-msgid "Turn {action} On or Off"
-msgstr "{action} をオンまたはオフにする"
-
-#: app/src/ui/message_actions.rs:224
-msgid "Edit {action}"
-msgstr "{action}を編集"
-
-#: app/src/ui/message_actions.rs:234
-msgid "Remove {action}"
-msgstr "{action}を削除"
-
-#: app/src/ui/message_actions.rs:282
-msgid "It worked and asked for nothing"
-msgstr "成功しました。要求はありません"
-
-#: app/src/ui/message_actions.rs:283
-msgid "It worked and said: {said}"
-msgstr "成功しました: {said}"
-
 #: app/src/ui/message_actions.rs:285
-msgid "It worked and asked for: {changes}"
-msgstr "成功しました。要求: {changes}"
-
-#: app/src/ui/message_actions.rs:289
-msgid "It worked and said: {said}. It asked for: {changes}"
-msgstr "成功しました: {said}。要求: {changes}"
-
-#: app/src/ui/message_actions.rs:299
-msgid "label {label}"
-msgstr "ラベル {label}"
-
-#: app/src/ui/message_actions.rs:303
-msgid "take off label {label}"
-msgstr "ラベル {label} を外す"
-
-#: app/src/ui/message_actions.rs:309
-msgid "{color} flag"
-msgstr "{color}のフラグ"
-
-#: app/src/ui/message_actions.rs:311
-msgid "take off the flag"
-msgstr "フラグを外す"
-
-#: app/src/ui/message_actions.rs:315
-msgid "mark read"
-msgstr "既読にする"
-
-#: app/src/ui/message_actions.rs:316
-msgid "mark unread"
-msgstr "未読にする"
-
-#: app/src/ui/message_actions.rs:320
-msgid "draft a reply"
-msgstr "返信の下書き"
-
-#: app/src/ui/message_actions.rs:323
-msgid "mark as junk"
-msgstr "迷惑メールにする"
-
-#: app/src/ui/message_actions.rs:324
-msgid "mark as not junk"
-msgstr "迷惑メールではないとする"
-
-#: app/src/ui/message_actions.rs:326
-msgid "move to {folder}"
-msgstr "{folder} へ移動"
-
-#: app/src/ui/message_actions.rs:329
-msgid "remind you {when}"
-msgstr "{when} にリマインド"
-
-#: app/src/ui/message_actions.rs:335
-msgid "archive"
-msgstr "アーカイブ"
-
-#: app/src/ui/message_actions.rs:349
-msgid ""
-"Open a conversation in the window first, to test with its newest message"
-msgstr "最新のメッセージでテストするには、先にウィンドウで会話を開いてください"
-
-#: app/src/ui/message_actions.rs:361
-msgid "Testing {action}…"
-msgstr "{action} をテスト中…"
-
-#: app/src/ui/message_actions.rs:382
-msgid "the message is gone"
-msgstr "メッセージがありません"
-
-#: app/src/ui/message_actions.rs:394
-msgid "Could not run {action}: {reason}"
-msgstr "{action}を実行できませんでした: {reason}"
-
-#: app/src/ui/message_actions.rs:422
-msgid ""
-"The command runs on this computer with no shell, as in file-message --to "
-"support %f. Put NAME=value in front for the environment. Exit status 0 means "
-"it worked."
-msgstr ""
-"コマンドはシェルを介さずにこのコンピューターで実行されます。例: file-message "
-"--to support %f。環境変数は先頭に NAME=value と書きます。終了ステータス 0 は"
-"成功を表します。"
-
-#: app/src/ui/message_actions.rs:438
-msgid ""
-"Hands the newest message of the open conversation to the program with the "
-"event test, and shows what it answered. Nothing it asks for is done."
-msgstr ""
-"開いている会話の最新メッセージをイベント test としてプログラムに渡し、その応"
-"答を表示します。要求された操作は行いません。"
-
-#: app/src/ui/message_actions.rs:443
 msgid "Send Test Message"
 msgstr "テストメッセージを送信"
 
-#: app/src/ui/message_actions.rs:455
+#: app/src/ui/message_actions.rs:297
 msgid "Test Result"
 msgstr "テスト結果"
 
-#: app/src/ui/message_actions.rs:491
+#: app/src/ui/message_actions.rs:329
 msgid "Edit Action"
 msgstr "アクションを編集"
-
-#: app/src/ui/message_actions.rs:508
-msgid "Give the action a name"
-msgstr "アクションに名前を付けてください"
-
-#: app/src/ui/message_actions.rs:517
-msgid "Another action has that name"
-msgstr "その名前のアクションはすでにあります"
-
-#: app/src/ui/message_actions.rs:521
-msgid "The command line does not read: {problem}"
-msgstr "コマンドラインを解析できません: {problem}"
 
 #: app/src/ui/mod.rs:331
 msgid "Discard Changes?"
@@ -6676,20 +6508,11 @@ msgstr "主催者が決定します。提案は{organizer}に届きます。"
 msgid "Propose"
 msgstr "提案"
 
-#: app/src/ui/window/message_actions.rs:98
-msgid "Running {action}…"
-msgstr "{action}を実行中…"
+#: app/src/ui/window/message_actions.rs:262
+msgid "the message is gone"
+msgstr "メッセージがありません"
 
-#: app/src/ui/window/message_actions.rs:182
-msgid "{action} is done"
-msgstr "{action}が完了しました"
-
-#: app/src/ui/window/message_actions.rs:278
-msgid "{action} found no label or folder named “{name}”"
-msgstr ""
-"{action} は「{name}」という名前のラベルもフォルダーも見つけられませんでした"
-
-#: app/src/ui/window/message_actions.rs:371
+#: app/src/ui/window/message_actions.rs:272
 msgid "Could not open the reply: {reason}"
 msgstr "返信を開けませんでした: {reason}"
 
@@ -10392,7 +10215,7 @@ msgstr "転送メッセージを削除しました"
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "このメッセージへの返信は {sender} ではなく {address} に送られます。"
 
-#: client/src/compose.rs:844 client/src/compose.rs:4719
+#: client/src/compose.rs:844 client/src/compose.rs:4725
 msgid "Add at least one recipient."
 msgstr "宛先を少なくとも一つ追加してください。"
 
@@ -10400,48 +10223,48 @@ msgstr "宛先を少なくとも一つ追加してください。"
 msgid "“{address}” is not an email address."
 msgstr "「{address}」はメールアドレスではありません。"
 
-#: client/src/compose.rs:1126
+#: client/src/compose.rs:1132
 msgid "Attachment Missing?"
 msgstr "添付ファイルを忘れていませんか？"
 
-#: client/src/compose.rs:1128
+#: client/src/compose.rs:1134
 msgid "The message says “{sentence}” and carries no file."
 msgstr "本文に「{sentence}」とありますが、ファイルを添付していません。"
 
-#: client/src/compose.rs:1131
+#: client/src/compose.rs:1137
 msgid "Add Attachment"
 msgstr "添付ファイルを追加"
 
-#: client/src/compose.rs:1132
+#: client/src/compose.rs:1138
 msgid "Send Anyway"
 msgstr "そのまま送信"
 
-#: client/src/compose.rs:1140
+#: client/src/compose.rs:1146
 msgid "Send Without Encryption?"
 msgstr "暗号化せずに送信しますか？"
 
-#: client/src/compose.rs:1142
+#: client/src/compose.rs:1148
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "このメッセージは暗号化して送信する予定でしたが、暗号化できません。{reason}"
 
-#: client/src/compose.rs:1146
+#: client/src/compose.rs:1152
 msgid "Send Readable"
 msgstr "暗号化せず送信"
 
-#: client/src/compose.rs:1596
+#: client/src/compose.rs:1602
 msgid "On {date}, {sender} wrote:"
 msgstr "{date}、{sender} は書きました:"
 
-#: client/src/compose.rs:1602
+#: client/src/compose.rs:1608
 msgid "{sender} wrote:"
 msgstr "{sender} は書きました:"
 
-#: client/src/compose.rs:2017
+#: client/src/compose.rs:2023
 msgid "Penguin Mail could not put the message together."
 msgstr "メッセージを組み立てられませんでした。"
 
-#: client/src/compose.rs:2041
+#: client/src/compose.rs:2047
 msgid "The list did not give one address to write to."
 msgstr "メーリングリストの送信先アドレスを特定できませんでした。"
 
@@ -12075,6 +11898,183 @@ msgstr "このファイルは空です。"
 msgid "This file does not hold a message."
 msgstr "このファイルにはメッセージが含まれていません。"
 
+#: client/src/message_actions/form.rs:44
+msgid "Give the action a name"
+msgstr "アクションに名前を付けてください"
+
+#: client/src/message_actions/form.rs:47
+msgid "Another action has that name"
+msgstr "その名前のアクションはすでにあります"
+
+#: client/src/message_actions/form.rs:51
+msgid "The command line does not read: {problem}"
+msgstr "コマンドラインを解析できません: {problem}"
+
+#: client/src/message_actions/words.rs:11
+msgid "Running {action}…"
+msgstr "{action}を実行中…"
+
+#: client/src/message_actions/words.rs:16
+msgid "{action} is done"
+msgstr "{action}が完了しました"
+
+#: client/src/message_actions/words.rs:23
+msgid "Could not run {action}: {reason}"
+msgstr "{action}を実行できませんでした: {reason}"
+
+#: client/src/message_actions/words.rs:33
+msgid "{action} found no label or folder named “{name}”"
+msgstr ""
+"{action} は「{name}」という名前のラベルもフォルダーも見つけられませんでした"
+
+#: client/src/message_actions/words.rs:52
+msgid "{action} failed with status {code}: {reason}"
+msgstr "{action}はステータス {code} で失敗しました: {reason}"
+
+#: client/src/message_actions/words.rs:56
+msgid "{action} failed with status {code}"
+msgstr "{action}はステータス {code} で失敗しました"
+
+#: client/src/message_actions/words.rs:60
+msgid "{action} failed: {reason}"
+msgstr "{action}に失敗しました: {reason}"
+
+#: client/src/message_actions/words.rs:61
+msgid "{action} was stopped"
+msgstr "{action}は停止されました"
+
+#: client/src/message_actions/words.rs:63
+msgid "{action} took too long and was stopped"
+msgstr "{action}は時間がかかりすぎたため停止されました"
+
+#: client/src/message_actions/words.rs:65
+msgid "Could not start {action}: {reason}"
+msgstr "{action}を開始できませんでした: {reason}"
+
+#: client/src/message_actions/words.rs:74
+msgid "Testing {action}…"
+msgstr "{action} をテスト中…"
+
+#: client/src/message_actions/words.rs:79
+msgid ""
+"Open a conversation in the window first, to test with its newest message"
+msgstr "最新のメッセージでテストするには、先にウィンドウで会話を開いてください"
+
+#: client/src/message_actions/words.rs:90
+msgid "It worked and asked for nothing"
+msgstr "成功しました。要求はありません"
+
+#: client/src/message_actions/words.rs:91
+msgid "It worked and said: {said}"
+msgstr "成功しました: {said}"
+
+#: client/src/message_actions/words.rs:93
+msgid "It worked and asked for: {changes}"
+msgstr "成功しました。要求: {changes}"
+
+#: client/src/message_actions/words.rs:97
+msgid "It worked and said: {said}. It asked for: {changes}"
+msgstr "成功しました: {said}。要求: {changes}"
+
+#: client/src/message_actions/words.rs:107
+msgid "label {label}"
+msgstr "ラベル {label}"
+
+#: client/src/message_actions/words.rs:111
+msgid "take off label {label}"
+msgstr "ラベル {label} を外す"
+
+#: client/src/message_actions/words.rs:117
+msgid "{color} flag"
+msgstr "{color}のフラグ"
+
+#: client/src/message_actions/words.rs:119
+msgid "take off the flag"
+msgstr "フラグを外す"
+
+#: client/src/message_actions/words.rs:123
+msgid "mark read"
+msgstr "既読にする"
+
+#: client/src/message_actions/words.rs:124
+msgid "mark unread"
+msgstr "未読にする"
+
+#: client/src/message_actions/words.rs:128
+msgid "draft a reply"
+msgstr "返信の下書き"
+
+#: client/src/message_actions/words.rs:131
+msgid "mark as junk"
+msgstr "迷惑メールにする"
+
+#: client/src/message_actions/words.rs:132
+msgid "mark as not junk"
+msgstr "迷惑メールではないとする"
+
+#: client/src/message_actions/words.rs:134
+msgid "move to {folder}"
+msgstr "{folder} へ移動"
+
+#: client/src/message_actions/words.rs:137
+msgid "remind you {when}"
+msgstr "{when} にリマインド"
+
+#: client/src/message_actions/words.rs:140
+msgid "archive"
+msgstr "アーカイブ"
+
+#: client/src/message_actions/words.rs:152
+msgid ""
+"Off in this package: {sandbox} keeps Penguin Mail from starting programs on "
+"your computer. Install Penguin Mail another way to use message actions."
+msgstr ""
+"このパッケージでは利用できません。{sandbox} により、Penguin Mail はお使いのコ"
+"ンピューターのプログラムを起動できません。メッセージアクションを使うには、別"
+"の方法で Penguin Mail をインストールしてください。"
+
+#: client/src/message_actions/words.rs:158
+msgid ""
+"Programs a message can be handed to from its menu. The program gets the "
+"message as an .eml file in place of %f, a JSON payload on its input, and its "
+"headers in variables that start with PENGUIN_MAIL_. An encrypted message is "
+"handed over as it arrived, still encrypted."
+msgstr ""
+"メニューからメッセージを渡せるプログラムです。プログラムは %f の代わり"
+"に .eml ファイルとしてメッセージを、入力として JSON ペイロードを、"
+"PENGUIN_MAIL_ で始まる変数としてヘッダーを受け取ります。暗号化されたメッセー"
+"ジは、届いたまま暗号化された状態で渡されます。"
+
+#: client/src/message_actions/words.rs:169
+msgid ""
+"The command runs on this computer with no shell, as in file-message --to "
+"support %f. Put NAME=value in front for the environment. Exit status 0 means "
+"it worked."
+msgstr ""
+"コマンドはシェルを介さずにこのコンピューターで実行されます。例: file-message "
+"--to support %f。環境変数は先頭に NAME=value と書きます。終了ステータス 0 は"
+"成功を表します。"
+
+#: client/src/message_actions/words.rs:178
+msgid ""
+"Hands the newest message of the open conversation to the program with the "
+"event test, and shows what it answered. Nothing it asks for is done."
+msgstr ""
+"開いている会話の最新メッセージをイベント test としてプログラムに渡し、その応"
+"答を表示します。要求された操作は行いません。"
+
+#: client/src/message_actions/words.rs:185
+msgid "Turn {action} On or Off"
+msgstr "{action} をオンまたはオフにする"
+
+#: client/src/message_actions/words.rs:190
+msgid "Edit {action}"
+msgstr "{action}を編集"
+
+#: client/src/message_actions/words.rs:195
+msgid "Remove {action}"
+msgstr "{action}を削除"
+
 #: client/src/moving.rs:41
 msgid "The mail is already there"
 msgstr "メールはすでにそこにあります"
@@ -13633,11 +13633,11 @@ msgstr "gpgに問い合わせできませんでした: {reason}"
 msgid "gpgsm could not be asked: {reason}"
 msgstr "gpgsmに問い合わせできませんでした: {reason}"
 
-#: client/src/preferences/search.rs:90
+#: client/src/preferences/search.rs:91
 msgid "Holidays"
 msgstr "祝日"
 
-#: client/src/preferences/search.rs:111
+#: client/src/preferences/search.rs:112
 msgid "Rules"
 msgstr "ルール"
 

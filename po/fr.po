@@ -471,7 +471,7 @@ msgstr "Réessayer"
 #: app/src/ui/composer/mod.rs:3656 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1027
 #: app/src/ui/contacts/person.rs:552 app/src/ui/contacts/person.rs:723
-#: app/src/ui/message_actions.rs:479 app/src/ui/preferences/keyboard.rs:166
+#: app/src/ui/message_actions.rs:317 app/src/ui/preferences/keyboard.rs:166
 #: app/src/ui/rules.rs:700 app/src/ui/rules.rs:908 app/src/ui/rules/run.rs:117
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:316 app/src/ui/switch_jmap.rs:174
@@ -939,7 +939,7 @@ msgstr "Utiliser {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:128 app/src/ui/calendar/popover.rs:184
 #: app/src/ui/calendar/popover.rs:186 app/src/ui/contacts/person.rs:290
-#: app/src/ui/message_actions.rs:220
+#: app/src/ui/message_actions.rs:163
 msgid "Edit"
 msgstr "Modifier"
 
@@ -949,7 +949,7 @@ msgstr "Modifier {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:138 app/src/ui/calendar/editor.rs:1840
 #: app/src/ui/composer/mod.rs:2801 app/src/ui/composer/recipients.rs:562
-#: app/src/ui/contacts/editor.rs:704 app/src/ui/message_actions.rs:230
+#: app/src/ui/contacts/editor.rs:704 app/src/ui/message_actions.rs:170
 #: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3533
 msgid "Remove"
 msgstr "Supprimer"
@@ -979,7 +979,7 @@ msgstr ""
 
 #: app/src/ui/assistant_mcp_prefs.rs:251 app/src/ui/calendar/manage.rs:327
 #: app/src/ui/composer/mod.rs:3651 app/src/ui/contacts/editor.rs:271
-#: app/src/ui/message_actions.rs:427 app/src/ui/smart_editor.rs:31
+#: app/src/ui/message_actions.rs:272 app/src/ui/smart_editor.rs:31
 #: app/src/ui/tasks/menus.rs:156 app/src/ui/templates.rs:177
 #: app/src/ui/theme_gallery.rs:927
 msgid "Name"
@@ -997,7 +997,7 @@ msgstr "URL"
 msgid "Connect With"
 msgstr "Se connecter avec"
 
-#: app/src/ui/assistant_mcp_prefs.rs:259 app/src/ui/message_actions.rs:429
+#: app/src/ui/assistant_mcp_prefs.rs:259 app/src/ui/message_actions.rs:274
 msgid "Command Line"
 msgstr "Ligne de commande"
 
@@ -1018,7 +1018,7 @@ msgstr "Tester"
 #: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:378
 #: app/src/ui/composer/mod.rs:3656 app/src/ui/contacts/editor.rs:468
 #: app/src/ui/contacts/editor.rs:545 app/src/ui/dav_edit.rs:77
-#: app/src/ui/message_actions.rs:473 app/src/ui/rules.rs:693
+#: app/src/ui/message_actions.rs:311 app/src/ui/rules.rs:693
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:310 app/src/ui/templates.rs:220
 #: app/src/ui/vacation.rs:42 app/src/ui/window/arrange.rs:166
@@ -1027,7 +1027,7 @@ msgid "Save"
 msgstr "Enregistrer"
 
 #: app/src/ui/assistant_mcp_prefs.rs:322 app/src/ui/calendar/manage.rs:542
-#: app/src/ui/message_actions.rs:475 app/src/ui/tasks/mod.rs:191
+#: app/src/ui/message_actions.rs:313 app/src/ui/tasks/mod.rs:191
 #: app/src/ui/window/cards.rs:293
 msgid "Add"
 msgstr "Ajouter"
@@ -3807,198 +3807,26 @@ msgstr "Ce compte n’est pas encore synchronisé"
 msgid "Could not change the subscription: {reason}"
 msgstr "Impossible de modifier l’abonnement : {reason}"
 
-#: app/src/ui/message_actions.rs:69
-msgid "{action} failed with status {code}: {reason}"
-msgstr "Échec de {action} avec le code {code} : {reason}"
-
-#: app/src/ui/message_actions.rs:73
-msgid "{action} failed with status {code}"
-msgstr "Échec de {action} avec le code {code}"
-
-#: app/src/ui/message_actions.rs:77
-msgid "{action} failed: {reason}"
-msgstr "Échec de {action} : {reason}"
-
-#: app/src/ui/message_actions.rs:78
-msgid "{action} was stopped"
-msgstr "{action} a été arrêtée"
-
-#: app/src/ui/message_actions.rs:80
-msgid "{action} took too long and was stopped"
-msgstr "{action} a pris trop de temps et a été arrêtée"
-
-#: app/src/ui/message_actions.rs:82
-msgid "Could not start {action}: {reason}"
-msgstr "Impossible de lancer {action} : {reason}"
-
-#: app/src/ui/message_actions.rs:113
+#: app/src/ui/message_actions.rs:74
 msgid "Message Actions"
 msgstr "Actions sur les messages"
 
-#: app/src/ui/message_actions.rs:115
-msgid ""
-"Programs a message can be handed to from its menu. The program gets the "
-"message as an .eml file in place of %f, a JSON payload on its input, and its "
-"headers in variables that start with PENGUIN_MAIL_. An encrypted message is "
-"handed over as it arrived, still encrypted."
-msgstr ""
-"Programmes auxquels un message peut être confié depuis son menu. Le "
-"programme reçoit le message sous forme de fichier .eml à la place de %f, une "
-"charge utile JSON sur son entrée et ses en-têtes dans des variables "
-"commençant par PENGUIN_MAIL_. Un message chiffré est confié tel qu'il est "
-"arrivé, toujours chiffré."
-
-#: app/src/ui/message_actions.rs:124
-msgid ""
-"Off in this package: {sandbox} keeps Penguin Mail from starting programs on "
-"your computer. Install Penguin Mail another way to use message actions."
-msgstr ""
-"Désactivé dans ce paquet : {sandbox} empêche Penguin Mail de lancer des "
-"programmes sur votre ordinateur. Installez Penguin Mail autrement pour "
-"utiliser les actions sur les messages."
-
-#: app/src/ui/message_actions.rs:135 app/src/ui/message_actions.rs:137
-#: app/src/ui/message_actions.rs:493
+#: app/src/ui/message_actions.rs:84 app/src/ui/message_actions.rs:86
+#: app/src/ui/message_actions.rs:331
 msgid "Add Action"
 msgstr "Ajouter une action"
 
-#: app/src/ui/message_actions.rs:194
-msgid "Turn {action} On or Off"
-msgstr "Activer ou désactiver {action}"
-
-#: app/src/ui/message_actions.rs:224
-msgid "Edit {action}"
-msgstr "Modifier {action}"
-
-#: app/src/ui/message_actions.rs:234
-msgid "Remove {action}"
-msgstr "Supprimer {action}"
-
-#: app/src/ui/message_actions.rs:282
-msgid "It worked and asked for nothing"
-msgstr "Cela a fonctionné sans rien demander"
-
-#: app/src/ui/message_actions.rs:283
-msgid "It worked and said: {said}"
-msgstr "Cela a fonctionné et a dit : {said}"
-
 #: app/src/ui/message_actions.rs:285
-msgid "It worked and asked for: {changes}"
-msgstr "Cela a fonctionné et a demandé : {changes}"
-
-#: app/src/ui/message_actions.rs:289
-msgid "It worked and said: {said}. It asked for: {changes}"
-msgstr "Cela a fonctionné et a dit : {said}. Il a demandé : {changes}"
-
-#: app/src/ui/message_actions.rs:299
-msgid "label {label}"
-msgstr "étiquette {label}"
-
-#: app/src/ui/message_actions.rs:303
-msgid "take off label {label}"
-msgstr "retirer l’étiquette {label}"
-
-#: app/src/ui/message_actions.rs:309
-msgid "{color} flag"
-msgstr "drapeau {color}"
-
-#: app/src/ui/message_actions.rs:311
-msgid "take off the flag"
-msgstr "retirer le drapeau"
-
-#: app/src/ui/message_actions.rs:315
-msgid "mark read"
-msgstr "marquer comme lu"
-
-#: app/src/ui/message_actions.rs:316
-msgid "mark unread"
-msgstr "marquer comme non lu"
-
-#: app/src/ui/message_actions.rs:320
-msgid "draft a reply"
-msgstr "rédiger un brouillon de réponse"
-
-#: app/src/ui/message_actions.rs:323
-msgid "mark as junk"
-msgstr "marquer comme indésirable"
-
-#: app/src/ui/message_actions.rs:324
-msgid "mark as not junk"
-msgstr "marquer comme non indésirable"
-
-#: app/src/ui/message_actions.rs:326
-msgid "move to {folder}"
-msgstr "déplacer vers {folder}"
-
-#: app/src/ui/message_actions.rs:329
-msgid "remind you {when}"
-msgstr "vous le rappeler {when}"
-
-#: app/src/ui/message_actions.rs:335
-msgid "archive"
-msgstr "archiver"
-
-#: app/src/ui/message_actions.rs:349
-msgid ""
-"Open a conversation in the window first, to test with its newest message"
-msgstr ""
-"Ouvrez d'abord une conversation dans la fenêtre pour tester avec son message "
-"le plus récent"
-
-#: app/src/ui/message_actions.rs:361
-msgid "Testing {action}…"
-msgstr "Test de {action}…"
-
-#: app/src/ui/message_actions.rs:382
-msgid "the message is gone"
-msgstr "le message n’existe plus"
-
-#: app/src/ui/message_actions.rs:394
-msgid "Could not run {action}: {reason}"
-msgstr "Impossible d’exécuter {action} : {reason}"
-
-#: app/src/ui/message_actions.rs:422
-msgid ""
-"The command runs on this computer with no shell, as in file-message --to "
-"support %f. Put NAME=value in front for the environment. Exit status 0 means "
-"it worked."
-msgstr ""
-"La commande s’exécute sur cet ordinateur sans shell, par exemple file-"
-"message --to support %f. Placez NOM=valeur devant pour l’environnement. Un "
-"code de sortie 0 signifie que tout s’est bien passé."
-
-#: app/src/ui/message_actions.rs:438
-msgid ""
-"Hands the newest message of the open conversation to the program with the "
-"event test, and shows what it answered. Nothing it asks for is done."
-msgstr ""
-"Confie le message le plus récent de la conversation ouverte au programme "
-"avec l'événement test et affiche sa réponse. Rien de ce qu'il demande n'est "
-"effectué."
-
-#: app/src/ui/message_actions.rs:443
 msgid "Send Test Message"
 msgstr "Envoyer un message de test"
 
-#: app/src/ui/message_actions.rs:455
+#: app/src/ui/message_actions.rs:297
 msgid "Test Result"
 msgstr "Résultat du test"
 
-#: app/src/ui/message_actions.rs:491
+#: app/src/ui/message_actions.rs:329
 msgid "Edit Action"
 msgstr "Modifier l’action"
-
-#: app/src/ui/message_actions.rs:508
-msgid "Give the action a name"
-msgstr "Donnez un nom à l’action"
-
-#: app/src/ui/message_actions.rs:517
-msgid "Another action has that name"
-msgstr "Une autre action porte ce nom"
-
-#: app/src/ui/message_actions.rs:521
-msgid "The command line does not read: {problem}"
-msgstr "La ligne de commande est illisible : {problem}"
 
 #: app/src/ui/mod.rs:331
 msgid "Discard Changes?"
@@ -6785,19 +6613,11 @@ msgstr "L’organisateur décide. {organizer} reçoit votre suggestion."
 msgid "Propose"
 msgstr "Proposer"
 
-#: app/src/ui/window/message_actions.rs:98
-msgid "Running {action}…"
-msgstr "Exécution de {action}…"
+#: app/src/ui/window/message_actions.rs:262
+msgid "the message is gone"
+msgstr "le message n’existe plus"
 
-#: app/src/ui/window/message_actions.rs:182
-msgid "{action} is done"
-msgstr "{action} est terminée"
-
-#: app/src/ui/window/message_actions.rs:278
-msgid "{action} found no label or folder named “{name}”"
-msgstr "{action} n’a trouvé aucun libellé ni dossier nommé « {name} »"
-
-#: app/src/ui/window/message_actions.rs:371
+#: app/src/ui/window/message_actions.rs:272
 msgid "Could not open the reply: {reason}"
 msgstr "Impossible d'ouvrir la réponse : {reason}"
 
@@ -10642,7 +10462,7 @@ msgstr "Message transféré retiré"
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "Les réponses à ce message vont à {address} et non à {sender}."
 
-#: client/src/compose.rs:844 client/src/compose.rs:4719
+#: client/src/compose.rs:844 client/src/compose.rs:4725
 msgid "Add at least one recipient."
 msgstr "Ajoutez au moins un destinataire."
 
@@ -10650,47 +10470,47 @@ msgstr "Ajoutez au moins un destinataire."
 msgid "“{address}” is not an email address."
 msgstr "« {address} » n’est pas une adresse électronique."
 
-#: client/src/compose.rs:1126
+#: client/src/compose.rs:1132
 msgid "Attachment Missing?"
 msgstr "Pièce jointe manquante ?"
 
-#: client/src/compose.rs:1128
+#: client/src/compose.rs:1134
 msgid "The message says “{sentence}” and carries no file."
 msgstr "Le message dit « {sentence} » et ne contient aucun fichier."
 
-#: client/src/compose.rs:1131
+#: client/src/compose.rs:1137
 msgid "Add Attachment"
 msgstr "Ajouter une pièce jointe"
 
-#: client/src/compose.rs:1132
+#: client/src/compose.rs:1138
 msgid "Send Anyway"
 msgstr "Envoyer quand même"
 
-#: client/src/compose.rs:1140
+#: client/src/compose.rs:1146
 msgid "Send Without Encryption?"
 msgstr "Envoyer sans chiffrement ?"
 
-#: client/src/compose.rs:1142
+#: client/src/compose.rs:1148
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr "Ce message devait partir chiffré, et ce n’est pas possible. {reason}"
 
-#: client/src/compose.rs:1146
+#: client/src/compose.rs:1152
 msgid "Send Readable"
 msgstr "Envoyer en clair"
 
-#: client/src/compose.rs:1596
+#: client/src/compose.rs:1602
 msgid "On {date}, {sender} wrote:"
 msgstr "Le {date}, {sender} a écrit :"
 
-#: client/src/compose.rs:1602
+#: client/src/compose.rs:1608
 msgid "{sender} wrote:"
 msgstr "{sender} a écrit :"
 
-#: client/src/compose.rs:2017
+#: client/src/compose.rs:2023
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail n’a pas pu assembler le message."
 
-#: client/src/compose.rs:2041
+#: client/src/compose.rs:2047
 msgid "The list did not give one address to write to."
 msgstr "La liste n’a pas fourni d’adresse à laquelle écrire."
 
@@ -12404,6 +12224,186 @@ msgstr "Ce fichier est vide."
 msgid "This file does not hold a message."
 msgstr "Ce fichier ne contient pas de message."
 
+#: client/src/message_actions/form.rs:44
+msgid "Give the action a name"
+msgstr "Donnez un nom à l’action"
+
+#: client/src/message_actions/form.rs:47
+msgid "Another action has that name"
+msgstr "Une autre action porte ce nom"
+
+#: client/src/message_actions/form.rs:51
+msgid "The command line does not read: {problem}"
+msgstr "La ligne de commande est illisible : {problem}"
+
+#: client/src/message_actions/words.rs:11
+msgid "Running {action}…"
+msgstr "Exécution de {action}…"
+
+#: client/src/message_actions/words.rs:16
+msgid "{action} is done"
+msgstr "{action} est terminée"
+
+#: client/src/message_actions/words.rs:23
+msgid "Could not run {action}: {reason}"
+msgstr "Impossible d’exécuter {action} : {reason}"
+
+#: client/src/message_actions/words.rs:33
+msgid "{action} found no label or folder named “{name}”"
+msgstr "{action} n’a trouvé aucun libellé ni dossier nommé « {name} »"
+
+#: client/src/message_actions/words.rs:52
+msgid "{action} failed with status {code}: {reason}"
+msgstr "Échec de {action} avec le code {code} : {reason}"
+
+#: client/src/message_actions/words.rs:56
+msgid "{action} failed with status {code}"
+msgstr "Échec de {action} avec le code {code}"
+
+#: client/src/message_actions/words.rs:60
+msgid "{action} failed: {reason}"
+msgstr "Échec de {action} : {reason}"
+
+#: client/src/message_actions/words.rs:61
+msgid "{action} was stopped"
+msgstr "{action} a été arrêtée"
+
+#: client/src/message_actions/words.rs:63
+msgid "{action} took too long and was stopped"
+msgstr "{action} a pris trop de temps et a été arrêtée"
+
+#: client/src/message_actions/words.rs:65
+msgid "Could not start {action}: {reason}"
+msgstr "Impossible de lancer {action} : {reason}"
+
+#: client/src/message_actions/words.rs:74
+msgid "Testing {action}…"
+msgstr "Test de {action}…"
+
+#: client/src/message_actions/words.rs:79
+msgid ""
+"Open a conversation in the window first, to test with its newest message"
+msgstr ""
+"Ouvrez d'abord une conversation dans la fenêtre pour tester avec son message "
+"le plus récent"
+
+#: client/src/message_actions/words.rs:90
+msgid "It worked and asked for nothing"
+msgstr "Cela a fonctionné sans rien demander"
+
+#: client/src/message_actions/words.rs:91
+msgid "It worked and said: {said}"
+msgstr "Cela a fonctionné et a dit : {said}"
+
+#: client/src/message_actions/words.rs:93
+msgid "It worked and asked for: {changes}"
+msgstr "Cela a fonctionné et a demandé : {changes}"
+
+#: client/src/message_actions/words.rs:97
+msgid "It worked and said: {said}. It asked for: {changes}"
+msgstr "Cela a fonctionné et a dit : {said}. Il a demandé : {changes}"
+
+#: client/src/message_actions/words.rs:107
+msgid "label {label}"
+msgstr "étiquette {label}"
+
+#: client/src/message_actions/words.rs:111
+msgid "take off label {label}"
+msgstr "retirer l’étiquette {label}"
+
+#: client/src/message_actions/words.rs:117
+msgid "{color} flag"
+msgstr "drapeau {color}"
+
+#: client/src/message_actions/words.rs:119
+msgid "take off the flag"
+msgstr "retirer le drapeau"
+
+#: client/src/message_actions/words.rs:123
+msgid "mark read"
+msgstr "marquer comme lu"
+
+#: client/src/message_actions/words.rs:124
+msgid "mark unread"
+msgstr "marquer comme non lu"
+
+#: client/src/message_actions/words.rs:128
+msgid "draft a reply"
+msgstr "rédiger un brouillon de réponse"
+
+#: client/src/message_actions/words.rs:131
+msgid "mark as junk"
+msgstr "marquer comme indésirable"
+
+#: client/src/message_actions/words.rs:132
+msgid "mark as not junk"
+msgstr "marquer comme non indésirable"
+
+#: client/src/message_actions/words.rs:134
+msgid "move to {folder}"
+msgstr "déplacer vers {folder}"
+
+#: client/src/message_actions/words.rs:137
+msgid "remind you {when}"
+msgstr "vous le rappeler {when}"
+
+#: client/src/message_actions/words.rs:140
+msgid "archive"
+msgstr "archiver"
+
+#: client/src/message_actions/words.rs:152
+msgid ""
+"Off in this package: {sandbox} keeps Penguin Mail from starting programs on "
+"your computer. Install Penguin Mail another way to use message actions."
+msgstr ""
+"Désactivé dans ce paquet : {sandbox} empêche Penguin Mail de lancer des "
+"programmes sur votre ordinateur. Installez Penguin Mail autrement pour "
+"utiliser les actions sur les messages."
+
+#: client/src/message_actions/words.rs:158
+msgid ""
+"Programs a message can be handed to from its menu. The program gets the "
+"message as an .eml file in place of %f, a JSON payload on its input, and its "
+"headers in variables that start with PENGUIN_MAIL_. An encrypted message is "
+"handed over as it arrived, still encrypted."
+msgstr ""
+"Programmes auxquels un message peut être confié depuis son menu. Le "
+"programme reçoit le message sous forme de fichier .eml à la place de %f, une "
+"charge utile JSON sur son entrée et ses en-têtes dans des variables "
+"commençant par PENGUIN_MAIL_. Un message chiffré est confié tel qu'il est "
+"arrivé, toujours chiffré."
+
+#: client/src/message_actions/words.rs:169
+msgid ""
+"The command runs on this computer with no shell, as in file-message --to "
+"support %f. Put NAME=value in front for the environment. Exit status 0 means "
+"it worked."
+msgstr ""
+"La commande s’exécute sur cet ordinateur sans shell, par exemple file-"
+"message --to support %f. Placez NOM=valeur devant pour l’environnement. Un "
+"code de sortie 0 signifie que tout s’est bien passé."
+
+#: client/src/message_actions/words.rs:178
+msgid ""
+"Hands the newest message of the open conversation to the program with the "
+"event test, and shows what it answered. Nothing it asks for is done."
+msgstr ""
+"Confie le message le plus récent de la conversation ouverte au programme "
+"avec l'événement test et affiche sa réponse. Rien de ce qu'il demande n'est "
+"effectué."
+
+#: client/src/message_actions/words.rs:185
+msgid "Turn {action} On or Off"
+msgstr "Activer ou désactiver {action}"
+
+#: client/src/message_actions/words.rs:190
+msgid "Edit {action}"
+msgstr "Modifier {action}"
+
+#: client/src/message_actions/words.rs:195
+msgid "Remove {action}"
+msgstr "Supprimer {action}"
+
 #: client/src/moving.rs:41
 msgid "The mail is already there"
 msgstr "Le courrier s’y trouve déjà"
@@ -14026,11 +14026,11 @@ msgstr "gpg n’a pas pu être interrogé : {reason}"
 msgid "gpgsm could not be asked: {reason}"
 msgstr "gpgsm n’a pas pu être interrogé : {reason}"
 
-#: client/src/preferences/search.rs:90
+#: client/src/preferences/search.rs:91
 msgid "Holidays"
 msgstr "Fêtes"
 
-#: client/src/preferences/search.rs:111
+#: client/src/preferences/search.rs:112
 msgid "Rules"
 msgstr "Règles"
 

@@ -472,7 +472,7 @@ msgstr "Încearcă din nou"
 #: app/src/ui/composer/mod.rs:3656 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1027
 #: app/src/ui/contacts/person.rs:552 app/src/ui/contacts/person.rs:723
-#: app/src/ui/message_actions.rs:479 app/src/ui/preferences/keyboard.rs:166
+#: app/src/ui/message_actions.rs:317 app/src/ui/preferences/keyboard.rs:166
 #: app/src/ui/rules.rs:700 app/src/ui/rules.rs:908 app/src/ui/rules/run.rs:117
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:316 app/src/ui/switch_jmap.rs:174
@@ -943,7 +943,7 @@ msgstr "Folosește {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:128 app/src/ui/calendar/popover.rs:184
 #: app/src/ui/calendar/popover.rs:186 app/src/ui/contacts/person.rs:290
-#: app/src/ui/message_actions.rs:220
+#: app/src/ui/message_actions.rs:163
 msgid "Edit"
 msgstr "Editează"
 
@@ -953,7 +953,7 @@ msgstr "Editează {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:138 app/src/ui/calendar/editor.rs:1840
 #: app/src/ui/composer/mod.rs:2801 app/src/ui/composer/recipients.rs:562
-#: app/src/ui/contacts/editor.rs:704 app/src/ui/message_actions.rs:230
+#: app/src/ui/contacts/editor.rs:704 app/src/ui/message_actions.rs:170
 #: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3533
 msgid "Remove"
 msgstr "Elimină"
@@ -982,7 +982,7 @@ msgstr ""
 
 #: app/src/ui/assistant_mcp_prefs.rs:251 app/src/ui/calendar/manage.rs:327
 #: app/src/ui/composer/mod.rs:3651 app/src/ui/contacts/editor.rs:271
-#: app/src/ui/message_actions.rs:427 app/src/ui/smart_editor.rs:31
+#: app/src/ui/message_actions.rs:272 app/src/ui/smart_editor.rs:31
 #: app/src/ui/tasks/menus.rs:156 app/src/ui/templates.rs:177
 #: app/src/ui/theme_gallery.rs:927
 msgid "Name"
@@ -1000,7 +1000,7 @@ msgstr "URL"
 msgid "Connect With"
 msgstr "Conectare prin"
 
-#: app/src/ui/assistant_mcp_prefs.rs:259 app/src/ui/message_actions.rs:429
+#: app/src/ui/assistant_mcp_prefs.rs:259 app/src/ui/message_actions.rs:274
 msgid "Command Line"
 msgstr "Linie de comandă"
 
@@ -1021,7 +1021,7 @@ msgstr "Testează"
 #: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:378
 #: app/src/ui/composer/mod.rs:3656 app/src/ui/contacts/editor.rs:468
 #: app/src/ui/contacts/editor.rs:545 app/src/ui/dav_edit.rs:77
-#: app/src/ui/message_actions.rs:473 app/src/ui/rules.rs:693
+#: app/src/ui/message_actions.rs:311 app/src/ui/rules.rs:693
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:310 app/src/ui/templates.rs:220
 #: app/src/ui/vacation.rs:42 app/src/ui/window/arrange.rs:166
@@ -1030,7 +1030,7 @@ msgid "Save"
 msgstr "Salvează"
 
 #: app/src/ui/assistant_mcp_prefs.rs:322 app/src/ui/calendar/manage.rs:542
-#: app/src/ui/message_actions.rs:475 app/src/ui/tasks/mod.rs:191
+#: app/src/ui/message_actions.rs:313 app/src/ui/tasks/mod.rs:191
 #: app/src/ui/window/cards.rs:293
 msgid "Add"
 msgstr "Adaugă"
@@ -3812,196 +3812,26 @@ msgstr "Acest cont nu se sincronizează încă"
 msgid "Could not change the subscription: {reason}"
 msgstr "Abonamentul nu a putut fi schimbat: {reason}"
 
-#: app/src/ui/message_actions.rs:69
-msgid "{action} failed with status {code}: {reason}"
-msgstr "{action} a eșuat cu codul {code}: {reason}"
-
-#: app/src/ui/message_actions.rs:73
-msgid "{action} failed with status {code}"
-msgstr "{action} a eșuat cu codul {code}"
-
-#: app/src/ui/message_actions.rs:77
-msgid "{action} failed: {reason}"
-msgstr "{action} a eșuat: {reason}"
-
-#: app/src/ui/message_actions.rs:78
-msgid "{action} was stopped"
-msgstr "{action} a fost oprită"
-
-#: app/src/ui/message_actions.rs:80
-msgid "{action} took too long and was stopped"
-msgstr "{action} a durat prea mult și a fost oprită"
-
-#: app/src/ui/message_actions.rs:82
-msgid "Could not start {action}: {reason}"
-msgstr "Nu s-a putut porni {action}: {reason}"
-
-#: app/src/ui/message_actions.rs:113
+#: app/src/ui/message_actions.rs:74
 msgid "Message Actions"
 msgstr "Acțiuni pentru mesaje"
 
-#: app/src/ui/message_actions.rs:115
-msgid ""
-"Programs a message can be handed to from its menu. The program gets the "
-"message as an .eml file in place of %f, a JSON payload on its input, and its "
-"headers in variables that start with PENGUIN_MAIL_. An encrypted message is "
-"handed over as it arrived, still encrypted."
-msgstr ""
-"Programe cărora li se poate preda un mesaj din meniul său. Programul "
-"primește mesajul ca fișier .eml în locul lui %f, o încărcătură JSON la "
-"intrare și antetele în variabile care încep cu PENGUIN_MAIL_. Un mesaj "
-"criptat este predat așa cum a sosit, tot criptat."
-
-#: app/src/ui/message_actions.rs:124
-msgid ""
-"Off in this package: {sandbox} keeps Penguin Mail from starting programs on "
-"your computer. Install Penguin Mail another way to use message actions."
-msgstr ""
-"Dezactivat în acest pachet: {sandbox} împiedică Penguin Mail să pornească "
-"programe pe calculatorul tău. Instalează Penguin Mail în alt mod pentru a "
-"folosi acțiunile pentru mesaje."
-
-#: app/src/ui/message_actions.rs:135 app/src/ui/message_actions.rs:137
-#: app/src/ui/message_actions.rs:493
+#: app/src/ui/message_actions.rs:84 app/src/ui/message_actions.rs:86
+#: app/src/ui/message_actions.rs:331
 msgid "Add Action"
 msgstr "Adaugă acțiune"
 
-#: app/src/ui/message_actions.rs:194
-msgid "Turn {action} On or Off"
-msgstr "Activează sau dezactivează {action}"
-
-#: app/src/ui/message_actions.rs:224
-msgid "Edit {action}"
-msgstr "Editează {action}"
-
-#: app/src/ui/message_actions.rs:234
-msgid "Remove {action}"
-msgstr "Elimină {action}"
-
-#: app/src/ui/message_actions.rs:282
-msgid "It worked and asked for nothing"
-msgstr "A funcționat și nu a cerut nimic"
-
-#: app/src/ui/message_actions.rs:283
-msgid "It worked and said: {said}"
-msgstr "A funcționat și a spus: {said}"
-
 #: app/src/ui/message_actions.rs:285
-msgid "It worked and asked for: {changes}"
-msgstr "A funcționat și a cerut: {changes}"
-
-#: app/src/ui/message_actions.rs:289
-msgid "It worked and said: {said}. It asked for: {changes}"
-msgstr "A funcționat și a spus: {said}. A cerut: {changes}"
-
-#: app/src/ui/message_actions.rs:299
-msgid "label {label}"
-msgstr "eticheta {label}"
-
-#: app/src/ui/message_actions.rs:303
-msgid "take off label {label}"
-msgstr "scoaterea etichetei {label}"
-
-#: app/src/ui/message_actions.rs:309
-msgid "{color} flag"
-msgstr "marcaj {color}"
-
-#: app/src/ui/message_actions.rs:311
-msgid "take off the flag"
-msgstr "scoaterea steagului"
-
-#: app/src/ui/message_actions.rs:315
-msgid "mark read"
-msgstr "marchează ca citit"
-
-#: app/src/ui/message_actions.rs:316
-msgid "mark unread"
-msgstr "marchează ca necitit"
-
-#: app/src/ui/message_actions.rs:320
-msgid "draft a reply"
-msgstr "redactarea unei ciorne de răspuns"
-
-#: app/src/ui/message_actions.rs:323
-msgid "mark as junk"
-msgstr "marcarea ca spam"
-
-#: app/src/ui/message_actions.rs:324
-msgid "mark as not junk"
-msgstr "marcarea ca nefiind spam"
-
-#: app/src/ui/message_actions.rs:326
-msgid "move to {folder}"
-msgstr "mutarea în {folder}"
-
-#: app/src/ui/message_actions.rs:329
-msgid "remind you {when}"
-msgstr "reamintire {when}"
-
-#: app/src/ui/message_actions.rs:335
-msgid "archive"
-msgstr "arhivează"
-
-#: app/src/ui/message_actions.rs:349
-msgid ""
-"Open a conversation in the window first, to test with its newest message"
-msgstr ""
-"Deschide mai întâi o conversație în fereastră, pentru a testa cu cel mai nou "
-"mesaj al ei"
-
-#: app/src/ui/message_actions.rs:361
-msgid "Testing {action}…"
-msgstr "Se testează {action}…"
-
-#: app/src/ui/message_actions.rs:382
-msgid "the message is gone"
-msgstr "mesajul nu mai există"
-
-#: app/src/ui/message_actions.rs:394
-msgid "Could not run {action}: {reason}"
-msgstr "Nu s-a putut rula {action}: {reason}"
-
-#: app/src/ui/message_actions.rs:422
-msgid ""
-"The command runs on this computer with no shell, as in file-message --to "
-"support %f. Put NAME=value in front for the environment. Exit status 0 means "
-"it worked."
-msgstr ""
-"Comanda rulează pe acest computer fără shell, de exemplu file-message --to "
-"support %f. Pune NUME=valoare în față pentru mediu. Codul de ieșire 0 "
-"înseamnă că a reușit."
-
-#: app/src/ui/message_actions.rs:438
-msgid ""
-"Hands the newest message of the open conversation to the program with the "
-"event test, and shows what it answered. Nothing it asks for is done."
-msgstr ""
-"Predă programului cel mai nou mesaj al conversației deschise cu evenimentul "
-"test și arată ce a răspuns. Nu se face nimic din ce cere."
-
-#: app/src/ui/message_actions.rs:443
 msgid "Send Test Message"
 msgstr "Trimite un mesaj de test"
 
-#: app/src/ui/message_actions.rs:455
+#: app/src/ui/message_actions.rs:297
 msgid "Test Result"
 msgstr "Rezultatul testului"
 
-#: app/src/ui/message_actions.rs:491
+#: app/src/ui/message_actions.rs:329
 msgid "Edit Action"
 msgstr "Editează acțiunea"
-
-#: app/src/ui/message_actions.rs:508
-msgid "Give the action a name"
-msgstr "Dă un nume acțiunii"
-
-#: app/src/ui/message_actions.rs:517
-msgid "Another action has that name"
-msgstr "Altă acțiune are deja acest nume"
-
-#: app/src/ui/message_actions.rs:521
-msgid "The command line does not read: {problem}"
-msgstr "Linia de comandă nu poate fi interpretată: {problem}"
 
 #: app/src/ui/mod.rs:331
 msgid "Discard Changes?"
@@ -6777,19 +6607,11 @@ msgstr "Organizatorul decide. {organizer} va afla ce propuneți."
 msgid "Propose"
 msgstr "Propune"
 
-#: app/src/ui/window/message_actions.rs:98
-msgid "Running {action}…"
-msgstr "Se rulează {action}…"
+#: app/src/ui/window/message_actions.rs:262
+msgid "the message is gone"
+msgstr "mesajul nu mai există"
 
-#: app/src/ui/window/message_actions.rs:182
-msgid "{action} is done"
-msgstr "{action} s-a terminat"
-
-#: app/src/ui/window/message_actions.rs:278
-msgid "{action} found no label or folder named “{name}”"
-msgstr "{action} nu a găsit nicio etichetă sau dosar numit „{name}”"
-
-#: app/src/ui/window/message_actions.rs:371
+#: app/src/ui/window/message_actions.rs:272
 msgid "Could not open the reply: {reason}"
 msgstr "Răspunsul nu a putut fi deschis: {reason}"
 
@@ -10660,7 +10482,7 @@ msgstr "Mesajul redirecționat a fost eliminat"
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "Răspunsurile la acest mesaj merg la {address}, nu la {sender}."
 
-#: client/src/compose.rs:844 client/src/compose.rs:4719
+#: client/src/compose.rs:844 client/src/compose.rs:4725
 msgid "Add at least one recipient."
 msgstr "Adăugați cel puțin un destinatar."
 
@@ -10668,47 +10490,47 @@ msgstr "Adăugați cel puțin un destinatar."
 msgid "“{address}” is not an email address."
 msgstr "„{address}” nu este o adresă de e-mail."
 
-#: client/src/compose.rs:1126
+#: client/src/compose.rs:1132
 msgid "Attachment Missing?"
 msgstr "Lipsește atașamentul?"
 
-#: client/src/compose.rs:1128
+#: client/src/compose.rs:1134
 msgid "The message says “{sentence}” and carries no file."
 msgstr "Mesajul spune „{sentence}”, dar nu conține niciun fișier."
 
-#: client/src/compose.rs:1131
+#: client/src/compose.rs:1137
 msgid "Add Attachment"
 msgstr "Adaugă atașament"
 
-#: client/src/compose.rs:1132
+#: client/src/compose.rs:1138
 msgid "Send Anyway"
 msgstr "Trimite oricum"
 
-#: client/src/compose.rs:1140
+#: client/src/compose.rs:1146
 msgid "Send Without Encryption?"
 msgstr "Trimiteți fără criptare?"
 
-#: client/src/compose.rs:1142
+#: client/src/compose.rs:1148
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr "Acest mesaj trebuia trimis criptat, dar nu se poate. {reason}"
 
-#: client/src/compose.rs:1146
+#: client/src/compose.rs:1152
 msgid "Send Readable"
 msgstr "Trimite necriptat"
 
-#: client/src/compose.rs:1596
+#: client/src/compose.rs:1602
 msgid "On {date}, {sender} wrote:"
 msgstr "La {date}, {sender} a scris:"
 
-#: client/src/compose.rs:1602
+#: client/src/compose.rs:1608
 msgid "{sender} wrote:"
 msgstr "{sender} a scris:"
 
-#: client/src/compose.rs:2017
+#: client/src/compose.rs:2023
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail nu a putut compune mesajul."
 
-#: client/src/compose.rs:2041
+#: client/src/compose.rs:2047
 msgid "The list did not give one address to write to."
 msgstr "Lista nu a indicat nicio adresă la care să scrieți."
 
@@ -12442,6 +12264,184 @@ msgstr "Fișierul este gol."
 msgid "This file does not hold a message."
 msgstr "Fișierul nu conține un mesaj."
 
+#: client/src/message_actions/form.rs:44
+msgid "Give the action a name"
+msgstr "Dă un nume acțiunii"
+
+#: client/src/message_actions/form.rs:47
+msgid "Another action has that name"
+msgstr "Altă acțiune are deja acest nume"
+
+#: client/src/message_actions/form.rs:51
+msgid "The command line does not read: {problem}"
+msgstr "Linia de comandă nu poate fi interpretată: {problem}"
+
+#: client/src/message_actions/words.rs:11
+msgid "Running {action}…"
+msgstr "Se rulează {action}…"
+
+#: client/src/message_actions/words.rs:16
+msgid "{action} is done"
+msgstr "{action} s-a terminat"
+
+#: client/src/message_actions/words.rs:23
+msgid "Could not run {action}: {reason}"
+msgstr "Nu s-a putut rula {action}: {reason}"
+
+#: client/src/message_actions/words.rs:33
+msgid "{action} found no label or folder named “{name}”"
+msgstr "{action} nu a găsit nicio etichetă sau dosar numit „{name}”"
+
+#: client/src/message_actions/words.rs:52
+msgid "{action} failed with status {code}: {reason}"
+msgstr "{action} a eșuat cu codul {code}: {reason}"
+
+#: client/src/message_actions/words.rs:56
+msgid "{action} failed with status {code}"
+msgstr "{action} a eșuat cu codul {code}"
+
+#: client/src/message_actions/words.rs:60
+msgid "{action} failed: {reason}"
+msgstr "{action} a eșuat: {reason}"
+
+#: client/src/message_actions/words.rs:61
+msgid "{action} was stopped"
+msgstr "{action} a fost oprită"
+
+#: client/src/message_actions/words.rs:63
+msgid "{action} took too long and was stopped"
+msgstr "{action} a durat prea mult și a fost oprită"
+
+#: client/src/message_actions/words.rs:65
+msgid "Could not start {action}: {reason}"
+msgstr "Nu s-a putut porni {action}: {reason}"
+
+#: client/src/message_actions/words.rs:74
+msgid "Testing {action}…"
+msgstr "Se testează {action}…"
+
+#: client/src/message_actions/words.rs:79
+msgid ""
+"Open a conversation in the window first, to test with its newest message"
+msgstr ""
+"Deschide mai întâi o conversație în fereastră, pentru a testa cu cel mai nou "
+"mesaj al ei"
+
+#: client/src/message_actions/words.rs:90
+msgid "It worked and asked for nothing"
+msgstr "A funcționat și nu a cerut nimic"
+
+#: client/src/message_actions/words.rs:91
+msgid "It worked and said: {said}"
+msgstr "A funcționat și a spus: {said}"
+
+#: client/src/message_actions/words.rs:93
+msgid "It worked and asked for: {changes}"
+msgstr "A funcționat și a cerut: {changes}"
+
+#: client/src/message_actions/words.rs:97
+msgid "It worked and said: {said}. It asked for: {changes}"
+msgstr "A funcționat și a spus: {said}. A cerut: {changes}"
+
+#: client/src/message_actions/words.rs:107
+msgid "label {label}"
+msgstr "eticheta {label}"
+
+#: client/src/message_actions/words.rs:111
+msgid "take off label {label}"
+msgstr "scoaterea etichetei {label}"
+
+#: client/src/message_actions/words.rs:117
+msgid "{color} flag"
+msgstr "marcaj {color}"
+
+#: client/src/message_actions/words.rs:119
+msgid "take off the flag"
+msgstr "scoaterea steagului"
+
+#: client/src/message_actions/words.rs:123
+msgid "mark read"
+msgstr "marchează ca citit"
+
+#: client/src/message_actions/words.rs:124
+msgid "mark unread"
+msgstr "marchează ca necitit"
+
+#: client/src/message_actions/words.rs:128
+msgid "draft a reply"
+msgstr "redactarea unei ciorne de răspuns"
+
+#: client/src/message_actions/words.rs:131
+msgid "mark as junk"
+msgstr "marcarea ca spam"
+
+#: client/src/message_actions/words.rs:132
+msgid "mark as not junk"
+msgstr "marcarea ca nefiind spam"
+
+#: client/src/message_actions/words.rs:134
+msgid "move to {folder}"
+msgstr "mutarea în {folder}"
+
+#: client/src/message_actions/words.rs:137
+msgid "remind you {when}"
+msgstr "reamintire {when}"
+
+#: client/src/message_actions/words.rs:140
+msgid "archive"
+msgstr "arhivează"
+
+#: client/src/message_actions/words.rs:152
+msgid ""
+"Off in this package: {sandbox} keeps Penguin Mail from starting programs on "
+"your computer. Install Penguin Mail another way to use message actions."
+msgstr ""
+"Dezactivat în acest pachet: {sandbox} împiedică Penguin Mail să pornească "
+"programe pe calculatorul tău. Instalează Penguin Mail în alt mod pentru a "
+"folosi acțiunile pentru mesaje."
+
+#: client/src/message_actions/words.rs:158
+msgid ""
+"Programs a message can be handed to from its menu. The program gets the "
+"message as an .eml file in place of %f, a JSON payload on its input, and its "
+"headers in variables that start with PENGUIN_MAIL_. An encrypted message is "
+"handed over as it arrived, still encrypted."
+msgstr ""
+"Programe cărora li se poate preda un mesaj din meniul său. Programul "
+"primește mesajul ca fișier .eml în locul lui %f, o încărcătură JSON la "
+"intrare și antetele în variabile care încep cu PENGUIN_MAIL_. Un mesaj "
+"criptat este predat așa cum a sosit, tot criptat."
+
+#: client/src/message_actions/words.rs:169
+msgid ""
+"The command runs on this computer with no shell, as in file-message --to "
+"support %f. Put NAME=value in front for the environment. Exit status 0 means "
+"it worked."
+msgstr ""
+"Comanda rulează pe acest computer fără shell, de exemplu file-message --to "
+"support %f. Pune NUME=valoare în față pentru mediu. Codul de ieșire 0 "
+"înseamnă că a reușit."
+
+#: client/src/message_actions/words.rs:178
+msgid ""
+"Hands the newest message of the open conversation to the program with the "
+"event test, and shows what it answered. Nothing it asks for is done."
+msgstr ""
+"Predă programului cel mai nou mesaj al conversației deschise cu evenimentul "
+"test și arată ce a răspuns. Nu se face nimic din ce cere."
+
+#: client/src/message_actions/words.rs:185
+msgid "Turn {action} On or Off"
+msgstr "Activează sau dezactivează {action}"
+
+#: client/src/message_actions/words.rs:190
+msgid "Edit {action}"
+msgstr "Editează {action}"
+
+#: client/src/message_actions/words.rs:195
+msgid "Remove {action}"
+msgstr "Elimină {action}"
+
 #: client/src/moving.rs:41
 msgid "The mail is already there"
 msgstr "Mesajele sunt deja acolo"
@@ -14077,11 +14077,11 @@ msgstr "gpg nu a putut fi interogat: {reason}"
 msgid "gpgsm could not be asked: {reason}"
 msgstr "gpgsm nu a putut fi interogat: {reason}"
 
-#: client/src/preferences/search.rs:90
+#: client/src/preferences/search.rs:91
 msgid "Holidays"
 msgstr "Sărbători"
 
-#: client/src/preferences/search.rs:111
+#: client/src/preferences/search.rs:112
 msgid "Rules"
 msgstr "Reguli"
 

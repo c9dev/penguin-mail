@@ -433,6 +433,7 @@ final class AppCore {
         // The window went while the core was answering: nothing keeps it.
         guard settingsWanted else { return model?.close() ?? () }
         model?.say = { [unowned self] text in main.say(text) }
+        model?.actions.shown = { [unowned self] in main.selection }
         // Open Folder shows the skills folder in Finder; Copy Settings puts
         // the text for another AI app on the pasteboard.
         model?.ai.outside.reveal = { NSWorkspace.shared.activateFileViewerSelecting([$0]) }

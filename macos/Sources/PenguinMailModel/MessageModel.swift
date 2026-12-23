@@ -46,7 +46,7 @@ public final class MessageModel {
     /// Whether the conversation carries a flag, as last known here, for
     /// when the main window's list no longer holds its row.
     private var flaggedHere: Bool
-    private let mail: PenguinMail
+    let mail: PenguinMail
 
     init(mail: PenguinMail, key: ThreadKey, mailbox: MailboxKey, row: ThreadRow?) {
         self.mail = mail
@@ -128,7 +128,7 @@ public final class MessageModel {
 
     /// What an action came to: the window closes after one that took the
     /// mail out of the mailbox, and otherwise says it here.
-    private func settle(_ outcome: ActOutcome) {
+    func settle(_ outcome: ActOutcome) {
         if outcome.moveOn {
             handOff(outcome.toast, outcome.undo)
             closeWindow()
@@ -164,6 +164,12 @@ public final class MessageModel {
 
     public func dismissToast() {
         toast = nil
+    }
+
+    /// Says a line that nothing takes back.
+    func say(_ line: String) {
+        toast = line
+        undoToken = nil
     }
 
     @ObservationIgnored private(set) lazy var replying = Replying(mail: mail)

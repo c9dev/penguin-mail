@@ -53,7 +53,7 @@ struct PageMenuTests {
         let names = titles(menu)
         #expect(names.contains(tr("Archive")), "\(names)")
         #expect(names.contains(tr("Flag Color")), "\(names)")
-        #expect(!names.contains(tr("Reply")), "the Mac window runs no replies yet: \(names)")
+        #expect(names.contains(tr("Reply")), "\(names)")
         #expect(model.conversation.pageRequest("mailrs:toggle/x") == nil)
     }
 

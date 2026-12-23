@@ -112,7 +112,7 @@ public final class MainModel {
     /// What to say at the bottom of the window, once.
     public private(set) var toast: String?
     /// The token that takes back the last action, while it can be.
-    public private(set) var undoToken: UInt64? { didSet { taskToken = nil } }
+    public internal(set) var undoToken: UInt64? { didSet { taskToken = nil } }
     /// The change of tasks the toast can take back, made by the assistant, a
     /// reply that went out or a ring in the calendar.
     public private(set) var taskToken: UInt64?
@@ -586,6 +586,7 @@ public final class MainModel {
         await contacts.open()
         await tasks.open()
         await readTaskMarks()
+        await readMessageActions()
         await spaces.refresh()
         if dayTask == nil {
             // "Yesterday" goes stale at midnight: Rust words the dates again.
@@ -646,6 +647,8 @@ public final class MainModel {
     /// Lets go of the core's handles. A window closing calls it.
     public func stop() {
         closed = true
+        // Nobody is left to read how a message action went.
+        mail.stopMessageActions()
         endFiling()
         organize.close()
         customizing?.stop()
@@ -1011,6 +1014,11 @@ public final class MainModel {
         selectionFacts = nil
         conversation.show(key)
         refreshCommands()
+    }
+
+    /// Lands on the row Rust chose after mail left the list, or on none.
+    func step(to next: ThreadKey?) {
+        if let next { select(thread: next, byReader: false) } else { deselect() }
     }
 
     private func deselect() {

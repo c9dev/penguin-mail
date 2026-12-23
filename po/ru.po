@@ -470,7 +470,7 @@ msgstr "Повторить"
 #: app/src/ui/composer/mod.rs:3656 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1027
 #: app/src/ui/contacts/person.rs:552 app/src/ui/contacts/person.rs:723
-#: app/src/ui/message_actions.rs:479 app/src/ui/preferences/keyboard.rs:166
+#: app/src/ui/message_actions.rs:317 app/src/ui/preferences/keyboard.rs:166
 #: app/src/ui/rules.rs:700 app/src/ui/rules.rs:908 app/src/ui/rules/run.rs:117
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:316 app/src/ui/switch_jmap.rs:174
@@ -938,7 +938,7 @@ msgstr "Использовать {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:128 app/src/ui/calendar/popover.rs:184
 #: app/src/ui/calendar/popover.rs:186 app/src/ui/contacts/person.rs:290
-#: app/src/ui/message_actions.rs:220
+#: app/src/ui/message_actions.rs:163
 msgid "Edit"
 msgstr "Изменить"
 
@@ -948,7 +948,7 @@ msgstr "Изменить {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:138 app/src/ui/calendar/editor.rs:1840
 #: app/src/ui/composer/mod.rs:2801 app/src/ui/composer/recipients.rs:562
-#: app/src/ui/contacts/editor.rs:704 app/src/ui/message_actions.rs:230
+#: app/src/ui/contacts/editor.rs:704 app/src/ui/message_actions.rs:170
 #: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3533
 msgid "Remove"
 msgstr "Убрать"
@@ -978,7 +978,7 @@ msgstr ""
 
 #: app/src/ui/assistant_mcp_prefs.rs:251 app/src/ui/calendar/manage.rs:327
 #: app/src/ui/composer/mod.rs:3651 app/src/ui/contacts/editor.rs:271
-#: app/src/ui/message_actions.rs:427 app/src/ui/smart_editor.rs:31
+#: app/src/ui/message_actions.rs:272 app/src/ui/smart_editor.rs:31
 #: app/src/ui/tasks/menus.rs:156 app/src/ui/templates.rs:177
 #: app/src/ui/theme_gallery.rs:927
 msgid "Name"
@@ -996,7 +996,7 @@ msgstr "URL"
 msgid "Connect With"
 msgstr "Способ подключения"
 
-#: app/src/ui/assistant_mcp_prefs.rs:259 app/src/ui/message_actions.rs:429
+#: app/src/ui/assistant_mcp_prefs.rs:259 app/src/ui/message_actions.rs:274
 msgid "Command Line"
 msgstr "Командная строка"
 
@@ -1017,7 +1017,7 @@ msgstr "Проверить"
 #: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:378
 #: app/src/ui/composer/mod.rs:3656 app/src/ui/contacts/editor.rs:468
 #: app/src/ui/contacts/editor.rs:545 app/src/ui/dav_edit.rs:77
-#: app/src/ui/message_actions.rs:473 app/src/ui/rules.rs:693
+#: app/src/ui/message_actions.rs:311 app/src/ui/rules.rs:693
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:310 app/src/ui/templates.rs:220
 #: app/src/ui/vacation.rs:42 app/src/ui/window/arrange.rs:166
@@ -1026,7 +1026,7 @@ msgid "Save"
 msgstr "Сохранить"
 
 #: app/src/ui/assistant_mcp_prefs.rs:322 app/src/ui/calendar/manage.rs:542
-#: app/src/ui/message_actions.rs:475 app/src/ui/tasks/mod.rs:191
+#: app/src/ui/message_actions.rs:313 app/src/ui/tasks/mod.rs:191
 #: app/src/ui/window/cards.rs:293
 msgid "Add"
 msgstr "Добавить"
@@ -3801,195 +3801,26 @@ msgstr "Эта учётная запись ещё не синхронизиру�
 msgid "Could not change the subscription: {reason}"
 msgstr "Не удалось изменить подписку: {reason}"
 
-#: app/src/ui/message_actions.rs:69
-msgid "{action} failed with status {code}: {reason}"
-msgstr "«{action}» завершилось с кодом {code}: {reason}"
-
-#: app/src/ui/message_actions.rs:73
-msgid "{action} failed with status {code}"
-msgstr "«{action}» завершилось с кодом {code}"
-
-#: app/src/ui/message_actions.rs:77
-msgid "{action} failed: {reason}"
-msgstr "Не удалось выполнить «{action}»: {reason}"
-
-#: app/src/ui/message_actions.rs:78
-msgid "{action} was stopped"
-msgstr "«{action}» остановлено"
-
-#: app/src/ui/message_actions.rs:80
-msgid "{action} took too long and was stopped"
-msgstr "«{action}» выполнялось слишком долго и было остановлено"
-
-#: app/src/ui/message_actions.rs:82
-msgid "Could not start {action}: {reason}"
-msgstr "Не удалось запустить «{action}»: {reason}"
-
-#: app/src/ui/message_actions.rs:113
+#: app/src/ui/message_actions.rs:74
 msgid "Message Actions"
 msgstr "Действия с письмами"
 
-#: app/src/ui/message_actions.rs:115
-msgid ""
-"Programs a message can be handed to from its menu. The program gets the "
-"message as an .eml file in place of %f, a JSON payload on its input, and its "
-"headers in variables that start with PENGUIN_MAIL_. An encrypted message is "
-"handed over as it arrived, still encrypted."
-msgstr ""
-"Программы, которым можно передать письмо из его меню. Программа получает "
-"письмо как файл .eml вместо %f, полезную нагрузку JSON на входе и заголовки "
-"в переменных, начинающихся с PENGUIN_MAIL_. Зашифрованное письмо передаётся "
-"таким, каким пришло, по-прежнему зашифрованным."
-
-#: app/src/ui/message_actions.rs:124
-msgid ""
-"Off in this package: {sandbox} keeps Penguin Mail from starting programs on "
-"your computer. Install Penguin Mail another way to use message actions."
-msgstr ""
-"Отключено в этом пакете: {sandbox} не даёт Penguin Mail запускать программы "
-"на вашем компьютере. Чтобы использовать действия с письмами, установите "
-"Penguin Mail другим способом."
-
-#: app/src/ui/message_actions.rs:135 app/src/ui/message_actions.rs:137
-#: app/src/ui/message_actions.rs:493
+#: app/src/ui/message_actions.rs:84 app/src/ui/message_actions.rs:86
+#: app/src/ui/message_actions.rs:331
 msgid "Add Action"
 msgstr "Добавить действие"
 
-#: app/src/ui/message_actions.rs:194
-msgid "Turn {action} On or Off"
-msgstr "Включить или выключить {action}"
-
-#: app/src/ui/message_actions.rs:224
-msgid "Edit {action}"
-msgstr "Изменить «{action}»"
-
-#: app/src/ui/message_actions.rs:234
-msgid "Remove {action}"
-msgstr "Удалить «{action}»"
-
-#: app/src/ui/message_actions.rs:282
-msgid "It worked and asked for nothing"
-msgstr "Сработало и ничего не запросило"
-
-#: app/src/ui/message_actions.rs:283
-msgid "It worked and said: {said}"
-msgstr "Сработало и сообщило: {said}"
-
 #: app/src/ui/message_actions.rs:285
-msgid "It worked and asked for: {changes}"
-msgstr "Сработало и запросило: {changes}"
-
-#: app/src/ui/message_actions.rs:289
-msgid "It worked and said: {said}. It asked for: {changes}"
-msgstr "Сработало и сообщило: {said}. Запросило: {changes}"
-
-#: app/src/ui/message_actions.rs:299
-msgid "label {label}"
-msgstr "метка {label}"
-
-#: app/src/ui/message_actions.rs:303
-msgid "take off label {label}"
-msgstr "снять ярлык {label}"
-
-#: app/src/ui/message_actions.rs:309
-msgid "{color} flag"
-msgstr "флажок: {color}"
-
-#: app/src/ui/message_actions.rs:311
-msgid "take off the flag"
-msgstr "снять флажок"
-
-#: app/src/ui/message_actions.rs:315
-msgid "mark read"
-msgstr "отметить прочитанным"
-
-#: app/src/ui/message_actions.rs:316
-msgid "mark unread"
-msgstr "отметить непрочитанным"
-
-#: app/src/ui/message_actions.rs:320
-msgid "draft a reply"
-msgstr "черновик ответа"
-
-#: app/src/ui/message_actions.rs:323
-msgid "mark as junk"
-msgstr "пометить как спам"
-
-#: app/src/ui/message_actions.rs:324
-msgid "mark as not junk"
-msgstr "пометить как не спам"
-
-#: app/src/ui/message_actions.rs:326
-msgid "move to {folder}"
-msgstr "переместить в {folder}"
-
-#: app/src/ui/message_actions.rs:329
-msgid "remind you {when}"
-msgstr "напомнить {when}"
-
-#: app/src/ui/message_actions.rs:335
-msgid "archive"
-msgstr "архивировать"
-
-#: app/src/ui/message_actions.rs:349
-msgid ""
-"Open a conversation in the window first, to test with its newest message"
-msgstr ""
-"Сначала откройте переписку в окне, чтобы проверить на её последнем письме"
-
-#: app/src/ui/message_actions.rs:361
-msgid "Testing {action}…"
-msgstr "Проверка {action}…"
-
-#: app/src/ui/message_actions.rs:382
-msgid "the message is gone"
-msgstr "письма больше нет"
-
-#: app/src/ui/message_actions.rs:394
-msgid "Could not run {action}: {reason}"
-msgstr "Не удалось выполнить «{action}»: {reason}"
-
-#: app/src/ui/message_actions.rs:422
-msgid ""
-"The command runs on this computer with no shell, as in file-message --to "
-"support %f. Put NAME=value in front for the environment. Exit status 0 means "
-"it worked."
-msgstr ""
-"Команда выполняется на этом компьютере без оболочки, например file-message --"
-"to support %f. Для окружения укажите ИМЯ=значение в начале. Код выхода 0 "
-"означает успех."
-
-#: app/src/ui/message_actions.rs:438
-msgid ""
-"Hands the newest message of the open conversation to the program with the "
-"event test, and shows what it answered. Nothing it asks for is done."
-msgstr ""
-"Передаёт программе последнее письмо открытой переписки с событием test и "
-"показывает её ответ. Ничего из запрошенного не выполняется."
-
-#: app/src/ui/message_actions.rs:443
 msgid "Send Test Message"
 msgstr "Отправить тестовое письмо"
 
-#: app/src/ui/message_actions.rs:455
+#: app/src/ui/message_actions.rs:297
 msgid "Test Result"
 msgstr "Результат проверки"
 
-#: app/src/ui/message_actions.rs:491
+#: app/src/ui/message_actions.rs:329
 msgid "Edit Action"
 msgstr "Изменить действие"
-
-#: app/src/ui/message_actions.rs:508
-msgid "Give the action a name"
-msgstr "Дайте действию имя"
-
-#: app/src/ui/message_actions.rs:517
-msgid "Another action has that name"
-msgstr "Действие с таким именем уже есть"
-
-#: app/src/ui/message_actions.rs:521
-msgid "The command line does not read: {problem}"
-msgstr "Не удаётся разобрать командную строку: {problem}"
 
 #: app/src/ui/mod.rs:331
 msgid "Discard Changes?"
@@ -6764,19 +6595,11 @@ msgstr "Решение за организатором. {organizer} получи
 msgid "Propose"
 msgstr "Предложить"
 
-#: app/src/ui/window/message_actions.rs:98
-msgid "Running {action}…"
-msgstr "Выполняется «{action}»…"
+#: app/src/ui/window/message_actions.rs:262
+msgid "the message is gone"
+msgstr "письма больше нет"
 
-#: app/src/ui/window/message_actions.rs:182
-msgid "{action} is done"
-msgstr "«{action}» выполнено"
-
-#: app/src/ui/window/message_actions.rs:278
-msgid "{action} found no label or folder named “{name}”"
-msgstr "{action} не нашло метку или папку с именем «{name}»"
-
-#: app/src/ui/window/message_actions.rs:371
+#: app/src/ui/window/message_actions.rs:272
 msgid "Could not open the reply: {reason}"
 msgstr "Не удалось открыть ответ: {reason}"
 
@@ -10630,7 +10453,7 @@ msgstr "Пересланное сообщение убрано"
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "Ответы на это сообщение уйдут на {address}, а не на {sender}."
 
-#: client/src/compose.rs:844 client/src/compose.rs:4719
+#: client/src/compose.rs:844 client/src/compose.rs:4725
 msgid "Add at least one recipient."
 msgstr "Добавьте хотя бы одного получателя."
 
@@ -10638,49 +10461,49 @@ msgstr "Добавьте хотя бы одного получателя."
 msgid "“{address}” is not an email address."
 msgstr "«{address}» не является адресом электронной почты."
 
-#: client/src/compose.rs:1126
+#: client/src/compose.rs:1132
 msgid "Attachment Missing?"
 msgstr "Забыли вложение?"
 
-#: client/src/compose.rs:1128
+#: client/src/compose.rs:1134
 msgid "The message says “{sentence}” and carries no file."
 msgstr "В письме сказано «{sentence}», но файл не прикреплён."
 
-#: client/src/compose.rs:1131
+#: client/src/compose.rs:1137
 msgid "Add Attachment"
 msgstr "Добавить вложение"
 
-#: client/src/compose.rs:1132
+#: client/src/compose.rs:1138
 msgid "Send Anyway"
 msgstr "Всё равно отправить"
 
-#: client/src/compose.rs:1140
+#: client/src/compose.rs:1146
 msgid "Send Without Encryption?"
 msgstr "Отправить без шифрования?"
 
-#: client/src/compose.rs:1142
+#: client/src/compose.rs:1148
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "Это сообщение должно было уйти зашифрованным, но зашифровать его нельзя. "
 "{reason}"
 
-#: client/src/compose.rs:1146
+#: client/src/compose.rs:1152
 msgid "Send Readable"
 msgstr "Отправить незашифрованным"
 
-#: client/src/compose.rs:1596
+#: client/src/compose.rs:1602
 msgid "On {date}, {sender} wrote:"
 msgstr "{date}, {sender} пишет:"
 
-#: client/src/compose.rs:1602
+#: client/src/compose.rs:1608
 msgid "{sender} wrote:"
 msgstr "{sender} пишет:"
 
-#: client/src/compose.rs:2017
+#: client/src/compose.rs:2023
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail не удалось собрать сообщение."
 
-#: client/src/compose.rs:2041
+#: client/src/compose.rs:2047
 msgid "The list did not give one address to write to."
 msgstr "Список рассылки не указал единственного адреса для писем."
 
@@ -12401,6 +12224,183 @@ msgstr "Этот файл пуст."
 msgid "This file does not hold a message."
 msgstr "В этом файле нет сообщения."
 
+#: client/src/message_actions/form.rs:44
+msgid "Give the action a name"
+msgstr "Дайте действию имя"
+
+#: client/src/message_actions/form.rs:47
+msgid "Another action has that name"
+msgstr "Действие с таким именем уже есть"
+
+#: client/src/message_actions/form.rs:51
+msgid "The command line does not read: {problem}"
+msgstr "Не удаётся разобрать командную строку: {problem}"
+
+#: client/src/message_actions/words.rs:11
+msgid "Running {action}…"
+msgstr "Выполняется «{action}»…"
+
+#: client/src/message_actions/words.rs:16
+msgid "{action} is done"
+msgstr "«{action}» выполнено"
+
+#: client/src/message_actions/words.rs:23
+msgid "Could not run {action}: {reason}"
+msgstr "Не удалось выполнить «{action}»: {reason}"
+
+#: client/src/message_actions/words.rs:33
+msgid "{action} found no label or folder named “{name}”"
+msgstr "{action} не нашло метку или папку с именем «{name}»"
+
+#: client/src/message_actions/words.rs:52
+msgid "{action} failed with status {code}: {reason}"
+msgstr "«{action}» завершилось с кодом {code}: {reason}"
+
+#: client/src/message_actions/words.rs:56
+msgid "{action} failed with status {code}"
+msgstr "«{action}» завершилось с кодом {code}"
+
+#: client/src/message_actions/words.rs:60
+msgid "{action} failed: {reason}"
+msgstr "Не удалось выполнить «{action}»: {reason}"
+
+#: client/src/message_actions/words.rs:61
+msgid "{action} was stopped"
+msgstr "«{action}» остановлено"
+
+#: client/src/message_actions/words.rs:63
+msgid "{action} took too long and was stopped"
+msgstr "«{action}» выполнялось слишком долго и было остановлено"
+
+#: client/src/message_actions/words.rs:65
+msgid "Could not start {action}: {reason}"
+msgstr "Не удалось запустить «{action}»: {reason}"
+
+#: client/src/message_actions/words.rs:74
+msgid "Testing {action}…"
+msgstr "Проверка {action}…"
+
+#: client/src/message_actions/words.rs:79
+msgid ""
+"Open a conversation in the window first, to test with its newest message"
+msgstr ""
+"Сначала откройте переписку в окне, чтобы проверить на её последнем письме"
+
+#: client/src/message_actions/words.rs:90
+msgid "It worked and asked for nothing"
+msgstr "Сработало и ничего не запросило"
+
+#: client/src/message_actions/words.rs:91
+msgid "It worked and said: {said}"
+msgstr "Сработало и сообщило: {said}"
+
+#: client/src/message_actions/words.rs:93
+msgid "It worked and asked for: {changes}"
+msgstr "Сработало и запросило: {changes}"
+
+#: client/src/message_actions/words.rs:97
+msgid "It worked and said: {said}. It asked for: {changes}"
+msgstr "Сработало и сообщило: {said}. Запросило: {changes}"
+
+#: client/src/message_actions/words.rs:107
+msgid "label {label}"
+msgstr "метка {label}"
+
+#: client/src/message_actions/words.rs:111
+msgid "take off label {label}"
+msgstr "снять ярлык {label}"
+
+#: client/src/message_actions/words.rs:117
+msgid "{color} flag"
+msgstr "флажок: {color}"
+
+#: client/src/message_actions/words.rs:119
+msgid "take off the flag"
+msgstr "снять флажок"
+
+#: client/src/message_actions/words.rs:123
+msgid "mark read"
+msgstr "отметить прочитанным"
+
+#: client/src/message_actions/words.rs:124
+msgid "mark unread"
+msgstr "отметить непрочитанным"
+
+#: client/src/message_actions/words.rs:128
+msgid "draft a reply"
+msgstr "черновик ответа"
+
+#: client/src/message_actions/words.rs:131
+msgid "mark as junk"
+msgstr "пометить как спам"
+
+#: client/src/message_actions/words.rs:132
+msgid "mark as not junk"
+msgstr "пометить как не спам"
+
+#: client/src/message_actions/words.rs:134
+msgid "move to {folder}"
+msgstr "переместить в {folder}"
+
+#: client/src/message_actions/words.rs:137
+msgid "remind you {when}"
+msgstr "напомнить {when}"
+
+#: client/src/message_actions/words.rs:140
+msgid "archive"
+msgstr "архивировать"
+
+#: client/src/message_actions/words.rs:152
+msgid ""
+"Off in this package: {sandbox} keeps Penguin Mail from starting programs on "
+"your computer. Install Penguin Mail another way to use message actions."
+msgstr ""
+"Отключено в этом пакете: {sandbox} не даёт Penguin Mail запускать программы "
+"на вашем компьютере. Чтобы использовать действия с письмами, установите "
+"Penguin Mail другим способом."
+
+#: client/src/message_actions/words.rs:158
+msgid ""
+"Programs a message can be handed to from its menu. The program gets the "
+"message as an .eml file in place of %f, a JSON payload on its input, and its "
+"headers in variables that start with PENGUIN_MAIL_. An encrypted message is "
+"handed over as it arrived, still encrypted."
+msgstr ""
+"Программы, которым можно передать письмо из его меню. Программа получает "
+"письмо как файл .eml вместо %f, полезную нагрузку JSON на входе и заголовки "
+"в переменных, начинающихся с PENGUIN_MAIL_. Зашифрованное письмо передаётся "
+"таким, каким пришло, по-прежнему зашифрованным."
+
+#: client/src/message_actions/words.rs:169
+msgid ""
+"The command runs on this computer with no shell, as in file-message --to "
+"support %f. Put NAME=value in front for the environment. Exit status 0 means "
+"it worked."
+msgstr ""
+"Команда выполняется на этом компьютере без оболочки, например file-message --"
+"to support %f. Для окружения укажите ИМЯ=значение в начале. Код выхода 0 "
+"означает успех."
+
+#: client/src/message_actions/words.rs:178
+msgid ""
+"Hands the newest message of the open conversation to the program with the "
+"event test, and shows what it answered. Nothing it asks for is done."
+msgstr ""
+"Передаёт программе последнее письмо открытой переписки с событием test и "
+"показывает её ответ. Ничего из запрошенного не выполняется."
+
+#: client/src/message_actions/words.rs:185
+msgid "Turn {action} On or Off"
+msgstr "Включить или выключить {action}"
+
+#: client/src/message_actions/words.rs:190
+msgid "Edit {action}"
+msgstr "Изменить «{action}»"
+
+#: client/src/message_actions/words.rs:195
+msgid "Remove {action}"
+msgstr "Удалить «{action}»"
+
 #: client/src/moving.rs:41
 msgid "The mail is already there"
 msgstr "Письмо уже там"
@@ -14017,11 +14017,11 @@ msgstr "Не удалось обратиться к gpg: {reason}"
 msgid "gpgsm could not be asked: {reason}"
 msgstr "Не удалось обратиться к gpgsm: {reason}"
 
-#: client/src/preferences/search.rs:90
+#: client/src/preferences/search.rs:91
 msgid "Holidays"
 msgstr "Праздники"
 
-#: client/src/preferences/search.rs:111
+#: client/src/preferences/search.rs:112
 msgid "Rules"
 msgstr "Правила"
 

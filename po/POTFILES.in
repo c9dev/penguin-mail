@@ -111,6 +111,9 @@ app/src/ui/eml_file.rs
 app/src/ui/link_preview.rs
 app/src/ui/manage_folders.rs
 app/src/ui/message_actions.rs
+client/src/message_actions/words.rs
+client/src/message_actions/form.rs
+client/src/message_actions/hand.rs
 app/src/ui/find.rs
 app/src/ui/gmail_password_page.rs
 app/src/ui/goa_page.rs
@@ -435,6 +438,7 @@ ffi/src/customize.rs
 ffi/src/filing.rs
 ffi/src/listing.rs
 ffi/src/menus.rs
+ffi/src/message_actions.rs
 ffi/src/message_menus.rs
 ffi/src/organize.rs
 ffi/src/queued.rs

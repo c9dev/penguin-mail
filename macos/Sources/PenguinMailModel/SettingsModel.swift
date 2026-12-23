@@ -73,6 +73,8 @@ public final class SettingsModel {
     public let protection: ProtectionModel
     /// The AI pane.
     public let ai = AIPageModel()
+    /// The Message Actions group of the Reading pane.
+    public let actions: MessageActionsModel
     /// The template editor's sheet, while one is open.
     public var editing: TemplateDraft?
     /// The template waiting on Delete's question.
@@ -87,6 +89,7 @@ public final class SettingsModel {
         self.handle = handle
         self.mail = mail
         protection = ProtectionModel(mail: mail)
+        actions = MessageActionsModel(handle: handle)
         sheets = AccountSheets(mail: mail)
         ai.loader = { try await handle.aiPage() }
         ai.changer = { key, value in try await handle.aiChange(key: key, value: value) }
@@ -156,6 +159,7 @@ public final class SettingsModel {
             guard !closed else { return }
             if let rows { reading = rows }
             if let senders { imageSenders = senders }
+            await actions.load()
         case .appearance:
             let rows = try? await handle.appearanceRows()
             let never = try? await handle.neverTranslate()
@@ -702,6 +706,7 @@ public final class SettingsModel {
     public func close() {
         closed = true
         ai.close()
+        actions.close()
         protection.close()
         typedServers?.close()
         typedServers = nil

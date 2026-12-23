@@ -136,5 +136,11 @@ private struct RowMenuItems: View {
                 Button(title) { Task { await RowMenu.run(entry, on: key, in: model) } }
             }
         }
+        if !model.menu.messageActions.isEmpty {
+            Divider()
+            ForEach(model.menu.messageActions, id: \.self) { name in
+                Button(name) { Task { await model.runMessageAction(name, on: key) } }
+            }
+        }
     }
 }

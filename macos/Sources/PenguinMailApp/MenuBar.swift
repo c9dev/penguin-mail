@@ -121,6 +121,7 @@ struct MenuBar: Commands {
         CommandMenu(tr("Message")) {
             items(.message)
             flagColorItems()
+            messageActionItems()
         }
         CommandGroup(after: .newItem) {
             Button(tr("Check for Mail")) { core?.mail.checkMail(account: nil) }
@@ -168,6 +169,20 @@ struct MenuBar: Commands {
                 }
             }
             .disabled(!(target?.menuFlagColorIsOn ?? false))
+        }
+    }
+
+    /// The person's own message actions, which Settings > Reading keeps.
+    @ViewBuilder private func messageActionItems() -> some View {
+        if let names = core?.main.menu.messageActions, !names.isEmpty {
+            Divider()
+            ForEach(names, id: \.self) { name in
+                Button(name) {
+                    guard let target else { return }
+                    Task { await target.menuRunAction(name) }
+                }
+                .disabled(!(target?.menuRunsActions ?? false))
+            }
         }
     }
 

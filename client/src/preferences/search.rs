@@ -76,6 +76,7 @@ pub fn index(settings: &Settings, sync: &SyncConfig, engines: bool) -> Vec<Hit> 
         line: None,
     });
     rows(Place::Writing, pane::writing(settings), &mut out);
+    heading(Place::Reading, gettext("Message Actions"), &mut out);
     if engines {
         heading(Place::Writing, gettext("Signing and Encryption"), &mut out);
         heading(Place::Writing, gettext("Your OpenPGP Keys"), &mut out);

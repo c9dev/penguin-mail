@@ -24,6 +24,8 @@ public enum EffectStep: Hashable, Sendable {
     case assistant
     /// Reads the holiday dress again.
     case season
+    /// Reads the message actions the menus list again.
+    case messageActions
 }
 
 /// How the main window follows an effect.
@@ -76,7 +78,7 @@ extension MainModel {
         case .listNotices: .elsewhere("Rust redraws each open conversation's band.")
         case .seasonal: .steps([.season])
         case .iconStyle: .elsewhere("The Mac app draws SF Symbols, not the GTK icon styles.")
-        case .messageActions: .elsewhere("The Mac app has no message actions yet.")
+        case .messageActions: .steps([.messageActions])
         }
     }
 
@@ -92,6 +94,7 @@ extension MainModel {
         if steps.contains(.menu) { menu.reload() }
         if steps.contains(.assistant) { Task { await assistant.reload() } }
         if steps.contains(.faces) { faces.forget() }
+        if steps.contains(.messageActions) { Task { await readMessageActions() } }
         if steps.contains(.season) { Task { await season.refresh() } }
         if steps.contains(.restart) {
             // Nothing on screen changes until then, so the toast stays up.

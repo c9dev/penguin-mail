@@ -3,21 +3,14 @@ import PenguinMailFFI
 import PenguinMailModel
 
 /// What a message window or the main window does for the menu of one
-/// message: the mailbox the list shows, and the items it can run. Items
-/// Rust lists that a window cannot run yet stay out of the menu.
+/// message: the mailbox the list shows, and the items it can run.
 @MainActor
 protocol MessageMenuHost: AnyObject {
     var menuMailbox: MailboxKey { get }
     func run(_ kind: MessageItemKind, on messageId: String, in key: ThreadKey) async
     func setFlag(_ color: FlagColorKind?, on messageId: String, in key: ThreadKey) async
+    func runAction(_ name: String, on messageId: String, in key: ThreadKey) async
 }
-
-/// The items a Mac window runs today. The rest (Reply, Forward, Tags,
-/// Create Rule) come with the composer and rule screens.
-let supportedMessageItems: Set<MessageItemKind> = [
-    .archive, .trash, .deleteForever, .markRead, .markUnread, .flag, .unflag, .flagColor, .label,
-    .moveToFolder, .copyAddress, .export, .createRule,
-]
 
 /// Builds the right-click menu for a request the page made. Rust lists the
 /// items, their words and their order; this draws them and runs the ones
@@ -59,11 +52,10 @@ enum PageMenuBuilder {
         menu.addItem(NSMenuItem.sectionHeader(title: data.heading))
         var first = true
         for group in data.groups {
-            let items = group.filter { supportedMessageItems.contains($0.kind) }
-            if items.isEmpty { continue }
+            if group.isEmpty { continue }
             if !first { menu.addItem(.separator()) }
             first = false
-            for item in items {
+            for item in group {
                 if item.kind == .flagColor {
                     menu.addItem(flagColors(item.title, messageId: messageId, key: key, host: host))
                 } else {
@@ -77,6 +69,15 @@ enum PageMenuBuilder {
                             }
                         })
                 }
+            }
+        }
+        if !data.actions.isEmpty {
+            menu.addItem(.separator())
+            for name in data.actions {
+                menu.addItem(
+                    ClosureItem(title: name) {
+                        Task { await host.runAction(name, on: messageId, in: key) }
+                    })
             }
         }
         return menu.items.count > 1 ? menu : nil
@@ -124,6 +125,9 @@ extension MainModel: MessageMenuHost {
     func run(_ kind: MessageItemKind, on messageId: String, in key: ThreadKey) async {
         let one = ThreadKey(account: key.account, threadId: key.threadId, messageId: messageId)
         switch kind {
+        case .reply: await respond(.reply, to: one)
+        case .replyAll: await respond(.replyAll, to: one)
+        case .forward: await respond(.forward, to: one)
         case .archive: await perform(.archive, on: one)
         case .trash: await perform(.trash, on: one)
         case .deleteForever: await perform(.deleteForever, on: one)
@@ -134,12 +138,17 @@ extension MainModel: MessageMenuHost {
         case .tags: await beginFiling(on: one, tags: true)
         case .export: await conversation.exportMessage(messageId)
         case .createRule: await createRule(of: one)
-        default: break
+        // The menu itself draws the colors and copies the address.
+        case .flagColor, .copyAddress: break
         }
     }
 
     func setFlag(_ color: FlagColorKind?, on messageId: String, in key: ThreadKey) async {
         let one = ThreadKey(account: key.account, threadId: key.threadId, messageId: messageId)
         await perform(color.map { .flagColor(color: $0) } ?? .clearFlag, on: one)
+    }
+
+    func runAction(_ name: String, on messageId: String, in key: ThreadKey) async {
+        await runMessageAction(name, on: ThreadKey(account: key.account, threadId: key.threadId, messageId: messageId))
     }
 }

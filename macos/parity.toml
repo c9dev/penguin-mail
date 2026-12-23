@@ -430,49 +430,6 @@ linux_only = [
     "All Files",
 ]
 
-[files."app/src/ui/message_actions.rs"]
-why = "missing (medium): message actions, in Settings > Reading and the message menus."
-missing = [
-    "Add Action",
-    "Another action has that name",
-    "Could not run {action}: {reason}",
-    "Could not start {action}: {reason}",
-    "Edit Action",
-    "Edit {action}",
-    "Give the action a name",
-    "Hands the newest message of the open conversation to the program with the event test, and shows what it answered. Nothing it asks for is done.",
-    "It worked and asked for nothing",
-    "It worked and asked for: {changes}",
-    "It worked and said: {said}",
-    "It worked and said: {said}. It asked for: {changes}",
-    "Message Actions",
-    "Off in this package: {sandbox} keeps Penguin Mail from starting programs on your computer. Install Penguin Mail another way to use message actions.",
-    "Open a conversation in the window first, to test with its newest message",
-    "Programs a message can be handed to from its menu. The program gets the message as an .eml file in place of %f, a JSON payload on its input, and its headers in variables that start with PENGUIN_MAIL_. An encrypted message is handed over as it arrived, still encrypted.",
-    "Remove {action}",
-    "Send Test Message",
-    "Test Result",
-    "Testing {action}…",
-    "The command runs on this computer with no shell, as in file-message --to support %f. Put NAME=value in front for the environment. Exit status 0 means it worked.",
-    "Turn {action} On or Off",
-    "draft a reply",
-    "label {label}",
-    "mark as junk",
-    "mark as not junk",
-    "mark read",
-    "mark unread",
-    "move to {folder}",
-    "remind you {when}",
-    "take off label {label}",
-    "take off the flag",
-    "the message is gone",
-    "{action} failed with status {code}",
-    "{action} failed with status {code}: {reason}",
-    "{action} took too long and was stopped",
-    "{action} was stopped",
-    "{color} flag",
-]
-
 [files."app/src/ui/notices.rs"]
 why = "linux_only: the Secret portal/snap keyring notice and GNOME Online Accounts; mac_has: the Mac shows each notice in place rather than in a bell popover: Sign In Again and Review Certificate in the sidebar account menu (Main/Sidebar.swift), storage in StorageBandView.swift, the permission question as an alert in MainView.swift."
 linux_only = [
@@ -798,15 +755,6 @@ mac_has = [
 missing = [
     "Decline all {count} meetings of this series?",
     "Decline every meeting of this series?",
-]
-
-[files."app/src/ui/window/message_actions.rs"]
-why = "missing (medium): message actions, in Settings > Reading and the message menus."
-missing = [
-    "Could not open the reply: {reason}",
-    "Running {action}…",
-    "{action} found no label or folder named “{name}”",
-    "{action} is done",
 ]
 
 [files."app/src/ui/window/message_menu.rs"]

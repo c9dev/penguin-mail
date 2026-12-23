@@ -3,7 +3,8 @@ import PenguinMailModel
 import SwiftUI
 
 /// Reading: the inbox, bookings, images and receipts as Rust lists them,
-/// then the senders whose images load without asking.
+/// then the senders whose images load without asking and the message
+/// actions.
 struct ReadingPane: View {
     let model: SettingsModel
 
@@ -38,6 +39,7 @@ struct ReadingPane: View {
                     }
                 }
             }
+            MessageActionsGroup(model: model.actions)
         }
         .formStyle(.grouped)
         .task { await model.load(.reading) }

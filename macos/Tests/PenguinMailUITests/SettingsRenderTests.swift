@@ -1,6 +1,6 @@
 import AppKit
 import PenguinMailFFI
-import PenguinMailModel
+@testable import PenguinMailModel
 import PenguinMailTestSupport
 import SwiftUI
 import Testing
@@ -54,7 +54,20 @@ struct SettingsRenderTests {
         defer { model.close(); mail.close() }
         await model.load(.reading)
         await model.load(.appearance)
-        try render(ReadingPane(model: model), named: "settings-reading")
+        model.actions.edit(nil)
+        let action = try #require(model.actions.editing)
+        action.name = "File a Case"
+        action.command = "file-message --to support %f"
+        await model.actions.save()
+        model.actions.edit(model.actions.data?.rows.first)
+        let editing = try #require(model.actions.editing)
+        editing.problem = "Another action has that name"
+        editing.answer = "It worked and said: Case 12. It asked for: archive"
+        try render(
+            ActionSheet(model: model.actions, draft: editing, data: try #require(model.actions.data)),
+            named: "settings-action-sheet", size: CGSize(width: 480, height: 440))
+        model.actions.editing = nil
+        try render(ReadingPane(model: model), named: "settings-reading", size: CGSize(width: 600, height: 1500))
         try render(AppearancePane(model: model), named: "settings-appearance")
     }
 
