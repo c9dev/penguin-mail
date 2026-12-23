@@ -171,27 +171,27 @@ msgid ""
 msgstr ""
 "无法读取首选项，因此 Penguin Mail 使用默认值启动。旧文件保留为 {file}。"
 
-#: app/src/app/automatic.rs:131
+#: app/src/app/automatic.rs:139
 msgid "A lot of new mail came at once, so message actions left some of it out"
 msgstr "一次收到的新邮件太多，邮件操作跳过了其中一部分"
 
-#: app/src/app/automatic.rs:188
+#: app/src/app/automatic.rs:197
 msgid "Inbox"
 msgstr "收件箱"
 
-#: app/src/app/automatic.rs:211
+#: app/src/app/automatic.rs:221
 msgid "{action}: {said}"
 msgstr "{action}：{said}"
 
-#: app/src/app/automatic.rs:221
+#: app/src/app/automatic.rs:231
 msgid "{action} found no label or folder named “{name}”"
 msgstr "{action} 找不到名为「{name}」的标签或文件夹"
 
-#: app/src/app/automatic.rs:233
+#: app/src/app/automatic.rs:246
 msgid "Could not run {action}: {reason}"
 msgstr "无法运行 {action}：{reason}"
 
-#: app/src/app/automatic.rs:265
+#: app/src/app/automatic.rs:278
 msgid "{action} could not change the message: {reason}"
 msgstr "{action} 无法更改此邮件：{reason}"
 

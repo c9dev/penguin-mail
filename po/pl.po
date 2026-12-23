@@ -184,29 +184,29 @@ msgstr ""
 "Nie udało się odczytać preferencji, więc Penguin Mail użył ustawień "
 "domyślnych. Poprzedni plik zachowano jako {file}."
 
-#: app/src/app/automatic.rs:131
+#: app/src/app/automatic.rs:139
 msgid "A lot of new mail came at once, so message actions left some of it out"
 msgstr ""
 "Naraz przyszło dużo nowej poczty, więc działania na wiadomościach pominęły "
 "jej część"
 
-#: app/src/app/automatic.rs:188
+#: app/src/app/automatic.rs:197
 msgid "Inbox"
 msgstr "Skrzynka odbiorcza"
 
-#: app/src/app/automatic.rs:211
+#: app/src/app/automatic.rs:221
 msgid "{action}: {said}"
 msgstr "{action}: {said}"
 
-#: app/src/app/automatic.rs:221
+#: app/src/app/automatic.rs:231
 msgid "{action} found no label or folder named “{name}”"
 msgstr "{action} nie znalazła etykiety ani folderu o nazwie „{name}”"
 
-#: app/src/app/automatic.rs:233
+#: app/src/app/automatic.rs:246
 msgid "Could not run {action}: {reason}"
 msgstr "Nie udało się wykonać działania {action}: {reason}"
 
-#: app/src/app/automatic.rs:265
+#: app/src/app/automatic.rs:278
 msgid "{action} could not change the message: {reason}"
 msgstr "{action}: nie udało się zmienić wiadomości: {reason}"
 

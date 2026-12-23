@@ -175,27 +175,27 @@ msgstr ""
 "환경설정을 읽을 수 없어 기본 설정으로 시작했습니다. 이전 파일은 {file}에 보관"
 "했습니다."
 
-#: app/src/app/automatic.rs:131
+#: app/src/app/automatic.rs:139
 msgid "A lot of new mail came at once, so message actions left some of it out"
 msgstr "새 메일이 한꺼번에 많이 와서 메시지 동작이 일부를 건너뛰었습니다"
 
-#: app/src/app/automatic.rs:188
+#: app/src/app/automatic.rs:197
 msgid "Inbox"
 msgstr "받은편지함"
 
-#: app/src/app/automatic.rs:211
+#: app/src/app/automatic.rs:221
 msgid "{action}: {said}"
 msgstr "{action}: {said}"
 
-#: app/src/app/automatic.rs:221
+#: app/src/app/automatic.rs:231
 msgid "{action} found no label or folder named “{name}”"
 msgstr "{action}에서 “{name}” 라벨이나 폴더를 찾지 못했습니다"
 
-#: app/src/app/automatic.rs:233
+#: app/src/app/automatic.rs:246
 msgid "Could not run {action}: {reason}"
 msgstr "{action}을(를) 실행할 수 없습니다: {reason}"
 
-#: app/src/app/automatic.rs:265
+#: app/src/app/automatic.rs:278
 msgid "{action} could not change the message: {reason}"
 msgstr "{action}에서 메시지를 변경하지 못했습니다: {reason}"
 

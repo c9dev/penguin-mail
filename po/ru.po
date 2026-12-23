@@ -184,28 +184,28 @@ msgstr ""
 "Не удалось прочитать ваши настройки, поэтому Penguin Mail запущен с "
 "настройками по умолчанию. Старый файл сохранён как {file}."
 
-#: app/src/app/automatic.rs:131
+#: app/src/app/automatic.rs:139
 msgid "A lot of new mail came at once, so message actions left some of it out"
 msgstr ""
 "Пришло сразу много новой почты, поэтому действия с письмами пропустили часть"
 
-#: app/src/app/automatic.rs:188
+#: app/src/app/automatic.rs:197
 msgid "Inbox"
 msgstr "Входящие"
 
-#: app/src/app/automatic.rs:211
+#: app/src/app/automatic.rs:221
 msgid "{action}: {said}"
 msgstr "{action}: {said}"
 
-#: app/src/app/automatic.rs:221
+#: app/src/app/automatic.rs:231
 msgid "{action} found no label or folder named “{name}”"
 msgstr "{action} не нашло метку или папку с именем «{name}»"
 
-#: app/src/app/automatic.rs:233
+#: app/src/app/automatic.rs:246
 msgid "Could not run {action}: {reason}"
 msgstr "Не удалось выполнить «{action}»: {reason}"
 
-#: app/src/app/automatic.rs:265
+#: app/src/app/automatic.rs:278
 msgid "{action} could not change the message: {reason}"
 msgstr "{action}: не удалось изменить письмо: {reason}"
 

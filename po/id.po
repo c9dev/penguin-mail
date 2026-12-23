@@ -179,28 +179,28 @@ msgstr ""
 "Preferensi Anda tidak dapat dibaca, sehingga Penguin Mail menggunakan "
 "pengaturan bawaan. Berkas lama disimpan sebagai {file}."
 
-#: app/src/app/automatic.rs:131
+#: app/src/app/automatic.rs:139
 msgid "A lot of new mail came at once, so message actions left some of it out"
 msgstr ""
 "Banyak surat baru datang sekaligus, jadi aksi pesan melewatkan sebagian"
 
-#: app/src/app/automatic.rs:188
+#: app/src/app/automatic.rs:197
 msgid "Inbox"
 msgstr "Kotak Masuk"
 
-#: app/src/app/automatic.rs:211
+#: app/src/app/automatic.rs:221
 msgid "{action}: {said}"
 msgstr "{action}: {said}"
 
-#: app/src/app/automatic.rs:221
+#: app/src/app/automatic.rs:231
 msgid "{action} found no label or folder named “{name}”"
 msgstr "{action} tidak menemukan label atau folder bernama “{name}”"
 
-#: app/src/app/automatic.rs:233
+#: app/src/app/automatic.rs:246
 msgid "Could not run {action}: {reason}"
 msgstr "Tidak dapat menjalankan {action}: {reason}"
 
-#: app/src/app/automatic.rs:265
+#: app/src/app/automatic.rs:278
 msgid "{action} could not change the message: {reason}"
 msgstr "{action} tidak dapat mengubah pesan: {reason}"
 

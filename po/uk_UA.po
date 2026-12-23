@@ -184,28 +184,28 @@ msgstr ""
 "Не вдалося прочитати ваші параметри, тому Penguin Mail запущено з типовими. "
 "Старий файл збережено як {file}."
 
-#: app/src/app/automatic.rs:131
+#: app/src/app/automatic.rs:139
 msgid "A lot of new mail came at once, so message actions left some of it out"
 msgstr ""
 "Надійшло одразу багато нової пошти, тому дії з листами пропустили частину"
 
-#: app/src/app/automatic.rs:188
+#: app/src/app/automatic.rs:197
 msgid "Inbox"
 msgstr "Вхідні"
 
-#: app/src/app/automatic.rs:211
+#: app/src/app/automatic.rs:221
 msgid "{action}: {said}"
 msgstr "{action}: {said}"
 
-#: app/src/app/automatic.rs:221
+#: app/src/app/automatic.rs:231
 msgid "{action} found no label or folder named “{name}”"
 msgstr "{action} не знайшла мітки чи теки з назвою «{name}»"
 
-#: app/src/app/automatic.rs:233
+#: app/src/app/automatic.rs:246
 msgid "Could not run {action}: {reason}"
 msgstr "Не вдалося виконати дію «{action}»: {reason}"
 
-#: app/src/app/automatic.rs:265
+#: app/src/app/automatic.rs:278
 msgid "{action} could not change the message: {reason}"
 msgstr "{action}: не вдалося змінити лист: {reason}"
 

@@ -185,29 +185,29 @@ msgstr ""
 "Δεν ήταν δυνατή η ανάγνωση των προτιμήσεών σας, οπότε το Penguin Mail "
 "ξεκίνησε με τις προεπιλογές. Το παλιό αρχείο διατηρείται ως {file}."
 
-#: app/src/app/automatic.rs:131
+#: app/src/app/automatic.rs:139
 msgid "A lot of new mail came at once, so message actions left some of it out"
 msgstr ""
 "Ήρθε πολλή νέα αλληλογραφία μαζί, γι’ αυτό οι ενέργειες μηνυμάτων άφησαν έξω "
 "ένα μέρος της"
 
-#: app/src/app/automatic.rs:188
+#: app/src/app/automatic.rs:197
 msgid "Inbox"
 msgstr "Εισερχόμενα"
 
-#: app/src/app/automatic.rs:211
+#: app/src/app/automatic.rs:221
 msgid "{action}: {said}"
 msgstr "{action}: {said}"
 
-#: app/src/app/automatic.rs:221
+#: app/src/app/automatic.rs:231
 msgid "{action} found no label or folder named “{name}”"
 msgstr "Το {action} δεν βρήκε ετικέτα ή φάκελο με όνομα «{name}»"
 
-#: app/src/app/automatic.rs:233
+#: app/src/app/automatic.rs:246
 msgid "Could not run {action}: {reason}"
 msgstr "Δεν ήταν δυνατή η εκτέλεση της ενέργειας «{action}»: {reason}"
 
-#: app/src/app/automatic.rs:265
+#: app/src/app/automatic.rs:278
 msgid "{action} could not change the message: {reason}"
 msgstr "Το {action} δεν μπόρεσε να αλλάξει το μήνυμα: {reason}"
 

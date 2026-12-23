@@ -178,27 +178,27 @@ msgstr ""
 "Không thể đọc tùy chọn nên Penguin Mail dùng cài đặt mặc định. Tệp cũ được "
 "giữ lại tại {file}."
 
-#: app/src/app/automatic.rs:131
+#: app/src/app/automatic.rs:139
 msgid "A lot of new mail came at once, so message actions left some of it out"
 msgstr "Có quá nhiều thư mới đến cùng lúc nên thao tác thư đã bỏ qua một phần"
 
-#: app/src/app/automatic.rs:188
+#: app/src/app/automatic.rs:197
 msgid "Inbox"
 msgstr "Hộp thư đến"
 
-#: app/src/app/automatic.rs:211
+#: app/src/app/automatic.rs:221
 msgid "{action}: {said}"
 msgstr "{action}: {said}"
 
-#: app/src/app/automatic.rs:221
+#: app/src/app/automatic.rs:231
 msgid "{action} found no label or folder named “{name}”"
 msgstr "{action} không tìm thấy nhãn hay thư mục nào tên “{name}”"
 
-#: app/src/app/automatic.rs:233
+#: app/src/app/automatic.rs:246
 msgid "Could not run {action}: {reason}"
 msgstr "Không thể chạy {action}: {reason}"
 
-#: app/src/app/automatic.rs:265
+#: app/src/app/automatic.rs:278
 msgid "{action} could not change the message: {reason}"
 msgstr "{action} không thể thay đổi thư: {reason}"
 

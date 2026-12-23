@@ -182,29 +182,29 @@ msgstr ""
 "No se han podido leer tus preferencias, así que Penguin Mail ha empezado con "
 "los valores predeterminados. El archivo anterior se guarda como {file}."
 
-#: app/src/app/automatic.rs:131
+#: app/src/app/automatic.rs:139
 msgid "A lot of new mail came at once, so message actions left some of it out"
 msgstr ""
 "Llegó mucho correo nuevo a la vez, así que las acciones de mensaje dejaron "
 "fuera una parte"
 
-#: app/src/app/automatic.rs:188
+#: app/src/app/automatic.rs:197
 msgid "Inbox"
 msgstr "Bandeja de entrada"
 
-#: app/src/app/automatic.rs:211
+#: app/src/app/automatic.rs:221
 msgid "{action}: {said}"
 msgstr "{action}: {said}"
 
-#: app/src/app/automatic.rs:221
+#: app/src/app/automatic.rs:231
 msgid "{action} found no label or folder named “{name}”"
 msgstr "{action} no encontró ninguna etiqueta ni carpeta llamada «{name}»"
 
-#: app/src/app/automatic.rs:233
+#: app/src/app/automatic.rs:246
 msgid "Could not run {action}: {reason}"
 msgstr "No se ha podido ejecutar {action}: {reason}"
 
-#: app/src/app/automatic.rs:265
+#: app/src/app/automatic.rs:278
 msgid "{action} could not change the message: {reason}"
 msgstr "{action} no pudo cambiar el mensaje: {reason}"
 

@@ -11,7 +11,7 @@
 //! the window takes back what the person did last, as for the rules.
 
 use std::cell::{Cell, RefCell};
-use std::collections::VecDeque;
+use std::collections::{HashSet, VecDeque};
 use std::rc::Rc;
 
 use gtk::glib;
@@ -31,6 +31,8 @@ pub(super) struct Queue {
     waiting: RefCell<VecDeque<Waiting>>,
     /// Something is working through them.
     busy: Cell<bool>,
+    /// What went wrong and was said since the queue was last empty.
+    told: RefCell<HashSet<String>>,
 }
 
 /// One action to run on one new message. Both are looked up again when
@@ -54,6 +56,12 @@ impl Queue {
             waiting.push_back(run);
         }
         true
+    }
+
+    /// Whether `words` are news. A broken program fails the same way on
+    /// each message, and one toast says it for all that wait.
+    fn first_told(&self, words: &str) -> bool {
+        self.told.borrow_mut().insert(words.to_string())
     }
 }
 
@@ -147,6 +155,7 @@ impl App {
                 let Some(next) = next else { break };
                 this.run_on_new_mail(next, leave).await;
             }
+            this.automatic.told.borrow_mut().clear();
             this.automatic.busy.set(false);
         });
     }
@@ -206,8 +215,9 @@ impl App {
             .await;
         match ran {
             Ok(Outcome::Done(reply)) => {
-                if let Some(said) = &reply.toast {
-                    self.say(&fill(
+                // Not logged: the program may quote the message.
+                if let (Some(said), Some(window)) = (&reply.toast, self.window()) {
+                    window.toast(&fill(
                         &gettext("{action}: {said}"),
                         &[("action", &name), ("said", said)],
                     ));
@@ -225,6 +235,9 @@ impl App {
                 self.change_new_mail(&name, target, changes.actions).await;
             }
             Ok(outcome) => {
+                if outcome != Outcome::Stopped {
+                    tracing::warn!(account = account_id, "a message action failed on new mail");
+                }
                 if let Some(words) = crate::ui::message_actions::trouble(&name, &outcome) {
                     self.say(&words);
                 }
@@ -269,9 +282,12 @@ impl App {
         }
     }
 
-    /// Says `words` in the window, when there is one, and in the log.
+    /// Says once what went wrong, in the window when there is one. The log
+    /// leaves the words out, since a program's errors may quote the message.
     fn say(&self, words: &str) {
-        tracing::info!("{words}");
+        if !self.automatic.first_told(words) {
+            return;
+        }
         if let Some(window) = self.window() {
             window.toast(words);
         }
@@ -306,5 +322,13 @@ mod tests {
         assert_eq!(queue.waiting.borrow().len(), runner::MOST_WAITING);
         assert_eq!(queue.waiting.borrow_mut().pop_front(), Some(run(0)));
         assert!(queue.add([run(7)]), "a run that ended leaves room");
+    }
+
+    #[test]
+    fn the_same_failure_is_told_once() {
+        let queue = Queue::default();
+        assert!(queue.first_told("Sort failed with status 1"));
+        assert!(!queue.first_told("Sort failed with status 1"));
+        assert!(queue.first_told("Sort failed with status 2"));
     }
 }

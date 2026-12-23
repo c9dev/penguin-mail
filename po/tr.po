@@ -182,29 +182,29 @@ msgstr ""
 "Tercihleriniz okunamadığı için Penguin Mail varsayılan ayarlarla başladı. "
 "Eski dosya {file} olarak saklandı."
 
-#: app/src/app/automatic.rs:131
+#: app/src/app/automatic.rs:139
 msgid "A lot of new mail came at once, so message actions left some of it out"
 msgstr ""
 "Bir anda çok fazla yeni posta geldi, bu yüzden ileti eylemleri bir kısmını "
 "atladı"
 
-#: app/src/app/automatic.rs:188
+#: app/src/app/automatic.rs:197
 msgid "Inbox"
 msgstr "Gelen Kutusu"
 
-#: app/src/app/automatic.rs:211
+#: app/src/app/automatic.rs:221
 msgid "{action}: {said}"
 msgstr "{action}: {said}"
 
-#: app/src/app/automatic.rs:221
+#: app/src/app/automatic.rs:231
 msgid "{action} found no label or folder named “{name}”"
 msgstr "{action}, “{name}” adlı bir etiket ya da klasör bulamadı"
 
-#: app/src/app/automatic.rs:233
+#: app/src/app/automatic.rs:246
 msgid "Could not run {action}: {reason}"
 msgstr "{action} çalıştırılamadı: {reason}"
 
-#: app/src/app/automatic.rs:265
+#: app/src/app/automatic.rs:278
 msgid "{action} could not change the message: {reason}"
 msgstr "{action} iletiyi değiştiremedi: {reason}"
 

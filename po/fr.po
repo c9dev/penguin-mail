@@ -186,29 +186,29 @@ msgstr ""
 "Vos préférences n’ont pas pu être lues, Penguin Mail a donc démarré avec les "
 "valeurs par défaut. L’ancien fichier est conservé sous le nom {file}."
 
-#: app/src/app/automatic.rs:131
+#: app/src/app/automatic.rs:139
 msgid "A lot of new mail came at once, so message actions left some of it out"
 msgstr ""
 "Beaucoup de nouveaux messages sont arrivés d’un coup, les actions sur les "
 "messages en ont donc laissé de côté"
 
-#: app/src/app/automatic.rs:188
+#: app/src/app/automatic.rs:197
 msgid "Inbox"
 msgstr "Boîte de réception"
 
-#: app/src/app/automatic.rs:211
+#: app/src/app/automatic.rs:221
 msgid "{action}: {said}"
 msgstr "{action} : {said}"
 
-#: app/src/app/automatic.rs:221
+#: app/src/app/automatic.rs:231
 msgid "{action} found no label or folder named “{name}”"
 msgstr "{action} n’a trouvé aucun libellé ni dossier nommé « {name} »"
 
-#: app/src/app/automatic.rs:233
+#: app/src/app/automatic.rs:246
 msgid "Could not run {action}: {reason}"
 msgstr "Impossible d’exécuter {action} : {reason}"
 
-#: app/src/app/automatic.rs:265
+#: app/src/app/automatic.rs:278
 msgid "{action} could not change the message: {reason}"
 msgstr "{action} n’a pas pu modifier le message : {reason}"
 

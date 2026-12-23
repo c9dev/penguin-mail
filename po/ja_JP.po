@@ -178,30 +178,30 @@ msgstr ""
 "設定を読み込めなかったため、初期設定で起動しました。以前のファイルは {file} "
 "に保存してあります。"
 
-#: app/src/app/automatic.rs:131
+#: app/src/app/automatic.rs:139
 msgid "A lot of new mail came at once, so message actions left some of it out"
 msgstr ""
 "新着メールが一度に大量に届いたため、メッセージアクションは一部を処理しません"
 "でした"
 
-#: app/src/app/automatic.rs:188
+#: app/src/app/automatic.rs:197
 msgid "Inbox"
 msgstr "受信トレイ"
 
-#: app/src/app/automatic.rs:211
+#: app/src/app/automatic.rs:221
 msgid "{action}: {said}"
 msgstr "{action}: {said}"
 
-#: app/src/app/automatic.rs:221
+#: app/src/app/automatic.rs:231
 msgid "{action} found no label or folder named “{name}”"
 msgstr ""
 "{action} は「{name}」という名前のラベルもフォルダーも見つけられませんでした"
 
-#: app/src/app/automatic.rs:233
+#: app/src/app/automatic.rs:246
 msgid "Could not run {action}: {reason}"
 msgstr "{action}を実行できませんでした: {reason}"
 
-#: app/src/app/automatic.rs:265
+#: app/src/app/automatic.rs:278
 msgid "{action} could not change the message: {reason}"
 msgstr "{action} はメッセージを変更できませんでした: {reason}"
 
