@@ -446,9 +446,6 @@ with what it costs, so the owner can order it. Each has a task in
 or came with `main` on 2026-12-23. `macos/parity.toml` lists the words of
 the ones that came with `main`.
 
-- **Go to Mailbox 1 to 9.** The GTK app binds Ctrl+1 to 9; the Mac has no
-  numbered mailboxes. Flag Color is in the Message menu with
-  Option-Command-1 to 7, as in Mail. (J19)
 - **A menu bar extra, start at login, and an update check.** New on a
   Mac rather than a gap: they need decisions about a Login Item and where the
   app is updated from.

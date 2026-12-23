@@ -66,6 +66,36 @@ struct MenuBarTests {
         #expect(commands.map { $0.key?.key } == ["+", "-", "0"])
     }
 
+    @Test func theFirstNineMailboxesHaveTheirPlacesKeys() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        try await until("the sidebar") { model.numberedMailboxes.count == 9 }
+        let listed = model.numberedMailboxes
+        #expect(listed.map { $0.key?.key } == (1...9).map(String.init))
+        #expect(listed.allSatisfy { $0.key?.command == true && $0.key?.option == false && $0.key?.shift == false })
+        let rows = try #require(model.sidebar).sections.flatMap(\.rows).filter(\.selectable)
+        #expect(Array(listed.map(\.mailbox).prefix(rows.count)) == Array(rows.map(\.key).prefix(9)))
+        // No other command of the menus has one of these keys.
+        let others =
+            model.menu.commands.compactMap(\.key) + model.menu.calendarCommands.compactMap(\.key)
+            + model.menu.textSizeCommands.compactMap(\.key) + model.menu.flagColorCommands.compactMap(\.key)
+        #expect(others.allSatisfy { !listed.compactMap(\.key).contains($0) })
+        await model.spaces.show(.calendar)
+        await model.goTo(listed[2].mailbox)
+        #expect(model.spaces.shown == .mail && model.mailbox == listed[2].mailbox)
+    }
+
+    @Test func aClosedAccountsMailboxesHaveNoPlace() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        try await until("the sidebar") { model.sidebar?.accounts.isEmpty == false }
+        let block = try #require(model.sidebar?.accounts.first)
+        model.expanded[block.heading.account] = true
+        let open = model.shownMailboxes.count
+        model.expanded[block.heading.account] = false
+        #expect(model.shownMailboxes.count == open - block.rows.filter(\.selectable).count)
+    }
+
     @Test func flagColorHasRustsColorsAndKeys() async throws {
         let (model, mail) = try await opened()
         defer { model.stop(); mail.close() }

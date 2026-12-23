@@ -318,8 +318,21 @@ fn flag_color_commands_in(map: &Keymap) -> Vec<FlagColorCommandData> {
         .collect()
 }
 
+/// How many of the sidebar's mailboxes have a key of their own.
+const NUMBERED_MAILBOXES: i32 = 9;
+
 #[uniffi::export]
 impl PenguinMail {
+    /// The keys that open the first mailboxes the sidebar shows, from the
+    /// top (Command-1 to 9), read again after a `SettingsChanged` that names
+    /// the shortcuts. None for a place whose key the person took away.
+    pub fn mailbox_keys(&self) -> Vec<Option<KeyEquivalentData>> {
+        let map = KEYMAP.read().unwrap_or_else(|e| e.into_inner());
+        (1..=NUMBERED_MAILBOXES)
+            .map(|place| key_with(&map, "win.go-mailbox", Some(Argument::Number(place))))
+            .collect()
+    }
+
     /// The seven colors of Flag Color, with the key each shows, read again
     /// after a `SettingsChanged` that names the shortcuts.
     pub fn flag_color_commands(&self) -> Vec<FlagColorCommandData> {

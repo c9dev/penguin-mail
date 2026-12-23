@@ -118,6 +118,9 @@ struct MenuBar: Commands {
         CommandMenu(tr("Format")) {
             FormatItems(model: composer)
         }
+        CommandMenu(tr("Mailbox")) {
+            mailboxItems()
+        }
         CommandMenu(tr("Message")) {
             items(.message)
             flagColorItems()
@@ -146,6 +149,18 @@ struct MenuBar: Commands {
                 }
                 .optionalShortcut(keyboardShortcut(command.key))
                 .disabled(!(target?.menuIsOn(command.id) ?? false))
+            }
+        }
+    }
+
+    /// The first mailboxes of the sidebar, with the keys Rust's table gives
+    /// their places.
+    @ViewBuilder private func mailboxItems() -> some View {
+        if let main = core?.main {
+            ForEach(main.numberedMailboxes, id: \.place) { row in
+                Button(row.title) { Task { await main.goTo(row.mailbox) } }
+                    .optionalShortcut(keyboardShortcut(row.key))
+                    .disabled(!(target is MainModel))
             }
         }
     }

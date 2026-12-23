@@ -19,6 +19,9 @@ public final class MenuModel {
     public private(set) var textSizeCommands: [TextSizeCommandData] = []
     /// The Message menu's Flag Color items, with Rust's names and keys.
     public private(set) var flagColorCommands: [FlagColorCommandData] = []
+    /// The keys of the sidebar's first mailboxes, from the top.
+    public private(set) var mailboxKeys: [KeyEquivalentData?] = []
+    @ObservationIgnored private let mailboxKeySource: () -> [KeyEquivalentData?]
     /// The person's message actions, by name.
     public internal(set) var messageActions: [String] = []
     @ObservationIgnored private let flagColorSource: () -> [FlagColorCommandData]
@@ -41,9 +44,11 @@ public final class MenuModel {
         calendar: @escaping () -> [CalendarCommandData] = { [] },
         assistant: @escaping () -> AssistantMenuData = { AssistantMenuData(title: "Assistant", key: nil) },
         textSize: @escaping () -> [TextSizeCommandData] = { [] },
-        flagColors: @escaping () -> [FlagColorCommandData] = { [] }
+        flagColors: @escaping () -> [FlagColorCommandData] = { [] },
+        mailboxKeys: @escaping () -> [KeyEquivalentData?] = { [] }
     ) {
         self.source = source
+        self.mailboxKeySource = mailboxKeys
         self.flagColorSource = flagColors
         self.calendarSource = calendar
         self.assistantSource = assistant
@@ -59,6 +64,7 @@ public final class MenuModel {
         assistant = assistantSource()
         textSizeCommands = textSizeSource()
         flagColorCommands = flagColorSource()
+        mailboxKeys = mailboxKeySource()
         reads += 1
     }
 
@@ -77,7 +83,40 @@ public final class MenuModel {
     }
 }
 
+/// One of the sidebar's first mailboxes, as the Mailbox menu lists it.
+public struct NumberedMailbox: Equatable, Sendable {
+    /// Its place in the sidebar, from 0.
+    public var place: Int
+    public var title: String
+    public var mailbox: MailboxKey
+    public var key: KeyEquivalentData?
+}
+
 extension MainModel {
+    /// The mailboxes the sidebar shows that can open, from the top. The rows
+    /// of a closed account are not among them.
+    var shownMailboxes: [(title: String, key: MailboxKey)] {
+        let sections = (sidebar?.sections ?? []).flatMap(\.rows).filter(\.selectable).map { ($0.title, $0.key) }
+        let accounts = (sidebar?.accounts ?? []).filter { isExpanded($0.heading) }.flatMap { block in
+            // "Inbox" alone would not say whose it is.
+            block.rows.filter(\.selectable).map { ("\(block.heading.title): \($0.title)", $0.key) }
+        }
+        return sections + accounts
+    }
+
+    /// The mailboxes Command-1 to 9 open, with the key each has.
+    public var numberedMailboxes: [NumberedMailbox] {
+        zip(shownMailboxes, menu.mailboxKeys).enumerated().map { place, pair in
+            NumberedMailbox(place: place, title: pair.0.title, mailbox: pair.0.key, key: pair.1)
+        }
+    }
+
+    /// Opens a mailbox from the menu bar, in Mail whichever space showed.
+    public func goTo(_ mailbox: MailboxKey) async {
+        await spaces.show(.mail)
+        select(mailbox: mailbox)
+    }
+
     /// Runs the command a menu item names on the selection, or the
     /// conversation shown.
     public func runMenu(_ id: CommandId) async {

@@ -308,3 +308,19 @@ fn flag_color_carries_option_command_one_to_seven() {
         running.mail.close();
     }
 }
+
+#[test]
+fn the_first_nine_mailboxes_carry_command_one_to_nine() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let running = Running::open(mode);
+        let keys = running.mail.mailbox_keys();
+        assert_eq!(keys.len(), 9, "{mode:?}");
+        for (place, key) in keys.into_iter().enumerate() {
+            let key = key.expect("every place has a chord");
+            assert_eq!(key.key, (place + 1).to_string(), "{mode:?}");
+            assert!(key.command && !key.option && !key.shift, "{mode:?}: {key:?}");
+        }
+        running.mail.close();
+    }
+}

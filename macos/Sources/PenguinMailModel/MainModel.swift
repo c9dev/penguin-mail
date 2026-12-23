@@ -373,7 +373,7 @@ public final class MainModel {
         menu = MenuModel(
             source: { mail.menuCommands() }, calendar: { mail.calendarCommands() },
             assistant: { mail.assistantMenu() }, textSize: { mail.textSizeCommands() },
-            flagColors: { mail.flagColorCommands() })
+            flagColors: { mail.flagColorCommands() }, mailboxKeys: { mail.mailboxKeys() })
         assistant = AssistantModel(mail: mail)
         accountSheets = AccountSheets(mail: mail)
         faces = Faces(mail: mail)
