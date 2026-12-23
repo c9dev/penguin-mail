@@ -32,20 +32,6 @@ window_fg = "#4c4f69"
 dim_fg = "#5c5f77"
 accent_color = "#8839ef"
 
-# https://draculatheme.com/spec (Dracula PRO, commercial)
-[[theme]]
-id = "alucard"
-name = "Alucard"
-style = "light"
-tags = ["Pastel", "Warm"]
-window_bg = "#fffbeb"
-sidebar_bg = "#f2edd6"
-view_bg = "#fffbeb"
-card_bg = "#f5efd7"
-window_fg = "#1f1f1f"
-dim_fg = "#635d97"
-accent_color = "#644ac9"
-
 # https://github.com/rose-pine/rose-pine-theme (MIT)
 [[theme]]
 id = "dawn"
@@ -437,20 +423,6 @@ card_bg = "#2c313a"
 window_fg = "#abb2bf"
 dim_fg = "#9aa2ad"
 accent_color = "#61afef"
-
-# https://monokai.pro/ (proprietary, Monokai Pro)
-[[theme]]
-id = "monokai"
-name = "Monokai Pro"
-style = "dark"
-tags = ["Popular", "Vivid", "Warm"]
-window_bg = "#2d2a2e"
-sidebar_bg = "#221f22"
-view_bg = "#2d2a2e"
-card_bg = "#403e41"
-window_fg = "#fcfcfa"
-dim_fg = "#c1c0c0"
-accent_color = "#ffd866"
 
 # https://ethanschoonover.com/solarized/ (MIT)
 [[theme]]

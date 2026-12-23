@@ -43,6 +43,8 @@ pub enum Action {
 /// A notice as the banner shows it: its words and its buttons.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NoticeContent {
+    /// The account's mail stopped, and only the person can start it again.
+    pub urgent: bool,
     pub title: String,
     pub buttons: Vec<(Action, String)>,
 }
@@ -128,7 +130,15 @@ pub fn shown(notice: &Notice) -> NoticeContent {
         // Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
         Notice::Unreachable => gettext("Can't reach Online Accounts on this computer."),
     };
-    NoticeContent { title, buttons }
+    let urgent = matches!(
+        notice,
+        Notice::SignInAgain { .. } | Notice::Removed { .. } | Notice::ImapRefused { .. }
+    );
+    NoticeContent {
+        urgent,
+        title,
+        buttons,
+    }
 }
 
 fn open() -> String {

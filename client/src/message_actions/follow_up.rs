@@ -1,7 +1,7 @@
 //! What a program's reply asks the window for, as presses of the window's
 //! own buttons, so Undo takes them back like any other.
 
-use mailrs_domain::{AccountId, EpochMillis, Label, LabelKind, Target};
+use mailrs_domain::{AccountId, EpochMillis, Label, Target};
 use mailrs_sync::{Mailbox, Offers, TriageAction};
 
 use super::{Destination, Reply};
@@ -39,12 +39,7 @@ pub fn follow_up(
     when: impl Fn(EpochMillis) -> String,
 ) -> FollowUp {
     let mut out = FollowUp::default();
-    let named = |name: &str| {
-        about
-            .labels
-            .iter()
-            .find(|label| label.kind == LabelKind::User && label.name.eq_ignore_ascii_case(name))
-    };
+    let named = |name: &str| super::label_named(about.labels, name);
     for (name, add) in [(&reply.label, true), (&reply.remove_label, false)] {
         let Some(name) = name else { continue };
         match named(name).filter(|_| about.offers.labels) {
@@ -116,6 +111,7 @@ pub fn reach(press: &Press, target: &Target, mailbox: &Mailbox) -> Reach {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use mailrs_domain::LabelKind;
 
     fn label(id: &str, name: &str, kind: LabelKind) -> Label {
         Label {

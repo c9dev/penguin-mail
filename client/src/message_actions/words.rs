@@ -180,6 +180,49 @@ pub fn about_test() -> String {
     )
 }
 
+/// Which new mail runs `action`, for its row in the list, or `None` when
+/// none does: what runs with nobody pressing anything is said there.
+pub fn new_mail_in_words(action: &super::MessageAction) -> Option<String> {
+    action
+        .on_new_mail
+        .then(|| match action.accounts.is_empty() {
+            true => gettext("Runs on new mail in every account"),
+            false => fill(
+                &gettext("Runs on new mail in {accounts}"),
+                &[("accounts", &action.accounts.join(", "))],
+            ),
+        })
+}
+
+/// The words of the editor's Runs On group, which lists what hands the
+/// program a message, as a webhook's form lists the events it is sent.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RunsOn {
+    pub title: String,
+    pub menus: String,
+    pub menus_detail: String,
+    pub new_mail: String,
+    pub new_mail_detail: String,
+    pub accounts: String,
+    /// Under the group while New Mail is on.
+    pub caution: String,
+}
+
+pub fn runs_on() -> RunsOn {
+    RunsOn {
+        title: gettext("Runs On"),
+        menus: gettext("Message Menus"),
+        menus_detail: gettext("List it in a message's menu and the More menu"),
+        new_mail: gettext("New Mail"),
+        new_mail_detail: gettext("Hand it each new message in the inbox while Penguin Mail runs"),
+        accounts: gettext("Accounts"),
+        caution: gettext(
+            "Anyone can send mail that reaches this program. If it is an AI agent, what a \
+             message says can steer it, so give it only the tools the job needs.",
+        ),
+    }
+}
+
 /// The accessible name of the switch beside the action named `name`.
 pub fn switch_name(name: &str) -> String {
     fill(&gettext("Turn {action} On or Off"), &[("action", name)])

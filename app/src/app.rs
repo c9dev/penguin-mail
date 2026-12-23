@@ -40,6 +40,7 @@ const BLOCK_REMOTE_RULES: &str = r#"[
   {"trigger": {"url-filter": "^ftp:"}, "action": {"type": "block"}}
 ]"#;
 
+mod automatic;
 mod gtk_desk;
 mod calendar_file;
 mod composing;
@@ -115,6 +116,8 @@ pub struct App {
     /// acts only on mail this copy announced.
     announcer: notify::run::Announcer<gtk_desk::GtkDesk>,
     notifications: notifications::Notifications,
+    /// The message actions new mail started, waiting for their turn.
+    automatic: automatic::Queue,
     skip_first_window: Cell<bool>,
     filter_requested: Cell<bool>,
     /// Main window plus open composers.
@@ -262,6 +265,7 @@ impl App {
             chosen,
             announcer: notify::run::Announcer::new(gtk_desk::GtkDesk::new(weak.clone(), Rc::clone(&desk_core))),
             notifications: notifications::Notifications::new(gio_app, core_demo),
+            automatic: automatic::Queue::default(),
             skip_first_window: Cell::new(background),
             filter_requested: Cell::new(false),
             open_windows: Cell::new(0),
@@ -1536,6 +1540,7 @@ impl App {
         if let Some(window) = self.window() {
             window.contacts.send_held_deletes();
             window.tasks.commit_pane();
+            window.tasks.commit_step();
         }
         // A copy that restarted into the tray has no window and has not
         // started GTK, which panics when asked for its windows.
@@ -1573,7 +1578,7 @@ impl App {
                 .window
                 .borrow()
                 .as_ref()
-                .is_some_and(|window| window.contacts.form_dirty.get())
+                .is_some_and(|window| window.contacts.has_unsaved_form())
     }
 
     /// Whether the person has anything unfinished open: what quitting asks
@@ -1627,7 +1632,7 @@ impl App {
             .as_ref()
             .map(|w| Rc::clone(&w.contacts));
         match form {
-            Some(contacts) if contacts.form_dirty.get() => {
+            Some(contacts) if contacts.has_unsaved_form() => {
                 self.show_window();
                 contacts.may_leave_form().await
             }
@@ -1798,12 +1803,14 @@ impl App {
         }
     }
 
-    /// Runs local rules over new mail before it is announced, so mail a
-    /// rule files away or marks read raises no notification. An account
+    /// Runs local rules over new mail before it is announced and handed to
+    /// the message actions, so mail a rule files away reaches neither and
+    /// mail it marks read raises no notification. An account
     /// whose rules run on the server announces at once.
     fn after_rules(self: &Rc<Self>, account_id: AccountId, message_ids: Vec<String>) {
         let this = Rc::clone(self);
         if !self.core.rules_here(account_id) {
+            self.read_for_actions(account_id, message_ids.clone());
             glib::spawn_future_local(async move {
                 this.announcer.announce(account_id, message_ids).await;
             });
@@ -1823,7 +1830,10 @@ impl App {
                 .announced(account_id, message_ids)
                 .await
             {
-                Ok(found) => this.announcer.announce_found(account_id, found).await,
+                Ok(found) => {
+                    this.hand_to_actions(account_id, &found);
+                    this.announcer.announce_found(account_id, found).await;
+                }
                 Err(err) => {
                     tracing::warn!(account = account_id, %err, "could not read the mail behind a notification")
                 }

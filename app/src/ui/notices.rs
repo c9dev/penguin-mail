@@ -24,12 +24,6 @@ pub enum Kind {
 }
 
 impl Kind {
-    /// Sign in again and a certificate to review stay in the list as a
-    /// card until they are fixed, since the account stops syncing.
-    pub fn urgent(self) -> bool {
-        matches!(self, Kind::SignIn(_) | Kind::Certificate(_))
-    }
-
     fn icon(self) -> &'static str {
         match self {
             Kind::Update => "view-refresh-symbolic",
@@ -71,6 +65,9 @@ pub struct Item {
     /// back: storage going from nearly full to full, an update moving on
     /// to its next stage.
     epoch: u8,
+    /// The account stops syncing until this is fixed, so it stays in the
+    /// list as a card.
+    urgent: bool,
     /// Hidden by the person until the next launch, or until `epoch`
     /// changes or the notice goes away and comes back.
     hidden: bool,
@@ -90,6 +87,7 @@ impl Item {
             detail,
             buttons,
             epoch: 0,
+            urgent: matches!(kind, Kind::SignIn(_) | Kind::Certificate(_)),
             hidden: false,
             card_closed: false,
         }
@@ -97,7 +95,7 @@ impl Item {
 
     /// Whether the list shows it as a card.
     fn is_card(&self) -> bool {
-        self.kind.urgent() && !self.card_closed
+        self.urgent && !self.card_closed
     }
 
     pub fn update(news: &crate::update::Banner, stage: u8) -> Item {
@@ -121,7 +119,7 @@ impl Item {
     }
 
     pub fn goa(content: &NoticeContent) -> Item {
-        Item::new(
+        let mut item = Item::new(
             Kind::Goa,
             // Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
             gettext("Online Accounts"),
@@ -131,7 +129,9 @@ impl Item {
                 .iter()
                 .map(|(action, label)| (label.clone(), Act::Goa(*action)))
                 .collect(),
-        )
+        );
+        item.urgent = content.urgent;
+        item
     }
 
     pub fn sign_in(id: AccountId, email: &str, through_browser: bool) -> Item {
@@ -204,7 +204,10 @@ impl Items {
     pub fn put(&mut self, new: Item) {
         match self.items.iter_mut().find(|i| i.kind == new.kind) {
             Some(old) => {
-                let stays = old.epoch == new.epoch;
+                // One Online Accounts notice stands for them all, so another
+                // text there is another notice.
+                let stays =
+                    old.epoch == new.epoch && (new.kind != Kind::Goa || old.detail == new.detail);
                 let (hidden, card_closed) = (old.hidden && stays, old.card_closed && stays);
                 *old = new;
                 old.hidden = hidden;
@@ -240,10 +243,15 @@ impl Items {
         }
     }
 
+    /// Whether the bell lists a notice of this kind.
+    pub fn holds(&self, kind: Kind) -> bool {
+        self.items.iter().any(|i| i.kind == kind && !i.hidden)
+    }
+
     /// The notices the bell lists, the urgent ones first.
     pub fn shown(&self) -> Vec<&Item> {
         let mut shown: Vec<&Item> = self.items.iter().filter(|i| !i.hidden).collect();
-        shown.sort_by_key(|i| !i.kind.urgent());
+        shown.sort_by_key(|i| !i.urgent);
         shown
     }
 
@@ -380,7 +388,7 @@ fn badge(item: &Item) -> gtk::Box {
         .valign(gtk::Align::Start)
         .css_classes(["notice-badge"])
         .build();
-    if item.kind.urgent() {
+    if item.urgent {
         badge.add_css_class("urgent");
     }
     let icon = gtk::Image::from_icon_name(item.kind.icon());
@@ -550,7 +558,43 @@ mod tests {
         items.put(Item::certificate(3, "c@d.e"));
         assert_eq!(items.cards().len(), 2);
         assert_eq!(items.count(), 5);
-        assert!(items.shown()[0].kind.urgent(), "urgent ones list first");
+        assert!(items.shown()[0].urgent, "urgent ones list first");
+    }
+
+    #[test]
+    fn an_online_accounts_notice_is_a_card_only_when_mail_stopped() {
+        use mailrs_client::goa_notice::{Notice, shown};
+        let address = "a@b.c".to_string();
+        for (notice, card) in [
+            (
+                Notice::SignInAgain {
+                    address: address.clone(),
+                },
+                true,
+            ),
+            (Notice::MailOff { address }, false),
+            (Notice::Unreachable, false),
+        ] {
+            let mut items = Items::default();
+            items.put(Item::goa(&shown(&notice)));
+            assert_eq!(items.cards().len(), usize::from(card), "{notice:?}");
+        }
+    }
+
+    #[test]
+    fn a_new_online_accounts_notice_shows_after_an_older_one_was_hidden() {
+        use mailrs_client::goa_notice::{Notice, shown};
+        let address = "a@b.c".to_string();
+        let mut items = Items::default();
+        let off = Notice::MailOff {
+            address: address.clone(),
+        };
+        items.put(Item::goa(&shown(&off)));
+        items.hide(Kind::Goa);
+        items.put(Item::goa(&shown(&off)));
+        assert_eq!(items.count(), 0, "the same notice stays hidden");
+        items.put(Item::goa(&shown(&Notice::SignInAgain { address })));
+        assert_eq!(items.cards().len(), 1);
     }
 
     #[test]
@@ -606,6 +650,7 @@ mod tests {
             Act::Action("app.install-update")
         );
         let content = NoticeContent {
+            urgent: false,
             title: "x".into(),
             buttons: vec![(GoaAction::OpenOnlineAccounts, "Open".into())],
         };

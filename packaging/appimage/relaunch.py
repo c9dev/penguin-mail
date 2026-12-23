@@ -235,7 +235,11 @@ class Pointer:
 def element(test, what, timeout=30, advance=None):
     end = time.monotonic() + timeout
     while time.monotonic() < end:
-        hit = find(application(), test)
+        try:
+            hit = find(application(), test)
+        except GLib.Error:
+            # Something on screen went away during the walk; look again.
+            hit = None
         if hit:
             return hit
         if advance:

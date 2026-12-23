@@ -120,7 +120,7 @@ pub fn outside(
     Outside {
         title: gettext("Other AI Apps"),
         description: gettext(
-            "Lets Claude Desktop, Claude Code and other MCP apps on this computer read, search, send, move and delete your mail, and change your calendar events, contacts and tasks. Nothing asks first. Only programs you run can reach it, and only while Penguin Mail is open.",
+            "Lets Claude Desktop, Claude Code and other MCP apps on this computer read, search, send, move and delete your mail, run your rules, and change your calendar events, contacts and tasks. Nothing asks first. Only programs you run can reach it, and only while Penguin Mail is open.",
         ),
         switch_title: gettext("Let Other AI Apps Use Penguin Mail"),
         switch_line: match available {

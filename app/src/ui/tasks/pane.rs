@@ -167,6 +167,9 @@ impl Tasks {
     /// Opens a task beside the list. A keyboard open moves the focus in.
     pub(super) fn open_task(self: &Rc<Self>, id: i64) {
         self.commit_pane();
+        if self.state.borrow().page.open != Some(id) {
+            self.commit_step();
+        }
         self.state.borrow_mut().page.open = Some(id);
         self.mark_rows();
         self.arrange();
@@ -187,6 +190,7 @@ impl Tasks {
             return;
         }
         self.commit_pane();
+        self.commit_step();
         self.pane.editing.borrow_mut().take();
         self.state.borrow_mut().page.open = None;
         self.mark_rows();
@@ -292,6 +296,9 @@ impl Tasks {
         let Some(task) = self.state.borrow().page.open.and_then(|id| self.task(id)) else {
             return;
         };
+        // A step typed but not entered yet stays in its line.
+        let same = self.pane.editing.borrow().as_ref().map(|e| e.id) == Some(task.id);
+        let step = self.step_entry().filter(|_| same).map(|entry| entry.text());
         let body = &self.pane.body;
         while let Some(child) = body.first_child() {
             body.remove(&child);
@@ -312,6 +319,9 @@ impl Tasks {
             body.append(&self.message_card(&task));
         }
         body.append(&self.steps_block(&task));
+        if let (Some(entry), Some(step)) = (self.step_entry(), step) {
+            entry.set_text(&step);
+        }
         let (notes_block, notes) = self.notes_block(&task);
         body.append(&notes_block);
         for view in [&title, &notes] {
@@ -919,6 +929,7 @@ impl Tasks {
             if title.is_empty() {
                 return;
             }
+            entry.set_text("");
             if let Some(this) = weak.upgrade() {
                 this.edit(id, None, move |t| {
                     t.steps.push(Step {
@@ -943,14 +954,43 @@ impl Tasks {
     }
 
     fn focus_step_entry(&self) {
+        if let Some(entry) = self.step_entry() {
+            entry.grab_focus();
+        }
+    }
+
+    /// The line new steps are typed in.
+    fn step_entry(&self) -> Option<gtk::Entry> {
         let mut child = self.pane.body.first_child();
         while let Some(widget) = child {
             if let Some(entry) = find_entry(&widget) {
-                entry.grab_focus();
-                return;
+                return Some(entry);
             }
             child = widget.next_sibling();
         }
+        None
+    }
+
+    /// Adds a step left typed but not entered, as the pane goes.
+    pub(crate) fn commit_step(self: &Rc<Self>) {
+        let Some(id) = self.pane.editing.borrow().as_ref().map(|e| e.id) else {
+            return;
+        };
+        let Some(entry) = self.step_entry() else {
+            return;
+        };
+        let title = entry.text().trim().to_string();
+        let Some(before) = self.task(id).filter(|_| !title.is_empty()) else {
+            return;
+        };
+        entry.set_text("");
+        let mut after = before.clone();
+        after.steps.push(Step {
+            id: 0,
+            title,
+            done: false,
+        });
+        self.change_task(before, after, None);
     }
 
     fn notes_block(self: &Rc<Self>, task: &Task) -> (gtk::Box, gtk::TextView) {

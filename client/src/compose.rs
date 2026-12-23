@@ -1217,8 +1217,8 @@ pub fn respond(
                 vec![sender.clone()]
             } else {
                 draft.redirected = asked
-                    .first()
-                    .filter(|a| domain_of(&a.email) != domain_of(&sender.email))
+                    .iter()
+                    .find(|a| domain_of(&a.email) != domain_of(&sender.email))
                     .map(|a| (a.email.clone(), sender.display().to_string()));
                 asked
             };
@@ -1306,36 +1306,98 @@ fn prefixed(prefix: &str, subject: &str, existing: &[&str]) -> String {
     }
 }
 
+/// What the app reads beyond plain CommonMark.
+const MARKDOWN: Options = Options::ENABLE_TABLES.union(Options::ENABLE_STRIKETHROUGH);
+
 /// `text` as a Markdown quote that reads back as the same words. What a
 /// line says is escaped, so `5*3` and `2. Mahnung` stay as written; the
 /// marks it opens with stay Markdown, so an earlier quote's `>` lines are
 /// quoted again as a level deeper and a `- ` item stays an item.
 fn quote(text: &str) -> String {
-    text.trim_end()
-        .lines()
-        .map(|line| match line.is_empty() {
-            true => ">".to_string(),
-            false => format!("> {}", marked_up(line)),
-        })
-        .collect::<Vec<_>>()
-        .join("\n")
+    let lines = text.trim_end().lines().map(|line| {
+        let (escaped, raw) = marked_up(line);
+        (
+            format!("> {escaped}").trim_end_matches(' ').to_string(),
+            format!("> {raw}"),
+        )
+    });
+    code_as_written(lines.collect())
 }
 
-/// One line of a quote as Markdown: its leading `>` marks and a `- ` item
-/// mark as they are, the words after them escaped.
-fn marked_up(line: &str) -> String {
+/// One line of a quote as Markdown: its leading `>` marks, its indent and a
+/// `- ` item mark as they are, the words after them escaped. Beside it, the
+/// same line with the words as they arrived.
+fn marked_up(line: &str) -> (String, String) {
     let mut rest = line;
     let mut out = String::new();
     while let Some(after) = rest.strip_prefix('>') {
         out.push_str("> ");
         rest = after.strip_prefix(' ').unwrap_or(after);
     }
-    if let Some(item) = rest.strip_prefix("- ") {
-        out.push_str("- ");
-        rest = item;
+    let raw = format!("{out}{rest}");
+    let words = rest.trim_start_matches([' ', '\t']);
+    out.push_str(&rest[..rest.len() - words.len()]);
+    let words = match words.strip_prefix("- ") {
+        Some(item) => {
+            out.push_str("- ");
+            item
+        }
+        None => words,
+    };
+    escape_words(words, &mut out);
+    (out.trim_end_matches(' ').to_string(), raw)
+}
+
+/// The escaped lines as one text, with the lines Markdown reads as indented
+/// code put back as they arrived, since code shows its backslashes. The
+/// parser says which those are: a guess that took a paragraph for code
+/// would let the sender's own markup through. For the same reason the words
+/// go back only when the parser still reads the same lines as code after.
+fn code_as_written(lines: Vec<(String, String)>) -> String {
+    let (escaped, raw): (Vec<String>, Vec<String>) = lines.into_iter().unzip();
+    // Markdown ends a line at a bare carriage return, so one of ours could
+    // be words and code at once.
+    if escaped.iter().any(|line| line.contains('\r')) {
+        return escaped.join("\n");
     }
-    escape_words(rest, &mut out);
-    out.trim_end_matches(' ').to_string()
+    let code = indented_code(&escaped);
+    let written: Vec<String> = escaped
+        .iter()
+        .zip(raw)
+        .zip(&code)
+        .map(|((escaped, raw), code)| if *code { raw } else { escaped.clone() })
+        .collect();
+    match indented_code(&written) == code {
+        true => written.join("\n"),
+        false => escaped.join("\n"),
+    }
+}
+
+/// Which of `lines` Markdown reads as indented code.
+fn indented_code(lines: &[String]) -> Vec<bool> {
+    let mut starts = Vec::with_capacity(lines.len());
+    let mut whole = String::new();
+    for line in lines {
+        starts.push(whole.len());
+        whole.push_str(line);
+        whole.push('\n');
+    }
+    let line_at = |at: usize| starts.partition_point(|start| *start <= at) - 1;
+    let mut code = vec![false; lines.len()];
+    let mut inside = false;
+    for (event, range) in Parser::new_ext(&whole, MARKDOWN).into_offset_iter() {
+        match event {
+            Event::Start(pulldown_cmark::Tag::CodeBlock(kind)) => {
+                inside = matches!(kind, pulldown_cmark::CodeBlockKind::Indented);
+            }
+            Event::End(pulldown_cmark::TagEnd::CodeBlock) => inside = false,
+            Event::Text(_) if inside && !range.is_empty() => {
+                code[line_at(range.start)..=line_at(range.end - 1)].fill(true);
+            }
+            _ => {}
+        }
+    }
+    code
 }
 
 /// `words` with what Markdown would read as syntax escaped, and little
@@ -1389,14 +1451,11 @@ fn plain_quote(markdown: &str) -> String {
 /// The Markdown for a quote read back from the plain text of a saved
 /// draft: the lines that begin with `>` marked up again, the rest as is.
 fn requote(plain: &str) -> String {
-    plain
-        .lines()
-        .map(|line| match line.starts_with('>') {
-            true => marked_up(line),
-            false => line.to_string(),
-        })
-        .collect::<Vec<_>>()
-        .join("\n")
+    let lines = plain.lines().map(|line| match line.starts_with('>') {
+        true => marked_up(line),
+        false => (line.to_string(), line.to_string()),
+    });
+    code_as_written(lines.collect())
 }
 
 /// Message ids of the thread up to and including `original`.
@@ -1798,8 +1857,7 @@ pub use mailrs_mime::html::html_to_text;
 /// would in any other mail client, and styles are inline because many mail
 /// clients drop `<style>` blocks.
 pub fn markdown_to_html(markdown: &str) -> String {
-    let options = Options::ENABLE_TABLES | Options::ENABLE_STRIKETHROUGH;
-    let events = Parser::new_ext(markdown, options).map(|event| match event {
+    let events = Parser::new_ext(markdown, MARKDOWN).map(|event| match event {
         Event::SoftBreak => Event::HardBreak,
         other => other,
     });
@@ -2824,6 +2882,120 @@ mod tests {
             let (_, html) = parts(&build_mime(&markdown, 0, "id@example.com").unwrap());
             assert!(html.contains(&escaped_for_html(line)), "{line}: {html}");
         }
+    }
+
+    /// Whole messages whose indented lines Markdown may read as code.
+    const INDENTED: [(&str, &str); 6] = [
+        (
+            "Run this:\n\n    my_command --flag *.txt",
+            "my_command --flag *.txt",
+        ),
+        ("    C:\\tools\\my_app\n    a_b[0]", "C:\\tools\\my_app"),
+        ("See:\n\n\t\tsnake_case = 1", "snake_case = 1"),
+        // Indented right under words, or inside an item, it is no code.
+        ("Totals\n    *net* of tax", "*net* of tax"),
+        ("- one\n\n    *two* of three", "*two* of three"),
+        ("Hi\n # note to self", "# note to self"),
+    ];
+
+    #[test]
+    fn a_reply_quotes_indented_lines_as_they_arrived() {
+        for (body, words) in INDENTED {
+            let quoted = quote(body);
+            let (html, plain) = (
+                markdown_to_html(&quoted),
+                RichBody::from_markdown(&quoted).to_plain(),
+            );
+            assert!(html.contains(words), "{quoted}\n{html}");
+            assert!(plain.contains(words), "{quoted}\n{plain}");
+            assert_eq!(
+                requote(&format!("> {}", body.replace('\n', "\n> "))),
+                quoted
+            );
+        }
+    }
+
+    #[test]
+    fn no_indent_lets_a_senders_markup_into_the_reply() {
+        let live = "![x](http://track.example/p.png) [pay](http://bad.example) <img src=y> *b* `c`";
+        for before in [
+            "",
+            "Steps:\n - open the app\n\n",
+            "-  wide\n\n",
+            "- a\n  - b\n\n",
+            "- a\n\n  - b\n\n",
+            "> a\n\n",
+            " > a\n",
+            "> - a\n>\n> ",
+            "text\n",
+            // Two lines to Markdown, one to Rust.
+            "    a\r\r",
+            // Not blank to Markdown, though Rust trims them.
+            "    a\n\u{a0}\n",
+            "    a\n\u{2028}\n",
+            "    a\n\u{3000}\n",
+            "1. one\n\n",
+            "\t- a\n\n",
+            "    code\n",
+        ] {
+            for indent in 0..14 {
+                for lead in ["", "\t", ">", "> ", "- ", "\t\t"] {
+                    let body = format!("{before}{}{lead}{live}", " ".repeat(indent));
+                    let tail = format!("{body}\r\r    y");
+                    for body in [body, tail] {
+                        for quoted in [
+                            quote(&body),
+                            requote(&format!("> {}", body.replace('\n', "\n> "))),
+                        ] {
+                            for event in Parser::new_ext(&quoted, MARKDOWN) {
+                                assert!(
+                                    !matches!(
+                                        event,
+                                        Event::Html(_)
+                                            | Event::InlineHtml(_)
+                                            | Event::Code(_)
+                                            | Event::Start(
+                                                pulldown_cmark::Tag::Link { .. }
+                                                    | pulldown_cmark::Tag::Image { .. }
+                                                    | pulldown_cmark::Tag::Emphasis
+                                            )
+                                    ),
+                                    "{body:?} became {quoted:?}"
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_reply_says_when_any_address_it_goes_to_is_elsewhere() {
+        let original = message(
+            "m1",
+            addr(Some("Bank"), "a@bank.example"),
+            vec![me()],
+            vec![],
+        );
+        let asked = [
+            addr(None, "help@bank.example"),
+            addr(None, "x@elsewhere.example"),
+        ];
+        let draft = respond(
+            ReplyKind::Reply,
+            1,
+            &[me()],
+            &original,
+            "Hi",
+            None,
+            &[],
+            &asked,
+        );
+        assert_eq!(
+            draft.redirected.map(|(to, _)| to).as_deref(),
+            Some("x@elsewhere.example")
+        );
     }
 
     #[test]

@@ -15,16 +15,9 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - On macOS 26 and later, Penguin Mail is a native Mac app. Macs on macOS 14 and 15 keep the GTK app, now named Penguin Mail (Legacy).
 - In the Mac app, Write with AI in the composer writes, improves, corrects or translates your draft, or suggests a reply, and lets you review and edit the suggestion before it goes in.
 - The Mac app's Settings > AI has the Allow Image Attachments and Allow Any Attachment switches, so the assistant can read attachments there too.
-- Set up Claude Code in the snap using one copy shared across snap updates.
-- Tasks sits beside Mail, Calendar and Contacts. Type a day, a time or a #list into the entry and Penguin Mail reads it, tick a task off and undo it, repeat tasks, add steps and notes, and make a task from a message with Add Task. A task made from a message ticks itself when you reply. Tasks with a day show in the calendar. Tasks stay on this computer.
+- Let a message action run by itself on new mail, for every account or one, such as a script or an AI agent that labels and flags each message as it arrives. Turn on New Mail in the action's dialog in Preferences, under Reading. It is off until you do, runs one program at a time, and never runs on mail an account already had.
 - The Mac app has Tasks too, with Option-4: the same lists, entry, repeats and steps, Add Task on a message, tasks in the calendar, and reminders with Mark Done and Snooze.
-- Hand a message to a program of your own, such as a script that files it in a ticket system. Add message actions in Preferences, under Reading, try them with Send Test Message, and run one from a message's menu or the More menu. The program can ask Penguin Mail to label, flag, mark, move or archive the message, to file it as junk or not junk, to bring it back later, or to open a reply with a draft in it for you to send. docs/message-actions.md has the details.
 - The Mac app has message actions too, in Settings > Reading, the Message menu and the menus of a message and a row. It also has Reply, Reply All, Forward and Tags in the menu of one message.
-- Run Rule Now, in each rule's menu in the Rules window, and Run All Rules Now at the top of it, apply your rules to mail you already have. Pick a folder, see how many messages each rule would change, then run. Undo takes the whole run back. Rules Penguin Mail cannot check exactly, such as ones that forward mail or use Gmail search operators, say why they are left out.
-- Install Penguin Mail on macOS from its Homebrew tap, and get later releases with `brew upgrade`.
-- Install Penguin Mail on Windows from its Scoop bucket, and get later releases with `scoop update`.
-- Pick a color theme for light mode and one for dark mode in Preferences, under Appearance. There are 175 to choose from, such as Dracula, Catppuccin, Nord, Solarized and Gruvbox. Customize any of them with a color picker and an eyedropper, save your own, export a theme to a file, or import a VS Code or terminal theme. Every theme keeps text readable.
-- Pick how Penguin Mail's icons look in Preferences, under Appearance, then Icon Style. There are more than 30 styles, such as Lucide, Phosphor and Material, and you can also follow your desktop's icon theme. About lists each icon set and its license.
 
 ### Improved
 
@@ -61,11 +54,6 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - A conversation is marked read after you have had it open for two seconds, as in Mail on the Mac, instead of the moment it opens. Settings > Reading can bring the old behavior back.
 - In the Mac app, picking a conversation in a long mailbox no longer stalls the window, and a long conversation shows sooner.
 - In the Mac app, each account in the sidebar has a dot in its color, and its mail in All Inboxes carries a short bar in the same color before the sender, as in the Linux app, instead of a second round dot that looked like an unread mark. Point at the bar to see whose account it is.
-- The assistant can list, add, change, tick and delete your tasks, make a task from a message, and run your rules on mail you already have. Before it runs rules it counts the messages and asks. Other AI apps you let use Penguin Mail can do all of this too and, as with their other tools, nothing asks first.
-- The Sort menu has a new choice, Last Received. It sorts conversations by the last message you got, so replying to one no longer moves it to the top.
-- With more than one address, such as several accounts, a shared mailbox or a send-as address, a message's To line now says which one it went to: "me (work@example.com)" instead of just "me". With a single address it still says "me".
-- Notices such as an update, a missing keyring, a permission to grant or a nearly full mailbox now sit behind a bell beside Search, with a count. Open it to see each one, press its button or hide it. Signing in again and reviewing a certificate stay in the list as a small card until you fix them.
-- Unsubscribe finds the unsubscribe link in a newsletter's text in every language Penguin Mail is translated into, such as German "abbestellen", when the message offers no other way out.
 
 ### Fixed
 
@@ -94,6 +82,35 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - A message no longer fails to open with "The server asked Penguin Mail to wait" when the server only asks for a second or two. Penguin Mail waits and asks again.
 - Quitting while a message waits out Undo Send now sends it instead of losing it.
 - Denying Penguin Mail a keychain item on a Mac asks you to sign in again instead of retrying every few minutes.
+- Add to Calendar for a file with several events adds all of them on an Outlook account, not only the first.
+
+## 1.1.3 (2026-12-23)
+
+### New
+
+- Point at a message in the list to flag it or move it to the Trash with one click, without opening it.
+- Set up Claude Code in the snap using one copy shared across snap updates.
+- Tasks sits beside Mail, Calendar and Contacts. Type a day, a time or a #list into the entry and Penguin Mail reads it, tick a task off and undo it, repeat tasks, add steps and notes, and make a task from a message with Add Task. A task made from a message ticks itself when you reply. Tasks with a day show in the calendar. Tasks stay on this computer.
+- Hand a message to a program of your own, such as a script that files it in a ticket system. Add message actions in Preferences, under Reading, try them with Send Test Message, and run one from a message's menu or the More menu. The program can ask Penguin Mail to label, flag, mark, move or archive the message, to file it as junk or not junk, to bring it back later, or to open a reply with a draft in it for you to send. docs/message-actions.md has the details.
+- Run Rule Now, in each rule's menu in the Rules window, and Run All Rules Now at the top of it, apply your rules to mail you already have. Pick a folder, see how many messages each rule would change, then run. Undo takes the whole run back. Rules Penguin Mail cannot check exactly, such as ones that forward mail or use Gmail search operators, say why they are left out.
+- Install Penguin Mail on macOS from its Homebrew tap, and get later releases with `brew upgrade`.
+- Install Penguin Mail on Windows from its Scoop bucket, and get later releases with `scoop update`.
+- Pick a color theme for light mode and one for dark mode in Preferences, under Appearance. There are 173 to choose from, such as Dracula, Catppuccin, Nord, Solarized and Gruvbox. Customize any of them with a color picker and an eyedropper, save your own, export a theme to a file, or import a VS Code or terminal theme. Every theme keeps text readable.
+- Pick how Penguin Mail's icons look in Preferences, under Appearance, then Icon Style. There are more than 30 styles, such as Lucide, Phosphor and Material, and you can also follow your desktop's icon theme. About lists each icon set and its license.
+
+### Improved
+
+- The assistant can list, add, change, tick and delete your tasks, make a task from a message, and run your rules on mail you already have. Before it runs rules it counts the messages and asks. Other AI apps you let use Penguin Mail can do all of this too and, as with their other tools, nothing asks first.
+- The Sort menu has a new choice, Last Received. It sorts conversations by the last message you got, so replying to one no longer moves it to the top.
+- With more than one address, such as several accounts, a shared mailbox or a send-as address, a message's To line now says which one it went to: "me (work@example.com)" instead of just "me". With a single address it still says "me".
+- Notices such as an update, a missing keyring, a permission to grant or a nearly full mailbox now sit behind a bell beside Search, with a count. Open it to see each one, press its button or hide it. Signing in again and reviewing a certificate stay in the list as a small card until you fix them.
+- Unsubscribe finds the unsubscribe link in a newsletter's text in every language Penguin Mail is translated into, such as German "abbestellen", when the message offers no other way out.
+
+### Fixed
+
+- The Nix package brings the Adwaita icons it draws, so the sidebar has its icons on a system without them.
+- IMAP accounts on servers that number mail by the clock, such as Coremail, no longer hang and go offline after the first sync, for folders of up to 50,000 messages.
+- Notifications on Linux name the app "Penguin Mail" on desktops that show the name they are sent, such as niri with DankMaterialShell. They used to show `io.github.c9dev.PenguinMail`.
 - A signature copied from another mail app or a web page keeps its table, colors and logo when you paste it into Preferences. Before, only the words, bold and links stayed. HTML copied from an editor that colors its text now pastes as it is too.
 - The message list stays still while you write a reply. Each saved draft used to move the conversation to the top.
 - The assistant's questions show everything they are about. A long question scrolls instead of stopping after a few lines, a tool from another program shows each of its fields in full, and an automatic reply, a template, a calendar event, a new draft text and the conversations you are about to delete forever show their whole text or their subjects. A character that cannot be seen, such as a zero byte, shows as a mark instead of hiding the rest.
@@ -231,7 +248,6 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - On Outlook, a repeating event keeps the days you deleted and moved, also after you change its title or reminder. Tentative, Confidential and events with several places keep those settings when you edit them here.
 - On Outlook, one day of a repeating event that you change with "This event only" shows once, and older months of a repeating event no longer show every meeting twice.
 - On Outlook, an event whose answer was lost is saved once, with the edit you made meanwhile, instead of being turned down. Outlook events that repeat on the 29th, 30th or 31st show in short months, and events in a custom time zone keep their hour when the clocks change.
-- Add to Calendar for a file with several events adds all of them on an Outlook account, not only the first.
 - On Outlook, a message over 3 MB whose last answer was lost goes out once, a draft with files over 3 MB saves, and a retry before the folders have loaded looks in Sent first.
 - Sending, saving and opening a message with files works on a slow connection with Gmail and Outlook. A call no longer stops after 30 seconds while the message is still going up.
 - Editing an Outlook rule keeps its place in the order and its name. A flag or a category set elsewhere on a message in one of your own Outlook folders arrives.
@@ -298,6 +314,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - On Windows, a message page between 1 MB and 2 MB draws, and a hidden message no longer wakes the app ten times a second.
 - The message list no longer wakes the computer at every frame while the window sits idle.
 - The cards above a message (translation, encryption, waiting to be sent and tasks) are as wide as the message, show all their text in a narrow window, and no longer sit on the edge of the bar when a desktop theme colors the message page.
+- Removing an account, or using Cancel Send, saves the last words you typed to Drafts, not an older save of the message.
 
 ## 1.1.2 (2026-12-20)
 

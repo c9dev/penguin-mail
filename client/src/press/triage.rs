@@ -18,7 +18,7 @@ use crate::open_thread::OpenThread;
 /// What a mail button does, once the mailbox and the targets' own marks
 /// are known.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) enum Decision {
+pub(crate) enum Decision {
     /// Labels, which Undo puts back.
     Triage(TriageAction),
     /// Flag in the colour last chosen, or take the flag off.
@@ -49,7 +49,7 @@ pub struct Marks {
 }
 
 impl Marks {
-    pub(super) fn from_row(row: &ThreadSummary) -> Marks {
+    pub(crate) fn from_row(row: &ThreadSummary) -> Marks {
         Marks {
             unread: row.unread,
             flagged: row.starred,
@@ -68,7 +68,7 @@ impl Marks {
 /// an action that changes no mail. `erases` says whether the server of
 /// some account the mail belongs to can delete it for good; where none
 /// can, Delete in the Trash has nothing left to do.
-pub(super) fn decide(
+pub(crate) fn decide(
     action: &Action,
     mailbox: &Mailbox,
     marks: Marks,

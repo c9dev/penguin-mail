@@ -52,6 +52,9 @@ fn input(was: Option<&str>, name: &str, command: &str) -> MessageActionInput {
         was: was.map(str::to_string),
         name: name.into(),
         command: command.into(),
+        in_menus: true,
+        on_new_mail: false,
+        accounts: Vec::new(),
     }
 }
 

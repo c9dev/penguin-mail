@@ -1794,6 +1794,46 @@ async fn a_create_retried_after_a_lost_answer_updates_the_event_it_made() {
     );
 }
 
+/// The same with a Teams meeting asked for: the duplicate is no refusal of
+/// the meeting, under either status Graph gives it.
+#[tokio::test]
+async fn a_teams_create_retried_after_a_lost_answer_keeps_its_meeting() {
+    for conflicts in [false, true] {
+        let h = outlook().await;
+        h.fake.with(|s| s.duplicate_conflicts = conflicts);
+        let calendar = h.sync.services().calendar.clone().unwrap();
+        let event = Event {
+            calendar: "cal-1".into(),
+            id: "pmlost".into(),
+            uid: "lost@penguin".into(),
+            title: "Planning".into(),
+            start: millis("2026-10-06T12:00:00Z"),
+            end: millis("2026-10-06T13:00:00Z"),
+            zone: "UTC".into(),
+            busy: true,
+            teams_request: true,
+            guests: vec![mailrs_domain::calendar::Guest {
+                email: "ana@example.com".into(),
+                ..Default::default()
+            }],
+            ..Event::default()
+        };
+        let mut last = None;
+        for _ in 0..2 {
+            last = Some(
+                calendar
+                    .put_event(&event, None, true, Notify::Guests)
+                    .await
+                    .unwrap(),
+            );
+        }
+        let made = last.unwrap();
+        assert!(!made.teams_refused, "409: {conflicts}");
+        assert!(made.conference.is_some(), "409: {conflicts}");
+        assert_eq!(h.fake.with(|s| s.events.len()), 1);
+    }
+}
+
 /// Graph takes a calendar view of five years at most: the first read of a
 /// copy that went back six years asks for nothing longer, and the older
 /// months come in views of their own.

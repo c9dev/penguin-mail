@@ -878,14 +878,21 @@ impl<G: GraphApi> CalendarService for Microsoft<G> {
         let mut body = self.body_of(event, create)?;
         let mut teams_refused = false;
         let written = if create {
+            let is_duplicate = |made: &Result<GraphEvent, GraphError>| {
+                matches!(made, Err(GraphError::Http { code, .. })
+                    if code.eq_ignore_ascii_case("ErrorDuplicateTransactionId"))
+            };
             let mut made = self.graph().create_event(calendar, &body).await;
             // A tenant that turned Teams off answers 400 or 403. The event
             // still matters more than its meeting, so send it once more
-            // without the meeting fields.
-            if matches!(
-                made,
-                Err(GraphError::AccessDenied { .. } | GraphError::Http { status: 400, .. })
-            ) && let Some(map) = body.as_object_mut()
+            // without the meeting fields. A duplicate is no such refusal: the
+            // event is there, meeting and all.
+            if !is_duplicate(&made)
+                && matches!(
+                    made,
+                    Err(GraphError::AccessDenied { .. } | GraphError::Http { status: 400, .. })
+                )
+                && let Some(map) = body.as_object_mut()
                 && map.remove("isOnlineMeeting").is_some()
             {
                 map.remove("onlineMeetingProvider");
@@ -895,8 +902,7 @@ impl<G: GraphApi> CalendarService for Microsoft<G> {
             // The answer to an earlier try was lost: Graph refuses the same
             // `transactionId` and the event is there under our UID, so the
             // body goes as a change of it.
-            if matches!(&made, Err(GraphError::Http { status: 400, code, .. })
-                if code.eq_ignore_ascii_case("ErrorDuplicateTransactionId"))
+            if is_duplicate(&made)
                 && !event.uid.is_empty()
                 && let Some((_, known)) = self.known_by_uid(calendar, &event.uid).await?
             {

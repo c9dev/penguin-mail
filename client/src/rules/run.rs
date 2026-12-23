@@ -126,7 +126,7 @@ pub fn page(
             };
             RuleRow {
                 id: filter.id.clone(),
-                run_blocked: super::why_not_run(filter),
+                run_blocked: super::why_not_run(filter, list.gmail),
                 options_name: fill(&gettext("Options for the rule for {mail}"), &[("mail", &criteria)]),
                 edit_name: fill(&gettext("Edit the rule for {mail}"), &[("mail", &criteria)]),
                 delete_name: fill(&gettext("Delete the rule for {mail}"), &[("mail", &criteria)]),
@@ -428,6 +428,7 @@ mod tests {
             rules,
             elsewhere: vec![],
             place: RulesPlace::ThisComputer,
+            gmail: false,
             here: vec![],
             waiting: false,
         }

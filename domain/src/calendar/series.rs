@@ -384,7 +384,10 @@ fn split(
         .filter(|at| *at >= cut)
         .map(|at| shift.apply(at))
         .collect();
-    rules.extend(exdate_line(series, &deleted));
+    // One event that no longer repeats has no other dates to leave out.
+    if !rules.is_empty() {
+        rules.extend(exdate_line(series, &deleted));
+    }
     let new = Event {
         id: new_id.to_string(),
         uid: String::new(),
@@ -1714,6 +1717,35 @@ mod tests {
                 (4, 10)
             ]
         );
+    }
+
+    #[test]
+    fn following_that_stops_repeating_leaves_one_plain_event() {
+        let series = standup(&[
+            "RRULE:FREQ=DAILY",
+            "EXDATE;TZID=Europe/Lisbon:20260926T090000",
+        ]);
+        let cancelled = Event {
+            id: "standup_20260928T080000Z".into(),
+            series: Some("standup".into()),
+            original_start: Some(lisbon(9, 28, 9, 0)),
+            status: Status::Cancelled,
+            rules: Vec::new(),
+            ..series.clone()
+        };
+        let once = Event {
+            rules: Vec::new(),
+            ..moved(&series, thursday(), 1)
+        };
+        let steps = change(
+            &series,
+            &[cancelled],
+            thursday(),
+            once,
+            RepeatScope::Following,
+            "pmnew",
+        );
+        assert_eq!(saved(&steps)[1].rules, Vec::<String>::new());
     }
 
     #[test]

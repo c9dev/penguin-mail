@@ -126,10 +126,15 @@ impl List {
 
     fn row(self: &Rc<Self>, action: &MessageAction) -> adw::ActionRow {
         let command = form::command_line(action);
+        // What runs with nobody pressing anything is said in the list.
+        let said = match words::new_mail_in_words(action) {
+            Some(words) => format!("{command}\n{words}"),
+            None => command,
+        };
         let row = adw::ActionRow::builder()
             .title(glib::markup_escape_text(&action.name))
-            .subtitle(glib::markup_escape_text(&command))
-            .subtitle_lines(2)
+            .subtitle(glib::markup_escape_text(&said))
+            .subtitle_lines(3)
             .build();
         // On and off in the list, as a webhook's Active box is, so pausing
         // an action keeps it whole for later.
@@ -276,6 +281,49 @@ fn editor(
     group.add(&name);
     group.add(&command);
 
+    // What hands the program a message. New mail is off until the person
+    // turns it on.
+    let typed = form::Typed::of(saved.as_ref());
+    let runs_on = words::runs_on();
+    let events = adw::PreferencesGroup::builder()
+        .title(&runs_on.title)
+        .build();
+    let in_menus = adw::SwitchRow::builder()
+        .title(&runs_on.menus)
+        .subtitle(&runs_on.menus_detail)
+        .active(typed.in_menus)
+        .build();
+    let on_new_mail = adw::SwitchRow::builder()
+        .title(&runs_on.new_mail)
+        .subtitle(&runs_on.new_mail_detail)
+        .active(typed.on_new_mail)
+        .build();
+    let addresses: Vec<String> = app
+        .mail_accounts()
+        .into_iter()
+        .map(|account| account.email)
+        .collect();
+    let (choices, chosen) = form::account_choices(&addresses, &typed.accounts);
+    let labels: Vec<&str> = choices.iter().map(|choice| choice.label.as_str()).collect();
+    let accounts = adw::ComboRow::builder()
+        .title(&runs_on.accounts)
+        .model(&gtk::StringList::new(&labels))
+        .selected(chosen as u32)
+        .build();
+    events.add(&in_menus);
+    events.add(&on_new_mail);
+    events.add(&accounts);
+    let caution = runs_on.caution;
+    let (shown, said) = (accounts.downgrade(), events.downgrade());
+    let explain = move |row: &adw::SwitchRow| {
+        if let (Some(accounts), Some(group)) = (shown.upgrade(), said.upgrade()) {
+            accounts.set_visible(row.is_active());
+            group.set_description(row.is_active().then_some(caution.as_str()));
+        }
+    };
+    explain(&on_new_mail);
+    on_new_mail.connect_active_notify(explain);
+
     // A test delivery, as webhooks offer: it runs the command as typed,
     // saved or not, and changes nothing.
     let trial = adw::PreferencesGroup::builder()
@@ -303,6 +351,7 @@ fn editor(
 
     let page = adw::PreferencesPage::new();
     page.add(&group);
+    page.add(&events);
     page.add(&trial);
     let toasts = adw::ToastOverlay::new();
     toasts.set_child(Some(&page));
@@ -331,7 +380,7 @@ fn editor(
             gettext("Add Action")
         })
         .content_width(560)
-        .content_height(440)
+        .content_height(640)
         .child(&toolbar)
         .build();
 
@@ -343,6 +392,12 @@ fn editor(
             was: kept.clone(),
             name: name.text().to_string(),
             command: command.text().to_string(),
+            in_menus: in_menus.is_active(),
+            on_new_mail: on_new_mail.is_active(),
+            accounts: choices
+                .get(accounts.selected() as usize)
+                .map(|choice| choice.accounts.clone())
+                .unwrap_or_default(),
         };
         let app = weak.upgrade();
         let saved = app.as_ref().map(|app| app.settings());

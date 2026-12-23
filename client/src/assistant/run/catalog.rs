@@ -527,7 +527,7 @@ pub(super) fn catalog<A: Accounts>() -> Vec<MailTool<A>> {
         MailTool {
             name: "run_rules",
             label: || gettext("Running rules"),
-            description: "Runs an account's rules over mail already stored on this computer, as Run Rule Now does; otherwise rules only see new mail. Runs every rule that can run, or only those named in `rules`. Set preview to count what would change without changing it. The user approves the run first. undo takes it back one step at a time, undo_steps in all.",
+            description: "Runs an account's rules over mail already stored on this computer, as Run Rule Now does; otherwise rules only see new mail. Runs every rule that can run, or only those named in `rules`. Set preview to count what would change without changing it. The user approves it first.",
             input: || {
                 json!({
                     "account": account("The account."),

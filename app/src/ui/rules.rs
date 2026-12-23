@@ -327,7 +327,7 @@ impl Rules {
                     gettext("Made elsewhere. Change it where you made it."),
                 )));
                 row.set_activatable(false);
-                row.add_suffix(&self.run_menu(&filter));
+                row.add_suffix(&self.run_menu(&filter, list.gmail));
                 row.add_suffix(&gtk::Image::from_icon_name("changes-prevent-symbolic"));
                 self.list.add(&row);
                 self.shown.borrow_mut().push(row.upcast());
@@ -395,7 +395,7 @@ impl Rules {
                     rules.delete(id);
                 }
             });
-            row.add_suffix(&self.run_menu(&filter));
+            row.add_suffix(&self.run_menu(&filter, list.gmail));
             row.add_suffix(&delete);
             row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
             self.list.add(&row);

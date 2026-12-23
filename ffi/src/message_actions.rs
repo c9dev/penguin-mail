@@ -62,6 +62,16 @@ pub struct MessageActionInput {
     pub was: Option<String>,
     pub name: String,
     pub command: String,
+    /// The Message Menus switch.
+    #[uniffi(default = true)]
+    pub in_menus: bool,
+    /// The New Mail switch.
+    #[uniffi(default = false)]
+    pub on_new_mail: bool,
+    /// The addresses the chosen Accounts row stands for, none for every
+    /// account.
+    #[uniffi(default = [])]
+    pub accounts: Vec<String>,
 }
 
 /// What pressing Send Test Message came to.
@@ -93,6 +103,9 @@ impl From<MessageActionInput> for form::Typed {
             was: input.was,
             name: input.name,
             command: input.command,
+            in_menus: input.in_menus,
+            on_new_mail: input.on_new_mail,
+            accounts: input.accounts,
         }
     }
 }

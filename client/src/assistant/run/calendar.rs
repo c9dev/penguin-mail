@@ -718,7 +718,8 @@ impl<A: Accounts> Tools<A> {
         }
         let from = edit.start.unwrap_or(asked.start);
         let to = edit.end.unwrap_or(from + (asked.end - asked.start));
-        if to <= from {
+        // An event with no length keeps none when only its start or words change.
+        if end.is_some() && to <= from {
             return Err("The event must end after it starts.".into());
         }
         let question = format!("{question}\n\n{}", changes.join("\n"));

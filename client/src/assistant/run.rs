@@ -1583,7 +1583,7 @@ impl<A: Accounts> Tools<A> {
                     "then": describe_action(&f.action, |id| {
                         labels.iter().find(|l| l.id == id).map(|l| l.name.clone())
                     }),
-                    "cannot_run_now": crate::rules::why_not_run(f),
+                    "cannot_run_now": crate::rules::why_not_run(f, list.gmail),
                 })).collect::<Vec<_>>(),
             })),
             Ok(Permitted::NeedsPermission) => Err(self.needs_permission(&account)),
@@ -1703,11 +1703,11 @@ impl<A: Accounts> Tools<A> {
                 (self.set_of(account_id, &label.id), label.name.clone())
             }
         };
-        let mut rules = match self
+        let (mut rules, gmail) = match self
             .call(async move { settings.rule_list(account_id).await })
             .await?
         {
-            Permitted::Done(list) => list.rules,
+            Permitted::Done(list) => (list.rules, list.gmail),
             Permitted::NeedsPermission => return Err(self.needs_permission(&account)),
         };
         if let Some(wanted) = input.get("rules").and_then(Value::as_array) {
@@ -1722,9 +1722,9 @@ impl<A: Accounts> Tools<A> {
             }
             rules.retain(|r| r.id.as_deref().is_some_and(|id| wanted.contains(&id)));
         }
-        let left_out: Vec<Value> = rules
+        let mut left_out: Vec<Value> = rules
             .iter()
-            .filter_map(|r| Some(json!({"id": r.id, "why": crate::rules::why_not_run(r)?})))
+            .filter_map(|r| Some(json!({"id": r.id, "why": crate::rules::why_not_run(r, gmail)?})))
             .collect();
         let engine = Arc::clone(&self.modules.rules);
         let plan = self
@@ -1747,6 +1747,11 @@ impl<A: Accounts> Tools<A> {
                 "messages": p.targets.len(),
             })).collect::<Vec<_>>(),
         });
+        // The engine also leaves out what this account cannot carry out.
+        let unsupported = plan.left_out.saturating_sub(left_out.len());
+        if unsupported > 0 {
+            left_out.push(json!({"count": unsupported, "why": "This account cannot do what the rule does to mail in this place."}));
+        }
         if !left_out.is_empty() {
             told["left_out"] = json!(left_out);
         }

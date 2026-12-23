@@ -99,6 +99,15 @@ mod imp {
         /// The list item that holds the row, so the list can ask which
         /// position the focused row shows.
         pub item: glib::WeakRef<gtk::ListItem>,
+        /// The end of the sender's line: the flag and the date, with the
+        /// buttons over them.
+        pub end: OnceCell<gtk::Overlay>,
+        /// Fades the one into the other, once a pointer came by.
+        pub fade: OnceCell<adw::TimedAnimation>,
+        /// Move to Trash and Flag, which show while the pointer is over
+        /// the row (`show_buttons`).
+        pub trash_button: OnceCell<gtk::Button>,
+        pub flag_button: OnceCell<gtk::Button>,
     }
 
     #[glib::object_subclass]
@@ -196,14 +205,38 @@ mod imp {
                     .build(),
             );
             held.append(&gtk::Label::new(Some(&gettext("On the server"))));
+            let when = gtk::Box::builder()
+                .spacing(6)
+                .halign(gtk::Align::End)
+                .build();
+            when.append(&star);
+            when.append(&date);
+            let trash_button = row_button("user-trash-symbolic", &gettext("Move to Trash"));
+            trash_button.add_css_class("trash");
+            let flag_button = row_button("penguin-mail-flag-outline-symbolic", &gettext("Flag"));
+            let buttons = gtk::Box::builder()
+                .spacing(2)
+                .halign(gtk::Align::End)
+                .valign(gtk::Align::Center)
+                .css_classes(["row-buttons"])
+                .visible(false)
+                .build();
+            buttons.append(&trash_button);
+            buttons.append(&flag_button);
+            // Never narrower than the buttons (style.css), so nothing in the
+            // row moves when they take the date's place.
+            let end = gtk::Overlay::builder()
+                .child(&when)
+                .css_classes(["row-end"])
+                .build();
+            end.add_overlay(&buttons);
             for widget in [
                 account.upcast_ref::<gtk::Widget>(),
                 vip.upcast_ref(),
                 sender.upcast_ref(),
                 clip.upcast_ref(),
                 mute.upcast_ref(),
-                star.upcast_ref(),
-                date.upcast_ref(),
+                end.upcast_ref(),
                 held.upcast_ref(),
             ] {
                 top.append(widget);
@@ -287,6 +320,9 @@ mod imp {
             let _ = self.snippet.set(snippet);
             let _ = self.held.set(held);
             let _ = self.note.set(note);
+            let _ = self.end.set(end);
+            let _ = self.trash_button.set(trash_button);
+            let _ = self.flag_button.set(flag_button);
         }
     }
 
@@ -300,6 +336,22 @@ mod imp {
             .width_chars(1)
             .css_classes([class])
             .build()
+    }
+
+    /// A small flat button that shows with the pointer. It takes no
+    /// focus, so the list stays one Tab stop; the keys and the row's menu
+    /// do the same things.
+    fn row_button(icon: &str, said: &str) -> gtk::Button {
+        let button = gtk::Button::builder()
+            .icon_name(icon)
+            .tooltip_text(said)
+            .focusable(false)
+            .focus_on_click(false)
+            .valign(gtk::Align::Center)
+            .css_classes(["flat", "row-button"])
+            .build();
+        button.update_property(&[gtk::accessible::Property::Label(said)]);
+        button
     }
 
     fn marker(icon: &str) -> gtk::Image {
@@ -397,6 +449,11 @@ fn with_booking(thread: &ThreadSummary, described: String) -> String {
 /// whole row for `None`.
 pub type OpenMenu = Rc<dyn Fn(Option<(f64, f64)>)>;
 
+/// How long the date takes to fade into the buttons, and back.
+const FADE_MS: u32 = 160;
+
+pub use mailrs_client::press::row_buttons::{RowButton, RowButtons};
+
 /// What a row shows where a face goes: nothing while contacts are off,
 /// the contact's photo, or their initials.
 pub enum Avatar<'a> {
@@ -426,6 +483,83 @@ impl ThreadRow {
     pub fn position(&self) -> Option<u32> {
         let position = self.imp().item.upgrade()?.position();
         (position != gtk::INVALID_LIST_POSITION).then_some(position)
+    }
+
+    /// The row's Move to Trash and Flag buttons, which the list wires to
+    /// the row they sit on.
+    pub fn buttons(&self) -> (gtk::Button, gtk::Button) {
+        let imp = self.imp();
+        (
+            imp.trash_button.get().expect("trash button exists").clone(),
+            imp.flag_button.get().expect("flag button exists").clone(),
+        )
+    }
+
+    /// Shows the buttons `offered` in the date's place, or the date when
+    /// there are none. With `fade` one fades into the other, from wherever
+    /// an earlier fade had got to.
+    pub fn show_buttons(&self, offered: RowButtons, fade: bool) {
+        let RowButtons { trash, flag } = offered;
+        let on = trash || flag;
+        let Some(buttons) = self.row_buttons() else {
+            return;
+        };
+        if on {
+            let (trash_button, flag_button) = self.buttons();
+            trash_button.set_visible(trash);
+            flag_button.set_visible(flag);
+        }
+        // On their way out they take no more clicks.
+        buttons.set_can_target(on);
+        let to = f64::from(on);
+        let animation = self.imp().fade.get();
+        // Every move of the pointer comes through here; a fade on its way
+        // runs on.
+        if animation.map_or(0.0, |a| a.value_to()) == to {
+            return;
+        }
+        let animation = animation.cloned().unwrap_or_else(|| self.new_fade());
+        let from = match buttons.is_visible() {
+            true => buttons.opacity(),
+            false => 0.0,
+        };
+        animation.set_value_from(from);
+        animation.set_value_to(to);
+        if on {
+            buttons.set_opacity(from);
+            buttons.set_visible(true);
+        }
+        animation.reset();
+        animation.play();
+        if !fade {
+            animation.skip();
+        }
+    }
+
+    /// The box the two buttons sit in.
+    fn row_buttons(&self) -> Option<gtk::Widget> {
+        self.imp().trash_button.get()?.parent()
+    }
+
+    fn new_fade(&self) -> adw::TimedAnimation {
+        let weak = self.downgrade();
+        let target = adw::CallbackAnimationTarget::new(move |shown| {
+            let Some(row) = weak.upgrade() else { return };
+            let when = row.imp().end.get().and_then(|end| end.child());
+            if let (Some(when), Some(buttons)) = (when, row.row_buttons()) {
+                when.set_opacity(1.0 - shown);
+                buttons.set_opacity(shown);
+                // Gone, they are nothing a screen reader could find.
+                buttons.set_visible(shown > 0.0 || buttons.can_target());
+            }
+        });
+        let fade = adw::TimedAnimation::builder()
+            .widget(self)
+            .duration(FADE_MS)
+            .easing(adw::Easing::EaseOutCubic)
+            .target(&target)
+            .build();
+        self.imp().fade.get_or_init(|| fade).clone()
     }
 
     /// Opens the row's menu over the row, and says whether it has one.
@@ -624,7 +758,10 @@ impl ThreadRow {
         imp.floor.replace(address_floor_markup(&name, email));
         let date = get(&imp.date);
         // A Send Later row's preview says when it goes.
-        date.set_visible(!thread.scheduled);
+        imp.end
+            .get()
+            .expect("end of the line exists")
+            .set_visible(!thread.scheduled);
         imp.held
             .get()
             .expect("held chip exists")
@@ -668,6 +805,23 @@ impl ThreadRow {
                 flag.remove_css_class(class);
             }
             flag.add_css_class(wanted);
+        }
+        let button = self.buttons().1;
+        let said = match thread.starred {
+            true => gettext("Unflag"),
+            false => gettext("Flag"),
+        };
+        button.set_icon_name(match thread.starred {
+            true => "penguin-mail-flag-symbolic",
+            false => "penguin-mail-flag-outline-symbolic",
+        });
+        button.set_tooltip_text(Some(&said));
+        button.update_property(&[gtk::accessible::Property::Label(&said)]);
+        for class in FLAG_CLASSES {
+            button.remove_css_class(class);
+        }
+        if thread.starred {
+            button.add_css_class(wanted);
         }
         imp.clip
             .get()
@@ -1058,6 +1212,31 @@ pub(crate) fn check_appearance() {
     );
     assert!(imp.snippet.get().unwrap().is_visible());
     assert!(imp.sender.get().unwrap().tooltip_text().is_none());
+
+    // The buttons under the pointer: none until asked for, never a Tab
+    // stop, in the date's place, and the flag says what it will do.
+    let (trash, flag) = row.buttons();
+    let (end, buttons) = (imp.end.get().unwrap(), row.row_buttons().unwrap());
+    let when = end.child().unwrap();
+    assert!(!buttons.is_visible());
+    assert!(!trash.is_focusable() && !flag.is_focusable());
+    let only_flag = RowButtons {
+        trash: false,
+        flag: true,
+    };
+    row.show_buttons(only_flag, false);
+    assert!(flag.is_visible() && !trash.is_visible());
+    assert_eq!((when.opacity(), buttons.opacity()), (0.0, 1.0));
+    assert!(buttons.can_target());
+    row.show_buttons(RowButtons::default(), false);
+    assert_eq!((when.opacity(), buttons.is_visible()), (1.0, false));
+    let mut thread = thread;
+    for (starred, said) in [(true, "Unflag"), (false, "Flag")] {
+        thread.starred = starred;
+        row.bind(&thread, false, false, Avatar::Hidden, false);
+        assert_eq!(flag.tooltip_text().as_deref(), Some(said));
+        assert_eq!(flag.has_css_class("flag-red"), starred);
+    }
 }
 
 #[cfg(test)]

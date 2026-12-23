@@ -22,6 +22,10 @@ pub enum BackendError {
     NeedsReauth,
     #[error("network error: {0}")]
     Offline(String),
+    /// The server answered with trouble of its own, such as a 500. It may
+    /// pass, as being offline does, but the server did see the request.
+    #[error("network error: {0}")]
+    ServerFault(String),
     /// Too many calls; the server may say how long to wait. The words do
     /// not name a provider, because Microsoft, IMAP, JMAP, POP3 and CalDAV
     /// report the same kind. `SyncError::for_person` names the account
@@ -90,6 +94,7 @@ impl BackendError {
     pub fn is_transient(&self) -> bool {
         match self {
             BackendError::Offline(_)
+            | BackendError::ServerFault(_)
             | BackendError::RateLimited(_)
             | BackendError::DownloadLimit
             | BackendError::IncompleteBody => true,

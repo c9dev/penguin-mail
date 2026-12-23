@@ -6,7 +6,7 @@ use chrono::NaiveDate;
 use mailrs_domain::EpochMillis;
 use mailrs_domain::translate::{fill, fill_plural, gettext};
 use mailrs_store::Result;
-use mailrs_store::tasks::{self as store, Field, List, Task};
+use mailrs_store::tasks::{self as store, List, Task};
 use rusqlite::Connection;
 
 use super::{Done, Undo, list_for, page, repeat, words};
@@ -43,10 +43,11 @@ pub fn make(conn: &Connection, mut task: Task) -> Result<Said> {
 
 /// Writes the fields in which `after` differs from `before`, and returns
 /// the step that puts only those back, so a note typed or a tick made since
-/// is never lost.
+/// is never lost. Undo also puts back what a new date, reminder or repeat
+/// cleared.
 pub fn edit(conn: &Connection, before: &Task, after: &Task) -> Result<Undo> {
     store::set(conn, after.id, &store::diff(before, after))?;
-    Ok(Undo::Set(after.id, store::diff(after, before)))
+    Ok(Undo::Set(after.id, store::undo(before, after)))
 }
 
 /// Moves `task` to `due`.
@@ -68,8 +69,9 @@ pub fn move_to(
 pub fn all_to_today(conn: &Connection, late: &[Task], today: NaiveDate) -> Result<Said> {
     let mut undo = Vec::new();
     for task in late {
-        store::set(conn, task.id, &[Field::Due(Some(today))])?;
-        undo.push(Undo::Set(task.id, vec![Field::Due(task.due)]));
+        let mut after = task.clone();
+        after.due = Some(today);
+        undo.push(edit(conn, task, &after)?);
     }
     Ok(Said {
         words: fill_plural(

@@ -4,6 +4,7 @@
 
 mod entry;
 mod filters;
+mod pointed;
 mod pull;
 mod sort;
 
@@ -19,7 +20,7 @@ use mailrs_client::press::aftermath::covers;
 use mailrs_domain::{AccountId, Target, ThreadSummary};
 
 use super::sidebar::DRAG_MAIL;
-use super::thread_row::{Avatar, OpenMenu, ThreadRow};
+use super::thread_row::{Avatar, OpenMenu, RowButton, RowButtons, ThreadRow};
 use crate::logos::Logos;
 use crate::photos::ContactPhotos;
 use mailrs_client::diff::splice;
@@ -183,6 +184,8 @@ pub struct ThreadList {
     /// The menu a right click on a row opens. It has no model until the
     /// window hands over the conversation's own through `set_row_menu`.
     row_popover: gtk::PopoverMenu,
+    /// The row under the pointer and the buttons it shows.
+    pointed: Rc<pointed::Pointed>,
 }
 
 impl ThreadList {
@@ -204,6 +207,8 @@ impl ThreadList {
         let making = Rc::clone(&made);
         let (all, drag_rows, picked) = (Rc::clone(&rows), Rc::clone(&dragged), selection.clone());
         let menu = row_popover.clone();
+        let pointed = Rc::new(pointed::Pointed::new(Rc::clone(&rows)));
+        let (row_acts, redrawn) = (pointed.acts(), Rc::clone(&pointed));
         factory.connect_setup(move |_, item| {
             let item = item
                 .downcast_ref::<gtk::ListItem>()
@@ -212,6 +217,7 @@ impl ThreadList {
             row.set_item(item);
             making.borrow_mut().push(row.downgrade());
             context_menu(&row, item, &picked, &menu);
+            pointed::wire(&row, &all, &row_acts);
             // Dragging a selected row takes the whole selection along.
             let source = gtk::DragSource::new();
             source.set_actions(gdk::DragAction::MOVE);
@@ -331,6 +337,7 @@ impl ThreadList {
             row.set_task(task);
             row.set_list_width(row_width.get());
             row.set_appearance(&thread, lines, density, bold, bold_senders);
+            redrawn.drawn(&row, &thread);
         });
         let binds = Rc::clone(&bind);
         factory.connect_bind(move |_, item| {
@@ -356,6 +363,8 @@ impl ThreadList {
             .vexpand(true)
             .child(&view)
             .build();
+        // The scroller gives the list the position it follows.
+        pointed.follow(&view);
         // A compact row sizes its sender from the list's width, one width
         // for every row, so the rows tell the list's width to the rows made.
         // The scroller's adjustment says when that width changes, which a
@@ -559,6 +568,7 @@ impl ThreadList {
             muted: Cell::new(false),
             navigation: RefCell::new(Navigation::default()),
             row_popover,
+            pointed,
         });
         // A row's date says "Yesterday", a weekday or a date only for
         // the day it was drawn. A list left open past midnight redraws its
@@ -1015,6 +1025,7 @@ impl ThreadList {
                 }
             }
         }
+        self.pointed.look_again();
         self.reselect(&keys);
         self.navigation.borrow_mut().position = self.single_position();
         self.muted.set(false);
@@ -1336,6 +1347,16 @@ impl ThreadList {
         });
     }
 
+    /// Asks `offers` which buttons a row shows under the pointer, and
+    /// runs `press` with the row whose button was clicked.
+    pub fn connect_row_buttons(
+        &self,
+        offers: impl Fn(&ThreadSummary) -> RowButtons + 'static,
+        press: impl Fn(&ThreadSummary, RowButton) + 'static,
+    ) {
+        self.pointed.connect(offers, press);
+    }
+
     /// The rows of the last drag.
     pub fn dragged(&self) -> Vec<Row> {
         self.dragged.borrow().clone()
@@ -1445,6 +1466,13 @@ fn land_on_selection(view: &gtk::ListView, selection: &gtk::MultiSelection) {
     press.set_propagation_phase(gtk::PropagationPhase::Capture);
     let held = Rc::clone(&pressed);
     press.connect_pressed(move |_, _, _, _| held.set(true));
+    // A press on a row's button brings no focus in. One that does has by
+    // the time this runs.
+    let held = Rc::clone(&pressed);
+    press.connect_end(move |_, _| {
+        let held = Rc::clone(&held);
+        glib::idle_add_local_once(move || held.set(false));
+    });
     view.add_controller(press);
     let focus = gtk::EventControllerFocus::new();
     let held = Rc::clone(&pressed);
@@ -1543,6 +1571,7 @@ pub(crate) mod checks {
 
     pub(crate) fn run() {
         an_idle_list_does_not_wake_the_frame_clock();
+        super::pointed::checks::a_double_click_trashes_one_row();
         super::pull::checks::run();
         crate::ui::thread_row::check_appearance();
         filters::check();
