@@ -820,40 +820,40 @@ msgstr "已執行的操作"
 msgid "You"
 msgstr "我"
 
-#: app/src/ui/assistant.rs:755
+#: app/src/ui/assistant.rs:760
 msgid "Don't Allow"
 msgstr "不允許"
 
-#: app/src/ui/assistant.rs:757
+#: app/src/ui/assistant.rs:762
 msgid "Allow"
 msgstr "允許"
 
-#: app/src/ui/assistant.rs:761
+#: app/src/ui/assistant.rs:766
 msgid "Always Allow"
 msgstr "一律允許"
 
-#: app/src/ui/assistant.rs:886
+#: app/src/ui/assistant.rs:891
 msgid "Ask Penguin Mail"
 msgstr "詢問 Penguin Mail"
 
-#: app/src/ui/assistant.rs:1100 app/src/ui/assistant.rs:1263
+#: app/src/ui/assistant.rs:1105 app/src/ui/assistant.rs:1268
 msgid "Running"
 msgstr "執行中"
 
-#: app/src/ui/assistant.rs:1101 app/src/ui/assistant.rs:1264
+#: app/src/ui/assistant.rs:1106 app/src/ui/assistant.rs:1269
 #: app/src/ui/calendar/editor.rs:290 app/src/ui/hide_my_email.rs:791
 msgid "Done"
 msgstr "完成"
 
-#: app/src/ui/assistant.rs:1102 app/src/ui/assistant.rs:1265
+#: app/src/ui/assistant.rs:1107 app/src/ui/assistant.rs:1270
 msgid "Failed"
 msgstr "失敗"
 
-#: app/src/ui/assistant.rs:1171
+#: app/src/ui/assistant.rs:1176
 msgid "Result"
 msgstr "結果"
 
-#: app/src/ui/assistant.rs:1180
+#: app/src/ui/assistant.rs:1185
 msgid "Input"
 msgstr "輸入"
 
@@ -2272,7 +2272,7 @@ msgstr "加密"
 msgid "Request Read Receipt"
 msgstr "要求讀取回條"
 
-#: app/src/ui/composer/mod.rs:464 app/src/ui/conversation.rs:1849
+#: app/src/ui/composer/mod.rs:464 app/src/ui/conversation.rs:1846
 msgid "Choose a Time…"
 msgstr "選擇時間…"
 
@@ -2970,7 +2970,7 @@ msgid "Load Images"
 msgstr "載入圖片"
 
 #: app/src/ui/conversation.rs:374 app/src/ui/conversation.rs:554
-#: app/src/ui/conversation.rs:1097 app/src/ui/smart_editor.rs:112
+#: app/src/ui/conversation.rs:1094 app/src/ui/smart_editor.rs:112
 #: app/src/ui/toolbar/customize.rs:20
 msgid "Archive"
 msgstr "封存"
@@ -2985,7 +2985,7 @@ msgid "Flag"
 msgstr "旗標"
 
 #: app/src/ui/conversation.rs:377 app/src/ui/conversation.rs:564
-#: app/src/ui/conversation.rs:920
+#: app/src/ui/conversation.rs:917
 msgid "Mute"
 msgstr "靜音"
 
@@ -3008,7 +3008,7 @@ msgid "Actions and shortcuts apply to all of them. Esc clears the selection."
 msgstr "操作與快速鍵會套用至所有選取的對話。Esc 可清除選取。"
 
 #: app/src/ui/conversation.rs:468 app/src/ui/conversation.rs:473
-#: app/src/ui/conversation.rs:1951 app/src/ui/tasks/make.rs:101
+#: app/src/ui/conversation.rs:1948 app/src/ui/tasks/make.rs:101
 #: app/src/ui/toolbar/customize.rs:29
 msgid "Add Task"
 msgstr "新增待辦事項"
@@ -3021,11 +3021,11 @@ msgstr "為此郵件新增待辦事項"
 msgid "Archive (E or Ctrl+Alt+A)"
 msgstr "封存（E 或 Ctrl+Alt+A）"
 
-#: app/src/ui/conversation.rs:480 app/src/ui/conversation.rs:1074
+#: app/src/ui/conversation.rs:480 app/src/ui/conversation.rs:1071
 msgid "Move to Trash (Delete)"
 msgstr "移至垃圾桶（Delete）"
 
-#: app/src/ui/conversation.rs:481 app/src/ui/conversation.rs:1084
+#: app/src/ui/conversation.rs:481 app/src/ui/conversation.rs:1081
 msgid "Junk (Ctrl+Shift+J)"
 msgstr "垃圾郵件（Ctrl+Shift+J）"
 
@@ -3034,7 +3034,7 @@ msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "標示為未讀（Ctrl+Shift+U）"
 
 #: app/src/ui/conversation.rs:489 app/src/ui/conversation.rs:493
-#: app/src/ui/conversation.rs:1895
+#: app/src/ui/conversation.rs:1892
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "旗標（Ctrl+Shift+L）"
 
@@ -3102,7 +3102,7 @@ msgstr "在新視窗中開啟"
 msgid "Create Rule from This Message…"
 msgstr "根據此郵件建立規則…"
 
-#: app/src/ui/conversation.rs:597 app/src/ui/conversation.rs:887
+#: app/src/ui/conversation.rs:597 app/src/ui/conversation.rs:884
 msgid "Add Sender to VIPs"
 msgstr "將寄件者加入 VIP"
 
@@ -3112,7 +3112,7 @@ msgstr "將寄件者加入 VIP"
 msgid "Block Sender…"
 msgstr "封鎖寄件者…"
 
-#: app/src/ui/conversation.rs:613 app/src/ui/conversation.rs:907
+#: app/src/ui/conversation.rs:613 app/src/ui/conversation.rs:904
 msgid "Categorize Sender"
 msgstr "將寄件者分類"
 
@@ -3121,59 +3121,59 @@ msgstr "將寄件者分類"
 msgid "Tags"
 msgstr "標記"
 
-#: app/src/ui/conversation.rs:885
+#: app/src/ui/conversation.rs:882
 msgid "Remove Sender from VIPs"
 msgstr "將寄件者從 VIP 移除"
 
-#: app/src/ui/conversation.rs:918
+#: app/src/ui/conversation.rs:915
 msgid "Unmute"
 msgstr "取消靜音"
 
-#: app/src/ui/conversation.rs:1073
+#: app/src/ui/conversation.rs:1070
 msgid "Delete Forever (Delete)"
 msgstr "永久刪除（Delete）"
 
-#: app/src/ui/conversation.rs:1082
+#: app/src/ui/conversation.rs:1079
 msgid "Not Junk (Ctrl+Shift+J)"
 msgstr "非垃圾郵件（Ctrl+Shift+J）"
 
-#: app/src/ui/conversation.rs:1894
+#: app/src/ui/conversation.rs:1891
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "移除旗標（Ctrl+Shift+L）"
 
-#: app/src/ui/conversation.rs:1907
+#: app/src/ui/conversation.rs:1904
 msgid "Mark as Read (U)"
 msgstr "標示為已讀（U）"
 
-#: app/src/ui/conversation.rs:1908
+#: app/src/ui/conversation.rs:1905
 msgid "Mark as Unread (U)"
 msgstr "標示為未讀（U）"
 
-#: app/src/ui/conversation.rs:1949
+#: app/src/ui/conversation.rs:1946
 msgid "Task Added"
 msgstr "已新增待辦事項"
 
-#: app/src/ui/conversation.rs:2209
+#: app/src/ui/conversation.rs:2206
 msgid "This message is from a mailing list"
 msgstr "此郵件來自郵件群組"
 
-#: app/src/ui/conversation.rs:2214 app/src/ui/unsubscribe.rs:114
+#: app/src/ui/conversation.rs:2211 app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "取消訂閱"
 
-#: app/src/ui/conversation.rs:2219
+#: app/src/ui/conversation.rs:2216
 msgid "Hide for This Sender"
 msgstr "對此寄件者隱藏"
 
-#: app/src/ui/conversation.rs:2225
+#: app/src/ui/conversation.rs:2222
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "對此寄件者隱藏郵件群組提示"
 
-#: app/src/ui/conversation.rs:2287
+#: app/src/ui/conversation.rs:2284
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color}（Ctrl+Alt+{number}）"
 
-#: app/src/ui/conversation.rs:2304 app/src/ui/window/message_menu.rs:88
+#: app/src/ui/conversation.rs:2301 app/src/ui/window/message_menu.rs:88
 msgid "Clear Flag"
 msgstr "清除旗標"
 
@@ -6347,36 +6347,27 @@ msgstr "無法記住此寄件者：{reason}"
 msgid "Undo will run when this finishes"
 msgstr "完成後就會復原"
 
-#: app/src/ui/window/invitation.rs:64
-msgid "Decline all {count} meetings of this series?"
-msgid_plural "Decline all {count} meetings of this series?"
-msgstr[0] "婉拒此系列的全部 {count} 場會議？"
-
-#: app/src/ui/window/invitation.rs:69
-msgid "Decline every meeting of this series?"
-msgstr "婉拒此系列的所有會議？"
-
-#: app/src/ui/window/invitation.rs:97
+#: app/src/ui/window/invitation.rs:75
 msgid "This invitation names no event, so there is nothing to answer"
 msgstr "此邀請未指定活動，因此無法回覆"
 
-#: app/src/ui/window/invitation.rs:174
+#: app/src/ui/window/invitation.rs:146
 msgid "Could not send your reply: {reason}"
 msgstr "無法傳送回覆：{reason}"
 
-#: app/src/ui/window/invitation.rs:231 app/src/ui/window/invitation.rs:293
+#: app/src/ui/window/invitation.rs:203 app/src/ui/window/invitation.rs:265
 msgid "Could not send your proposal: {reason}"
 msgstr "無法傳送提議：{reason}"
 
-#: app/src/ui/window/invitation.rs:260
+#: app/src/ui/window/invitation.rs:232
 msgid "Nobody"
 msgstr "無人"
 
-#: app/src/ui/window/invitation.rs:266
+#: app/src/ui/window/invitation.rs:238
 msgid "The organizer decides. {organizer} hears what you suggest."
 msgstr "由主辦人決定。{organizer} 會收到提議。"
 
-#: app/src/ui/window/invitation.rs:269
+#: app/src/ui/window/invitation.rs:241
 msgid "Propose"
 msgstr "提議"
 
@@ -7609,38 +7600,38 @@ msgstr ""
 "送、移動和刪除你的郵件，並變更行事曆事件、聯絡人和待辦事項。事前不會詢問。只"
 "有你執行的程式才能存取，且僅在 Penguin Mail 開啟時有效。"
 
-#: client/src/assistant/run.rs:1215
+#: client/src/assistant/run.rs:1228
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "是否將 {count} 個對話移至 [垃圾桶]？"
 
-#: client/src/assistant/run.rs:1388
+#: client/src/assistant/run.rs:1402
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr "選擇 [不允許] 時，只會在已有該標籤的帳號中為郵件加上標籤。"
 
-#: client/src/assistant/run.rs:1425
+#: client/src/assistant/run.rs:1439
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr "是否封鎖 {address}？日後收到的郵件會直接移至 [垃圾桶]。"
 
-#: client/src/assistant/run.rs:1507 client/src/assistant/run/calendar.rs:233
+#: client/src/assistant/run.rs:1521 client/src/assistant/run/calendar.rs:233
 #: client/src/assistant/run/calendar.rs:902
 msgid "%a %-d %b"
 msgstr "%b %-d 日（週%a）"
 
-#: client/src/assistant/run.rs:1513
+#: client/src/assistant/run.rs:1527
 msgid " from {first} to {last}"
 msgstr " 從 {first} 到 {last}"
 
-#: client/src/assistant/run.rs:1516
+#: client/src/assistant/run.rs:1530
 msgid " until {last}"
 msgstr " 至 {last}"
 
-#: client/src/assistant/run.rs:1517
+#: client/src/assistant/run.rs:1531
 msgid " from {first}"
 msgstr " 從 {first} 起"
 
-#: client/src/assistant/run.rs:1522
+#: client/src/assistant/run.rs:1536
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -7652,42 +7643,42 @@ msgstr ""
 "「{subject}」\n"
 "{body}"
 
-#: client/src/assistant/run.rs:1533
+#: client/src/assistant/run.rs:1547
 msgid "Turn off the automatic reply for {account}?"
 msgstr "是否為 {account} 停用自動回覆？"
 
-#: client/src/assistant/run.rs:1637
+#: client/src/assistant/run.rs:1651
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "是否為 {account} 建立規則：{when} → {then}？"
 
-#: client/src/assistant/run.rs:1760
+#: client/src/assistant/run.rs:1774
 msgid "Run rules on {mailbox} in {account}? {count} message changes: {rules}"
 msgid_plural ""
 "Run rules on {mailbox} in {account}? {count} messages change: {rules}"
 msgstr[0] ""
 "是否在 {account} 的 {mailbox} 上執行規則？將變更 {count} 封郵件：{rules}"
 
-#: client/src/assistant/run.rs:1817
+#: client/src/assistant/run.rs:1831
 msgid "Delete the rule for {account}: {when} → {then}?"
 msgstr "是否刪除 {account} 的規則：{when} → {then}？"
 
-#: client/src/assistant/run.rs:1878
+#: client/src/assistant/run.rs:1892
 msgid "Load remote images from every sender?"
 msgstr "是否載入所有寄件者的遠端圖片？"
 
-#: client/src/assistant/run.rs:1879 client/src/assistant/run/manage.rs:632
+#: client/src/assistant/run.rs:1893 client/src/assistant/run/manage.rs:632
 msgid "Loading a remote image tells the sender when you opened their mail."
 msgstr "載入遠端圖片會讓寄件者知道何時開啟郵件。"
 
-#: client/src/assistant/run.rs:1886
+#: client/src/assistant/run.rs:1900
 msgid "Change the setting {name} to {value}?"
 msgstr "是否將設定 {name} 改為 {value}？"
 
-#: client/src/assistant/run.rs:1915
+#: client/src/assistant/run.rs:1929
 msgid "Remove your signature for {account}?"
 msgstr "是否移除 {account} 的簽名？"
 
-#: client/src/assistant/run.rs:1919
+#: client/src/assistant/run.rs:1933
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -7697,22 +7688,22 @@ msgstr ""
 "\n"
 "{text}"
 
-#: client/src/assistant/run.rs:2065
+#: client/src/assistant/run.rs:2079
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
 msgstr ""
 "隱藏電子郵件地址需要遮罩地址或標籤，而 {provider} 在這個帳號上兩者皆未提供。"
 
-#: client/src/assistant/run.rs:2133
+#: client/src/assistant/run.rs:2147
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr "是否停用 {address}？寄至該地址的郵件會移至 [垃圾桶]。"
 
-#: client/src/assistant/run.rs:2137
+#: client/src/assistant/run.rs:2151
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr "是否重新啟用 {address}？寄至該地址的郵件會再次送達。"
 
-#: client/src/assistant/run.rs:2246
+#: client/src/assistant/run.rs:2260
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -7720,7 +7711,7 @@ msgstr ""
 "是否將 {sender} 的郵件移至 {category}（帳號：{account}），並將該寄件者日後寄"
 "來的郵件也移至此處？"
 
-#: client/src/assistant/run.rs:2258
+#: client/src/assistant/run.rs:2272
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -7808,311 +7799,311 @@ msgstr "將通知參與者。"
 msgid "Answer {answer} to “{title}”?"
 msgstr "是否以 {answer} 回覆「{title}」？"
 
-#: client/src/assistant/run/catalog.rs:293
+#: client/src/assistant/run/catalog.rs:289
 msgid "Looking at the screen"
 msgstr "正在檢視畫面"
 
-#: client/src/assistant/run/catalog.rs:301
+#: client/src/assistant/run/catalog.rs:297
 msgid "Listing the accounts"
 msgstr "正在列出帳號"
 
-#: client/src/assistant/run/catalog.rs:309
+#: client/src/assistant/run/catalog.rs:305
 msgid "Reading a mailbox"
 msgstr "正在讀取信箱"
 
-#: client/src/assistant/run/catalog.rs:328
+#: client/src/assistant/run/catalog.rs:324
 msgid "Searching mail"
 msgstr "正在搜尋郵件"
 
-#: client/src/assistant/run/catalog.rs:342
+#: client/src/assistant/run/catalog.rs:338
 msgid "Reading a conversation"
 msgstr "正在讀取對話"
 
-#: client/src/assistant/run/catalog.rs:359
+#: client/src/assistant/run/catalog.rs:355
 msgid "Organizing mail"
 msgstr "正在整理郵件"
 
-#: client/src/assistant/run/catalog.rs:374
+#: client/src/assistant/run/catalog.rs:370
 msgid "Changing labels"
 msgstr "正在變更標籤"
 
-#: client/src/assistant/run/catalog.rs:389
+#: client/src/assistant/run/catalog.rs:385
 msgid "Setting reminders"
 msgstr "正在設定提醒"
 
-#: client/src/assistant/run/catalog.rs:403
+#: client/src/assistant/run/catalog.rs:399
 msgid "Writing a draft"
 msgstr "正在撰寫草稿"
 
-#: client/src/assistant/run/catalog.rs:411
+#: client/src/assistant/run/catalog.rs:407
 msgid "Sending mail"
 msgstr "正在傳送郵件"
 
-#: client/src/assistant/run/catalog.rs:419
+#: client/src/assistant/run/catalog.rs:415
 msgid "Reading drafts"
 msgstr "正在讀取草稿"
 
-#: client/src/assistant/run/catalog.rs:427
+#: client/src/assistant/run/catalog.rs:423
 msgid "Changing a draft"
 msgstr "正在變更草稿"
 
-#: client/src/assistant/run/catalog.rs:449
+#: client/src/assistant/run/catalog.rs:445
 msgid "Deleting a draft"
 msgstr "正在刪除草稿"
 
-#: client/src/assistant/run/catalog.rs:462
+#: client/src/assistant/run/catalog.rs:458
 msgid "Blocking a sender"
 msgstr "正在封鎖寄件者"
 
-#: client/src/assistant/run/catalog.rs:475
+#: client/src/assistant/run/catalog.rs:471
 msgid "Checking the automatic reply"
 msgstr "正在檢查自動回覆"
 
-#: client/src/assistant/run/catalog.rs:483
+#: client/src/assistant/run/catalog.rs:479
 msgid "Setting the automatic reply"
 msgstr "正在設定自動回覆"
 
-#: client/src/assistant/run/catalog.rs:501
+#: client/src/assistant/run/catalog.rs:497
 msgid "Reading rules"
 msgstr "正在讀取規則"
 
-#: client/src/assistant/run/catalog.rs:509
+#: client/src/assistant/run/catalog.rs:505
 msgid "Creating a rule"
 msgstr "正在建立規則"
 
-#: client/src/assistant/run/catalog.rs:533
+#: client/src/assistant/run/catalog.rs:529
 msgid "Running rules"
 msgstr "正在執行規則"
 
-#: client/src/assistant/run/catalog.rs:548
+#: client/src/assistant/run/catalog.rs:544
 msgid "Deleting a rule"
 msgstr "正在刪除規則"
 
-#: client/src/assistant/run/catalog.rs:556
+#: client/src/assistant/run/catalog.rs:552
 msgid "Creating a label"
 msgstr "正在建立標籤"
 
-#: client/src/assistant/run/catalog.rs:564
+#: client/src/assistant/run/catalog.rs:560
 msgid "Renaming a label"
 msgstr "正在重新命名標籤"
 
-#: client/src/assistant/run/catalog.rs:578
+#: client/src/assistant/run/catalog.rs:574
 msgid "Coloring a label"
 msgstr "正在設定標籤顏色"
 
-#: client/src/assistant/run/catalog.rs:592
+#: client/src/assistant/run/catalog.rs:588
 msgid "Deleting a label"
 msgstr "正在刪除標籤"
 
-#: client/src/assistant/run/catalog.rs:600
+#: client/src/assistant/run/catalog.rs:596
 msgid "Reading smart mailboxes"
 msgstr "正在讀取智慧信箱"
 
-#: client/src/assistant/run/catalog.rs:608
+#: client/src/assistant/run/catalog.rs:604
 msgid "Changing a smart mailbox"
 msgstr "正在變更智慧信箱"
 
-#: client/src/assistant/run/catalog.rs:636
+#: client/src/assistant/run/catalog.rs:632
 msgid "Deleting a smart mailbox"
 msgstr "正在刪除智慧信箱"
 
-#: client/src/assistant/run/catalog.rs:644
+#: client/src/assistant/run/catalog.rs:640
 msgid "Saving a template"
 msgstr "正在儲存範本"
 
-#: client/src/assistant/run/catalog.rs:658
+#: client/src/assistant/run/catalog.rs:654
 msgid "Deleting a template"
 msgstr "正在刪除範本"
 
-#: client/src/assistant/run/catalog.rs:666
+#: client/src/assistant/run/catalog.rs:662
 msgid "Adding a contact"
 msgstr "正在新增聯絡人"
 
-#: client/src/assistant/run/catalog.rs:682
+#: client/src/assistant/run/catalog.rs:678
 msgid "Changing a contact"
 msgstr "正在變更聯絡人"
 
-#: client/src/assistant/run/catalog.rs:699
+#: client/src/assistant/run/catalog.rs:695
 msgid "Deleting a contact"
 msgstr "正在刪除聯絡人"
 
-#: client/src/assistant/run/catalog.rs:712
+#: client/src/assistant/run/catalog.rs:708
 msgid "Reading who may load images"
 msgstr "正在讀取允許載入圖片的寄件者"
 
-#: client/src/assistant/run/catalog.rs:720
+#: client/src/assistant/run/catalog.rs:716
 msgid "Allowing remote images"
 msgstr "正在允許遠端圖片"
 
-#: client/src/assistant/run/catalog.rs:733
+#: client/src/assistant/run/catalog.rs:729
 msgid "Blocking remote images"
 msgstr "正在封鎖遠端圖片"
 
-#: client/src/assistant/run/catalog.rs:741
+#: client/src/assistant/run/catalog.rs:737
 msgid "Exporting mail"
 msgstr "正在匯出郵件"
 
-#: client/src/assistant/run/catalog.rs:754
+#: client/src/assistant/run/catalog.rs:750
 msgid "Reading settings"
 msgstr "正在讀取設定"
 
-#: client/src/assistant/run/catalog.rs:762
+#: client/src/assistant/run/catalog.rs:758
 msgid "Changing a setting"
 msgstr "正在變更設定"
 
-#: client/src/assistant/run/catalog.rs:775
+#: client/src/assistant/run/catalog.rs:771
 msgid "Setting a signature"
 msgstr "正在設定簽名"
 
-#: client/src/assistant/run/catalog.rs:783
+#: client/src/assistant/run/catalog.rs:779
 msgid "Updating VIPs"
 msgstr "正在更新 VIP"
 
-#: client/src/assistant/run/catalog.rs:797
+#: client/src/assistant/run/catalog.rs:793
 msgid "Creating a smart mailbox"
 msgstr "正在建立智慧信箱"
 
-#: client/src/assistant/run/catalog.rs:823
+#: client/src/assistant/run/catalog.rs:819
 msgid "Sorting a sender"
 msgstr "正在設定寄件者分類"
 
-#: client/src/assistant/run/catalog.rs:837
+#: client/src/assistant/run/catalog.rs:833
 msgid "Dismissing a follow-up"
 msgstr "正在解除追蹤"
 
-#: client/src/assistant/run/catalog.rs:845
+#: client/src/assistant/run/catalog.rs:841
 msgid "Reading hidden addresses"
 msgstr "正在讀取隱藏的地址"
 
-#: client/src/assistant/run/catalog.rs:853
+#: client/src/assistant/run/catalog.rs:849
 msgid "Making a hidden address"
 msgstr "正在建立隱藏的地址"
 
-#: client/src/assistant/run/catalog.rs:867
+#: client/src/assistant/run/catalog.rs:863
 msgid "Changing a hidden address"
 msgstr "正在變更隱藏的地址"
 
-#: client/src/assistant/run/catalog.rs:875
+#: client/src/assistant/run/catalog.rs:871
 msgid "Opening a conversation"
 msgstr "正在開啟對話"
 
-#: client/src/assistant/run/catalog.rs:883
+#: client/src/assistant/run/catalog.rs:879
 msgid "Muting conversations"
 msgstr "正在靜音對話"
 
-#: client/src/assistant/run/catalog.rs:897
+#: client/src/assistant/run/catalog.rs:893
 msgid "Deleting mail forever"
 msgstr "正在永久刪除郵件"
 
-#: client/src/assistant/run/catalog.rs:905
+#: client/src/assistant/run/catalog.rs:901
 msgid "Scheduling a message"
 msgstr "正在排程郵件"
 
-#: client/src/assistant/run/catalog.rs:927
+#: client/src/assistant/run/catalog.rs:923
 msgid "Sending a waiting message"
 msgstr "正在傳送等候中的郵件"
 
-#: client/src/assistant/run/catalog.rs:935
+#: client/src/assistant/run/catalog.rs:931
 msgid "Canceling a scheduled message"
 msgstr "正在取消排程郵件"
 
-#: client/src/assistant/run/catalog.rs:943
+#: client/src/assistant/run/catalog.rs:939
 msgid "Deleting from the Outbox"
 msgstr "正在從寄件匣刪除郵件"
 
-#: client/src/assistant/run/catalog.rs:951
+#: client/src/assistant/run/catalog.rs:947
 msgid "Changing when a message goes"
 msgstr "正在變更郵件傳送時間"
 
-#: client/src/assistant/run/catalog.rs:964
+#: client/src/assistant/run/catalog.rs:960
 msgid "Reading reminders"
 msgstr "正在讀取提醒"
 
-#: client/src/assistant/run/catalog.rs:972
+#: client/src/assistant/run/catalog.rs:968
 msgid "Canceling a reminder"
 msgstr "正在取消提醒"
 
-#: client/src/assistant/run/catalog.rs:980
+#: client/src/assistant/run/catalog.rs:976
 msgid "Changing a reminder"
 msgstr "正在變更提醒"
 
-#: client/src/assistant/run/catalog.rs:993
+#: client/src/assistant/run/catalog.rs:989
 msgid "Unmuting conversations"
 msgstr "正在取消對話靜音"
 
-#: client/src/assistant/run/catalog.rs:1001
+#: client/src/assistant/run/catalog.rs:997
 msgid "Undoing the last change"
 msgstr "正在復原上次變更"
 
-#: client/src/assistant/run/catalog.rs:1009
+#: client/src/assistant/run/catalog.rs:1005
 msgid "Reading templates"
 msgstr "正在讀取範本"
 
-#: client/src/assistant/run/catalog.rs:1017
+#: client/src/assistant/run/catalog.rs:1013
 msgid "Writing from a template"
 msgstr "正在使用範本撰寫"
 
-#: client/src/assistant/run/catalog.rs:1032
+#: client/src/assistant/run/catalog.rs:1028
 msgid "Finding your newsletters"
 msgstr "正在尋找電子報"
 
-#: client/src/assistant/run/catalog.rs:1045
+#: client/src/assistant/run/catalog.rs:1041
 msgid "Unsubscribing"
 msgstr "正在取消訂閱"
 
-#: client/src/assistant/run/catalog.rs:1076 client/src/assistant/turn.rs:283
+#: client/src/assistant/run/catalog.rs:1072 client/src/assistant/turn.rs:283
 msgid "Reading an attachment"
 msgstr "正在讀取附件"
 
-#: client/src/assistant/run/catalog.rs:1092
+#: client/src/assistant/run/catalog.rs:1088
 msgid "Looking up a contact"
 msgstr "正在查詢聯絡人"
 
-#: client/src/assistant/run/catalog.rs:1100
+#: client/src/assistant/run/catalog.rs:1096
 msgid "Reading the calendar"
 msgstr "正在讀取行事曆"
 
-#: client/src/assistant/run/catalog.rs:1114
+#: client/src/assistant/run/catalog.rs:1110
 msgid "Finding free time"
 msgstr "正在尋找空閒時間"
 
-#: client/src/assistant/run/catalog.rs:1132
+#: client/src/assistant/run/catalog.rs:1128
 msgid "Listing the calendars"
 msgstr "正在列出行事曆"
 
-#: client/src/assistant/run/catalog.rs:1140
+#: client/src/assistant/run/catalog.rs:1136
 msgid "Adding an event"
 msgstr "正在新增活動"
 
-#: client/src/assistant/run/catalog.rs:1159
+#: client/src/assistant/run/catalog.rs:1155
 msgid "Changing an event"
 msgstr "正在變更活動"
 
-#: client/src/assistant/run/catalog.rs:1178
+#: client/src/assistant/run/catalog.rs:1174
 msgid "Deleting an event"
 msgstr "正在刪除活動"
 
-#: client/src/assistant/run/catalog.rs:1191
+#: client/src/assistant/run/catalog.rs:1187
 msgid "Answering an invitation"
 msgstr "正在回覆邀請"
 
-#: client/src/assistant/run/catalog.rs:1205
+#: client/src/assistant/run/catalog.rs:1201
 msgid "Reading tasks"
 msgstr "正在讀取待辦事項"
 
-#: client/src/assistant/run/catalog.rs:1220
+#: client/src/assistant/run/catalog.rs:1216
 msgid "Adding a task"
 msgstr "正在新增待辦事項"
 
-#: client/src/assistant/run/catalog.rs:1242
+#: client/src/assistant/run/catalog.rs:1238
 msgid "Changing a task"
 msgstr "正在變更待辦事項"
 
-#: client/src/assistant/run/catalog.rs:1256
+#: client/src/assistant/run/catalog.rs:1252
 msgid "Deleting a task"
 msgstr "正在刪除待辦事項"
 
-#: client/src/assistant/run/catalog.rs:1296 client/src/assistant/turn.rs:290
+#: client/src/assistant/run/catalog.rs:1292 client/src/assistant/turn.rs:290
 msgid "Working"
 msgstr "處理中"
 
@@ -11232,64 +11223,73 @@ msgstr "未知寄件者"
 msgid "This invitation names no organizer, so there is nobody to reply to"
 msgstr "此邀請未指定主辦人，因此沒有可回覆的對象"
 
-#: client/src/invitation/answers.rs:130
+#: client/src/invitation/answers.rs:84
+msgid "Decline all {count} meetings of this series?"
+msgid_plural "Decline all {count} meetings of this series?"
+msgstr[0] "婉拒此系列的全部 {count} 場會議？"
+
+#: client/src/invitation/answers.rs:89
+msgid "Decline every meeting of this series?"
+msgstr "婉拒此系列的所有會議？"
+
+#: client/src/invitation/answers.rs:172
 msgid "This invitation names no organizer, so there is nobody to ask"
 msgstr "此邀請未指定主辦人，因此沒有可詢問的對象"
 
-#: client/src/invitation/answers.rs:134
+#: client/src/invitation/answers.rs:176
 msgid "New time proposed. The organizer decides."
 msgstr "已提議新時間。由主辦人決定。"
 
-#: client/src/invitation/answers.rs:137
+#: client/src/invitation/answers.rs:179
 msgid "Proposed a new time to {organizer}"
 msgstr "已向 {organizer} 提議新時間"
 
-#: client/src/invitation/answers.rs:140
+#: client/src/invitation/answers.rs:182
 msgid "Proposed a new time"
 msgstr "已提議新時間"
 
-#: client/src/invitation/answers.rs:160
+#: client/src/invitation/answers.rs:202
 #, fuzzy
 msgid "This event has no time to move"
 msgstr "此郵件沒有可記住的寄件者。"
 
-#: client/src/invitation/answers.rs:201
+#: client/src/invitation/answers.rs:243
 msgid "Nothing in this file can be added, since its events have no start time"
 msgstr "此檔案中的活動沒有開始時間，因此無法新增任何內容"
 
-#: client/src/invitation/answers.rs:207
+#: client/src/invitation/answers.rs:249
 msgid "Some events were left out, since they have no start time"
 msgstr "部分活動沒有開始時間，已略過"
 
-#: client/src/invitation/answers.rs:289
+#: client/src/invitation/answers.rs:331
 msgid "Replied Yes"
 msgstr "已回覆接受"
 
-#: client/src/invitation/answers.rs:290
+#: client/src/invitation/answers.rs:332
 msgid "Replied No"
 msgstr "已回覆婉拒"
 
-#: client/src/invitation/answers.rs:291
+#: client/src/invitation/answers.rs:333
 msgid "Replied Maybe"
 msgstr "已回覆暫定"
 
-#: client/src/invitation/answers.rs:294
+#: client/src/invitation/answers.rs:336
 msgid "{answer}. The organizer has been told."
 msgstr "{answer}。已通知主辦人。"
 
-#: client/src/invitation/answers.rs:295
+#: client/src/invitation/answers.rs:337
 msgid "{answer}. Your reply is on its way to the organizer."
 msgstr "{answer}。正在將回覆傳送至主辦人。"
 
-#: client/src/invitation/answers.rs:305
+#: client/src/invitation/answers.rs:347
 msgid "Answered on your calendar"
 msgstr "已在行事曆中回覆"
 
-#: client/src/invitation/answers.rs:307
+#: client/src/invitation/answers.rs:349
 msgid "Replied by email to {organizer}"
 msgstr "已以電子郵件回覆 {organizer}"
 
-#: client/src/invitation/answers.rs:310
+#: client/src/invitation/answers.rs:352
 msgid "Replied by email"
 msgstr "已以電子郵件回覆"
 
@@ -16693,7 +16693,7 @@ msgstr "新增共用信箱"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "隱藏空間警告至下次啟動"
 
-#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:332
+#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:336
 #, fuzzy
 msgid "Edit Servers for {account}"
 msgstr "{account} 的簽名"

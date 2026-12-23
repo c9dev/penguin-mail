@@ -65,6 +65,12 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- In the Mac app, No to every meeting of a series asks first and says how many it declines, and the choice between one meeting and all no longer carries over to the next invitation.
+- In the Mac app, a click on a new-mail notification shows the message when Calendar or Contacts is open.
+- In the Mac app, Settings shows the signature Gmail keeps for an account that has none of its own.
+- In the Mac app, Save As shortens a file name too long to save, and a message that crashes the page no longer reloads without end.
+- In the Mac app, Return over selected words in a list gives the new line its bullet, an event just dropped waits until it is saved before it moves again, and letter keys leave the mail alone while a popover is open.
+- In the Mac app, arrows, Tab and Backspace in a recipient field go to the input method while it composes, as when typing Japanese.
 - In the Mac app, Undo takes back what the assistant did, and pressed again it goes on to the change before. Stop calls off a question the assistant has not asked yet.
 - In the Mac app, a link in the assistant's answer says which site it goes to, and one that poses as another site no longer opens. Hidden characters in its questions are marked.
 - In the Mac app, Command-Z over the calendar, contacts or tasks no longer brings back mail you archived earlier, once the line that offered Undo has gone.

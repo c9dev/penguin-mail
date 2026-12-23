@@ -446,14 +446,6 @@ with what it costs, so the owner can order it. Each has a task in
 or came with `main` on 2026-12-23. `macos/parity.toml` lists the words of
 the ones that came with `main`.
 
-- **Reading and settings (small each).** A notification clicked on Calendar or
-  Contacts opens the mail behind them. No to All Events does not ask first,
-  and the chooser keeps its choice for a second invitation. A page that
-  crashes when drawn is drawn again without end. Settings does not show the
-  signature Gmail sends. Save As offers a file name too long to save.
-- **Calendar and lists (small each).** A second drag right after a drop starts
-  from the old time. Return over selected words in a bulleted list leaves the
-  new line without its bullet on screen.
 - **Go to Mailbox 1 to 9.** The GTK app binds Ctrl+1 to 9; the Mac has no
   numbered mailboxes. Flag Color is in the Message menu with
   Option-Command-1 to 7, as in Mail. (J19)
