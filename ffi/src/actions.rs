@@ -1082,6 +1082,14 @@ pub(crate) struct Undos {
     shown: Cell<Option<(u64, Instant)>>,
 }
 
+/// An Undo [`Undos::gather`] made.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Gathered {
+    pub(crate) token: u64,
+    /// It speaks for several toasts, and so for none on screen.
+    pub(crate) apart: bool,
+}
+
 /// The actions one toast speaks for.
 struct Kept {
     runs: Rc<RefCell<Vec<Rc<Run>>>>,
@@ -1151,6 +1159,41 @@ impl Undos {
         })
     }
 
+    /// One Undo for everything `tokens` take back, newest first. Tokens
+    /// nothing is kept under any more are left out.
+    pub(crate) fn gather(&self, tokens: &[u64]) -> Option<Gathered> {
+        let mut all: Vec<(u64, Rc<Kept>)> = Vec::new();
+        for token in tokens {
+            if all.iter().all(|(seen, _)| seen != token)
+                && let Some(kept) = self.find(*token)
+            {
+                all.push((*token, kept));
+            }
+        }
+        if let [(token, _)] = all[..] {
+            return Some(Gathered {
+                token,
+                apart: false,
+            });
+        }
+        all.first()?;
+        let kept = Kept {
+            runs: Rc::new(RefCell::new(
+                all.iter().flat_map(|(_, k)| k.runs.borrow().clone()).collect(),
+            )),
+            ended: RefCell::new(
+                all.iter().flat_map(|(_, k)| k.ended.borrow().clone()).collect(),
+            ),
+        };
+        let token = next_token();
+        let mut runs = self.runs.borrow_mut();
+        runs.insert(token, Rc::new(kept));
+        while runs.len() > KEPT {
+            runs.pop_first();
+        }
+        Some(Gathered { token, apart: true })
+    }
+
     fn is_shown(&self, token: u64) -> bool {
         self.shown.get().is_some_and(|(shown, _)| shown == token)
     }
@@ -1188,6 +1231,24 @@ mod tests {
         undos.shown.set(Some((joined, aged)));
         let (_, next, ..) = undos.announce(&flight, &archive(), 1, None);
         assert_ne!(next, joined, "a toast out of time starts a new one");
+    }
+
+    #[test]
+    fn a_gathered_undo_reaches_every_action_once() {
+        let (undos, flight) = (Undos::default(), InFlight::default());
+        let (first, archived, ..) = undos.announce(&flight, &archive(), 1, None);
+        let read = MailAction::Triage(TriageAction::MarkRead);
+        let (second, marked, ..) = undos.announce(&flight, &read, 1, None);
+        assert_ne!(archived, marked);
+        let one = undos.gather(&[archived, archived]).unwrap();
+        assert_eq!((one.token, one.apart), (archived, false));
+        let all = undos.gather(&[archived, marked, archived]).unwrap();
+        assert!(all.apart);
+        let kept = undos.find(all.token).unwrap();
+        let runs = kept.runs.borrow();
+        assert_eq!(runs.len(), 2);
+        assert!(Rc::ptr_eq(&runs[0], &first) && Rc::ptr_eq(&runs[1], &second));
+        assert_eq!(undos.gather(&[]), None);
     }
 
     #[test]

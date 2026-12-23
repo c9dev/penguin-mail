@@ -755,6 +755,13 @@ impl Owner {
                     }
                 };
                 let _ = opened.send(Ok(()));
+                // The files a crash left behind. The demo shares the cache
+                // folder with the real app, which may have a program at
+                // work on one.
+                if !demo {
+                    use mailrs_client::message_actions::{folder, sweep};
+                    sweep(&folder());
+                }
                 let settings = SettingsFile::open(Settings::path_for(core.demo_folder()));
                 let owned = Rc::new(Owned::new(core, Rc::new(settings), Arc::clone(&listener)));
                 owned.flow.desk().bind(&owned);

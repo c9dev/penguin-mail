@@ -1314,6 +1314,63 @@ async fn answering(
         })
 }
 
+/// [`PenguinMail::respond`], with `words` in front of the quote when a
+/// message action's program wrote them.
+pub(crate) async fn respond_with(
+    owned: &Rc<Owned>,
+    kind: ReplyKindData,
+    to: ThreadKey,
+    message_id: Option<String>,
+    words: Option<&str>,
+) -> Result<DraftData, FfiError> {
+    let kind = ReplyKind::from(kind);
+    let settings = owned.settings.settings();
+    let accounts = accounts(owned, &settings).await?;
+    let forward = kind == ReplyKind::Forward;
+    // A window showing this thread has what the engines opened.
+    let shown = owned
+        .open_threads()
+        .iter()
+        .find_map(|open| open.answering(&to, message_id.as_deref(), forward));
+    let (answering, held) = match shown {
+        Some(shown) => shown,
+        None => (
+            answering(&owned.core, &to, message_id.as_deref(), forward).await?,
+            Vec::new(),
+        ),
+    };
+    let mut draft = with_outgoing(
+        &owned.core,
+        &*owned.settings,
+        &settings,
+        &accounts,
+        |outgoing| outgoing.answer(kind, &answering),
+    );
+    if let Some(words) = words {
+        draft.begin_with(words);
+    }
+    let files = forwarding::files(&owned.core, &answering, held).await;
+    draft.attachments.extend(files.attachments);
+    let draft = with_outgoing(
+        &owned.core,
+        &*owned.settings,
+        &settings,
+        &accounts,
+        |outgoing| {
+            open_from(outgoing, &settings.last_sender, &mut draft, false);
+            outgoing.signed(draft)
+        },
+    );
+    let reply_to = ThreadKey {
+        account: to.account,
+        thread_id: to.thread_id,
+        message_id: Some(answering.target.id.clone()),
+    };
+    let mut opened = owned.composing.open(draft, Some(reply_to));
+    opened.notice = (!files.missing.is_empty()).then(|| files.missing.join("\n"));
+    Ok(opened)
+}
+
 impl Owned {
     /// Opens a composer on `draft`, which the assistant wrote. One that was
     /// never saved gets the signature of the address it goes from; one the
@@ -1488,51 +1545,7 @@ impl PenguinMail {
         message_id: Option<String>,
     ) -> Result<DraftData, FfiError> {
         self.run(move |owned| -> Answer<DraftData> {
-            Box::pin(async move {
-                let kind = ReplyKind::from(kind);
-                let settings = owned.settings.settings();
-                let accounts = accounts(&owned, &settings).await?;
-                let forward = kind == ReplyKind::Forward;
-                // A window showing this thread has what the engines opened.
-                let shown = owned
-                    .open_threads()
-                    .iter()
-                    .find_map(|open| open.answering(&to, message_id.as_deref(), forward));
-                let (answering, held) = match shown {
-                    Some(shown) => shown,
-                    None => (
-                        answering(&owned.core, &to, message_id.as_deref(), forward).await?,
-                        Vec::new(),
-                    ),
-                };
-                let mut draft = with_outgoing(
-                    &owned.core,
-                    &*owned.settings,
-                    &settings,
-                    &accounts,
-                    |outgoing| outgoing.answer(kind, &answering),
-                );
-                let files = forwarding::files(&owned.core, &answering, held).await;
-                draft.attachments.extend(files.attachments);
-                let draft = with_outgoing(
-                    &owned.core,
-                    &*owned.settings,
-                    &settings,
-                    &accounts,
-                    |outgoing| {
-                        open_from(outgoing, &settings.last_sender, &mut draft, false);
-                        outgoing.signed(draft)
-                    },
-                );
-                let reply_to = ThreadKey {
-                    account: to.account,
-                    thread_id: to.thread_id,
-                    message_id: Some(answering.target.id.clone()),
-                };
-                let mut opened = owned.composing.open(draft, Some(reply_to));
-                opened.notice = (!files.missing.is_empty()).then(|| files.missing.join("\n"));
-                Ok(opened)
-            })
+            Box::pin(async move { respond_with(&owned, kind, to, message_id, None).await })
         })
         .await?
     }

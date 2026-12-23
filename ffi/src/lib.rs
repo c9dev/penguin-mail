@@ -38,6 +38,7 @@ mod keys;
 mod listing;
 mod loose;
 mod menus;
+mod message_actions;
 mod message_menus;
 mod notify;
 mod organize;
@@ -176,6 +177,9 @@ pub use listing::{
 };
 pub use loose::{LooseFileData, TitleData};
 pub use menus::{FailingData, MenuChoiceData, MenuItemData, MenuItemKind};
+pub use message_actions::{
+    ActionAnswer, ActionRun, ActionTest, MessageActionInput, MessageActionRow, MessageActionsData,
+};
 pub use message_menus::{
     LinkItemData, LinkItemKind, LinkMenuData, LinkPreviewData, MessageItemData, MessageItemKind,
     MessageMenuData, PageRequestData, PageScriptsData,
@@ -381,6 +385,8 @@ impl PenguinMail {
             return;
         };
         drop(closing);
+        // Nothing else would stop them once the process ends.
+        mailrs_client::message_actions::stop_all();
         self.owner.stop();
     }
 }

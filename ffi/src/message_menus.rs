@@ -74,6 +74,8 @@ pub struct MessageMenuData {
     pub heading: String,
     pub groups: Vec<Vec<MessageItemData>>,
     pub address: Option<String>,
+    /// The person's own message actions, by name, in a group of their own.
+    pub actions: Vec<String>,
 }
 
 /// What an item of a link's menu does.
@@ -136,6 +138,10 @@ pub(crate) async fn menu(
         heading: menus::heading(&message),
         groups,
         address: message.sender.clone(),
+        actions: match menus::runs_actions(&message) {
+            true => crate::message_actions::listed(owned),
+            false => Vec::new(),
+        },
     })
 }
 

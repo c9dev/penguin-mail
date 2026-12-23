@@ -39,6 +39,7 @@ mod keys;
 mod labels;
 mod listing;
 mod loose;
+mod message_actions;
 mod notices;
 mod notify;
 mod offline;
