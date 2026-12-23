@@ -234,6 +234,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - If you call off removing an account, a message already saved to Drafts is sent from that draft, and trying again makes no second copy.
 - A calendar change the server fails on for hours no longer holds back every later change. Penguin Mail gives up on that one and tells you.
 - Moving a message on an IMAP account no longer goes wrong when the connection drops and the folder already holds another copy.
+- A Remind Me for a conversation that was deleted for good goes away two weeks after its time.
 - When an update of the mail store fails on a full disk, your newest mail stays.
 
 ## 1.1.2 (2026-12-20)
