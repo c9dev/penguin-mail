@@ -306,9 +306,12 @@ async fn ordered(owned: &Owned) -> Vec<Account> {
     accounts
 }
 
-pub(crate) async fn list(owned: &Owned) -> AccountsPane {
+pub(crate) async fn list(owned: &std::rc::Rc<Owned>) -> AccountsPane {
     let settings = owned.settings.settings();
     let accounts = ordered(owned).await;
+    // The pane shows the signature the server keeps for an account that has
+    // none here, and a composer may not have asked for it yet.
+    owned.refresh_send_as(accounts.clone());
     let pickers = defaults::pickers(&settings, &accounts);
     let count = accounts.len();
     let rows = accounts
@@ -317,7 +320,9 @@ pub(crate) async fn list(owned: &Owned) -> AccountsPane {
         .map(|(index, a)| AccountListRow {
             id: a.id,
             email: a.email.clone(),
-            preview: mailrs_client::preferences::signature_preview(settings.signature(&a.email)),
+            preview: mailrs_client::preferences::signature_preview(
+                settings.signature_text(&a.email, &a.email),
+            ),
             move_up_name: fill(&gettext("Move {account} Up"), &[("account", &a.email)]),
             move_down_name: fill(&gettext("Move {account} Down"), &[("account", &a.email)]),
             can_move_up: index > 0,
@@ -574,7 +579,9 @@ pub(crate) async fn read_account(owned: &Owned, id: AccountId) -> Option<Account
     Some(AccountPane {
         id,
         signature_title: gettext("Signature"),
-        signature: settings.signature(&account.email).to_string(),
+        signature: settings
+            .signature_text(&account.email, &account.email)
+            .to_string(),
         signature_help: gettext(
             "Used by this account and addresses without their own signature. Markdown or HTML works. <email> becomes the sending address, including its suffix; <domain> becomes its domain.",
         ),

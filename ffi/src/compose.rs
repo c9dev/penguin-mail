@@ -1425,6 +1425,7 @@ impl Owned {
                 .await
                 {
                     owned.accounts_changed();
+                    owned.listener.changed(crate::EngineEvent::AccountsChanged);
                 }
             }));
         }

@@ -602,6 +602,45 @@ fn a_default_account_choice_is_kept_and_use_for_all_turns_the_tasks_off() {
 }
 
 #[test]
+fn the_signature_gmail_sends_shows_until_the_person_writes_one() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let settings = open_settings(&mut running);
+        let id = account_named(&mut running, "");
+        let gmail_s = "Dana Reyes\nSent from Penguin Mail";
+        // Opening the pane asks Gmail, which answers a moment later.
+        let s = Arc::clone(&settings);
+        running
+            .wait(30, async move { s.accounts_pane().await })
+            .unwrap();
+        for _ in 0..100 {
+            if pane_of(&mut running, &settings, id).signature == gmail_s {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        assert_eq!(pane_of(&mut running, &settings, id).signature, gmail_s);
+        let mut preview = || {
+            let s = Arc::clone(&settings);
+            let list = running
+                .wait(30, async move { s.accounts_pane().await })
+                .unwrap();
+            let row = list.rows.into_iter().find(|r| r.id == id);
+            row.expect("the account").preview
+        };
+        assert_eq!(preview(), "Dana Reyes");
+        let s = Arc::clone(&settings);
+        running
+            .wait(30, async move { s.set_signature(id, String::new()).await })
+            .unwrap();
+        // An empty signature of the person's own is their choice.
+        assert_eq!(pane_of(&mut running, &settings, id).signature, "");
+        running.mail.close();
+    }
+}
+
+#[test]
 fn a_signature_is_kept_for_the_account_and_shows_in_the_list() {
     let _demo = demo_lock();
     for mode in BOTH {

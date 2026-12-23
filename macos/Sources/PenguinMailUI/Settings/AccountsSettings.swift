@@ -108,6 +108,10 @@ private struct AccountSection: View {
                         guard text != page.signature else { return }
                         model.typeSignature(row.id, text)
                     }
+                    // The server's signature may arrive under an open page.
+                    .onChange(of: page.signature) { old, new in
+                        if signature == old { signature = new }
+                    }
             }
         } label: {
             HStack {
