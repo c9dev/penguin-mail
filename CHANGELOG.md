@@ -26,6 +26,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- IMAP accounts on servers that number mail by the clock, such as Coremail, no longer hang and go offline after the first sync.
 - Quit works again after you save a contact. The app used to ask itself about the closed form without end.
 - Archive and Delete reach the conversation on screen when you move away from it and straight back.
 - A reply quotes indented code, such as a command or a Windows path, without adding backslashes.

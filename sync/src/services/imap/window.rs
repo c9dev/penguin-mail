@@ -204,6 +204,19 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
             .is_some_and(|&n| n <= WINDOW)
     }
 
+    /// The UID ranges to ask about `mailbox` in, one command each: all of
+    /// `from` to `to` when the mailbox holds no more messages than one
+    /// answer may, else a [`WINDOW`] at a time. Some servers number mail by
+    /// the clock (UIDNEXT near 1.7 billion), and walking such a mailbox by
+    /// windows costs 34,000 commands for a handful of messages.
+    pub(super) fn spans(&self, mailbox: &str, from: u32, to: u32) -> Vec<RangeInclusive<u32>> {
+        let from = from.max(1);
+        match self.fits_one_answer(mailbox) && to >= from {
+            true => vec![from..=to],
+            false => windows(from, to).collect(),
+        }
+    }
+
     /// The UIDs in `from` to `to` that match `keys`, searched a
     /// [`WINDOW`] at a time, or in one search when the mailbox holds no
     /// more than a window's worth of messages. Each window's answer goes to `take` sorted,
@@ -216,25 +229,10 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
         keys: &str,
         mut take: impl FnMut(Vec<u32>) + Send,
     ) -> Result<(), BackendError> {
-        // Servers with sparse, timestamp-like UIDs (UIDNEXT near 1.7
-        // billion) would cost a search per 50,000 UIDs of empty span. When
-        // the last SELECT counted few enough messages for one answer, ask
-        // once. shortcut: a mailbox that grew past WINDOW since that SELECT
-        // fails the client's answer cap, and the next look selects anew.
-        let from = from.max(1);
-        if self.fits_one_answer(mailbox) && to >= from && to - from >= WINDOW {
-            let keys = match keys.is_empty() {
-                true => format!("UID {from}:{to}"),
-                false => format!("UID {from}:{to} {keys}"),
-            };
-            let mut uids = self.api.search(mailbox, &keys).await?;
-            uids.retain(|uid| (from..=to).contains(uid));
-            uids.sort_unstable();
-            uids.dedup();
-            take(uids);
-            return Ok(());
-        }
-        for window in windows(from, to) {
+        // shortcut: a mailbox that grew past WINDOW since the SELECT that
+        // counted it fails the client's answer cap, and the next look
+        // selects anew.
+        for window in self.spans(mailbox, from, to) {
             let (start, end) = (*window.start(), *window.end());
             let keys = match keys.is_empty() {
                 true => format!("UID {start}:{end}"),

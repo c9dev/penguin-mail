@@ -13234,7 +13234,7 @@ msgstr "아직 응답 없음"
 msgid "{time} {city}"
 msgstr "{time} {city}"
 
-#: client/src/compose.rs:718 client/src/compose.rs:4507
+#: client/src/compose.rs:718 client/src/compose.rs:4522
 msgid "Add at least one recipient."
 msgstr "받는 사람을 한 명 이상 추가하세요."
 
@@ -13242,19 +13242,19 @@ msgstr "받는 사람을 한 명 이상 추가하세요."
 msgid "“{address}” is not an email address."
 msgstr "\"{address}\"는 이메일 주소가 아닙니다."
 
-#: client/src/compose.rs:1436
+#: client/src/compose.rs:1447
 msgid "On {date}, {sender} wrote:"
 msgstr "{date}에 {sender}님이 작성:"
 
-#: client/src/compose.rs:1442
+#: client/src/compose.rs:1453
 msgid "{sender} wrote:"
 msgstr "{sender}님이 작성:"
 
-#: client/src/compose.rs:1819
+#: client/src/compose.rs:1830
 msgid "Penguin Mail could not put the message together."
 msgstr "메시지를 구성할 수 없습니다."
 
-#: client/src/compose.rs:1843
+#: client/src/compose.rs:1854
 msgid "The list did not give one address to write to."
 msgstr "메일링 리스트에서 보낼 주소를 제공하지 않았습니다."
 
