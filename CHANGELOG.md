@@ -69,6 +69,9 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- In the Mac app's Tasks, a task ticked during a search can be opened again in its pane, Undo takes back only the change it names, and an Undo that fails says so.
+- New Task links the message it was opened on, even when a reply arrives while it is open.
+- The Mac calendar's hours line up with the days when scroll bars always show.
 - In the Mac app, No to every meeting of a series asks first and says how many it declines, and the choice between one meeting and all no longer carries over to the next invitation.
 - In the Mac app, a click on a new-mail notification shows the message when Calendar or Contacts is open.
 - In the Mac app, Settings shows the signature Gmail keeps for an account that has none of its own.

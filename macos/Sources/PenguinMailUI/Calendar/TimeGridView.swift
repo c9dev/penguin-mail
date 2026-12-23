@@ -37,6 +37,9 @@ struct TimeGridView: View {
     @State private var pendingHour: Int?
     @State private var shownHeight: CGFloat = 0
 
+    /// What a scroll bar that is always there takes of the width.
+    @State private var barWidth: CGFloat = 0
+
     private func scrollIfReady(_ reader: ScrollViewProxy) {
         guard let hour = pendingHour, shownHeight >= CGFloat(metrics.hour) else { return }
         pendingHour = nil
@@ -52,8 +55,10 @@ struct TimeGridView: View {
     var body: some View {
         GeometryReader { geometry in
             let columns = max(page.days.count, 1)
-            let width = max((geometry.size.width - Self.gutter) / CGFloat(columns), 1)
-            VStack(spacing: 0) {
+            // The headings stand on the columns, which end where a scroll bar
+            // that is always there begins.
+            let width = max((geometry.size.width - barWidth - Self.gutter) / CGFloat(columns), 1)
+            VStack(alignment: .leading, spacing: 0) {
                 headings(width: width)
                 Divider()
                 if !page.tasks.isEmpty {
@@ -80,6 +85,12 @@ struct TimeGridView: View {
                 ScrollViewReader { reader in
                     ScrollView {
                         grid(width: width)
+                            // The least width keeps the frame to what the scroll
+                            // view offers, not to what the columns take.
+                            .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+                            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { inside in
+                                barWidth = max(geometry.size.width - inside, 0)
+                            }
                     }
                     .onChange(of: scroll, initial: true) {
                         guard let scroll else { return }
