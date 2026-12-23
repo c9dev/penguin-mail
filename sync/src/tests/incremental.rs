@@ -30,6 +30,23 @@ async fn new_inbox_mail_is_stored_and_announced() {
     }));
 }
 
+/// Message actions run a program on each message `NewMail` names, so an
+/// account just added must not name the mail it already had.
+#[tokio::test]
+async fn a_first_listing_announces_none_of_the_mail_it_finds() {
+    let h = harness().await;
+    h.fake
+        .seed(meta("a", "ta", now_millis(), &["INBOX", "UNREAD"]));
+    h.sync.incremental().await.unwrap();
+    h.bootstrap_all().await;
+    assert_eq!(h.threads(MailSet::Role(Role::Inbox)).await, ["ta"]);
+    assert!(
+        !h.drain()
+            .iter()
+            .any(|e| matches!(e, ChangeEvent::NewMail { .. }))
+    );
+}
+
 #[tokio::test]
 async fn sent_mail_is_stored_without_an_announcement() {
     let h = harness().await;
