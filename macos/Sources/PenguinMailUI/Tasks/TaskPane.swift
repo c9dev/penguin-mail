@@ -8,7 +8,6 @@ struct TaskPane: View {
     @Bindable var tasks: TasksModel
     let task: TaskPaneData
     var narrow = false
-    @State private var step = ""
     @State private var pickingDay = false
     @State private var pickingTime = false
     @FocusState private var focus: Field?
@@ -67,7 +66,6 @@ struct TaskPane: View {
         }
         .frame(maxHeight: .infinity)
         .onChange(of: focus) { old, _ in if old == .title || old == .notes { tasks.saveText() } }
-        .onChange(of: task.id) { step = "" }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(tr("Task"))
     }
@@ -156,14 +154,12 @@ struct TaskPane: View {
                     .help(tr("Remove step")).accessibilityLabel(line.removeName)
             }
         }
-        TextField(tr("Add a step"), text: $step, prompt: Text(tr("Add a step")))
+        TextField(tr("Add a step"), text: $tasks.step, prompt: Text(tr("Add a step")))
             .labelsHidden()
             .textFieldStyle(.plain)
             .focused($focus, equals: .step)
             .onSubmit {
-                guard !step.trimmingCharacters(in: .whitespaces).isEmpty else { return }
-                tasks.edit(.addStep(title: step))
-                step = ""
+                tasks.commitStep()
                 // The line keeps the cursor, for the next step.
                 focus = .step
             }

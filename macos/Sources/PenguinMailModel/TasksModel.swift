@@ -22,6 +22,9 @@ public final class TasksModel {
     /// The name and the notes as they stand in the open task's fields.
     public var title = "" { didSet { if title != oldValue { textChanged() } } }
     public var notes = "" { didSet { if notes != oldValue { textChanged() } } }
+    /// The line a new step of the open task is typed in. A step left there
+    /// is added as the task closes, another opens or the app quits.
+    public var step = ""
     /// The list a rename or a new one is asked for.
     public var naming: TaskListNaming?
     /// Rust's question before a list that holds tasks goes.
@@ -94,6 +97,7 @@ public final class TasksModel {
     /// so far reaches Rust before the page goes.
     public func close() {
         saveText()
+        commitStep()
         closed = true
         for timer in [laneTimer, typing] { timer?.cancel() }
         (laneTimer, typing) = (nil, nil)
@@ -134,6 +138,7 @@ public final class TasksModel {
 
     public func show(_ filter: TaskFilterKind) {
         saveText()
+        commitStep()
         searchText = ""
         send { _ = try? await $0.show(filter: filter) }
     }
@@ -141,6 +146,7 @@ public final class TasksModel {
     public func open(_ id: Int64?) {
         guard id != page?.open?.id else { return }
         saveText()
+        commitStep()
         send { _ = try? await $0.open(id: id) }
     }
 
@@ -149,6 +155,7 @@ public final class TasksModel {
     public func show(task id: Int64) async {
         await open()
         saveText()
+        if id != editing?.id { commitStep() }
         searchText = ""
         await send { _ = try? await $0.showTask(id: id) }.value
     }
@@ -264,6 +271,16 @@ public final class TasksModel {
         send { _ = try? await $0.edit(id: was.id, edit: edit) }
     }
 
+    /// Adds the step typed in the step line to the task whose fields hold
+    /// it: Return does, and so does every way out of the task, so a step
+    /// typed but not entered is not lost.
+    public func commitStep() {
+        let typed = step.trimmingCharacters(in: .whitespacesAndNewlines)
+        step = ""
+        guard !typed.isEmpty, let id = editing?.id else { return }
+        send { _ = try? await $0.edit(id: id, edit: .addStep(title: typed)) }
+    }
+
     /// Return in the name: saves it, and an empty one goes back to what it
     /// was.
     public func endTitle() {
@@ -360,6 +377,7 @@ public final class TasksModel {
             take(open)
         } else {
             editing = nil
+            step = ""
             drawn = nil
         }
         for row in page.rows where row.leaving && !fading.contains(row.id) { fade(row.id) }
@@ -372,6 +390,9 @@ public final class TasksModel {
     private func take(_ open: TaskPaneData) {
         defer { drawn = (open.title, open.notes) }
         guard let was = editing, let drawn, was.id == open.id else {
+            // Another task: a step typed for the one before was added as it
+            // left, and none is typed for this one yet.
+            if editing?.id != open.id { step = "" }
             editing = (open.id, open.title, open.notes)
             (title, notes) = (open.title, open.notes)
             return

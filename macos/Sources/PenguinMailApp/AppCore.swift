@@ -326,9 +326,11 @@ final class AppCore {
         // A person reading the question takes the time they need.
         guard await mayLeaveContact() else { return false }
         guard await composers.saveAll(patience: patience) else { return false }
-        // The open task's text, saved as typed. A store that does not answer
-        // holds the quit no longer than a composer may.
+        // The open task's text, saved as typed, and a step typed but not
+        // entered. A store that does not answer holds the quit no longer
+        // than a composer may.
         main.tasks.saveText()
+        main.tasks.commitStep()
         _ = await Composers.race(patience: patience) { [tasks = main.tasks] in
             await tasks.settled()
             return true

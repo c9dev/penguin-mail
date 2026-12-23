@@ -77,6 +77,30 @@ struct TasksTests {
         #expect(model.title == "Book the boiler man")
     }
 
+    @Test func aStepTypedButNotEnteredIsAddedAsTheTaskLeavesOrThePageCloses() async throws {
+        let (model, mail) = try await opened()
+        defer { mail.close() }
+        let (first, second) = (try #require(row(model, "Book the boiler")?.id), try #require(row(model, "Water")?.id))
+        model.open(first)
+        try await until("the pane") { model.page?.open?.id == first }
+        let before = model.page?.open?.steps.count ?? 0
+        model.step = "Find the manual"
+        model.open(second)
+        try await until("the other task") { model.page?.open?.id == second }
+        #expect(model.step.isEmpty, "the other task's line starts empty")
+        model.open(first)
+        try await until("the step") { model.page?.open?.steps.count == before + 1 }
+        #expect(model.page?.open?.steps.last?.title == "Find the manual")
+        model.step = "Call them"
+        model.close()
+        await model.settled()
+        let again = TasksModel(mail: mail)
+        defer { again.close() }
+        await again.open()
+        again.open(first)
+        try await until("the step the close added") { again.page?.open?.steps.count == before + 2 }
+    }
+
     @Test func aDrawingDoesNotTakeTextStillBeingTyped() async throws {
         let (model, mail) = try await opened()
         defer { model.close(); mail.close() }
