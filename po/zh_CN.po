@@ -16534,6 +16534,11 @@ msgstr ""
 msgid "Card"
 msgstr "编辑草稿"
 
+#: macos/Sources/PenguinMailApp/MenuBar.swift:121
+#, fuzzy
+msgid "Mailbox"
+msgstr "邮箱"
+
 #: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
 msgid "Open this link?"
 msgstr ""
@@ -18028,7 +18033,3 @@ msgstr "移至 {folder}"
 #~| msgid "Looking Up…"
 #~ msgid "Looking…"
 #~ msgstr "正在查找…"
-
-#, fuzzy
-#~ msgid "Mailbox"
-#~ msgstr "邮箱"

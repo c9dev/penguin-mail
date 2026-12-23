@@ -17197,6 +17197,11 @@ msgstr ""
 msgid "Card"
 msgstr "Taslağı Düzenle"
 
+#: macos/Sources/PenguinMailApp/MenuBar.swift:121
+#, fuzzy
+msgid "Mailbox"
+msgstr "Posta Kutuları"
+
 #: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
 msgid "Open this link?"
 msgstr ""
@@ -18803,7 +18808,3 @@ msgstr "{folder} klasörüne taşı"
 #~| msgid "Looking Up…"
 #~ msgid "Looking…"
 #~ msgstr "Aranıyor…"
-
-#, fuzzy
-#~ msgid "Mailbox"
-#~ msgstr "Posta Kutuları"

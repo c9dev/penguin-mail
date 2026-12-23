@@ -16330,6 +16330,10 @@ msgstr ""
 msgid "Card"
 msgstr ""
 
+#: macos/Sources/PenguinMailApp/MenuBar.swift:121
+msgid "Mailbox"
+msgstr ""
+
 #: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
 msgid "Open this link?"
 msgstr ""

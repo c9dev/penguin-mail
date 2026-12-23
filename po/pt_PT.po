@@ -17305,6 +17305,10 @@ msgstr "Refazer"
 msgid "Card"
 msgstr "Cartão"
 
+#: macos/Sources/PenguinMailApp/MenuBar.swift:121
+msgid "Mailbox"
+msgstr "Caixa de correio"
+
 #: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
 msgid "Open this link?"
 msgstr "Abrir esta ligação?"
@@ -19552,7 +19556,3 @@ msgstr "Mover para {folder}"
 #~| msgid "Looking Up…"
 #~ msgid "Looking…"
 #~ msgstr "A procurar…"
-
-#, fuzzy
-#~ msgid "Mailbox"
-#~ msgstr "Caixas de correio"

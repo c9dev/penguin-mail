@@ -17551,6 +17551,11 @@ msgstr ""
 msgid "Card"
 msgstr "Editează ciorna"
 
+#: macos/Sources/PenguinMailApp/MenuBar.swift:121
+#, fuzzy
+msgid "Mailbox"
+msgstr "Poșta"
+
 #: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
 msgid "Open this link?"
 msgstr ""
@@ -19185,7 +19190,3 @@ msgstr "Mută în {folder}"
 #~| msgid "Looking Up…"
 #~ msgid "Looking…"
 #~ msgstr "Se caută…"
-
-#, fuzzy
-#~ msgid "Mailbox"
-#~ msgstr "Poșta"

@@ -17506,6 +17506,11 @@ msgstr ""
 msgid "Card"
 msgstr "Entwurf bearbeiten"
 
+#: macos/Sources/PenguinMailApp/MenuBar.swift:121
+#, fuzzy
+msgid "Mailbox"
+msgstr "Postfächer"
+
 #: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
 msgid "Open this link?"
 msgstr ""
@@ -19216,7 +19221,3 @@ msgstr "Nach {folder} verschieben"
 #~| msgid "Looking Up…"
 #~ msgid "Looking…"
 #~ msgstr "Suche läuft …"
-
-#, fuzzy
-#~ msgid "Mailbox"
-#~ msgstr "Postfächer"

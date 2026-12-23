@@ -17480,6 +17480,11 @@ msgstr ""
 msgid "Card"
 msgstr "Изменить черновик"
 
+#: macos/Sources/PenguinMailApp/MenuBar.swift:121
+#, fuzzy
+msgid "Mailbox"
+msgstr "Почта"
+
 #: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
 msgid "Open this link?"
 msgstr ""
@@ -19110,7 +19115,3 @@ msgstr "Переместить в {folder}"
 #~| msgid "Looking Up…"
 #~ msgid "Looking…"
 #~ msgstr "Поиск…"
-
-#, fuzzy
-#~ msgid "Mailbox"
-#~ msgstr "Почта"

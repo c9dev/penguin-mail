@@ -17267,6 +17267,11 @@ msgstr ""
 msgid "Card"
 msgstr "Edit Draf"
 
+#: macos/Sources/PenguinMailApp/MenuBar.swift:121
+#, fuzzy
+msgid "Mailbox"
+msgstr "Kotak Surat"
+
 #: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
 msgid "Open this link?"
 msgstr ""
@@ -18872,7 +18877,3 @@ msgstr "Pindahkan ke {folder}"
 #~| msgid "Looking Up…"
 #~ msgid "Looking…"
 #~ msgstr "Mencari…"
-
-#, fuzzy
-#~ msgid "Mailbox"
-#~ msgstr "Kotak Surat"

@@ -17579,6 +17579,11 @@ msgstr ""
 msgid "Card"
 msgstr "Επεξεργασία πρόχειρου"
 
+#: macos/Sources/PenguinMailApp/MenuBar.swift:121
+#, fuzzy
+msgid "Mailbox"
+msgstr "Αλληλογραφία"
+
 #: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
 msgid "Open this link?"
 msgstr ""
@@ -19260,7 +19265,3 @@ msgstr "Μετακίνηση σε {folder}"
 #~| msgid "Looking Up…"
 #~ msgid "Looking…"
 #~ msgstr "Αναζήτηση…"
-
-#, fuzzy
-#~ msgid "Mailbox"
-#~ msgstr "Αλληλογραφία"

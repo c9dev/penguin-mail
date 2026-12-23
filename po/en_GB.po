@@ -15726,6 +15726,10 @@ msgstr "Redo"
 msgid "Card"
 msgstr "Card"
 
+#: macos/Sources/PenguinMailApp/MenuBar.swift:121
+msgid "Mailbox"
+msgstr "Mailbox"
+
 #: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
 msgid "Open this link?"
 msgstr "Open this link?"

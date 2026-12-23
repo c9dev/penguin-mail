@@ -16955,6 +16955,11 @@ msgstr ""
 msgid "Card"
 msgstr "下書きを編集"
 
+#: macos/Sources/PenguinMailApp/MenuBar.swift:121
+#, fuzzy
+msgid "Mailbox"
+msgstr "メールボックス"
+
 #: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
 msgid "Open this link?"
 msgstr ""
@@ -18552,7 +18557,3 @@ msgstr "{folder}に移動"
 #~| msgid "Looking Up…"
 #~ msgid "Looking…"
 #~ msgstr "検索中…"
-
-#, fuzzy
-#~ msgid "Mailbox"
-#~ msgstr "メールボックス"

@@ -17450,6 +17450,11 @@ msgstr ""
 msgid "Card"
 msgstr "Modifier le brouillon"
 
+#: macos/Sources/PenguinMailApp/MenuBar.swift:121
+#, fuzzy
+msgid "Mailbox"
+msgstr "Boîtes aux lettres"
+
 #: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
 msgid "Open this link?"
 msgstr ""
@@ -19147,7 +19152,3 @@ msgstr "Déplacer vers {folder}"
 #~| msgid "Looking Up…"
 #~ msgid "Looking…"
 #~ msgstr "Recherche…"
-
-#, fuzzy
-#~ msgid "Mailbox"
-#~ msgstr "Boîtes aux lettres"

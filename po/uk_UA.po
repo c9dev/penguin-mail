@@ -17467,6 +17467,11 @@ msgstr ""
 msgid "Card"
 msgstr "Змінити чернетку"
 
+#: macos/Sources/PenguinMailApp/MenuBar.swift:121
+#, fuzzy
+msgid "Mailbox"
+msgstr "Пошта"
+
 #: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
 msgid "Open this link?"
 msgstr ""
@@ -19084,7 +19089,3 @@ msgstr "Перемістити до {folder}"
 #~| msgid "Looking Up…"
 #~ msgid "Looking…"
 #~ msgstr "Пошук…"
-
-#, fuzzy
-#~ msgid "Mailbox"
-#~ msgstr "Пошта"

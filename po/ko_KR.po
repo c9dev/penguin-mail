@@ -16840,6 +16840,11 @@ msgstr ""
 msgid "Card"
 msgstr "임시보관 메일 편집"
 
+#: macos/Sources/PenguinMailApp/MenuBar.swift:121
+#, fuzzy
+msgid "Mailbox"
+msgstr "메일함"
+
 #: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
 msgid "Open this link?"
 msgstr ""
@@ -18410,7 +18415,3 @@ msgstr "{folder}(으)로 이동"
 #~| msgid "Looking Up…"
 #~ msgid "Looking…"
 #~ msgstr "조회 중…"
-
-#, fuzzy
-#~ msgid "Mailbox"
-#~ msgstr "메일함"
