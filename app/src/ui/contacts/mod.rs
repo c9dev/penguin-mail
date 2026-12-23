@@ -231,7 +231,7 @@ impl Contacts {
             .orientation(gtk::Orientation::Vertical)
             .css_classes(["cts-list"])
             .build();
-        list_pane.append(&head);
+        list_pane.append(&parts::draggable(&head));
         list_pane.append(&search_row);
         list_pane.append(&list_stack);
         let footer = gtk::Button::builder()
@@ -315,11 +315,9 @@ impl Contacts {
             .visible(false)
             .build();
         super::name(&sidebar_button, &gettext("Show Lists"));
-        let list_controls = gtk::WindowControls::builder()
-            .side(gtk::PackType::End)
-            .hexpand(true)
-            .halign(gtk::Align::End)
-            .build();
+        let list_controls = parts::window_controls();
+        list_controls.set_hexpand(true);
+        list_controls.set_halign(gtk::Align::End);
         let this = Rc::new(Self {
             app: Rc::downgrade(app),
             hooks,

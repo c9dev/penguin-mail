@@ -732,7 +732,7 @@ msgid "Copy Link"
 msgstr "Kopiuj odnośnik"
 
 #: app/src/ui/add_account.rs:955 app/src/ui/add_account.rs:1180
-#: app/src/ui/contacts/mod.rs:596 app/src/ui/hide_my_email.rs:379
+#: app/src/ui/contacts/mod.rs:594 app/src/ui/hide_my_email.rs:379
 #: app/src/ui/hide_my_email.rs:383 app/src/ui/key_import.rs:213
 #: app/src/ui/switch_jmap.rs:640
 msgid "Try Again"
@@ -746,8 +746,8 @@ msgstr "Spróbuj ponownie"
 #: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:2428
 #: app/src/ui/composer/mod.rs:2695 app/src/ui/composer/mod.rs:3202
 #: app/src/ui/composer/mod.rs:3714 app/src/ui/confirm.rs:29
-#: app/src/ui/contacts/editor.rs:598 app/src/ui/contacts/mod.rs:1239
-#: app/src/ui/contacts/mod.rs:1365 app/src/ui/contacts/person.rs:789
+#: app/src/ui/contacts/editor.rs:598 app/src/ui/contacts/mod.rs:1237
+#: app/src/ui/contacts/mod.rs:1363 app/src/ui/contacts/person.rs:789
 #: app/src/ui/contacts/person.rs:988 app/src/ui/message_actions.rs:559
 #: app/src/ui/preferences/keyboard.rs:166 app/src/ui/rules.rs:700
 #: app/src/ui/rules.rs:908 app/src/ui/rules/run.rs:123
@@ -1090,7 +1090,7 @@ msgid "Use your Google project again"
 msgstr "Użyj ponownie swojego projektu Google"
 
 #: app/src/ui/add_account.rs:4178 app/src/ui/contacts/mod.rs:295
-#: app/src/ui/contacts/mod.rs:585 app/src/ui/own_project.rs:761
+#: app/src/ui/contacts/mod.rs:583 app/src/ui/own_project.rs:761
 #: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2595
 msgid "Open Google Cloud"
 msgstr "Otwórz Google Cloud"
@@ -1307,7 +1307,7 @@ msgstr "W toku"
 
 #: app/src/ui/assistant.rs:1134 app/src/ui/assistant.rs:1297
 #: app/src/ui/calendar/editor.rs:285 app/src/ui/hide_my_email.rs:854
-#: app/src/ui/tasks/mod.rs:837 app/src/ui/tasks/rows.rs:247
+#: app/src/ui/tasks/mod.rs:834 app/src/ui/tasks/rows.rs:247
 #: app/src/ui/tasks/side.rs:77
 msgid "Done"
 msgstr "Gotowe"
@@ -1443,8 +1443,8 @@ msgid "Removed {server}"
 msgstr "Usunięto {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:202 app/src/ui/contacts/side.rs:169
-#: app/src/ui/preferences.rs:1433 app/src/ui/tasks/pane.rs:463
-#: app/src/ui/tasks/pane.rs:619
+#: app/src/ui/preferences.rs:1433 app/src/ui/tasks/pane.rs:459
+#: app/src/ui/tasks/pane.rs:615
 msgid "Off"
 msgstr "Wyłączone"
 
@@ -1528,7 +1528,7 @@ msgid "Save"
 msgstr "Zapisz"
 
 #: app/src/ui/assistant_mcp_prefs.rs:347 app/src/ui/calendar/manage.rs:666
-#: app/src/ui/message_actions.rs:555 app/src/ui/tasks/mod.rs:224
+#: app/src/ui/message_actions.rs:555 app/src/ui/tasks/mod.rs:221
 #: app/src/ui/window/cards.rs:357
 msgid "Add"
 msgstr "Dodaj"
@@ -2224,8 +2224,8 @@ msgstr "Spotkania"
 msgid "Decline"
 msgstr "Odrzucaj"
 
-#: app/src/ui/calendar/editor.rs:646 app/src/ui/contacts/mod.rs:1467
-#: app/src/ui/contacts/mod.rs:1480
+#: app/src/ui/calendar/editor.rs:646 app/src/ui/contacts/mod.rs:1465
+#: app/src/ui/contacts/mod.rs:1478
 msgid "None"
 msgstr "Brak"
 
@@ -2297,7 +2297,7 @@ msgid "Stops"
 msgstr "Koniec powtarzania"
 
 #: app/src/ui/calendar/editor.rs:1075 app/src/ui/calendar/editor.rs:1080
-#: app/src/ui/tasks/pane.rs:472 app/src/ui/tasks/pane.rs:715
+#: app/src/ui/tasks/pane.rs:468 app/src/ui/tasks/pane.rs:711
 msgid "Never"
 msgstr "Nigdy"
 
@@ -2383,8 +2383,8 @@ msgstr "Usuń przypomnienie"
 #: app/src/ui/calendar/editor.rs:1707 app/src/ui/calendar/editor.rs:1718
 #: app/src/ui/calendar/popover.rs:273 app/src/ui/contacts/editor.rs:413
 #: app/src/ui/contacts/editor.rs:451 app/src/ui/contacts/ops.rs:253
-#: app/src/ui/contacts/person.rs:503 app/src/ui/tasks/pane.rs:1059
-#: app/src/ui/tasks/pane.rs:1067
+#: app/src/ui/contacts/person.rs:503 app/src/ui/tasks/pane.rs:1055
+#: app/src/ui/tasks/pane.rs:1063
 msgid "Notes"
 msgstr "Notatki"
 
@@ -2437,8 +2437,8 @@ msgid "Time zone"
 msgstr "Strefa czasowa"
 
 #: app/src/ui/calendar/editor.rs:2095 app/src/ui/composer/mod.rs:505
-#: app/src/ui/rules/run.rs:76 app/src/ui/tasks/mod.rs:188
-#: app/src/ui/tasks/mod.rs:192 app/src/ui/thread_list.rs:500
+#: app/src/ui/rules/run.rs:76 app/src/ui/tasks/mod.rs:189
+#: app/src/ui/tasks/mod.rs:193 app/src/ui/thread_list.rs:500
 #: app/src/ui/thread_list.rs:506 app/src/ui/thread_list.rs:1602
 msgid "More"
 msgstr "Więcej"
@@ -2969,8 +2969,8 @@ msgid "Could not add the holidays: {reason}"
 msgstr "Nie udało się dodać świąt: {reason}"
 
 #: app/src/ui/calendar/mod.rs:341 app/src/ui/tasks/make.rs:62
-#: app/src/ui/tasks/mod.rs:833 app/src/ui/tasks/mod.rs:1485
-#: app/src/ui/tasks/pane.rs:580 app/src/ui/tasks/side.rs:53
+#: app/src/ui/tasks/mod.rs:830 app/src/ui/tasks/mod.rs:1482
+#: app/src/ui/tasks/pane.rs:576 app/src/ui/tasks/side.rs:53
 msgid "Today"
 msgstr "Dzisiaj"
 
@@ -3064,7 +3064,7 @@ msgid "Removed “{title}” from your calendar"
 msgstr "Usunięto „{title}” z twojego kalendarza"
 
 #: app/src/ui/calendar/mod.rs:2323 app/src/ui/calendar/mod.rs:2381
-#: app/src/ui/tasks/mod.rs:1334
+#: app/src/ui/tasks/mod.rs:1331
 msgid "Deleted “{title}”"
 msgstr "Usunięto „{title}”"
 
@@ -3389,7 +3389,7 @@ msgstr "Urodziny"
 #: app/src/ui/calendar/task_lane.rs:42 app/src/ui/sidebar.rs:480
 #: app/src/ui/sidebar.rs:972 app/src/ui/sidebar.rs:2270
 #: app/src/ui/tasks/make.rs:111 app/src/ui/tasks/mod.rs:164
-#: app/src/ui/tasks/mod.rs:1065
+#: app/src/ui/tasks/mod.rs:1062
 msgid "Tasks"
 msgstr "Zadania"
 
@@ -4023,7 +4023,7 @@ msgstr "Zapisano szkic"
 msgid "Save as Draft?"
 msgstr "Zapisać jako szkic?"
 
-#: app/src/ui/composer/mod.rs:2694 app/src/ui/contacts/mod.rs:1698
+#: app/src/ui/composer/mod.rs:2694 app/src/ui/contacts/mod.rs:1696
 #: app/src/ui/mod.rs:338
 msgid "Discard"
 msgstr "Odrzuć"
@@ -4531,7 +4531,7 @@ msgstr "Niezapisane zmiany"
 msgid "Back"
 msgstr "Wstecz"
 
-#: app/src/ui/contacts/editor.rs:591 app/src/ui/contacts/mod.rs:1409
+#: app/src/ui/contacts/editor.rs:591 app/src/ui/contacts/mod.rs:1407
 msgid "New contact"
 msgstr "Nowy kontakt"
 
@@ -4539,7 +4539,7 @@ msgstr "Nowy kontakt"
 msgid "Edit contact"
 msgstr "Edytuj kontakt"
 
-#: app/src/ui/contacts/editor.rs:649 app/src/ui/contacts/mod.rs:1146
+#: app/src/ui/contacts/editor.rs:649 app/src/ui/contacts/mod.rs:1144
 #: app/src/ui/contacts/person.rs:1252
 msgid "Turn contacts on for an account first."
 msgstr "Najpierw włącz kontakty dla konta."
@@ -4644,38 +4644,38 @@ msgid "Turn on Contacts for your Google project"
 msgstr "Włącz Kontakty w swoim projekcie Google"
 
 #: app/src/ui/contacts/mod.rs:312 app/src/ui/contacts/mod.rs:317
-#: app/src/ui/tasks/mod.rs:195 app/src/ui/tasks/mod.rs:200
+#: app/src/ui/tasks/mod.rs:196 app/src/ui/tasks/mod.rs:201
 msgid "Show Lists"
 msgstr "Pokaż listy"
 
-#: app/src/ui/contacts/mod.rs:479
+#: app/src/ui/contacts/mod.rs:477
 msgid "Selected"
 msgstr "Zaznaczono"
 
-#: app/src/ui/contacts/mod.rs:763
+#: app/src/ui/contacts/mod.rs:761
 msgid "Could not load contacts: {reason}"
 msgstr "Nie udało się wczytać kontaktów: {reason}"
 
-#: app/src/ui/contacts/mod.rs:908
+#: app/src/ui/contacts/mod.rs:906
 msgid "Deletes {name} in {account}"
 msgstr "Usuwa {name} w {account}"
 
-#: app/src/ui/contacts/mod.rs:934
+#: app/src/ui/contacts/mod.rs:932
 msgid "Keeps both contacts. Nothing is deleted."
 msgstr "Zachowuje oba kontakty. Nic nie jest usuwane."
 
-#: app/src/ui/contacts/mod.rs:967
+#: app/src/ui/contacts/mod.rs:965
 msgid "Seen in {count} message"
 msgid_plural "Seen in {count} messages"
 msgstr[0] "Widziano w {count} wiadomości"
 msgstr[1] "Widziano w {count} wiadomościach"
 msgstr[2] "Widziano w {count} wiadomościach"
 
-#: app/src/ui/contacts/mod.rs:1093 app/src/ui/contacts/mod.rs:1145
+#: app/src/ui/contacts/mod.rs:1091 app/src/ui/contacts/mod.rs:1143
 msgid "Contacts are off"
 msgstr "Kontakty są wyłączone"
 
-#: app/src/ui/contacts/mod.rs:1097
+#: app/src/ui/contacts/mod.rs:1095
 msgid ""
 "{account} keeps its address book on this computer. Turn contacts on to show "
 "it here."
@@ -4683,7 +4683,7 @@ msgstr ""
 "{account} przechowuje książkę adresową na tym komputerze. Włącz kontakty, "
 "aby ją tu pokazać."
 
-#: app/src/ui/contacts/mod.rs:1101
+#: app/src/ui/contacts/mod.rs:1099
 msgid ""
 "{account} can keep an address book. That book is on the server, not on this "
 "computer. Turn contacts on to copy it here. Turning contacts off later "
@@ -4693,19 +4693,19 @@ msgstr ""
 "nie na tym komputerze. Włącz kontakty, aby skopiować ją tutaj. Późniejsze "
 "wyłączenie kontaktów usuwa tę kopię."
 
-#: app/src/ui/contacts/mod.rs:1114
+#: app/src/ui/contacts/mod.rs:1112
 msgid "No matching contacts"
 msgstr "Brak pasujących kontaktów"
 
-#: app/src/ui/contacts/mod.rs:1115
+#: app/src/ui/contacts/mod.rs:1113
 msgid "Nothing matches that search."
 msgstr "Nic nie pasuje do tego wyszukiwania."
 
-#: app/src/ui/contacts/mod.rs:1121
+#: app/src/ui/contacts/mod.rs:1119
 msgid "No shared addresses"
 msgstr "Brak wspólnych adresów"
 
-#: app/src/ui/contacts/mod.rs:1123
+#: app/src/ui/contacts/mod.rs:1121
 msgid ""
 "No two contacts in one account share an address. Nothing is waiting to be "
 "deleted."
@@ -4713,61 +4713,61 @@ msgstr ""
 "Żadne dwa kontakty na jednym koncie nie mają wspólnego adresu. Nic nie czeka "
 "na usunięcie."
 
-#: app/src/ui/contacts/mod.rs:1128
+#: app/src/ui/contacts/mod.rs:1126
 msgid "No close names"
 msgstr "Brak podobnych nazw"
 
-#: app/src/ui/contacts/mod.rs:1129
+#: app/src/ui/contacts/mod.rs:1127
 msgid "No two accounts hold a close name that is not linked yet."
 msgstr ""
 "Żadne dwa konta nie mają podobnej nazwy, która nie byłaby już powiązana."
 
-#: app/src/ui/contacts/mod.rs:1133
+#: app/src/ui/contacts/mod.rs:1131
 msgid "Everyone is a contact"
 msgstr "Wszyscy są kontaktami"
 
-#: app/src/ui/contacts/mod.rs:1134
+#: app/src/ui/contacts/mod.rs:1132
 msgid "Everyone the mailbox has seen is saved as a contact already."
 msgstr "Wszyscy, których widziała skrzynka, są już zapisani jako kontakty."
 
-#: app/src/ui/contacts/mod.rs:1138
+#: app/src/ui/contacts/mod.rs:1136
 msgid "No VIPs yet"
 msgstr "Jeszcze brak VIP-ów"
 
-#: app/src/ui/contacts/mod.rs:1140
+#: app/src/ui/contacts/mod.rs:1138
 msgid ""
 "Add a person to VIPs from their page, so you can open them from this list."
 msgstr "Dodaj osobę do VIP-ów na jej stronie, aby otwierać ją z tej listy."
 
-#: app/src/ui/contacts/mod.rs:1150
+#: app/src/ui/contacts/mod.rs:1148
 msgid "No contacts yet"
 msgstr "Jeszcze brak kontaktów"
 
-#: app/src/ui/contacts/mod.rs:1152
+#: app/src/ui/contacts/mod.rs:1150
 msgid ""
 "Contacts are on for this account. Nothing has been copied onto this computer."
 msgstr ""
 "Kontakty są włączone dla tego konta. Nic nie zostało jeszcze skopiowane na "
 "ten komputer."
 
-#: app/src/ui/contacts/mod.rs:1177
+#: app/src/ui/contacts/mod.rs:1175
 msgid "Turn On"
 msgstr "Włącz"
 
-#: app/src/ui/contacts/mod.rs:1205
+#: app/src/ui/contacts/mod.rs:1203
 msgid "Contacts are on for {account}."
 msgstr "Kontakty dla {account} są włączone."
 
-#: app/src/ui/contacts/mod.rs:1206
+#: app/src/ui/contacts/mod.rs:1204
 msgid "Contacts are on for {account}. The book on this computer is empty."
 msgstr ""
 "Kontakty są włączone dla {account}. Książka na tym komputerze jest pusta."
 
-#: app/src/ui/contacts/mod.rs:1228
+#: app/src/ui/contacts/mod.rs:1226
 msgid "Turn Off Contacts?"
 msgstr "Wyłączyć kontakty?"
 
-#: app/src/ui/contacts/mod.rs:1231
+#: app/src/ui/contacts/mod.rs:1229
 msgid ""
 "Turn off contacts for {account}? Its contacts stay saved on this computer "
 "and come back when you turn them on."
@@ -4775,7 +4775,7 @@ msgstr ""
 "Wyłączyć kontakty konta {account}? Kontakty pozostają zapisane na tym "
 "komputerze i wracają po ich włączeniu."
 
-#: app/src/ui/contacts/mod.rs:1233
+#: app/src/ui/contacts/mod.rs:1231
 msgid ""
 "Turn off contacts for {account}? Its contacts are removed from this "
 "computer; the server keeps them."
@@ -4783,114 +4783,114 @@ msgstr ""
 "Wyłączyć kontakty konta {account}? Zostaną usunięte z tego komputera; serwer "
 "je zachowa."
 
-#: app/src/ui/contacts/mod.rs:1240 app/src/ui/seasonal/mod.rs:394
+#: app/src/ui/contacts/mod.rs:1238 app/src/ui/seasonal/mod.rs:394
 msgid "Turn Off"
 msgstr "Wyłącz"
 
-#: app/src/ui/contacts/mod.rs:1267
+#: app/src/ui/contacts/mod.rs:1265
 msgid "Contacts are off for {account}."
 msgstr "Kontakty konta {account} są wyłączone."
 
-#: app/src/ui/contacts/mod.rs:1344
+#: app/src/ui/contacts/mod.rs:1342
 msgid "Search same address"
 msgstr "Szukaj tego samego adresu"
 
-#: app/src/ui/contacts/mod.rs:1345
+#: app/src/ui/contacts/mod.rs:1343
 msgid "Search same person"
 msgstr "Szukaj tej samej osoby"
 
-#: app/src/ui/contacts/mod.rs:1346
+#: app/src/ui/contacts/mod.rs:1344
 msgid "Search correspondents"
 msgstr "Szukaj korespondentów"
 
-#: app/src/ui/contacts/mod.rs:1347
+#: app/src/ui/contacts/mod.rs:1345
 msgid "Search contacts"
 msgstr "Szukaj kontaktów"
 
-#: app/src/ui/contacts/mod.rs:1356
+#: app/src/ui/contacts/mod.rs:1354
 msgid "{count} selected"
 msgid_plural "{count} selected"
 msgstr[0] "Zaznaczono: {count}"
 msgstr[1] "Zaznaczono: {count}"
 msgstr[2] "Zaznaczono: {count}"
 
-#: app/src/ui/contacts/mod.rs:1373
+#: app/src/ui/contacts/mod.rs:1371
 msgid "Delete {count}"
 msgstr "Usuń: {count}"
 
-#: app/src/ui/contacts/mod.rs:1396
+#: app/src/ui/contacts/mod.rs:1394
 msgid "Select several contacts"
 msgstr "Zaznacz kilka kontaktów"
 
-#: app/src/ui/contacts/mod.rs:1433 app/src/ui/contacts/mod.rs:1457
+#: app/src/ui/contacts/mod.rs:1431 app/src/ui/contacts/mod.rs:1455
 msgid "{count} person"
 msgid_plural "{count} people"
 msgstr[0] "{count} osoba"
 msgstr[1] "{count} osoby"
 msgstr[2] "{count} osób"
 
-#: app/src/ui/contacts/mod.rs:1444
+#: app/src/ui/contacts/mod.rs:1442
 msgid "{count} of {total}"
 msgstr "{count} z {total}"
 
-#: app/src/ui/contacts/mod.rs:1453 app/src/ui/contacts/side.rs:90
+#: app/src/ui/contacts/mod.rs:1451 app/src/ui/contacts/side.rs:90
 msgid "All contacts"
 msgstr "Wszystkie kontakty"
 
-#: app/src/ui/contacts/mod.rs:1455 app/src/ui/contacts/side.rs:92
+#: app/src/ui/contacts/mod.rs:1453 app/src/ui/contacts/side.rs:92
 #: app/src/ui/sidebar.rs:1752 app/src/ui/sidebar.rs:1754
 #: app/src/ui/sidebar.rs:2404 app/src/ui/sidebar.rs:2406
 msgid "VIPs"
 msgstr "VIP-y"
 
-#: app/src/ui/contacts/mod.rs:1463 app/src/ui/contacts/side.rs:98
+#: app/src/ui/contacts/mod.rs:1461 app/src/ui/contacts/side.rs:98
 msgid "From mail"
 msgstr "Z poczty"
 
-#: app/src/ui/contacts/mod.rs:1463
+#: app/src/ui/contacts/mod.rs:1461
 msgid "Not contacts yet"
 msgstr "Jeszcze nie kontakty"
 
-#: app/src/ui/contacts/mod.rs:1465 app/src/ui/contacts/side.rs:104
+#: app/src/ui/contacts/mod.rs:1463 app/src/ui/contacts/side.rs:104
 msgid "Same address"
 msgstr "Ten sam adres"
 
-#: app/src/ui/contacts/mod.rs:1470 app/src/ui/contacts/mod.rs:1483
+#: app/src/ui/contacts/mod.rs:1468 app/src/ui/contacts/mod.rs:1481
 msgid "{count} pair"
 msgid_plural "{count} pairs"
 msgstr[0] "{count} para"
 msgstr[1] "{count} pary"
 msgstr[2] "{count} par"
 
-#: app/src/ui/contacts/mod.rs:1478 app/src/ui/contacts/person.rs:984
+#: app/src/ui/contacts/mod.rs:1476 app/src/ui/contacts/person.rs:984
 #: app/src/ui/contacts/side.rs:110
 msgid "Same person"
 msgstr "Ta sama osoba"
 
-#: app/src/ui/contacts/mod.rs:1577
+#: app/src/ui/contacts/mod.rs:1575
 msgid "{count} contact could not be deleted: {reason}"
 msgid_plural "{count} contacts could not be deleted: {reason}"
 msgstr[0] "Nie udało się usunąć {count} kontaktu: {reason}"
 msgstr[1] "Nie udało się usunąć {count} kontaktów: {reason}"
 msgstr[2] "Nie udało się usunąć {count} kontaktów: {reason}"
 
-#: app/src/ui/contacts/mod.rs:1693
+#: app/src/ui/contacts/mod.rs:1691
 msgid "Discard Contact Changes?"
 msgstr "Odrzucić zmiany w kontakcie?"
 
-#: app/src/ui/contacts/mod.rs:1694
+#: app/src/ui/contacts/mod.rs:1692
 msgid "Your changes have not been saved to the account."
 msgstr "Twoje zmiany nie zostały zapisane na koncie."
 
-#: app/src/ui/contacts/mod.rs:1697 app/src/ui/mod.rs:337
+#: app/src/ui/contacts/mod.rs:1695 app/src/ui/mod.rs:337
 msgid "Keep Editing"
 msgstr "Edytuj dalej"
 
-#: app/src/ui/contacts/mod.rs:1761
+#: app/src/ui/contacts/mod.rs:1759
 msgid "{name} from {account}"
 msgstr "{name} z {account}"
 
-#: app/src/ui/contacts/mod.rs:1770
+#: app/src/ui/contacts/mod.rs:1768
 msgid "Deleted {list}."
 msgstr "Usunięto: {list}."
 
@@ -5313,7 +5313,7 @@ msgid "Not allowed when you signed in"
 msgstr "Nie udzielono zgody przy logowaniu"
 
 #: app/src/ui/conversation.rs:440 app/src/ui/conversation.rs:823
-#: app/src/ui/tasks/pane.rs:801 app/src/ui/toolbar/customize.rs:16
+#: app/src/ui/tasks/pane.rs:797 app/src/ui/toolbar/customize.rs:16
 #: app/src/ui/window/message_menu.rs:130 app/src/ui/window/shortcuts.rs:571
 msgid "Reply"
 msgstr "Odpowiedz"
@@ -8868,26 +8868,26 @@ msgid "New Task"
 msgstr "Nowe zadanie"
 
 #: app/src/ui/tasks/make.rs:41 app/src/ui/tasks/make.rs:46
-#: app/src/ui/tasks/pane.rs:79
+#: app/src/ui/tasks/pane.rs:75
 msgid "Task"
 msgstr "Zadanie"
 
-#: app/src/ui/tasks/make.rs:49 app/src/ui/tasks/pane.rs:453
+#: app/src/ui/tasks/make.rs:49 app/src/ui/tasks/pane.rs:449
 msgid "Due"
 msgstr "Termin"
 
-#: app/src/ui/tasks/make.rs:63 app/src/ui/tasks/mod.rs:1486
-#: app/src/ui/tasks/pane.rs:586
+#: app/src/ui/tasks/make.rs:63 app/src/ui/tasks/mod.rs:1483
+#: app/src/ui/tasks/pane.rs:582
 msgid "Tomorrow"
 msgstr "Jutro"
 
-#: app/src/ui/tasks/make.rs:65 app/src/ui/tasks/mod.rs:1489
-#: app/src/ui/tasks/mod.rs:1570 app/src/ui/tasks/pane.rs:598
+#: app/src/ui/tasks/make.rs:65 app/src/ui/tasks/mod.rs:1486
+#: app/src/ui/tasks/mod.rs:1567 app/src/ui/tasks/pane.rs:594
 msgid "No date"
 msgstr "Bez daty"
 
 #: app/src/ui/tasks/make.rs:109 app/src/ui/tasks/make.rs:118
-#: app/src/ui/tasks/pane.rs:478
+#: app/src/ui/tasks/pane.rs:474
 msgid "List"
 msgstr "Lista"
 
@@ -8911,106 +8911,106 @@ msgstr "Ustaw"
 msgid "Pick a time"
 msgstr "Wybierz godzinę"
 
-#: app/src/ui/tasks/mod.rs:184 app/src/ui/tasks/mod.rs:252
+#: app/src/ui/tasks/mod.rs:184 app/src/ui/tasks/mod.rs:249
 msgid "Search tasks"
 msgstr "Szukaj zadań"
 
-#: app/src/ui/tasks/mod.rs:218
+#: app/src/ui/tasks/mod.rs:215
 msgid "Add a task, such as “Call the bank Friday 10:00 #work”"
 msgstr "Dodaj zadanie, na przykład „Zadzwonić do banku w piątek 10:00 #praca”"
 
-#: app/src/ui/tasks/mod.rs:222
+#: app/src/ui/tasks/mod.rs:219
 msgid "Add a task"
 msgstr "Dodaj zadanie"
 
-#: app/src/ui/tasks/mod.rs:238
+#: app/src/ui/tasks/mod.rs:235
 msgid "What was read"
 msgstr "Co rozpoznano"
 
-#: app/src/ui/tasks/mod.rs:248
+#: app/src/ui/tasks/mod.rs:245
 msgid "Search tasks and people"
 msgstr "Szukaj zadań i osób"
 
-#: app/src/ui/tasks/mod.rs:661
+#: app/src/ui/tasks/mod.rs:658
 msgid "Could not load tasks: {reason}"
 msgstr "Nie udało się wczytać zadań: {reason}"
 
-#: app/src/ui/tasks/mod.rs:815
+#: app/src/ui/tasks/mod.rs:812
 msgid "free from {from} to {to}"
 msgstr "wolne od {from} do {to}"
 
-#: app/src/ui/tasks/mod.rs:834 app/src/ui/tasks/side.rs:59
+#: app/src/ui/tasks/mod.rs:831 app/src/ui/tasks/side.rs:59
 msgid "Upcoming"
 msgstr "Nadchodzące"
 
-#: app/src/ui/tasks/mod.rs:835 app/src/ui/tasks/side.rs:65
+#: app/src/ui/tasks/mod.rs:832 app/src/ui/tasks/side.rs:65
 msgid "All Tasks"
 msgstr "Wszystkie zadania"
 
-#: app/src/ui/tasks/mod.rs:836 app/src/ui/tasks/side.rs:71
+#: app/src/ui/tasks/mod.rs:833 app/src/ui/tasks/side.rs:71
 msgid "From Mail"
 msgstr "Z poczty"
 
-#: app/src/ui/tasks/mod.rs:868
+#: app/src/ui/tasks/mod.rs:865
 msgid "{count} task"
 msgid_plural "{count} tasks"
 msgstr[0] "{count} zadanie"
 msgstr[1] "{count} zadania"
 msgstr[2] "{count} zadań"
 
-#: app/src/ui/tasks/mod.rs:889 app/src/ui/tasks/side.rs:296
+#: app/src/ui/tasks/mod.rs:886 app/src/ui/tasks/side.rs:296
 msgid "Rename List"
 msgstr "Zmień nazwę listy"
 
-#: app/src/ui/tasks/mod.rs:890
+#: app/src/ui/tasks/mod.rs:887
 msgid "Change Color"
 msgstr "Zmień kolor"
 
-#: app/src/ui/tasks/mod.rs:891
+#: app/src/ui/tasks/mod.rs:888
 msgid "Delete List"
 msgstr "Usuń listę"
 
-#: app/src/ui/tasks/mod.rs:895 app/src/ui/tasks/side.rs:116
+#: app/src/ui/tasks/mod.rs:892 app/src/ui/tasks/side.rs:116
 #: app/src/ui/tasks/side.rs:118 app/src/ui/tasks/side.rs:259
 msgid "New List"
 msgstr "Nowa lista"
 
-#: app/src/ui/tasks/mod.rs:947
+#: app/src/ui/tasks/mod.rs:944
 msgid "Could not save the task: {reason}"
 msgstr "Nie udało się zapisać zadania: {reason}"
 
-#: app/src/ui/tasks/mod.rs:1079
+#: app/src/ui/tasks/mod.rs:1076
 msgid "Added “{title}”"
 msgstr "Dodano „{title}”"
 
-#: app/src/ui/tasks/mod.rs:1163 app/src/ui/window.rs:4916
+#: app/src/ui/tasks/mod.rs:1160 app/src/ui/window.rs:4916
 msgid "Done: “{title}”"
 msgstr "Zrobione: „{title}”"
 
-#: app/src/ui/tasks/mod.rs:1311
+#: app/src/ui/tasks/mod.rs:1308
 msgid "Moved {count} task to today"
 msgid_plural "Moved {count} tasks to today"
 msgstr[0] "Przeniesiono {count} zadanie na dziś"
 msgstr[1] "Przeniesiono {count} zadania na dziś"
 msgstr[2] "Przeniesiono {count} zadań na dziś"
 
-#: app/src/ui/tasks/mod.rs:1484
+#: app/src/ui/tasks/mod.rs:1481
 msgid "Overdue"
 msgstr "Po terminie"
 
-#: app/src/ui/tasks/mod.rs:1487
+#: app/src/ui/tasks/mod.rs:1484
 msgid "This week"
 msgstr "W tym tygodniu"
 
-#: app/src/ui/tasks/mod.rs:1488
+#: app/src/ui/tasks/mod.rs:1485
 msgid "Later"
 msgstr "Później"
 
-#: app/src/ui/tasks/mod.rs:1567
+#: app/src/ui/tasks/mod.rs:1564
 msgid "Due {day}"
 msgstr "Termin: {day}"
 
-#: app/src/ui/tasks/mod.rs:1585
+#: app/src/ui/tasks/mod.rs:1582
 msgid "Show Task"
 msgstr "Pokaż zadanie"
 
@@ -9026,63 +9026,63 @@ msgstr "Usuń zadanie"
 msgid "Close task"
 msgstr "Zamknij zadanie"
 
-#: app/src/ui/tasks/pane.rs:357
+#: app/src/ui/tasks/pane.rs:353
 msgid "Task name"
 msgstr "Nazwa zadania"
 
-#: app/src/ui/tasks/pane.rs:460
+#: app/src/ui/tasks/pane.rs:456
 msgid "Remind me"
 msgstr "Przypomnij mi"
 
-#: app/src/ui/tasks/pane.rs:469
+#: app/src/ui/tasks/pane.rs:465
 msgid "Repeat"
 msgstr "Powtarzanie"
 
-#: app/src/ui/tasks/pane.rs:592
+#: app/src/ui/tasks/pane.rs:588
 msgid "Next week"
 msgstr "W przyszłym tygodniu"
 
-#: app/src/ui/tasks/pane.rs:597
+#: app/src/ui/tasks/pane.rs:593
 msgid "Pick a date…"
 msgstr "Wybierz datę…"
 
-#: app/src/ui/tasks/pane.rs:662
+#: app/src/ui/tasks/pane.rs:658
 msgid "Pick a time…"
 msgstr "Wybierz godzinę…"
 
-#: app/src/ui/tasks/pane.rs:740
+#: app/src/ui/tasks/pane.rs:736
 msgid "Moved to the list “{name}”"
 msgstr "Przeniesiono do listy „{name}”"
 
-#: app/src/ui/tasks/pane.rs:757
+#: app/src/ui/tasks/pane.rs:753
 msgid "From this message"
 msgstr "Z tej wiadomości"
 
-#: app/src/ui/tasks/pane.rs:804
+#: app/src/ui/tasks/pane.rs:800
 msgid "Open Message"
 msgstr "Otwórz wiadomość"
 
-#: app/src/ui/tasks/pane.rs:836 app/src/ui/tasks/pane.rs:847
+#: app/src/ui/tasks/pane.rs:832 app/src/ui/tasks/pane.rs:843
 msgid "Mark done when I reply"
 msgstr "Oznacz jako zrobione, gdy odpowiem"
 
-#: app/src/ui/tasks/pane.rs:894
+#: app/src/ui/tasks/pane.rs:890
 msgid "This message is gone. The task keeps the sender and the subject."
 msgstr "Tej wiadomości już nie ma. Zadanie zachowuje nadawcę i temat."
 
-#: app/src/ui/tasks/pane.rs:904
+#: app/src/ui/tasks/pane.rs:900
 msgid "Steps"
 msgstr "Kroki"
 
-#: app/src/ui/tasks/pane.rs:952
+#: app/src/ui/tasks/pane.rs:948
 msgid "Remove step"
 msgstr "Usuń krok"
 
-#: app/src/ui/tasks/pane.rs:958
+#: app/src/ui/tasks/pane.rs:954
 msgid "Remove step: {title}"
 msgstr "Usuń krok: {title}"
 
-#: app/src/ui/tasks/pane.rs:979 app/src/ui/tasks/pane.rs:982
+#: app/src/ui/tasks/pane.rs:975 app/src/ui/tasks/pane.rs:978
 msgid "Add a step"
 msgstr "Dodaj krok"
 

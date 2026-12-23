@@ -9,6 +9,10 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 - Let a message action run by itself on new mail, for every account or one, such as a script or an AI agent that labels and flags each message as it arrives. Turn on New Mail in the action's dialog in Preferences, under Reading. It is off until you do, runs one program at a time, and never runs on mail an account already had.
 
+### Fixed
+
+- Drag the window by the top of Tasks and Contacts, as you can in Mail and Calendar. The window's buttons now stay in one place when you switch between the four.
+
 ## 1.1.3 (2026-12-23)
 
 ### New

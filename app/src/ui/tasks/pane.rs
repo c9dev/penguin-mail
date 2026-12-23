@@ -49,11 +49,7 @@ impl Pane {
             .build();
         crate::ui::name(&delete, &gettext("Delete task"));
         let close = parts::icon_button("x", &gettext("Close task"), &["tk-headbtn"]);
-        let controls = gtk::WindowControls::builder()
-            .side(gtk::PackType::End)
-            .valign(gtk::Align::Start)
-            .halign(gtk::Align::End)
-            .build();
+        let controls = parts::window_controls();
         let bar = gtk::Box::builder().css_classes(["tk-pbar"]).build();
         bar.append(&back);
         bar.append(&gtk::Box::builder().hexpand(true).build());
@@ -74,7 +70,7 @@ impl Pane {
             .css_classes(["tk-pane"])
             .visible(false)
             .build();
-        root.append(&bar);
+        root.append(&parts::draggable(&bar));
         root.append(&scroll);
         root.update_property(&[gtk::accessible::Property::Label(&gettext("Task"))]);
         Pane {
