@@ -668,3 +668,14 @@ fn a_line_update_reaches_the_screen_and_a_late_one_is_dropped() {
         "nothing after the answer"
     );
 }
+
+#[test]
+fn a_question_shows_its_hidden_characters() {
+    let (mut pane, _, _) = pane();
+    let _started = asked(&mut pane);
+    let _answer = pane.confirm("Send to ann\u{202E}moc.example?".into());
+    let Row::Card(card) = the_turn(&pane).rows[0].clone() else {
+        panic!("a card");
+    };
+    assert_eq!(card.question, "Send to ann⟨U+202E⟩moc.example?");
+}

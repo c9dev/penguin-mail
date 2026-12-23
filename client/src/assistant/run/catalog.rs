@@ -100,6 +100,11 @@ impl<A: Accounts> MailTool<A> {
             Run::File(handler) => handler(tools, input).await,
             Run::AsksFirst(planner) => {
                 let plan = planner(tools, input).await?;
+                // Stop can come while the plan is still being made, and
+                // then the question must not appear.
+                if !tools.caller_waits() {
+                    return Err("The call was given up.".into());
+                }
                 if let Some(question) = plan.question
                     && tools.asks()
                     && !tools.effects.confirm(question).await

@@ -1308,6 +1308,9 @@ impl<A: Accounts> Tools<A> {
                 .collect()
         });
         let kept = plan.kept(&targets);
+        if !self.caller_waits() {
+            return Err("The call was given up.".into());
+        }
         let create = plan.is_empty()
             || !self.asks()
             || self

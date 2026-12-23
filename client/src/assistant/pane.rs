@@ -776,7 +776,7 @@ impl Pane {
         self.next_card += 1;
         let card = Card {
             id,
-            question,
+            question: super::show_marks(&question),
             always,
             answer: None,
             lines,

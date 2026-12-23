@@ -1,10 +1,13 @@
 //! A model's Markdown reply as blocks of styled text, for a window that
 //! draws it with its own text widgets. The parse is the one the GTK pane
 //! turns into Pango markup; here nothing becomes markup, so no reply can
-//! carry a tag, and a link target is kept only when it is a web or mail
-//! address.
+//! carry a tag, and a link target is kept only when `super::links` finds
+//! nothing wrong with it. The site it goes to, or the address of a link that
+//! was not kept, follows its words.
 
 use pulldown_cmark::{Event, Options, Parser, Tag, TagEnd};
+
+use super::links::reply_link;
 
 /// A run of text with one style.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -44,7 +47,14 @@ struct Style {
     bold: u32,
     italic: u32,
     strike: u32,
-    link: Vec<Option<String>>,
+}
+
+/// The link now being read.
+struct Open {
+    address: String,
+    words: String,
+    /// Its first span, which no text before it joins.
+    first: usize,
 }
 
 /// Where the text now being read belongs.
@@ -52,14 +62,6 @@ struct Style {
 enum Kind {
     Paragraph,
     Heading(u8),
-}
-
-fn safe_link(target: &str) -> Option<String> {
-    let lower = target.trim().to_ascii_lowercase();
-    ["http://", "https://", "mailto:"]
-        .iter()
-        .any(|scheme| lower.starts_with(scheme))
-        .then(|| target.trim().to_string())
 }
 
 /// The blocks of `markdown`. Anything the parser knows no block for, such
@@ -75,18 +77,28 @@ pub fn blocks(markdown: &str) -> Vec<Block> {
     // The marker the item now open still owes its first block.
     let mut owed: Option<(u8, Option<u64>)> = None;
     let mut code: Option<String> = None;
+    let mut link: Option<Open> = None;
 
-    let push = |spans: &mut Vec<Span>, text: &str, style: &Style, code: bool| {
+    let push = |spans: &mut Vec<Span>,
+                link: &mut Option<Open>,
+                text: &str,
+                style: &Style,
+                code: bool| {
         let next = Span {
             text: text.to_string(),
             bold: style.bold > 0,
             italic: style.italic > 0,
             strike: style.strike > 0,
             code,
-            link: style.link.iter().rev().find_map(Clone::clone),
+            link: None,
         };
+        let mut starts = false;
+        if let Some(link) = link {
+            link.words.push_str(text);
+            starts = spans.len() == link.first;
+        }
         match spans.last_mut() {
-            Some(last) if same_style(last, &next) => last.text.push_str(&next.text),
+            Some(last) if !starts && same_style(last, &next) => last.text.push_str(&next.text),
             _ => spans.push(next),
         }
     };
@@ -119,9 +131,22 @@ pub fn blocks(markdown: &str) -> Vec<Block> {
             Event::End(TagEnd::Emphasis) => style.italic = style.italic.saturating_sub(1),
             Event::Start(Tag::Strikethrough) => style.strike += 1,
             Event::End(TagEnd::Strikethrough) => style.strike = style.strike.saturating_sub(1),
-            Event::Start(Tag::Link { dest_url, .. }) => style.link.push(safe_link(&dest_url)),
+            Event::Start(Tag::Link { dest_url, .. }) => {
+                link = Some(Open {
+                    address: dest_url.trim().to_string(),
+                    words: String::new(),
+                    first: spans.len(),
+                });
+            }
             Event::End(TagEnd::Link) => {
-                style.link.pop();
+                let Some(read) = link.take() else { continue };
+                let shown = reply_link(&read.address, &read.words);
+                for span in spans.iter_mut().skip(read.first) {
+                    span.link = shown.address.clone();
+                }
+                if !shown.after.is_empty() {
+                    push(&mut spans, &mut link, &shown.after, &style, false);
+                }
             }
             Event::Start(Tag::Heading { level, .. }) => {
                 flush(&mut out, &mut spans, kind, quotes, &mut owed);
@@ -177,12 +202,12 @@ pub fn blocks(markdown: &str) -> Vec<Block> {
                     out.push(Block::Code(text.trim_end_matches('\n').to_string()));
                 }
             }
-            Event::Code(text) => push(&mut spans, &text, &style, true),
+            Event::Code(text) => push(&mut spans, &mut link, &text, &style, true),
             Event::Text(text) | Event::Html(text) | Event::InlineHtml(text) => match &mut code {
                 Some(block) => block.push_str(&text),
-                None => push(&mut spans, &text, &style, false),
+                None => push(&mut spans, &mut link, &text, &style, false),
             },
-            Event::SoftBreak | Event::HardBreak => push(&mut spans, "\n", &style, false),
+            Event::SoftBreak | Event::HardBreak => push(&mut spans, &mut link, "\n", &style, false),
             Event::Rule => {
                 flush(&mut out, &mut spans, kind, quotes, &mut owed);
                 out.push(Block::Rule);
@@ -324,7 +349,39 @@ mod tests {
         let Block::Paragraph(spans) = &blocks("[bad](javascript:alert(1))")[0] else {
             panic!("a paragraph");
         };
-        assert_eq!(spans[0].text, "bad", "the words stay");
+        assert_eq!(
+            spans[0].text, "bad (javascript:alert(1))",
+            "the words stay, and say where it goes"
+        );
+    }
+
+    #[test]
+    fn a_link_says_its_site_and_one_that_poses_stays_text() {
+        let spans = |markdown: &str| match blocks(markdown).swap_remove(0) {
+            Block::Paragraph(spans) => spans
+                .into_iter()
+                .map(|span| (span.text, span.link.is_some()))
+                .collect::<Vec<_>>(),
+            other => panic!("a paragraph, not {other:?}"),
+        };
+        let text = |words: &str, link| (words.to_string(), link);
+        assert_eq!(
+            spans("See [the **full** guide](https://docs.example.com/a) now"),
+            [
+                text("See ", false),
+                text("the ", true),
+                text("full", true),
+                text(" guide", true),
+                text(" (example.com) now", false),
+            ]
+        );
+        assert_eq!(
+            spans("Go to [bank.com](https://evil.example/in)"),
+            [
+                text("Go to ", false),
+                text("bank.com (https://evil.example/in)", false),
+            ]
+        );
     }
 
     #[test]

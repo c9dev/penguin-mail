@@ -6,6 +6,7 @@ pub mod external;
 mod host;
 pub mod pane;
 pub mod language;
+pub mod links;
 pub mod markdown;
 pub mod models;
 mod prompt;

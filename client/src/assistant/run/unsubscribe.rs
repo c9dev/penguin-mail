@@ -260,6 +260,9 @@ impl<A: Accounts> Tools<A> {
             // still being read.
             drop(tell);
         };
+        if !self.caller_waits() {
+            return Err("The call was given up.".into());
+        }
         let asking = self.effects.confirm_unsubscribe(lines, hear);
         futures::pin_mut!(reading, asking);
         let ticked = match select(asking, reading).await {
