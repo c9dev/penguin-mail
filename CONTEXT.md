@@ -16,6 +16,8 @@ Terms the code and its docs use for Gmail mail. The `domain` crate holds the cod
 
 **Navigation direction**: the last move up or down between single rows in the mail list. Removing mail follows that direction, falling back to the other side at the list edge. Reading preferences can restore always choosing the next row. Refreshing the list or opening a row after removal does not change the direction; leaving the mailbox resets it. `ui::thread_list::Navigation`.
 
+**Row buttons**: Move to Trash and Flag, on the message list's row under the pointer. They act on that row alone and leave the selection as it is. Trash shows only where it moves mail to the Trash, and a message waiting to go shows neither. `ui::window::row_buttons`.
+
 **Column width**: the width chosen for the mailbox sidebar or message list by dragging its divider or using the keyboard. The app remembers these widths across restarts and keeps its narrow-window navigation. `mailrs_client::settings::MailColumn` bounds saved widths; `ui::window::column_width` handles the dividers.
 
 **Account defaults**: the account choices in Preferences for new messages, replies, forwards, calendar events, assistant actions and startup. Each task keeps its context automatically, follows the general default, or uses a chosen account. The all-tasks switch uses the general default without erasing individual choices. An explicit account in a composer or assistant request takes precedence. `mailrs_client::settings::AccountDefaults`, `AccountChoice`, `AccountUse`.
