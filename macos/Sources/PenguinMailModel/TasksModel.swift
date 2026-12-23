@@ -49,7 +49,7 @@ public final class TasksModel {
     @ObservationIgnored private var handle: TasksHandle?
     @ObservationIgnored private var bridge: TasksBridge?
     @ObservationIgnored private var closed = true
-    @ObservationIgnored private var opening = false
+    @ObservationIgnored private var opening: Task<Void, Never>?
     @ObservationIgnored private var chain: Task<Void, Never>?
     @ObservationIgnored private var laneTimer: Task<Void, Never>?
     @ObservationIgnored private var typing: Task<Void, Never>?
@@ -58,6 +58,8 @@ public final class TasksModel {
     @ObservationIgnored private var searchTicket = 0
     /// The task whose text the fields hold, with the text Rust last gave.
     @ObservationIgnored private var editing: (id: Int64, title: String, notes: String)?
+    /// The open task's text as Rust drew it last.
+    @ObservationIgnored private var drawn: (title: String, notes: String)?
 
     public init(mail: PenguinMail) {
         self.mail = mail
@@ -67,9 +69,16 @@ public final class TasksModel {
     /// Opens the page, which then reads and draws. One already open stays.
     public func open() async {
         closed = false
-        guard handle == nil, !opening else { return }
-        opening = true
-        defer { opening = false }
+        guard handle == nil else { return }
+        // A second caller waits for the open under way, so what it asks of
+        // the page next has a page to go to.
+        let going = opening ?? Task { await openHandle() }
+        opening = going
+        await going.value
+        if opening == going { opening = nil }
+    }
+
+    private func openHandle() async {
         let bridge = TasksBridge()
         bridge.model = self
         guard let opened = try? await mail.openTasks(sink: bridge) else { return }
@@ -100,6 +109,7 @@ public final class TasksModel {
         page = nil
         lane = nil
         editing = nil
+        drawn = nil
         fading = []
     }
 
@@ -175,13 +185,16 @@ public final class TasksModel {
         }
     }
 
-    /// Makes the task the entry holds. The entry keeps text with no name.
+    /// Makes the task the entry holds. The entry empties at once, so a second
+    /// Return makes no second task and the next one can be typed. Text that
+    /// made none comes back, unless something else was typed since.
     public func add() {
         let text = entry
         guard !text.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        entry = ""
         send { [weak self] handle in
             let made = (try? await handle.add(text: text)) ?? false
-            if made, self?.entry == text { self?.entry = "" }
+            if !made, self?.entry.isEmpty == true { self?.entry = text }
         }
     }
 
@@ -341,18 +354,35 @@ public final class TasksModel {
         guard !closed else { return }
         self.page = page
         if let open = page.open {
-            // Text typed since Rust drew the task stays in the fields.
-            let typed = editing.map { $0.id == open.id && (title != $0.title || notes != $0.notes) } ?? false
-            if !typed {
-                editing = (open.id, open.title, open.notes)
-                title = open.title
-                notes = open.notes
-            }
+            take(open)
         } else {
             editing = nil
+            drawn = nil
         }
         for row in page.rows where row.leaving && !fading.contains(row.id) { fade(row.id) }
         fading.formIntersection(page.rows.filter(\.leaving).map(\.id))
+    }
+
+    /// Puts the open task's text in the fields. Text typed since Rust drew
+    /// the task stays. So does text Rust only tidied, or has yet to read: the
+    /// cursor may stand after a space that Rust takes off the end.
+    private func take(_ open: TaskPaneData) {
+        defer { drawn = (open.title, open.notes) }
+        guard let was = editing, let drawn, was.id == open.id else {
+            editing = (open.id, open.title, open.notes)
+            (title, notes) = (open.title, open.notes)
+            return
+        }
+        guard title == was.title, notes == was.notes else { return }
+        let tidied = title.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        if open.title != drawn.title, open.title != tidied {
+            editing?.title = open.title
+            title = open.title
+        }
+        if open.notes != drawn.notes, open.notes != notes {
+            editing?.notes = open.notes
+            notes = open.notes
+        }
     }
 
     /// A ticked row stays for a moment, so the tick is seen, then goes.

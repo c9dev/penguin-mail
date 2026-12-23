@@ -127,6 +127,54 @@ struct TasksTests {
         #expect(model.page?.lists.count == 5)
     }
 
+    @Test func aPauseInTheNameKeepsTheSpaceJustTyped() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        model.pause = .milliseconds(20)
+        let id = try #require(row(model, "Book the boiler")?.id)
+        model.open(id)
+        try await until("the pane") { model.page?.open?.id == id }
+        model.title = "Call the bank "
+        try await until("the save") { model.page?.open?.title == "Call the bank" }
+        await model.settled()
+        #expect(model.title == "Call the bank ", "the cursor stands after the space")
+        model.title += "Friday"
+        try await until("the whole name") { model.page?.open?.title == "Call the bank Friday" }
+        #expect(model.title == "Call the bank Friday")
+    }
+
+    @Test func aSecondReturnMakesNoSecondTask() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        model.entry = "Call the bank"
+        model.add()
+        #expect(model.entry.isEmpty, "the next task can be typed at once")
+        model.add()
+        await model.settled()
+        try await until("the task") { row(model, "Call the bank") != nil }
+        #expect(model.page?.rows.filter { $0.title == "Call the bank" }.count == 1)
+        // Words that made no task come back.
+        mail.close()
+        model.entry = "Call again"
+        model.add()
+        await model.settled()
+        #expect(model.entry == "Call again")
+    }
+
+    @Test func aTaskAskedForWhileThePageOpensIsShown() async throws {
+        let (first, mail) = try await opened()
+        let id = try #require(row(first, "Book the boiler")?.id)
+        first.close()
+        await first.settled()
+        let model = TasksModel(mail: mail)
+        defer { model.close(); mail.close() }
+        let opening = Task { await model.open() }
+        await Task.yield()
+        await model.show(task: id)
+        await opening.value
+        try await until("the pane") { model.page?.open?.id == id }
+    }
+
     @Test func aPageThatClosesSavesWhatWasTyped() async throws {
         let (model, mail) = try await opened()
         defer { mail.close() }

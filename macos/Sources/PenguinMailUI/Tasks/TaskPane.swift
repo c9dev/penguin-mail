@@ -242,7 +242,7 @@ struct TaskTimePicker: View {
                 .datePickerStyle(.stepperField)
                 .labelsHidden()
             Button(tr("Set")) { chosen(TaskDayPicker.format("HH:mm").string(from: date)) }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.borderedProminent).seasonFilled()
                 .keyboardShortcut(.defaultAction)
         }
         .padding(14)

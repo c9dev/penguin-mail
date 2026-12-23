@@ -304,7 +304,8 @@ events, Month and Agenda show them with a ring, and Tasks in the calendar's
 sidebar hides them. A reminder has Mark Done and Snooze 5 Minutes, and a click
 opens the task. A reply that goes out ticks the task made from its
 conversation. What was ticked or made outside the page is said in the main
-window's toast, with Undo.
+window's toast, with Undo; Mark Done on a reminder says nothing, as in the GTK
+app.
 
 Differences from the GTK app the owner decides on: three fixed columns, the
 contact form in place of the page rather than a sheet, picking several rows
