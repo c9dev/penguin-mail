@@ -29,6 +29,8 @@ pub struct Needs {
     /// The mail's list beside its conversation alone. Below this and the
     /// window's buttons, the two stack and show one at a time.
     pub columns: i32,
+    /// The conversation with every button in its bar, without the window's.
+    pub bar: i32,
     /// The window's own buttons (minimize, maximize, close), which sit
     /// at the end of the space's header unless the panel beside it takes
     /// them into its own.
@@ -54,6 +56,8 @@ pub struct Arrangement {
     /// The mail's list and conversation stack and show one at a time,
     /// with a back button, rather than sitting side by side.
     pub columns_fold: bool,
+    /// The conversation's bar moves its secondary buttons into its menu.
+    pub bar_compact: bool,
 }
 
 /// The panel's narrowest width, where its suggestions still read well
@@ -73,8 +77,11 @@ const PANEL_WIDEST: i32 = 460;
 /// Over the space it keeps its width. Opening decides again at once.
 pub fn arrange(width: i32, panel_open: bool, needs: Needs) -> Arrangement {
     let arranged = fit(width, panel_open, needs);
+    let columns_fold = arranged.columns_fold || needs.list_alone;
     Arrangement {
-        columns_fold: arranged.columns_fold || needs.list_alone,
+        columns_fold,
+        // Side by side, the bar was already counted in full.
+        bar_compact: columns_fold && width < needs.bar + needs.controls,
         ..arranged
     }
 }
@@ -92,6 +99,7 @@ fn fit(width: i32, panel_open: bool, needs: Needs) -> Arrangement {
             panel_overlays: !panel_open,
             panel_width: panel_natural.min(width - with_mailboxes),
             columns_fold: false,
+            bar_compact: false,
         }
     } else if width - needs.panel >= needs.space {
         // The mailboxes stay while the panel is closed and fold only
@@ -101,6 +109,7 @@ fn fit(width: i32, panel_open: bool, needs: Needs) -> Arrangement {
             panel_overlays: !panel_open,
             panel_width: panel_natural.min(width - needs.space),
             columns_fold: false,
+            bar_compact: false,
         }
     } else {
         // With the mailboxes gone, a window still too narrow for the list
@@ -110,6 +119,7 @@ fn fit(width: i32, panel_open: bool, needs: Needs) -> Arrangement {
             panel_overlays: true,
             panel_width: panel_natural.min(width),
             columns_fold: width < needs.columns + needs.controls,
+            bar_compact: false,
         }
     }
 }
@@ -281,6 +291,7 @@ mod tests {
         mailboxes: 257,
         space: 767,
         columns: 767,
+        bar: 452,
         controls: 108,
         panel: 320,
         list_alone: false,
@@ -308,6 +319,7 @@ mod tests {
                 panel_overlays: false,
                 panel_width: 460,
                 columns_fold: false,
+                bar_compact: false,
             }
         );
     }
@@ -322,6 +334,7 @@ mod tests {
                 panel_overlays: false,
                 panel_width: 399,
                 columns_fold: false,
+                bar_compact: false,
             }
         );
     }
@@ -380,6 +393,16 @@ mod tests {
     fn the_list_stays_beside_the_conversation_while_both_fit() {
         for width in [875, 900, 1100, 1440] {
             assert!(!arrange(width, false, MAIL).columns_fold, "at {width}");
+        }
+    }
+
+    #[test]
+    fn the_bar_drops_buttons_only_where_all_of_them_do_not_fit() {
+        for width in [360, 500, 559] {
+            assert!(arrange(width, false, MAIL).bar_compact, "at {width}");
+        }
+        for width in [560, 700, 1000, 1600] {
+            assert!(!arrange(width, false, MAIL).bar_compact, "at {width}");
         }
     }
 

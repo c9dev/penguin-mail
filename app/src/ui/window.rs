@@ -1075,7 +1075,7 @@ impl MainWindow {
                 // are. The mail needs its list beside the conversation's
                 // bar of buttons, whether or not they stack now: the room
                 // decides from that width when they stack.
-                arranged_room(&split, &assistant_split, &nav, move || {
+                arranged_room(&split, &assistant_split, &nav, &conversation, move || {
                     let list = list_page.upgrade().map_or(0, |w| least(&w));
                     let list = columns
                         .upgrade()
@@ -1103,6 +1103,7 @@ impl MainWindow {
                             false => mail.max(calendar),
                         },
                         columns: mail,
+                        bar,
                         controls: buttons.get(),
                         panel: panel
                             .upgrade()
@@ -1155,16 +1156,13 @@ impl MainWindow {
             let narrow = adw::Breakpoint::new(
                 adw::BreakpointCondition::parse("max-width: 620sp").expect("valid breakpoint"),
             );
-            let (on, off) = (Rc::clone(&conversation), Rc::clone(&conversation));
             let (calendar_on, calendar_off) = (Rc::clone(&calendar), Rc::clone(&calendar));
             let (list_on, list_off) = (Rc::clone(&list), Rc::clone(&list));
             narrow.connect_apply(move |_| {
-                on.set_compact(true);
                 calendar_on.set_narrow(true);
                 list_on.set_narrow(true);
             });
             narrow.connect_unapply(move |_| {
-                off.set_compact(false);
                 calendar_off.set_narrow(false);
                 list_off.set_narrow(false);
             });
@@ -5911,6 +5909,7 @@ fn arranged_room(
     split: &adw::OverlaySplitView,
     assistant_split: &adw::OverlaySplitView,
     columns: &adw::NavigationSplitView,
+    conversation: &Rc<ConversationView>,
     needs: impl Fn() -> room::Needs + 'static,
 ) -> room::Room {
     // The panel eases out beside the space when closed, and goes over it
@@ -5949,7 +5948,11 @@ fn arranged_room(
     };
     let (split_weak, assistant_weak) = (split.downgrade(), assistant_split.downgrade());
     let columns = columns.downgrade();
+    let conversation = Rc::downgrade(conversation);
     let apply = move |arranged: room::Arrangement| {
+        if let Some(conversation) = conversation.upgrade() {
+            conversation.set_compact(arranged.bar_compact);
+        }
         if let Some(columns) = columns.upgrade() {
             columns.set_collapsed(arranged.columns_fold);
         }
