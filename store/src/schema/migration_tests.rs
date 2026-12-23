@@ -9,7 +9,8 @@ use mailrs_gmail::labels as gmail;
 use rusqlite::Connection;
 
 use super::{
-    MIGRATIONS, configure, forget_old_copies, migrate, open_connection, open_with, schema_version,
+    MIGRATIONS, configure, forget_old_copies, migrate, open_connection, open_with, restore,
+    schema_version,
 };
 use crate::StoreError;
 
@@ -318,6 +319,47 @@ fn a_failed_migration_puts_the_copy_back_and_says_where_it_is() {
         )
         .unwrap();
     assert_eq!(halfway, 0);
+}
+
+/// On a full disk the copy cannot be written. The log can hold the only
+/// copy of the last commits, so it has to stay.
+#[test]
+fn a_copy_that_cannot_be_put_back_leaves_the_log_alone() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("mailrs.db");
+    let log = dir.path().join("mailrs.db-wal");
+    std::fs::write(&path, "store").unwrap();
+    std::fs::write(&log, "log").unwrap();
+
+    restore(&path, &dir.path().join("missing")).unwrap_err();
+
+    assert_eq!(std::fs::read_to_string(&log).unwrap(), "log");
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), "store");
+}
+
+/// The app stopped after the log went and before the copy took the store's
+/// place. The next start puts the copy back before it takes a new one.
+#[test]
+fn a_copy_cut_off_while_going_back_goes_back_at_the_next_start() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("mailrs.db");
+    drop(open_with(&path, &MIGRATIONS[..25]).unwrap());
+    let whole = open_with(&dir.path().join("mailrs.db.restored"), &MIGRATIONS[..25]).unwrap();
+    whole
+        .execute(
+            "INSERT INTO accounts (email, added_at) VALUES ('me@example.com', 0)",
+            [],
+        )
+        .unwrap();
+    drop(whole);
+
+    let back = open_with(&path, &MIGRATIONS[..25]).unwrap();
+
+    assert_eq!(
+        strings(&back, "SELECT email FROM accounts", []),
+        ["me@example.com"]
+    );
+    assert!(!dir.path().join("mailrs.db.restored").exists());
 }
 
 #[test]
