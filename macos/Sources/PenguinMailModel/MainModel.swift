@@ -49,6 +49,11 @@ public final class MainModel {
     /// Says the next event's card changed, for the menu bar icon. The host
     /// sets it.
     @ObservationIgnored public var nextEventChanged: () -> Void = {}
+    /// Says the check for a newer release went on. The host sets it.
+    @ObservationIgnored public var updateChanged: () -> Void = {}
+    /// Tells the person of a release the daily check found, with a title and
+    /// a line. The host sets it.
+    @ObservationIgnored public var updateFound: (String, String) -> Void = { _, _ in }
     /// What the sidebar shows, as Rust words it: sections, rows, counts.
     public private(set) var sidebar: SidebarData?
     /// Accounts the person opened or closed in the sidebar; the others
@@ -725,6 +730,10 @@ public final class MainModel {
             // The action did not happen, so there is nothing to take back.
             undoToken = nil
             toast = message
+        case .updateChanged:
+            updateChanged()
+        case .updateFound(let title, let body, _):
+            updateFound(title, body)
         case .notice(let line):
             // Nobody pressed anything, so there is nothing to take back.
             undoToken = nil

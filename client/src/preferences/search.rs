@@ -55,7 +55,7 @@ fn heading(place: Place, title: String, out: &mut Vec<Hit>) {
 
 /// Everything Settings lists, in the panes' order. `engines` is whether this
 /// computer has gpg or gpgsm, which is when Signing and Encryption shows.
-pub fn index(settings: &Settings, sync: &SyncConfig, engines: bool) -> Vec<Hit> {
+pub fn index(settings: &Settings, sync: &SyncConfig, engines: bool, updates: bool) -> Vec<Hit> {
     let mut out = Vec::new();
     for title in [
         gettext("Defaults"),
@@ -99,7 +99,7 @@ pub fn index(settings: &Settings, sync: &SyncConfig, engines: bool) -> Vec<Hit> 
     }
     rows(Place::Sync, pane::sync(sync), &mut out);
     heading(Place::Sync, gettext("Start at Login"), &mut out);
-    rows(Place::Sync, pane::startup(settings), &mut out);
+    rows(Place::Sync, pane::startup(settings, updates), &mut out);
     let ai_page = ai::page(settings);
     for group in [&ai_page.safety, &ai_page.reasoning] {
         if let Some(title) = &group.title {
@@ -147,14 +147,14 @@ mod tests {
     use super::*;
 
     fn all() -> Vec<Hit> {
-        index(&Settings::default(), &SyncConfig::default(), false)
+        index(&Settings::default(), &SyncConfig::default(), false, false)
     }
 
     #[test]
     fn the_signing_group_is_found_only_where_an_engine_exists() {
         let none = find(&all(), "encrypt when");
         assert!(none.is_empty());
-        let with = index(&Settings::default(), &SyncConfig::default(), true);
+        let with = index(&Settings::default(), &SyncConfig::default(), true, false);
         let hits = find(&with, "encrypt when");
         assert_eq!(hits[0].place, Place::Writing);
         assert_eq!(hits[0].title, "Encrypt When I Can");

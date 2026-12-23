@@ -177,14 +177,6 @@ msgstr[0] "읽지 않은 메시지 {count}개"
 msgid "This file could not be read."
 msgstr "이 파일을 읽을 수 없습니다."
 
-#: app/src/app/updates.rs:142
-msgid "Penguin Mail {version} is up to date"
-msgstr "Penguin Mail {version}은 최신 버전입니다"
-
-#: app/src/app/updates.rs:152
-msgid "Could not reach GitHub to check for updates"
-msgstr "GitHub에 연결하여 업데이트를 확인할 수 없습니다"
-
 #: app/src/autostart.rs:80
 msgid "Penguin Mail keeps syncing with no window open"
 msgstr "열린 창이 없어도 Penguin Mail은 동기화를 계속합니다"
@@ -270,7 +262,7 @@ msgstr "크레딧"
 
 #: app/src/ui/about.rs:196 app/src/ui/about.rs:313 app/src/ui/about.rs:321
 #: app/src/ui/about.rs:328 app/src/ui/preferences.rs:1364
-#: app/src/update/mod.rs:121
+#: app/src/update/mod.rs:59
 msgid "Check for Updates"
 msgstr "업데이트 확인"
 
@@ -310,7 +302,7 @@ msgstr "설치 중…"
 msgid "Installing version {version}"
 msgstr "버전 {version} 설치 중"
 
-#: app/src/ui/about.rs:360 app/src/update/mod.rs:117
+#: app/src/ui/about.rs:360 app/src/update/mod.rs:55
 msgid "Restart to Update"
 msgstr "다시 시작하여 업데이트"
 
@@ -318,11 +310,11 @@ msgstr "다시 시작하여 업데이트"
 msgid "Version {version} is installed"
 msgstr "버전 {version}이 설치되었습니다"
 
-#: app/src/ui/about.rs:370 app/src/update/mod.rs:150
+#: app/src/ui/about.rs:370 app/src/update/mod.rs:85
 msgid "Show Log"
 msgstr "로그 표시"
 
-#: app/src/ui/about.rs:375 app/src/update/mod.rs:147
+#: app/src/ui/about.rs:375 app/src/update/mod.rs:82
 msgid "The update to {version} failed"
 msgstr "{version} 업데이트 실패"
 
@@ -6200,7 +6192,7 @@ msgstr "먼저 해당 사람의 메시지를 여세요"
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail을 다시 시작하면 새 언어를 적용합니다"
 
-#: app/src/ui/window.rs:4898 app/src/update/mod.rs:143
+#: app/src/ui/window.rs:4898 app/src/update/mod.rs:78
 msgid "Restart"
 msgstr "다시 시작"
 
@@ -6555,41 +6547,35 @@ msgstr "추적 코드 없이 링크를 복사함"
 msgid "Show Event"
 msgstr "일정 표시"
 
-#: app/src/update/mod.rs:111
+#: app/src/update/mod.rs:49
 msgid "Install Update {version}"
 msgstr "업데이트 {version} 설치"
 
-#: app/src/update/mod.rs:116
+#: app/src/update/mod.rs:54
 msgid "Installing Update…"
 msgstr "업데이트 설치 중…"
 
-#: app/src/update/mod.rs:118
+#: app/src/update/mod.rs:56
 msgid "Show Update Log"
 msgstr "업데이트 로그 표시"
 
-#: app/src/update/mod.rs:119
+#: app/src/update/mod.rs:57
 msgid "Checking for Updates…"
 msgstr "업데이트 확인 중…"
 
-#: app/src/update/mod.rs:129 app/src/update/mod.rs:222
-#: app/src/update/mod.rs:236
-msgid "Penguin Mail {version} is available"
-msgstr "Penguin Mail {version} 사용 가능"
-
-#: app/src/update/mod.rs:132 app/src/update/mod.rs:226
-#: app/src/update/mod.rs:241
+#: app/src/update/mod.rs:67 app/src/update/mod.rs:149 app/src/update/mod.rs:161
 msgid "Install"
 msgstr "설치"
 
-#: app/src/update/mod.rs:136
+#: app/src/update/mod.rs:71
 msgid "Installing Penguin Mail {version}"
 msgstr "Penguin Mail {version} 설치 중"
 
-#: app/src/update/mod.rs:142
+#: app/src/update/mod.rs:77
 msgid "Restart to finish updating"
 msgstr "업데이트를 완료하려면 다시 시작하세요"
 
-#: app/src/update/mod.rs:225 app/src/update/mod.rs:239
+#: app/src/update/mod.rs:148 app/src/update/mod.rs:159
 msgid "Install it now, or later from the tray."
 msgstr "지금 설치하거나 나중에 트레이에서 설치하세요."
 
@@ -16388,15 +16374,15 @@ msgstr "구독을 통해 Claude가 읽도록 메시지를 Anthropic에 보냅니
 msgid "No unread mail"
 msgstr "읽지 않은 메일 없음"
 
-#: client/src/tray_menu.rs:127
+#: client/src/tray_menu.rs:129
 msgid "Penguin Mail: {summary}"
 msgstr "Penguin Mail: {summary}"
 
-#: client/src/tray_menu.rs:169
+#: client/src/tray_menu.rs:171
 msgid "Open Penguin Mail"
 msgstr "Penguin Mail 열기"
 
-#: client/src/tray_menu.rs:182
+#: client/src/tray_menu.rs:186
 msgid "What's New in {version}"
 msgstr "{version}의 새로운 기능"
 
@@ -16532,6 +16518,18 @@ msgstr "보기가 닫힘"
 #: client/src/unsubscribe_page/hidden.rs:339
 msgid "the plan would type something other than the address"
 msgstr "계획에 주소 이외의 내용 입력이 포함됨"
+
+#: client/src/update/mod.rs:128
+msgid "Penguin Mail {version} is up to date"
+msgstr "Penguin Mail {version}은 최신 버전입니다"
+
+#: client/src/update/mod.rs:140
+msgid "Could not reach GitHub to check for updates"
+msgstr "GitHub에 연결하여 업데이트를 확인할 수 없습니다"
+
+#: client/src/update/mod.rs:149
+msgid "Penguin Mail {version} is available"
+msgstr "Penguin Mail {version} 사용 가능"
 
 #: domain/src/booking/calendar.rs:52
 msgid "Reference {code}"
@@ -16813,15 +16811,15 @@ msgstr "날짜로 이동"
 msgid "Allow Categorize Sender"
 msgstr "발신자 분류"
 
-#: ffi/src/commands.rs:196
+#: ffi/src/commands.rs:199
 msgid "Make Text Bigger"
 msgstr ""
 
-#: ffi/src/commands.rs:197
+#: ffi/src/commands.rs:200
 msgid "Make Text Smaller"
 msgstr ""
 
-#: ffi/src/commands.rs:198
+#: ffi/src/commands.rs:201
 #, fuzzy
 msgid "Normal Text Size"
 msgstr "기본 글자 크기"
@@ -16846,6 +16844,14 @@ msgstr "세션 URL"
 msgid "That template is gone."
 msgstr "템플릿 저장됨"
 
+#: ffi/src/update.rs:93
+msgid "Homebrew updates this copy"
+msgstr ""
+
+#: ffi/src/update.rs:180
+msgid "Get it from its page on GitHub."
+msgstr ""
+
 #: macos/Sources/PenguinMailApp/MenuBar.swift:53
 msgid "Redo"
 msgstr ""
@@ -16859,6 +16865,12 @@ msgstr "임시보관 메일 편집"
 #, fuzzy
 msgid "Mailbox"
 msgstr "메일함"
+
+#: macos/Sources/PenguinMailUI/About/AboutView.swift:99
+#, fuzzy
+#| msgid "Open Page"
+msgid "Open Release Page"
+msgstr "페이지 열기"
 
 #: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
 msgid "Open this link?"

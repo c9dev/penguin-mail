@@ -407,8 +407,8 @@ and macOS blocks the first launch. Open the app once, then go to System
 Settings → Privacy & Security and choose Open Anyway; from then on it opens
 normally. Notarized builds will come with the first release after the Apple
 certificates are in place. To update, download the next macOS zip and replace the app in Applications.
-Your mail and settings stay in your user folder. The macOS app has no tray
-icon. GnuPG and command-line assistants are not bundled.
+Your mail and settings stay in your user folder. The icon in the
+menu bar is off until you turn it on in Settings. GnuPG and command-line assistants are not bundled.
 
 ### On Windows
 
@@ -605,8 +605,9 @@ copies never check GitHub and offer no Install of their own; Preferences
 and the About window say who brings updates.
 
 The macOS app has no in-app installer. A copy from the Homebrew tap updates
-with `brew upgrade penguin-mail`. A copy from a zip updates by downloading
-the next macOS zip from the releases page and replacing `Penguin Mail.app`
+with `brew upgrade penguin-mail`. A copy from a zip looks for a new release
+once a day and opens its page; turn that off under Settings, Sync. It
+updates by downloading the next macOS zip from the releases page and replacing `Penguin Mail.app`
 in Applications.
 
 To update by hand, download the new release and install it the same way as

@@ -36,6 +36,8 @@ final class AppCore {
     private(set) var settings: SettingsModel?
     /// What the About window says.
     let about: AboutModel
+    /// The check for a newer release.
+    let update: UpdateModel
     /// The icon in the menu bar.
     let menuBarIcon: MenuBarIconModel
     /// Start at Login.
@@ -127,6 +129,7 @@ final class AppCore {
     private init(mail: PenguinMail, demo: Bool) {
         self.mail = mail
         menuBarIcon = MenuBarIconModel(mail: mail)
+        update = UpdateModel(mail: mail)
         // The demo starts from fresh settings, which have the icon off.
         if demo, CommandLine.arguments.contains("--demo-menu-bar") { menuBarIcon.show(true) }
         holdsFirstWindow = menuBarIcon.shown
@@ -199,6 +202,12 @@ final class AppCore {
             Task { await self?.settings?.accountsChanged() }
         }
         main.nextEventChanged = { [weak self] in self?.refreshMenuBarIcon() }
+        main.updateChanged = { [weak self] in
+            self?.refreshMenuBarIcon()
+            Task { await self?.update.refresh() }
+        }
+        // Without a notification center the line in the main window does.
+        main.updateFound = { [weak self] title, _ in self?.main.say(title) }
         main.storageChanged = { [weak self] in Task { await self?.settings?.accountsChanged() } }
         main.badge = { [weak self] count in
             Dock.badge(count)
@@ -241,6 +250,7 @@ final class AppCore {
         Task { await core.applyAppearance() }
         core.refreshDock()
         core.refreshMenuBarIcon()
+        Task { await core.update.refresh() }
         core.wireNotices(center: SystemCenter.available ? SystemCenter() : nil)
         core.letters = LetterKeys(main: core.main)
         core.letters?.start()
@@ -940,6 +950,7 @@ final class AppCore {
             await self?.main.showTask(id)
         }
         notices.open = { NSWorkspace.shared.open($0) }
+        notices.showUpdate = { [weak self] in self?.openReleasePage() }
         guard let center else { return }
         // Mail and reminders go through one center and one authorization.
         let desk = NoticeDesk(center: center)
@@ -949,11 +960,26 @@ final class AppCore {
             mail.reminderPosted(id: id, accepted: taken)
         }
         self.reminders = reminders
+        main.updateFound = { [weak self] title, body in
+            Task {
+                if await UpdateNotice.post(title: title, body: body, on: desk) { return }
+                self?.main.say(title)
+            }
+        }
         Task {
             try? await mail.setNotifier(notifier: notifier)
             await mail.setReminderPoster(poster: reminders)
         }
     }
+
+    /// Check for Updates: the About window says what comes of it.
+    func checkForUpdates() {
+        showWindow("about")
+        NSApp.activate()
+        Task { await update.check() }
+    }
+
+    func openReleasePage() { NSWorkspace.shared.open(update.page) }
 
     func refreshMenuBarIcon() {
         Task { [menuBarIcon] in await menuBarIcon.refresh() }

@@ -9,7 +9,6 @@ app/src/app/mail_file.rs
 app/src/app/notifications.rs
 app/src/app/sending.rs
 app/src/app/task_reminders.rs
-app/src/app/updates.rs
 client/src/assistant.rs
 client/src/assistant/run/calendar.rs
 client/src/assistant/run/catalog.rs
@@ -317,6 +316,7 @@ client/src/invitation/card.rs
 client/src/invitation/answers.rs
 client/src/cards/run.rs
 client/src/tray_menu.rs
+client/src/update/mod.rs
 client/src/unsubscribe/run.rs
 client/src/open_thread/translation_card.rs
 client/src/images.rs
@@ -449,6 +449,7 @@ ffi/src/setup.rs
 ffi/src/setup/browser.rs
 ffi/src/shared.rs
 ffi/src/switch.rs
+ffi/src/update.rs
 ffi/src/tasks/records.rs
 ffi/src/thread.rs
 ffi/src/thread/files.rs

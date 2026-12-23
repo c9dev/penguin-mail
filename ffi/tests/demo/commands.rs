@@ -359,3 +359,27 @@ fn the_menu_bar_icon_lists_the_inboxes_and_follows_its_setting() {
         running.mail.close();
     }
 }
+
+#[test]
+fn the_demo_looks_for_no_release_and_offers_no_switch_for_it() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mail = Arc::clone(&running.mail);
+        let status = running
+            .wait(30, async move { mail.update_status().await })
+            .unwrap();
+        assert!(!status.can_check && !status.checking, "{mode:?}");
+        assert_eq!((status.line, status.offer), (None, None), "{mode:?}");
+        let mail = Arc::clone(&running.mail);
+        let answer = running.wait(30, async move { mail.check_for_updates().await });
+        assert_eq!(answer.unwrap(), None, "{mode:?}");
+        let mail = Arc::clone(&running.mail);
+        let settings = running.wait(30, mail.open_settings()).unwrap();
+        let startup = running
+            .wait(30, async move { settings.startup().await })
+            .unwrap();
+        assert_eq!(startup[0].rows.len(), 1, "{mode:?}");
+        running.mail.close();
+    }
+}

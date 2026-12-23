@@ -75,6 +75,8 @@ extension AppCore {
             NSApp.activate()
             Task { await main.newMessage() }
         case .checkMail: mail.checkMail(account: nil)
+        case .checkForUpdates: checkForUpdates()
+        case .whatsNew: openReleasePage()
         case .quit: NSApp.terminate(nil)
         }
     }

@@ -79,6 +79,8 @@ struct PenguinMailApp: App {
                     if case .running(let core) = start { core.showWindow("about") }
                 }
                 .disabled({ if case .running = start { false } else { true } }())
+                Button(tr("Check for Updates")) { core?.checkForUpdates() }
+                    .disabled(core?.update.canCheck != true)
             }
             // Mail keeps Add Account beside its Settings.
             CommandGroup(after: .appSettings) {
@@ -170,7 +172,7 @@ struct PenguinMailApp: App {
 
         Window(tr("About Penguin Mail"), id: "about") {
             if case .running(let core) = start {
-                AboutView(model: core.about)
+                AboutView(model: core.about, update: core.update)
             }
         }
         .windowResizability(.contentSize)

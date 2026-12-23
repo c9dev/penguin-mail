@@ -343,7 +343,10 @@ impl SettingsHandle {
     /// The Startup rows, which the Sync pane shows under its own.
     pub async fn startup(&self) -> Result<Vec<PaneGroup>, FfiError> {
         self.ask(|owned, _| {
-            Box::pin(async move { panes::groups(pane::startup(&owned.settings.settings())) })
+            Box::pin(async move {
+                let settings = owned.settings.settings();
+                panes::groups(pane::startup(&settings, owned.updates.can_check()))
+            })
         })
         .await
     }
@@ -689,7 +692,12 @@ impl SettingsHandle {
                 use mailrs_client::preferences::search::{Place, find, index};
                 let engines = owned.core.has_gpg() || owned.core.has_gpgsm();
                 let settings = owned.settings.settings();
-                let all = index(&settings, &owned.core.sync_config(), engines);
+                let all = index(
+                    &settings,
+                    &owned.core.sync_config(),
+                    engines,
+                    owned.updates.can_check(),
+                );
                 let missing = panes::titles_not_on_mac(&[pane::reading(&settings)]);
                 find(&all, &query)
                     .into_iter()

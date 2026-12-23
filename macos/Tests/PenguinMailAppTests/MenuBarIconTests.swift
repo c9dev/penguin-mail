@@ -114,6 +114,55 @@ struct MenuBarIconTests {
         #expect(LoginItem.model(demo: true).state == .unavailable)
     }
 
+    @Test func aCheckSaysWhatRustAnswersAndAnOfferTakesItsPlace() async {
+        var status = UpdateStatusData(canCheck: true, checking: false, line: nil, offer: nil)
+        var asks = 0
+        let update = UpdateModel(
+            read: { status },
+            ask: {
+                asks += 1
+                return "Penguin Mail 1.1.2 is up to date"
+            })
+        await update.check()
+        #expect(asks == 0, "before Rust says this copy looks for releases, nothing is asked")
+        await update.refresh()
+        await update.check()
+        #expect(asks == 1 && update.line == "Penguin Mail 1.1.2 is up to date")
+        #expect(update.page.absoluteString.hasSuffix("/releases/latest"))
+        let page = "https://github.com/c9dev/penguin-mail/releases/tag/v1.2.0"
+        status.offer = UpdateOfferData(title: "Penguin Mail 1.2.0 is available", page: page)
+        await update.refresh()
+        #expect(update.line == "Penguin Mail 1.2.0 is available" && update.page.absoluteString == page)
+        status.checking = true
+        await update.refresh()
+        await update.check()
+        #expect(asks == 1, "one check at a time")
+    }
+
+    @Test func aNoticeAboutAReleaseOpensItsPage() async {
+        final class Center: NoticeCenter {
+            var posted: [PostedNotice] = []
+            func authorize() async -> Bool { true }
+            func register(_ categories: [NoticeCategory]) {}
+            func add(_ notice: PostedNotice) async -> Bool {
+                posted.append(notice)
+                return true
+            }
+            func remove(_ ids: [String]) {}
+        }
+        let center = Center()
+        #expect(await UpdateNotice.post(title: "Out", body: "Get it", on: NoticeDesk(center: center)))
+        let responses = NoticeResponses()
+        var opened = 0, asked = 0
+        responses.showUpdate = { opened += 1 }
+        responses.chooseReminder = { _, _ in
+            asked += 1
+            return .done
+        }
+        await responses.picked(id: center.posted[0].id, action: nil, target: center.posted[0].target)
+        #expect(opened == 1 && asked == 0)
+    }
+
     /// The icon at both states on a light and a dark menu bar, for a look.
     @Test func theIconDrawsInBothColors() throws {
         let icons = URL(fileURLWithPath: #filePath).deletingLastPathComponent()

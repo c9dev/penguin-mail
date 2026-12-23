@@ -4,13 +4,16 @@ import PenguinMailModel
 import SwiftUI
 
 /// Which Penguin Mail this is, who made it, and where to read about it,
-/// as the GTK About window has it. The Mac app has no update button: it is
-/// updated where it came from.
+/// as the GTK About window has it, and whether a newer one is out.
 public struct AboutView: View {
     let model: AboutModel
+    let update: UpdateModel?
     @Environment(\.openURL) private var openURL
 
-    public init(model: AboutModel) { self.model = model }
+    public init(model: AboutModel, update: UpdateModel? = nil) {
+        self.model = model
+        self.update = update
+    }
 
     public var body: some View {
         ScrollView {
@@ -29,6 +32,7 @@ public struct AboutView: View {
                         Link(about.developer, destination: url)
                     }
                     Text(about.version).foregroundStyle(.secondary).padding(.top, 4)
+                    if let update { UpdateLine(update: update) }
                     Text(about.summary)
                         .multilineTextAlignment(.center)
                         .padding(.top, 10)
@@ -76,5 +80,28 @@ public struct AboutView: View {
         .frame(width: 380)
         .frame(minHeight: 420)
         .task { await model.load() }
+        .task { await update?.refresh() }
+    }
+}
+
+/// Whether a newer release is out, with the way to its page, or the button
+/// that asks.
+private struct UpdateLine: View {
+    let update: UpdateModel
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        VStack(spacing: 6) {
+            if let line = update.line {
+                Text(line).font(.callout).multilineTextAlignment(.center)
+            }
+            if update.status?.offer != nil {
+                Button(tr("Open Release Page")) { openURL(update.page) }
+            } else if update.canCheck {
+                Button(tr("Check for Updates")) { Task { await update.check() } }
+                    .disabled(update.isChecking)
+            }
+        }
+        .controlSize(.small)
     }
 }

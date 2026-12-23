@@ -188,14 +188,6 @@ msgstr[1] "{count} μη αναγνωσμένα μηνύματα"
 msgid "This file could not be read."
 msgstr "Δεν ήταν δυνατή η ανάγνωση αυτού του αρχείου."
 
-#: app/src/app/updates.rs:142
-msgid "Penguin Mail {version} is up to date"
-msgstr "Το Penguin Mail {version} είναι ενημερωμένο"
-
-#: app/src/app/updates.rs:152
-msgid "Could not reach GitHub to check for updates"
-msgstr "Αδύνατη η σύνδεση με το GitHub για έλεγχο ενημερώσεων"
-
 #: app/src/autostart.rs:80
 msgid "Penguin Mail keeps syncing with no window open"
 msgstr "Το Penguin Mail συνεχίζει τον συγχρονισμό χωρίς ανοιχτό παράθυρο"
@@ -284,7 +276,7 @@ msgstr "Πιστώσεις"
 
 #: app/src/ui/about.rs:196 app/src/ui/about.rs:313 app/src/ui/about.rs:321
 #: app/src/ui/about.rs:328 app/src/ui/preferences.rs:1364
-#: app/src/update/mod.rs:121
+#: app/src/update/mod.rs:59
 msgid "Check for Updates"
 msgstr "Έλεγχος για ενημερώσεις"
 
@@ -326,7 +318,7 @@ msgstr "Εγκατάσταση…"
 msgid "Installing version {version}"
 msgstr "Εγκατάσταση της έκδοσης {version}"
 
-#: app/src/ui/about.rs:360 app/src/update/mod.rs:117
+#: app/src/ui/about.rs:360 app/src/update/mod.rs:55
 msgid "Restart to Update"
 msgstr "Επανεκκίνηση για ενημέρωση"
 
@@ -334,11 +326,11 @@ msgstr "Επανεκκίνηση για ενημέρωση"
 msgid "Version {version} is installed"
 msgstr "Η έκδοση {version} εγκαταστάθηκε"
 
-#: app/src/ui/about.rs:370 app/src/update/mod.rs:150
+#: app/src/ui/about.rs:370 app/src/update/mod.rs:85
 msgid "Show Log"
 msgstr "Εμφάνιση αρχείου καταγραφής"
 
-#: app/src/ui/about.rs:375 app/src/update/mod.rs:147
+#: app/src/ui/about.rs:375 app/src/update/mod.rs:82
 msgid "The update to {version} failed"
 msgstr "Η ενημέρωση στην έκδοση {version} απέτυχε"
 
@@ -6373,7 +6365,7 @@ msgstr "Ανοίξτε πρώτα ένα μήνυμα από το άτομο"
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Το Penguin Mail θα εμφανίσει τη νέα γλώσσα μετά από επανεκκίνηση"
 
-#: app/src/ui/window.rs:4898 app/src/update/mod.rs:143
+#: app/src/ui/window.rs:4898 app/src/update/mod.rs:78
 msgid "Restart"
 msgstr "Επανεκκίνηση"
 
@@ -6737,41 +6729,35 @@ msgstr "Ο σύνδεσμος αντιγράφηκε χωρίς ιχνηλάτε
 msgid "Show Event"
 msgstr "Εμφάνιση συμβάντος"
 
-#: app/src/update/mod.rs:111
+#: app/src/update/mod.rs:49
 msgid "Install Update {version}"
 msgstr "Εγκατάσταση ενημέρωσης {version}"
 
-#: app/src/update/mod.rs:116
+#: app/src/update/mod.rs:54
 msgid "Installing Update…"
 msgstr "Εγκατάσταση ενημέρωσης…"
 
-#: app/src/update/mod.rs:118
+#: app/src/update/mod.rs:56
 msgid "Show Update Log"
 msgstr "Εμφάνιση αρχείου καταγραφής ενημέρωσης"
 
-#: app/src/update/mod.rs:119
+#: app/src/update/mod.rs:57
 msgid "Checking for Updates…"
 msgstr "Έλεγχος για ενημερώσεις…"
 
-#: app/src/update/mod.rs:129 app/src/update/mod.rs:222
-#: app/src/update/mod.rs:236
-msgid "Penguin Mail {version} is available"
-msgstr "Το Penguin Mail {version} είναι διαθέσιμο"
-
-#: app/src/update/mod.rs:132 app/src/update/mod.rs:226
-#: app/src/update/mod.rs:241
+#: app/src/update/mod.rs:67 app/src/update/mod.rs:149 app/src/update/mod.rs:161
 msgid "Install"
 msgstr "Εγκατάσταση"
 
-#: app/src/update/mod.rs:136
+#: app/src/update/mod.rs:71
 msgid "Installing Penguin Mail {version}"
 msgstr "Εγκατάσταση του Penguin Mail {version}"
 
-#: app/src/update/mod.rs:142
+#: app/src/update/mod.rs:77
 msgid "Restart to finish updating"
 msgstr "Επανεκκινήστε για να ολοκληρωθεί η ενημέρωση"
 
-#: app/src/update/mod.rs:225 app/src/update/mod.rs:239
+#: app/src/update/mod.rs:148 app/src/update/mod.rs:159
 msgid "Install it now, or later from the tray."
 msgstr "Εγκαταστήστε την τώρα ή αργότερα από την περιοχή ειδοποιήσεων."
 
@@ -17109,15 +17095,15 @@ msgstr ""
 msgid "No unread mail"
 msgstr "Κανένα μη αναγνωσμένο μήνυμα"
 
-#: client/src/tray_menu.rs:127
+#: client/src/tray_menu.rs:129
 msgid "Penguin Mail: {summary}"
 msgstr "Penguin Mail: {summary}"
 
-#: client/src/tray_menu.rs:169
+#: client/src/tray_menu.rs:171
 msgid "Open Penguin Mail"
 msgstr "Άνοιγμα του Penguin Mail"
 
-#: client/src/tray_menu.rs:182
+#: client/src/tray_menu.rs:186
 msgid "What's New in {version}"
 msgstr "Τι νέο υπάρχει στην έκδοση {version}"
 
@@ -17259,6 +17245,18 @@ msgstr "η προβολή έκλεισε"
 #: client/src/unsubscribe_page/hidden.rs:339
 msgid "the plan would type something other than the address"
 msgstr "το σχέδιο θα πληκτρολογούσε κάτι διαφορετικό από τη διεύθυνση"
+
+#: client/src/update/mod.rs:128
+msgid "Penguin Mail {version} is up to date"
+msgstr "Το Penguin Mail {version} είναι ενημερωμένο"
+
+#: client/src/update/mod.rs:140
+msgid "Could not reach GitHub to check for updates"
+msgstr "Αδύνατη η σύνδεση με το GitHub για έλεγχο ενημερώσεων"
+
+#: client/src/update/mod.rs:149
+msgid "Penguin Mail {version} is available"
+msgstr "Το Penguin Mail {version} είναι διαθέσιμο"
 
 #: domain/src/booking/calendar.rs:52
 msgid "Reference {code}"
@@ -17552,15 +17550,15 @@ msgstr "Μετάβαση σε ημερομηνία"
 msgid "Allow Categorize Sender"
 msgstr "Κατηγοριοποίηση αποστολέα"
 
-#: ffi/src/commands.rs:196
+#: ffi/src/commands.rs:199
 msgid "Make Text Bigger"
 msgstr ""
 
-#: ffi/src/commands.rs:197
+#: ffi/src/commands.rs:200
 msgid "Make Text Smaller"
 msgstr ""
 
-#: ffi/src/commands.rs:198
+#: ffi/src/commands.rs:201
 #, fuzzy
 msgid "Normal Text Size"
 msgstr "Κανονικό μέγεθος κειμένου"
@@ -17585,6 +17583,14 @@ msgstr "URL συνεδρίας"
 msgid "That template is gone."
 msgstr "Το πρότυπο αποθηκεύτηκε"
 
+#: ffi/src/update.rs:93
+msgid "Homebrew updates this copy"
+msgstr ""
+
+#: ffi/src/update.rs:180
+msgid "Get it from its page on GitHub."
+msgstr ""
+
 #: macos/Sources/PenguinMailApp/MenuBar.swift:53
 msgid "Redo"
 msgstr ""
@@ -17598,6 +17604,12 @@ msgstr "Επεξεργασία πρόχειρου"
 #, fuzzy
 msgid "Mailbox"
 msgstr "Αλληλογραφία"
+
+#: macos/Sources/PenguinMailUI/About/AboutView.swift:99
+#, fuzzy
+#| msgid "Open Page"
+msgid "Open Release Page"
+msgstr "Άνοιγμα σελίδας"
 
 #: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
 msgid "Open this link?"

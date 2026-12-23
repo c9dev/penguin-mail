@@ -184,14 +184,6 @@ msgstr[1] "{count} mensagens por ler"
 msgid "This file could not be read."
 msgstr "Este ficheiro não pôde ser lido."
 
-#: app/src/app/updates.rs:142
-msgid "Penguin Mail {version} is up to date"
-msgstr "O Penguin Mail {version} está atualizado"
-
-#: app/src/app/updates.rs:152
-msgid "Could not reach GitHub to check for updates"
-msgstr "Não foi possível contactar o GitHub para procurar atualizações"
-
 #: app/src/autostart.rs:80
 msgid "Penguin Mail keeps syncing with no window open"
 msgstr "O Penguin Mail continua a sincronizar sem nenhuma janela aberta"
@@ -280,7 +272,7 @@ msgstr "Créditos"
 
 #: app/src/ui/about.rs:196 app/src/ui/about.rs:313 app/src/ui/about.rs:321
 #: app/src/ui/about.rs:328 app/src/ui/preferences.rs:1364
-#: app/src/update/mod.rs:121
+#: app/src/update/mod.rs:59
 msgid "Check for Updates"
 msgstr "Procurar atualizações"
 
@@ -321,7 +313,7 @@ msgstr "A instalar…"
 msgid "Installing version {version}"
 msgstr "A instalar a versão {version}"
 
-#: app/src/ui/about.rs:360 app/src/update/mod.rs:117
+#: app/src/ui/about.rs:360 app/src/update/mod.rs:55
 msgid "Restart to Update"
 msgstr "Reiniciar para atualizar"
 
@@ -329,11 +321,11 @@ msgstr "Reiniciar para atualizar"
 msgid "Version {version} is installed"
 msgstr "A versão {version} está instalada"
 
-#: app/src/ui/about.rs:370 app/src/update/mod.rs:150
+#: app/src/ui/about.rs:370 app/src/update/mod.rs:85
 msgid "Show Log"
 msgstr "Mostrar registo"
 
-#: app/src/ui/about.rs:375 app/src/update/mod.rs:147
+#: app/src/ui/about.rs:375 app/src/update/mod.rs:82
 msgid "The update to {version} failed"
 msgstr "A atualização para a versão {version} falhou"
 
@@ -6312,7 +6304,7 @@ msgstr "Abra primeiro uma mensagem dessa pessoa"
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "O Penguin Mail mostra o novo idioma depois de reiniciar"
 
-#: app/src/ui/window.rs:4898 app/src/update/mod.rs:143
+#: app/src/ui/window.rs:4898 app/src/update/mod.rs:78
 msgid "Restart"
 msgstr "Reiniciar"
 
@@ -6671,41 +6663,35 @@ msgstr "Ligação copiada sem rastreadores"
 msgid "Show Event"
 msgstr "Mostrar evento"
 
-#: app/src/update/mod.rs:111
+#: app/src/update/mod.rs:49
 msgid "Install Update {version}"
 msgstr "Instalar a atualização {version}"
 
-#: app/src/update/mod.rs:116
+#: app/src/update/mod.rs:54
 msgid "Installing Update…"
 msgstr "A instalar a atualização…"
 
-#: app/src/update/mod.rs:118
+#: app/src/update/mod.rs:56
 msgid "Show Update Log"
 msgstr "Mostrar o registo da atualização"
 
-#: app/src/update/mod.rs:119
+#: app/src/update/mod.rs:57
 msgid "Checking for Updates…"
 msgstr "A procurar atualizações…"
 
-#: app/src/update/mod.rs:129 app/src/update/mod.rs:222
-#: app/src/update/mod.rs:236
-msgid "Penguin Mail {version} is available"
-msgstr "O Penguin Mail {version} está disponível"
-
-#: app/src/update/mod.rs:132 app/src/update/mod.rs:226
-#: app/src/update/mod.rs:241
+#: app/src/update/mod.rs:67 app/src/update/mod.rs:149 app/src/update/mod.rs:161
 msgid "Install"
 msgstr "Instalar"
 
-#: app/src/update/mod.rs:136
+#: app/src/update/mod.rs:71
 msgid "Installing Penguin Mail {version}"
 msgstr "A instalar o Penguin Mail {version}"
 
-#: app/src/update/mod.rs:142
+#: app/src/update/mod.rs:77
 msgid "Restart to finish updating"
 msgstr "Reinicie para terminar a atualização"
 
-#: app/src/update/mod.rs:225 app/src/update/mod.rs:239
+#: app/src/update/mod.rs:148 app/src/update/mod.rs:159
 msgid "Install it now, or later from the tray."
 msgstr "Instale-a agora, ou mais tarde a partir da área de notificação."
 
@@ -16846,15 +16832,15 @@ msgstr ""
 msgid "No unread mail"
 msgstr "Sem correio por ler"
 
-#: client/src/tray_menu.rs:127
+#: client/src/tray_menu.rs:129
 msgid "Penguin Mail: {summary}"
 msgstr "Penguin Mail: {summary}"
 
-#: client/src/tray_menu.rs:169
+#: client/src/tray_menu.rs:171
 msgid "Open Penguin Mail"
 msgstr "Abrir o Penguin Mail"
 
-#: client/src/tray_menu.rs:182
+#: client/src/tray_menu.rs:186
 msgid "What's New in {version}"
 msgstr "Novidades da versão {version}"
 
@@ -16992,6 +16978,18 @@ msgstr "a vista fechou-se"
 #: client/src/unsubscribe_page/hidden.rs:339
 msgid "the plan would type something other than the address"
 msgstr "o plano escreveria algo que não o endereço"
+
+#: client/src/update/mod.rs:128
+msgid "Penguin Mail {version} is up to date"
+msgstr "O Penguin Mail {version} está atualizado"
+
+#: client/src/update/mod.rs:140
+msgid "Could not reach GitHub to check for updates"
+msgstr "Não foi possível contactar o GitHub para procurar atualizações"
+
+#: client/src/update/mod.rs:149
+msgid "Penguin Mail {version} is available"
+msgstr "O Penguin Mail {version} está disponível"
 
 #: domain/src/booking/calendar.rs:52
 msgid "Reference {code}"
@@ -17280,15 +17278,15 @@ msgstr "Ir para a data…"
 msgid "Allow Categorize Sender"
 msgstr "Permitir Categorizar remetente"
 
-#: ffi/src/commands.rs:196
+#: ffi/src/commands.rs:199
 msgid "Make Text Bigger"
 msgstr "Aumentar o texto"
 
-#: ffi/src/commands.rs:197
+#: ffi/src/commands.rs:200
 msgid "Make Text Smaller"
 msgstr "Diminuir o texto"
 
-#: ffi/src/commands.rs:198
+#: ffi/src/commands.rs:201
 msgid "Normal Text Size"
 msgstr "Tamanho normal do texto"
 
@@ -17308,6 +17306,14 @@ msgstr "Sessão"
 msgid "That template is gone."
 msgstr "Esse modelo já não existe."
 
+#: ffi/src/update.rs:93
+msgid "Homebrew updates this copy"
+msgstr "O Homebrew atualiza esta cópia"
+
+#: ffi/src/update.rs:180
+msgid "Get it from its page on GitHub."
+msgstr "Obtenha-a na sua página no GitHub."
+
 #: macos/Sources/PenguinMailApp/MenuBar.swift:53
 msgid "Redo"
 msgstr "Refazer"
@@ -17319,6 +17325,10 @@ msgstr "Cartão"
 #: macos/Sources/PenguinMailApp/MenuBar.swift:121
 msgid "Mailbox"
 msgstr "Caixa de correio"
+
+#: macos/Sources/PenguinMailUI/About/AboutView.swift:99
+msgid "Open Release Page"
+msgstr "Abrir Página da Versão"
 
 #: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
 msgid "Open this link?"
@@ -17470,7 +17480,9 @@ msgstr "Abrir as Definições do Sistema"
 msgid ""
 "macOS waits for you to allow Penguin Mail under Login Items in System "
 "Settings"
-msgstr "O macOS aguarda que autorize o Penguin Mail em Itens de início de sessão, nas Definições do Sistema"
+msgstr ""
+"O macOS aguarda que autorize o Penguin Mail em Itens de início de sessão, "
+"nas Definições do Sistema"
 
 #: sync/src/account/outbox.rs:111
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."

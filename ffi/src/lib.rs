@@ -62,6 +62,7 @@ mod tasks;
 mod templates;
 mod thread;
 mod unread;
+mod update;
 mod unsubscribe_page;
 mod words;
 

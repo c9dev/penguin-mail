@@ -335,6 +335,17 @@ delegate knows whether macOS started the app at login, and then stays closed.
 `--background` starts a copy the same way, and `--demo-menu-bar` shows the icon
 in the demo; `scripts/check-macos-app.sh --start` uses both.
 
+**Looking for a newer release.** `client/src/update/` holds the rules both
+apps follow: a check a day while the switch is on, one word about each
+release, and an answer to a check the person asks for. A Mac needs more
+(`update/mac.rs`): releases up to 1.1.3 carry the GTK app under the zip name
+the SwiftUI app has now, so the check reads the list of files at the zip's
+end and offers only a release with `Contents/MacOS/PenguinMailApp` in it.
+Check for Updates in the app menu opens the About window, which says what
+came of it and has the button to the release's page. A copy Homebrew
+installed leaves updates to `brew upgrade`, and the demo and a build tree
+never check. Nothing is downloaded or installed.
+
 ## Signing in
 
 The browser opens for the Google project and Microsoft sign-ins, where the
@@ -440,10 +451,10 @@ the system's own way of doing each.
 - **Flatpak and sandbox setup** (`ui/sandbox_setup.rs`). It helps a Linux user
   allow `bwrap`. The Mac cannot run skill scripts, so the Skills group says
   so.
-- **The AppImage updater and the in-app update banner**
-  (`client/src/appimage.rs`, `app/src/app/updates.rs`, `update/`,
-  `app.check-for-updates` and its three companions). The Mac app is updated
-  where it came from.
+- **Installing an update in the app** (`client/src/appimage.rs`,
+  `app/src/update/install.rs`, `update/signature.rs`, the banner and its
+  log). The Mac app says that a release is out and opens its page; see "What
+  it does so far".
 - **Pull to check for mail** (`ui/thread_list/pull.rs`). A Mac has Check for
   Mail, Command-Shift-N.
 
@@ -455,8 +466,9 @@ with what it costs, so the owner can order it. Each has a task in
 or came with `main` on 2026-12-23. `macos/parity.toml` lists the words of
 the ones that came with `main`.
 
-- **An update check.** New on a Mac rather than a gap: it needs a decision
-  about where the app is updated from.
+- **Installing an update.** The Mac app finds a release and opens its page.
+  Installing one needs a way to check the project's signature without gpgv,
+  and builds that Gatekeeper lets open.
 
 macOS conventions held as differences unless the owner asks otherwise:
 no search field in Settings, and toolbars that customize through the system

@@ -190,6 +190,7 @@ pub(crate) struct Owned {
     /// The new-mail notifications.
     pub(crate) flow: crate::notify::Flow,
     pub(crate) latest: Rc<crate::unread::Latest>,
+    pub(crate) updates: crate::update::Updates,
     /// Swift's listener, which a list or a conversation tells what the
     /// engine's events alone do not say.
     pub(crate) listener: Arc<dyn EngineListener>,
@@ -345,6 +346,7 @@ impl Owned {
             flow,
             unread: mailrs_client::unread::Unread::new(crate::unread::OwnCounts(Rc::clone(&core))),
             latest: Rc::default(),
+            updates: crate::update::Updates::new(core.demo),
             listener,
             storage: mailrs_client::storage::ServerSpace::new(mailrs_client::storage::CoreStorage(
                 Rc::clone(&core),
@@ -778,6 +780,7 @@ impl Owner {
                 owned.start_calendars();
                 owned.start_contacts();
                 owned.start_unread();
+                owned.start_update_checks();
                 owned.start_outside();
                 owned.carry_saved_settings();
                 pool.run_until(async {

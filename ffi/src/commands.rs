@@ -124,6 +124,9 @@ pub enum MenuBarRowKind {
     Open,
     NewMessage,
     CheckMail,
+    CheckForUpdates,
+    /// Opens the page of the release that is out.
+    WhatsNew,
     Quit,
 }
 
@@ -434,8 +437,8 @@ impl PenguinMail {
     }
 
     /// The menu bar icon with its menu, read again after `UnreadChanged`,
-    /// `AccountsChanged`, `NextEventChanged` and a `SettingsChanged` naming
-    /// `MenuBarIcon`.
+    /// `AccountsChanged`, `NextEventChanged`, `UpdateChanged` and a
+    /// `SettingsChanged` naming `MenuBarIcon`.
     pub async fn menu_bar_menu(&self) -> Result<MenuBarMenuData, FfiError> {
         self.run(move |owned| -> LocalBoxFuture<'static, MenuBarMenuData> {
             Box::pin(async move { menu_bar(&owned).await })
@@ -475,7 +478,9 @@ async fn menu_bar(owned: &Rc<crate::owner::Owned>) -> MenuBarMenuData {
         unread,
         accounts: &accounts,
         event: event.as_ref().map(|e| (e.when.as_str(), e.what.as_str())),
-        ..Default::default()
+        can_update: owned.updates.can_check(),
+        update: owned.updates.offered().as_deref(),
+        installs: false,
     });
     MenuBarMenuData {
         shown: owned.settings.settings().menu_bar_icon,
@@ -504,12 +509,11 @@ fn menu_bar_row(row: MenuRow) -> Option<MenuBarRowData> {
                 TrayCommand::Compose => (MenuBarRowKind::NewMessage, None),
                 TrayCommand::Check => (MenuBarRowKind::CheckMail, None),
                 TrayCommand::Quit => (MenuBarRowKind::Quit, None),
-                // A click on the icon opens its menu here, and this menu
-                // was not asked for the update rows.
-                TrayCommand::Toggle
-                | TrayCommand::CheckForUpdates
-                | TrayCommand::InstallUpdate
-                | TrayCommand::WhatsNew => return None,
+                TrayCommand::CheckForUpdates => (MenuBarRowKind::CheckForUpdates, None),
+                TrayCommand::WhatsNew => (MenuBarRowKind::WhatsNew, None),
+                // A click on the icon opens its menu here, and this app
+                // installs no update.
+                TrayCommand::Toggle | TrayCommand::InstallUpdate => return None,
             };
             (kind, label, account, enabled)
         }

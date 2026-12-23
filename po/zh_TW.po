@@ -174,14 +174,6 @@ msgstr[0] "{count} 封未讀郵件"
 msgid "This file could not be read."
 msgstr "無法讀取此檔案。"
 
-#: app/src/app/updates.rs:142
-msgid "Penguin Mail {version} is up to date"
-msgstr "Penguin Mail {version} 已是最新版本"
-
-#: app/src/app/updates.rs:152
-msgid "Could not reach GitHub to check for updates"
-msgstr "無法連線至 GitHub 檢查更新"
-
 #: app/src/autostart.rs:80
 msgid "Penguin Mail keeps syncing with no window open"
 msgstr "即使未開啟視窗，Penguin Mail 也會持續同步"
@@ -266,7 +258,7 @@ msgstr "致謝"
 
 #: app/src/ui/about.rs:196 app/src/ui/about.rs:313 app/src/ui/about.rs:321
 #: app/src/ui/about.rs:328 app/src/ui/preferences.rs:1364
-#: app/src/update/mod.rs:121
+#: app/src/update/mod.rs:59
 msgid "Check for Updates"
 msgstr "檢查更新"
 
@@ -306,7 +298,7 @@ msgstr "正在安裝…"
 msgid "Installing version {version}"
 msgstr "正在安裝 {version} 版本"
 
-#: app/src/ui/about.rs:360 app/src/update/mod.rs:117
+#: app/src/ui/about.rs:360 app/src/update/mod.rs:55
 msgid "Restart to Update"
 msgstr "重新啟動以更新"
 
@@ -314,11 +306,11 @@ msgstr "重新啟動以更新"
 msgid "Version {version} is installed"
 msgstr "已安裝 {version} 版本"
 
-#: app/src/ui/about.rs:370 app/src/update/mod.rs:150
+#: app/src/ui/about.rs:370 app/src/update/mod.rs:85
 msgid "Show Log"
 msgstr "顯示紀錄"
 
-#: app/src/ui/about.rs:375 app/src/update/mod.rs:147
+#: app/src/ui/about.rs:375 app/src/update/mod.rs:82
 msgid "The update to {version} failed"
 msgstr "更新至 {version} 失敗"
 
@@ -6113,7 +6105,7 @@ msgstr "請先開啟此人的郵件"
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "重新啟動後，Penguin Mail 會顯示新的語言"
 
-#: app/src/ui/window.rs:4898 app/src/update/mod.rs:143
+#: app/src/ui/window.rs:4898 app/src/update/mod.rs:78
 msgid "Restart"
 msgstr "重新啟動"
 
@@ -6464,41 +6456,35 @@ msgstr "已複製不含追蹤參數的連結"
 msgid "Show Event"
 msgstr "顯示活動"
 
-#: app/src/update/mod.rs:111
+#: app/src/update/mod.rs:49
 msgid "Install Update {version}"
 msgstr "安裝 {version} 更新"
 
-#: app/src/update/mod.rs:116
+#: app/src/update/mod.rs:54
 msgid "Installing Update…"
 msgstr "正在安裝更新…"
 
-#: app/src/update/mod.rs:118
+#: app/src/update/mod.rs:56
 msgid "Show Update Log"
 msgstr "顯示更新紀錄"
 
-#: app/src/update/mod.rs:119
+#: app/src/update/mod.rs:57
 msgid "Checking for Updates…"
 msgstr "正在檢查更新…"
 
-#: app/src/update/mod.rs:129 app/src/update/mod.rs:222
-#: app/src/update/mod.rs:236
-msgid "Penguin Mail {version} is available"
-msgstr "已有 Penguin Mail {version} 可用"
-
-#: app/src/update/mod.rs:132 app/src/update/mod.rs:226
-#: app/src/update/mod.rs:241
+#: app/src/update/mod.rs:67 app/src/update/mod.rs:149 app/src/update/mod.rs:161
 msgid "Install"
 msgstr "安裝"
 
-#: app/src/update/mod.rs:136
+#: app/src/update/mod.rs:71
 msgid "Installing Penguin Mail {version}"
 msgstr "正在安裝 Penguin Mail {version}"
 
-#: app/src/update/mod.rs:142
+#: app/src/update/mod.rs:77
 msgid "Restart to finish updating"
 msgstr "重新啟動以完成更新"
 
-#: app/src/update/mod.rs:225 app/src/update/mod.rs:239
+#: app/src/update/mod.rs:148 app/src/update/mod.rs:159
 msgid "Install it now, or later from the tray."
 msgstr "現在安裝，或稍後從系統匣安裝。"
 
@@ -16094,15 +16080,15 @@ msgstr "郵件會傳送至 Anthropic，透過 Claude 訂閱供 Claude 讀取。"
 msgid "No unread mail"
 msgstr "沒有未讀郵件"
 
-#: client/src/tray_menu.rs:127
+#: client/src/tray_menu.rs:129
 msgid "Penguin Mail: {summary}"
 msgstr "Penguin Mail：{summary}"
 
-#: client/src/tray_menu.rs:169
+#: client/src/tray_menu.rs:171
 msgid "Open Penguin Mail"
 msgstr "開啟 Penguin Mail"
 
-#: client/src/tray_menu.rs:182
+#: client/src/tray_menu.rs:186
 msgid "What's New in {version}"
 msgstr "{version} 的新功能"
 
@@ -16236,6 +16222,18 @@ msgstr "檢視已關閉"
 #: client/src/unsubscribe_page/hidden.rs:339
 msgid "the plan would type something other than the address"
 msgstr "此計畫會輸入地址以外的內容"
+
+#: client/src/update/mod.rs:128
+msgid "Penguin Mail {version} is up to date"
+msgstr "Penguin Mail {version} 已是最新版本"
+
+#: client/src/update/mod.rs:140
+msgid "Could not reach GitHub to check for updates"
+msgstr "無法連線至 GitHub 檢查更新"
+
+#: client/src/update/mod.rs:149
+msgid "Penguin Mail {version} is available"
+msgstr "已有 Penguin Mail {version} 可用"
 
 #: domain/src/booking/calendar.rs:52
 msgid "Reference {code}"
@@ -16515,15 +16513,15 @@ msgstr "跳至日期"
 msgid "Allow Categorize Sender"
 msgstr "將寄件者分類"
 
-#: ffi/src/commands.rs:196
+#: ffi/src/commands.rs:199
 msgid "Make Text Bigger"
 msgstr ""
 
-#: ffi/src/commands.rs:197
+#: ffi/src/commands.rs:200
 msgid "Make Text Smaller"
 msgstr ""
 
-#: ffi/src/commands.rs:198
+#: ffi/src/commands.rs:201
 #, fuzzy
 msgid "Normal Text Size"
 msgstr "一般文字大小"
@@ -16548,6 +16546,14 @@ msgstr "工作階段網址"
 msgid "That template is gone."
 msgstr "已儲存範本"
 
+#: ffi/src/update.rs:93
+msgid "Homebrew updates this copy"
+msgstr ""
+
+#: ffi/src/update.rs:180
+msgid "Get it from its page on GitHub."
+msgstr ""
+
 #: macos/Sources/PenguinMailApp/MenuBar.swift:53
 msgid "Redo"
 msgstr ""
@@ -16561,6 +16567,12 @@ msgstr "編輯草稿"
 #, fuzzy
 msgid "Mailbox"
 msgstr "信箱"
+
+#: macos/Sources/PenguinMailUI/About/AboutView.swift:99
+#, fuzzy
+#| msgid "Open Page"
+msgid "Open Release Page"
+msgstr "開啟頁面"
 
 #: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
 msgid "Open this link?"

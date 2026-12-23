@@ -182,14 +182,6 @@ msgstr[1] "{count} pesan belum dibaca"
 msgid "This file could not be read."
 msgstr "File ini tidak dapat dibaca."
 
-#: app/src/app/updates.rs:142
-msgid "Penguin Mail {version} is up to date"
-msgstr "Penguin Mail {version} sudah versi terbaru"
-
-#: app/src/app/updates.rs:152
-msgid "Could not reach GitHub to check for updates"
-msgstr "Tidak dapat menghubungi GitHub untuk memeriksa pembaruan"
-
 #: app/src/autostart.rs:80
 msgid "Penguin Mail keeps syncing with no window open"
 msgstr "Penguin Mail terus menyinkronkan meskipun tidak ada jendela terbuka"
@@ -277,7 +269,7 @@ msgstr "Kredit"
 
 #: app/src/ui/about.rs:196 app/src/ui/about.rs:313 app/src/ui/about.rs:321
 #: app/src/ui/about.rs:328 app/src/ui/preferences.rs:1364
-#: app/src/update/mod.rs:121
+#: app/src/update/mod.rs:59
 msgid "Check for Updates"
 msgstr "Periksa Pembaruan"
 
@@ -317,7 +309,7 @@ msgstr "Memasang…"
 msgid "Installing version {version}"
 msgstr "Memasang versi {version}"
 
-#: app/src/ui/about.rs:360 app/src/update/mod.rs:117
+#: app/src/ui/about.rs:360 app/src/update/mod.rs:55
 msgid "Restart to Update"
 msgstr "Mulai Ulang untuk Memperbarui"
 
@@ -325,11 +317,11 @@ msgstr "Mulai Ulang untuk Memperbarui"
 msgid "Version {version} is installed"
 msgstr "Versi {version} telah terpasang"
 
-#: app/src/ui/about.rs:370 app/src/update/mod.rs:150
+#: app/src/ui/about.rs:370 app/src/update/mod.rs:85
 msgid "Show Log"
 msgstr "Tampilkan Log"
 
-#: app/src/ui/about.rs:375 app/src/update/mod.rs:147
+#: app/src/ui/about.rs:375 app/src/update/mod.rs:82
 msgid "The update to {version} failed"
 msgstr "Pembaruan ke {version} gagal"
 
@@ -6280,7 +6272,7 @@ msgstr "Buka pesan dari orang tersebut terlebih dahulu"
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail menampilkan bahasa baru setelah dimulai ulang"
 
-#: app/src/ui/window.rs:4898 app/src/update/mod.rs:143
+#: app/src/ui/window.rs:4898 app/src/update/mod.rs:78
 msgid "Restart"
 msgstr "Mulai Ulang"
 
@@ -6640,41 +6632,35 @@ msgstr "Tautan disalin tanpa pelacak"
 msgid "Show Event"
 msgstr "Tampilkan Acara"
 
-#: app/src/update/mod.rs:111
+#: app/src/update/mod.rs:49
 msgid "Install Update {version}"
 msgstr "Pasang Pembaruan {version}"
 
-#: app/src/update/mod.rs:116
+#: app/src/update/mod.rs:54
 msgid "Installing Update…"
 msgstr "Memasang Pembaruan…"
 
-#: app/src/update/mod.rs:118
+#: app/src/update/mod.rs:56
 msgid "Show Update Log"
 msgstr "Tampilkan Log Pembaruan"
 
-#: app/src/update/mod.rs:119
+#: app/src/update/mod.rs:57
 msgid "Checking for Updates…"
 msgstr "Memeriksa Pembaruan…"
 
-#: app/src/update/mod.rs:129 app/src/update/mod.rs:222
-#: app/src/update/mod.rs:236
-msgid "Penguin Mail {version} is available"
-msgstr "Penguin Mail {version} tersedia"
-
-#: app/src/update/mod.rs:132 app/src/update/mod.rs:226
-#: app/src/update/mod.rs:241
+#: app/src/update/mod.rs:67 app/src/update/mod.rs:149 app/src/update/mod.rs:161
 msgid "Install"
 msgstr "Pasang"
 
-#: app/src/update/mod.rs:136
+#: app/src/update/mod.rs:71
 msgid "Installing Penguin Mail {version}"
 msgstr "Memasang Penguin Mail {version}"
 
-#: app/src/update/mod.rs:142
+#: app/src/update/mod.rs:77
 msgid "Restart to finish updating"
 msgstr "Mulai ulang untuk menyelesaikan pembaruan"
 
-#: app/src/update/mod.rs:225 app/src/update/mod.rs:239
+#: app/src/update/mod.rs:148 app/src/update/mod.rs:159
 msgid "Install it now, or later from the tray."
 msgstr "Pasang sekarang, atau nanti dari baki."
 
@@ -16802,15 +16788,15 @@ msgstr ""
 msgid "No unread mail"
 msgstr "Tidak ada email belum dibaca"
 
-#: client/src/tray_menu.rs:127
+#: client/src/tray_menu.rs:129
 msgid "Penguin Mail: {summary}"
 msgstr "Penguin Mail: {summary}"
 
-#: client/src/tray_menu.rs:169
+#: client/src/tray_menu.rs:171
 msgid "Open Penguin Mail"
 msgstr "Buka Penguin Mail"
 
-#: client/src/tray_menu.rs:182
+#: client/src/tray_menu.rs:186
 msgid "What's New in {version}"
 msgstr "Yang Baru di {version}"
 
@@ -16949,6 +16935,18 @@ msgstr "tampilan sudah ditutup"
 #: client/src/unsubscribe_page/hidden.rs:339
 msgid "the plan would type something other than the address"
 msgstr "rencana akan mengetik sesuatu selain alamat"
+
+#: client/src/update/mod.rs:128
+msgid "Penguin Mail {version} is up to date"
+msgstr "Penguin Mail {version} sudah versi terbaru"
+
+#: client/src/update/mod.rs:140
+msgid "Could not reach GitHub to check for updates"
+msgstr "Tidak dapat menghubungi GitHub untuk memeriksa pembaruan"
+
+#: client/src/update/mod.rs:149
+msgid "Penguin Mail {version} is available"
+msgstr "Penguin Mail {version} tersedia"
 
 #: domain/src/booking/calendar.rs:52
 msgid "Reference {code}"
@@ -17240,15 +17238,15 @@ msgstr "Buka tanggal"
 msgid "Allow Categorize Sender"
 msgstr "Kategorikan Pengirim"
 
-#: ffi/src/commands.rs:196
+#: ffi/src/commands.rs:199
 msgid "Make Text Bigger"
 msgstr ""
 
-#: ffi/src/commands.rs:197
+#: ffi/src/commands.rs:200
 msgid "Make Text Smaller"
 msgstr ""
 
-#: ffi/src/commands.rs:198
+#: ffi/src/commands.rs:201
 #, fuzzy
 msgid "Normal Text Size"
 msgstr "Ukuran teks normal"
@@ -17273,6 +17271,14 @@ msgstr "URL Sesi"
 msgid "That template is gone."
 msgstr "Templat disimpan"
 
+#: ffi/src/update.rs:93
+msgid "Homebrew updates this copy"
+msgstr ""
+
+#: ffi/src/update.rs:180
+msgid "Get it from its page on GitHub."
+msgstr ""
+
 #: macos/Sources/PenguinMailApp/MenuBar.swift:53
 msgid "Redo"
 msgstr ""
@@ -17286,6 +17292,12 @@ msgstr "Edit Draf"
 #, fuzzy
 msgid "Mailbox"
 msgstr "Kotak Surat"
+
+#: macos/Sources/PenguinMailUI/About/AboutView.swift:99
+#, fuzzy
+#| msgid "Open Page"
+msgid "Open Release Page"
+msgstr "Buka Halaman"
 
 #: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
 msgid "Open this link?"

@@ -160,6 +160,24 @@ extension ReminderButtonKind {
     var foreground: Bool { self == .join }
 }
 
+/// Says a newer release is out. A click opens its page.
+@MainActor
+enum UpdateNotice {
+    /// What a click on it carries, which no reminder does.
+    static let target = "penguin-mail-update"
+
+    /// True when the notification center took it.
+    static func post(title: String, body: String, on desk: NoticeDesk) async -> Bool {
+        guard await desk.authorized() else { return false }
+        let category = NoticeCategory(id: "update", actions: [])
+        desk.register(category)
+        // One id, so a second release takes the place of the first.
+        return await desk.center.add(
+            PostedNotice(
+                id: target, title: title, subtitle: nil, body: body, category: category.id, target: target))
+    }
+}
+
 /// Posts the reminders Rust plans for events and tasks, and tells Rust whether the system
 /// took each one, so one it refused is posted again.
 final class MacReminders: PenguinMailFFI.ReminderPoster, @unchecked Sendable {
@@ -219,10 +237,16 @@ final class NoticeResponses {
     var showEvent: (EventSpotData) async -> Void = { _ in }
     var showTask: (Int64) async -> Void = { _ in }
     var open: (URL) -> Void = { _ in }
+    /// Opens the page of the release a notification was about.
+    var showUpdate: () -> Void = {}
 
     /// `action` is the center's action id: nil for a click on the notice
     /// itself. A reminder carries the `target` Rust gave it.
     func picked(id: String, action: String?, target: String? = nil) async {
+        if target == UpdateNotice.target {
+            showUpdate()
+            return
+        }
         if let target {
             await pickedReminder(target: target, action: action)
             return

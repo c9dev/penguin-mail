@@ -13,6 +13,9 @@ const TRIES: u32 = 3;
 
 const LATEST: &str = "https://api.github.com/repos/c9dev/penguin-mail/releases/latest";
 
+/// What the calls here go through, for a crate that only keeps one.
+pub type Client = reqwest::Client;
+
 /// GitHub refuses API calls without a User-Agent. Only a stall ends a
 /// request: a 68 MB package on a slow line takes longer than any total
 /// limit that suits a small answer, and it must not start over each time.
@@ -57,6 +60,47 @@ pub async fn download(client: &reqwest::Client, asset: &Asset, to: &Path) -> any
     tokio::fs::write(to, &bytes)
         .await
         .with_context(|| format!("could not write {}", to.display()))
+}
+
+/// The bytes `from..to` of a release file. A server that would send the
+/// whole file instead is an error, so nobody waits for one.
+pub async fn range(
+    client: &reqwest::Client,
+    asset: &Asset,
+    from: u64,
+    to: u64,
+) -> anyhow::Result<Vec<u8>> {
+    let mut last = None;
+    for (url, as_bytes) in routes(asset) {
+        let mut request = client
+            .get(url)
+            .header("Range", format!("bytes={from}-{}", to.saturating_sub(1)));
+        if as_bytes {
+            request = request.header("Accept", "application/octet-stream");
+        }
+        let outcome = async {
+            let mut answer = request.send().await?.error_for_status()?;
+            if answer.status() != reqwest::StatusCode::PARTIAL_CONTENT {
+                anyhow::bail!("{url} does not serve part of a file");
+            }
+            let mut bytes = Vec::new();
+            while let Some(more) = answer.chunk().await? {
+                bytes.extend_from_slice(&more);
+                if bytes.len() as u64 > to - from {
+                    anyhow::bail!("{url} sent more than was asked for");
+                }
+            }
+            Ok(bytes)
+        };
+        match outcome.await {
+            Ok(bytes) => return Ok(bytes),
+            Err(err) => {
+                tracing::info!(url, error = %err, "could not read part of a release file");
+                last = Some(err);
+            }
+        }
+    }
+    Err(last.unwrap_or_else(|| anyhow::anyhow!("no address to fetch {} from", asset.name)))
 }
 
 /// The addresses to fetch a file from, best first. GitHub's download links
@@ -132,6 +176,8 @@ struct ApiAsset {
     /// The asset's own API address, which serves the file itself.
     #[serde(default)]
     url: Option<String>,
+    #[serde(default)]
+    size: Option<u64>,
 }
 
 /// Drafts, prereleases, and tags that are not a plain version are not
@@ -154,6 +200,7 @@ fn parse(json: &str) -> anyhow::Result<Option<Release>> {
                 name: a.name,
                 url: a.browser_download_url,
                 api: a.url,
+                size: a.size,
             })
             .collect(),
     }))

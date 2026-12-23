@@ -32,8 +32,8 @@ pub struct AboutData {
 
 #[uniffi::export]
 impl PenguinMail {
-    /// The About page for the Mac app. There is no update button: the Mac
-    /// app is updated where it came from.
+    /// The About page for the Mac app. `update_status` has what it says of a
+    /// newer release.
     pub async fn about(&self) -> Result<AboutData, FfiError> {
         self.run(|owned| {
             Box::pin(async move {

@@ -134,14 +134,6 @@ msgstr[1] "{count} unread messages"
 msgid "This file could not be read."
 msgstr "This file could not be read."
 
-#: app/src/app/updates.rs:142
-msgid "Penguin Mail {version} is up to date"
-msgstr "Penguin Mail {version} is up to date"
-
-#: app/src/app/updates.rs:152
-msgid "Could not reach GitHub to check for updates"
-msgstr "Could not reach GitHub to check for updates"
-
 #: app/src/autostart.rs:80
 msgid "Penguin Mail keeps syncing with no window open"
 msgstr "Penguin Mail keeps syncing with no window open"
@@ -217,7 +209,7 @@ msgstr "Credits"
 
 #: app/src/ui/about.rs:196 app/src/ui/about.rs:313 app/src/ui/about.rs:321
 #: app/src/ui/about.rs:328 app/src/ui/preferences.rs:1364
-#: app/src/update/mod.rs:121
+#: app/src/update/mod.rs:59
 msgid "Check for Updates"
 msgstr "Check for Updates"
 
@@ -257,7 +249,7 @@ msgstr "Installing…"
 msgid "Installing version {version}"
 msgstr "Installing version {version}"
 
-#: app/src/ui/about.rs:360 app/src/update/mod.rs:117
+#: app/src/ui/about.rs:360 app/src/update/mod.rs:55
 msgid "Restart to Update"
 msgstr "Restart to Update"
 
@@ -265,11 +257,11 @@ msgstr "Restart to Update"
 msgid "Version {version} is installed"
 msgstr "Version {version} is installed"
 
-#: app/src/ui/about.rs:370 app/src/update/mod.rs:150
+#: app/src/ui/about.rs:370 app/src/update/mod.rs:85
 msgid "Show Log"
 msgstr "Show Log"
 
-#: app/src/ui/about.rs:375 app/src/update/mod.rs:147
+#: app/src/ui/about.rs:375 app/src/update/mod.rs:82
 msgid "The update to {version} failed"
 msgstr "The update to {version} failed"
 
@@ -5828,7 +5820,7 @@ msgstr "Open a message from the person first"
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail shows the new language after a restart"
 
-#: app/src/ui/window.rs:4898 app/src/update/mod.rs:143
+#: app/src/ui/window.rs:4898 app/src/update/mod.rs:78
 msgid "Restart"
 msgstr "Restart"
 
@@ -6163,41 +6155,35 @@ msgstr "Link copied without trackers"
 msgid "Show Event"
 msgstr "Show Event"
 
-#: app/src/update/mod.rs:111
+#: app/src/update/mod.rs:49
 msgid "Install Update {version}"
 msgstr "Install Update {version}"
 
-#: app/src/update/mod.rs:116
+#: app/src/update/mod.rs:54
 msgid "Installing Update…"
 msgstr "Installing Update…"
 
-#: app/src/update/mod.rs:118
+#: app/src/update/mod.rs:56
 msgid "Show Update Log"
 msgstr "Show Update Log"
 
-#: app/src/update/mod.rs:119
+#: app/src/update/mod.rs:57
 msgid "Checking for Updates…"
 msgstr "Checking for Updates…"
 
-#: app/src/update/mod.rs:129 app/src/update/mod.rs:222
-#: app/src/update/mod.rs:236
-msgid "Penguin Mail {version} is available"
-msgstr "Penguin Mail {version} is available"
-
-#: app/src/update/mod.rs:132 app/src/update/mod.rs:226
-#: app/src/update/mod.rs:241
+#: app/src/update/mod.rs:67 app/src/update/mod.rs:149 app/src/update/mod.rs:161
 msgid "Install"
 msgstr "Install"
 
-#: app/src/update/mod.rs:136
+#: app/src/update/mod.rs:71
 msgid "Installing Penguin Mail {version}"
 msgstr "Installing Penguin Mail {version}"
 
-#: app/src/update/mod.rs:142
+#: app/src/update/mod.rs:77
 msgid "Restart to finish updating"
 msgstr "Restart to finish updating"
 
-#: app/src/update/mod.rs:225 app/src/update/mod.rs:239
+#: app/src/update/mod.rs:148 app/src/update/mod.rs:159
 msgid "Install it now, or later from the tray."
 msgstr "Install it now, or later from the tray."
 
@@ -15283,15 +15269,15 @@ msgstr "The message goes to Anthropic, for Claude to read through your subscript
 msgid "No unread mail"
 msgstr "No unread mail"
 
-#: client/src/tray_menu.rs:127
+#: client/src/tray_menu.rs:129
 msgid "Penguin Mail: {summary}"
 msgstr "Penguin Mail: {summary}"
 
-#: client/src/tray_menu.rs:169
+#: client/src/tray_menu.rs:171
 msgid "Open Penguin Mail"
 msgstr "Open Penguin Mail"
 
-#: client/src/tray_menu.rs:182
+#: client/src/tray_menu.rs:186
 msgid "What's New in {version}"
 msgstr "What's New in {version}"
 
@@ -15420,6 +15406,18 @@ msgstr "the view went away"
 #: client/src/unsubscribe_page/hidden.rs:339
 msgid "the plan would type something other than the address"
 msgstr "the plan would type something other than the address"
+
+#: client/src/update/mod.rs:128
+msgid "Penguin Mail {version} is up to date"
+msgstr "Penguin Mail {version} is up to date"
+
+#: client/src/update/mod.rs:140
+msgid "Could not reach GitHub to check for updates"
+msgstr "Could not reach GitHub to check for updates"
+
+#: client/src/update/mod.rs:149
+msgid "Penguin Mail {version} is available"
+msgstr "Penguin Mail {version} is available"
 
 #: domain/src/booking/calendar.rs:52
 msgid "Reference {code}"
@@ -15701,15 +15699,15 @@ msgstr "Go to Date…"
 msgid "Allow Categorize Sender"
 msgstr "Allow Categorise Sender"
 
-#: ffi/src/commands.rs:196
+#: ffi/src/commands.rs:199
 msgid "Make Text Bigger"
 msgstr "Make Text Bigger"
 
-#: ffi/src/commands.rs:197
+#: ffi/src/commands.rs:200
 msgid "Make Text Smaller"
 msgstr "Make Text Smaller"
 
-#: ffi/src/commands.rs:198
+#: ffi/src/commands.rs:201
 msgid "Normal Text Size"
 msgstr "Normal Text Size"
 
@@ -15729,6 +15727,14 @@ msgstr "Session"
 msgid "That template is gone."
 msgstr "That template is gone."
 
+#: ffi/src/update.rs:93
+msgid "Homebrew updates this copy"
+msgstr "Homebrew updates this copy"
+
+#: ffi/src/update.rs:180
+msgid "Get it from its page on GitHub."
+msgstr "Get it from its page on GitHub."
+
 #: macos/Sources/PenguinMailApp/MenuBar.swift:53
 msgid "Redo"
 msgstr "Redo"
@@ -15740,6 +15746,10 @@ msgstr "Card"
 #: macos/Sources/PenguinMailApp/MenuBar.swift:121
 msgid "Mailbox"
 msgstr "Mailbox"
+
+#: macos/Sources/PenguinMailUI/About/AboutView.swift:99
+msgid "Open Release Page"
+msgstr "Open Release Page"
 
 #: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
 msgid "Open this link?"

@@ -3,80 +3,18 @@
 //! the demo or from a cargo build, which never update, or comes as the rpm,
 //! a Flatpak or a snap, which dnf or a store updates.
 
-pub mod github;
 pub mod install;
 pub mod signature;
-pub mod version;
 
 use std::cell::RefCell;
-use std::path::PathBuf;
 
 use mailrs_domain::translate::{fill, gettext};
 
 use crate::APP_ID;
-use version::{Method, Release, Version};
-
-/// Where an update stands. The window's banner and the tray read it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum State {
-    Idle,
-    /// A check the person asked for is on its way.
-    Checking,
-    /// The last check found nothing newer than this copy.
-    Current,
-    /// The last check the person asked for could not reach GitHub.
-    Unreachable,
-    Available(Release),
-    Installing(Version),
-    /// Installed, and waiting for the app to restart into it.
-    Installed(Version),
-    Failed {
-        version: Version,
-        log: PathBuf,
-    },
-}
-
-impl State {
-    /// An install is under way or done and waits for the restart.
-    pub fn installing(&self) -> bool {
-        matches!(self, State::Installing(_) | State::Installed(_))
-    }
-}
-
-/// Whether `release` is something to offer this copy: newer than it, with
-/// the files its way of updating needs.
-pub fn worth_offering(release: &Release, running: Version, method: &Method) -> bool {
-    release.version > running && version::pick(release, method).is_some()
-}
-
-/// What keeps an installed update from restarting the app this moment.
-#[derive(Debug, Clone, Copy)]
-pub struct Blockers {
-    pub syncing: bool,
-    /// A message is inside its Undo Send delay.
-    pub sending: bool,
-    pub composing: bool,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Restart {
-    Now,
-    /// Try again shortly: the work in the way finishes on its own.
-    Later,
-    /// Leave it to the person. Drafts save only when they ask, so restarting
-    /// under an open composer would lose what they wrote.
-    Ask,
-}
-
-pub fn when_to_restart(blockers: Blockers) -> Restart {
-    if blockers.composing {
-        Restart::Ask
-    } else if blockers.syncing || blockers.sending {
-        Restart::Later
-    } else {
-        Restart::Now
-    }
-}
+pub use mailrs_client::update::{
+    Blockers, Restart, State, available_line, checked, github, may_check, version, when_to_restart, worth_offering,
+};
+use version::{Method, Version};
 
 /// What the window shows for an update: the main menu's entry, and the
 /// banner above the panes when there is news. Each button runs an app
@@ -125,10 +63,7 @@ pub fn shown(state: &State) -> Shown {
         // These answer a check; the About window and a toast say so.
         State::Idle | State::Checking | State::Current | State::Unreachable => None,
         State::Available(release) => Some(Banner {
-            title: fill(
-                &gettext("Penguin Mail {version} is available"),
-                &[("version", &release.version.to_string())],
-            ),
+            title: available_line(release.version),
             button: Some((gettext("Install"), "app.install-update")),
         }),
         State::Installing(version) => Some(Banner {
@@ -151,15 +86,6 @@ pub fn shown(state: &State) -> Shown {
         }),
     };
     Shown { menu, banner }
-}
-
-const DAY: i64 = 86_400;
-
-/// Whether a timed check should run. The app restarts itself whenever its
-/// window has been closed a while, so a check on every start would ask
-/// GitHub many times a day.
-pub fn due(last: Option<i64>, now: i64) -> bool {
-    last.is_none_or(|last| now - last >= DAY)
 }
 
 pub struct Updater {
@@ -218,10 +144,7 @@ pub fn announce(version: Version, install: async_channel::Sender<()>) {
     {
         drop(install);
         crate::app::post_action_notice(
-            &fill(
-                &gettext("Penguin Mail {version} is available"),
-                &[("version", &version.to_string())],
-            ),
+            &available_line(version),
             &gettext("Install it now, or later from the tray."),
             &gettext("Install"),
             "install-update",
@@ -232,10 +155,7 @@ pub fn announce(version: Version, install: async_channel::Sender<()>) {
         let mut notification = notify_rust::Notification::new();
         notification
             .appname("Penguin Mail")
-            .summary(&fill(
-                &gettext("Penguin Mail {version} is available"),
-                &[("version", &version.to_string())],
-            ))
+            .summary(&available_line(version))
             .body(&gettext("Install it now, or later from the tray."))
             .icon(APP_ID)
             .action("install", &gettext("Install"));
@@ -277,62 +197,13 @@ pub fn tell(summary: String) {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use std::path::PathBuf;
 
-    #[test]
-    fn an_open_composer_asks_and_busy_work_waits() {
-        let b = |syncing, sending, composing| Blockers {
-            syncing,
-            sending,
-            composing,
-        };
-        assert_eq!(when_to_restart(b(false, false, false)), Restart::Now);
-        assert_eq!(when_to_restart(b(true, false, false)), Restart::Later);
-        assert_eq!(when_to_restart(b(false, true, false)), Restart::Later);
-        assert_eq!(when_to_restart(b(true, true, true)), Restart::Ask);
-    }
+    use super::*;
+    use version::Release;
 
     fn version(text: &str) -> Version {
         Version::parse(text).unwrap()
-    }
-
-    #[test]
-    fn a_release_without_this_installs_files_is_not_offered() {
-        let release = |assets: &[&str]| Release {
-            version: version("0.2.0"),
-            page: String::new(),
-            assets: assets
-                .iter()
-                .map(|name| version::Asset {
-                    name: (*name).into(),
-                    url: String::new(),
-                    api: None,
-                })
-                .collect(),
-        };
-        let method = Method::Deb;
-        let files = [
-            format!(
-                "penguin-mail_0.2.0_{}.deb",
-                if cfg!(target_arch = "aarch64") {
-                    "arm64"
-                } else {
-                    "amd64"
-                }
-            ),
-            "SHA256SUMS".to_string(),
-        ];
-        let names: Vec<&str> = files.iter().map(String::as_str).collect();
-        assert!(worth_offering(&release(&names), version("0.1.0"), &method));
-        assert!(!worth_offering(&release(&[]), version("0.1.0"), &method));
-        assert!(!worth_offering(&release(&names), version("0.2.0"), &method));
-    }
-
-    #[test]
-    fn an_install_under_way_is_not_taken_for_a_check_to_answer() {
-        assert!(State::Installing(version("0.2.0")).installing());
-        assert!(State::Installed(version("0.2.0")).installing());
-        assert!(!State::Current.installing());
     }
 
     #[test]
@@ -396,10 +267,4 @@ mod tests {
         );
     }
 
-    #[test]
-    fn a_timed_check_waits_a_day_after_the_last() {
-        assert!(due(None, 1_000));
-        assert!(!due(Some(1_000), 1_000 + 3_600));
-        assert!(due(Some(1_000), 1_000 + DAY));
-    }
 }

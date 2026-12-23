@@ -49,4 +49,20 @@ struct AboutTests {
             #expect(drawn > 500, "the window draws: \(drawn) inked pixels")
         }
     }
+
+    @Test func aReleaseThatIsOutShowsUnderTheVersion() async throws {
+        let about = try await aboutOfDemo()
+        let model = AboutModel(read: { about })
+        await model.load()
+        let offer = UpdateOfferData(
+            title: "Penguin Mail 1.2.0 is available",
+            page: "https://github.com/c9dev/penguin-mail/releases/tag/v1.2.0")
+        let update = UpdateModel(
+            read: { UpdateStatusData(canCheck: true, checking: false, line: nil, offer: offer) }, ask: { nil })
+        await update.refresh()
+        let drawn = try ThreadRowRenderTests().render(
+            AboutView(model: model, update: update), named: "about-update", dark: false,
+            size: CGSize(width: 380, height: 620))
+        #expect(drawn > 500, "the window draws: \(drawn) inked pixels")
+    }
 }

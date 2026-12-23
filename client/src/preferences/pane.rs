@@ -640,16 +640,24 @@ pub fn sync(config: &SyncConfig) -> Vec<Group> {
 
 /// The rows about the app when no window is open. Start at Login is the
 /// system's to answer for, so the window draws it above these.
-pub fn startup(settings: &Settings) -> Vec<Group> {
-    vec![group(
-        Some(gettext("Startup")),
-        vec![switch(
-            "menu-bar-icon",
-            gettext("Menu Bar Icon"),
-            Some(gettext("Shows unread mail and the next event")),
-            settings.menu_bar_icon,
-        )],
-    )]
+///
+/// `updates` says whether this copy looks for releases itself.
+pub fn startup(settings: &Settings, updates: bool) -> Vec<Group> {
+    let mut rows = vec![switch(
+        "menu-bar-icon",
+        gettext("Menu Bar Icon"),
+        Some(gettext("Shows unread mail and the next event")),
+        settings.menu_bar_icon,
+    )];
+    if updates {
+        rows.push(switch(
+            "check-for-updates",
+            gettext("Check for Updates"),
+            Some(gettext("Look for a new release once a day")),
+            settings.check_for_updates,
+        ));
+    }
+    vec![group(Some(gettext("Startup")), rows)]
 }
 
 /// `config` with the sync row `key` set to its choice `index`, or `None`
@@ -704,6 +712,7 @@ pub fn switch_change(key: &str, on: bool) -> Option<Change> {
         "notification-bold-subject" => Change::NotificationBoldSubject(on),
         "notification-message-preview" => Change::NotificationMessagePreview(on),
         "menu-bar-icon" => Change::MenuBarIcon(on),
+        "check-for-updates" => Change::CheckForUpdates(on),
         "event-reminders" => Change::EventReminders(on),
         "show-declined-events" => Change::ShowDeclinedEvents(on),
         "check-attachments" => Change::CheckAttachments(on),
@@ -882,6 +891,23 @@ mod tests {
         let groups = sync(&SyncConfig::default());
         let keys: Vec<&str> = groups.iter().flat_map(|g| &g.rows).map(Row::key).collect();
         assert_eq!(keys, ["poll", "window", "cache", "prefetch"]);
+    }
+
+    #[test]
+    fn the_update_switch_is_only_for_a_copy_that_looks_for_releases() {
+        let keys = |updates| -> Vec<String> {
+            startup(&Settings::default(), updates)[0]
+                .rows
+                .iter()
+                .map(|row| row.key().to_string())
+                .collect()
+        };
+        assert_eq!(keys(false), ["menu-bar-icon"]);
+        assert_eq!(keys(true), ["menu-bar-icon", "check-for-updates"]);
+        assert_eq!(
+            switch_change("check-for-updates", false),
+            Some(Change::CheckForUpdates(false))
+        );
     }
 
     #[test]
