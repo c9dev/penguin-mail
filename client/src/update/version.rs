@@ -46,6 +46,8 @@ pub struct Asset {
     /// The same file through GitHub's API. It takes a separate path through
     /// GitHub's servers, which has kept working while the first failed.
     pub api: Option<String>,
+    /// In bytes, as GitHub says it.
+    pub size: Option<u64>,
 }
 
 /// A published version: its number, its page on GitHub, and its files.
@@ -101,12 +103,12 @@ pub fn tarball_name(version: &Version) -> String {
 /// offers nothing.
 pub fn pick<'a>(release: &'a Release, method: &Method) -> Option<Download<'a>> {
     let v = release.version;
+    let find = |name: &str| release.assets.iter().find(|a| a.name == name);
     let wanted = match method {
         Method::Deb => format!("penguin-mail_{v}_{DEB_ARCH}.deb"),
         Method::Local { .. } => format!("{}.tar.gz", tarball_name(&v)),
         Method::WindowsInstaller => format!("penguin-mail-{v}-setup.exe"),
     };
-    let find = |name: &str| release.assets.iter().find(|a| a.name == name);
     Some(Download {
         package: find(&wanted)?,
         sums: find("SHA256SUMS")?,
@@ -136,6 +138,7 @@ mod tests {
                     name: n.to_string(),
                     url: format!("https://x/{n}"),
                     api: None,
+                    size: None,
                 })
                 .collect(),
         }
@@ -180,12 +183,13 @@ mod tests {
     #[test]
     fn each_install_method_fetches_its_own_file_and_the_sums() {
         let deb_name = deb_name();
+        let tarball = tarball();
         let r = release(
             "0.2.0",
             &[
                 deb_name.as_str(),
                 "penguin-mail_0.2.0_other.deb",
-                "penguin-mail-0.2.0-x86_64.tar.gz",
+                tarball.as_str(),
                 "penguin-mail-0.2.0-x86_64.zip",
                 "SHA256SUMS",
             ],
@@ -200,7 +204,7 @@ mod tests {
             },
         )
         .unwrap();
-        assert_eq!(local.package.name, tarball());
+        assert_eq!(local.package.name, tarball);
     }
 
     #[test]

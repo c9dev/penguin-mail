@@ -1159,7 +1159,7 @@ pub(super) static MAIN_ACTIONS: &[(&str, WindowRun)] = &[
     ("back-to-list", |win| win.nav.set_show_content(false)),
     ("about", |win| win.show_about()),
     ("donate", |win| {
-        gtk::UriLauncher::new(crate::ui::about::DONATE_URL).launch(
+        gtk::UriLauncher::new(mailrs_client::about::DONATE_URL).launch(
             Some(&win.window),
             gio::Cancellable::NONE,
             |_| {},

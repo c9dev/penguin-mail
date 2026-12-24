@@ -1,5 +1,6 @@
 //! Shared client logic without GTK or a dependency on the frontend.
 
+pub mod about;
 pub mod add_account;
 #[cfg(any(feature = "packaging-appimage", test))]
 pub mod appimage;
@@ -56,6 +57,7 @@ pub mod toolbar;
 pub mod trackers;
 pub mod translation;
 pub mod unread;
+pub mod update;
 pub mod unsubscribe;
 pub mod unsubscribe_page;
 pub mod wanted;

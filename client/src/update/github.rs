@@ -132,6 +132,8 @@ struct ApiAsset {
     /// The asset's own API address, which serves the file itself.
     #[serde(default)]
     url: Option<String>,
+    #[serde(default)]
+    size: Option<u64>,
 }
 
 /// Drafts, prereleases, and tags that are not a plain version are not
@@ -154,6 +156,7 @@ fn parse(json: &str) -> anyhow::Result<Option<Release>> {
                 name: a.name,
                 url: a.browser_download_url,
                 api: a.url,
+                size: a.size,
             })
             .collect(),
     }))

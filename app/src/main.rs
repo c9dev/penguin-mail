@@ -607,7 +607,7 @@ fn show_fatal(gio_app: &gio::Application, message: &str, report: bool) {
     if report {
         let link = gtk::LinkButton::builder()
             .label(gettext("Report a Problem"))
-            .uri(format!("{}/issues/new/choose", ui::about::REPOSITORY))
+            .uri(format!("{}/issues/new/choose", mailrs_client::about::REPOSITORY))
             .halign(gtk::Align::Center)
             .build();
         page.set_child(Some(&link));

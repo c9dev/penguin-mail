@@ -7,7 +7,6 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use adw::prelude::*;
 use gtk::{gio, glib};
-use mailrs_domain::translate::{fill, gettext};
 
 use super::App;
 use crate::ui::window::Notice;
@@ -81,12 +80,10 @@ impl App {
         let Some(updater) = self.updater.clone() else {
             return;
         };
-        if updater.state().installing() {
-            return;
-        }
         let settings = self.settings();
         let now = now();
-        if !asked && !(settings.check_for_updates && update::due(settings.last_update_check, now)) {
+        let (on, last) = (settings.check_for_updates, settings.last_update_check);
+        if !update::may_check(&updater.state(), asked, on, last, now) {
             return;
         }
         self.change_settings(Change::UpdateChecked(now));
@@ -103,7 +100,7 @@ impl App {
                 .await;
             // Install may have been pressed while GitHub answered, and the
             // banner must not go back to offering it.
-            if updater.state().installing() {
+            if update::overtaken(&updater.state()) {
                 return;
             }
             let running = version::Version::running();
@@ -118,45 +115,22 @@ impl App {
                     usable
                 })
             });
-            match found {
-                Ok(Some(release)) => {
-                    let shown = release.version.to_string();
-                    let new = this.settings().announced_update.as_deref() != Some(shown.as_str());
-                    if new || asked {
-                        this.change_settings(Change::UpdateAnnounced(shown));
-                        let (install, clicked) = async_channel::bounded(1);
-                        update::announce(release.version, install);
-                        let app = Rc::clone(&this);
-                        glib::spawn_future_local(async move {
-                            if clicked.recv().await.is_ok() {
-                                app.install_update();
-                            }
-                        });
+            let announced = this.settings().announced_update;
+            let done = update::checked(found, asked, before, announced.as_deref(), running);
+            if let Some(version) = done.announce {
+                this.change_settings(Change::UpdateAnnounced(version.to_string()));
+                let (install, clicked) = async_channel::bounded(1);
+                update::announce(version, install);
+                let app = Rc::clone(&this);
+                glib::spawn_future_local(async move {
+                    if clicked.recv().await.is_ok() {
+                        app.install_update();
                     }
-                    this.set_update_state(State::Available(release));
-                }
-                Ok(_) => {
-                    this.set_update_state(State::Current);
-                    if asked {
-                        this.answer_update_check(fill(
-                            &gettext("Penguin Mail {version} is up to date"),
-                            &[("version", &running.to_string())],
-                        ));
-                    }
-                }
-                Err(err) => {
-                    tracing::info!(error = %err, "could not check for updates");
-                    if asked {
-                        this.set_update_state(State::Unreachable);
-                        this.answer_update_check(gettext(
-                            "Could not reach GitHub to check for updates",
-                        ));
-                    } else {
-                        // A check nobody asked for fails quietly and leaves
-                        // whatever was offered before on offer.
-                        this.set_update_state(before);
-                    }
-                }
+                });
+            }
+            this.set_update_state(done.state);
+            if let Some(answer) = done.answer {
+                this.answer_update_check(answer);
             }
         });
     }
