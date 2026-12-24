@@ -250,8 +250,9 @@ impl MainWindow {
             let undone = move || {
                 let (back, window, shown) = (back.clone(), Rc::clone(&window), Rc::clone(&shown));
                 glib::spawn_future_local(async move {
-                    run::refile(&window.core, account_id, id, at, back).await;
-                    shown.card_synced(id, Some(at));
+                    if run::refile(&window.core, account_id, id, at, back).await {
+                        shown.card_synced(id, Some(at));
+                    }
                 });
             };
             // The booking is unfiled only when events went off the

@@ -32,6 +32,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Writing a message no longer fetches a picture from an address inside your own network, which a link that opens a message could ask for. Behind a proxy, a signature's web picture is left out while you write; it still goes out with the message.
 - Import from Gmail refuses a signature whose picture is a file on this computer, and says so.
 - A message you open or mark as read in Junk, Trash, a search or another list the server keeps shows as read at once.
+- After Undo, a booking card offers Remove from Calendar only when its events are back on the calendar.
 
 ## 1.1.3 (2026-12-23)
 

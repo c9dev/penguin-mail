@@ -200,7 +200,8 @@ pub async fn unfile(core: &Core, account_id: AccountId, id: i64) {
 }
 
 /// Files the events again, as a calendar's Undo brings them back. Answers
-/// whether the account was there to file them for.
+/// whether it did: an account removed since leaves nothing to file, and the
+/// card must not say otherwise.
 pub async fn refile(
     core: &Core,
     account_id: AccountId,
@@ -211,13 +212,12 @@ pub async fn refile(
     let Some(sync) = core.account(account_id) else {
         return false;
     };
-    let _ = core
-        .call_for(
-            account_id,
-            async move { sync.booking_filed(id, at, back).await },
-        )
-        .await;
-    true
+    core.call_for(
+        account_id,
+        async move { sync.booking_filed(id, at, back).await },
+    )
+    .await
+    .is_ok()
 }
 
 /// What filing a booking's events did.
