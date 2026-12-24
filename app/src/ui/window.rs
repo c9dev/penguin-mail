@@ -3075,9 +3075,9 @@ impl MainWindow {
                     }
                 }));
             }
-            if let Some(id) = opening.open_row {
-                let outbox = this.core.outbox();
-                composer.on_destroy(Box::new(move || outbox.close_composer(id)));
+            if let Some(open_row) = opening.open_row {
+                let open_row = Cell::new(Some(open_row));
+                composer.on_destroy(Box::new(move || drop(open_row.take())));
                 if let Some(at) = send_at
                     && opening.locked.is_none()
                 {

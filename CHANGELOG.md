@@ -36,6 +36,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - On a Mac, a message action finds programs from Homebrew and MacPorts when Penguin Mail was opened from the Finder.
 - Deleting a contact takes the birthday off the calendar at once.
 - Forwarding a message with files from an account that is not connected opens the message and names the files it could not include, instead of doing nothing.
+- A Send Later message whose draft could not be opened still goes out at its hour.
 
 ## 1.1.3 (2026-12-23)
 
