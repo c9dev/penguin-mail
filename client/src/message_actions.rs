@@ -38,6 +38,13 @@ use tokio::io::{AsyncRead, AsyncReadExt, AsyncWriteExt};
 use crate::assistant::run::future_instant;
 use crate::offered::Filing;
 use crate::packaging::Packaging;
+
+pub mod follow_up;
+pub mod form;
+pub mod hand;
+pub mod new_mail;
+pub mod words;
+
 pub use crate::settings::message_actions::MessageAction;
 
 /// How long a program may take before the app stops it and says so.

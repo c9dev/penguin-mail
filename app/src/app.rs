@@ -15,10 +15,9 @@ use gtk::{gio, glib};
 use ksni::TrayMethods;
 use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{Account, AccountId, ChangeEvent, Label};
-use mailrs_store::{accounts, labels, messages};
+use mailrs_store::{accounts, labels};
 use mailrs_sync::{History, MovedFrom};
 
-use crate::app::announce::announced;
 use crate::tray::{AccountUnread, MailTray, TrayCommand};
 use crate::ui::autocomplete::Contacts;
 use crate::ui::composer::spell;
@@ -28,7 +27,7 @@ use mailrs_client::compose::Identity;
 use mailrs_client::contacts::keeper as contacts_keeper;
 use mailrs_client::core::Core;
 use mailrs_client::listing::on_screen::Reveal;
-use mailrs_client::notify;
+use mailrs_client::notify::{self, run::Carry};
 use mailrs_client::permission::{Occasion, Permission};
 use mailrs_client::settings::{Change, ColorScheme, Effect, Effects, Settings, TopBarIcon};
 use mailrs_client::tasks::reminding::TaskReminders;
@@ -41,8 +40,8 @@ const BLOCK_REMOTE_RULES: &str = r#"[
   {"trigger": {"url-filter": "^ftp:"}, "action": {"type": "block"}}
 ]"#;
 
-mod announce;
 mod automatic;
+mod gtk_desk;
 mod calendar_file;
 mod composing;
 mod dictionaries;
@@ -53,7 +52,6 @@ mod notifications;
 mod reminders;
 mod sending;
 pub(crate) use sending::GlibClock;
-
 mod storage;
 mod task_reminders;
 mod tray_feed;
@@ -116,10 +114,10 @@ pub struct App {
     chosen: async_channel::Sender<notify::Request>,
     /// The new-mail notifications posted this run, by token, so a click
     /// acts only on mail this copy announced.
-    issued: RefCell<notify::Issued>,
+    announcer: notify::run::Announcer<gtk_desk::GtkDesk>,
     notifications: notifications::Notifications,
     /// The message actions new mail started, waiting for their turn.
-    automatic: automatic::Queue,
+    automatic: automatic::Automatic,
     skip_first_window: Cell<bool>,
     filter_requested: Cell<bool>,
     /// Main window plus open composers.
@@ -218,6 +216,13 @@ impl App {
         compose: Option<String>,
         file: Option<crate::NamedFile>,
     ) -> Rc<App> {
+        // GDK knows every key name, and the recorder lets a person record any
+        // of them, so a saved shortcut on a key the table does not list
+        // (KP_Add, a letter with an accent) keeps working.
+        mailrs_client::shortcuts::names::use_toolkit(mailrs_client::shortcuts::names::Toolkit {
+            known: |name| gtk::gdk::Key::from_name(name).is_some(),
+            char_of: |name| gtk::gdk::Key::from_name(name).and_then(|key| key.to_unicode()),
+        });
         let (chosen, picked) = async_channel::unbounded();
         let (mcp_requests, mcp_calls) = async_channel::unbounded();
         let core_demo = core.demo;
@@ -256,9 +261,12 @@ impl App {
             tray: Arc::new(Mutex::new(None)),
             tray_unread: tokio::sync::watch::Sender::new((0, Vec::new())),
             chosen,
-            issued: RefCell::default(),
+            announcer: notify::run::Announcer::new(gtk_desk::GtkDesk::new(weak.clone(), Rc::clone(&desk_core))),
             notifications: notifications::Notifications::new(gio_app, core_demo),
-            automatic: automatic::Queue::default(),
+            automatic: mailrs_client::message_actions::new_mail::NewMail::new(
+                Rc::clone(&desk_core),
+                automatic::GtkHost::new(weak.clone()),
+            ),
             skip_first_window: Cell::new(background),
             filter_requested: Cell::new(false),
             open_windows: Cell::new(0),
@@ -1274,12 +1282,8 @@ impl App {
     /// Deletes one account's contacts and photos from this computer and
     /// leaves the other accounts' alone. Turning its contacts off does this.
     fn forget_contacts(self: &Rc<Self>, email: &str) {
-        let Some(account_id) = self
-            .accounts
-            .borrow()
-            .iter()
-            .find(|a| a.email.eq_ignore_ascii_case(email))
-            .map(|a| a.id)
+        let Some(account_id) =
+            mailrs_client::settings::carry::account_of(&self.accounts.borrow(), email)
         else {
             return;
         };
@@ -1711,7 +1715,13 @@ impl App {
                     ChangeEvent::ThreadsChanged {
                         account_id,
                         thread_ids,
-                    } => this.settle_notifications(*account_id, thread_ids),
+                    } => {
+                        let (this, account_id, thread_ids) =
+                            (Rc::clone(&this), *account_id, thread_ids.clone());
+                        glib::spawn_future_local(async move {
+                            this.announcer.settle(account_id, &thread_ids).await;
+                        });
+                    }
                     _ => {}
                 }
             }
@@ -1725,7 +1735,7 @@ impl App {
             let Some(app) = weak.upgrade() else { return };
             let request = parameter
                 .and_then(|p| p.get::<String>())
-                .and_then(|p| app.issued.borrow().request(&p));
+                .and_then(|p| app.announcer.request(&p));
             match request {
                 Some(request) => {
                     let _ = app.chosen.try_send(request);
@@ -1745,155 +1755,45 @@ impl App {
         });
     }
 
-    /// Posts the new-mail notifications for `messages`. Each gets a fresh
-    /// token: clicks carry it back, and the app withdraws by it once the
-    /// mail is read.
-    pub(crate) fn announce_mail(
-        &self,
-        messages: Vec<mailrs_domain::MessageMeta>,
-        settings: &Settings,
-        with_code: &HashSet<String>,
-    ) {
-        use rand::distr::{Alphanumeric, SampleString};
-        for mut notice in notify::notices(
-            messages,
-            settings.notification_previews,
-            settings.notification_message_preview,
-            settings.notification_bold_subject,
-            settings.notification_preview_length,
-            settings.notification_buttons.clone(),
-        ) {
-            if notice
-                .target
-                .as_ref()
-                .and_then(|t| t.message_id.as_ref())
-                .is_some_and(|id| with_code.contains(id))
-            {
-                notice.offer_code();
-            }
-            let token = Alphanumeric.sample_string(&mut rand::rng(), 24);
-            let evicted = if let Some(target) = &notice.target {
-                self.issued.borrow_mut().issue(
-                    token.clone(),
-                    target.clone(),
-                    notice.buttons.clone(),
-                )
-            } else {
-                self.issued
-                    .borrow_mut()
-                    .issue_summary(token.clone(), notice.counted.clone())
-            };
-            // One pushed out of the list would stay on screen with clicks
-            // that do nothing, so it goes now.
-            if let Some(evicted) = evicted {
-                self.notifications.withdraw(&evicted);
-            }
-            self.notifications.mail(&token, &notice);
-        }
-    }
-
-    /// Takes back the notifications for mail in `thread_ids` that was read,
-    /// archived or trashed since it arrived, here or on another device.
-    /// The desktop keeps a notification until the app withdraws it, long
-    /// after the mail it announced was read in the window. Only the
-    /// messages still waited on in those threads are asked about, as ids
-    /// alone: a summary after days away waits on thousands, and the
-    /// store answers from its membership tables without building a row.
-    /// Each that settled drops out, and a notification goes once none is
-    /// left.
-    fn settle_notifications(self: &Rc<Self>, account_id: AccountId, thread_ids: &[String]) {
-        let asked = self.issued.borrow().in_threads(account_id, thread_ids);
-        if asked.is_empty() {
-            return;
-        }
-        let this = Rc::clone(self);
-        glib::spawn_future_local(async move {
-            let ids: Vec<String> = asked.iter().flat_map(|(_, ids)| ids.clone()).collect();
-            let still = this
-                .core
-                .read(move |c| messages::unread_in_inbox(c, account_id, &ids))
-                .await;
-            let still = match still {
-                Ok(still) => still,
-                Err(err) => {
-                    tracing::warn!(error = %err, "could not read the mail behind a notification");
-                    return;
-                }
-            };
-            for (token, ids) in asked {
-                let settled = notify::settled_among(&ids, &still);
-                if this.issued.borrow_mut().settle(&token, &settled) {
-                    this.notifications.withdraw(&token);
-                }
-            }
-        });
-    }
-
-    /// Does what somebody picked on a notification. The mail may have been
-    /// read, archived or trashed since it arrived, so the store decides
-    /// whether the button still has work to do; one that does not is
-    /// dropped rather than put through.
+    /// Does what somebody picked on a notification. The flow decides
+    /// whether the mail still has work to do; this carries it out.
     async fn carry_out(self: &Rc<Self>, request: notify::Request) {
-        let notify::Request { target, choice } = request;
-        let (account_id, thread_id) = (target.account_id, target.thread_id.clone());
-        let button = match choice {
-            notify::Choice::Open => {
+        match self.announcer.carry(request).await {
+            Carry::Open(target) => {
                 self.show_window()
-                    .reveal(account_id, thread_id, Reveal::Read);
-                return;
+                    .reveal(target.account_id, target.thread_id, Reveal::Read);
             }
-            notify::Choice::Button(button) => button,
-        };
-        let Some(message_id) = target.message_id.clone() else {
-            return;
-        };
-        let message = self
-            .core
-            .read(move |c| Ok(messages::by_ids(c, account_id, &[message_id])?.pop()))
-            .await;
-        // Mail the store no longer holds leaves nothing to act on.
-        let Ok(Some(message)) = message else { return };
-        if !notify::still_applies(button, &message) {
-            return;
-        }
-        if button == notify::Button::CopyCode {
-            // A copy that started in the tray has not started GTK, and
-            // without it there is no display to hold the clipboard.
-            let code = self.notice_code(account_id, message.id.clone()).await;
-            if code.is_some() {
+            Carry::Reply(target) => {
+                self.show_window()
+                    .reveal(target.account_id, target.thread_id, Reveal::Reply);
+            }
+            Carry::Copy(code) => {
+                // A copy that started in the tray has not started GTK, and
+                // without it there is no display to hold the clipboard.
                 crate::ensure_gtk();
+                if let Some(display) = gtk::gdk::Display::default() {
+                    display.clipboard().set_text(&code);
+                }
             }
-            if let Some(code) = code
-                && let Some(display) = gtk::gdk::Display::default()
-            {
-                display.clipboard().set_text(&code);
+            Carry::Act(target, action) => {
+                let outcome = self
+                    .core
+                    .act(
+                        vec![target],
+                        action.clone(),
+                        History::Record,
+                        MovedFrom::nowhere(),
+                    )
+                    .await;
+                self.tell_window(Notice::MailChanged {
+                    action: &action,
+                    outcome: &outcome,
+                });
+                if let Some(error) = outcome.first_error() {
+                    tracing::warn!(error, "a notification's button failed");
+                }
             }
-            return;
-        }
-        let Some(action) = button.action() else {
-            self.show_window()
-                .reveal(account_id, thread_id, Reveal::Reply);
-            return;
-        };
-        let outcome = self
-            .core
-            .act(
-                vec![target],
-                action.clone(),
-                History::Record,
-                MovedFrom::nowhere(),
-            )
-            .await;
-        self.tell_window(Notice::MailChanged {
-            action: &action,
-            outcome: &outcome,
-        });
-        if let Some(error) = outcome.first_error() {
-            tracing::warn!(
-                error,
-                button = button.label(),
-                "a notification's button failed"
-            );
+            Carry::Nothing => {}
         }
     }
 
@@ -1902,11 +1802,14 @@ impl App {
     /// mail it marks read raises no notification. An account
     /// whose rules run on the server announces at once.
     fn after_rules(self: &Rc<Self>, account_id: AccountId, message_ids: Vec<String>) {
-        if !self.core.rules_here(account_id) {
-            self.read_for_actions(account_id, message_ids.clone());
-            return self.announce(account_id, message_ids);
-        }
         let this = Rc::clone(self);
+        if !self.core.rules_here(account_id) {
+            self.automatic.arrived(account_id, message_ids.clone());
+            glib::spawn_future_local(async move {
+                this.announcer.announce(account_id, message_ids).await;
+            });
+            return;
+        }
         glib::spawn_future_local(async move {
             if let Err(err) = this.core.run_rules(account_id).await {
                 tracing::warn!(account = account_id, %err, "local rules did not run");
@@ -1915,13 +1818,15 @@ impl App {
             // their ids read again: thousands can arrive in one event
             // after days away, and each row is built from its JSON.
             match this
-                .core
-                .read(move |c| announced(c, account_id, &message_ids))
+                .announcer
+                .desk()
+                .reads
+                .announced(account_id, message_ids)
                 .await
             {
                 Ok(found) => {
-                    this.hand_to_actions(account_id, &found);
-                    this.announce_found(account_id, found);
+                    this.automatic.found(account_id, &found);
+                    this.announcer.announce_found(account_id, found).await;
                 }
                 Err(err) => {
                     tracing::warn!(account = account_id, %err, "could not read the mail behind a notification")
@@ -1994,144 +1899,6 @@ impl App {
             });
         });
         dialog.present(Some(&window.window));
-    }
-
-    /// Reads the mail behind `message_ids` and announces what deserves
-    /// it. An account whose rules run here goes through
-    /// [`Self::announce_found`] instead, with the rows it read already.
-    fn announce(self: &Rc<Self>, account_id: AccountId, message_ids: Vec<String>) {
-        if self.core.demo || !self.settings().notifications {
-            return;
-        }
-        let this = Rc::clone(self);
-        glib::spawn_future_local(async move {
-            match this
-                .core
-                .read(move |c| announced(c, account_id, &message_ids))
-                .await
-            {
-                Ok(found) => this.announce_found(account_id, found),
-                Err(err) => {
-                    tracing::warn!(account = account_id, %err, "could not read the mail behind a notification")
-                }
-            }
-        });
-    }
-
-    fn announce_found(
-        self: &Rc<Self>,
-        account_id: AccountId,
-        mut found: Vec<mailrs_domain::MessageMeta>,
-    ) {
-        let settings = self.settings();
-        if self.core.demo || !settings.notifications {
-            return;
-        }
-        let viewed = self.window().and_then(|w| w.viewed());
-        found.retain(|m| announce::eligible(m, &settings, viewed.as_ref()));
-        let targets = announce::preview_targets(&found, &settings);
-        if targets.is_empty() {
-            self.announce_ready(account_id, found);
-            return;
-        }
-        let this = Rc::clone(self);
-        glib::spawn_future_local(async move {
-            let lists = this.core.lists();
-            let length = settings.notification_preview_length.characters();
-            let mut previews = this
-                .core
-                .call(async move {
-                    Ok::<_, anyhow::Error>(
-                        announce::fill_previews(targets, |target| {
-                            lists.preview_up_to(target, length)
-                        })
-                        .await,
-                    )
-                })
-                .await
-                .unwrap_or_default();
-            // Re-read after fetching: mail may have been read, moved or deleted.
-            let ids: Vec<_> = found.into_iter().map(|m| m.id).collect();
-            match this
-                .core
-                .read(move |c| announced(c, account_id, &ids))
-                .await
-            {
-                Ok(mut found) => {
-                    for message in &mut found {
-                        if let Some(preview) = previews.remove(&message.id) {
-                            message.snippet = preview;
-                        }
-                    }
-                    this.announce_ready(account_id, found);
-                }
-                Err(err) => {
-                    tracing::warn!(account = account_id, %err, "could not refresh mail for notification")
-                }
-            }
-        });
-    }
-
-    /// Announces the new mail among `found`, as the store held it when
-    /// read, then asks the store again for the threads announced. Mail
-    /// read elsewhere between that read and the notifications
-    /// registering had its change event arrive with nothing to settle,
-    /// and this second look is what withdraws its notification.
-    fn announce_ready(
-        self: &Rc<Self>,
-        account_id: AccountId,
-        mut found: Vec<mailrs_domain::MessageMeta>,
-    ) {
-        let settings = self.settings();
-        if self.core.demo || !settings.notifications {
-            return;
-        }
-        // Mail read or filed between the engine's word and the read would
-        // get a notification nothing withdraws, so it gets none. Nor does
-        // mail in the conversation on screen, which the person is looking
-        // at; the rest is announced even while the window has focus, as
-        // the mail that came while the app was closed arrives right after
-        // it opens.
-        let viewed = self.window().and_then(|w| w.viewed());
-        found.retain(|m| announce::eligible(m, &settings, viewed.as_ref()));
-        if found.is_empty() {
-            return;
-        }
-        let threads: Vec<String> = found
-            .iter()
-            .map(|m| m.thread_id.clone())
-            .collect::<HashSet<_>>()
-            .into_iter()
-            .collect();
-        // A code is offered only when the booking scan accepted it, which
-        // needs the body, so those messages are looked at first.
-        let coded: Vec<String> = found
-            .iter()
-            .filter(|m| mailrs_domain::booking::account::find_code(&m.snippet).is_some())
-            .map(|m| m.id.clone())
-            .collect();
-        let this = Rc::clone(self);
-        glib::spawn_future_local(async move {
-            let mut accepted = HashSet::new();
-            for id in coded {
-                if this.notice_code(account_id, id.clone()).await.is_some() {
-                    accepted.insert(id);
-                }
-            }
-            this.announce_mail(found, &settings, &accepted);
-            this.settle_notifications(account_id, &threads);
-        });
-    }
-
-    /// The code of `message_id` the booking scan accepted, for a
-    /// notification to offer or copy.
-    async fn notice_code(&self, account_id: AccountId, message_id: String) -> Option<String> {
-        let sync = self.core.account(account_id)?;
-        self.core
-            .call(async move { Ok::<_, anyhow::Error>(sync.notice_code(&message_id).await) })
-            .await
-            .ok()
-            .flatten()
     }
 
     /// Registers the tray icon whenever a tray host appears on the session
