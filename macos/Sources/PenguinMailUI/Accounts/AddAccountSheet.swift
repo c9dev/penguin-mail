@@ -14,6 +14,19 @@ public struct AddAccountSheet: View {
     }
 
     public var body: some View {
+        page
+        .frame(width: Self.size.width, height: Self.size.height)
+        // A certificate the sign-in waits on shows over the sheet.
+        .sheet(
+            item: Binding(
+                get: { setup.certificate }, set: { if $0 == nil { setup.certificate?.cancel() } })
+        ) { CertificateSheet(question: $0) }
+    }
+
+    static let size = CGSize(width: 560, height: 640)
+
+    /// What the sheet holds, at the height it needs.
+    var page: some View {
         VStack(spacing: 0) {
             HStack {
                 if showsBack {
@@ -28,12 +41,6 @@ public struct AddAccountSheet: View {
             .padding([.top, .horizontal], 14)
             content
         }
-        .frame(width: 560, height: 560)
-        // A certificate the sign-in waits on shows over the sheet.
-        .sheet(
-            item: Binding(
-                get: { setup.certificate }, set: { if $0 == nil { setup.certificate?.cancel() } })
-        ) { CertificateSheet(question: $0) }
     }
 
     private var showsBack: Bool {

@@ -17,7 +17,16 @@ public struct PickView: View {
         self.byHand = byHand
     }
 
+    /// Scrolls where it does not fit: in the first-run window made small, or
+    /// in a language with longer words.
     public var body: some View {
+        ScrollView { choices }
+            .scrollBounceBehavior(.basedOnSize)
+            .defaultScrollAnchor(.center, for: .alignment)
+    }
+
+    /// The whole page, at the height it needs.
+    var choices: some View {
         VStack(spacing: 18) {
             VStack(spacing: 6) {
                 Text(page.title).font(.title2.weight(.semibold))

@@ -42,6 +42,8 @@ struct AccountPagesRenderTests {
         try render(PickView(page: pick, tile: { _ in }, byHand: { _ in }), named: "welcome")
         let setup = AccountSetup(mail: mail)
         defer { setup.close() }
+        await setup.start(.pick)
+        try render(AddAccountSheet(setup: setup), named: "pick-sheet", size: AddAccountSheet.size)
         await setup.start(.tile(.icloud))
         try render(AddressPage(setup: setup), named: "address")
         setup.address = "dana@icloud.com"

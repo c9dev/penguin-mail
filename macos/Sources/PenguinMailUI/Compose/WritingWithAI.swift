@@ -150,13 +150,20 @@ struct WritingSheet: View {
     @State private var problem: String?
 
     var body: some View {
+        page.frame(minWidth: 560, idealWidth: 640, minHeight: 520, idealHeight: 600)
+    }
+
+    /// What the sheet holds, at the height it needs.
+    var page: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(model.writingMenu?.title ?? "").font(.headline)
             Text(review.disclosure).font(.callout).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             TextEditor(text: $review.request)
                 .font(.body)
-                .frame(minHeight: 70, maxHeight: 110)
+                // One height: a box that could also grow took the room the
+                // suggestion needs, and pushed the buttons off the sheet.
+                .frame(height: 80)
                 .border(.separator)
                 .accessibilityLabel(tr("Writing Instructions"))
             HStack {
@@ -179,7 +186,7 @@ struct WritingSheet: View {
                 .fixedSize(horizontal: false, vertical: true)
             TextEditor(text: $review.suggestion)
                 .font(.body)
-                .frame(minHeight: 200)
+                .frame(minHeight: 120)
                 .border(.separator)
                 .disabled(review.generating)
                 .accessibilityLabel(tr("Suggested Text"))
@@ -198,6 +205,5 @@ struct WritingSheet: View {
             }
         }
         .padding(20)
-        .frame(minWidth: 560, idealWidth: 640, minHeight: 520, idealHeight: 600)
     }
 }
