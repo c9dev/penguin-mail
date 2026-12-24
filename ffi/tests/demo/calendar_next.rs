@@ -55,7 +55,17 @@ fn the_demo_shows_its_next_event_in_its_color() {
     for mode in BOTH {
         let mut w = ready(mode);
         let card = card_until(&mut w, "the card", Option::is_some).unwrap();
-        assert_eq!(card.color, "#3584e4", "{mode:?}: the event's own color");
+        // The demo's own event is blue. At a few hours of the week another
+        // one starts as soon, such as Thursday's dentist at 10:00, and the
+        // card has the color that event has on the page.
+        let color = if card.spot.id == "demo-next-event" {
+            "#3584e4".to_string()
+        } else {
+            let page = w.sink.last_page().expect("the week is on the page");
+            let on_page = page.timed.iter().find(|t| t.block.spot == card.spot);
+            on_page.expect("the event is on the page").block.color.clone()
+        };
+        assert_eq!(card.color, color, "{mode:?}: the event's own color");
         assert!(card.when.starts_with("Next · in "), "{}", card.when);
         assert!(card.what.contains(" · "), "{}", card.what);
         assert!(card.spoken.contains(&card.what) && card.spoken.contains(&card.when));
