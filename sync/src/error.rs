@@ -209,6 +209,17 @@ fn rate_limited(_: &Option<Duration>) -> String {
     gettext("The server asked Penguin Mail to wait")
 }
 
+/// The longest a server's "slow down" that a reader is waiting on is waited
+/// out where they stand. A longer one is the caller's to wait.
+pub const INLINE_WAIT: Duration = Duration::from_secs(5);
+
+/// How many times in a row a reader's call is repeated after such a refusal.
+pub const INLINE_RETRIES: usize = 2;
+
+/// The wait taken when the server refuses without saying for how long,
+/// which Gmail does for its per-second limit.
+pub const UNNAMED_WAIT: Duration = Duration::from_secs(2);
+
 /// How long an account waits after Gmail's daily download limit.
 pub const DOWNLOAD_LIMIT_WAIT: Duration = Duration::from_secs(3600);
 

@@ -15,6 +15,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - The Add Task button above a message has room around its label.
 - In a narrow window, the buttons above a message no longer push the window's close button out of sight. The ones that do not fit move into the More menu.
 - Changing or deleting a calendar event through the assistant, or through an AI tool connected to Penguin Mail, no longer closes the app.
+- A message no longer fails to open with "The server asked Penguin Mail to wait" when the server only asks for a second or two. Penguin Mail waits and asks again.
 
 ## 1.1.3 (2026-12-23)
 
