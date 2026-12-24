@@ -685,7 +685,7 @@ impl Default for Settings {
             show_booking_cards: true,
             read_bookings_with_assistant: true,
             file_away_alerts: false,
-            mark_read: MarkRead::AfterDelay,
+            mark_read: MarkRead::Immediately,
             follow_selection_direction: true,
             remote_images: RemoteImages::Ask,
             text_size: TextSize::Normal,
@@ -1754,6 +1754,7 @@ mod tests {
         let settings = Settings::load(Path::new("/nonexistent/settings.toml"));
         assert_eq!(settings, Settings::default());
         assert!(settings.threading);
+        assert_eq!(settings.mark_read, MarkRead::Immediately);
     }
 
     #[test]
