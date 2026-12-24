@@ -38,6 +38,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Forwarding a message with files from an account that is not connected opens the message and names the files it could not include, instead of doing nothing.
 - A Send Later message whose draft could not be opened still goes out at its hour.
 - Edit Draft brings the open message forward after it was saved, instead of opening a second window on the same draft.
+- Quitting waits for a message that is on its way, also when you log out during its Undo time, and a message that cannot be sent then is kept in Drafts.
 
 ## 1.1.3 (2026-12-23)
 

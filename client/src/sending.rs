@@ -135,6 +135,11 @@ pub struct Sending {
     /// Messages whose bytes are being built or written to the outbox,
     /// which a quit waits for however long they take.
     storing: Rc<Count>,
+    /// Messages on their way to the server, which a quit waits for while
+    /// its patience lasts.
+    posting: Rc<Count>,
+    /// A quit has begun, so no composer opens to take a message back.
+    quitting: Cell<bool>,
     scheduler_running: Cell<bool>,
 }
 
@@ -218,6 +223,8 @@ impl Sending {
             held: RefCell::default(),
             next_held: Cell::new(0),
             storing: Rc::default(),
+            posting: Rc::default(),
+            quitting: Cell::new(false),
             scheduler_running: Cell::new(false),
         })
     }
@@ -290,10 +297,11 @@ impl Sending {
                 // The message names a copy the server holds, which goes
                 // through the path that calls the hold back, now.
                 Ok(Kept::SendNow(item)) => {
+                    let _posting = this.posting.begin();
                     drop(storing);
                     return this.post_held(*item, draft, notices).await;
                 }
-                Err(problem) => return notices.reopen(draft, Some(&problem)),
+                Err(problem) => return this.hand_back(draft, Some(&problem), notices).await,
             };
             let held = HeldId(this.next_held.get());
             this.next_held.set(held.0 + 1);
@@ -307,6 +315,13 @@ impl Sending {
                 },
             );
             drop(storing);
+            // The quit waited for the row, and sends it with the others. One
+            // stored too late for that goes here, if the app stays after
+            // all, as when a restart fails.
+            if this.quitting.get() {
+                this.clock.sleep(QUIT_PATIENCE).await;
+                return this.send_held(held).await;
+            }
             if delay.is_zero() || !offering.undo_offered(held, delay) {
                 return this.send_held(held).await;
             }
@@ -352,6 +367,7 @@ impl Sending {
         else {
             return;
         };
+        let _posting = self.posting.begin();
         let outbox = self.core.outbox();
         let posted = self
             .core
@@ -368,6 +384,17 @@ impl Sending {
         self.sent_or_waiting(draft, posted, notices).await;
     }
 
+    /// Gives a message back to the person: in a composer, saying the
+    /// `problem` when there is one, or in Drafts when the app is quitting
+    /// and no composer can open.
+    async fn hand_back(&self, draft: Draft, problem: Option<&str>, notices: Rc<dyn SendNotices>) {
+        if !self.quitting.get() {
+            return notices.reopen(draft, problem);
+        }
+        let _storing = self.storing.begin();
+        self.keep_as_draft(draft, problem.unwrap_or_default()).await;
+    }
+
     /// Calls back a message inside its Undo delay and opens it again, in
     /// the window that sent it, or says there that it is on its way when a
     /// try has its row already. False when it is no longer held: it went,
@@ -382,8 +409,9 @@ impl Sending {
         else {
             return false;
         };
-        let this = Rc::clone(self);
+        let (this, storing) = (Rc::clone(self), self.storing.begin());
         let work = async move {
+            let _storing = storing;
             let outbox = this.core.outbox();
             match this
                 .core
@@ -392,7 +420,7 @@ impl Sending {
             {
                 Ok(true) => {
                     this.notices.outbox_changed();
-                    notices.reopen(draft, None);
+                    this.hand_back(draft, None, notices).await;
                 }
                 Ok(false) => {
                     notices.toast(&gettext("Too late to undo. It is already being sent."));
@@ -414,6 +442,7 @@ impl Sending {
     /// being built or written is waited for past that, since that is local
     /// and losing the message is worse than a slow quit.
     pub fn flush_for_quit(self: &Rc<Self>) -> LocalBoxFuture<'static, ()> {
+        self.quitting.set(true);
         let (this, patience) = (Rc::clone(self), self.clock.sleep(QUIT_PATIENCE));
         async move {
             let leaving = async {
@@ -428,6 +457,7 @@ impl Sending {
                     Ok(drained) => this.drained(&drained, held.into_values().collect()).await,
                     Err(err) => tracing::warn!(error = %err, "the outbox waits for the next start"),
                 }
+                this.posting.ended().await;
             };
             if let Either::Right(_) =
                 futures::future::select(leaving.boxed_local(), patience).await
@@ -435,8 +465,19 @@ impl Sending {
                 tracing::info!("a message is still on its way; it goes at the next start");
                 this.storing.ended().await;
             }
+            this.quitting.set(false);
         }
         .boxed_local()
+    }
+
+    /// Saves a message that could not be built as the app quit to Drafts,
+    /// as its composer would, since no composer can open to take it back.
+    async fn keep_as_draft(&self, draft: Draft, problem: &str) {
+        tracing::warn!(%problem, "a message could not be sent as the app quit; saving it to Drafts");
+        let saved = protection::saving::save(&self.core, &draft, draft.encrypt, draft.standard);
+        if let Err(err) = saved.await {
+            tracing::warn!(error = %err, "could not save the unsent message to Drafts either");
+        }
     }
 
     /// Sends a request the person never wrote, the mail that leaves a
@@ -615,7 +656,7 @@ impl Sending {
             Err(err) => err.to_string(),
         };
         let said = fill(&gettext("Not sent: {reason}"), &[("reason", &problem)]);
-        notices.reopen(draft, Some(&said));
+        self.hand_back(draft, Some(&said), notices).await;
     }
 
     /// Says a message went out as the person sent it, and ticks the tasks
@@ -731,10 +772,11 @@ impl Sending {
             // since the person is here to answer the pinentry now.
             let raw = match this.raw_for(&draft, built).await {
                 Ok(raw) => raw,
-                Err(problem) => return notices.reopen(draft, Some(&problem)),
+                Err(problem) => return this.hand_back(draft, Some(&problem), notices).await,
             };
             let (outbox, kept) = (this.core.outbox(), draft.clone());
             let item = off_thread(move || queued(&kept, raw, at)).await;
+            let _posting = this.posting.begin();
             drop(storing);
             let posted = match item {
                 Ok(item) => {
@@ -757,7 +799,7 @@ impl Sending {
                 Err(err) => err.to_string(),
             };
             let said = fill(&gettext("Not scheduled: {reason}"), &[("reason", &problem)]);
-            notices.reopen(draft, Some(&said));
+            this.hand_back(draft, Some(&said), notices).await;
         };
         self.clock.spawn(work.boxed_local());
     }

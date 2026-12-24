@@ -335,6 +335,12 @@ impl App {
         let weak = Rc::downgrade(&app);
         gio_app.connect_shutdown(move |_| {
             let Some(app) = weak.upgrade() else { return };
+            // `App::quit` sends what waits out its Undo delay before it
+            // gets here. A way out that went around it still does, or the
+            // timer that would send it ends with the process.
+            if app.sending_held() {
+                glib::MainContext::default().block_on(app.sending.flush_for_quit());
+            }
             if let Some(window) = app.window() {
                 window.calendar.commit_all_now();
             }

@@ -480,6 +480,36 @@ impl Rig {
 }
 
 #[test]
+fn a_send_refused_while_quitting_waits_in_the_outbox_instead_of_a_composer() {
+    let rig = Rig::new(Duration::from_secs(5));
+    rig.sending
+        .send(rig.draft("Refused"), SendWhen::Now, Signature::AsWritten);
+    rig.until("Undo is offered", |rig| rig.window.offered().len() == 1);
+    rig.gmail.fail_call(
+        "users.messages.send",
+        0,
+        mailrs_gmail::GmailError::Http {
+            status: 400,
+            body: "no".into(),
+        },
+    );
+    let flushed = rig.quit();
+    rig.until("the flush ends", |_| flushed.get());
+    assert!(
+        !rig.window
+            .told()
+            .iter()
+            .any(|told| matches!(told, Told::Reopened(..))),
+        "no composer opens on an app that is closing: {:?}",
+        rig.window.told()
+    );
+    let kept = rig.outbox("Refused");
+    assert_eq!(kept.len(), 1, "the message waits in the outbox");
+    assert!(kept[0].problem.is_some(), "saying why it did not go");
+    assert_eq!(rig.gone_out(), 0);
+}
+
+#[test]
 fn quitting_stops_waiting_on_a_send_that_hangs_and_keeps_the_message() {
     let rig = Rig::new(Duration::from_secs(5));
     rig.sending
@@ -516,6 +546,39 @@ fn quitting_stops_waiting_on_a_send_that_hangs_and_keeps_the_message() {
         "the try counts, so the next run looks in Sent before sending it again"
     );
     hanging.release();
+}
+
+#[test]
+fn a_message_that_cannot_be_built_while_quitting_is_kept_as_a_draft() {
+    // No gpg, so signing fails the same way on every computer and nothing
+    // runs the person's own keyring.
+    crate::core::WITHOUT_ENGINES.set(true);
+    let rig = Rig::new(Duration::from_secs(5));
+    crate::core::WITHOUT_ENGINES.set(false);
+    let mut draft = rig.draft("Unsigned");
+    draft.sign = true;
+    // The quit comes while the message is still being built.
+    rig.sending.send(draft, SendWhen::Now, Signature::AsWritten);
+    let flushed = rig.quit();
+    rig.until("the flush ends", |_| flushed.get());
+    assert!(
+        !rig.window
+            .told()
+            .iter()
+            .any(|told| matches!(told, Told::Reopened(..))),
+        "no composer opens on an app that is closing: {:?}",
+        rig.window.told()
+    );
+    assert_eq!(rig.gone_out(), 0);
+    assert!(rig.outbox("Unsigned").is_empty());
+    let saved = rig.gmail.with(|state| {
+        state
+            .drafts
+            .values()
+            .filter(|raw| String::from_utf8_lossy(raw).contains("Subject: Unsigned"))
+            .count()
+    });
+    assert_eq!(saved, 1, "the message waits in Drafts");
 }
 
 #[test]
@@ -647,4 +710,20 @@ fn an_encrypted_message_on_its_way_leaves_its_text_off_the_row() {
             .composer
             .contains("dana@example.com")
     );
+}
+
+#[test]
+fn a_message_stored_after_the_quit_gave_up_goes_when_the_app_stays() {
+    let rig = Rig::new(Duration::from_secs(5));
+    // A restart is under way and its flush has already taken what was held.
+    rig.sending.quitting.set(true);
+    rig.sending
+        .send(rig.draft("Late"), SendWhen::Now, Signature::AsWritten);
+    rig.until("it is held", |rig| rig.sending.holding() == 1);
+    // The restart failed, so the app is here to stay.
+    rig.sending.quitting.set(false);
+    rig.idle();
+    rig.clock.advance(super::QUIT_PATIENCE);
+    rig.until("it goes", |rig| rig.gone_out() == 1);
+    assert_eq!(rig.sending.holding(), 0);
 }
