@@ -709,6 +709,11 @@ impl AssistantPane {
         }
     }
 
+    /// Whether Stop was pressed on the turn still running.
+    pub fn stopped(&self) -> bool {
+        self.running.get() && self.stop.borrow().is_none()
+    }
+
     /// Asks the user to approve an action. Resolves to their answer.
     pub async fn confirm(&self, question: &str) -> bool {
         self.decide(question, false).await != Verdict::Deny

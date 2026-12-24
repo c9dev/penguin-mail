@@ -260,6 +260,7 @@ impl<A: Accounts> Tools<A> {
             // still being read.
             drop(tell);
         };
+        self.still_wanted()?;
         let asking = self.effects.confirm_unsubscribe(lines, hear);
         futures::pin_mut!(reading, asking);
         let ticked = match select(asking, reading).await {
@@ -269,6 +270,8 @@ impl<A: Accounts> Tools<A> {
             Either::Left((answer, _)) => answer,
             Either::Right((_, asking)) => asking.await,
         };
+
+        self.still_wanted()?;
 
         let mut ended: HashMap<usize, Ended> = HashMap::new();
         let Some(ticked) = ticked else {
