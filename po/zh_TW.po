@@ -7527,7 +7527,7 @@ msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr "是否封鎖 {address}？日後收到的郵件會直接移至 [垃圾桶]。"
 
 #: client/src/assistant/run.rs:1521 client/src/assistant/run/calendar.rs:233
-#: client/src/assistant/run/calendar.rs:903
+#: client/src/assistant/run/calendar.rs:902
 msgid "%a %-d %b"
 msgstr "%b %-d 日（週%a）"
 
@@ -7632,7 +7632,7 @@ msgstr ""
 "規則，以處理該寄件者日後寄來的郵件？"
 
 #: client/src/assistant/run/calendar.rs:239
-#: client/src/assistant/run/calendar.rs:907
+#: client/src/assistant/run/calendar.rs:906
 msgid "%a %-d %b %H:%M"
 msgstr "%b %-d 日（週%a）%H:%M"
 
@@ -7699,15 +7699,15 @@ msgid ""
 "Delete every event of the series “{title}” from the calendar for {account}?"
 msgstr "是否從 {account} 的行事曆刪除系列「{title}」的所有活動？"
 
-#: client/src/assistant/run/calendar.rs:807
+#: client/src/assistant/run/calendar.rs:806
 msgid "The new guests get their invitation, and the others get an update."
 msgstr "新增的參與者會收到邀請，其他參與者則會收到更新通知。"
 
-#: client/src/assistant/run/calendar.rs:809
+#: client/src/assistant/run/calendar.rs:808
 msgid "Its guests are told."
 msgstr "將通知參與者。"
 
-#: client/src/assistant/run/calendar.rs:840
+#: client/src/assistant/run/calendar.rs:839
 msgid "Answer {answer} to “{title}”?"
 msgstr "是否以 {answer} 回覆「{title}」？"
 

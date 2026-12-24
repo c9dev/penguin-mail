@@ -7776,7 +7776,7 @@ msgstr ""
 "{address} engellensin mi? Gelecekteki postaları doğrudan Çöp Kutusu'na gider."
 
 #: client/src/assistant/run.rs:1521 client/src/assistant/run/calendar.rs:233
-#: client/src/assistant/run/calendar.rs:903
+#: client/src/assistant/run/calendar.rs:902
 msgid "%a %-d %b"
 msgstr "%a %-d %b"
 
@@ -7889,7 +7889,7 @@ msgstr ""
 "eklensin mi?"
 
 #: client/src/assistant/run/calendar.rs:239
-#: client/src/assistant/run/calendar.rs:907
+#: client/src/assistant/run/calendar.rs:906
 msgid "%a %-d %b %H:%M"
 msgstr "%a %-d %b %H:%M"
 
@@ -7960,15 +7960,15 @@ msgstr ""
 "{account} hesabının takviminden “{title}” serisinin tüm etkinlikleri "
 "silinsin mi?"
 
-#: client/src/assistant/run/calendar.rs:807
+#: client/src/assistant/run/calendar.rs:806
 msgid "The new guests get their invitation, and the others get an update."
 msgstr "Yeni konuklar davet, diğerleri güncelleme alır."
 
-#: client/src/assistant/run/calendar.rs:809
+#: client/src/assistant/run/calendar.rs:808
 msgid "Its guests are told."
 msgstr "Konuklarına haber verilir."
 
-#: client/src/assistant/run/calendar.rs:840
+#: client/src/assistant/run/calendar.rs:839
 msgid "Answer {answer} to “{title}”?"
 msgstr "“{title}” davetine {answer} yanıtı verilsin mi?"
 

@@ -7722,7 +7722,7 @@ msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr "{address} をブロックしますか？今後届くメールは直接ゴミ箱に移動します。"
 
 #: client/src/assistant/run.rs:1521 client/src/assistant/run/calendar.rs:233
-#: client/src/assistant/run/calendar.rs:903
+#: client/src/assistant/run/calendar.rs:902
 msgid "%a %-d %b"
 msgstr "%-m月%-d日（%a）"
 
@@ -7831,7 +7831,7 @@ msgstr ""
 "{provider} のルールを追加しますか？"
 
 #: client/src/assistant/run/calendar.rs:239
-#: client/src/assistant/run/calendar.rs:907
+#: client/src/assistant/run/calendar.rs:906
 msgid "%a %-d %b %H:%M"
 msgstr "%-m月%-d日（%a）%H:%M"
 
@@ -7901,15 +7901,15 @@ msgid ""
 msgstr ""
 "{account} のカレンダーからシリーズ「{title}」のすべての予定を削除しますか？"
 
-#: client/src/assistant/run/calendar.rs:807
+#: client/src/assistant/run/calendar.rs:806
 msgid "The new guests get their invitation, and the others get an update."
 msgstr "新しいゲストには招待を、他のゲストには更新を送信します。"
 
-#: client/src/assistant/run/calendar.rs:809
+#: client/src/assistant/run/calendar.rs:808
 msgid "Its guests are told."
 msgstr "ゲストに通知します。"
 
-#: client/src/assistant/run/calendar.rs:840
+#: client/src/assistant/run/calendar.rs:839
 msgid "Answer {answer} to “{title}”?"
 msgstr "「{title}」に「{answer}」と返信しますか？"
 

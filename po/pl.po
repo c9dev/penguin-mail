@@ -7835,7 +7835,7 @@ msgstr ""
 "kosza."
 
 #: client/src/assistant/run.rs:1521 client/src/assistant/run/calendar.rs:233
-#: client/src/assistant/run/calendar.rs:903
+#: client/src/assistant/run/calendar.rs:902
 msgid "%a %-d %b"
 msgstr "%a, %-d %b"
 
@@ -7949,7 +7949,7 @@ msgstr ""
 "dodać regułę {provider} dla przyszłej poczty od tego nadawcy?"
 
 #: client/src/assistant/run/calendar.rs:239
-#: client/src/assistant/run/calendar.rs:907
+#: client/src/assistant/run/calendar.rs:906
 msgid "%a %-d %b %H:%M"
 msgstr "%a, %-d %b %H:%M"
 
@@ -8019,15 +8019,15 @@ msgid ""
 msgstr ""
 "Usunąć wszystkie wydarzenia serii „{title}” z kalendarza na koncie {account}?"
 
-#: client/src/assistant/run/calendar.rs:807
+#: client/src/assistant/run/calendar.rs:806
 msgid "The new guests get their invitation, and the others get an update."
 msgstr "Nowi goście otrzymają zaproszenie, a pozostali aktualizację."
 
-#: client/src/assistant/run/calendar.rs:809
+#: client/src/assistant/run/calendar.rs:808
 msgid "Its guests are told."
 msgstr "Goście zostaną powiadomieni."
 
-#: client/src/assistant/run/calendar.rs:840
+#: client/src/assistant/run/calendar.rs:839
 msgid "Answer {answer} to “{title}”?"
 msgstr "Odpowiedzieć {answer} na „{title}”?"
 

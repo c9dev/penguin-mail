@@ -250,6 +250,24 @@ async fn a_delete_question_names_the_stored_event_not_the_models_title() {
     );
 }
 
+/// The window runs the tools on its own thread, which has no tokio runtime.
+/// Wording the question reads the store, and that read closed the app.
+#[test]
+fn an_event_changes_and_goes_without_a_runtime_on_the_calling_thread() {
+    let runtime = tokio::runtime::Runtime::new().unwrap();
+    let h = runtime.block_on(harness());
+    let made = runtime.block_on(kite_day(&h, monday()));
+    let id = made["created"]["id"].as_str().expect("an id").to_string();
+    futures::executor::block_on(async {
+        let changed = h
+            .ok("update_event", json!({"id": id, "title": "Kite night"}))
+            .await;
+        assert_eq!(changed["updated"]["title"], "Kite night");
+        let gone = h.ok("delete_event", json!({"id": id})).await;
+        assert_eq!(gone["deleted"], json!(id));
+    });
+}
+
 #[tokio::test]
 async fn an_event_with_no_length_can_be_renamed() {
     let h = harness().await;

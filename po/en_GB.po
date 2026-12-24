@@ -7108,7 +7108,7 @@ msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr "Block {address}? Their future mail goes straight to the Trash."
 
 #: client/src/assistant/run.rs:1521 client/src/assistant/run/calendar.rs:233
-#: client/src/assistant/run/calendar.rs:903
+#: client/src/assistant/run/calendar.rs:902
 msgid "%a %-d %b"
 msgstr "%a %-d %b"
 
@@ -7201,7 +7201,7 @@ msgid "Move mail from {sender} to {category} in {account}, and add a {provider} 
 msgstr "Move mail from {sender} to {category} in {account}, and add a {provider} rule for their future mail?"
 
 #: client/src/assistant/run/calendar.rs:239
-#: client/src/assistant/run/calendar.rs:907
+#: client/src/assistant/run/calendar.rs:906
 msgid "%a %-d %b %H:%M"
 msgstr "%a %-d %b %H:%M"
 
@@ -7265,15 +7265,15 @@ msgstr "Delete “{title}” ({when}) from the calendar for {account}?"
 msgid "Delete every event of the series “{title}” from the calendar for {account}?"
 msgstr "Delete every event of the series “{title}” from the calendar for {account}?"
 
-#: client/src/assistant/run/calendar.rs:807
+#: client/src/assistant/run/calendar.rs:806
 msgid "The new guests get their invitation, and the others get an update."
 msgstr "The new guests get their invitation, and the others get an update."
 
-#: client/src/assistant/run/calendar.rs:809
+#: client/src/assistant/run/calendar.rs:808
 msgid "Its guests are told."
 msgstr "Its guests are told."
 
-#: client/src/assistant/run/calendar.rs:840
+#: client/src/assistant/run/calendar.rs:839
 msgid "Answer {answer} to “{title}”?"
 msgstr "Answer {answer} to “{title}”?"
 

@@ -777,12 +777,11 @@ impl<A: Accounts> Tools<A> {
         one: &str,
         series: &str,
     ) -> Result<(String, mailrs_sync::calendar::Asked), String> {
+        let calendar = Arc::clone(&self.modules.calendar);
+        let (account_id, id, edit) = (account.id, id.to_string(), edit.cloned());
         let asked = self
-            .modules
-            .calendar
-            .question(account.id, id, edit)
-            .await
-            .map_err(|err| err.to_string())?;
+            .call(async move { calendar.question(account_id, &id, edit.as_ref()).await })
+            .await?;
         let when = match asked.all_day {
             true => utc_date(asked.start)
                 .map(|day| moment_text(Moment::Day(day)))

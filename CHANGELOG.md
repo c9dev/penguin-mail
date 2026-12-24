@@ -96,6 +96,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - In the Mac app, a reminder set while another one is going up no longer comes up to a minute late.
 - In the Mac app, switching to Calendar, Contacts or Tasks no longer lands back on Mail when something changes at the same moment, such as new mail arriving.
 - In the Mac app, Undo no longer stays beside a later line at the bottom of the window, where it took back an earlier action.
+- Changing or deleting a calendar event through the assistant, or through an AI tool connected to Penguin Mail, no longer closes the app.
 
 ## 1.1.3 (2026-12-23)
 
