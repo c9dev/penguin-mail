@@ -56,7 +56,7 @@ if [ -z "$busybox" ]; then
         mkdir -p "$(dirname "$busybox")"
         curl=/c/Windows/System32/curl.exe
         [ -x "$curl" ] || curl=curl
-        "$curl" -fsSL -o "$busybox" "https://frippery.org/files/busybox/busybox-w64u-FRP-6354-g5f09fb446.exe"
+        "$curl" -fsSL --retry 5 -o "$busybox" "https://frippery.org/files/busybox/busybox-w64u-FRP-6354-g5f09fb446.exe"
     fi
     if ! echo "$busybox_sha256  $busybox" | sha256sum -c - >/dev/null 2>&1; then
         echo "$busybox does not match the pinned SHA-256; delete it or pass --busybox" >&2

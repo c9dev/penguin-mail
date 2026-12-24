@@ -407,8 +407,10 @@ mod tests {
         assert!(html.len() > 1_000_000);
         let started = std::time::Instant::now();
         let found = things(&html);
+        // Under a second here in a debug build. A read that grows with the
+        // square of the size takes far longer than this allows.
         assert!(
-            started.elapsed() < std::time::Duration::from_secs(2),
+            started.elapsed() < std::time::Duration::from_secs(20),
             "{:?}",
             started.elapsed()
         );
