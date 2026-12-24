@@ -11,7 +11,9 @@ one that is Linux only. The template alone cannot tell: update-po.sh keeps
 one file's references for a string several files share. macos/parity.toml says which, file by file; this
 script fails on a GTK-only string it does not cover, and on a covered
 string that is no longer GTK-only, so the list shrinks as features reach
-the Mac.
+the Mac. It fails as well on an entry with no strings left, and on a `why`
+that names a source file the repository does not have. It cannot tell
+whether a `why` is still true: read the entry when its feature changes.
 
     scripts/mac-parity.py            check, exit 1 on anything uncovered
     scripts/mac-parity.py --missing  print the known gaps, file by file
@@ -59,6 +61,7 @@ def entries():
             yield msgid, sorted(set(refs))
 
 
+NAMED = re.compile(r"[\w-]+\.(?:swift|rs|md)\b")
 SHARED = ("client/src", "sync/src", "domain/src", "ffi/src", "macos/Sources")
 LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"', re.S)
 ESCAPE = re.compile(r'\\(?:\n\s*|u\{([0-9a-fA-F]+)\}|(.))', re.S)
@@ -114,6 +117,12 @@ def main():
         return 0
 
     problems = []
+    names = {
+        path.name
+        for top in ("app", "client", "sync", "domain", "ffi", "macos/Sources", "docs")
+        for path in (ROOT / top).rglob("*")
+        if path.suffix in (".swift", ".rs", ".md")
+    }
     for path, words in sorted(gtk_only.items()):
         entry = ledger.get(path, {})
         if any(entry.get(kind) == "*" for kind in KINDS):
@@ -125,6 +134,10 @@ def main():
         if not (ROOT / path).exists():
             problems.append(f"{path}: listed in macos/parity.toml but gone")
             continue
+        if not any(entry.get(kind) for kind in KINDS):
+            problems.append(f"{path}: its entry lists no strings, so it covers nothing")
+        for name in sorted(set(NAMED.findall(entry.get("why", ""))) - names):
+            problems.append(f"{path}: why names {name}, which is gone")
         for kind in KINDS:
             listed = entry.get(kind)
             if not listed or listed == "*":

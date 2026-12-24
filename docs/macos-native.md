@@ -322,12 +322,10 @@ those runs go on with only the menu bar icon, and stop when the app quits.
 Differences from the GTK app the owner decides on: three fixed columns, the
 contact form in place of the page rather than a sheet, picking several rows
 with Command or Shift rather than a Select mode, the photo cropped in Swift
-from the square Rust chooses, Show in Contacts on the contact card, and no vCard
-import.
+from the square Rust chooses, and Show in Contacts on the contact card.
 
-Left to the GTK app for now: typing a rules server by hand, dragging accounts
-into order (they move up or down), and the start-at-login switch, which the
-Mac app hides.
+Accounts move up or down with buttons in Settings, where the GTK app drags
+them into order.
 
 **The menu bar icon and Start at Login.** Both are switches under Settings >
 Sync > Startup, and both start off. `client/src/tray_menu.rs` words the menu
@@ -434,7 +432,7 @@ Each is a ruling in the plan's ledger, and each can be turned around.
   a Select mode; the event editor as a sheet; one calendar page with no swipe
   between weeks and no narrow mode.
 - **Contacts.** The photo is cropped in Swift from the square Rust chooses;
-  Show in Contacts is on the contact card; there is no vCard import.
+  Show in Contacts is on the contact card.
 - **Files.** An `.eml` or `.ics` opens in its own window with no main window;
   GTK brings the main window up first for an `.eml`. There is no Open Recent
   and no File > Open.
@@ -458,8 +456,9 @@ Each is a ruling in the plan's ledger, and each can be turned around.
   dots, chips and filled buttons; plain buttons stay neutral, as GTK's do. The selected row keeps the system's accent,
   since AppKit draws it. About wears the hatted mark; the Dock icon does not,
   where the GTK app hats its tray icon.
-- **Toolbars and Settings.** No Customize Toolbar dialog (the system's own
-  customizing applies) and no search field in Settings.
+- **Toolbars.** No Customize Toolbar, neither a dialog nor the system's own:
+  a customizable toolbar in the mail space crashes AppKit's layout when the
+  window changes space (`Commands.swift`, `MainToolbar`).
 - **Color themes.** No theme gallery, no light and dark theme, no Use the
   Theme's Accent and no theme import. macOS draws the sidebar, toolbar,
   menus, selection and Settings forms in its own materials, so a theme
@@ -490,6 +489,7 @@ Parity means what works in the GTK app on macOS today. Nothing on that list
 is missing now. A GTK feature that arrives before its Mac side goes here,
 with what it costs, and its words go in `macos/parity.toml` as `missing`.
 
-macOS conventions held as differences unless the owner asks otherwise:
-no search field in Settings, and toolbars that customize through the system
-rather than a Customize Toolbar dialog.
+`mac-parity.py` compares words, so it cannot see a feature that shares its
+words with the GTK app and behaves differently: the agenda grew once and
+then stopped at its end, and the check stayed green. Try a ported feature in
+the app as well.
