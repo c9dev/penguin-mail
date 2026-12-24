@@ -1140,10 +1140,16 @@ impl Contacts {
         // A quit waits for the delete to land.
         let storing = app.storing();
         glib::spawn_future_local(async move {
+            let had_birthday = held.iter().any(|c| !c.details.birthday.is_empty());
             let failure = ops::delete_all(&app, held).await;
             app.contacts_added();
             drop(storing);
             let Some(this) = weak.upgrade() else { return };
+            // The list hid them already, so the next read sees no birthday
+            // change, and the calendar still shows the ones that just went.
+            if had_birthday {
+                (this.hooks.birthdays_changed)();
+            }
             this.reload();
             if let Some(words) = failure {
                 this.say_error(&words);
