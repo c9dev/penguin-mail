@@ -11,12 +11,15 @@ struct PassSheet: View {
     var body: some View {
         VStack(spacing: 16) {
             Text(tr("Boarding Pass")).font(.title3)
-            ForEach(Array(pass.legs.enumerated()), id: \.offset) { _, leg in
-                VStack(spacing: 6) {
-                    PassCode(leg: leg, quiet: pass.quiet)
-                    Text(leg.name).font(.headline)
+            VStack(spacing: 16) {
+                ForEach(Array(pass.legs.enumerated()), id: \.offset) { _, leg in
+                    VStack(spacing: 6) {
+                        PassCode(leg: leg, quiet: pass.quiet)
+                        Text(leg.name).font(.headline)
+                    }
                 }
             }
+            .scrolls(past: 480)
             Button(tr("Close"), action: close).keyboardShortcut(.cancelAction)
         }
         .padding(20)

@@ -106,17 +106,20 @@ struct EventPopoverView: View {
 
     private var guests: some View {
         VStack(alignment: .leading, spacing: 3) {
-            ForEach(Array(model.guestsShown.enumerated()), id: \.offset) { _, guest in
-                HStack(spacing: 6) {
-                    Image(systemName: Self.symbol(guest.answer))
-                        .foregroundStyle(.secondary).frame(width: 16)
-                    Text(guest.name).lineLimit(1)
-                    Spacer(minLength: 0)
+            VStack(alignment: .leading, spacing: 3) {
+                ForEach(Array(model.guestsShown.enumerated()), id: \.offset) { _, guest in
+                    HStack(spacing: 6) {
+                        Image(systemName: Self.symbol(guest.answer))
+                            .foregroundStyle(.secondary).frame(width: 16)
+                        Text(guest.name).lineLimit(1)
+                        Spacer(minLength: 0)
+                    }
+                    .font(.callout)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(guest.spoken)
                 }
-                .font(.callout)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(guest.spoken)
             }
+            .scrolls(past: 180)
             if let more = details.guestsMore, !model.showAllGuests {
                 Button(tr("Show all")) { model.showAllGuests = true }
                     .buttonStyle(.link).font(.callout)
@@ -305,6 +308,7 @@ struct MoreEventsView: View {
             }
         }
         .padding(.vertical, 6)
+        .scrolls(past: 420)
         .frame(width: 320)
     }
 }

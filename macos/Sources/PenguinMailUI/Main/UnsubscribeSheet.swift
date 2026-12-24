@@ -41,23 +41,27 @@ struct UnsubscribeSheet: View {
             if let body = question.body {
                 Text(body).foregroundStyle(.secondary)
             }
-            ForEach(Array(question.lines.enumerated()), id: \.offset) { _, line in
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(line.name).font(.body.weight(.medium))
-                    Text(line.text).foregroundStyle(.secondary)
-                    if let request = line.request {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(request.to)
-                            Text(request.subject)
-                            if !request.body.isEmpty { Text(request.body).font(.callout) }
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(Array(question.lines.enumerated()), id: \.offset) { _, line in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(line.name).font(.body.weight(.medium))
+                        Text(line.text).foregroundStyle(.secondary)
+                        if let request = line.request {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(request.to)
+                                Text(request.subject)
+                                if !request.body.isEmpty { Text(request.body).font(.callout) }
+                            }
+                            .textSelection(.enabled)
+                            .padding(8)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(.quaternary, in: RoundedRectangle(cornerRadius: 6))
                         }
-                        .textSelection(.enabled)
-                        .padding(8)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(.quaternary, in: RoundedRectangle(cornerRadius: 6))
                     }
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .scrolls(past: 400)
             HStack {
                 if working {
                     ProgressView().controlSize(.small)

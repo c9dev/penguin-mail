@@ -7,6 +7,9 @@ import SwiftUI
 /// body filling the rest. Send, the files and the formatting live in the
 /// window's toolbar, which the host bridges from `.toolbar`.
 public struct ComposeView: View {
+    /// The smallest a composer's window gets.
+    public static let least = CGSize(width: 480, height: 380)
+
     @Bindable var model: ComposeModel
     @Environment(\.colorScheme) private var colorScheme
     @State private var address = ""
@@ -120,7 +123,7 @@ public struct ComposeView: View {
         .sheet(isPresented: $model.savingTemplate) { ComposeTemplateSheet(model: model) }
         .sheet(item: $model.describing) { asked in DescribePictureSheet(model: model, asked: asked) }
         .sheet(item: $model.writingReview) { review in WritingSheet(model: model, review: review) }
-        .frame(minWidth: 480, minHeight: 380)
+        .frame(minWidth: Self.least.width, minHeight: Self.least.height)
     }
 
     private func send() {

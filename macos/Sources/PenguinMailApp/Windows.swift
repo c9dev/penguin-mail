@@ -189,7 +189,7 @@ struct ComposerWindow: View {
                         allowed: { model.isFinished }, ask: { Task { await model.closeRequested() } },
                         found: { window = $0 }))
         }
-        .frame(minWidth: 480, minHeight: 360)
+        .frame(minWidth: ComposeView.least.width, minHeight: ComposeView.least.height)
         .modifier(WindowOpener(core: core))
         .onAppear {
             guard model == nil else { return }
