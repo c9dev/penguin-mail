@@ -929,9 +929,40 @@ pub fn search_path() -> String {
         .unwrap_or_else(|_| path.to_string_lossy().into_owned())
 }
 
+/// Where the engines look for their program: PATH, and on macOS the folders
+/// the usual installs put gpg in. A program started from the Finder gets
+/// `/usr/bin:/bin:/usr/sbin:/sbin`, which holds none of them.
 #[cfg(not(windows))]
 pub fn search_path() -> String {
-    std::env::var("PATH").unwrap_or_default()
+    let path = std::env::var("PATH").unwrap_or_default();
+    #[cfg(target_os = "macos")]
+    return search_path_with(&path, MAC_INSTALLS);
+    #[cfg(not(target_os = "macos"))]
+    path
+}
+
+/// Homebrew on Apple silicon and on Intel, MacPorts, and GPG Suite.
+#[cfg(any(test, target_os = "macos"))]
+const MAC_INSTALLS: &[&str] = &[
+    "/opt/homebrew/bin",
+    "/usr/local/bin",
+    "/opt/local/bin",
+    "/usr/local/MacGPG2/bin",
+];
+
+/// `path` with each of `folders` after it, left out when `path` has it.
+#[cfg(any(test, target_os = "macos"))]
+fn search_path_with(path: &str, folders: &[&str]) -> String {
+    let mut dirs: Vec<String> = std::env::split_paths(path)
+        .map(|dir| dir.to_string_lossy().into_owned())
+        .filter(|dir| !dir.is_empty())
+        .collect();
+    for folder in folders {
+        if !dirs.iter().any(|dir| dir == folder) {
+            dirs.push((*folder).to_string());
+        }
+    }
+    dirs.join(":")
 }
 
 #[cfg(unix)]
@@ -958,4 +989,37 @@ fn is_program(path: &Path) -> bool {
 #[cfg(not(any(unix, windows)))]
 fn is_program(path: &Path) -> bool {
     path.is_file()
+}
+
+#[cfg(test)]
+mod search_tests {
+    use super::*;
+
+    #[test]
+    fn a_folder_after_path_is_searched() {
+        assert_eq!(
+            search_path_with("/usr/bin:/bin", &["/opt/homebrew/bin", "/usr/local/bin"]),
+            "/usr/bin:/bin:/opt/homebrew/bin:/usr/local/bin"
+        );
+    }
+
+    #[test]
+    fn a_folder_path_already_names_is_not_added_twice() {
+        assert_eq!(
+            search_path_with("/opt/homebrew/bin:/bin", &["/opt/homebrew/bin"]),
+            "/opt/homebrew/bin:/bin"
+        );
+    }
+
+    #[test]
+    fn an_empty_path_still_searches_the_installs() {
+        assert_eq!(search_path_with("", &["/opt/homebrew/bin"]), "/opt/homebrew/bin");
+    }
+
+    #[test]
+    fn the_mac_installs_name_homebrew_macports_and_gpg_suite() {
+        assert!(MAC_INSTALLS.contains(&"/opt/homebrew/bin"));
+        assert!(MAC_INSTALLS.contains(&"/opt/local/bin"));
+        assert!(MAC_INSTALLS.contains(&"/usr/local/MacGPG2/bin"));
+    }
 }
