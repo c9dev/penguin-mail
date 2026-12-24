@@ -3,6 +3,8 @@
 //! for its hour is called back before the composer may touch it, or the
 //! server would send it beside whatever the person does here.
 
+pub mod editing;
+
 use std::sync::Arc;
 
 use mailrs_domain::translate::{gettext, with_reason};

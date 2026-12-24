@@ -126,6 +126,8 @@ pub struct App {
     /// be let go of when that window closes, or the window and the
     /// engine behind its Preview live on, hidden, as long as the app.
     composers: RefCell<Vec<Rc<crate::ui::composer::Composer>>>,
+    /// The drafts being opened or open in a composer.
+    pub(crate) editing: mailrs_client::drafts::editing::Editing<crate::ui::composer::Composer>,
     shed_generation: Cell<u64>,
     /// A message requested on the command line, opened on first activation.
     pending_compose: RefCell<Option<String>>,
@@ -271,6 +273,7 @@ impl App {
             filter_requested: Cell::new(false),
             open_windows: Cell::new(0),
             composers: RefCell::new(Vec::new()),
+            editing: Default::default(),
             shed_generation: Cell::new(0),
             pending_compose: RefCell::new(compose),
             pending_file: RefCell::new(file),

@@ -415,7 +415,12 @@ pub struct Composer {
     send_content: adw::ButtonContent,
     attach: gtk::Button,
     on_send: Box<dyn Fn(Draft, Built, SendWhen)>,
+    /// Hears the account and the new message of each draft a save made.
+    on_saved: RefCell<Option<OnSaved>>,
 }
+
+/// Hears the account and the new message of a draft a save made.
+pub type OnSaved = Box<dyn Fn(mailrs_domain::AccountId, &str)>;
 
 impl Composer {
     /// Opens a composer for `draft`. `writing` carries every address the
@@ -945,6 +950,7 @@ impl Composer {
             send_content,
             attach: attach.clone(),
             on_send: Box::new(on_send),
+            on_saved: RefCell::default(),
         });
         composer.fill_body();
         composer.refresh_files();
@@ -2129,6 +2135,12 @@ impl Composer {
         });
     }
 
+    /// Runs `saved` with the account and the new message of the draft each
+    /// time a save lands.
+    pub fn on_saved(&self, saved: OnSaved) {
+        self.on_saved.replace(Some(saved));
+    }
+
     /// Runs `closed` when the window is gone, whichever way it closed.
     pub fn on_destroy(&self, closed: Box<dyn Fn()>) {
         self.window.connect_destroy(move |_| closed());
@@ -2513,6 +2525,9 @@ impl Composer {
                     if saved.unscheduled {
                         this.base.borrow_mut().send_at = None;
                         this.update_title();
+                    }
+                    if let Some(heard) = this.on_saved.borrow().as_ref() {
+                        heard(draft.account_id, &saved.draft.message_id);
                     }
                     // `saving` holds the draft id for the next save, by
                     // account, so the base keeps the thread the window

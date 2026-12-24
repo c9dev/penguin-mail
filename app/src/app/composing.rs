@@ -12,6 +12,7 @@ use mailrs_domain::AccountId;
 use super::App;
 use crate::ui::composer::{Composer, Remembered, Writing};
 use mailrs_client::compose::Draft;
+use mailrs_client::drafts::editing;
 use mailrs_client::settings::{AccountUse, Change};
 
 pub use mailrs_client::sending::Signature;
@@ -151,6 +152,12 @@ impl App {
         );
         self.window_opened();
         self.composers.borrow_mut().push(Rc::clone(&composer));
+        let (app, saver) = (Rc::downgrade(self), Rc::downgrade(&composer));
+        composer.on_saved(Box::new(move |account, message| {
+            if let (Some(app), Some(composer)) = (app.upgrade(), saver.upgrade()) {
+                app.editing.follow(&composer, editing::key(account, message));
+            }
+        }));
         // Closing the window unrealizes it and drops GTK's own reference,
         // which leaves the composer's. A destroy handler holding the
         // composer would keep both forever, and the window's `destroy`
@@ -166,6 +173,7 @@ impl App {
                 let Some(closed) = closed.upgrade() else {
                     return;
                 };
+                app.editing.let_go(&closed);
                 app.composers
                     .borrow_mut()
                     .retain(|open| !Rc::ptr_eq(open, &closed));

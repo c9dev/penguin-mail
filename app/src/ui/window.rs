@@ -36,6 +36,7 @@ use mailrs_client::add_account::browser::{self, Again};
 use mailrs_client::assistant::ToolRequest;
 use mailrs_client::compose::{self, ReplyKind};
 use mailrs_client::core::Core;
+use mailrs_client::drafts::editing::{self, Ask};
 use mailrs_client::listing::ListingRun;
 use mailrs_client::listing::on_screen::{self, OnScreen, Redraw, Reveal};
 use mailrs_client::offered::Filing;
@@ -64,7 +65,6 @@ mod customize_mailboxes;
 pub(crate) use customize_mailboxes::check_released;
 mod attention;
 mod detached;
-mod editing;
 mod export;
 mod flags;
 mod followup;
@@ -160,8 +160,6 @@ pub struct MainWindow {
     /// back to the space it showed last.
     space_restored: Cell<bool>,
     startup_account_applied: Cell<bool>,
-    /// The drafts being opened or open in a composer.
-    editing: editing::Editing<crate::ui::composer::Composer>,
     sidebar: Rc<Sidebar>,
     list: Rc<ThreadList>,
     conversation: Rc<ConversationView>,
@@ -1000,7 +998,6 @@ impl MainWindow {
                 calendar,
                 space_restored: Cell::new(false),
                 startup_account_applied: Cell::new(false),
-                editing: editing::Editing::default(),
                 sidebar,
                 list,
                 conversation,
@@ -3033,10 +3030,10 @@ impl MainWindow {
         let Some((account_id, thread_id, in_thread, message)) = found else {
             return;
         };
-        let claim = match self.editing.ask(format!("{account_id}/{}", message.id)) {
-            editing::Ask::Free(claim) => claim,
-            editing::Ask::Open(composer) => return composer.window().present(),
-            editing::Ask::Loading => return,
+        let claim = match app.editing.ask(editing::key(account_id, &message.id)) {
+            Ask::Free(claim) => claim,
+            Ask::Open(composer) => return composer.window().present(),
+            Ask::Loading => return,
         };
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
