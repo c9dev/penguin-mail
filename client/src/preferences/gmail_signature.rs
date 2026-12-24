@@ -29,6 +29,16 @@ pub async fn import(core: &Core, account: AccountId) -> Imported {
         .call(async move { settings.signature(account).await })
         .await;
     match found {
+        // Gmail hands the signature over as text, and text whose HTML was
+        // escaped reads as HTML again here. A picture it names on this
+        // computer would go out with every message, so such a signature
+        // stays out, as one the assistant offers does.
+        Ok(Some(text)) if crate::compose::signature_names_local_file(&text) => Imported {
+            text: None,
+            line: gettext(
+                "Gmail's signature shows a picture from a file on this computer, so it was not imported",
+            ),
+        },
         Ok(Some(text)) => Imported {
             text: Some(text),
             line: gettext("Imported the signature from Gmail"),
@@ -83,6 +93,33 @@ mod tests {
         let none = futures::executor::block_on(import(&core, id));
         assert_eq!(none.text, None);
         assert_eq!(none.line, "Gmail has no signature for this account");
+    }
+
+    #[test]
+    fn a_signature_that_names_a_file_here_stays_out() {
+        let _demo = DEMO.lock().unwrap_or_else(PoisonError::into_inner);
+        let core = Core::open(true).expect("the demo core opens");
+        let (id, fake) = gmail(&core);
+        // Typed into Gmail as text, so Gmail keeps it escaped.
+        fake.with(|state| {
+            state.signature = Some("<p>Dana <img src=\"/Users/dana/secret.png\"></p>".into())
+        });
+        let imported = futures::executor::block_on(import(&core, id));
+        assert_eq!(imported.text, None);
+        assert!(
+            imported.line.contains("file on this computer"),
+            "{}",
+            imported.line
+        );
+        fake.with(|state| {
+            state.signature = Some("<p>Dana <img src=\"https://example.com/logo.png\"></p>".into())
+        });
+        let web = futures::executor::block_on(import(&core, id));
+        assert!(
+            web.text.is_some(),
+            "a picture from the web is fine: {}",
+            web.line
+        );
     }
 
     #[test]
