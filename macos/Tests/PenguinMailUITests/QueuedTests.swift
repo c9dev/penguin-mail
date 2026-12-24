@@ -26,7 +26,11 @@ struct QueuedTests {
         await model.start()
         try await until("the sidebar") { model.sidebar != nil }
         model.select(mailbox: mailbox)
-        try await until("the rows") { model.listState == .loaded && !model.rows.isEmpty }
+        // A batch of the Inbox that was on its way can still fill the list
+        // after the switch, so this waits for a message of the outbox.
+        try await until("the rows") {
+            model.listState == .loaded && model.rows.first?.key.threadId.hasPrefix("outbox:") == true
+        }
         return (model, mail)
     }
 
@@ -53,7 +57,9 @@ struct QueuedTests {
         var drafts: [DraftData] = []
         model.reopen = { drafts.append($0) }
         await model.editQueued()
-        #expect(drafts.count == 1 && !(drafts.first?.subject.isEmpty ?? true), "\(drafts)")
+        #expect(
+            drafts.count == 1 && !(drafts.first?.subject.isEmpty ?? true),
+            "the app said: \(model.toast ?? "nothing"); drafts: \(drafts)")
     }
 
     /// Rust takes the message out of the outbox before it answers, so its
