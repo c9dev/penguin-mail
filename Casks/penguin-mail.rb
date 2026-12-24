@@ -3,10 +3,10 @@ cask "penguin-mail" do
   desc "Mail and calendar for Linux and macOS"
   homepage "https://penguin-mail.com"
 
-  version "1.1.3"
+  version "1.1.4"
   arch arm: "arm64"
-  sha256 arm:  "debe6e12fa126217d8d5fe63833d1d7285ca250b9b2ea8fc485e8d05b5579a11"
-  url "https://github.com/c9dev/penguin-mail/releases/download/v1.1.3/penguin-mail-1.1.3-macos-#{arch}-unsigned.zip"
+  sha256 arm:  "7a2f4194845470ecbabe3fed2c0f7e25de5c174284250a4a12a1a8367991e7dd"
+  url "https://github.com/c9dev/penguin-mail/releases/download/v1.1.4/penguin-mail-1.1.4-macos-#{arch}-unsigned.zip"
   depends_on arch: :arm64
 
   app "Penguin Mail.app"
