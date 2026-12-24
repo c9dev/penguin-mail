@@ -1,75 +1,44 @@
 //! Ask for a suggestion, review it, then replace the held words.
 
 use super::*;
-use mailrs_client::assistant::{self, reading::Reader};
-use mailrs_client::settings::Feature;
-use std::sync::Arc;
+use mailrs_client::assistant;
+use mailrs_client::compose::writing;
 
 impl Composer {
     pub(super) fn wire_ai(self: &Rc<Self>, header: &adw::HeaderBar) {
         let menu = gio::Menu::new();
         let group = gio::SimpleActionGroup::new();
-        for (key, label, request) in [
-            (
-                "write",
-                gettext("Write a Message…"),
-                gettext("Write a message based on these notes:"),
-            ),
-            (
-                "improve",
-                gettext("Improve Writing…"),
-                gettext("Improve clarity and tone while keeping the meaning."),
-            ),
-            (
-                "correct",
-                gettext("Correct Spelling and Grammar…"),
-                gettext("Correct spelling and grammar without changing the meaning."),
-            ),
-            (
-                "translate",
-                gettext("Translate…"),
-                gettext("Translate into the language chosen in AI preferences."),
-            ),
-            (
-                "reply",
-                gettext("Suggest a Reply…"),
-                gettext(
-                    "Suggest a reply to the correspondence. Do not invent facts or commitments.",
-                ),
-            ),
-        ] {
-            if key == "reply" && self.base.borrow().in_reply_to.is_none() {
-                continue;
-            }
-            let action = gio::SimpleAction::new(key, None);
+        let replying = self.base.borrow().in_reply_to.is_some();
+        for action in writing::Action::menu(replying) {
+            let item = gio::SimpleAction::new(action.key(), None);
             let weak = Rc::downgrade(self);
-            action.connect_activate(move |_, _| {
+            item.connect_activate(move |_, _| {
                 if let Some(c) = weak.upgrade() {
-                    c.ai_dialog(key, &request);
+                    c.ai_dialog(action);
                 }
             });
-            group.add_action(&action);
-            menu.append(Some(&label), Some(&format!("writing.{key}")));
+            group.add_action(&item);
+            menu.append(Some(&action.label()), Some(&format!("writing.{}", action.key())));
         }
         self.window.insert_action_group("writing", Some(&group));
         let button = gtk::MenuButton::builder()
             .icon_name("penguin-mail-sparkle-symbolic")
-            .tooltip_text(gettext("Write with AI"))
+            .tooltip_text(writing::title())
             .menu_model(&menu)
             .build();
         button.set_visible(assistant::offers_summary(&(self.ai)()));
-        name(&button, &gettext("Write with AI"));
+        name(&button, &writing::title());
         super::super::name_menu_items_of(&button);
         header.pack_start(&button);
     }
 
-    fn ai_dialog(self: &Rc<Self>, action: &'static str, request: &str) {
+    fn ai_dialog(self: &Rc<Self>, action: writing::Action) {
         if self.locked.get() || self.handed.get() || self.work.is_busy() {
             return;
         }
         let ai = (self.ai)();
-        let config = match assistant::model_for(&ai, writing_feature(action)) {
-            Ok(config) => config,
+        let disclosure = match writing::disclosure(&ai, action) {
+            Ok(disclosure) => disclosure,
             Err(error) => return self.toast(&error),
         };
         let held = match self.editor.hold_writing(
@@ -82,7 +51,7 @@ impl Composer {
         let original_text = held.text.clone();
         let revision = self.edits.get();
         let dialog = adw::Dialog::builder()
-            .title(gettext("Write with AI"))
+            .title(writing::title())
             .content_width(660)
             .content_height(620)
             .build();
@@ -97,19 +66,17 @@ impl Composer {
             .margin_top(12)
             .margin_bottom(18)
             .build();
-        let disclosure = gtk::Label::builder().wrap(true).xalign(0.0)
-            .label(format!("{}\n{}", mailrs_client::translation::goes_to(&config), gettext("Review the suggestion before applying it. It replaces the selected text, or the body above the signature. Formatting in that part is replaced. Only Suggest a Reply can read the conversation and its attachments."))).build();
+        let disclosure = gtk::Label::builder()
+            .wrap(true)
+            .xalign(0.0)
+            .label(disclosure)
+            .build();
         content.append(&disclosure);
         let instruction = gtk::TextView::builder()
             .wrap_mode(gtk::WrapMode::WordChar)
             .height_request(90)
             .build();
-        let request = if action == "write" {
-            format!("{request}\n")
-        } else {
-            request.to_owned()
-        };
-        instruction.buffer().set_text(&request);
+        instruction.buffer().set_text(&action.request());
         instruction
             .buffer()
             .place_cursor(&instruction.buffer().end_iter());
@@ -193,7 +160,9 @@ impl Composer {
             }
             let buffer = preview_apply.buffer();
             let text = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
-            if let Some(problem) = apply_problem(&text, c.editor.writing_unchanged(&held)) {
+            if let Some(problem) =
+                writing::apply_problem(&text, c.editor.writing_unchanged(&held))
+            {
                 status_apply.set_label(&problem);
                 return;
             }
@@ -223,7 +192,7 @@ impl Composer {
             apply.set_sensitive(false);
             stop.set_sensitive(true);
             preview.set_editable(false);
-            status.set_label(&gettext("Generating suggestion…"));
+            status.set_label(&writing::generating());
             let (stop_loading, stopped) = async_channel::bounded(1);
             *cancel.borrow_mut() = Some(stop_loading);
             let (generate, apply, stop, preview, status, cancel, active) = (
@@ -238,8 +207,9 @@ impl Composer {
             glib::spawn_future_local(async move {
                 let loaded = futures::future::select(
                     Box::pin(async {
-                        if needs_correspondence(action) {
-                            c.reply_reader(&draft, &ai).await
+                        if action.reads_conversation() {
+                            let thread = draft.thread_id.clone().filter(|_| draft.in_reply_to.is_some());
+                            writing::reply_reader(&c.core, draft.account_id, thread, &ai).await
                         } else {
                             Ok(None)
                         }
@@ -251,11 +221,12 @@ impl Composer {
                     futures::future::Either::Left((Ok(reader), _)) if active.get() => {
                         match assistant::writing::question(
                             &ai,
-                            writing_feature(action),
+                            action.feature(),
                             &request,
                             &text,
                             &draft.subject,
-                            needs_correspondence(action)
+                            action
+                                .reads_conversation()
                                 .then_some(draft.quoted.as_deref())
                                 .flatten(),
                             reader,
@@ -281,100 +252,13 @@ impl Composer {
                     Ok(text) if !text.trim().is_empty() => {
                         preview.buffer().set_text(&text);
                         apply.set_sensitive(true);
-                        status.set_label(&gettext(
-                            "Review and edit the suggestion, then apply it to the draft.",
-                        ));
+                        status.set_label(&writing::ready());
                     }
-                    Err(error) => status.set_label(&with_reason(
-                        &gettext("Could not generate a suggestion: {reason}"),
-                        &error,
-                        &[],
-                    )),
-                    _ => status.set_label(&gettext("No suggestion was applied.")),
+                    Err(error) => status.set_label(&writing::failed(&error)),
+                    _ => status.set_label(&writing::nothing()),
                 }
             });
         });
         dialog.present(Some(&self.window));
-    }
-
-    async fn reply_reader(
-        &self,
-        draft: &Draft,
-        ai: &mailrs_client::settings::AiSettings,
-    ) -> anyhow::Result<Option<Reader>> {
-        let Some(thread) = draft
-            .thread_id
-            .clone()
-            .filter(|_| draft.in_reply_to.is_some())
-        else {
-            return Ok(None);
-        };
-        let sync = self
-            .core
-            .account(draft.account_id)
-            .ok_or_else(|| anyhow::anyhow!(gettext("That account is not connected.")))?;
-        let (s, id) = (Arc::clone(&sync), thread.clone());
-        self.core
-            .call(async move { s.ensure_thread(&id).await })
-            .await?;
-        let account = draft.account_id;
-        let messages = self
-            .core
-            .read(move |db| mailrs_store::messages::thread_messages(db, account, &thread))
-            .await?;
-        if messages.is_empty() {
-            anyhow::bail!(gettext("The original conversation is no longer available."));
-        }
-        Ok(Some(
-            Reader::lazy(messages, sync).with_files(ai.image_attachments, ai.file_attachments),
-        ))
-    }
-}
-
-fn writing_feature(action: &str) -> Feature {
-    if action == "translate" {
-        Feature::Translation
-    } else {
-        Feature::Assistant
-    }
-}
-
-fn needs_correspondence(action: &str) -> bool {
-    action == "reply"
-}
-
-fn apply_problem(text: &str, unchanged: bool) -> Option<String> {
-    if text.trim().is_empty() {
-        Some(gettext("No suggestion was applied."))
-    } else if !unchanged {
-        Some(gettext(
-            "The draft changed. Close this dialog and try again.",
-        ))
-    } else {
-        None
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn only_a_reply_requests_correspondence() {
-        for action in ["write", "improve", "correct", "translate"] {
-            assert!(!needs_correspondence(action));
-        }
-        assert!(needs_correspondence("reply"));
-        assert_eq!(writing_feature("translate"), Feature::Translation);
-        for action in ["write", "improve", "correct", "reply"] {
-            assert_eq!(writing_feature(action), Feature::Assistant);
-        }
-    }
-
-    #[test]
-    fn applying_empty_or_stale_text_explains_why() {
-        assert!(apply_problem(" \n", true).is_some());
-        assert!(apply_problem("Suggested text", false).is_some());
-        assert!(apply_problem("Suggested text", true).is_none());
     }
 }

@@ -77,9 +77,10 @@ pub fn toggle(
         });
         let buffer = view.buffer();
         let template = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
-        let body = mailrs_client::compose::signature_html(&template, &email);
         let dark = adw::StyleManager::default().is_dark();
-        page.load_html(&mailrs_client::compose::preview_page(&title, &body, dark));
+        page.load_html(&mailrs_client::compose::signature_preview_page(
+            &title, &template, &email, dark,
+        ));
         stack.set_visible_child_name("preview");
     });
     stack

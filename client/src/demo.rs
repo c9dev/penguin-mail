@@ -1238,7 +1238,7 @@ impl DemoMail {
 
     /// The Gmail behind a demo Gmail account.
     #[cfg(test)]
-    fn gmail(&self, account_id: AccountId) -> Option<Arc<FakeGmail>> {
+    pub(crate) fn gmail(&self, account_id: AccountId) -> Option<Arc<FakeGmail>> {
         match self.0.get(&account_id)? {
             DemoServer::Gmail(gmail) => Some(Arc::clone(gmail)),
             DemoServer::Imap { .. }

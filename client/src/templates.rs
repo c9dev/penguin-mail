@@ -73,6 +73,39 @@ pub fn fill(body: &RichBody, filling: &Filling) -> RichBody {
     RichBody { blocks }
 }
 
+/// Puts `template` into `body`, its placeholders filled for the message
+/// `filling` describes. It goes in under what is written, with an empty
+/// line between when something stands there. A template with a subject
+/// hands it back, filled, for a message that has none of its own; the
+/// body's placeholders then fill with that subject.
+pub fn insert(
+    body: &mut RichBody,
+    template: &mailrs_store::templates::Template,
+    filling: &mut Filling,
+) -> Option<String> {
+    let mut given = None;
+    if filling.subject.trim().is_empty() && !template.subject.trim().is_empty() {
+        let subject = expand(&template.subject, filling).trim().to_string();
+        filling.subject.clone_from(&subject);
+        given = Some(subject);
+    }
+    let filled = fill(&RichBody::from_markdown(&template.markdown), filling);
+    if body.is_empty() {
+        // Nothing the writer wrote stands in the way, but a quote or a
+        // signature below an empty line might.
+        let quoted = body.blocks.iter().any(|block| block.quote > 0);
+        if !quoted {
+            body.blocks = filled.blocks;
+            return given;
+        }
+    }
+    if body.blocks.last().is_some_and(|last| !last.is_blank()) {
+        body.blocks.push(Block::default());
+    }
+    body.blocks.extend(filled.blocks);
+    given
+}
+
 /// What one placeholder stands for, or nothing when the name is not one of
 /// ours. A recipient who gave no display name stands in with their address,
 /// so a greeting names something they recognize either way.
@@ -90,6 +123,90 @@ fn value(name: &str, filling: &Filling) -> Option<String> {
     })
 }
 
+/// What a saved template's row says under the name: the subject, or the
+/// first line of the body when the template leaves the subject alone.
+pub fn summary(template: &mailrs_store::templates::Template) -> String {
+    let subject = template.subject.trim();
+    if !subject.is_empty() {
+        return subject.to_string();
+    }
+    template
+        .markdown
+        .lines()
+        .find(|line| !line.trim().is_empty())
+        .map_or_else(|| gettext("Empty"), |line| line.trim().to_string())
+}
+
+/// A template as the editor wrote it, with the name and subject trimmed,
+/// or the words that say what is missing.
+pub fn checked(
+    id: Option<i64>,
+    name: &str,
+    subject: &str,
+    markdown: &str,
+) -> Result<mailrs_store::templates::Template, String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err(gettext("Give the template a name"));
+    }
+    Ok(mailrs_store::templates::Template {
+        id: id.unwrap_or_default(),
+        name: name.to_string(),
+        subject: subject.trim().to_string(),
+        markdown: markdown.to_string(),
+    })
+}
+
+/// `body` as Markdown without its pictures and the blank lines at its end,
+/// and whether a picture was there.
+pub fn without_pictures(mut body: RichBody) -> (String, bool) {
+    let mut left = false;
+    for block in &mut body.blocks {
+        block.spans.retain(|span| {
+            left |= span.image.is_some();
+            span.image.is_none()
+        });
+    }
+    while body.blocks.last().is_some_and(Block::is_blank) {
+        body.blocks.pop();
+    }
+    (body.to_markdown(), left)
+}
+
+/// `markdown` without its `![alt](cid:…)` pictures and the blank lines at
+/// its end, and whether a picture was there.
+pub fn without_markdown_pictures(markdown: &str) -> (String, bool) {
+    let mut out = String::new();
+    let mut rest = markdown;
+    let mut left = false;
+    while let Some(at) = rest.find("![") {
+        let picture = rest[at..]
+            .find("](cid:")
+            .and_then(|mid| rest[at + mid..].find(')').map(|end| at + mid + end + 1));
+        match picture {
+            Some(end) => {
+                out.push_str(&rest[..at]);
+                rest = &rest[end..];
+                left = true;
+            }
+            None => {
+                out.push_str(&rest[..at + 2]);
+                rest = &rest[at + 2..];
+            }
+        }
+    }
+    out.push_str(rest);
+    (out.trim_end().to_string(), left)
+}
+
+/// What the composer says once a template is kept.
+pub fn saved_line(left_pictures: bool) -> String {
+    match left_pictures {
+        true => gettext("Template saved without its pictures"),
+        false => gettext("Template saved"),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -104,6 +221,18 @@ mod tests {
             subject: "Lunch plans".into(),
             date: "9 June 2025".into(),
         }
+    }
+
+    #[test]
+    fn a_template_leaves_its_pictures_out_and_says_so() {
+        let body = "Look:\n\n![a chart](cid:abc@mail)\n\nBye ![web](https://x.example/a.png)";
+        let (text, left) = without_markdown_pictures(body);
+        assert_eq!(text, "Look:\n\n\n\nBye ![web](https://x.example/a.png)");
+        assert!(left);
+        let (rich, left) = without_pictures(crate::richtext::RichBody::from_markdown(body));
+        assert!(left && !rich.contains("chart") && rich.contains("Bye"));
+        assert_eq!(saved_line(left), "Template saved without its pictures");
+        assert_eq!(saved_line(false), "Template saved");
     }
 
     #[test]
@@ -184,5 +313,67 @@ mod tests {
         let last = filled.blocks.last().unwrap();
         assert_eq!(last.kind, BlockKind::Bullet);
         assert_eq!(last.text(), "on 9 June 2025");
+    }
+
+    fn saved(subject: &str, markdown: &str) -> mailrs_store::templates::Template {
+        mailrs_store::templates::Template {
+            id: 1,
+            name: "Thanks".into(),
+            subject: subject.into(),
+            markdown: markdown.into(),
+        }
+    }
+
+    #[test]
+    fn a_template_summary_falls_back_to_its_first_line() {
+        assert_eq!(super::summary(&saved(" Hello ", "Body")), "Hello");
+        assert_eq!(super::summary(&saved("", "\n  First \nSecond")), "First");
+        assert_eq!(super::summary(&saved("", "  \n")), "Empty");
+    }
+
+    #[test]
+    fn a_template_without_a_name_is_refused() {
+        assert_eq!(
+            super::checked(None, "  ", "s", "b").unwrap_err(),
+            "Give the template a name"
+        );
+        let template = super::checked(Some(4), " Thanks ", " Re ", "Body ").unwrap();
+        assert_eq!(
+            (template.id, template.name.as_str(), template.subject.as_str(), template.markdown.as_str()),
+            (4, "Thanks", "Re", "Body ")
+        );
+    }
+
+    #[test]
+    fn a_template_goes_in_at_the_end_of_what_was_written() {
+        let template = saved("", "Thanks, {{first_name}}.");
+        let mut filling = filling(Some("Ann Silva"), "ann@example.com");
+        let mut body = RichBody::from_markdown("Hello there");
+        assert_eq!(insert(&mut body, &template, &mut filling), None);
+        let lines: Vec<String> = body.blocks.iter().map(Block::text).collect();
+        assert_eq!(lines, ["Hello there", "", "Thanks, Ann."]);
+        // An empty body takes it as it is.
+        let mut empty = RichBody::default();
+        insert(&mut empty, &template, &mut filling);
+        let lines: Vec<String> = empty.blocks.iter().map(Block::text).collect();
+        assert_eq!(lines, ["Thanks, Ann."]);
+    }
+
+    #[test]
+    fn a_template_subject_goes_to_a_message_with_none() {
+        let template = saved("Re: {{subject}} for {{first_name}}", "Body");
+        let mut with = filling(Some("Ann Silva"), "ann@example.com");
+        // The message has a subject already: it stays.
+        let mut body = RichBody::default();
+        assert_eq!(insert(&mut body, &template, &mut with), None);
+        assert_eq!(with.subject, "Lunch plans");
+        // With none, the template's fills in and the body fills with it.
+        let mut none = filling(Some("Ann Silva"), "ann@example.com");
+        none.subject = String::new();
+        let template = saved("Lunch with {{first_name}}", "About {{subject}}");
+        let mut body = RichBody::default();
+        let given = insert(&mut body, &template, &mut none);
+        assert_eq!(given.as_deref(), Some("Lunch with Ann"));
+        assert_eq!(body.blocks[0].text(), "About Lunch with Ann");
     }
 }

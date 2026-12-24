@@ -17,6 +17,7 @@ mod bookings;
 mod inline;
 pub mod loose;
 mod page;
+pub mod pictures;
 pub mod queued;
 mod receipt;
 pub mod run;

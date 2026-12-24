@@ -1,6 +1,8 @@
 //! What the Preferences pages show, as rows a window draws.
 
+pub mod account;
 pub mod ai;
+pub mod gmail_signature;
 
 /// One row of a pane.
 #[derive(Debug, Clone, PartialEq)]

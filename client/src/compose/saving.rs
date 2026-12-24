@@ -10,6 +10,8 @@ use std::cell::{Cell, RefCell};
 use futures::channel::oneshot;
 use mailrs_domain::AccountId;
 
+use crate::core::Core;
+
 /// Drafts to delete from their accounts: an account and a draft id each.
 pub type Gone = Vec<(AccountId, String)>;
 
@@ -130,6 +132,21 @@ impl Saving {
             !out
         });
         gone
+    }
+}
+
+/// Deletes `gone` from the accounts that hold them, without waiting. A
+/// draft whose account stopped syncing stays where it is.
+pub fn delete(core: &Core, gone: Gone) {
+    for (account_id, draft_id) in gone {
+        let Some(sync) = core.account(account_id) else {
+            continue;
+        };
+        core.spawn(async move {
+            if let Err(err) = sync.delete_draft(&draft_id).await {
+                tracing::warn!(error = %err, "could not delete a draft this window no longer needs");
+            }
+        });
     }
 }
 

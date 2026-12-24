@@ -1138,7 +1138,7 @@ impl Contacts {
         };
         let weak = Rc::downgrade(self);
         // A quit waits for the delete to land.
-        let storing = crate::app::Storing::begin(&app);
+        let storing = app.storing();
         glib::spawn_future_local(async move {
             let failure = ops::delete_all(&app, held).await;
             app.contacts_added();

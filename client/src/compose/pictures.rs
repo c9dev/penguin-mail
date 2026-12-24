@@ -8,7 +8,8 @@
 //! so the first placeholder after the rewrite is the first picture before
 //! it, and the buffer keeps each picture in the anchor it already had.
 
-use mailrs_client::richtext::{RichBody, Span};
+use crate::richtext::{RichBody, Span};
+use crate::stray_markdown::Conversion;
 
 /// What stands in for a picture while its lines are rewritten.
 pub const HELD: char = '\u{fffc}';
@@ -23,6 +24,11 @@ pub fn hold(body: &mut RichBody) -> Vec<Span> {
         }
     }
     held
+}
+
+/// The content id a picture inserted into the body goes out under.
+pub fn new_cid() -> String {
+    format!("{}@mailrs", mailrs_gmail::random_token(9))
 }
 
 /// The alt text a picture inserted from `file_name` starts with: the name
@@ -69,10 +75,30 @@ pub fn restore(body: &mut RichBody, pictures: &[Span]) {
     }
 }
 
+/// The runs of `lines` that `convert` finds, each with its styled lines.
+/// A picture goes through as a placeholder, which no Markdown reads as
+/// anything, and is back in the styled lines where the placeholder lands.
+pub fn converted(
+    lines: &RichBody,
+    convert: fn(&RichBody) -> Vec<Conversion>,
+) -> Vec<Conversion> {
+    let mut held_lines = lines.clone();
+    hold(&mut held_lines);
+    let mut found = convert(&held_lines);
+    for conversion in &mut found {
+        let mut part = RichBody {
+            blocks: lines.blocks[conversion.lines.clone()].to_vec(),
+        };
+        let held = hold(&mut part);
+        restore(&mut conversion.body, &held);
+    }
+    found
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use mailrs_client::richtext::{Block, BlockKind};
+    use crate::richtext::{Block, BlockKind};
 
     fn picture(cid: &str) -> Span {
         Span::image("image", format!("cid:{cid}"))
@@ -127,6 +153,13 @@ mod tests {
         assert_eq!(spans[1], picture("a"));
         assert_eq!(spans[2].text, " words");
         assert!(spans[2].style.bold);
+    }
+
+    #[test]
+    fn content_ids_differ_and_name_the_app() {
+        let (a, b) = (new_cid(), new_cid());
+        assert_ne!(a, b);
+        assert!(a.ends_with("@mailrs"), "{a}");
     }
 
     #[test]

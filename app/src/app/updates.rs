@@ -246,7 +246,7 @@ impl App {
         let window_open = self.window.borrow().is_some();
         let blockers = Blockers {
             syncing: self.core.busy(),
-            sending: self.pending_sends.get() > 0,
+            sending: self.sending_held(),
             composing: self.open_windows.get() > usize::from(window_open) || self.unfinished_work(),
         };
         let decision = match update::when_to_restart(blockers) {

@@ -4,17 +4,16 @@
 //! What stays is reading, Reply and Forward, and the file itself: View
 //! Source and Export read the bytes the window holds.
 
-use std::rc::{Rc, Weak};
-use std::sync::Arc;
-
 use adw::prelude::*;
 use gtk::{gio, glib};
-use mailrs_domain::translate::{fill, gettext};
+use mailrs_domain::translate::gettext;
+use std::rc::{Rc, Weak};
 
 use super::MainWindow;
 use super::detached::Detached;
 use crate::ui::conversation::ConversationView;
-use mailrs_client::open_thread::{Loose, OpenThread, Origin};
+use mailrs_client::open_thread::Loose;
+use mailrs_client::open_thread::loose::window_title;
 
 /// The `win.*` actions a loose window installs: everything in
 /// [`VIEW_ACTIONS`](super::shortcuts::VIEW_ACTIONS) and
@@ -112,7 +111,7 @@ impl MainWindow {
         let titled = window.downgrade();
         glib::spawn_future_local(async move {
             run.open_loose(loose).await;
-            if let Some((title, subtitle)) = view.read(loose_title) {
+            if let Some((title, subtitle)) = view.read(window_title) {
                 if let Some(window) = titled.upgrade() {
                     window.set_title(Some(&title));
                 }
@@ -145,106 +144,9 @@ impl MainWindow {
     }
 }
 
-/// Which account a message opened from `open` acts as, and whether that
-/// account exists: a loose message keeps what it was opened with, so a
-/// message nested in a file opened with no account has none either.
-pub(super) fn account_of(open: &OpenThread) -> (mailrs_domain::AccountId, bool) {
-    (
-        open.account_id,
-        open.loose.as_ref().is_none_or(|loose| loose.has_account),
-    )
-}
-
-/// The window's title and subtitle: the subject, or "Message" when it
-/// has none, over where the message came from.
-fn loose_title(open: &OpenThread) -> (String, String) {
-    let title = match open.subject.trim() {
-        "" => gettext("Message"),
-        subject => subject.to_string(),
-    };
-    let subtitle = match open.loose.as_ref().map(|l| &l.origin) {
-        Some(Origin::File(path)) => path
-            .file_name()
-            .map(|name| name.to_string_lossy().into_owned())
-            .unwrap_or_default(),
-        Some(Origin::Attachment { subject }) => {
-            fill(&gettext("Attached to {subject}"), &[("subject", subject)])
-        }
-        None => String::new(),
-    };
-    (title, subtitle)
-}
-
-/// A loose message made of `raw`, acting as `account_id` when
-/// `has_account`, out of the message `subject` it was attached to.
-pub(super) fn attached(
-    raw: Vec<u8>,
-    account_id: mailrs_domain::AccountId,
-    has_account: bool,
-    subject: String,
-) -> Loose {
-    Loose {
-        raw: Arc::new(raw),
-        account_id,
-        has_account,
-        origin: Origin::Attachment { subject },
-    }
-}
-
 #[cfg(test)]
 mod tests {
-    use std::sync::Arc;
-
     use super::*;
-    use mailrs_client::open_thread::loose::{fixture_raw, parse};
-    use mailrs_client::open_thread::{Loose, OpenThread, Origin};
-
-    #[test]
-    fn the_title_is_the_subject_over_where_the_message_came_from() {
-        let mut thread = OpenThread::loose(
-            &Loose {
-                raw: Arc::new(fixture_raw()),
-                account_id: 1,
-                has_account: true,
-                origin: Origin::File("/home/ann/kites.eml".into()),
-            },
-            parse(&fixture_raw()),
-            vec![],
-        );
-        assert_eq!(
-            loose_title(&thread),
-            ("Kite plans".to_string(), "kites.eml".to_string())
-        );
-        thread.loose.as_mut().unwrap().origin = Origin::Attachment {
-            subject: "Fwd: plans".into(),
-        };
-        assert_eq!(loose_title(&thread).1, "Attached to Fwd: plans");
-        thread.subject.clear();
-        assert_eq!(loose_title(&thread).0, "Message");
-    }
-
-    #[test]
-    fn a_nested_message_acts_as_the_account_of_the_message_around_it() {
-        let stored = OpenThread::new(
-            &mailrs_domain::Target::thread(3, "t1"),
-            String::new(),
-            vec![],
-            Default::default(),
-            vec![],
-        );
-        assert_eq!(account_of(&stored), (3, true));
-        let no_account = OpenThread::loose(
-            &Loose {
-                raw: Arc::new(fixture_raw()),
-                account_id: 0,
-                has_account: false,
-                origin: Origin::File("/tmp/kites.eml".into()),
-            },
-            parse(&fixture_raw()),
-            vec![],
-        );
-        assert_eq!(account_of(&no_account), (0, false));
-    }
 
     #[test]
     fn every_loose_action_is_one_the_action_tables_know() {

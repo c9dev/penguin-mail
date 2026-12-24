@@ -4,7 +4,6 @@
 
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
-use std::path::PathBuf;
 use std::rc::{Rc, Weak};
 
 use adw::prelude::*;
@@ -17,7 +16,7 @@ use mailrs_domain::{
 use mailrs_store::services::ServiceKind;
 use mailrs_sync::sign_in::{Browser, Wanted};
 use mailrs_sync::{
-    Emptiable, History, MailAction, MovedFrom, Offers, Permitted, Reopened, Scope, TriageAction,
+    Emptiable, History, MailAction, MovedFrom, Offers, Permitted, Scope, TriageAction,
     View, Withheld,
 };
 
@@ -3172,9 +3171,7 @@ impl MainWindow {
             None => return,
             Some(BodyState::Loading) => return self.answer_when_loaded(view, kind, only),
             Some(BodyState::Failed) if kind == ReplyKind::Forward => {
-                return self.toast(&gettext(
-                    "Could not load the message, so it was not forwarded.",
-                ));
+                return self.toast(&compose::forwarding::not_loaded());
             }
             Some(_) => {}
         }
@@ -3197,114 +3194,30 @@ impl MainWindow {
         words: Option<&str>,
     ) {
         let app = Rc::clone(app);
-        let mailrs_client::open_thread::Answering {
-            account_id,
-            target,
-            delivered_to,
-            reply_to,
-            text,
-            html,
-            thread,
-            attachments,
-            secret,
-        } = answering;
-        let forwarded_html = html.clone();
-        // Every address the account sends as, so the reply comes from the
-        // one the message was written to.
-        let mine = app.my_addresses(account_id, &target, &delivered_to);
-        let mut draft = compose::respond(
-            kind,
-            account_id,
-            &mine,
-            &target,
-            &text,
-            html.as_deref(),
-            &thread,
-            &reply_to,
-        );
-        let task = if kind == ReplyKind::Forward {
-            mailrs_client::settings::AccountUse::Forwards
-        } else {
-            mailrs_client::settings::AccountUse::Replies
-        };
-        if let Some(outgoing) = app.account_for(task, Some(account_id))
-            && outgoing != account_id
-        {
-            draft.use_account(outgoing, app.blank_draft(outgoing).from);
-            if kind != ReplyKind::Forward {
-                let mine = app.my_addresses(outgoing, &target, &delivered_to);
-                draft.to.retain(|to| {
-                    !mine
-                        .iter()
-                        .any(|own| own.email.eq_ignore_ascii_case(&to.email))
-                });
-                draft.cc.retain(|cc| {
-                    !mine
-                        .iter()
-                        .any(|own| own.email.eq_ignore_ascii_case(&cc.email))
-                });
-            }
-        }
+        let mut draft = app.outgoing(|outgoing| outgoing.answer(kind, &answering));
         if let Some(words) = words {
-            draft.markdown = format!("{words}\n\n");
+            draft.begin_with(words);
         }
-        // A message that arrived encrypted is answered encrypted.
-        draft.encrypt |= secret;
-        if attachments.is_empty() {
+        if answering.attachments.is_empty() {
             app.open_composer(draft, Signature::Add);
             return;
         }
-        // Files the window already holds, by index: a loose message's, or
-        // the ones an engine cut out of an encrypted one. Only the rest
-        // are fetched.
-        // Each file is taken out as it is attached rather than copied: a
-        // loose message can hold tens of megabytes of them.
-        let mut held: Vec<Option<Vec<u8>>> = view
-            .find(|open| open.opened_files.get(&target.id).cloned())
-            .unwrap_or_default()
-            .into_iter()
-            .map(Some)
-            .collect();
-        let sync = self.core.account(account_id);
-        let fetches = attachments
+        let held = view
+            .find(|open| open.opened_files.get(&answering.target.id).cloned())
+            .unwrap_or_default();
+        let fetches = answering
+            .attachments
             .iter()
             .any(|(index, a)| held.get(*index).is_none() && a.attachment_id.is_some());
-        if fetches && sync.is_none() {
+        if fetches && self.core.account(answering.account_id).is_none() {
             return;
         }
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            for (index, attachment) in attachments {
-                if let Some(bytes) = held.get_mut(index).and_then(Option::take) {
-                    draft.attachments.push(compose::forwarded_file(
-                        attachment,
-                        bytes,
-                        forwarded_html.as_deref(),
-                    ));
-                    continue;
-                }
-                let (Some(sync), Some(attachment_id)) =
-                    (sync.as_ref(), attachment.attachment_id.clone())
-                else {
-                    continue;
-                };
-                let (s, m) = (sync.clone(), target.id.clone());
-                match this
-                    .core
-                    .call(async move { s.attachment(&m, &attachment_id).await })
-                    .await
-                {
-                    Ok(data) => draft.attachments.push(compose::forwarded_file(
-                        attachment,
-                        data,
-                        forwarded_html.as_deref(),
-                    )),
-                    Err(err) => this.toast(&with_reason(
-                        &gettext("Could not include {file}: {reason}"),
-                        &err,
-                        &[("file", &attachment.filename)],
-                    )),
-                }
+            let files = compose::forwarding::files(&this.core, &answering, held).await;
+            draft.attachments.extend(files.attachments);
+            for line in files.missing {
+                this.toast(&line);
             }
             app.open_composer(draft, Signature::Add);
         });
@@ -3325,7 +3238,7 @@ impl MainWindow {
             return;
         }
         if kind == ReplyKind::Forward {
-            self.toast(&gettext("Loading the message to forward…"));
+            self.toast(&compose::forwarding::loading());
         }
         let (this, view, only) = (Rc::clone(self), Rc::clone(view), only.map(str::to_string));
         glib::spawn_future_local(async move {
@@ -3364,9 +3277,6 @@ impl MainWindow {
         let Some((account_id, thread_id, in_thread, message)) = found else {
             return;
         };
-        let Some(sync) = self.core.account(account_id) else {
-            return;
-        };
         let claim = match self.editing.ask(format!("{account_id}/{}", message.id)) {
             editing::Ask::Free(claim) => claim,
             editing::Ask::Open(composer) => return composer.window().present(),
@@ -3374,122 +3284,34 @@ impl MainWindow {
         };
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let (s, m) = (sync.clone(), message.id.clone());
-            let mut draft_id = this
-                .core
-                .call(async move { s.draft_id_for(&m).await })
-                .await
-                .ok()
-                .flatten();
-            let waiting = match draft_id.clone() {
-                Some(id) => {
-                    let outbox = this.core.outbox();
-                    this.core
-                        .call(async move { outbox.find_draft(account_id, &id).await })
-                        .await
-                        .ok()
-                        .flatten()
-                }
-                None => None,
-            };
-            // A copy the server holds for Send Later is called back before
-            // the composer may touch it, or the server would send it beside
-            // whatever the person does here.
-            let mut source = message.id.clone();
-            let mut kept_bytes = None;
-            let mut locked = None;
-            // The row of a held message called back for this composer.
-            let mut reopened = None;
-            let send_at = waiting.as_ref().map(|row| row.send_at);
-            // The row a composer holds open: the pass that sends what is due
-            // leaves it alone until the window closes.
-            let mut open_row = None;
-            if let Some(row) = waiting {
-                open_row = Some(row.id);
-                let (outbox, id) = (this.core.outbox(), row.id);
-                match this
-                    .core
-                    .call(async move { outbox.reopen_held(id).await })
-                    .await
-                {
-                    Ok(Reopened::Free) => {}
-                    Ok(Reopened::Draft(now)) => {
-                        reopened = Some(now.id);
-                        draft_id = now.draft_id.clone();
-                        source = now.message_id.clone().unwrap_or(source);
-                        kept_bytes = now.raw;
+            let blank = app.blank_draft(account_id);
+            let opened =
+                mailrs_client::drafts::reopen(&this.core, blank, &thread_id, in_thread, &message)
+                    .await;
+            let opening = match opened {
+                Ok(opening) => opening,
+                Err(refused) => {
+                    if refused.scheduled_changed {
                         this.scheduled_changed();
                     }
-                    Ok(Reopened::AlreadySent) => {
-                        this.scheduled_changed();
-                        return this.toast(&gettext("The server had already sent this message."));
+                    if !refused.words.is_empty() {
+                        this.toast(&refused.words);
                     }
-                    Ok(Reopened::Gone) => {
-                        this.scheduled_changed();
-                        return this.toast(&gettext(
-                            "This message was canceled in another app and is no longer in Drafts.",
-                        ));
-                    }
-                    Ok(Reopened::Locked { notice, can_cancel }) => {
-                        let target = row.thread_id.clone().map(|thread| Target {
-                            account_id,
-                            thread_id: thread,
-                            message_id: row.message_id.clone(),
-                        });
-                        locked = Some((notice, target.filter(|_| can_cancel)));
-                        // The server's copy has no Bcc; the row's bytes do.
-                        kept_bytes = row.raw.clone();
-                        draft_id = None;
-                    }
-                    Err(err) => {
-                        return this.toast(&with_reason(
-                            &gettext("Could not open the draft: {reason}"),
-                            &err,
-                            &[],
-                        ));
-                    }
-                }
-            }
-            let mut draft = app.blank_draft(account_id);
-            // Only the message as Gmail holds it carries the Bcc, the reply
-            // headers and the bytes of the files, readable or encrypted.
-            // Opening without them would save a draft that had lost them.
-            let raw = match kept_bytes {
-                Some(raw) => raw,
-                None => {
-                    let s = sync.clone();
-                    match this
-                        .core
-                        .call(async move { s.raw_message(&source).await })
-                        .await
-                    {
-                        Ok(raw) => raw.as_ref().clone(),
-                        Err(err) => {
-                            return this.toast(&with_reason(
-                                &gettext("Could not open the draft: {reason}"),
-                                &err,
-                                &[],
-                            ));
-                        }
-                    }
+                    return;
                 }
             };
-            if let Err(problem) =
-                mailrs_client::protection::saving::reopened(&this.core, raw, &mut draft).await
-            {
-                return this.toast(&problem);
+            if opening.scheduled_changed {
+                this.scheduled_changed();
             }
-            draft.thread_id = in_thread.then_some(thread_id);
-            draft.send_at = send_at;
-            draft.draft_id = draft_id;
+            let send_at = opening.draft.send_at;
             // The composer that saved it signed it then.
-            let Some(composer) = app.open_composer(draft, Signature::AsWritten) else {
+            let Some(composer) = app.open_composer(opening.draft, Signature::AsWritten) else {
                 return;
             };
             claim.keep(&composer);
             // Closed as it opened, it goes back to the server for its hour,
             // so it still goes with the laptop shut.
-            if let Some(id) = reopened {
+            if let Some(id) = opening.reopened {
                 let weak = Rc::downgrade(&this);
                 composer.on_closed_unchanged(Box::new(move || {
                     if let Some(win) = weak.upgrade() {
@@ -3497,16 +3319,16 @@ impl MainWindow {
                     }
                 }));
             }
-            if let Some(id) = open_row {
+            if let Some(id) = opening.open_row {
                 let outbox = this.core.outbox();
                 composer.on_destroy(Box::new(move || outbox.close_composer(id)));
                 if let Some(at) = send_at
-                    && locked.is_none()
+                    && opening.locked.is_none()
                 {
                     composer.watch_hour(at);
                 }
             }
-            if let Some((notice, target)) = locked {
+            if let Some((notice, target)) = opening.locked {
                 let cancel = target.map(|target| {
                     let weak = Rc::downgrade(&this);
                     Box::new(move || {
@@ -3690,19 +3512,12 @@ impl MainWindow {
     /// gives a name at sign-in, and `offered::reads_send_as` asks only
     /// Gmail.
     fn keep_send_as_name(&self, account: &Account, name: Option<String>) {
-        if let (Some(app), Some(name)) = (self.app.upgrade(), name) {
-            let mut addresses = app.settings().senders(&account.email);
-            if let Some(own) = addresses
-                .iter_mut()
-                .find(|a| a.email.eq_ignore_ascii_case(&account.email))
-            {
-                own.name = Some(name);
-            }
-            app.change_settings(Change::SendAsAddresses {
-                account: account.email.clone(),
-                addresses,
-                at: mailrs_sync::now_millis(),
-            });
+        if let Some(app) = self.app.upgrade() {
+            mailrs_client::add_account::added::keep_name(
+                &crate::app::AppSettings(&app),
+                account,
+                name,
+            );
         }
     }
 
@@ -5710,94 +5525,6 @@ fn sender_is_vip(view: &ConversationView, settings: &Settings) -> bool {
         .unwrap_or(false)
 }
 
-/// An attachment name that stays within the chosen folder on every
-/// system. The sender picks the name, so anything a path or a Windows
-/// file name cannot hold becomes `_`, a reserved device name such as
-/// `CON.txt` gets a `_` in front, and trailing dots and spaces go.
-fn attachment_name(name: &str) -> String {
-    shortened(sanitized_name(name))
-}
-
-/// Longest attachment name kept, in bytes: file systems take 255, and
-/// `unique_path` may add " (2)" to it.
-const NAME_BYTES: usize = 240;
-
-/// Cuts `name` to [`NAME_BYTES`] at a character boundary of its stem and
-/// keeps its extension, so a long name still opens with the right program.
-fn shortened(name: String) -> String {
-    if name.len() <= NAME_BYTES {
-        return name;
-    }
-    let (stem, ext) = match name.rfind('.') {
-        Some(at) if at > 0 && name.len() - at <= 32 => name.split_at(at),
-        _ => (name.as_str(), ""),
-    };
-    let mut end = NAME_BYTES - ext.len();
-    while !stem.is_char_boundary(end) {
-        end -= 1;
-    }
-    format!("{}{ext}", stem[..end].trim_end_matches([' ', '.']))
-}
-
-fn sanitized_name(name: &str) -> String {
-    if !cfg!(windows) {
-        let clean: String = name
-            .chars()
-            .map(|c| if c == '/' || c == '\0' { '_' } else { c })
-            .collect();
-        return if clean.trim().is_empty() || clean == "." || clean == ".." {
-            "attachment".into()
-        } else {
-            clean
-        };
-    }
-    // Windows reads a backslash and a drive colon as path, refuses the
-    // other five, drops trailing dots and spaces, and keeps device names.
-    let mapped: String = name
-        .chars()
-        .map(|c| {
-            if c.is_control() || "/\\:*?\"<>|".contains(c) {
-                '_'
-            } else {
-                c
-            }
-        })
-        .collect();
-    let clean = mapped.trim_end_matches(['.', ' ']);
-    if clean.trim().is_empty() {
-        return "attachment".into();
-    }
-    let stem = clean.split('.').next().unwrap_or_default().trim_end();
-    let reserved = matches!(
-        stem.to_ascii_uppercase().as_str(),
-        "CON" | "PRN" | "AUX" | "NUL"
-    ) || matches!(stem.as_bytes(), [a, b, c, b'1'..=b'9']
-        if [a, b, c].map(u8::to_ascii_uppercase) == *b"COM"
-            || [a, b, c].map(u8::to_ascii_uppercase) == *b"LPT");
-    if reserved {
-        format!("_{clean}")
-    } else {
-        clean.to_string()
-    }
-}
-
-/// `dir/name`, or `dir/name (2).ext` and so on when that exists.
-fn unique_path(dir: &std::path::Path, name: &str) -> PathBuf {
-    let clean = attachment_name(name);
-    let candidate = dir.join(&clean);
-    if !candidate.exists() {
-        return candidate;
-    }
-    let (stem, ext) = match clean.rsplit_once('.') {
-        Some((stem, ext)) if !stem.is_empty() => (stem.to_string(), format!(".{ext}")),
-        _ => (clean.clone(), String::new()),
-    };
-    (2..)
-        .map(|n| dir.join(format!("{stem} ({n}){ext}")))
-        .find(|p| !p.exists())
-        .expect("some name is free")
-}
-
 /// The account and mailbox id to keep in step once `mailbox` lands on
 /// screen: a folder on an account whose mail sits in one mailbox at a
 /// time, since its window otherwise fills only as far as a listing has
@@ -5950,52 +5677,6 @@ mod tests {
         assert_eq!(reply_wait(2, true, false, true), ReplyWait::Reply);
         assert_eq!(reply_wait(3, false, true, false), ReplyWait::Stop);
         assert_eq!(reply_wait(20, true, true, false), ReplyWait::GiveUp);
-    }
-
-    #[test]
-    fn a_long_attachment_name_is_cut_in_its_stem_and_keeps_its_extension() {
-        let name = format!("{}.pdf", "文".repeat(100));
-        let kept = attachment_name(&name);
-        assert!(kept.len() <= 240, "{} bytes", kept.len());
-        assert!(kept.ends_with(".pdf"));
-        assert!(kept.starts_with('文'));
-        assert_eq!(attachment_name("short.pdf"), "short.pdf");
-    }
-
-    #[cfg(not(windows))]
-    #[test]
-    fn attachment_names_stay_inside_the_folder_on_unix() {
-        for (given, kept) in [
-            ("a/b", "a_b"),
-            ("..\\x:y?", "..\\x:y?"),
-            (".", "attachment"),
-            ("..", "attachment"),
-            ("", "attachment"),
-        ] {
-            assert_eq!(attachment_name(given), kept, "{given}");
-        }
-    }
-
-    #[cfg(windows)]
-    #[test]
-    fn attachment_names_stay_inside_the_folder() {
-        for (given, kept) in [
-            ("..\\..\\x.bat", ".._.._x.bat"),
-            ("C:\\Windows\\x.bat", "C__Windows_x.bat"),
-            ("CON.txt", "_CON.txt"),
-            ("com1", "_com1"),
-            ("Lpt9.tar.gz", "_Lpt9.tar.gz"),
-            ("COM0.txt", "COM0.txt"),
-            ("abé", "abé"),
-            ("Re: Invoice?", "Re_ Invoice_"),
-            ("a/b", "a_b"),
-            (".", "attachment"),
-            ("..", "attachment"),
-            ("name. ", "name"),
-            ("", "attachment"),
-        ] {
-            assert_eq!(attachment_name(given), kept, "{given}");
-        }
     }
 
     #[test]

@@ -14,7 +14,7 @@ use gtk::{gio, glib};
 #[cfg(not(windows))]
 use ksni::TrayMethods;
 use mailrs_domain::translate::{fill, gettext};
-use mailrs_domain::{Account, AccountId, Address, ChangeEvent, Label, Provider};
+use mailrs_domain::{Account, AccountId, ChangeEvent, Label, Provider};
 use mailrs_store::{accounts, labels, messages};
 use mailrs_sync::{History, MovedFrom};
 
@@ -51,7 +51,7 @@ mod mail_file;
 mod notifications;
 mod reminders;
 mod sending;
-pub(crate) use sending::Storing;
+
 mod storage;
 mod task_reminders;
 mod tray_feed;
@@ -177,11 +177,8 @@ pub struct App {
     photos: Rc<crate::photos::ContactPhotos>,
     /// Sender logos, by domain, shown where a contact has no photo.
     logos: Rc<crate::logos::Logos>,
-    /// Messages waiting out the Undo Send delay.
-    pending_sends: Cell<usize>,
-    /// Messages whose bytes are being built or written to the outbox, which
-    /// a quit waits for.
-    storing: Cell<usize>,
+    /// Sending: the Undo Send delay, Send Later and the outbox loop.
+    sending: Rc<mailrs_client::sending::Sending>,
     /// Quit has begun: the windows are hidden and what waits is going out.
     quitting: Cell<bool>,
     /// A quit is waiting on the question about an open message or form.
@@ -192,7 +189,6 @@ pub struct App {
     dictionaries: dictionaries::Shared<spell::Dictionaries>,
     /// Which languages a dictionary is installed for, read once.
     installed_dictionaries: RefCell<Option<Vec<String>>>,
-    scheduler_running: Cell<bool>,
     /// How full each account's server said it was, read hourly.
     storage: Rc<storage::ServerSpace<storage::CoreStorage>>,
     /// The timer for the next event reminder check. Each check replaces
@@ -211,9 +207,6 @@ pub struct App {
     mcp_requests: async_channel::Sender<mailrs_client::assistant::ToolRequest>,
     _hold: gio::ApplicationHoldGuard,
 }
-
-/// The longest a quit waits for the messages it sends on the way out.
-const QUIT_WAIT: std::time::Duration = std::time::Duration::from_secs(15);
 
 impl App {
     pub fn new(
@@ -248,6 +241,7 @@ impl App {
             .application_id()
             .map_or_else(|| crate::APP_ID.to_string(), |id| id.to_string());
         let app = Rc::new_cyclic(|weak| App {
+            sending: App::new_sending(&core, weak),
             gio: gio_app.clone(),
             core,
             window: RefCell::new(None),
@@ -301,13 +295,10 @@ impl App {
             calendars: RefCell::new(None),
             photos: Rc::new(crate::photos::ContactPhotos::new()),
             logos,
-            pending_sends: Cell::new(0),
-            storing: Cell::new(0),
             quitting: Cell::new(false),
             asking_to_quit: Cell::new(false),
             dictionaries: dictionaries::Shared::default(),
             installed_dictionaries: RefCell::new(None),
-            scheduler_running: Cell::new(false),
             storage,
             reminder_wake: RefCell::new(None),
             reminders: App::new_reminders(&desk_core, weak),
@@ -809,7 +800,7 @@ impl App {
             if app.shed_generation.get() != generation || app.open_windows.get() > 0 {
                 return;
             }
-            if app.core.busy() || app.pending_sends.get() > 0 {
+            if app.core.busy() || app.sending_held() {
                 app.shed_after(generation, 10);
                 return;
             }
@@ -849,58 +840,27 @@ impl App {
             .unwrap_or_default()
     }
 
-    /// The address and display name mail from this account is sent as.
-    fn identity(&self, account_id: AccountId) -> Address {
-        self.identities()
-            .into_iter()
-            .find(|identity| identity.account_id == account_id)
-            .map(|identity| identity.address)
-            .unwrap_or_else(|| Address {
-                name: None,
-                email: self.account_email(account_id),
-            })
+    /// What starting a message reads of this app: the core, the settings,
+    /// the accounts in sidebar order and their display names.
+    pub(crate) fn outgoing<T>(
+        &self,
+        read: impl FnOnce(&mailrs_client::compose::outgoing::Outgoing) -> T,
+    ) -> T {
+        let accounts = self.accounts();
+        let settings = self.settings.borrow();
+        let names = |id: AccountId| self.names.borrow().get(&id).cloned();
+        read(&mailrs_client::compose::outgoing::Outgoing {
+            core: &self.core,
+            settings: &settings,
+            accounts: &accounts,
+            names: &names,
+        })
     }
 
     /// Every address every account may send from, accounts in sidebar order
     /// and each account's own address first.
     pub fn identities(&self) -> Vec<Identity> {
-        let settings = self.settings.borrow();
-        // A calendar account sends nothing, so it has no place in From.
-        let accounts = self.mail_accounts();
-        let emails: Vec<&str> = accounts.iter().map(|a| a.email.as_str()).collect();
-        let mut identities = Vec::new();
-        for email in settings.ordered(&emails) {
-            let Some(account) = accounts.iter().find(|a| a.email == email) else {
-                continue;
-            };
-            for sender in settings.senders(email) {
-                let name = sender.name.clone().or_else(|| {
-                    // Gmail gives no name for an alias it has none for; the
-                    // account's own name is the right stand-in.
-                    sender
-                        .email
-                        .eq_ignore_ascii_case(email)
-                        .then(|| self.names.borrow().get(&account.id).cloned())
-                        .flatten()
-                });
-                identities.push(Identity {
-                    suffixes: sender.suffixes,
-                    account_id: account.id,
-                    account_email: email.to_string(),
-                    signature: settings.signature_for(email, &sender.email).to_string(),
-                    address: Address {
-                        name,
-                        email: sender.email.clone(),
-                    },
-                    default: sender.default,
-                    masks: self
-                        .core
-                        .account(account.id)
-                        .is_some_and(|sync| sync.services().offers().masked_email),
-                });
-            }
-        }
-        identities
+        self.outgoing(|outgoing| outgoing.identities())
     }
 
     /// Every address one account sends as, to tell its own messages apart.
@@ -908,31 +868,6 @@ impl App {
         let account = self.account_email(account_id);
         let senders = self.settings.borrow().senders(&account);
         senders.into_iter().map(|s| s.email).collect()
-    }
-
-    /// The addresses one account sends as, for picking a reply's sender.
-    pub fn my_addresses(
-        &self,
-        account_id: AccountId,
-        original: &mailrs_domain::MessageMeta,
-        delivered_to: &[String],
-    ) -> Vec<Address> {
-        let account = self.account_email(account_id);
-        let mut senders = self.settings.borrow().senders(&account);
-        for sender in &mut senders {
-            if sender.name.is_none() && sender.email.eq_ignore_ascii_case(&account) {
-                sender.name = self.names.borrow().get(&account_id).cloned();
-            }
-        }
-        let mail = self
-            .core
-            .account(account_id)
-            .map(|sync| sync.services().mail.clone());
-        let masked = |email: &str| {
-            mail.as_ref()
-                .is_some_and(|mail| mail.is_masked(email) == Some(true))
-        };
-        mailrs_client::compose::reply_addresses(&senders, original, delivered_to, masked)
     }
 
     /// The dictionaries a composer for `account_id` should check against.
@@ -985,52 +920,20 @@ impl App {
         cache.get_or_insert_with(spell::installed_languages).clone()
     }
 
-    /// Asks Gmail which addresses each of `accounts` may send as and keeps
-    /// the answer, skipping an account asked within the day and one whose
-    /// server keeps no send-as addresses. Composers open on what was
-    /// stored last time, so this never holds a window up.
+    /// Reads the send-as addresses of each of `accounts` that is due.
     fn refresh_send_as(self: &Rc<Self>, accounts: &[Account]) {
-        let now = mailrs_sync::now_millis();
         for account in accounts {
-            if !mailrs_client::offered::reads_send_as(account) {
-                continue;
-            }
-            if !self.settings_with(|s| s.send_as_due(&account.email, now)) {
-                continue;
-            }
-            if self.core.account(account.id).is_none() {
-                continue;
-            }
-            let settings = self.core.gmail_settings();
-            let (this, email, id) = (Rc::clone(self), account.email.clone(), account.id);
+            let (this, account) = (Rc::clone(self), account.clone());
             glib::spawn_future_local(async move {
-                let Ok(addresses) = this
-                    .core
-                    .call(async move { settings.send_as(id).await })
-                    .await
-                else {
-                    return;
-                };
-                let addresses: Vec<mailrs_client::compose::SendAsAddress> = addresses
-                    .into_iter()
-                    .map(|a| mailrs_client::compose::SendAsAddress {
-                        email: a.email,
-                        name: a.name,
-                        signature: a.signature,
-                        default: a.default,
-                        ..Default::default()
-                    })
-                    .collect();
-                if addresses.is_empty() {
-                    return;
-                }
-                this.change_settings(Change::SendAsAddresses {
-                    account: email.clone(),
-                    addresses,
-                    at: mailrs_sync::now_millis(),
-                });
-                if let Some(name) = this.settings_with(|s| s.display_name(&email)) {
-                    this.names.borrow_mut().insert(id, name);
+                if mailrs_client::add_account::added::refresh_send_as(
+                    &this.core,
+                    &AppSettings(&this),
+                    &account,
+                )
+                .await
+                    && let Some(name) = this.settings_with(|s| s.display_name(&account.email))
+                {
+                    this.names.borrow_mut().insert(account.id, name);
                 }
             });
         }
@@ -1044,10 +947,13 @@ impl App {
         if self.account(account.id).is_none() {
             return;
         }
-        self.change_settings(Change::SignedInAgain {
-            account: account.email.clone(),
-        });
+        mailrs_client::add_account::added::signed_in(&AppSettings(self), account);
         self.refresh_send_as(std::slice::from_ref(account));
+    }
+
+    /// Counts something a quit waits for, until the answer drops.
+    pub(crate) fn storing(&self) -> mailrs_client::sending::Busy {
+        self.sending.storing()
     }
 
     /// Every account in the order chosen in Preferences or the sidebar.
@@ -1608,15 +1514,11 @@ impl App {
 
     /// Quits, after `next` runs. The windows go at once. A message being
     /// built or stored is waited for, and what waits out its Undo delay or
-    /// is on its way goes now. The app leaves when that is done or after
-    /// [`QUIT_WAIT`], except that it still waits for a message to be stored,
-    /// since that is local and losing the message is worse than a slow quit.
-    /// What is not out by then keeps its row and goes at the next start,
-    /// which looks in Sent before it sends. `next` starts the copy that
-    /// replaces this one, so it runs only once this one has let go of the
-    /// work, and answers whether to leave; the windows come back when it
-    /// says no. A second call leaves at once, unless a message is still
-    /// being stored.
+    /// is on its way goes now, as `Sending::flush_for_quit` bounds the wait.
+    /// `next` starts the copy that replaces this one, so it runs only once
+    /// this one has let go of the work, and answers whether to leave; the
+    /// windows come back when it says no. A second call leaves at once,
+    /// unless a message is still being stored.
     pub fn quit_with(self: &Rc<Self>, next: impl FnOnce(&Rc<Self>) -> bool + 'static) {
         // An open message or contact form is asked about first, as its
         // window would when closed. A second request while the question
@@ -1636,7 +1538,7 @@ impl App {
             return;
         }
         if self.quitting.replace(true) {
-            if self.storing.get() == 0 && next(self) {
+            if !self.sending.is_storing() && next(self) {
                 self.gio.quit();
             }
             return;
@@ -1662,21 +1564,7 @@ impl App {
         }
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let sending = async {
-                this.stored().await;
-                let outbox = this.core.outbox();
-                this.core
-                    .call(async move { outbox.send_all_now(mailrs_sync::now_millis()).await })
-                    .await
-            };
-            match glib::future_with_timeout(QUIT_WAIT, sending).await {
-                Ok(Ok(drained)) => this.tasks_answered(sending::answered_by(&drained)).await,
-                Ok(Err(_)) => {}
-                Err(_) => {
-                    tracing::info!("a message is still on its way; it goes at the next start");
-                    this.stored().await;
-                }
-            }
+            this.sending.flush_for_quit().await;
             match next(&this) {
                 true => this.gio.quit(),
                 false => {
@@ -1727,7 +1615,7 @@ impl App {
         for composer in asking {
             // A message on its way out, or a save about to land, settles by
             // itself; only what is still open after that is asked about.
-            let end = std::time::Instant::now() + QUIT_WAIT;
+            let end = std::time::Instant::now() + mailrs_client::sending::QUIT_PATIENCE;
             while composer.is_busy() && std::time::Instant::now() < end {
                 glib::timeout_future(std::time::Duration::from_millis(50)).await;
             }
@@ -1757,13 +1645,6 @@ impl App {
                 contacts.may_leave_form().await
             }
             _ => true,
-        }
-    }
-
-    /// Resolves once no message is being built or written to the outbox.
-    async fn stored(&self) {
-        while self.storing.get() > 0 {
-            glib::timeout_future(std::time::Duration::from_millis(50)).await;
         }
     }
 
@@ -2612,6 +2493,19 @@ fn after_last_window(demo: bool, accounts: Option<usize>) -> AfterLastWindow {
         (true, _) => AfterLastWindow::Stay,
         (false, Some(0)) => AfterLastWindow::Quit,
         (false, _) => AfterLastWindow::Shed,
+    }
+}
+
+/// The app's settings, as the account code reads and changes them.
+pub struct AppSettings<'a>(pub &'a Rc<App>);
+
+impl mailrs_client::add_account::added::AccountSettings for AppSettings<'_> {
+    fn settings(&self) -> Settings {
+        App::settings(self.0)
+    }
+
+    fn change(&self, change: Change) {
+        self.0.change_settings(change);
     }
 }
 
