@@ -10,18 +10,27 @@
 //! what went stale, the way `Aftermath` does for a mail action, and the
 //! listing run carries it out. Nothing here touches GTK.
 
-use mailrs_domain::{AccountId, Category, SmartMailbox};
+use mailrs_domain::{Account, AccountId, Category, Label, SmartMailbox};
+use mailrs_sync::Mailbox;
+use mailrs_sync::mailbox::Standard;
 
-use super::Reveal;
-use crate::ui::list_feed::{ListFeed, Ticket};
-use crate::ui::{Mailbox, Standard};
+use super::feed::{ListFeed, Ticket};
+
+/// What to do with a thread opened from outside the window.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Reveal {
+    /// Show it.
+    Read,
+    /// Show it and answer its newest message.
+    Reply,
+}
 
 /// A thread to select once its row is on screen, and what to do with it.
-pub(super) type Revealed = (AccountId, String, Reveal);
+pub type Revealed = (AccountId, String, Reveal);
 
 /// What the sidebar shows as chosen.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) enum Sidebar {
+pub enum Sidebar {
     /// This mailbox's row.
     Select(Mailbox),
     /// No row, for a search, which has none.
@@ -30,7 +39,7 @@ pub(super) enum Sidebar {
 
 /// The parts of the window a transition leaves stale.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub(super) struct Redraw {
+pub struct Redraw {
     /// Close the search bar: a mailbox chosen elsewhere replaces the search.
     pub close_search: bool,
     pub sidebar: Option<Sidebar>,
@@ -51,7 +60,7 @@ pub(super) struct Redraw {
 
 /// The mailbox on screen and everything that hangs on it.
 #[derive(Debug)]
-pub(super) struct OnScreen {
+pub struct OnScreen {
     mailbox: Mailbox,
     before_search: Mailbox,
     category: Category,
@@ -88,7 +97,7 @@ impl OnScreen {
 
     /// Puts `mailbox` on screen. `search_open` says the search bar is
     /// up, which a mailbox other than a search closes.
-    pub(super) fn show(&mut self, mailbox: Mailbox, search_open: bool) -> Redraw {
+    pub fn show(&mut self, mailbox: Mailbox, search_open: bool) -> Redraw {
         if matches!(mailbox, Mailbox::Search { .. }) {
             let query = match &mailbox {
                 Mailbox::Search { query, .. } => query.clone(),
@@ -143,16 +152,12 @@ impl OnScreen {
     /// The accounts and their labels were read again. `still_there` says
     /// whether the mailbox on screen survived: a label deleted in the
     /// browser, or a signed-out account, leaves the inbox in its place.
-    pub(super) fn accounts_read(&mut self, still_there: bool) -> Option<Redraw> {
+    pub fn accounts_read(&mut self, still_there: bool) -> Option<Redraw> {
         (!still_there).then(|| self.show(inbox(), false))
     }
 
     /// A label was deleted here. Its mailbox gives way to the inbox.
-    pub(super) fn label_deleted(
-        &mut self,
-        account_id: AccountId,
-        label_id: &str,
-    ) -> Option<Redraw> {
+    pub fn label_deleted(&mut self, account_id: AccountId, label_id: &str) -> Option<Redraw> {
         let showing = matches!(
             &self.mailbox,
             Mailbox::Label { account_id: a, label_id: l, .. } if *a == account_id && l == label_id
@@ -161,13 +166,13 @@ impl OnScreen {
     }
 
     /// Follow Up was turned off, which takes its mailbox away.
-    pub(super) fn follow_ups_off(&mut self) -> Option<Redraw> {
+    pub fn follow_ups_off(&mut self) -> Option<Redraw> {
         (self.mailbox == Mailbox::FollowUp).then(|| self.show(inbox(), false))
     }
 
     /// The smart mailboxes were saved. The one on screen carries its own
     /// copy of its conditions, so it takes the saved ones and lists again.
-    pub(super) fn smart_saved(&mut self, saved: &[SmartMailbox]) -> Option<Redraw> {
+    pub fn smart_saved(&mut self, saved: &[SmartMailbox]) -> Option<Redraw> {
         let Mailbox::Smart(shown) = &self.mailbox else {
             return None;
         };
@@ -180,7 +185,7 @@ impl OnScreen {
     }
 
     /// The list groups mail another way, so every row is another row.
-    pub(super) fn list_shape(&mut self) -> Redraw {
+    pub fn list_shape(&mut self) -> Redraw {
         Redraw {
             leave: true,
             list: Some(self.feed.reload()),
@@ -189,7 +194,7 @@ impl OnScreen {
     }
 
     /// The reader chose another inbox category.
-    pub(super) fn choose_category(&mut self, category: Category) -> Option<Redraw> {
+    pub fn choose_category(&mut self, category: Category) -> Option<Redraw> {
         if std::mem::replace(&mut self.category, category) == category {
             return None;
         }
@@ -202,7 +207,7 @@ impl OnScreen {
     }
 
     /// Categories were turned on or off, or the one to open on changed.
-    pub(super) fn categories_changed(&mut self) -> Redraw {
+    pub fn categories_changed(&mut self) -> Redraw {
         Redraw {
             follow: true,
             list: Some(self.feed.reload()),
@@ -221,6 +226,24 @@ impl OnScreen {
     }
 }
 
+/// Whether `mailbox` is still there once the accounts read as `data`. A
+/// mailbox of one account goes with that account, and a label goes when
+/// its account no longer lists it.
+pub fn still_there(mailbox: &Mailbox, data: &[(Account, Vec<Label>)]) -> bool {
+    match mailbox {
+        Mailbox::Label {
+            account_id,
+            label_id,
+            ..
+        } => data
+            .iter()
+            .any(|(a, labels)| a.id == *account_id && labels.iter().any(|l| &l.id == label_id)),
+        _ => mailbox
+            .account()
+            .is_none_or(|id| data.iter().any(|(a, _)| a.id == id)),
+    }
+}
+
 /// The title a search gives the list.
 fn mailbox_search_title() -> String {
     mailrs_domain::translate::gettext("Search")
@@ -228,7 +251,7 @@ fn mailbox_search_title() -> String {
 
 #[cfg(test)]
 mod tests {
-    use mailrs_domain::Folder;
+    use mailrs_domain::{AccountState, Folder};
 
     use super::*;
 
@@ -391,5 +414,50 @@ mod tests {
         let (redraw, now) = screen.reveal((1, "t1".into(), Reveal::Read));
         assert_eq!(redraw, None);
         assert_eq!(now, Some((1, "t1".into(), Reveal::Read)));
+    }
+
+    #[test]
+    fn a_mailbox_of_a_removed_account_is_gone() {
+        let account = |id| Account {
+            mail_off: false,
+            id,
+            email: format!("{id}@example.com"),
+            state: AccountState::Ok,
+            provider: mailrs_domain::Provider::Gmail,
+            provider_name: None,
+        };
+        let label = |account_id| Label {
+            role: None,
+            account_id,
+            id: "Label_1".into(),
+            name: "Work".into(),
+            kind: mailrs_domain::LabelKind::User,
+            color: None,
+        };
+        let both = vec![(account(1), vec![label(1)]), (account(2), vec![])];
+        let only_two = vec![(account(2), vec![])];
+        let inbox = Mailbox::Standard {
+            account_id: 1,
+            which: Standard::Inbox,
+        };
+        let unread = Mailbox::Set {
+            account_id: 1,
+            set: mailrs_domain::MailSet::Unseen,
+            name: "UNREAD".into(),
+        };
+        let work = Mailbox::Label {
+            account_id: 1,
+            label_id: "Label_1".into(),
+            name: "Work".into(),
+        };
+        for mailbox in [&inbox, &unread, &work] {
+            assert!(still_there(mailbox, &both), "{mailbox:?}");
+            assert!(!still_there(mailbox, &only_two), "{mailbox:?}");
+        }
+        let unlisted = vec![(account(1), vec![]), (account(2), vec![])];
+        assert!(
+            !still_there(&work, &unlisted),
+            "a label the account dropped"
+        );
     }
 }

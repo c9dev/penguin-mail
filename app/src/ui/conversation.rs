@@ -31,12 +31,12 @@ use std::rc::{Rc, Weak};
 use crate::ui::safe_popover::{may_present, safe_popup_at};
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
-use mailrs_domain::translate::{fill, fill_plural, gettext};
+use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{Category, FlagColor, Folder, MessageMeta, Target};
 
 use super::card_place::Host as CardHost;
 use super::find::FindBar;
-use super::invitation::{self, EventCard};
+use super::invitation::EventCard;
 use super::pgp::PgpCard;
 use super::queued::QueuedCard;
 use super::translation::TranslationCard;
@@ -54,87 +54,7 @@ use mailrs_client::protection::{self};
 use mailrs_client::render::{FOLD_MS, Theme};
 use mailrs_client::toolbar::{self, Holds};
 
-pub enum Action {
-    /// The event card asked for something: an answer, or a hand-off to the
-    /// desktop calendar.
-    Invitation(invitation::Action),
-    /// The Summarize pill above the thread: ask the assistant to sum up
-    /// the conversation on screen.
-    Summarize,
-    Explain,
-    /// The read receipt card's buttons: send the receipt for the message,
-    /// or decline it.
-    Receipt {
-        message_id: String,
-        send: bool,
-    },
-    /// A button of a booking or account card.
-    Card(mailrs_client::render::cards::Act),
-    Reply(ReplyKind),
-    EditDraft,
-    Archive,
-    Trash,
-    Junk,
-    ToggleStar,
-    ToggleRead,
-    /// Mark read or unread whatever the thread is now, for the keys that
-    /// say which.
-    MarkRead,
-    MarkUnread,
-    LoadImages,
-    Unsubscribe,
-    /// Close the mailing list band, for good when the message names a
-    /// sender to remember it for.
-    HideListNotice,
-    SaveAttachment {
-        message_id: String,
-        index: usize,
-    },
-    /// Show one attachment without leaving the window.
-    PreviewAttachment {
-        message_id: String,
-        index: usize,
-    },
-    /// Write every attachment of one message into a folder.
-    SaveAllAttachments {
-        message_id: String,
-    },
-    /// Show one message as it arrived, from where it could save it as an
-    /// .eml file: the way out for a body the page could not draw.
-    ViewSource {
-        message_id: String,
-    },
-    Mailto(String),
-    /// The card for one sender, asked for by clicking their name.
-    ShowContact(String),
-    /// The menu for one message of the thread, asked for by a right click
-    /// or the Menu key. The point is where the pointer was, in the web
-    /// view's own coordinates.
-    MessageMenu {
-        message_id: String,
-        x: f64,
-        y: f64,
-    },
-    /// A web link the reader clicked in a message body.
-    OpenLink(String),
-    /// The menu for a web or mail link in a message body, asked for by a
-    /// right click or the Menu key at the focused link. Carries the enclosing
-    /// `message_id` so the window can fall back to the message menu when
-    /// `href` has no usable address. The point is in the web view's own
-    /// coordinates.
-    LinkMenu {
-        message_id: String,
-        href: String,
-        x: f64,
-        y: f64,
-    },
-    /// The translation card's button: translate the open message, or turn
-    /// the translation it already has over.
-    Translate,
-    /// The translation card's Never Translate: stop offering to translate
-    /// messages in this language, by its code.
-    NeverTranslate(&'static str),
-}
+pub use mailrs_client::press::action::Action;
 
 /// The one script the page carries of its own accord. WebKit injects it
 /// after each load, so it outlives the redraws a thread goes through.
@@ -1374,15 +1294,9 @@ impl ConversationView {
         self.buttons.junk.set_icon_name(junk_icon);
         self.buttons.junk.set_tooltip_text(Some(&junk_tip));
         name_with_shortcut(&self.buttons.junk, &junk_tip);
-        let trash = match folder {
-            Some(Folder::Trash) => gettext("Delete Forever"),
-            _ => gettext("Move to Trash"),
-        };
+        let words = mailrs_client::press::gates::words_in(folder, Default::default());
+        let (trash, junk) = (words.trash, words.junk);
         self.many_trash.set_label(&trash);
-        let junk = match folder {
-            Some(Folder::Junk) => gettext("Not Junk"),
-            _ => gettext("Junk"),
-        };
         self.many_junk.set_label(&junk);
         // The section is built again rather than edited in place, because
         // the trash item comes and goes and would move the junk item.
@@ -1423,48 +1337,14 @@ impl ConversationView {
 
     /// The page for a multiple selection. `any_unread`, `all_starred`, and
     /// `all_muted` decide what the read, star, and mute buttons do.
-    pub fn show_many(
-        &self,
-        count: usize,
-        threaded: bool,
-        any_unread: bool,
-        all_starred: bool,
-        all_muted: bool,
-    ) {
-        self.many_read.set_label(&if any_unread {
-            gettext("Mark as Read")
-        } else {
-            gettext("Mark as Unread")
-        });
-        self.many_star.set_label(&if all_starred {
-            gettext("Unflag")
-        } else {
-            gettext("Flag")
-        });
-        self.many_mute.set_label(&if all_muted {
-            gettext("Unmute")
-        } else {
-            gettext("Mute")
-        });
+    pub fn show_many(&self, many: &mailrs_client::listing::selected::Many) {
+        self.many_read.set_label(&many.read_title);
+        self.many_star.set_label(&many.flag_title);
+        self.many_mute.set_label(&many.mute_title);
         self.find.close();
         *self.open.borrow_mut() = None;
         self.refuse_held();
-        let values = [("count", count.to_string())];
-        let values: Vec<(&str, &str)> = values.iter().map(|(k, v)| (*k, v.as_str())).collect();
-        self.many.set_title(&match threaded {
-            true => fill_plural(
-                "{count} Conversation Selected",
-                "{count} Conversations Selected",
-                count,
-                &values,
-            ),
-            false => fill_plural(
-                "{count} Message Selected",
-                "{count} Messages Selected",
-                count,
-                &values,
-            ),
-        });
+        self.many.set_title(&many.title);
         self.stack.set_visible_child_name("many");
         self.banner.set_revealed(false);
         self.list_banner.set_reveal_child(false);

@@ -23,7 +23,7 @@ use mailrs_sync::TriageAction;
 use super::MainWindow;
 use super::message_menu::message_of;
 use super::press::{Button, Press, Scope};
-use super::reach::Reach;
+use mailrs_client::press::reach::Reach;
 use super::{move_choice, shown_name};
 use crate::ui::Mailbox;
 use crate::ui::conversation::ConversationView;

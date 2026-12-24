@@ -7,7 +7,7 @@
 //! holds the counters that sort this out: a generation that each first
 //! page starts, whether more rows follow, whether a page is on its way,
 //! and the threads waiting for the coalescing timer. The run
-//! (`ui::window::listing`) feeds it events, carries out what it answers,
+//! (`listing`) feeds it events, carries out what it answers,
 //! and hands every answer back through it, so a stale one is dropped here
 //! and nowhere else.
 //!

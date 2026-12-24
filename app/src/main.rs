@@ -11,7 +11,6 @@ mod app;
 mod autostart;
 #[cfg(target_os = "macos")]
 mod bundle;
-mod certificate;
 mod clock_format;
 #[cfg(all(target_os = "macos", debug_assertions))]
 mod drive;

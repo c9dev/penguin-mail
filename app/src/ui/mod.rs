@@ -36,14 +36,12 @@ pub mod ics_file;
 pub mod invitation;
 pub mod key_import;
 pub mod link_preview;
-pub mod list_feed;
 #[cfg(any(target_os = "macos", test))]
 mod mac_text_keys;
 #[cfg(target_os = "macos")]
 pub use mac_text_keys::install as mac_text_keys_install;
 pub mod manage_folders;
 pub mod message_actions;
-pub mod moving;
 pub mod narrow_header;
 pub mod notices;
 pub mod own_project;

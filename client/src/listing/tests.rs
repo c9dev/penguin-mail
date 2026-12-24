@@ -6,12 +6,11 @@ use std::sync::Arc;
 
 use futures::{pin_mut, poll};
 use mailrs_domain::{Folder, Target};
-use mailrs_sync::{BackendError, Listing, PAGE, SyncError};
+use mailrs_sync::mailbox::Standard;
+use mailrs_sync::{BackendError, Listing, Mailbox, PAGE, SyncError};
 
 use super::fake::{Call, Fake, row};
-use crate::ui::window::Reveal;
-use crate::ui::window::on_screen::OnScreen;
-use crate::ui::{Mailbox, Standard};
+use super::on_screen::{OnScreen, Reveal};
 
 fn inbox() -> Mailbox {
     Mailbox::Unified(Standard::Inbox)

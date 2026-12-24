@@ -31,22 +31,23 @@ use super::sidebar::Sidebar;
 use super::thread_list::{Picked, ThreadList};
 use super::{Mailbox, welcome};
 use crate::app::{App, Signature};
-use aftermath::Cause;
 use futures::FutureExt;
 use futures::future::{LocalBoxFuture, Shared};
-use listing::ListingRun;
 use mailrs_client::assistant::ToolRequest;
 use mailrs_client::compose::{self, ReplyKind};
 use mailrs_client::core::Core;
+use mailrs_client::listing::ListingRun;
+use mailrs_client::listing::on_screen::{self, OnScreen, Redraw, Reveal};
 use mailrs_client::offered::Filing;
 use mailrs_client::open_thread::{BodyState, OpenThread};
 use mailrs_client::permission::{Occasion, Permission};
+use mailrs_client::press::aftermath::{Cause, covers, leaves};
+use mailrs_client::press::reach::Reach;
+use mailrs_client::press::triage;
+use mailrs_client::press::{self, Press, PressEffects, Pressed, Question};
 use mailrs_client::settings::{Change, Effect, Settings};
 use mailrs_client::tasks::from_mail::FromMail;
 use mailrs_client::unread::Counted;
-use on_screen::{OnScreen, Redraw};
-use press::{Press, PressEffects, Pressed, Question};
-use reach::Reach;
 
 mod across;
 mod aftermath;
@@ -73,17 +74,14 @@ mod images;
 mod in_flight;
 mod invitation;
 mod link_menu;
-mod listing;
 mod loose;
 mod message_actions;
 mod message_menu;
 mod notice;
-mod on_screen;
 mod organize;
 mod outbox;
 mod pgp;
 mod pictures;
-mod press;
 pub(super) mod previews;
 mod reach;
 mod read_folder;
@@ -103,7 +101,6 @@ mod storage;
 mod thread;
 mod translation;
 mod trash;
-mod triage;
 mod undo_send;
 
 pub use notice::Notice;
@@ -121,15 +118,6 @@ enum Reload {
     No,
 }
 
-/// What to do with a thread opened from outside the window.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Reveal {
-    /// Show it.
-    Read,
-    /// Show it and answer its newest message.
-    Reply,
-}
-
 type AccountAction = Box<dyn Fn(&Rc<MainWindow>, Account)>;
 
 pub struct MainWindow {
@@ -141,6 +129,7 @@ pub struct MainWindow {
     /// Mail actions still on their way to the server: the rows they took
     /// out of the list and the toast that speaks for them.
     in_flight: in_flight::InFlight,
+    toast_on_screen: in_flight::ToastOnScreen,
     /// Every notice that is up: what the bell, its popover and the urgent
     /// cards over the list show.
     notices: RefCell<notices::Items>,
@@ -303,85 +292,17 @@ pub(crate) fn track_dark_class(window: &adw::Window) {
     });
 }
 
-/// The toast after erasing.
-fn deleted_forever_message(count: usize, threaded: bool) -> String {
-    let number = count.to_string();
-    let values = [("count", number.as_str())];
-    match (threaded, count) {
-        (_, 1) => gettext("Deleted forever"),
-        (true, _) => fill_plural(
-            "Deleted {count} conversation forever",
-            "Deleted {count} conversations forever",
-            count,
-            &values,
-        ),
-        (false, _) => fill_plural(
-            "Deleted {count} message forever",
-            "Deleted {count} messages forever",
-            count,
-            &values,
-        ),
-    }
-}
+use mailrs_client::filing::picker::{Mark, filing_choice, label_row_name, move_choice, shown_name};
 
-/// What a row of the label popover says. The tick beside the name is the
-/// only sign that a label is already on the mail, so the name carries it.
-fn label_row_name(label: &str, applied: bool) -> String {
-    let shown = shown_name(label);
+/// The mark of a row that is on the mail, or not.
+fn mark(applied: bool) -> Mark {
     match applied {
-        true => fill(&gettext("{label}, on this mail"), &[("label", &shown)]),
-        false => shown,
+        true => Mark::On,
+        false => Mark::Off,
     }
 }
 
-/// A nested label's name as the picker shows it, `Work › Tax` for
-/// `Work/Tax`.
-fn shown_name(label: &str) -> String {
-    label.replace('/', " › ")
-}
-
-/// What choosing a row of the label picker does. On an account that files
-/// in folders a message sits in one folder, so a row moves it there and
-/// the toast names it as `name`; with labels a row puts its label on, or
-/// takes it off when `applied`.
-fn filing_choice(filing: Filing, id: &str, name: &str, applied: bool) -> Press {
-    match filing {
-        Filing::Folders => Press::Move {
-            folder: id.to_string(),
-            name: name.to_string(),
-        },
-        Filing::Labels if applied => Press::Label(TriageAction::RemoveLabel(id.to_string())),
-        Filing::Labels => Press::Label(TriageAction::AddLabel(id.to_string())),
-    }
-}
-
-/// What choosing a row does when the picker was opened as Move to: on a
-/// label account a row not yet on the mail puts it there and takes the
-/// mail out of the mailbox it is shown in, as a drop onto that label does.
-fn move_choice(
-    filing: Filing,
-    account_id: AccountId,
-    id: &str,
-    name: &str,
-    applied: bool,
-) -> Press {
-    match filing {
-        Filing::Labels if !applied => Press::Drop(Mailbox::Label {
-            account_id,
-            label_id: id.to_string(),
-            name: name.to_string(),
-        }),
-        _ => filing_choice(filing, id, name, applied),
-    }
-}
-
-/// The toast after adding or removing a VIP.
-fn vip_message(added: bool, who: &str) -> String {
-    match added {
-        true => fill(&gettext("Added {person} to VIPs"), &[("person", who)]),
-        false => fill(&gettext("Removed {person} from VIPs"), &[("person", who)]),
-    }
-}
+use mailrs_client::press::words::{deleted_forever as deleted_forever_message, vip_changed as vip_message};
 
 /// What a mailbox that would not load says.
 fn load_failed(err: &impl std::fmt::Display) -> String {
@@ -412,141 +333,6 @@ const RELEASES: &str = "https://github.com/c9dev/penguin-mail/releases";
 /// a label called "R&D" would otherwise show nothing at all.
 pub(crate) fn toast_title(text: &str) -> glib::GString {
     glib::markup_escape_text(text)
-}
-
-/// The toast line when archiving made the account's Archive folder,
-/// because its server had none.
-fn archive_made_line(provider: &str, name: &str) -> String {
-    fill(
-        &gettext("Made a folder called “{name}” on {provider} for archived mail"),
-        &[("name", name), ("provider", provider)],
-    )
-}
-
-/// The colour a flag toast names.
-fn flagged_message(color: mailrs_domain::FlagColor) -> String {
-    use mailrs_domain::FlagColor;
-    match color {
-        FlagColor::Red => gettext("Flagged red"),
-        FlagColor::Orange => gettext("Flagged orange"),
-        FlagColor::Yellow => gettext("Flagged yellow"),
-        FlagColor::Green => gettext("Flagged green"),
-        FlagColor::Blue => gettext("Flagged blue"),
-        FlagColor::Purple => gettext("Flagged purple"),
-        FlagColor::Gray => gettext("Flagged gray"),
-    }
-}
-
-/// The toast after an action, or `None` when the change speaks for itself.
-fn done_message(action: &MailAction, count: usize, threaded: bool) -> Option<String> {
-    let number = count.to_string();
-    let values = [("count", number.as_str())];
-    let action = match action {
-        MailAction::Triage(action) => action,
-        MailAction::Flag(color) => return color.map(flagged_message),
-        MailAction::Label { .. } => return Some(gettext("Labels changed")),
-        MailAction::Mute { muted } => {
-            return Some(match (*muted, count > 1, threaded) {
-                (true, false, _) => gettext("Muted"),
-                (false, false, _) => gettext("Unmuted"),
-                (true, true, true) => fill_plural(
-                    "Muted {count} conversation",
-                    "Muted {count} conversations",
-                    count,
-                    &values,
-                ),
-                (true, true, false) => fill_plural(
-                    "Muted {count} message",
-                    "Muted {count} messages",
-                    count,
-                    &values,
-                ),
-                (false, true, true) => fill_plural(
-                    "Unmuted {count} conversation",
-                    "Unmuted {count} conversations",
-                    count,
-                    &values,
-                ),
-                (false, true, false) => fill_plural(
-                    "Unmuted {count} message",
-                    "Unmuted {count} messages",
-                    count,
-                    &values,
-                ),
-            });
-        }
-        MailAction::Remind { .. } | MailAction::CancelReminder => return None,
-        // The drop's own words name the mailbox it carried the mail to.
-        MailAction::MoveTo { .. } => return None,
-        MailAction::DismissFollowUp => {
-            return Some(fill_plural(
-                "Dismissed {count} follow-up",
-                "Dismissed {count} follow-ups",
-                count,
-                &values,
-            ));
-        }
-    };
-    let many = count > 1;
-    Some(match (action, many, threaded) {
-        (TriageAction::Archive, false, _) => gettext("Archived"),
-        (TriageAction::Archive, true, true) => fill_plural(
-            "Archived {count} conversation",
-            "Archived {count} conversations",
-            count,
-            &values,
-        ),
-        (TriageAction::Archive, true, false) => fill_plural(
-            "Archived {count} message",
-            "Archived {count} messages",
-            count,
-            &values,
-        ),
-        (TriageAction::Trash, false, _) => gettext("Moved to Trash"),
-        (TriageAction::Trash, true, true) => fill_plural(
-            "Moved {count} conversation to Trash",
-            "Moved {count} conversations to Trash",
-            count,
-            &values,
-        ),
-        (TriageAction::Trash, true, false) => fill_plural(
-            "Moved {count} message to Trash",
-            "Moved {count} messages to Trash",
-            count,
-            &values,
-        ),
-        (TriageAction::Junk, false, _) => gettext("Marked as junk"),
-        (TriageAction::Junk, true, true) => fill_plural(
-            "Marked {count} conversation as junk",
-            "Marked {count} conversations as junk",
-            count,
-            &values,
-        ),
-        (TriageAction::Junk, true, false) => fill_plural(
-            "Marked {count} message as junk",
-            "Marked {count} messages as junk",
-            count,
-            &values,
-        ),
-        (TriageAction::Untrash | TriageAction::NotJunk, false, _) => gettext("Moved to the Inbox"),
-        (TriageAction::Untrash | TriageAction::NotJunk, true, true) => fill_plural(
-            "Moved {count} conversation to the Inbox",
-            "Moved {count} conversations to the Inbox",
-            count,
-            &values,
-        ),
-        (TriageAction::Untrash | TriageAction::NotJunk, true, false) => fill_plural(
-            "Moved {count} message to the Inbox",
-            "Moved {count} messages to the Inbox",
-            count,
-            &values,
-        ),
-        (
-            TriageAction::AddLabel(_) | TriageAction::RemoveLabel(_) | TriageAction::Relabel { .. },
-            ..,
-        ) => gettext("Labels changed"),
-        _ => return None,
-    })
 }
 
 /// The first monitor's size in logical pixels, which a remembered window
@@ -1201,6 +987,7 @@ impl MainWindow {
                 core: Rc::clone(&app.core),
                 toasts,
                 in_flight: in_flight::InFlight::default(),
+                toast_on_screen: in_flight::ToastOnScreen::default(),
                 notices: RefCell::default(),
                 goa_banner_reads: Cell::new(0),
                 sequence: Cell::new(None),
@@ -1224,7 +1011,10 @@ impl MainWindow {
                 listing: Rc::new(ListingRun::new(
                     app.settings_with(|s| s.default_category),
                     Rc::new(searching::ListPane(weak.clone())),
-                    Rc::new(searching::CoreLists::new(Rc::clone(&app.core))),
+                    Rc::new(mailrs_client::listing::core_lists::CoreLists::new(
+                        Rc::clone(&app.core),
+                        Rc::new(crate::app::GlibClock),
+                    )),
                 )),
                 accounts_read: RefCell::new(None),
                 authorizing: Cell::new(false),
@@ -1616,8 +1406,7 @@ impl MainWindow {
             // sidebar.
             ChangeEvent::ArchiveMade { account_id, name } => {
                 if let Some(account) = self.account(*account_id) {
-                    let provider = mailrs_discover::resolved_provider_name(account.provider_name());
-                    self.toast(&archive_made_line(&provider, name));
+                    self.toast(&mailrs_client::notices::archive_made(&account, name));
                 }
             }
         }
@@ -1706,7 +1495,7 @@ impl MainWindow {
         // A label deleted elsewhere, by the assistant or in the browser,
         // leaves the window on a mailbox that is no longer there, so the
         // inbox takes over as it does for a signed-out account.
-        let still_there = still_there(&self.shown(), &data);
+        let still_there = mailrs_client::listing::on_screen::still_there(&self.shown(), &data);
         let vanished = self
             .listing
             .transition(|screen| screen.accounts_read(still_there));
@@ -2154,13 +1943,11 @@ impl MainWindow {
             // it from what the outbox kept.
             Picked::One(row) => self.open_thread(Rc::unwrap_or_clone(row)),
             Picked::Many(rows) => {
-                self.conversation.show_many(
-                    rows.len(),
-                    self.settings_with(|s| s.threading),
-                    rows.iter().any(|r| r.unread),
-                    rows.iter().all(|r| r.starred),
-                    rows.iter().all(|r| r.muted),
-                );
+                let threading = self.settings_with(|s| s.threading);
+                let summaries: Vec<mailrs_domain::ThreadSummary> =
+                    rows.iter().map(|row| (**row).clone()).collect();
+                self.conversation
+                    .show_many(&mailrs_client::listing::selected::many(&summaries, threading));
             }
             Picked::None => self.conversation.leave(),
         }
@@ -2648,9 +2435,9 @@ impl MainWindow {
             } else {
                 Vec::new()
             };
-        let leaving = aftermath::leaves(&action, &self.shown()).then(|| {
+        let leaving = leaves(&action, &self.shown()).then(|| {
             self.list
-                .retain(|row| !targets.iter().any(|target| aftermath::covers(target, row)));
+                .retain(|row| !targets.iter().any(|target| covers(target, row)));
             self.follow_selection();
             self.in_flight.leave(&targets)
         });
@@ -2790,7 +2577,7 @@ impl MainWindow {
             .css_classes(["flat"])
             .build();
         crate::ui::name(&inbox, &gettext("Move to Inbox"));
-        let into_inbox = crate::ui::moving::move_action(
+        let into_inbox = mailrs_client::moving::move_action(
             &from,
             &Mailbox::Standard {
                 account_id,
@@ -2911,7 +2698,7 @@ impl MainWindow {
                 // label is off, which says nothing out loud.
                 crate::ui::name(
                     &row,
-                    &label_row_name(&label.name, applied.contains(&label.id)),
+                    &label_row_name(&label.name, mark(applied.contains(&label.id))),
                 );
                 row
             }
@@ -3065,7 +2852,7 @@ impl MainWindow {
                 .build();
             // The tick is drawn at zero opacity when the tag is off, which
             // says nothing out loud.
-            crate::ui::name(&row, &label_row_name(&tag.name, applied.contains(&tag.id)));
+            crate::ui::name(&row, &label_row_name(&tag.name, mark(applied.contains(&tag.id))));
             list.append(&row);
         }
         let (weak, pop) = (Rc::downgrade(self), popover.clone());
@@ -5542,24 +5329,6 @@ fn follows(mailbox: &Mailbox, offers: Offers) -> Option<(AccountId, String)> {
     }
 }
 
-/// Whether `mailbox` is still there once the accounts read as `data`. A
-/// mailbox of one account goes with that account, and a label goes when
-/// its account no longer lists it.
-fn still_there(mailbox: &Mailbox, data: &[(Account, Vec<Label>)]) -> bool {
-    match mailbox {
-        Mailbox::Label {
-            account_id,
-            label_id,
-            ..
-        } => data
-            .iter()
-            .any(|(a, labels)| a.id == *account_id && labels.iter().any(|l| &l.id == label_id)),
-        _ => mailbox
-            .account()
-            .is_none_or(|id| data.iter().any(|(a, _)| a.id == id)),
-    }
-}
-
 /// Whether the panel is still sliding out, or open: the content has not
 /// yet got the split's whole width. A pane the content leaves less than
 /// its minimum has nothing left to ease out of, so it counts as gone.
@@ -5734,125 +5503,8 @@ mod tests {
     }
 
     #[test]
-    fn a_mailbox_of_a_removed_account_is_gone() {
-        let account = |id| Account {
-            mail_off: false,
-            id,
-            email: format!("{id}@example.com"),
-            state: AccountState::Ok,
-            provider: mailrs_domain::Provider::Gmail,
-            provider_name: None,
-        };
-        let label = |account_id| Label {
-            role: None,
-            account_id,
-            id: "Label_1".into(),
-            name: "Work".into(),
-            kind: mailrs_domain::LabelKind::User,
-            color: None,
-        };
-        let both = vec![(account(1), vec![label(1)]), (account(2), vec![])];
-        let only_two = vec![(account(2), vec![])];
-        let inbox = Mailbox::Standard {
-            account_id: 1,
-            which: super::super::Standard::Inbox,
-        };
-        let unread = Mailbox::Set {
-            account_id: 1,
-            set: mailrs_domain::MailSet::Unseen,
-            name: "UNREAD".into(),
-        };
-        let work = Mailbox::Label {
-            account_id: 1,
-            label_id: "Label_1".into(),
-            name: "Work".into(),
-        };
-        for mailbox in [&inbox, &unread, &work] {
-            assert!(still_there(mailbox, &both), "{mailbox:?}");
-            assert!(!still_there(mailbox, &only_two), "{mailbox:?}");
-        }
-        let unlisted = vec![(account(1), vec![]), (account(2), vec![])];
-        assert!(
-            !still_there(&work, &unlisted),
-            "a label the account dropped"
-        );
-    }
-
-    #[test]
-    fn a_mute_toast_counts_the_conversations_it_covers() {
-        let toast = |muted, count| done_message(&MailAction::Mute { muted }, count, true);
-        assert_eq!(toast(true, 1).as_deref(), Some("Muted"));
-        assert_eq!(toast(true, 3).as_deref(), Some("Muted 3 conversations"));
-        assert_eq!(toast(false, 1).as_deref(), Some("Unmuted"));
-        assert_eq!(toast(false, 2).as_deref(), Some("Unmuted 2 conversations"));
-    }
-
-    #[test]
     fn a_toast_shows_an_ampersand_in_a_label_name_as_written() {
         assert_eq!(toast_title("Moved to R&D"), "Moved to R&amp;D");
         assert_eq!(toast_title("Archived"), "Archived");
-    }
-
-    #[test]
-    fn the_archive_line_names_the_folder_and_the_provider() {
-        assert_eq!(
-            archive_made_line("Fastmail", "Archive"),
-            "Made a folder called “Archive” on Fastmail for archived mail"
-        );
-    }
-
-    #[test]
-    fn a_label_row_says_whether_the_mail_already_carries_it() {
-        assert_eq!(label_row_name("Receipts", false), "Receipts");
-        assert_eq!(label_row_name("Receipts", true), "Receipts, on this mail");
-        assert_eq!(label_row_name("Work/Tax", false), "Work › Tax");
-    }
-
-    #[test]
-    fn move_to_on_a_label_account_puts_the_label_on_and_leaves_the_mailbox() {
-        let label = Mailbox::Label {
-            account_id: 3,
-            label_id: "Label_5".into(),
-            name: "Receipts".into(),
-        };
-        assert_eq!(
-            move_choice(Filing::Labels, 3, "Label_5", "Receipts", false),
-            Press::Drop(label.clone())
-        );
-        let inbox = Mailbox::Standard {
-            account_id: 3,
-            which: crate::ui::Standard::Inbox,
-        };
-        assert_eq!(
-            crate::ui::moving::move_action(&inbox, &label),
-            Ok(TriageAction::Relabel {
-                add: vec![mailrs_domain::MailSet::Mailbox("Label_5".into())],
-                remove: vec![mailrs_domain::MailSet::Role(mailrs_domain::Role::Inbox)],
-            })
-        );
-        // A label the mail carries already still comes off, as in the picker.
-        assert_eq!(
-            move_choice(Filing::Labels, 3, "Label_5", "Receipts", true),
-            Press::Label(TriageAction::RemoveLabel("Label_5".into()))
-        );
-    }
-
-    #[test]
-    fn a_folder_row_moves_the_mail_and_a_label_row_toggles_the_label() {
-        assert_eq!(
-            filing_choice(Filing::Folders, "Label_5", "Receipts", false),
-            Press::Move {
-                folder: "Label_5".into(),
-                name: "Receipts".into(),
-            }
-        );
-        assert_eq!(
-            filing_choice(Filing::Labels, "Label_5", "Receipts", false),
-            Press::Label(TriageAction::AddLabel("Label_5".into()))
-        );
-        assert_eq!(
-            filing_choice(Filing::Labels, "Label_5", "Receipts", true),
-            Press::Label(TriageAction::RemoveLabel("Label_5".into()))
-        );
     }
 }

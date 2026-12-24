@@ -16,6 +16,7 @@ use std::rc::Rc;
 use crate::ui::safe_popover::safe_popup_at;
 use adw::prelude::*;
 use gtk::{gdk, gio, glib, graphene};
+use mailrs_client::press::aftermath::covers;
 use mailrs_domain::{AccountId, Target, ThreadSummary};
 
 use super::sidebar::DRAG_MAIL;
@@ -23,11 +24,14 @@ use super::thread_row::{Avatar, OpenMenu, RowButton, RowButtons, ThreadRow};
 use crate::logos::Logos;
 use crate::photos::ContactPhotos;
 use mailrs_client::diff::splice;
+use mailrs_client::listing::navigation::{Navigation, neighbour};
+use mailrs_client::seasonal::look::is_inbox_zero;
+use mailrs_client::seasonal::play::inbox_emptied;
 use mailrs_domain::translate::gettext;
 
 /// The keys that open the menu of the row with the focus, in GTK's
 /// accelerator syntax. The Keyboard Shortcuts dialog lists these.
-pub const MENU_KEYS: [&str; 2] = ["Menu", "<Shift>F10"];
+pub use mailrs_client::shortcuts::MENU_KEYS;
 
 /// What is selected in the list.
 /// The rows are the ones the list holds, shared rather than copied: a
@@ -98,10 +102,7 @@ fn with_kept(
 }
 
 fn reads_row(target: &Target, row: &ThreadSummary) -> bool {
-    row.unread
-        && target.account_id == row.account_id
-        && target.thread_id == row.id
-        && (target.message_id.is_none() || target.message_id == row.message_id)
+    row.unread && covers(target, row)
 }
 
 /// How the rows draw: preview lines, density, bold unread, bold senders,
@@ -1020,7 +1021,7 @@ impl ThreadList {
         self.empty.set_icon_name(Some(empty_icon));
         let was_empty = old.is_empty();
         let now_empty = self.rows.borrow().is_empty();
-        self.zero_inbox.set(empty_title == gettext("Inbox Zero"));
+        self.zero_inbox.set(is_inbox_zero(empty_title));
         let page = if !now_empty {
             "list"
         } else if self.season.get().is_some() && self.zero_inbox.get() {
@@ -1031,7 +1032,7 @@ impl ThreadList {
         // The burst marks the moment the inbox empties, not each refresh
         // of one that already is.
         if page == "zero"
-            && !was_empty
+            && inbox_emptied(was_empty, now_empty, self.zero_inbox.get())
             && self.stack.visible_child_name().as_deref() == Some("list")
         {
             self.zero.burst();
@@ -1510,36 +1511,6 @@ fn positions_of(rows: &[Row], keys: &HashSet<Key>) -> Vec<u32> {
         .collect()
 }
 
-/// Only movement between single rows establishes a direction. Extending a
-/// selection or refreshing the list must not reverse the person's last move.
-#[derive(Default)]
-struct Navigation {
-    position: Option<usize>,
-    backwards: bool,
-}
-
-impl Navigation {
-    fn selected(&mut self, position: Option<usize>) {
-        if let (Some(before), Some(after)) = (self.position, position)
-            && before != after
-        {
-            self.backwards = after < before;
-        }
-        self.position = position;
-    }
-}
-
-/// Chooses a row outside the removed range, preferring the navigation direction.
-fn neighbour(len: usize, first: usize, last: usize, backwards: bool) -> Option<usize> {
-    let before = first.checked_sub(1);
-    let after = (last + 1 < len).then_some(last + 1);
-    if backwards {
-        before.or(after)
-    } else {
-        after.or(before)
-    }
-}
-
 /// Whether the list header shows `subtitle`: the layout has room, it says
 /// something, and it is not the query of a search whose entry is open
 /// (`searching` holds the entry's text then).
@@ -1894,38 +1865,6 @@ mod tests {
         let found = positions_of(&rows, &keys);
         assert_eq!(found.len(), 14_800);
         assert_eq!(found.first(), Some(&200));
-    }
-
-    #[test]
-    fn the_next_row_opens_after_the_selection_or_else_the_one_before() {
-        assert_eq!(neighbour(5, 1, 2, false), Some(3));
-        assert_eq!(neighbour(5, 3, 4, false), Some(2));
-        assert_eq!(neighbour(5, 0, 4, false), None);
-        assert_eq!(neighbour(1, 0, 0, false), None);
-    }
-
-    #[test]
-    fn moving_up_prefers_the_row_before_and_falls_back_at_the_top() {
-        assert_eq!(neighbour(5, 2, 3, true), Some(1));
-        assert_eq!(neighbour(5, 0, 1, true), Some(2));
-        assert_eq!(neighbour(5, 0, 4, true), None);
-        assert_eq!(neighbour(1, 0, 0, true), None);
-    }
-
-    #[test]
-    fn navigation_tracks_moves_but_not_reselection_or_multiple_rows() {
-        let mut navigation = Navigation::default();
-        navigation.selected(Some(4));
-        assert!(!navigation.backwards);
-        navigation.selected(Some(3));
-        assert!(navigation.backwards);
-        navigation.selected(Some(3));
-        assert!(navigation.backwards);
-        navigation.selected(None);
-        navigation.selected(Some(4));
-        assert!(navigation.backwards);
-        navigation.selected(Some(5));
-        assert!(!navigation.backwards);
     }
 
     #[test]

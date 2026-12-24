@@ -26,13 +26,20 @@ use std::sync::{Arc, Weak};
 use std::time::Duration;
 
 use mailrs_domain::{AccountId, Category, Folder, Target, ThreadSummary};
-use mailrs_sync::{Changed, Listing, Loaded, Scope, Stop, View};
+use mailrs_sync::{Changed, Listing, Loaded, Mailbox, Scope, Stop, View};
 
-use super::on_screen::{OnScreen, Redraw, Revealed};
-use crate::ui::Mailbox;
-use crate::ui::list_feed::{Named, Refresh, Splice, Ticket};
-use mailrs_client::search::typing::{self, Reach, Run, Typed, Typing};
-pub(super) use mailrs_client::wanted::Answer;
+use crate::search::typing::{self, Reach, Run, Typed, Typing};
+use crate::wanted::Answer;
+use feed::{Named, Refresh, Splice, Ticket};
+use on_screen::{OnScreen, Redraw, Revealed};
+
+pub mod core_lists;
+pub mod feed;
+pub mod header;
+pub mod navigation;
+pub mod on_screen;
+pub mod row;
+pub mod selected;
 
 #[cfg(test)]
 mod fake;
@@ -40,7 +47,7 @@ mod fake;
 mod tests;
 
 /// Work the run starts on the main loop and does not wait for.
-pub(super) type Work = Pin<Box<dyn Future<Output = ()>>>;
+pub type Work = Pin<Box<dyn Future<Output = ()>>>;
 
 /// How long a burst of change events gets to end before the list catches
 /// up with it.
@@ -48,7 +55,7 @@ pub(super) const COALESCE: Duration = Duration::from_millis(150);
 
 /// What the run reads from the window and changes in it. Every read
 /// answers from what the window already holds.
-pub(super) trait Pane {
+pub trait Pane {
     /// The accounts a listing may read, in sidebar order.
     fn scope(&self) -> Scope;
     /// The settings that change what `mailbox` lists, with `category`
@@ -88,7 +95,7 @@ pub(super) trait Pane {
 }
 
 /// What the run asks of the store, the servers and the main loop.
-pub(super) trait Lists {
+pub trait Lists {
     /// Whether this mailbox is listed by the server rather than the store.
     fn is_remote(&self, mailbox: &Mailbox, _scope: &Scope) -> bool {
         mailbox.is_remote()
@@ -164,10 +171,10 @@ enum Waiting {
 /// The identity of a running account, without keeping it alive after it
 /// is removed. Tests use the identity of an in-memory account instead.
 #[derive(Clone)]
-pub(super) struct FollowAccount(Weak<dyn Send + Sync>);
+pub struct FollowAccount(Weak<dyn Send + Sync>);
 
 impl FollowAccount {
-    pub(super) fn of<T: Send + Sync + 'static>(account: Arc<T>) -> Self {
+    pub fn of<T: Send + Sync + 'static>(account: Arc<T>) -> Self {
         let account: Arc<dyn Send + Sync> = account;
         Self(Arc::downgrade(&account))
     }
@@ -232,7 +239,7 @@ struct State {
 }
 
 /// The thread list's run. See the module's comment.
-pub(super) struct ListingRun {
+pub struct ListingRun {
     state: RefCell<State>,
     pane: Rc<dyn Pane>,
     lists: Rc<dyn Lists>,
@@ -241,7 +248,7 @@ pub(super) struct ListingRun {
 impl ListingRun {
     /// The inbox, split into `category` when categories are on. Nothing is
     /// listed until a mailbox is shown.
-    pub(super) fn new(category: Category, pane: Rc<dyn Pane>, lists: Rc<dyn Lists>) -> ListingRun {
+    pub fn new(category: Category, pane: Rc<dyn Pane>, lists: Rc<dyn Lists>) -> ListingRun {
         ListingRun {
             state: RefCell::new(State {
                 screen: OnScreen::new(category),
@@ -259,18 +266,18 @@ impl ListingRun {
     }
 
     /// The mailbox on screen.
-    pub(super) fn mailbox(&self) -> Mailbox {
+    pub fn mailbox(&self) -> Mailbox {
         self.state.borrow().screen.mailbox().clone()
     }
 
     /// The inbox category chosen.
-    pub(super) fn category(&self) -> Category {
+    pub fn category(&self) -> Category {
         self.state.borrow().screen.category()
     }
 
     /// Makes one change to the mailbox on screen and carries out what it
     /// left stale.
-    pub(super) fn change(self: &Rc<Self>, change: impl FnOnce(&mut OnScreen) -> Option<Redraw>) {
+    pub fn change(self: &Rc<Self>, change: impl FnOnce(&mut OnScreen) -> Option<Redraw>) {
         if let Some(redraw) = self.transition(change) {
             self.carry(redraw);
         }
@@ -279,7 +286,7 @@ impl ListingRun {
     /// Makes one change to the mailbox on screen and hands back what it
     /// left stale, for a caller that has to redraw other parts first. It
     /// passes the answer to [`ListingRun::carry`].
-    pub(super) fn transition(
+    pub fn transition(
         &self,
         change: impl FnOnce(&mut OnScreen) -> Option<Redraw>,
     ) -> Option<Redraw> {
@@ -288,7 +295,7 @@ impl ListingRun {
 
     /// Redraws what a change left stale and lists the first page it asks
     /// for.
-    pub(super) fn carry(self: &Rc<Self>, redraw: Redraw) {
+    pub fn carry(self: &Rc<Self>, redraw: Redraw) {
         self.pane.redraw(&redraw);
         if let Some(ticket) = redraw.list {
             self.pane.release_kept();
@@ -298,14 +305,14 @@ impl ListingRun {
 
     /// Lists the mailbox on screen again, leaving its rows up until the
     /// new ones land.
-    pub(super) fn reload(self: &Rc<Self>) {
+    pub fn reload(self: &Rc<Self>) {
         let ticket = self.state.borrow_mut().screen.feed().reload();
         self.first_page(ticket, Waiting::KeepRows);
     }
 
     /// Lists a folder, a smart mailbox or a search, which the servers
     /// answer, again.
-    pub(super) fn reload_remote(self: &Rc<Self>) {
+    pub fn reload_remote(self: &Rc<Self>) {
         if self.lists.is_remote(&self.mailbox(), &self.pane.scope()) {
             self.reload();
         }
@@ -313,14 +320,14 @@ impl ListingRun {
 
     /// The store changed these threads. No threads means it cannot say
     /// which.
-    pub(super) fn changed(self: &Rc<Self>, threads: Vec<Named>) {
+    pub fn changed(self: &Rc<Self>, threads: Vec<Named>) {
         let coalesce = self.state.borrow_mut().screen.feed().changed(threads);
         self.coalesce(coalesce);
     }
 
     /// Something changed that re-reading single threads cannot catch,
     /// such as new mail or an action on many threads.
-    pub(super) fn everything(self: &Rc<Self>) {
+    pub fn everything(self: &Rc<Self>) {
         let coalesce = self.state.borrow_mut().screen.feed().everything();
         self.coalesce(coalesce);
     }
@@ -329,8 +336,8 @@ impl ListingRun {
     /// refresh. The feed decides whether that refresh lists the mailbox
     /// again or re-reads the named threads on their own, which keeps a
     /// change event off the 10,000-row query.
-    fn coalesce(self: &Rc<Self>, coalesce: crate::ui::list_feed::Coalesce) {
-        if coalesce == crate::ui::list_feed::Coalesce::Joined {
+    fn coalesce(self: &Rc<Self>, coalesce: feed::Coalesce) {
+        if coalesce == feed::Coalesce::Joined {
             return;
         }
         let this = Rc::clone(self);
@@ -349,7 +356,7 @@ impl ListingRun {
     /// starting after the last row on screen rather than after as many
     /// rows as the list holds, so mail that arrived or left since neither
     /// repeats a row nor skips one.
-    pub(super) fn scrolled_to_end(self: &Rc<Self>) {
+    pub fn scrolled_to_end(self: &Rc<Self>) {
         let Some(ticket) = self.state.borrow_mut().screen.feed().scrolled_to_end() else {
             return;
         };
@@ -389,7 +396,7 @@ impl ListingRun {
 
     /// Replaces the preview queue with the visible rows that still need text.
     /// Empty also stops queued work when previews are disabled or the list hides.
-    pub(super) fn previews(self: &Rc<Self>, targets: Vec<Target>) {
+    pub fn previews(self: &Rc<Self>, targets: Vec<Target>) {
         {
             let mut state = self.state.borrow_mut();
             let previews = &mut state.previews;
@@ -459,7 +466,7 @@ impl ListingRun {
 
     /// Drops the rows of `targets` that no longer belong in the folder on
     /// screen. The store cannot list these folders, so rows go one by one.
-    pub(super) fn prune(self: &Rc<Self>, targets: Vec<Target>) {
+    pub fn prune(self: &Rc<Self>, targets: Vec<Target>) {
         let mailbox = self.mailbox();
         let Some(folder) = mailbox.folder() else {
             return;
@@ -477,7 +484,7 @@ impl ListingRun {
     /// lives in the inbox, which comes on screen first; the thread is
     /// selected at once when its row can be, and otherwise once the
     /// inbox's first page lands.
-    pub(super) fn reveal(self: &Rc<Self>, thread: Revealed) {
+    pub fn reveal(self: &Rc<Self>, thread: Revealed) {
         let (redraw, now) = self.state.borrow_mut().screen.reveal(thread);
         if let Some(redraw) = redraw {
             self.carry(redraw);
@@ -489,7 +496,7 @@ impl ListingRun {
 
     /// The accounts were read again: forget what was followed for the
     /// ones that went.
-    pub(super) fn accounts_live(&self, live: &HashSet<AccountId>) {
+    pub fn accounts_live(&self, live: &HashSet<AccountId>) {
         self.state
             .borrow_mut()
             .followed
@@ -498,7 +505,7 @@ impl ListingRun {
 
     /// A refreshed folder list invalidates follows whose server names no
     /// longer exist, including an in-flight answer for a removed name.
-    pub(super) fn mailboxes_live(&self, live: &HashSet<(AccountId, String)>) {
+    pub fn mailboxes_live(&self, live: &HashSet<(AccountId, String)>) {
         self.state
             .borrow_mut()
             .followed
@@ -509,7 +516,7 @@ impl ListingRun {
 
     /// The text in the search field changed to `text`. A pause in typing
     /// runs the search; an empty field puts the mailbox back.
-    pub(super) fn typed(self: &Rc<Self>, text: &str) {
+    pub fn typed(self: &Rc<Self>, text: &str) {
         let typed = {
             let mut state = self.state.borrow_mut();
             // The answer to the old text is no longer wanted.
@@ -536,7 +543,7 @@ impl ListingRun {
 
     /// Enter in the search field, or a picked suggestion: runs `text` at
     /// once, as far as the servers.
-    pub(super) fn entered(self: &Rc<Self>, text: &str) {
+    pub fn entered(self: &Rc<Self>, text: &str) {
         let run = self.state.borrow_mut().typing.entered(text);
         if let Some(run) = run {
             self.run_search(run);
@@ -545,7 +552,7 @@ impl ListingRun {
 
     /// The search bar closed: the server search still out stops, and a
     /// search on screen gives way to the mailbox it started from.
-    pub(super) fn search_bar_closed(self: &Rc<Self>) {
+    pub fn search_bar_closed(self: &Rc<Self>) {
         let stop = {
             let mut state = self.state.borrow_mut();
             state.typing.closed();
@@ -559,7 +566,7 @@ impl ListingRun {
 
     /// Searches for `query` in the account on screen, or in every account
     /// when the mailbox spans them.
-    pub(super) fn search(self: &Rc<Self>, query: String) {
+    pub fn search(self: &Rc<Self>, query: String) {
         self.change(|screen| Some(screen.search(query)));
     }
 

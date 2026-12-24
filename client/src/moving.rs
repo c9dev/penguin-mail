@@ -6,7 +6,8 @@ use mailrs_sync::TriageAction;
 use mailrs_domain::translate::gettext;
 use mailrs_domain::{Folder, MailSet, Role};
 
-use super::{Mailbox, Standard};
+use mailrs_sync::Mailbox;
+use mailrs_sync::mailbox::Standard;
 
 /// The mail set a move takes mail out of, when leaving `mailbox` means
 /// losing one: the inbox, Muted or a person's label. Flagged, Sent and
