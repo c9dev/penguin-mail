@@ -1,10 +1,9 @@
 //! The link destination belongs to the reader's interface, outside mail's styles.
 
-use mailrs_domain::translate::gettext;
 use serde::Deserialize;
 
 use crate::web::WebView;
-use mailrs_client::link_safety::{self, Concern};
+use mailrs_client::open_thread::links;
 
 #[derive(Deserialize)]
 struct Hover {
@@ -15,28 +14,15 @@ struct Hover {
 }
 
 pub fn attach(page: &WebView) {
-    page.add_script(include_str!("link_preview.js"));
+    page.add_script(mailrs_client::open_thread::scripts::LINK_PREVIEW);
     let weak = page.downgrade();
     page.on_message("mailrsLink", move |message| {
         let (Some(page), Ok(hover)) = (weak.upgrade(), serde_json::from_str::<Hover>(message))
         else {
             return;
         };
-        let link = link_safety::inspect(&hover.href, &hover.text);
-        let answer = link.map(|link| {
-            let reason = match link.concern {
-                Some(Concern::DifferentSite) => {
-                    gettext("The displayed address points to a different site.")
-                }
-                Some(Concern::Credentials) => {
-                    gettext("This address contains a username that can disguise the destination.")
-                }
-                Some(Concern::HiddenCharacters) => {
-                    gettext("This link contains hidden or direction-changing characters.")
-                }
-                None => String::new(),
-            };
-            serde_json::json!({ "site": link.site, "address": link.address, "reason": reason })
+        let answer = links::preview(&hover.href, &hover.text).map(|link| {
+            serde_json::json!({ "site": link.site, "address": link.address, "reason": link.reason })
         });
         let reply =
             serde_json::json!({ "load": hover.load, "serial": hover.serial, "link": answer });

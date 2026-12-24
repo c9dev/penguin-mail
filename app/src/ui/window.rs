@@ -10,7 +10,7 @@ use adw::prelude::*;
 use gtk::{gio, glib};
 use mailrs_domain::translate::{fill, fill_plural, gettext, with_reason};
 use mailrs_domain::{
-    Account, AccountId, AccountState, Category, ChangeEvent, EpochMillis, Label, MessageBody,
+    Account, AccountId, AccountState, Category, ChangeEvent, EpochMillis, Label,
     Provider, RemoveSetting, Role, SignInClient, Target, ThreadSummary,
 };
 use mailrs_store::services::ServiceKind;
@@ -41,7 +41,7 @@ use mailrs_client::listing::on_screen::{self, OnScreen, Redraw, Reveal};
 use mailrs_client::offered::Filing;
 use mailrs_client::open_thread::{BodyState, OpenThread};
 use mailrs_client::permission::{Occasion, Permission};
-use mailrs_client::press::aftermath::{Cause, covers, leaves};
+use mailrs_client::press::aftermath::{Cause, covers, leaves, some_stayed};
 use mailrs_client::press::reach::Reach;
 use mailrs_client::press::triage;
 use mailrs_client::press::{self, Press, PressEffects, Pressed, Question};
@@ -104,10 +104,6 @@ mod trash;
 mod undo_send;
 
 pub use notice::Notice;
-
-/// Bodies fetched at once when a thread opens. Each one is a 5-unit Gmail
-/// call and an account may spend 250 units a second.
-pub(super) const BODY_FETCHES: usize = 10;
 
 /// Whether a refresh should list the mailbox again. Listing a folder or a
 /// search means a Gmail search for every account on screen, so the window
@@ -2077,6 +2073,7 @@ impl MainWindow {
                 vip,
             };
             let display = person.name.clone();
+            let all_mail = card.all_mail.clone();
             let window = Rc::clone(&this);
             contact_card::present(&this.window, person, move |choice| match choice {
                 contact_card::Choice::Write(to) => {
@@ -2094,7 +2091,7 @@ impl MainWindow {
                     window.toast(&vip_message(added, &display));
                 }
                 contact_card::Choice::AllMail => {
-                    window.search(format!("from:{address}"));
+                    window.search(all_mail.clone());
                 }
             });
         });
@@ -2463,7 +2460,7 @@ impl MainWindow {
                 this.ran(run, &outcome);
             }
             // What the action did not change lists again where it was.
-            if leaving.is_some() && outcome.done.len() < asked {
+            if some_stayed(leaving.is_some(), asked, &outcome) {
                 this.listing.everything();
             }
             if let Some(error) = outcome.first_error() {
@@ -2803,36 +2800,26 @@ impl MainWindow {
         follow: Option<Rc<ConversationView>>,
     ) -> gtk::Popover {
         let popover = gtk::Popover::new();
-        let accounts: HashSet<AccountId> = targets.iter().map(|t| t.account_id).collect();
-        let message = |text: &str| {
-            gtk::Label::builder()
-                .label(text)
-                .wrap(true)
-                .max_width_chars(28)
-                .margin_top(12)
-                .margin_bottom(12)
-                .margin_start(12)
-                .margin_end(12)
-                .build()
+        let accounts = targets.iter().map(|t| t.account_id).collect();
+        let listed =
+            mailrs_client::filing::picker::tags(&accounts, &|id| self.labels_of(id), &applied);
+        let tags = match listed {
+            Ok(tags) => tags,
+            Err(text) => {
+                popover.set_child(Some(
+                    &gtk::Label::builder()
+                        .label(text)
+                        .wrap(true)
+                        .max_width_chars(28)
+                        .margin_top(12)
+                        .margin_bottom(12)
+                        .margin_start(12)
+                        .margin_end(12)
+                        .build(),
+                ));
+                return popover;
+            }
         };
-        let Some(&account_id) = accounts.iter().next().filter(|_| accounts.len() == 1) else {
-            popover.set_child(Some(&message(&gettext(
-                "Select mail from one account to tag it.",
-            ))));
-            return popover;
-        };
-        let mut tags: Vec<Label> = self
-            .labels_of(account_id)
-            .into_iter()
-            .filter(|l| l.kind == mailrs_domain::LabelKind::Tag)
-            .collect();
-        tags.sort_by_key(|l| l.name.to_lowercase());
-        if tags.is_empty() {
-            popover.set_child(Some(&message(&gettext(
-                "This account has no tags yet. Make one in Outlook.",
-            ))));
-            return popover;
-        }
         let list = gtk::ListBox::builder()
             .css_classes(["navigation-sidebar"])
             .selection_mode(gtk::SelectionMode::None)
@@ -2842,7 +2829,7 @@ impl MainWindow {
             // The tick keeps its place at zero opacity when the tag is off,
             // so the dot and the name start at the same x on every row.
             let check = gtk::Image::from_icon_name("object-select-symbolic");
-            check.set_opacity(if applied.contains(&tag.id) { 1.0 } else { 0.0 });
+            check.set_opacity(if tag.mark == Mark::On { 1.0 } else { 0.0 });
             row.append(&check);
             row.append(&super::sidebar::tag_dot(tag.color.as_deref()));
             row.append(&gtk::Label::builder().label(&tag.name).xalign(0.0).build());
@@ -2852,7 +2839,7 @@ impl MainWindow {
                 .build();
             // The tick is drawn at zero opacity when the tag is off, which
             // says nothing out loud.
-            crate::ui::name(&row, &label_row_name(&tag.name, mark(applied.contains(&tag.id))));
+            crate::ui::name(&row, &tag.spoken);
             list.append(&row);
         }
         let (weak, pop) = (Rc::downgrade(self), popover.clone());
@@ -2863,12 +2850,7 @@ impl MainWindow {
             pop.popdown();
             win.press_label(
                 targets.clone(),
-                filing_choice(
-                    Filing::Labels,
-                    &tag.id,
-                    &tag.name,
-                    applied.contains(&tag.id),
-                ),
+                filing_choice(Filing::Labels, &tag.id, &tag.name, tag.mark == Mark::On),
                 follow.as_ref(),
             );
         });
@@ -5293,17 +5275,6 @@ impl mailrs_client::unread::Shows for ShownCounts {
             window.show_counts(counted);
         }
     }
-}
-
-pub(super) fn read_cached_body(
-    c: &rusqlite::Connection,
-    account_id: AccountId,
-    message_id: &str,
-) -> mailrs_store::Result<Option<MessageBody>> {
-    // Readers cannot write, so this leaves the access time alone; the body
-    // fetch that follows records the access.
-    // Keep old cached text visible while the thread run fills delivery headers.
-    mailrs_store::bodies::peek_body(c, account_id, message_id)
 }
 
 /// Whether the newest sender in `view` who is not the user is a VIP.

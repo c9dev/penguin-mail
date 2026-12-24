@@ -17,23 +17,14 @@ use super::MainWindow;
 use crate::ui::conversation::ConversationView;
 use mailrs_client::images;
 use mailrs_client::open_thread::OpenThread;
-use mailrs_client::settings::RemoteImages;
 use mailrs_domain::translate::{fill, gettext};
 
 impl MainWindow {
-    /// Whether a message from these senders may load remote images. Every
-    /// sender has to be allowed, because the page carries one policy for
-    /// the whole conversation: one unknown sender in a thread would
-    /// otherwise load on the strength of the others.
+    /// Whether a message from these senders may load remote images, by
+    /// the rule in `mailrs_client::images`.
     pub(super) fn images_allowed_for(&self, senders: &[String]) -> bool {
-        if self.settings_with(|s| s.remote_images == RemoteImages::Always) {
-            return true;
-        }
-        let list = self.image_senders.borrow();
-        !senders.is_empty()
-            && senders
-                .iter()
-                .all(|from| images::allowed(&list, Some(from.as_str())))
+        let remote = self.settings_with(|s| s.remote_images);
+        images::allowed_for(remote, &self.image_senders.borrow(), senders)
     }
 
     /// Reads the list in from the store. Called at startup and after every
@@ -52,31 +43,13 @@ impl MainWindow {
     /// images is the moment the question makes sense; the same choice
     /// stays in the More menu for anyone who lets the toast go.
     pub(super) fn load_images_once(self: &Rc<Self>, view: &Rc<ConversationView>) {
-        let Some((asked_on, senders, messages)) = view.read(|open| {
-            (
-                open.target(),
-                open.image_senders(),
-                open.messages
-                    .iter()
-                    .map(|m| m.id.clone())
-                    .collect::<Vec<_>>(),
-            )
-        }) else {
+        let Some(asked) = view.read(OpenThread::images_asked) else {
             return;
         };
         let (this, view) = (Rc::clone(self), Rc::clone(view));
         glib::spawn_future_local(async move {
-            if senders.len() > 1 {
-                let names: Vec<String> = senders
-                    .iter()
-                    .map(|sender| {
-                        if sender.is_empty() {
-                            gettext("Unknown Sender")
-                        } else {
-                            sender.clone()
-                        }
-                    })
-                    .collect();
+            if asked.senders.len() > 1 {
+                let names = images::sender_names(&asked.senders);
                 let dialog = adw::AlertDialog::builder()
                     .heading(gettext("Load Images from Multiple Senders?"))
                     .body(fill(
@@ -93,14 +66,7 @@ impl MainWindow {
                 }
             }
             // A new participant must not inherit the answer to an older question.
-            if !view.is_showing(&asked_on)
-                || !view
-                    .read(|open| {
-                        open.image_senders() == senders
-                            && open.messages.iter().map(|m| &m.id).eq(messages.iter())
-                    })
-                    .unwrap_or(false)
-            {
+            if view.read(|open| open.answers(&asked)) != Some(true) {
                 return;
             }
             view.allow_images();
@@ -118,10 +84,7 @@ impl MainWindow {
         let Some(asked_on) = view.read(|o| o.target()) else {
             return;
         };
-        let ask = fill(
-            &gettext("Always load images from {sender}?"),
-            &[("sender", &from)],
-        );
+        let ask = images::remember(&from).line;
         let toast = adw::Toast::builder()
             .title(glib::markup_escape_text(&ask))
             .button_label(gettext("Always"))
@@ -145,27 +108,20 @@ impl MainWindow {
             return;
         };
         let Some(from) = from else {
-            self.toast(&gettext("This message has no sender to remember."));
+            self.toast(&images::no_sender_line());
             return;
         };
+        let offer = images::remember(&from);
         let dialog = adw::AlertDialog::builder()
-            .heading(gettext("Always Load Images?"))
-            .body(gettext(
-                "Loading a remote image tells the sender when you opened their mail.",
-            ))
+            .heading(&offer.heading)
+            .body(&offer.body)
             .build();
         dialog.add_response("cancel", &gettext("Cancel"));
-        dialog.add_response(
-            "address",
-            &fill(&gettext("From {sender}"), &[("sender", &from)]),
-        );
-        let domain = images::domain_of(&from).map(str::to_string);
-        if let Some(domain) = &domain {
-            dialog.add_response(
-                "domain",
-                &fill(&gettext("From Anyone at {domain}"), &[("domain", domain)]),
-            );
+        dialog.add_response("address", &offer.from_sender);
+        if let Some(title) = &offer.from_domain {
+            dialog.add_response("domain", title);
         }
+        let domain = offer.domain;
         dialog.set_default_response(Some("address"));
         dialog.set_close_response("cancel");
 
@@ -215,17 +171,7 @@ impl MainWindow {
                 {
                     view.allow_images();
                 }
-                self.toast(&if whole_domain {
-                    fill(
-                        &gettext("Images from anyone at {domain} will load from now on"),
-                        &[("domain", &sender)],
-                    )
-                } else {
-                    fill(
-                        &gettext("Images from {sender} will load from now on"),
-                        &[("sender", &sender)],
-                    )
-                });
+                self.toast(&images::remembered_line(&sender, whole_domain));
             }
             Err(err) => self.failed(&gettext("Could not remember that sender: {reason}"), &err),
         }

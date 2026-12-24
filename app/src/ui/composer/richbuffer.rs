@@ -1466,7 +1466,7 @@ mod tests {
     /// to the script that stops matching them shows up here rather than
     /// on somebody's newsletter.
     fn an_unsubscribe_page_reads_back_as_its_fixture() {
-        use crate::unsubscribe_page::{PageBrowser, Waits};
+        use crate::unsubscribe_page::Waits;
         use mailrs_client::unsubscribe_page::{
             Browser, Outcome, PageForm, Pick, finish, pick, prepare, says_done,
         };
@@ -1517,7 +1517,7 @@ mod tests {
         // second look) would only make the check slow. late_answer.html
         // answers between the first look and the second, as with the
         // real ones.
-        let browser = PageBrowser::with_waits(Waits {
+        let browser = crate::unsubscribe_page::page_browser_with(Waits {
             settle: Duration::from_millis(100),
             again: Duration::from_millis(400),
         });

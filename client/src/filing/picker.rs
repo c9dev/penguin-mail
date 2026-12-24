@@ -1,11 +1,11 @@
 //! The label and folder picker: which rows it lists for the mail it acts
 //! on, how each is marked, what choosing one does and how typing narrows
-//! the list. The GTK popover and the Mac app draw what this decides.
+//! the list.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashSet};
 
 use mailrs_domain::translate::{fill, gettext};
-use mailrs_domain::{AccountId, Label};
+use mailrs_domain::{AccountId, Label, LabelKind};
 use mailrs_sync::{Mailbox, TriageAction};
 
 use crate::offered::Filing;
@@ -20,6 +20,18 @@ pub const MOST_FOUND: usize = 50;
 pub enum Mark {
     On,
     Off,
+}
+
+/// One row of the Tags picker.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PickRow {
+    pub id: String,
+    pub name: String,
+    /// What a screen reader says: the name, and whether the mail has it.
+    pub spoken: String,
+    pub mark: Mark,
+    /// The color of the dot beside the name.
+    pub color: Option<String>,
 }
 
 /// A label's name as the picker shows it, `Work › Tax` for `Work/Tax`.
@@ -93,10 +105,47 @@ pub fn name_matches(name: &str, query: &str) -> bool {
     name.to_lowercase().contains(&query.trim().to_lowercase())
 }
 
+/// The rows of the Tags picker for mail from `accounts`, with the tags in
+/// `applied` marked, or why there is nothing to pick. Tags are an Outlook
+/// account's colored categories: one goes on or comes off, and none is made
+/// here, since Outlook makes them.
+pub fn tags(
+    accounts: &BTreeSet<AccountId>,
+    labels: &dyn Fn(AccountId) -> Vec<Label>,
+    applied: &HashSet<String>,
+) -> Result<Vec<PickRow>, String> {
+    let mut accounts = accounts.iter();
+    let (Some(&account), None) = (accounts.next(), accounts.next()) else {
+        return Err(gettext("Select mail from one account to tag it."));
+    };
+    let mut tags: Vec<Label> = labels(account)
+        .into_iter()
+        .filter(|l| l.kind == LabelKind::Tag)
+        .collect();
+    if tags.is_empty() {
+        return Err(gettext("This account has no tags yet. Make one in Outlook."));
+    }
+    tags.sort_by_key(|l| l.name.to_lowercase());
+    Ok(tags
+        .into_iter()
+        .map(|tag| {
+            let mark = match applied.contains(&tag.id) {
+                true => Mark::On,
+                false => Mark::Off,
+            };
+            PickRow {
+                spoken: label_row_name(&tag.name, mark),
+                name: tag.name,
+                id: tag.id,
+                mark,
+                color: tag.color,
+            }
+        })
+        .collect())
+}
+
 #[cfg(test)]
 mod tests {
-    use mailrs_domain::LabelKind;
-
     use super::*;
 
     fn label(id: &str) -> Label {
@@ -204,5 +253,30 @@ mod tests {
         let found = picked(&labels, &BTreeSet::new(), "work");
         let ids: Vec<_> = found.iter().map(|l| l.id.as_str()).collect();
         assert_eq!(ids, ["Work/Tax", "Workshop"]);
+    }
+
+    #[test]
+    fn the_tag_picker_lists_one_accounts_tags_by_name_and_marks_those_on_the_mail() {
+        let tag = |id: &str| Label {
+            kind: LabelKind::Tag,
+            ..label(id)
+        };
+        let labels = |account: AccountId| match account {
+            1 => vec![tag("Travel"), label("Folder"), tag("family")],
+            _ => Vec::new(),
+        };
+        let applied = HashSet::from(["Travel".to_string()]);
+        let rows = tags(&BTreeSet::from([1]), &labels, &applied).unwrap();
+        let shown: Vec<_> = rows.iter().map(|r| (r.name.as_str(), r.mark)).collect();
+        assert_eq!(shown, [("family", Mark::Off), ("Travel", Mark::On)]);
+        assert_eq!(rows[1].spoken, "Travel, on this mail");
+        assert_eq!(
+            tags(&BTreeSet::from([1, 2]), &labels, &applied),
+            Err("Select mail from one account to tag it.".to_string())
+        );
+        assert_eq!(
+            tags(&BTreeSet::from([2]), &labels, &applied),
+            Err("This account has no tags yet. Make one in Outlook.".to_string())
+        );
     }
 }

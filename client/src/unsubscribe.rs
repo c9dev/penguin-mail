@@ -13,6 +13,8 @@ use mailrs_domain::translate::{fill, fill_plural, gettext};
 
 use crate::unsubscribe_page::{Outcome, Prepared, Step};
 
+pub mod run;
+
 /// Where the mail asking a list to let go stands once the outbox has
 /// taken it. A list hears nothing until the mail leaves, so only `Sent`
 /// counts as unsubscribed.
