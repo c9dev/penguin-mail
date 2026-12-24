@@ -698,10 +698,8 @@ impl SettingsHandle {
                     engines,
                     owned.updates.can_check(),
                 );
-                let missing = panes::titles_not_on_mac(&[pane::reading(&settings)]);
                 find(&all, &query)
                     .into_iter()
-                    .filter(|hit| !(hit.place == Place::Reading && missing.contains(&hit.title)))
                     .map(|hit| SettingsHit {
                         pane: match hit.place {
                             Place::Accounts => PaneKind::Accounts,

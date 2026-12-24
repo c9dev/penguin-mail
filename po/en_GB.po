@@ -5461,14 +5461,6 @@ msgstr "Search (/)"
 msgid "Search mail"
 msgstr "Search mail"
 
-#: app/src/ui/thread_list/pull.rs:76 app/src/ui/thread_list/pull.rs:128
-msgid "Pull to check for mail"
-msgstr "Pull to check for mail"
-
-#: app/src/ui/thread_list/pull.rs:126 app/src/ui/window/shortcuts.rs:272
-msgid "Checking for mail"
-msgstr "Checking for mail"
-
 #: app/src/ui/thread_list/sort.rs:58
 msgid "Sort By"
 msgstr "Sort By"
@@ -6111,6 +6103,10 @@ msgstr "The app is closing."
 #: app/src/ui/window/senders.rs:164
 msgid "Open Page"
 msgstr "Open Page"
+
+#: app/src/ui/window/shortcuts.rs:272
+msgid "Checking for mail"
+msgstr "Checking for mail"
 
 #: app/src/ui/window/shortcuts.rs:413
 msgid "Link copied without trackers"
@@ -13116,6 +13112,10 @@ msgstr "Draft not saved: {reason}"
 msgid "Draft not saved. An encrypted message waits in Drafts encrypted to your own key, and this computer holds no key or certificate for {address}."
 msgstr "Draft not saved. An encrypted message waits in Drafts encrypted to your own key, and this computer holds no key or certificate for {address}."
 
+#: client/src/pull.rs:65
+msgid "Pull to check for mail"
+msgstr "Pull to check for mail"
+
 #: client/src/queued.rs:46
 msgid "This message has not been sent"
 msgstr "This message has not been sent"
@@ -15844,63 +15844,63 @@ msgstr "Manage in Settings"
 msgid "Go"
 msgstr "Go"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:171
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:174
 msgid "Bcc Address Field"
 msgstr "Bcc Address Field"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:174
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:176
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:177
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:179
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:180
 msgid "Header Fields"
 msgstr "Header Fields"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:182
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:185
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
 msgid "Bold"
 msgstr "Bold"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:183
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:186
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:22
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
 msgid "Italic"
 msgstr "Italic"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:214
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:216
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:217
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:219
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:220
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:37
 msgid "Bulleted List"
 msgstr "Bulleted List"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:221
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:223
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:224
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:226
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:227
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:38
 msgid "Numbered List"
 msgstr "Numbered List"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:232
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:235
 msgid "To:"
 msgstr "To:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:245
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:248
 msgid "Cc:"
 msgstr "Cc:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:249
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:252
 msgid "Bcc:"
 msgstr "Bcc:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:253
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:256
 msgid "Subject:"
 msgstr "Subject:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:258
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:261
 msgid "From:"
 msgstr "From:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:339
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:342
 msgid "Remove Link"
 msgstr "Remove Link"
 

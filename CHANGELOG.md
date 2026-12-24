@@ -10,6 +10,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - The Mac app looks for a new release once a day and says when one is out. Install in the About window downloads and checks it, and Restart to Update puts it in. The switch for the daily check is under Settings > Sync.
 - The Mac app can show an icon in the menu bar with your unread mail and the next event. Turn on Menu Bar Icon under Settings > Sync.
 - The Mac app can start at login, and with the icon in the menu bar it opens no window then. Turn on Start at Login under Settings > Sync.
+- In the Mac app, pull slowly past the top of the message list with a touchpad to check for mail. Turn on Pull to Check for Mail under Settings > Reading, as in the Linux app.
 - The Mac app has a Mailbox menu: Command-1 to 9 open the first nine mailboxes of the sidebar.
 - The Mac app has Seasonal Touches: for a few days around Christmas, New Year, Lunar New Year, Valentine's Day, Easter and Halloween, a dressed-up penguin sits on the next event in the sidebar, the empty reading pane and an empty inbox show a holiday scene, the accent takes the season's color, and a greeting appears on the first day. Settings > Appearance turns it off, keeps your own accent, stops the movement, or switches off single holidays.
 - On macOS 26 and later, Penguin Mail is a native Mac app. Macs on macOS 14 and 15 keep the GTK app, now named Penguin Mail (Legacy).

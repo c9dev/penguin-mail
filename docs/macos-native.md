@@ -102,6 +102,10 @@ so. Opening the same file twice gives it a fresh window and closes the old
 one. An attached `.eml` opens the same way. The logic is in
 `client::{mail_file,calendar_file}`.
 
+A slow touchpad pull past the top of the message list checks for mail when
+Settings > Reading has Pull to Check for Mail on. `client::pull` holds the
+rule for both apps; `PullWatcher` hands it the list's scrolling.
+
 The storage warnings of the GTK app show over the message list: one line per
 account near its limit, with Review Storage (it opens Settings on that
 account) and Hide Until Next Launch. Rust works out the lines
@@ -479,8 +483,6 @@ the system's own way of doing each.
 - **The AppImage's own files** (`client/src/appimage.rs`) and the banner
   above the panes with its update log. The Mac's About window has the steps
   and says why an install failed.
-- **Pull to check for mail** (`ui/thread_list/pull.rs`). A Mac has Check for
-  Mail, Command-Shift-N.
 
 ## Follow-ups
 

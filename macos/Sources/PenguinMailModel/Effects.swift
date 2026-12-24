@@ -59,7 +59,7 @@ extension MainModel {
     public static func handling(_ kind: EffectKind) -> EffectHandling {
         switch kind {
         case .listShape, .bookings: .steps([.look, .relist])
-        case .pullToRefresh: .elsewhere("The Mac list has no pull to refresh.")
+        case .pullToRefresh: .steps([.look])
         case .accounts: .elsewhere("AccountsChanged reads the sidebar.")
         case .rowColors: .steps([.look])
         case .rowAppearance: .steps([.look, .faces])

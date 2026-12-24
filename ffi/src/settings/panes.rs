@@ -66,36 +66,14 @@ impl From<pane::Row> for PaneRow {
     }
 }
 
-/// Rows the GTK app has that the Mac app goes without, as
-/// docs/macos-native.md decides: a list pulled past its top is a GTK
-/// gesture, and a Mac checks for mail from the menu and the toolbar.
-pub(crate) const NOT_ON_MAC: &[&str] = &["pull-to-refresh"];
-
 pub(crate) fn groups(groups: Vec<pane::Group>) -> Vec<PaneGroup> {
     groups
         .into_iter()
         .map(|g| PaneGroup {
             title: g.title,
             description: g.description,
-            rows: g
-                .rows
-                .into_iter()
-                .filter(|row| !NOT_ON_MAC.contains(&row.key()))
-                .map(PaneRow::from)
-                .collect(),
+            rows: g.rows.into_iter().map(PaneRow::from).collect(),
         })
-        .collect()
-}
-
-/// The titles of the rows [`NOT_ON_MAC`] leaves out, which a search must
-/// not offer either.
-pub(crate) fn titles_not_on_mac(panes: &[Vec<pane::Group>]) -> Vec<String> {
-    panes
-        .iter()
-        .flatten()
-        .flat_map(|g| &g.rows)
-        .filter(|row| NOT_ON_MAC.contains(&row.key()))
-        .map(|row| row.title().to_string())
         .collect()
 }
 

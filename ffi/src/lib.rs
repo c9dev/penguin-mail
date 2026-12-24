@@ -45,6 +45,7 @@ mod organize;
 mod owner;
 mod protection;
 mod protection_settings;
+mod pull;
 mod queued;
 mod recipients;
 mod relay;
@@ -199,6 +200,7 @@ pub use organize::{ManageFoldersHold, OrganizeHold};
 pub use protection::KeysHold;
 pub use protection::{ProtectionData, ProtectionShield};
 pub use protection_settings::ProtectionSettingsData;
+pub use pull::{PullData, PullGesture};
 pub use queued::{CancelData, QueuedButtonData, QueuedButtonKind, QueuedCardData};
 pub use recipients::{
     ChipData, MoveData, OfferEndData, OfferTimes, RecipientField, RecipientSuggestion,

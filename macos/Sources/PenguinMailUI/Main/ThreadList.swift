@@ -62,6 +62,11 @@ struct ThreadList: View {
                 EmptyView()
             }
         }
+        // Under the header, over the rows, as the pull goes on.
+        .overlay(alignment: .top) {
+            if let pull = model.pull.shown { PullIndicator(pull: pull) }
+        }
+        .background { PullWatcher(pull: model.pull, enabled: model.listLook?.pullToCheck == true) }
         .safeAreaInset(edge: .top, spacing: 0) {
             // The subtitle, filter and sort, then one line per account that
             // needs the person and the button that acts on it. Rust words

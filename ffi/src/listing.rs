@@ -498,6 +498,8 @@ pub struct ListLookData {
     pub palette: Vec<String>,
     /// The order the person chose.
     pub sort: SortData,
+    /// A pull past the top of the list checks for mail.
+    pub pull_to_check: bool,
 }
 
 #[uniffi::export]
@@ -517,6 +519,7 @@ impl PenguinMail {
                     bold_unread: settings.bold_unread,
                     bold_senders: settings.bold_senders,
                     one_at_a_time: settings.list_layout == ListLayout::FullWidth,
+                    pull_to_check: settings.pull_to_refresh,
                     sort: SortData {
                         by: settings.list_sort.by.into(),
                         reversed: settings.list_sort.reversed,

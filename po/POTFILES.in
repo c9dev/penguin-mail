@@ -152,7 +152,6 @@ app/src/ui/themes.rs
 app/src/theme/import.rs
 app/src/theme/mod.rs
 app/src/ui/thread_list.rs
-app/src/ui/thread_list/pull.rs
 app/src/ui/security_marks.rs
 app/src/ui/thread_row.rs
 app/src/ui/translation.rs
@@ -377,6 +376,7 @@ client/src/filing/picker.rs
 client/src/press/gates.rs
 client/src/press/smart_trash.rs
 client/src/press/words.rs
+client/src/pull.rs
 client/src/rules/from.rs
 client/src/rules/now.rs
 client/src/rules/run.rs

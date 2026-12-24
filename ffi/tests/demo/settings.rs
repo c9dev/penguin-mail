@@ -171,33 +171,63 @@ fn a_switch_saves_and_reads_back() {
 }
 
 #[test]
-fn the_mac_has_no_pull_to_check_row_and_search_does_not_offer_it() {
+fn pull_to_check_is_a_switch_that_the_list_follows() {
     let _demo = demo_lock();
-    let mut running = Running::open(BOTH[0]);
-    let settings = open_settings(&mut running);
-    let s = Arc::clone(&settings);
-    let reading = running.wait(30, async move { s.reading().await }).unwrap();
-    let keys: Vec<&str> = reading
-        .iter()
-        .flat_map(|g| &g.rows)
-        .map(|r| match r {
-            PaneRow::Switch { key, .. } | PaneRow::Choice { key, .. } => key.as_str(),
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let settings = open_settings(&mut running);
+        let s = Arc::clone(&settings);
+        let reading = running.wait(30, async move { s.reading().await }).unwrap();
+        assert!(matches!(
+            row(&reading, "pull-to-refresh"),
+            PaneRow::Switch { on: false, .. }
+        ));
+        let s = Arc::clone(&settings);
+        let hits = running
+            .wait(30, async move { s.search("Pull to Check".into()).await })
+            .unwrap();
+        assert!(
+            hits.iter().any(|h| h.title == "Pull to Check for Mail"),
+            "{hits:?}"
+        );
+        let mail = Arc::clone(&running.mail);
+        let look = running.wait(30, async move { mail.list_look().await });
+        assert!(!look.unwrap().pull_to_check, "off until asked for");
+        let s = Arc::clone(&settings);
+        running
+            .wait(30, async move {
+                s.set_switch("pull-to-refresh".into(), true).await
+            })
+            .unwrap();
+        let event = heard(&mut running, |e| {
+            matches!(e, EngineEvent::SettingsChanged { .. })
         })
-        .collect();
-    assert!(keys.contains(&"threading"), "{keys:?}");
-    assert!(
-        !keys.contains(&"pull-to-refresh"),
-        "a GTK gesture: {keys:?}"
-    );
-    let s = Arc::clone(&settings);
-    let hits = running
-        .wait(30, async move { s.search("Pull to Check".into()).await })
-        .unwrap();
-    assert!(
-        hits.iter().all(|h| h.title != "Pull to Check for Mail"),
-        "{hits:?}"
-    );
-    running.mail.close();
+        .expect("announced");
+        assert_eq!(
+            event,
+            EngineEvent::SettingsChanged {
+                effects: vec![EffectKind::PullToRefresh]
+            }
+        );
+        let mail = Arc::clone(&running.mail);
+        let look = running.wait(30, async move { mail.list_look().await });
+        assert!(look.unwrap().pull_to_check);
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_slow_pull_checks_once_and_a_flick_does_not() {
+    let pull = mailrs_ffi::PullGesture::new();
+    assert_eq!(pull.scroll(true, 0.0, -200.0), None, "no touch yet");
+    pull.begin();
+    let flick = pull.scroll(true, 0.0, -200.0).unwrap();
+    assert_eq!((flick.fraction, flick.check), (1.0, false));
+    std::thread::sleep(std::time::Duration::from_millis(400));
+    assert!(pull.scroll(true, 0.0, -1.0).unwrap().check);
+    assert!(!pull.scroll(true, 0.0, -1.0).unwrap().check, "once");
+    pull.end();
+    assert_eq!(pull.scroll(true, 0.0, -200.0), None);
 }
 
 #[test]

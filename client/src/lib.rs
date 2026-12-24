@@ -65,6 +65,7 @@ pub mod photos;
 pub mod preferences;
 pub mod press;
 pub mod protection;
+pub mod pull;
 pub mod queued;
 pub mod quoted;
 pub mod recent;

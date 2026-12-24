@@ -569,7 +569,7 @@ The sidebar places nested folders under the server mailbox whose role it knows, 
 
 Mailbox placements report their committed old-to-new IDs and sibling order through `ChangeEvent::LabelsPlaced`. The app applies them to saved sidebar keys before refreshing folders, including placements made by the assistant.
 
-**Pull to check for mail**: an optional touchpad overscroll at the top of the message list. Reading preferences enable it, off by default. A pull must travel 140 logical pixels over at least 350 milliseconds at the top; reversing direction or leaving the top resets both. It runs the same Check for Mail action as the menu. `ui::thread_list::pull`.
+**Pull to check for mail**: an optional touchpad overscroll at the top of the message list. Reading preferences enable it, off by default. A pull must travel 140 logical pixels over at least 350 milliseconds at the top; reversing direction or leaving the top resets both. It runs the same Check for Mail action as the menu. `mailrs_client::pull::Pull` holds the rule; GTK draws it in `ui::thread_list::pull` and the Mac in `PullWatcher`.
 
 **Contacts space**: the third space of the main window, beside Mail and Calendar. Its sidebar lists the lists, the groups and the accounts; the list pane holds one row per person; the person pane shows or edits the selected one. `mailrs_client::contacts::run::ContactsRun` holds its state and `mailrs_ffi::ContactsHandle` hands it to Swift; GTK draws it in `mailrs::ui::contacts::Contacts`. Contacts is always one of the spaces, so Turn On for an account with contacts off is reachable from it. _Avoid_: contacts window, address book window.
 

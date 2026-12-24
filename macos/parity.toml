@@ -417,7 +417,7 @@ mac_has = [
 ]
 
 [files."app/src/ui/preferences.rs"]
-why = "linux_only: the words of the tray's switches (the Mac has Menu Bar Icon and Start at Login in StartupSection.swift), the GPU switch (Rust offers it on Linux only), pull to check (docs list it Linux only), and Hunspell dictionary hints (the Mac uses the system speller); mac_has: the general pane rows come from client/src/preferences/pane.rs and keyboard/protection/account rows from client and ffi, drawn by macos/Sources/PenguinMailUI/Settings/*.swift (working hours in CalendarPane.swift, spelling in SpellingGroup.swift, image senders in ReadingPane.swift, signing in ProtectionGroup.swift with Rust's own description and no loading line); Default Text Style is a group of the Writing pane from client::richtext::choices."
+why = "linux_only: the words of the tray's switches (the Mac has Menu Bar Icon and Start at Login in StartupSection.swift), the GPU switch (Rust offers it on Linux only), and Hunspell dictionary hints (the Mac uses the system speller); mac_has: the general pane rows come from client/src/preferences/pane.rs and keyboard/protection/account rows from client and ffi, drawn by macos/Sources/PenguinMailUI/Settings/*.swift (working hours in CalendarPane.swift, spelling in SpellingGroup.swift, image senders in ReadingPane.swift, signing in ProtectionGroup.swift with Rust's own description and no loading line); Default Text Style is a group of the Writing pane from client::richtext::choices."
 linux_only = [
     "Hidden removes the icon; Penguin Mail keeps syncing",
     "No dictionaries are installed, so Penguin Mail is not checking spelling. Install a Hunspell dictionary, such as hunspell-en-us or hunspell-pt-pt, and reopen the composer.",
@@ -609,12 +609,6 @@ mac_has = [
     "Search (/)",
     "Search mail, e.g. from:ann has:attachment",
     "Show Mailboxes",
-]
-
-[files."app/src/ui/thread_list/pull.rs"]
-why = "linux_only: pull to check for mail, listed as Linux only in docs/macos-native.md."
-linux_only = [
-    "Pull to check for mail",
 ]
 
 [files."app/src/ui/toolbar/customize.rs"]

@@ -160,6 +160,10 @@ public final class MainModel {
     /// How the list looks, as the person set it. Read at the start and when
     /// the list's settings change.
     public var listLook: ListLookData?
+    /// The pull past the top of the list that checks for mail.
+    @ObservationIgnored public private(set) lazy var pull = ListPull { [mail] in
+        mail.checkMail(account: nil)
+    }
     /// The pictures beside the rows.
     public var faces: Faces
     /// What each command says and whether it is on for the selection.

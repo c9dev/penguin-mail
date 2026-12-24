@@ -5737,14 +5737,6 @@ msgstr "搜尋（/）"
 msgid "Search mail"
 msgstr "搜尋郵件"
 
-#: app/src/ui/thread_list/pull.rs:76 app/src/ui/thread_list/pull.rs:128
-msgid "Pull to check for mail"
-msgstr "下拉以檢查郵件"
-
-#: app/src/ui/thread_list/pull.rs:126 app/src/ui/window/shortcuts.rs:272
-msgid "Checking for mail"
-msgstr "正在檢查郵件"
-
 #: app/src/ui/thread_list/sort.rs:58
 msgid "Sort By"
 msgstr "排序依據"
@@ -6412,6 +6404,10 @@ msgstr "程式正在關閉。"
 #: app/src/ui/window/senders.rs:164
 msgid "Open Page"
 msgstr "開啟頁面"
+
+#: app/src/ui/window/shortcuts.rs:272
+msgid "Checking for mail"
+msgstr "正在檢查郵件"
 
 #: app/src/ui/window/shortcuts.rs:413
 msgid "Link copied without trackers"
@@ -13886,6 +13882,10 @@ msgstr ""
 "未儲存草稿。加密郵件會以自己的金鑰加密後存放在 [草稿] 中，但此電腦沒有 "
 "{address} 的金鑰或憑證。"
 
+#: client/src/pull.rs:65
+msgid "Pull to check for mail"
+msgstr "下拉以檢查郵件"
+
 #: client/src/queued.rs:46
 msgid "This message has not been sent"
 msgstr "此郵件尚未傳送"
@@ -16688,72 +16688,72 @@ msgstr "變更 Gmail 設定"
 msgid "Go"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:171
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:174
 #, fuzzy
 msgid "Bcc Address Field"
 msgstr "已複製地址"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:174
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:176
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:177
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:179
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:180
 #, fuzzy
 msgid "Header Fields"
 msgstr "移除欄位"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:182
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:185
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
 msgid "Bold"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:183
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:186
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:22
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
 #, fuzzy
 msgid "Italic"
 msgstr "義大利文"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:214
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:216
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:217
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:219
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:220
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:37
 #, fuzzy
 msgid "Bulleted List"
 msgstr "已刪除{list}。"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:221
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:223
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:224
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:226
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:227
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:38
 #, fuzzy
 msgid "Numbered List"
 msgstr "次數"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:232
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:235
 #, fuzzy
 msgid "To:"
 msgstr "收件者"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:245
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:248
 #, fuzzy
 msgid "Cc:"
 msgstr "副本"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:249
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:252
 msgid "Bcc:"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:253
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:256
 #, fuzzy
 msgid "Subject:"
 msgstr "主旨"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:258
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:261
 #, fuzzy
 msgid "From:"
 msgstr "寄件者"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:339
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:342
 #, fuzzy
 msgid "Remove Link"
 msgstr "移除"

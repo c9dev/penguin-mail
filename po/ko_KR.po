@@ -5818,14 +5818,6 @@ msgstr "검색 (/)"
 msgid "Search mail"
 msgstr "메일 검색"
 
-#: app/src/ui/thread_list/pull.rs:76 app/src/ui/thread_list/pull.rs:128
-msgid "Pull to check for mail"
-msgstr "당겨서 메일 확인"
-
-#: app/src/ui/thread_list/pull.rs:126 app/src/ui/window/shortcuts.rs:272
-msgid "Checking for mail"
-msgstr "메일 확인 중"
-
 #: app/src/ui/thread_list/sort.rs:58
 msgid "Sort By"
 msgstr "정렬 기준"
@@ -6503,6 +6495,10 @@ msgstr "앱을 닫는 중입니다."
 #: app/src/ui/window/senders.rs:164
 msgid "Open Page"
 msgstr "페이지 열기"
+
+#: app/src/ui/window/shortcuts.rs:272
+msgid "Checking for mail"
+msgstr "메일 확인 중"
 
 #: app/src/ui/window/shortcuts.rs:413
 msgid "Link copied without trackers"
@@ -14147,6 +14143,10 @@ msgstr ""
 "임시보관 메일을 저장하지 못했습니다. 암호화된 메시지는 내 키로 암호화하여 임"
 "시보관함에 보관하지만 이 컴퓨터에는 {address}의 키나 인증서가 없습니다."
 
+#: client/src/pull.rs:65
+msgid "Pull to check for mail"
+msgstr "당겨서 메일 확인"
+
 #: client/src/queued.rs:46
 msgid "This message has not been sent"
 msgstr "이 메시지를 보내지 않았습니다"
@@ -16986,72 +16986,72 @@ msgstr "Gmail 설정 변경"
 msgid "Go"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:171
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:174
 #, fuzzy
 msgid "Bcc Address Field"
 msgstr "주소를 복사했습니다"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:174
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:176
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:177
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:179
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:180
 #, fuzzy
 msgid "Header Fields"
 msgstr "항목 제거"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:182
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:185
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
 msgid "Bold"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:183
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:186
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:22
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
 #, fuzzy
 msgid "Italic"
 msgstr "이탈리아어"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:214
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:216
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:217
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:219
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:220
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:37
 #, fuzzy
 msgid "Bulleted List"
 msgstr "{list}을(를) 삭제했습니다."
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:221
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:223
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:224
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:226
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:227
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:38
 #, fuzzy
 msgid "Numbered List"
 msgstr "반복 횟수"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:232
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:235
 #, fuzzy
 msgid "To:"
 msgstr "받는 사람"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:245
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:248
 #, fuzzy
 msgid "Cc:"
 msgstr "참조"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:249
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:252
 msgid "Bcc:"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:253
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:256
 #, fuzzy
 msgid "Subject:"
 msgstr "제목"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:258
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:261
 #, fuzzy
 msgid "From:"
 msgstr "보낸 사람"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:339
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:342
 #, fuzzy
 msgid "Remove Link"
 msgstr "제거"
