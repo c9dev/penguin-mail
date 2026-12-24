@@ -59,6 +59,7 @@ pub mod search;
 pub mod seasonal;
 pub mod sending;
 pub mod servers;
+pub mod shortcuts;
 pub mod settings;
 pub mod smime;
 pub mod starting;
