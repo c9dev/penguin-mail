@@ -13783,7 +13783,7 @@ msgstr "Ще немає відповіді"
 msgid "{time} {city}"
 msgstr "{time} {city}"
 
-#: client/src/compose.rs:718 client/src/compose.rs:5346
+#: client/src/compose.rs:718 client/src/compose.rs:5464
 msgid "Add at least one recipient."
 msgstr "Додайте принаймні одного отримувача."
 
@@ -13791,19 +13791,19 @@ msgstr "Додайте принаймні одного отримувача."
 msgid "“{address}” is not an email address."
 msgstr "«{address}» не є адресою електронної пошти."
 
-#: client/src/compose.rs:1807
+#: client/src/compose.rs:1803
 msgid "On {date}, {sender} wrote:"
 msgstr "{date}, {sender} пише:"
 
-#: client/src/compose.rs:1813
+#: client/src/compose.rs:1809
 msgid "{sender} wrote:"
 msgstr "{sender} пише:"
 
-#: client/src/compose.rs:2252
+#: client/src/compose.rs:2300
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail не вдалося скласти повідомлення."
 
-#: client/src/compose.rs:2276
+#: client/src/compose.rs:2324
 msgid "The list did not give one address to write to."
 msgstr "Список не надав жодної адреси для листування."
 

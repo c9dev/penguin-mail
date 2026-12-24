@@ -319,20 +319,30 @@ fn table_shape_measured(row: &TableRow, spans: &[Span], separators: &[usize]) ->
 }
 
 /// Takes a line's table tags off, its separator marks too when `separators`.
+/// Only the tags the line itself carries come off: a long table names one
+/// shape tag per row, and walking the buffer's whole tag table once a line
+/// is what froze the window when a long quote unfolded.
 fn remove_table_tags(
     buffer: &gtk::TextBuffer,
     start: &gtk::TextIter,
     end: &gtk::TextIter,
     separators: bool,
 ) {
-    let mut stale = Vec::new();
-    buffer.tag_table().foreach(|tag| {
-        if tag.name().is_some_and(|name| {
-            name.starts_with(TABLE_SHAPE) || (separators && name.starts_with(TABLE_SEPARATOR))
-        }) {
-            stale.push(tag.clone());
+    let mut stale: Vec<gtk::TextTag> = Vec::new();
+    let mut at = *start;
+    loop {
+        for tag in at.tags() {
+            let wanted = tag.name().is_some_and(|name| {
+                name.starts_with(TABLE_SHAPE) || (separators && name.starts_with(TABLE_SEPARATOR))
+            });
+            if wanted && !stale.contains(&tag) {
+                stale.push(tag);
+            }
         }
-    });
+        if at >= *end || !at.forward_char() {
+            break;
+        }
+    }
     for tag in stale {
         buffer.remove_tag(&tag, start, end);
     }

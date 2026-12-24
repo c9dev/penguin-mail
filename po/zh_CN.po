@@ -13059,7 +13059,7 @@ msgstr "尚未回复"
 msgid "{time} {city}"
 msgstr "{time} {city}"
 
-#: client/src/compose.rs:718 client/src/compose.rs:5346
+#: client/src/compose.rs:718 client/src/compose.rs:5464
 msgid "Add at least one recipient."
 msgstr "请至少添加一位收件人。"
 
@@ -13067,19 +13067,19 @@ msgstr "请至少添加一位收件人。"
 msgid "“{address}” is not an email address."
 msgstr "「{address}」不是电子邮件地址。"
 
-#: client/src/compose.rs:1807
+#: client/src/compose.rs:1803
 msgid "On {date}, {sender} wrote:"
 msgstr "{date}，{sender} 写道："
 
-#: client/src/compose.rs:1813
+#: client/src/compose.rs:1809
 msgid "{sender} wrote:"
 msgstr "{sender} 写道："
 
-#: client/src/compose.rs:2252
+#: client/src/compose.rs:2300
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail 无法组成这封邮件。"
 
-#: client/src/compose.rs:2276
+#: client/src/compose.rs:2324
 msgid "The list did not give one address to write to."
 msgstr "此邮件列表未提供唯一的收件地址。"
 

@@ -13656,7 +13656,7 @@ msgstr "Ainda sem resposta"
 msgid "{time} {city}"
 msgstr "{time} {city}"
 
-#: client/src/compose.rs:718 client/src/compose.rs:5346
+#: client/src/compose.rs:718 client/src/compose.rs:5464
 msgid "Add at least one recipient."
 msgstr "Adicione pelo menos um destinatário."
 
@@ -13664,19 +13664,19 @@ msgstr "Adicione pelo menos um destinatário."
 msgid "“{address}” is not an email address."
 msgstr "“{address}” não é um endereço de e-mail."
 
-#: client/src/compose.rs:1807
+#: client/src/compose.rs:1803
 msgid "On {date}, {sender} wrote:"
 msgstr "A {date}, {sender} escreveu:"
 
-#: client/src/compose.rs:1813
+#: client/src/compose.rs:1809
 msgid "{sender} wrote:"
 msgstr "{sender} escreveu:"
 
-#: client/src/compose.rs:2252
+#: client/src/compose.rs:2300
 msgid "Penguin Mail could not put the message together."
 msgstr "O Penguin Mail não conseguiu montar a mensagem."
 
-#: client/src/compose.rs:2276
+#: client/src/compose.rs:2324
 msgid "The list did not give one address to write to."
 msgstr "A lista não indicou um único endereço para onde escrever."
 

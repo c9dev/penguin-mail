@@ -27,7 +27,7 @@ use mail_builder::mime::MimePart;
 use mailrs_domain::{AccountId, Address, EpochMillis, MessageBody, MessageMeta};
 use mailrs_mime::address::parse_address_list_keeping_invalid;
 use mailrs_mime::html::{Piece as HtmlPiece, refers_to_cid, walk as walk_html};
-use pulldown_cmark::{Event, Options, Parser, html};
+use pulldown_cmark::{Event, Options, Parser, Tag, TagEnd, html};
 use serde::{Deserialize, Serialize};
 
 use crate::attachcheck::{self, Promise};
@@ -1242,7 +1242,7 @@ fn pipeless_rows_as_prose(raw: &[String], mut tables: Vec<bool>) -> Vec<bool> {
         while end + 1 < raw.len() && tables[end + 1] {
             end += 1;
         }
-        let width = pipes_in(&raw[row]);
+        let width = cells_in(&raw[row]);
         let mut even = true;
         for line in row..=end {
             if !raw[line].contains('|') {
@@ -1250,7 +1250,7 @@ fn pipeless_rows_as_prose(raw: &[String], mut tables: Vec<bool>) -> Vec<bool> {
                 even = false;
                 break;
             }
-            if pipes_in(&raw[line]) != width {
+            if cells_in(&raw[line]) != width {
                 even = false;
             }
         }
@@ -1283,24 +1283,20 @@ fn unshapeable_tables_as_prose(raw: &[String], delimiters: &[bool], tables: &mut
     }
 }
 
-/// How many pipes a row parts its cells with: an escaped pipe is a
-/// word's own and does not part anything. Rows that keep one shape keep
-/// one count, and the cells a pipe parts never carry a bare pipe of their
-/// own, so the count is exact.
-fn pipes_in(line: &str) -> usize {
-    let mut count = 0;
-    let mut backslashes = 0;
-    for ch in line.chars() {
-        match ch {
-            '\\' => backslashes += 1,
-            '|' => {
-                count += usize::from(backslashes % 2 == 0);
-                backslashes = 0;
-            }
-            _ => backslashes = 0,
-        }
-    }
-    count
+/// How many cells a row parts into, edge pipes aside: `| a |` is one
+/// cell, and so is `a`. Two rows can agree on their pipe count while a
+/// leading or trailing pipe parts differently, and the cells are what the
+/// parser keeps or drops, so the cells are what the shape check compares.
+/// `None` when an escaped pipe carries more than one backslash, which the
+/// row escape refuses too.
+fn cells_in(row: &str) -> Option<usize> {
+    // The quote marks come off first: they are not the row's own edges, and
+    // a leading pipe parts an empty first piece only once they are gone.
+    let (_, row) = quote_prefix(row);
+    let pieces = split_unescaped_pipes(row)?;
+    let first = usize::from(pieces.first().is_some_and(|p| p.trim().is_empty()));
+    let last = usize::from(pieces.len() > 1 && pieces.last().is_some_and(|p| p.trim().is_empty()));
+    Some(pieces.len() - first - last)
 }
 
 /// The lines with a blank quoted line around every table whose neighbour
@@ -2065,7 +2061,7 @@ pub fn markdown_to_html(markdown: &str) -> String {
         other => other,
     });
     let mut body = String::new();
-    html::push_html(&mut body, events);
+    html::push_html(&mut body, styled_tables(events).into_iter());
     let body = body
         .replace(
             "<blockquote>",
@@ -2077,13 +2073,65 @@ pub fn markdown_to_html(markdown: &str) -> String {
             &format!("<p dir=\"auto\" style=\"{}\">", richtext::PARAGRAPH),
         )
         .replace("<li>", "<li dir=\"auto\">")
-        .replace("<table>", &format!("<table style=\"{}\">", richtext::TABLE))
-        .replace("<th style=\"", &format!("<th style=\"{};", richtext::CELL))
-        .replace("<td style=\"", &format!("<td style=\"{};", richtext::CELL))
-        .replace("<th>", &format!("<th style=\"{}\">", richtext::CELL))
-        .replace("<td>", &format!("<td style=\"{}\">", richtext::CELL))
         .replace("<img ", &format!("<img style=\"{}\" ", richtext::IMAGE));
     richtext::document(&body)
+}
+
+/// The parser's table events as raw HTML events carrying the mail's table
+/// styles, the same structure pulldown-cmark renders. Styling the rendered
+/// string instead would restyle table markup the writer typed by hand,
+/// which passes through as raw HTML and should stay as they wrote it.
+fn styled_tables<'a>(events: impl Iterator<Item = Event<'a>>) -> Vec<Event<'a>> {
+    let mut out = Vec::new();
+    let mut alignments: Vec<pulldown_cmark::Alignment> = Vec::new();
+    let mut cell = 0;
+    let mut head = false;
+    let raw = |html: String| Event::Html(html.into());
+    for event in events {
+        match event {
+            Event::Start(Tag::Table(aligns)) => {
+                alignments = aligns;
+                out.push(raw(format!("<table style=\"{}\">", richtext::TABLE)));
+            }
+            Event::Start(Tag::TableHead) => {
+                head = true;
+                cell = 0;
+                out.push(raw("<thead><tr>".into()));
+            }
+            Event::Start(Tag::TableRow) => {
+                cell = 0;
+                out.push(raw("<tr>".into()));
+            }
+            Event::Start(Tag::TableCell) => {
+                let tag = if head { "th" } else { "td" };
+                let align = match alignments.get(cell) {
+                    Some(pulldown_cmark::Alignment::Left) => "text-align:left",
+                    Some(pulldown_cmark::Alignment::Center) => "text-align:center",
+                    Some(pulldown_cmark::Alignment::Right) => "text-align:right",
+                    // Browsers centre th text; mail reads flush left.
+                    _ if head => "text-align:left",
+                    _ => "",
+                };
+                let style = match align.is_empty() {
+                    true => richtext::CELL.to_string(),
+                    false => format!("{};{align}", richtext::CELL),
+                };
+                out.push(raw(format!("<{tag} style=\"{style}\">")));
+            }
+            Event::End(TagEnd::Table) => out.push(raw("</tbody></table>".into())),
+            Event::End(TagEnd::TableHead) => {
+                head = false;
+                out.push(raw("</tr></thead><tbody>".into()));
+            }
+            Event::End(TagEnd::TableRow) => out.push(raw("</tr>".into())),
+            Event::End(TagEnd::TableCell) => {
+                out.push(raw(if head { "</th>".into() } else { "</td>".into() }));
+                cell += 1;
+            }
+            other => out.push(other),
+        }
+    }
+    out
 }
 
 /// Recipients as the composer shows them: `Name <email>`, comma separated,
@@ -3204,6 +3252,76 @@ mod tests {
         let quoted = draft.quoted.as_deref().unwrap_or_default();
         assert!(quoted.contains("\\|"), "{quoted}");
         assert!(quoted.contains("c-extra"), "{quoted}");
+    }
+
+    /// A row that parts into more cells than the header is ragged even
+    /// when the pipe counts agree, since the pipes can part differently.
+    /// The table quotes as the words themselves rather than dropping the
+    /// cells past the header's width.
+    #[test]
+    fn a_row_with_extra_cells_quotes_as_the_words_themselves() {
+        let original = message(
+            "m-cells",
+            addr(Some("Ann"), "ann@example.com"),
+            vec![me()],
+            vec![],
+        );
+        let draft = respond(
+            ReplyKind::Reply,
+            1,
+            &[me()],
+            &original,
+            "| a | b |\n| --- | --- |\n| 1 | 2 |\nx | y | z | IMPORTANT",
+            None,
+            std::slice::from_ref(&original),
+            &[],
+        );
+        let quoted = draft.quoted.as_deref().unwrap_or_default();
+        assert!(quoted.contains("IMPORTANT"), "{quoted}");
+        assert!(quoted.contains('z'), "{quoted}");
+        let plain = RichBody::from_markdown(quoted).to_plain();
+        assert!(plain.contains("IMPORTANT"), "{plain}");
+        assert!(!plain.contains("| x | y |"), "{plain}");
+    }
+
+    /// Outer pipes are optional in Markdown, so one table can mix them:
+    /// a row written with them holds as many cells as one without.
+    #[test]
+    fn a_table_with_mixed_outer_pipes_keeps_its_shape() {
+        let original = message(
+            "m-mixed",
+            addr(Some("Ann"), "ann@example.com"),
+            vec![me()],
+            vec![],
+        );
+        let draft = respond(
+            ReplyKind::Reply,
+            1,
+            &[me()],
+            &original,
+            "a | b\n--- | ---\n| 1 | 2 |",
+            None,
+            std::slice::from_ref(&original),
+            &[],
+        );
+        let quoted = draft.quoted.as_deref().unwrap_or_default();
+        let plain = RichBody::from_markdown(quoted).to_plain();
+        assert!(plain.contains("| a | b |"), "{plain}");
+        assert!(plain.contains("| 1 | 2 |"), "{plain}");
+    }
+
+    /// Table markup typed by hand in Markdown stays as written: only the
+    /// parser's own tables gain the mail's borders.
+    #[test]
+    fn a_html_table_typed_in_markdown_stays_as_written() {
+        let html = markdown_to_html(
+            "<table><tr><td>mine</td></tr></table>\n\n| Day | Dish |\n| --- | --- |\n| Mon | Soup |",
+        );
+        assert!(
+            html.contains("<table><tr><td>mine</td></tr></table>"),
+            "{html}"
+        );
+        assert!(html.contains("<table style=\"border-collapse"), "{html}");
     }
 
     /// The quote of a table comes back from a saved draft exactly as it
@@ -4600,7 +4718,7 @@ mod tests {
         assert!(html.contains("<th style=\"border"), "{html}");
         assert!(html.contains("<td style=\"border"), "{html}");
         assert!(
-            html.contains("border:1px solid #d4d4d4;padding:4px 8px;text-align: right"),
+            html.contains("border:1px solid #d4d4d4;padding:4px 8px;text-align:right"),
             "{html}"
         );
         assert!(html.contains("Day</th>"), "{html}");

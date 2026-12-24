@@ -354,36 +354,53 @@ impl Block {
             return None;
         }
 
-        let mut cells = Vec::with_capacity(lengths.len());
-        for (start, end) in ranges {
-            let mut cell = Vec::new();
-            let mut at = 0;
-            for span in &self.spans {
-                let span_end = at + span.text.len();
-                if span.image.is_some() && span.text.is_empty() {
-                    // An empty-alt picture has no bytes to overlap a range; span order places it.
-                    if (start..=end).contains(&at) {
-                        cell.push(span.clone());
-                    }
-                } else {
-                    let piece_start = start.max(at);
-                    let piece_end = end.min(span_end);
-                    if piece_start < piece_end {
-                        let (from, to) = (piece_start - at, piece_end - at);
-                        let text = span.text.get(from..to)?;
-                        if span.image.is_some() {
-                            if from != 0 || to != span.text.len() {
-                                return None;
-                            }
-                            cell.push(span.clone());
-                        } else {
-                            push_cell_text(&mut cell, span, text);
+        // One pass over the spans, with the ranges walked beside them in
+        // order: a table many columns wide would otherwise measure in
+        // cells times spans. The separator bytes between two ranges belong
+        // to no cell; a zero-length cell collects nothing but a picture
+        // placed at its position.
+        let mut cells: Vec<Vec<Span>> = ranges.iter().map(|_| Vec::new()).collect();
+        let mut range = 0;
+        let mut at: usize = 0;
+        for span in &self.spans {
+            let span_end = at + span.text.len();
+            if span.image.is_some() && span.text.is_empty() {
+                // An empty-alt picture has no bytes to overlap a range;
+                // the cell its position falls in is its cell.
+                while range < ranges.len() && at > ranges[range].1 {
+                    range += 1;
+                }
+                if range < ranges.len() && at >= ranges[range].0 {
+                    cells[range].push(span.clone());
+                }
+                continue;
+            }
+            let mut pos = at;
+            while pos < span_end {
+                while range < ranges.len() && pos >= ranges[range].1 {
+                    range += 1;
+                }
+                let &(start, end) = ranges.get(range)?;
+                if pos < start {
+                    pos = start;
+                    continue;
+                }
+                let piece_end = end.min(span_end);
+                if pos < piece_end {
+                    let (from, to) = (pos - at, piece_end - at);
+                    let text = span.text.get(from..to)?;
+                    if span.image.is_some() {
+                        if from != 0 || to != span.text.len() {
+                            return None;
                         }
+                        cells[range].push(span.clone());
+                    } else {
+                        push_cell_text(&mut cells[range], span, text);
                     }
                 }
-                at = span_end;
+                pos = piece_end;
             }
-            cells.push(cell);
+            at = span_end;
         }
         Some(cells)
     }
@@ -580,6 +597,10 @@ impl RichBody {
         let mut before = 0;
         let depths = self.quote_depths();
         let widths = table_widths(&self.blocks);
+        // The same closing blank the Markdown form needs: the plain part
+        // is what a reply reads back, and a line written right after the
+        // rows would parse back into one of them.
+        let mut open_table: Option<u8> = None;
         for (index, (block, depth)) in self.blocks.iter().zip(depths).enumerate() {
             // A list in another quote starts over at 1.
             if block.kind == BlockKind::Numbered && depth == before {
@@ -588,6 +609,13 @@ impl RichBody {
                 number = u32::from(block.kind == BlockKind::Numbered);
             }
             before = depth;
+            let in_table = block.kind == BlockKind::TableRow && open_table == Some(depth);
+            if let Some(d) = open_table.take().filter(|_| !in_table && !block.is_blank()) {
+                out.push(marked(d, String::new()));
+            }
+            if block.kind == BlockKind::TableRow {
+                open_table = Some(depth);
+            }
             if block.kind == BlockKind::TableRow {
                 let first = index == 0
                     || self.blocks[index - 1].kind != BlockKind::TableRow
@@ -623,8 +651,20 @@ impl RichBody {
         let mut html_block: Option<u8> = None;
         let depths = self.quote_depths();
         let widths = table_widths(&self.blocks);
+        // The depth of the table run just written, while it is open. A
+        // non-blank line written right after a row reads back as one more
+        // row of the table, whatever its depth, so the table is closed
+        // with a blank line first.
+        let mut open_table: Option<u8> = None;
         for (index, (block, quote)) in self.blocks.iter().zip(depths).enumerate() {
             let code = block.kind == BlockKind::Code;
+            let in_table = block.kind == BlockKind::TableRow && open_table == Some(quote);
+            if let Some(depth) = open_table.take().filter(|_| !in_table && !block.is_blank()) {
+                out.push(marked(depth, String::new()));
+            }
+            if block.kind == BlockKind::TableRow {
+                open_table = Some(quote);
+            }
             if let Some(depth) = html_block.take() {
                 out.push(marked(depth, String::new()));
             }
@@ -663,7 +703,14 @@ impl RichBody {
                 html_block = Some(quote);
                 continue;
             }
-            let body: String = block.spans.iter().map(span_to_markdown).collect();
+            let body: String = block
+                .spans
+                .iter()
+                .map(|span| match quote > 0 {
+                    true => quoted_span_to_markdown(span),
+                    false => span_to_markdown(span),
+                })
+                .collect();
             let line = match block.kind {
                 BlockKind::Heading(level) => {
                     format!("{} {body}", "#".repeat(level.clamp(1, 3) as usize))
@@ -710,6 +757,19 @@ impl RichBody {
         });
         builder.finish()
     }
+}
+
+/// A span inside a quote as Markdown. Text with no style, link or image
+/// of its own is the sender's literal words rather than the writer's
+/// markup, so what Markdown would read as syntax is escaped; the words a
+/// sender wrote stay literal even when they spell markup or a table.
+pub(crate) fn quoted_span_to_markdown(span: &Span) -> String {
+    if span.style == Style::default() && span.link.is_none() && span.image.is_none() {
+        let mut escaped = String::new();
+        crate::compose::escape_words(&span.text, &mut escaped);
+        return escaped;
+    }
+    span_to_markdown(span)
 }
 
 pub(crate) fn span_to_markdown(span: &Span) -> String {
@@ -799,9 +859,8 @@ fn table_cell_text(cell: &[Span], markdown: bool, quoted: bool) -> String {
             .iter()
             .map(|span| {
                 if span.style == Style::default() && span.link.is_none() && span.image.is_none() {
-                    let mut escaped = String::new();
-                    crate::compose::escape_words(&span.text, &mut escaped);
-                    escaped
+                    // escape_words already escapes the pipes.
+                    quoted_span_to_markdown(span)
                 } else {
                     span_to_markdown(span).replace('|', "\\|")
                 }
@@ -1040,9 +1099,15 @@ fn blocks_to_html(blocks: &[Block], depth: u8) -> String {
                     for index in 0..columns {
                         let empty: &[Span] = &[];
                         let cell = cells.get(index).map_or(empty, Vec::as_slice);
+                        let align = block.table_align(index);
+                        // Browsers centre th text; mail reads flush left
+                        // unless the column says otherwise.
+                        let css = match (cell_tag, align) {
+                            ("th", Align::Left) => ";text-align:left".to_string(),
+                            _ => align_style(align),
+                        };
                         out.push_str(&format!(
-                            "<{cell_tag} style=\"{CELL}{}\">{}</{cell_tag}>",
-                            align_style(block.table_align(index)),
+                            "<{cell_tag} style=\"{CELL}{css}\">{}</{cell_tag}>",
                             spans_to_html(cell)
                         ));
                     }
@@ -1732,11 +1797,13 @@ struct TableScan {
     spanning: bool,
     presentation: bool,
     header: bool,
+    bordered: bool,
     complex: bool,
     row_open: bool,
     row_cells: usize,
     row_all_th: bool,
     cell_open: bool,
+    cell_blocks: usize,
 }
 
 impl TableScan {
@@ -1756,24 +1823,49 @@ impl TableScan {
     }
 
     fn accepted(&self) -> bool {
-        !self.spanning && !self.presentation && (self.header || !self.complex)
+        // A table reads as rows when it is meant as a data table, which a
+        // header row or a visible border says, and its cells keep to what
+        // one line each can hold. Without that sign it is how the page is
+        // arranged, not data: a signature or a footer link grid.
+        !self.spanning && !self.presentation && (self.header || self.bordered) && !self.complex
     }
 }
 
 /// Whether a tag inside a cell is content the single-line row model cannot
 /// represent faithfully. Structural table tags are not content; a nested
-/// table itself is.
+/// table itself is, and a line break is, since a cell is one line. One
+/// wrapping `<p>` or `<div>` is not: it carries no shape of its own, and
+/// real tables often wrap every cell in one. A second block would join
+/// the first without even a space, so two are complex.
 fn complex_table_content(name: &str) -> bool {
-    if matches!(name, "img" | "br" | "table") {
+    if matches!(name, "br" | "table") {
         return true;
     }
     if matches!(
         name,
-        "thead" | "tbody" | "tfoot" | "tr" | "td" | "th" | "colgroup" | "col"
+        "thead" | "tbody" | "tfoot" | "tr" | "td" | "th" | "colgroup" | "col" | "p" | "div"
     ) {
         return false;
     }
     breaks_line(name)
+}
+
+/// Whether a style attribute draws a visible border: some border property
+/// with a line style in it. `border:none` and `border:0` draw nothing, and
+/// neither does a width without a style, since the initial style is none.
+fn visible_border(style: &str) -> bool {
+    const STYLES: [&str; 8] = [
+        "solid", "dashed", "dotted", "double", "groove", "ridge", "inset", "outset",
+    ];
+    style.split(';').any(|declaration| {
+        let Some((property, value)) = declaration.split_once(':') else {
+            return false;
+        };
+        property.trim().to_ascii_lowercase().starts_with("border")
+            && value
+                .split(|ch: char| !ch.is_ascii_alphanumeric())
+                .any(|word| STYLES.contains(&word.to_ascii_lowercase().as_str()))
+    })
 }
 
 /// One boolean for each outer `<table>` in document order: whether the row
@@ -1804,20 +1896,33 @@ fn html_table_choices(html: &str) -> Vec<bool> {
             hidden = Some(name.to_string());
             return;
         }
-        if !closing
-            && complex_table_content(name)
-            && scans.first().is_some_and(|scan| scan.cell_open)
-            && let Some(outer) = scans.first_mut()
-        {
-            outer.complex = true;
+        if !closing && scans.first().is_some_and(|scan| scan.cell_open) {
+            if complex_table_content(name) {
+                if let Some(outer) = scans.first_mut() {
+                    outer.complex = true;
+                }
+            } else if matches!(name, "p" | "div")
+                && let Some(outer) = scans.first_mut()
+            {
+                outer.cell_blocks += 1;
+                if outer.cell_blocks > 1 {
+                    outer.complex = true;
+                }
+            }
         }
         match name {
             "table" if !closing => {
                 let presentation = attribute(&tag, "role").is_some_and(|role| {
                     role.eq_ignore_ascii_case("presentation") || role.eq_ignore_ascii_case("none")
                 });
+                let bordered = tag.attribute("border").is_some_and(|value| {
+                    let value = value.trim();
+                    !value.is_empty() && value != "0"
+                }) || attribute(&tag, "style")
+                    .is_some_and(|style| visible_border(&style));
                 scans.push(TableScan {
                     presentation,
+                    bordered,
                     ..TableScan::default()
                 });
             }
@@ -1837,7 +1942,10 @@ fn html_table_choices(html: &str) -> Vec<bool> {
             "tr" if !closing && scans.len() == 1 => scans[0].start_row(),
             "tr" if closing && scans.len() == 1 => scans[0].finish_row(),
             "td" | "th" if !closing && !scans.is_empty() => {
-                if tag.attribute("rowspan").is_some() || tag.attribute("colspan").is_some() {
+                // A span of one spans nothing, whatever the generator meant.
+                let spanning =
+                    |name: &str| tag.attribute(name).is_some_and(|value| value.trim() != "1");
+                if spanning("rowspan") || spanning("colspan") {
                     scans[0].spanning = true;
                 }
                 if scans.len() == 1 {
@@ -1846,6 +1954,12 @@ fn html_table_choices(html: &str) -> Vec<bool> {
                     }
                     scans[0].row_cells += 1;
                     scans[0].row_all_th &= name == "th";
+                    scans[0].cell_blocks = 0;
+                    if let Some(style) = attribute(&tag, "style")
+                        && visible_border(&style)
+                    {
+                        scans[0].bordered = true;
+                    }
                 }
                 if let Some(table) = scans.last_mut() {
                     table.cell_open = true;
@@ -3569,11 +3683,12 @@ mod tests {
         let doc = RichBody::from_html(
             "<table><tr><th>Notes</th></tr><tr><td>outer<table><tr><td>inner</td><td>cell</td></tr></table>end</td></tr></table>",
         );
-        assert!(
-            doc.to_plain().contains("outer inner cell end"),
-            "{}",
-            doc.to_plain()
-        );
+        let plain = doc.to_plain();
+        for word in ["Notes", "outer", "inner", "cell", "end"] {
+            assert!(plain.contains(word), "{plain}");
+        }
+        assert!(!plain.contains("outerinner"), "{plain}");
+        assert!(!plain.contains("cellend"), "{plain}");
     }
 
     #[test]
@@ -3600,9 +3715,42 @@ mod tests {
     }
 
     #[test]
-    fn a_simple_html_table_needs_no_header_row() {
-        let doc = RichBody::from_html(
+    fn a_headerless_html_table_needs_a_visible_border_to_be_rows() {
+        let layout = RichBody::from_html(
             "<table><tr><td>Day</td><td>Dish</td></tr><tr><td>Mon</td><td>Soup</td></tr></table>",
+        );
+        assert!(
+            !layout
+                .blocks
+                .iter()
+                .any(|block| block.kind == BlockKind::TableRow),
+            "{layout:?}"
+        );
+        assert!(layout.to_plain().contains("Day"), "{}", layout.to_plain());
+        for html in [
+            "<table border=\"1\"><tr><td>Day</td><td>Dish</td></tr><tr><td>Mon</td><td>Soup</td></tr></table>",
+            "<table><tr><td style=\"border:1px solid #d4d4d4\">Day</td><td style=\"border:1px solid #d4d4d4\">Dish</td></tr><tr><td>Mon</td><td>Soup</td></tr></table>",
+        ] {
+            let doc = RichBody::from_html(html);
+            assert_eq!(
+                doc.blocks
+                    .iter()
+                    .filter(|block| block.kind == BlockKind::TableRow)
+                    .count(),
+                2,
+                "{html}: {doc:?}"
+            );
+            assert_eq!(
+                doc.to_plain(),
+                "| Day | Dish |\n| --- | --- |\n| Mon | Soup |"
+            );
+        }
+    }
+
+    #[test]
+    fn a_table_with_one_block_per_cell_still_reads_as_rows() {
+        let doc = RichBody::from_html(
+            "<table border=\"1\"><tr><td><p>Day</p></td><td><div>Dish</div></td></tr><tr><td><p>Mon</p></td><td><p>Soup</p></td></tr></table>",
         );
         assert_eq!(
             doc.blocks
@@ -3612,9 +3760,20 @@ mod tests {
             2,
             "{doc:?}"
         );
+    }
+
+    #[test]
+    fn a_span_of_one_does_not_cost_a_table_its_rows() {
+        let doc = RichBody::from_html(
+            "<table><tr><th colspan=\"1\">Day</th><th rowspan=\"1\">Dish</th></tr><tr><td colspan=\"1\">Mon</td><td>Soup</td></tr></table>",
+        );
         assert_eq!(
-            doc.to_plain(),
-            "| Day | Dish |\n| --- | --- |\n| Mon | Soup |"
+            doc.blocks
+                .iter()
+                .filter(|block| block.kind == BlockKind::TableRow)
+                .count(),
+            2,
+            "{doc:?}"
         );
     }
 
@@ -3691,8 +3850,9 @@ mod tests {
 
     #[test]
     fn a_row_header_inside_a_data_row_does_not_make_the_data_a_header() {
-        let doc =
-            RichBody::from_html("<table><tr><th scope=\"row\">Day</th><td>Mon</td></tr></table>");
+        let doc = RichBody::from_html(
+            "<table border=\"1\"><tr><th scope=\"row\">Day</th><td>Mon</td></tr></table>",
+        );
         let html = doc.to_html();
         assert!(html.contains(">Day</td>"), "{html}");
         assert!(html.contains(">Mon</td>"), "{html}");
@@ -3718,10 +3878,12 @@ mod tests {
 
     #[test]
     fn an_unclosed_html_table_still_ends_at_the_end_of_the_body() {
-        let doc = RichBody::from_html("<table><tr><td>never closed");
+        let doc = RichBody::from_html("<table border=\"1\"><tr><td>never closed");
         let html = doc.to_html();
         assert!(html.contains("never closed</td>"), "{html}");
         assert_eq!(doc.to_plain(), "| never closed |\n| --- |");
+        let layout = RichBody::from_html("<table><tr><td>never closed");
+        assert_eq!(layout.to_plain(), "never closed");
     }
 
     #[test]
@@ -3731,6 +3893,84 @@ mod tests {
         let html = doc.to_html();
         assert_eq!(html.matches("<th").count(), 2, "{html}");
         assert_eq!(html.matches("<td").count(), 2, "{html}");
+    }
+
+    #[test]
+    fn prose_after_a_table_stays_prose_through_markdown() {
+        let mut doc = RichBody::from_markdown("| A |\n| --- |\n| 1 |");
+        doc.blocks.push(Block::new(
+            BlockKind::Paragraph,
+            vec![Span::plain("Kind regards")],
+        ));
+        let markdown = doc.to_markdown();
+        assert!(markdown.contains("| 1 |\n\nKind regards"), "{markdown}");
+        let back = RichBody::from_markdown(&markdown);
+        assert!(
+            !back
+                .blocks
+                .iter()
+                .any(|block| block.text().contains("Kind regards")
+                    && block.kind == BlockKind::TableRow),
+            "{back:?}"
+        );
+        assert!(back.to_plain().contains("Kind regards"), "{markdown}");
+    }
+
+    #[test]
+    fn a_table_and_prose_part_ways_across_quote_depths() {
+        // The table sits in the quote, the answer does not: the line after
+        // the rows reads back as neither a row nor a quote.
+        let mut doc = RichBody::from_markdown("> | A |\n> | --- |\n> | 1 |");
+        doc.blocks
+            .push(Block::new(BlockKind::Paragraph, vec![Span::plain("mine")]));
+        let markdown = doc.to_markdown();
+        let back = RichBody::from_markdown(&markdown);
+        let mine = back
+            .blocks
+            .iter()
+            .find(|block| block.text().contains("mine"))
+            .unwrap_or_else(|| panic!("{markdown}"));
+        assert_ne!(mine.kind, BlockKind::TableRow, "{markdown}");
+        assert_eq!(mine.quote, 0, "{markdown}");
+        // And the other way: prose first, then a quoted table line. The
+        // quote mark does not become part of the table.
+        let mut doc = RichBody::from_markdown("| A |\n| --- |\n| 1 |");
+        let mut quoted = Block::new(BlockKind::Paragraph, vec![Span::plain("theirs")]);
+        quoted.quote = 1;
+        doc.blocks.push(quoted);
+        let markdown = doc.to_markdown();
+        let back = RichBody::from_markdown(&markdown);
+        let theirs = back
+            .blocks
+            .iter()
+            .find(|block| block.text().contains("theirs"))
+            .unwrap_or_else(|| panic!("{markdown}"));
+        assert_ne!(theirs.kind, BlockKind::TableRow, "{markdown}");
+    }
+
+    #[test]
+    fn quoted_plain_text_keeps_no_live_markup_through_markdown() {
+        let mut doc = RichBody::default();
+        let mut block = Block::new(
+            BlockKind::Paragraph,
+            vec![Span::plain(
+                "see <img src=\"https://t.example/p.gif\"> here",
+            )],
+        );
+        block.quote = 1;
+        doc.blocks.push(block);
+        let markdown = doc.to_markdown();
+        assert!(markdown.contains("\\<img"), "{markdown}");
+        let back = RichBody::from_markdown(&markdown);
+        assert!(
+            !back
+                .blocks
+                .iter()
+                .flat_map(|block| &block.spans)
+                .any(|span| span.image.is_some()),
+            "{markdown}"
+        );
+        assert!(back.to_plain().contains("see <img src="), "{markdown}");
     }
 
     #[test]
