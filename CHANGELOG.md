@@ -19,6 +19,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Add to Calendar for a file with several events adds all of them on an Outlook account, not only the first.
 - On a Mac, denying Penguin Mail a keychain item asks you to sign in again instead of retrying every few minutes.
 - On a Mac, signing and encryption find gpg from Homebrew, MacPorts or GPG Suite when Penguin Mail was opened from the Finder.
+- The calendar's list of days goes on when you scroll to its end while the calendar is syncing, instead of now and then stopping there or skipping a month.
 
 ## 1.1.3 (2026-12-23)
 
