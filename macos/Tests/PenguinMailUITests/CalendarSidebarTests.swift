@@ -17,8 +17,10 @@ struct CalendarSidebarTests {
         let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
         let model = CalendarModel(mail: mail)
         await model.open()
-        try await until("the week and its sidebar") {
-            model.page?.timed.isEmpty == false && model.sidebar != nil
+        // The sidebar draws its accounts first and their calendars once Rust
+        // has read them.
+        try await until("the week and its calendars") {
+            model.page?.timed.isEmpty == false && !rows(model).isEmpty
         }
         return (model, mail)
     }
