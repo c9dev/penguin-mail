@@ -203,6 +203,10 @@ pub(crate) struct Owned {
     /// The space the main window shows, which the gates and the key
     /// readers answer for.
     pub(crate) space: std::cell::Cell<mailrs_client::settings::Space>,
+    /// Held by each read and change of the space switch from Swift. A
+    /// switch awaits the accounts before it puts its space on screen, and a
+    /// read in that gap said the old space was still there.
+    pub(crate) space_turn: futures::lock::Mutex<()>,
     /// The last calendar pass failed, and when one last worked, for the
     /// offline line.
     pub(crate) calendar_sync_failed: std::cell::Cell<bool>,
@@ -376,6 +380,7 @@ impl Owned {
             editors: RefCell::default(),
             calendar_changes: crate::calendar::OwnedChanges::default(),
             space: std::cell::Cell::new(mailrs_client::settings::Space::Mail),
+            space_turn: futures::lock::Mutex::new(()),
             space_restored: std::cell::Cell::new(false),
             calendar_sync_failed: std::cell::Cell::new(false),
             calendar_last_synced: std::cell::Cell::new(None),

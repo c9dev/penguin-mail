@@ -89,6 +89,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - The Add Task button above a message has room around its label.
 - In a narrow window, the buttons above a message no longer push the window's close button out of sight. The ones that do not fit move into the More menu.
 - In the Mac app, a reminder set while another one is going up no longer comes up to a minute late.
+- In the Mac app, switching to Calendar, Contacts or Tasks no longer lands back on Mail when something changes at the same moment, such as new mail arriving.
 
 ## 1.1.3 (2026-12-23)
 

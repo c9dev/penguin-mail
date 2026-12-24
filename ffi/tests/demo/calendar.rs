@@ -1033,6 +1033,26 @@ fn the_demo_offers_mail_calendar_contacts_and_tasks() {
     }
 }
 
+/// A window reads the switch again on an engine event while a switch it
+/// asked for is still on its way. The read comes after the switch, so it
+/// must not say the old space is still on screen.
+#[test]
+fn a_read_of_the_switch_behind_a_switch_sees_it() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        started_switch(&mut running);
+        let mail = Arc::clone(&running.mail);
+        let (shown, read) = running.wait(30, async move {
+            // `join` polls the switch first, so it reaches the owner first.
+            futures::join!(mail.show_space(SpaceKind::Calendar), mail.spaces())
+        });
+        assert_eq!(shown.unwrap().shown, SpaceKind::Calendar, "{mode:?}");
+        assert_eq!(read.unwrap().shown, SpaceKind::Calendar, "{mode:?}: the read waits for the switch");
+        running.mail.close();
+    }
+}
+
 #[test]
 fn showing_the_calendar_is_remembered() {
     let _demo = demo_lock();

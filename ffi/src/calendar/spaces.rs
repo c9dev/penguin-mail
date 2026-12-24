@@ -370,6 +370,7 @@ impl Owned {
         self: &Rc<Self>,
         spot: &super::records::EventSpotData,
     ) -> bool {
+        let _turn = self.space_turn.lock().await;
         let now = self.space_switch().await;
         let offered_calendar = now
             .toggles
@@ -487,7 +488,10 @@ impl PenguinMail {
     /// The switch between spaces, as the accounts leave it.
     pub async fn spaces(&self) -> Result<SpaceSwitchData, FfiError> {
         self.run(move |owned| -> LocalBoxFuture<'static, SpaceSwitchData> {
-            Box::pin(async move { owned.space_switch().await })
+            Box::pin(async move {
+                let _turn = owned.space_turn.lock().await;
+                owned.space_switch().await
+            })
         })
         .await
     }
@@ -498,6 +502,7 @@ impl PenguinMail {
         let space: Space = space.into();
         self.run(move |owned| -> LocalBoxFuture<'static, SpaceSwitchData> {
             Box::pin(async move {
+                let _turn = owned.space_turn.lock().await;
                 let now = owned.space_switch().await;
                 let offered_calendar = now
                     .toggles
