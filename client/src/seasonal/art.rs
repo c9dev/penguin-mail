@@ -1,18 +1,17 @@
 //! The seasonal art: a tree of moving groups and static pictures, made
-//! by `scripts/seasonal-art.mjs` from the approved mockup, and the
-//! textures its pictures are drawn to.
+//! by `scripts/seasonal-art.mjs` from the approved mockup, and the walk
+//! that says where each picture stands at a moment.
 //!
 //! Each static run of shapes (a leaf) is a piece of SVG. All of a tree's
-//! leaves go into one SVG sheet, drawn once through gdk-pixbuf (glycin)
-//! on a thread of its own, and cut into one texture each, so the sheet
-//! is dropped at once and only the textures stay. The app moves the
-//! groups and draws the textures in `snapshot`; no web view takes part.
+//! leaves go into one SVG [`Sheet`], which a front end draws once with
+//! what its system has and cuts into one picture each. Then [`walk`]
+//! hands the groups and the pictures to a front end's [`Painter`], frame
+//! by frame; no web view takes part.
 
-use gtk::prelude::*;
-use gtk::{gdk, gio, glib};
 use serde::Deserialize;
 
-use super::anim::{Anim, Ease, Kind};
+use super::Holiday;
+use super::anim::{Anim, Ease, Kind, Pose};
 
 /// What `scripts/seasonal-art.mjs` wrote for one moving or static group.
 #[derive(Debug, Deserialize)]
@@ -80,10 +79,10 @@ pub struct Rect {
 #[derive(Debug)]
 pub enum Node {
     Group(Group),
-    /// A texture, by its place in [`Art::textures`], and where it goes.
+    /// A picture, by its place in [`Sketch::pieces`], and where it goes.
     Leaf {
         at: Rect,
-        texture: usize,
+        picture: usize,
     },
 }
 
@@ -101,17 +100,6 @@ pub struct Group {
 pub struct Piece {
     pub at: Rect,
     pub svg: String,
-}
-
-/// The drawn art.
-pub struct Art {
-    pub w: f32,
-    pub h: f32,
-    pub tree: Vec<Node>,
-    pub confetti: Vec<Node>,
-    pub textures: Vec<gdk::Texture>,
-    /// The device pixels to a unit of art the textures were drawn at.
-    pub scale: f32,
 }
 
 /// The colours and style a sheet is drawn in.
@@ -179,7 +167,7 @@ fn grow(raw: &[Raw], look: &Look, pieces: &mut Vec<Piece>) -> Vec<Node> {
                 });
                 nodes.push(Node::Leaf {
                     at,
-                    texture: pieces.len() - 1,
+                    picture: pieces.len() - 1,
                 });
             }
             Raw::Group {
@@ -325,76 +313,73 @@ fn paint(svg: &str, sketch: &Sketch, look: &Look) -> String {
         .replace("class=\"pbody\"", outline)
 }
 
-/// A texture of a pixbuf's pixels, without the deprecated conversion.
-pub fn texture_of(pixbuf: &gtk::gdk_pixbuf::Pixbuf) -> gdk::Texture {
-    let format = if pixbuf.has_alpha() {
-        gdk::MemoryFormat::R8g8b8a8
-    } else {
-        gdk::MemoryFormat::R8g8b8
-    };
-    gdk::MemoryTexture::new(
-        pixbuf.width(),
-        pixbuf.height(),
-        format,
-        &pixbuf.read_pixel_bytes(),
-        pixbuf.rowstride() as usize,
-    )
-    .upcast()
+/// What a front end does with the art. [`walk`] calls it in drawing order,
+/// with every [`Painter::enter`] matched by a [`Painter::leave`].
+pub trait Painter {
+    /// Opens a group: its matrix, then its clip, then the pose around the
+    /// animation's origin, then the pose's opacity. The pose is none for a
+    /// group that stands still.
+    fn enter(&mut self, group: &Group, pose: Option<Pose>);
+    fn picture(&mut self, picture: usize, at: Rect);
+    fn leave(&mut self, group: &Group, pose: Option<Pose>);
 }
 
-/// Draws the sheet and cuts it into one texture per cell. Run on a thread
-/// of its own: glycin may take a while to answer.
-pub fn render(sketch: &Sketch, look: &Look) -> Option<Vec<gdk::Texture>> {
-    if sketch.pieces.is_empty() {
-        return Some(Vec::new());
-    }
-    let Sheet {
-        svg,
-        width,
-        height,
-        cells,
-    } = sheet(sketch, look);
-    let stream = gio::MemoryInputStream::from_bytes(&glib::Bytes::from_owned(svg.into_bytes()));
-    let pixbuf = gtk::gdk_pixbuf::Pixbuf::from_stream_at_scale(
-        &stream,
-        width as i32,
-        height as i32,
-        false,
-        gio::Cancellable::NONE,
-    )
-    .map_err(|err| tracing::warn!(error = %err, "could not draw the seasonal art"))
-    .ok()?;
-    let pixels = pixbuf.read_pixel_bytes();
-    let stride = pixbuf.rowstride() as usize;
-    let channels = pixbuf.n_channels() as usize;
-    if channels != 4 || pixbuf.width() as u32 != width {
-        tracing::warn!(
-            channels,
-            "the seasonal art came back without an alpha channel"
-        );
-        return None;
-    }
-    Some(
-        cells
-            .into_iter()
-            .map(|(x, y, w, h)| {
-                let mut rows = Vec::with_capacity((w * h * 4) as usize);
-                for row in y..y + h {
-                    let from = row as usize * stride + x as usize * 4;
-                    rows.extend_from_slice(&pixels[from..from + w as usize * 4]);
+/// Hands `nodes` to `painter` as they stand at `seconds` into the motion,
+/// or at rest for none.
+pub fn walk(nodes: &[Node], seconds: Option<f64>, painter: &mut impl Painter) {
+    for node in nodes {
+        match node {
+            Node::Leaf { at, picture } => painter.picture(*picture, *at),
+            Node::Group(group) => {
+                let pose = match (&group.anim, seconds) {
+                    (Some(anim), Some(s)) => Some(anim.pose(s)),
+                    _ => None,
+                };
+                // A piece that faded out and has not begun again has
+                // nothing to draw.
+                if pose.is_some_and(|pose| pose.opacity <= 0.002) {
+                    continue;
                 }
-                gdk::MemoryTexture::new(
-                    w as i32,
-                    h as i32,
-                    gdk::MemoryFormat::R8g8b8a8,
-                    &glib::Bytes::from_owned(rows),
-                    w as usize * 4,
-                )
-                .upcast()
-            })
-            .collect(),
-    )
+                painter.enter(group, pose);
+                walk(&group.kids, seconds, painter);
+                painter.leave(group, pose);
+            }
+        }
+    }
 }
+
+impl Sketch {
+}
+
+/// The scene drawn for `holiday`, or none when its file does not read,
+/// which a test rules out.
+pub fn scene(holiday: Holiday) -> Option<RawScene> {
+    serde_json::from_str(match holiday {
+        Holiday::Christmas => include_str!("../../data/seasonal/christmas.json"),
+        Holiday::NewYear => include_str!("../../data/seasonal/newyear.json"),
+        Holiday::LunarNewYear => include_str!("../../data/seasonal/lunar.json"),
+        Holiday::Valentines => include_str!("../../data/seasonal/valentine.json"),
+        Holiday::Easter => include_str!("../../data/seasonal/easter.json"),
+        Holiday::Halloween => include_str!("../../data/seasonal/halloween.json"),
+    })
+    .map_err(|err| tracing::warn!(?holiday, error = %err, "no seasonal art"))
+    .ok()
+}
+
+/// The hatted mark's picture, [`ICON`] units wide and tall.
+pub fn icon(holiday: Holiday) -> &'static str {
+    match holiday {
+        Holiday::Christmas => include_str!("../../data/seasonal/icon-christmas.svg"),
+        Holiday::NewYear => include_str!("../../data/seasonal/icon-newyear.svg"),
+        Holiday::LunarNewYear => include_str!("../../data/seasonal/icon-lunar.svg"),
+        Holiday::Valentines => include_str!("../../data/seasonal/icon-valentine.svg"),
+        Holiday::Easter => include_str!("../../data/seasonal/icon-easter.svg"),
+        Holiday::Halloween => include_str!("../../data/seasonal/icon-halloween.svg"),
+    }
+}
+
+/// The hatted mark's width and height in its own units.
+pub const ICON: (i32, i32) = (316, 326);
 
 #[cfg(test)]
 mod tests {
@@ -497,16 +482,9 @@ mod tests {
 
     #[test]
     fn every_art_file_reads_and_names_only_known_animations() {
-        for key in [
-            "christmas",
-            "newyear",
-            "lunar",
-            "valentine",
-            "easter",
-            "halloween",
-        ] {
-            let text = std::fs::read_to_string(format!("data/seasonal/{key}.json")).unwrap();
-            let scene: RawScene = serde_json::from_str(&text).unwrap();
+        for holiday in Holiday::ALL {
+            let key = holiday.key();
+            let scene = scene(holiday).unwrap();
             let look = Look {
                 dark: false,
                 scale: 1.0,
@@ -520,6 +498,14 @@ mod tests {
             for name in names {
                 assert!(Kind::named(&name).is_some(), "{key}: {name}");
             }
+        }
+    }
+
+    #[test]
+    fn every_hatted_mark_has_the_size_the_front_ends_draw() {
+        for holiday in Holiday::ALL {
+            let (w, h) = ICON;
+            assert!(icon(holiday).contains(&format!(" {w} {h}\"")), "{holiday:?}");
         }
     }
 }

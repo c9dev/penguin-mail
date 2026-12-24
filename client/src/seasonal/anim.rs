@@ -394,18 +394,6 @@ mod tests {
     }
 
     #[test]
-    fn easings_read_from_the_stylesheet() {
-        assert_eq!(Ease::parse("linear"), Ease::Linear);
-        assert_eq!(Ease::parse("ease-in-out"), Ease::IN_OUT);
-        assert_eq!(
-            Ease::parse("cubic-bezier(0.34, 1.56, 0.64, 1)"),
-            Ease::Bezier(0.34, 1.56, 0.64, 1.0)
-        );
-        assert_eq!(Ease::parse("steps(6)"), Ease::Steps(6));
-        assert_eq!(Ease::parse("whatever"), Ease::EASE);
-    }
-
-    #[test]
     fn easings_start_at_zero_and_end_at_one() {
         for ease in [
             Ease::Linear,
@@ -500,5 +488,17 @@ mod tests {
         let later = flicker.pose(1.6 * 0.29).opacity;
         assert!((first - 0.9).abs() < 1e-6);
         assert!(later < first && later > 0.55, "steps toward the next level");
+    }
+
+    #[test]
+    fn easings_read_from_the_stylesheet() {
+        assert_eq!(Ease::parse("linear"), Ease::Linear);
+        assert_eq!(Ease::parse("ease-in-out"), Ease::IN_OUT);
+        assert_eq!(
+            Ease::parse("cubic-bezier(0.34, 1.56, 0.64, 1)"),
+            Ease::Bezier(0.34, 1.56, 0.64, 1.0)
+        );
+        assert_eq!(Ease::parse("steps(6)"), Ease::Steps(6));
+        assert_eq!(Ease::parse("whatever"), Ease::EASE);
     }
 }
