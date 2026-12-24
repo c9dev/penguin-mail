@@ -3,7 +3,8 @@
 //!
 //! A skill's instructions work anywhere. Its scripts run in a sandbox, so
 //! where there is none the group says why and offers no Allow Network
-//! switch.
+//! switch: a Mac has no sandbox for them, and a Flatpak or a snap cannot
+//! start one.
 
 use std::path::PathBuf;
 
@@ -11,8 +12,15 @@ use mailrs_domain::translate::{fill, gettext};
 
 use crate::assistant::sources::skills::{self, sandbox};
 
-/// Why skill scripts cannot run here, or none when they can.
+/// Why skill scripts cannot run here, or none when they can. A Mac has no
+/// sandbox to run them in, which installing a package would not change.
 pub fn scripts_blocked() -> Option<String> {
+    if cfg!(target_os = "macos") {
+        return Some(gettext(
+            "Skill scripts run in a sandbox, which Penguin Mail cannot make on a Mac yet. \
+             A skill's instructions still work.",
+        ));
+    }
     sandbox::check().err()
 }
 
