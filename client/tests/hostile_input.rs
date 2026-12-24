@@ -344,6 +344,10 @@ fn samples() -> Vec<(Kind, Vec<u8>)> {
         // What once got through, for the mangling to start from.
         (
             Kind::Html,
+            "<p><b style=\"color:red;aaaaaaaaaaaaaaaaaaaa\"><p>x<p>x<p>x&a&a&a",
+        ),
+        (
+            Kind::Html,
             "<style>a{}</sty@media (prefers-color-scheme:dark){x}le><form></style>",
         ),
         (
@@ -366,10 +370,13 @@ fn samples() -> Vec<(Kind, Vec<u8>)> {
         ("dav/tests/fixtures", "vcf", Kind::Card),
         ("dav/tests/fixtures", "xml", Kind::Xml),
     ] {
-        for file in std::fs::read_dir(root.join(folder))
+        let mut files: Vec<_> = std::fs::read_dir(root.join(folder))
             .expect(folder)
             .flatten()
-        {
+            .collect();
+        // A folder lists its files in no fixed order, and the inputs follow it.
+        files.sort_by_key(|file| file.path());
+        for file in files {
             if file.path().extension().is_some_and(|e| e == ending) {
                 let read = std::fs::read(file.path()).expect("a sample");
                 if let (Kind::Mail, Some(html)) = (kind, mailrs_mime::read(&read).html) {

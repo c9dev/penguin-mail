@@ -728,7 +728,14 @@ fn blocks_of(lines: &[Line]) -> Result<icalendar::parser::Calendar<'_>, String> 
     if done.is_empty() {
         return Err("there is no calendar in the text".to_string());
     }
-    // A file may hold several calendars; the first one's METHOD counts.
+    // A file may hold several calendars. One asks for one thing, so the
+    // first METHOD counts, and a calendar with another stays out: its
+    // events would be read as something they are not.
+    let method_of = |block: &Parsed<'_>| {
+        let method = block.properties.iter().find(|p| p.name == "METHOD")?;
+        Some(method.val.as_ref().trim().to_ascii_uppercase())
+    };
+    let method = done.iter().find_map(method_of);
     let mut calendar = icalendar::parser::Calendar {
         properties: Vec::new(),
         components: Vec::new(),
@@ -738,7 +745,11 @@ fn blocks_of(lines: &[Line]) -> Result<icalendar::parser::Calendar<'_>, String> 
             calendar.components.push(block);
             continue;
         }
-        if calendar.properties.is_empty() {
+        let own = method_of(&block);
+        if own.is_some() && own != method {
+            continue;
+        }
+        if own.is_some() || calendar.properties.is_empty() {
             calendar.properties = block.properties;
         }
         calendar.components.extend(block.components);

@@ -1243,6 +1243,23 @@ fn a_line_with_an_odd_name_does_not_cost_the_event() {
 }
 
 #[test]
+fn a_calendar_that_asks_for_something_else_stays_out() {
+    let one = |method: &str, uid: &str| {
+        format!(
+            "BEGIN:VCALENDAR\r\n{method}BEGIN:VEVENT\r\nUID:{uid}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+        )
+    };
+    let plain = one("VERSION:2.0\r\n", "a");
+    let (asks, cancels) = (
+        one("METHOD:REQUEST\r\n", "b"),
+        one("METHOD:CANCEL\r\n", "c"),
+    );
+    let events = read_all(&format!("{plain}{asks}{cancels}"));
+    let read: Vec<_> = events.iter().map(|e| (e.uid.as_str(), e.method)).collect();
+    assert_eq!(read, [("a", Method::Request), ("b", Method::Request)]);
+}
+
+#[test]
 fn every_calendar_in_a_file_gives_its_events() {
     let one = |uid: &str| {
         format!(

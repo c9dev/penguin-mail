@@ -16,7 +16,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - A crafted invitation or plain text message no longer closes the app or stops the calendar from loading.
 - Sender logos are looked up for the sender's main domain only, so the lookup no longer tells a sender who read a message.
 - Sender checks are read more strictly, so a sender has less room to make a message look checked.
-- A message built to take very long to open now shows its text instead.
+- A small message can no longer grow into a page of hundreds of megabytes. Penguin Mail shows its text instead.
 - POP3 and Sieve connections stop when anything arrives before encryption starts, as IMAP and SMTP already did.
 - Drag the window by the top of Tasks and Contacts, as you can in Mail and Calendar. The window's buttons now stay in one place when you switch between the four.
 - The Add Task button above a message has room around its label.

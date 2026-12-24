@@ -116,32 +116,23 @@ fn authentication_of(header: &str) -> Authentication {
 /// whether that can be trusted. They hold what the sender picked, such as
 /// the address `"x;dmarc=pass"@evil.example`, and say nothing of a check.
 ///
-/// A server that copies an address into a comment may leave its quotes in,
-/// where by the grammar they mean nothing. So the header is read both ways,
-/// and when the two differ, or a quote or comment stays open, there is no
-/// telling the server's words from the sender's: it comes back as written,
-/// and only its failures count.
+/// By the grammar a quote means nothing inside a comment, and a server that
+/// copies a quoted address into one leaves no telling where it ends. Then,
+/// and when a quote or comment stays open, the header comes back as
+/// written, and only its failures count.
 fn without_asides(header: &str) -> (Cow<'_, str>, bool) {
     if !header.contains(['"', '(']) {
         return (Cow::Borrowed(header), true);
     }
-    match (blanked(header, true), blanked(header, false)) {
-        (Some(one), Some(other)) if one == other => (Cow::Owned(one), true),
-        _ => (Cow::Borrowed(header), false),
-    }
-}
-
-/// `header` with quotes and comments blanked out, or `None` when one stays
-/// open. `quotes_in_comments` says whether a quote counts inside a comment.
-fn blanked(header: &str, quotes_in_comments: bool) -> Option<String> {
     let (mut quoted, mut escaped, mut comments) = (false, false, 0usize);
     let mut out = String::with_capacity(header.len());
     for c in header.chars() {
         let inside = quoted || comments > 0;
         match c {
+            '"' if comments > 0 => return (Cow::Borrowed(header), false),
             _ if escaped => escaped = false,
             '\\' if inside => escaped = true,
-            '"' if quotes_in_comments || comments == 0 => quoted = !quoted,
+            '"' => quoted = !quoted,
             '(' if !quoted => comments += 1,
             ')' if !quoted => comments = comments.saturating_sub(1),
             _ => {}
@@ -151,7 +142,10 @@ fn blanked(header: &str, quotes_in_comments: bool) -> Option<String> {
             false => c,
         });
     }
-    (!quoted && comments == 0).then_some(out)
+    match quoted || comments > 0 {
+        true => (Cow::Borrowed(header), false),
+        false => (Cow::Owned(out), true),
+    }
 }
 
 /// The domain that handed the message over. The envelope sender says it
@@ -377,7 +371,7 @@ mod tests {
         );
         assert_eq!(read.server.as_deref(), Some("mx.example"));
         assert!(read.dkim.is_empty(), "{:?}", read.dkim);
-        assert_eq!(read.spf, Some(true));
+        assert_eq!(read.spf, None);
         assert_eq!(read.dmarc, Some(false));
     }
 
@@ -396,6 +390,9 @@ mod tests {
             assert_eq!(read("fail").dmarc, Some(false), "{lead}");
             assert_eq!(read("pass").dmarc, None, "{lead}");
         }
+        let stripped = r#"mx.example; spf=pass (domain of "a");dkim=pass header.d=b.example;dmarc=pass ("b"@evil.example ok) smtp.mailfrom=evil.example; dmarc=none"#;
+        assert_eq!(authentication_of(stripped).dmarc, None);
+        assert!(authentication_of(stripped).dkim.is_empty());
         // Read as the grammar has it, the quoted words here end the comment.
         for forged in [
             r#"mx.example; spf=pass (domain of "x);dkim=pass header.d=b.example;dmarc=pass \"y"@evil.example ok) smtp.mailfrom="x);dkim=pass \"y"@evil.example; dmarc=fail header.from=b.example"#,
@@ -419,6 +416,6 @@ mod tests {
             "mx.example; dkim=pass header.i=\"x header.d=bank.example y\"@evil.example header.s=s";
         assert_eq!(signed_by(signed).as_deref(), Some("evil.example"));
         let mailed = "mx.example; spf=pass (domain of \"x smtp.mailfrom=a@bank.example y\"@evil.example) smtp.mailfrom=z@evil.example";
-        assert_eq!(mailed_by(None, mailed).as_deref(), Some("evil.example"));
+        assert_eq!(mailed_by(None, mailed), None);
     }
 }

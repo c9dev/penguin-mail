@@ -654,6 +654,10 @@ mod dark_tests {
     fn a_message_nested_without_end_shows_its_words() {
         let out = clean(&format!("{}hello <form>", "<div></b>".repeat(100_000)));
         assert!(out.contains("hello") && !out.contains("<form"));
+        assert!(
+            !out.contains("<div><div>"),
+            "it was not cleaned as it stood"
+        );
     }
 
     /// Taking the dark rule out once joined the halves of a `</style>`, and
