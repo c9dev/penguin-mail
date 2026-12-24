@@ -131,6 +131,8 @@ struct MessageWindowTests {
         #expect(closed == 0)
         #expect(window.toast != nil)
         #expect(window.undoToken != nil)
+        window.conversation.say("Copied")
+        #expect(window.undoToken == nil, "the next line has no Undo of the flag")
         try await until("the row's flag to turn") {
             main.rows.first { $0.key == row.key }?.flagged == !row.flagged
         }

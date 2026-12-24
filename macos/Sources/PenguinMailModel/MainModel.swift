@@ -117,8 +117,11 @@ public final class MainModel {
     public private(set) var filter = ListFilterData(unread: false, flagged: false, attachments: false)
     /// The conversation in the reading pane.
     public let conversation: Conversation
-    /// What to say at the bottom of the window, once.
-    public private(set) var toast: String?
+    /// What to say at the bottom of the window, once. A new line, or none,
+    /// drops the Undo of the line before: an action that offers Undo sets
+    /// its token after its line, and an older one left in place put its
+    /// Undo beside a line from elsewhere.
+    public private(set) var toast: String? { didSet { undoToken = nil } }
     /// The token that takes back the last action, while it can be.
     public internal(set) var undoToken: UInt64? { didSet { taskToken = nil } }
     /// The change of tasks the toast can take back, made by the assistant, a
@@ -747,7 +750,8 @@ public final class MainModel {
             // now on screen is ours to change.
             guard token == undoToken else { break }
             toast = line
-            if line == nil { undoToken = nil }
+            // The same action's toast, reworded, keeps its Undo.
+            if line != nil { undoToken = token }
         default:
             break
         }
@@ -1251,8 +1255,6 @@ public final class MainModel {
 
     /// Says `text` at the bottom of the window, as an action's answer does.
     public func say(_ text: String) {
-        // A tick said before is not what this line's Undo takes back.
-        taskToken = nil
         toastButton = nil
         toast = text
     }

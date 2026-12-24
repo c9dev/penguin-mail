@@ -156,9 +156,9 @@ extension MainModel {
         do {
             guard let run = try await mail.runMessageAction(name: name, keys: keys, from: from), !isClosed
             else { return }
+            // The line drops an older action's Undo, which has no place
+            // beside it.
             say(run.line())
-            // An older action's Undo has no place beside this line.
-            undoToken = nil
             while let answer = try await run.next() {
                 guard !isClosed else {
                     if let draft = answer.draft { try? await mail.closeComposer(draft: draft) }

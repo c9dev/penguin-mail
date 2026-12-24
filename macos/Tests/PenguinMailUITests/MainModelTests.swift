@@ -167,10 +167,30 @@ struct MainModelTests {
         let token = try #require(model.undoToken)
         model.engineChanged(.toastChanged(token: token, line: "Archived 2 conversations"))
         #expect(model.toast == "Archived 2 conversations")
+        #expect(model.undoToken == token, "the reworded toast keeps its Undo")
         model.engineChanged(.toastChanged(token: token + 1000, line: "Not this one"))
         #expect(model.toast == "Archived 2 conversations", "another action's toast is not ours")
         model.engineChanged(.toastChanged(token: token, line: nil))
         #expect(model.toast == nil && model.undoToken == nil, "an action that changed nothing takes its toast down")
+    }
+
+    @Test func anOlderUndoDoesNotStayOnTheNextLine() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        model.select(mailbox: .unified(standard: .inbox))
+        try await until("the inbox rows") { model.rows.count >= 2 }
+        let archive = { await model.perform(.archive, on: model.rows[0].key) }
+        await archive()
+        #expect(model.toastCanUndo)
+        model.say("Template saved")
+        #expect(!model.toastCanUndo, "a line from elsewhere has no Undo of the archive")
+        await archive()
+        model.say("Moved the event", button: .init(title: "Undo") {})
+        #expect(!model.toastCanUndo, "an event's Undo offer stands alone")
+        await archive()
+        model.dismissToast()
+        model.say("Copied")
+        #expect(!model.toastCanUndo, "a toast once gone takes its Undo with it")
     }
 
     @Test func anAccountThatLeavesTakesItsRowsAndOpenThreadWithIt() async throws {

@@ -16,8 +16,9 @@ public final class MessageModel {
     public let conversation: Conversation
     /// The window's title: the subject, as the list gave it.
     public let title: String
-    /// What to say at the bottom of the window, once.
-    public private(set) var toast: String?
+    /// What to say at the bottom of the window, once. A new line, or none,
+    /// drops the Undo of the line before; an action sets its token after.
+    public private(set) var toast: String? { didSet { undoToken = nil } }
     /// The token that takes back the last action, while it can be.
     public private(set) var undoToken: UInt64?
     /// The question Rust put before the action went on, such as whether
@@ -169,7 +170,6 @@ public final class MessageModel {
     /// Says a line that nothing takes back.
     func say(_ line: String) {
         toast = line
-        undoToken = nil
     }
 
     @ObservationIgnored private(set) lazy var replying = Replying(mail: mail)
