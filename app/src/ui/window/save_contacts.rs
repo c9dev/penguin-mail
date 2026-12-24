@@ -19,17 +19,11 @@ use mailrs_sync::Permitted;
 
 use super::MainWindow;
 use mailrs_client::contacts::{
-    OfferEnd, OfferTimer, declines, failed_title, offer_timer, offer_title, saved_title,
+    AFTER_READING_SECONDS, OFFER_SECONDS, OfferEnd, OfferTimer, declines, failed_title,
+    offer_timer, offer_title, saved_title,
 };
 use mailrs_client::format::account_label;
 use mailrs_client::permission::{Occasion, Permission};
-
-/// How long the offer stays, in seconds: longer than a plain toast, since
-/// it asks something and the question takes a moment to read.
-const OFFER_SECONDS: u32 = 10;
-
-/// How long the offer stays after the pointer or the focus leaves it.
-const AFTER_READING_SECONDS: u32 = 3;
 
 /// The toast's own widget around `title`, whose state says whether the
 /// pointer is over any part of the toast, its Save button included.

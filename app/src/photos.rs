@@ -20,11 +20,10 @@ use futures::future::LocalBoxFuture;
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 
-use crate::recent::{Recent, Weighed};
 use crate::ui::texture;
+use mailrs_client::recent::{Recent, Weighed};
 
-/// Contact photo files on disk, by lower-case address.
-pub(crate) type Files = HashMap<String, PathBuf>;
+pub(crate) use mailrs_client::photos::{Files, on_disk, within_limit};
 
 /// The longest side a photo is kept at, in pixels: the 40 pixel face in a
 /// message header at three times the scale, with room to spare.
@@ -40,26 +39,25 @@ const URI_BYTES: usize = 4 * 1024 * 1024;
 /// A photo file this small goes in the page as it is, without decoding.
 const SMALL_FILE: usize = 48 * 1024;
 
-/// The most pixels a photo may say it has before it is decoded: 4096 on
-/// each side, 64 MB once decoded. No address book photo comes near it.
-const MOST_PIXELS: u64 = 4096 * 4096;
-
 /// Whether a photo GDK decodes in this process says it is small enough
 /// to decode. A file whose header cannot be read is refused too.
 pub(crate) fn fits(bytes: &[u8]) -> bool {
-    texture::declared_size(bytes)
-        .is_some_and(|(width, height)| u64::from(width) * u64::from(height) <= MOST_PIXELS)
+    texture::declared_size(bytes).is_some_and(|(width, height)| within_limit(width, height))
 }
 
-impl Weighed for gdk::Texture {
+/// A row's photo, as the shelf weighs it: by its decoded pixels.
+#[derive(Clone)]
+pub(crate) struct RowPhoto(gdk::Texture);
+
+impl Weighed for RowPhoto {
     fn weight(&self) -> usize {
-        self.width() as usize * self.height() as usize * 4
+        self.0.width() as usize * self.0.height() as usize * 4
     }
 }
 
 /// Every contact photo the app draws, by address.
 pub(crate) struct ContactPhotos {
-    textures: Shelf<gdk::Texture>,
+    textures: Shelf<RowPhoto>,
     uris: Shelf<Rc<str>>,
 }
 
@@ -74,7 +72,7 @@ impl ContactPhotos {
     /// The photo of `address` for a row, when it is in memory; otherwise
     /// it is read, and [`Self::on_texture`] says when it arrives.
     pub(crate) fn texture(&self, address: &str) -> Option<gdk::Texture> {
-        self.textures.get(address)
+        self.textures.get(address).map(|photo| photo.0)
     }
 
     /// The photo of `address` as a `data:` URI for the conversation page,
@@ -122,18 +120,6 @@ impl ContactPhotos {
     }
 }
 
-/// Keeps the contacts whose photo file is on disk, by lower-case address.
-/// Runs on a blocking thread, since it asks the disk once per contact.
-pub(crate) fn on_disk(dir: PathBuf, files: Vec<(String, String)>) -> Files {
-    files
-        .into_iter()
-        .filter_map(|(email, name)| {
-            let file = dir.join(name);
-            file.exists().then(|| (email.to_lowercase(), file))
-        })
-        .collect()
-}
-
 /// A photo file read on a worker thread: a texture when GDK decodes the
 /// format itself, or the bytes for glycin's sandboxed loader.
 enum Face {
@@ -144,7 +130,7 @@ enum Face {
 /// Reads photo files as row textures. PNG, JPEG and TIFF decode on one
 /// worker thread for the batch; any other format goes to glycin on a
 /// thread of its own, as [`texture`] explains.
-fn read_textures(files: Vec<(String, PathBuf)>) -> LocalBoxFuture<'static, Answers<gdk::Texture>> {
+fn read_textures(files: Vec<(String, PathBuf)>) -> LocalBoxFuture<'static, Answers<RowPhoto>> {
     Box::pin(async move {
         let asked: Vec<String> = files.iter().map(|(address, _)| address.clone()).collect();
         let Some(read) = texture::off_thread(texture::WAIT, move || {
@@ -164,14 +150,14 @@ fn read_textures(files: Vec<(String, PathBuf)>) -> LocalBoxFuture<'static, Answe
         let mut answers = Vec::with_capacity(read.len());
         for (address, face) in read {
             let reply = match face {
-                Face::Decoded(texture) => Reply::of(texture),
+                Face::Decoded(texture) => Reply::of(texture.map(RowPhoto)),
                 Face::Elsewhere(bytes) => {
                     match texture::off_thread(texture::WAIT, move || {
                         gdk::Texture::from_bytes(&bytes).ok().map(|t| shrunk(&t))
                     })
                     .await
                     {
-                        Some(texture) => Reply::of(texture),
+                        Some(texture) => Reply::of(texture.map(RowPhoto)),
                         None => Reply::Failed,
                     }
                 }

@@ -6,7 +6,7 @@ use adw::prelude::*;
 use mailrs_domain::translate::gettext;
 
 use super::{Contacts, List, parts};
-use mailrs_client::format::account_label;
+use mailrs_client::contacts::lists;
 
 impl Contacts {
     /// Draws the sidebar again, keeping the keyboard where it was.
@@ -21,48 +21,13 @@ impl Contacts {
         while let Some(child) = self.side_box.first_child() {
             self.side_box.remove(&child);
         }
-        let (current, counts, groups, accounts) = {
+        let (current, side) = {
             let state = self.state.borrow();
-            let d = &state.data;
-            let grouped = &d.grouped;
             let settings = self.app.upgrade().map(|a| a.settings());
-            let vips = grouped
-                .iter()
-                .filter(|p| {
-                    settings
-                        .as_ref()
-                        .is_some_and(|s| p.emails(&d.contacts).iter().any(|e| s.is_vip(e)))
-                })
-                .count();
-            let mut groups: Vec<(String, usize)> = Vec::new();
-            for p in grouped {
-                let mut names: Vec<&String> = p
-                    .members
-                    .iter()
-                    .flat_map(|&i| d.contacts[i].details.groups.iter())
-                    .collect();
-                names.sort();
-                names.dedup();
-                for name in names {
-                    match groups.iter_mut().find(|(g, _)| g == name) {
-                        Some((_, n)) => *n += 1,
-                        None => groups.push((name.clone(), 1)),
-                    }
-                }
-            }
-            groups.sort_by_key(|(g, _)| g.to_lowercase());
-            let counts = [
-                grouped.len(),
-                vips,
-                super::from_mail(d).len(),
-                state.merges.len(),
-                state.pairs.len(),
-            ];
+            let vip = |e: &str| settings.as_ref().is_some_and(|s| s.is_vip(e));
             (
                 state.list.clone().unwrap_or(List::All),
-                counts,
-                groups,
-                d.accounts.clone(),
+                lists::sidebar(&state.data, &vip, &|a| self.reads(a)),
             )
         };
         let nav = |label: &str, count: Option<String>, tip: &str, list: List, current: &List| {
@@ -86,63 +51,35 @@ impl Contacts {
         };
         self.side_box
             .append(&parts::label(&gettext("Lists"), &["cts-kicker"]));
-        for (label, count, tip, list) in [
-            (gettext("All contacts"), counts[0], String::new(), List::All),
-            (
-                gettext("VIPs"),
-                counts[1],
-                gettext("People you mark, so you can open them from here"),
-                List::Vips,
-            ),
-            (
-                gettext("From mail"),
-                counts[2],
-                gettext("People found in mail. They are not contacts yet."),
-                List::FromMail,
-            ),
-            (
-                gettext("Same address"),
-                counts[3],
-                gettext("Two contacts in one account share an address. Merging deletes one."),
-                List::SameAddress,
-            ),
-            (
-                gettext("Same person"),
-                counts[4],
-                gettext("A close name in two accounts. Linking deletes nothing."),
-                List::SamePerson,
-            ),
-        ] {
-            self.side_box
-                .append(&nav(&label, Some(count.to_string()), &tip, list, &current));
+        for line in side.lists {
+            self.side_box.append(&nav(
+                &line.title,
+                Some(line.count.to_string()),
+                &line.tip,
+                line.list,
+                &current,
+            ));
         }
-        if !groups.is_empty() {
+        if !side.groups.is_empty() {
             self.side_box
                 .append(&parts::label(&gettext("Groups"), &["cts-kicker"]));
-            for (name, count) in groups {
+            for group in side.groups {
                 self.side_box.append(&nav(
-                    &name,
-                    Some(count.to_string()),
+                    &group.title,
+                    Some(group.count.to_string()),
                     "",
-                    List::Group(name.clone()),
+                    group.list,
                     &current,
                 ));
             }
         }
         self.side_box
             .append(&parts::label(&gettext("Accounts"), &["cts-kicker"]));
-        for account in accounts {
-            let on = self.reads(&account);
-            let held = self
-                .state
-                .borrow()
-                .data
-                .contacts
-                .iter()
-                .filter(|c| c.account_id == account.id)
-                .count();
+        for line in side.accounts {
+            let account = line.id;
+            let on = line.can_turn_off;
             let row = gtk::Box::builder().spacing(8).build();
-            let dot = parts::dot(account.id);
+            let dot = parts::dot(account);
             dot.set_valign(gtk::Align::Start);
             dot.set_margin_top(5);
             row.append(&dot);
@@ -150,32 +87,17 @@ impl Contacts {
                 .orientation(gtk::Orientation::Vertical)
                 .hexpand(true)
                 .build();
+            text.append(&gtk::Label::builder().label(&line.short).xalign(0.0).build());
             text.append(
                 &gtk::Label::builder()
-                    .label(account_label(account.id).short)
-                    .xalign(0.0)
-                    .build(),
-            );
-            text.append(
-                &gtk::Label::builder()
-                    .label(&account.email)
+                    .label(&line.email)
                     .xalign(0.0)
                     .ellipsize(gtk::pango::EllipsizeMode::End)
                     .css_classes(["cts-small"])
                     .build(),
             );
             row.append(&text);
-            let state_word = if !on {
-                Some(gettext("Off"))
-            } else if held == 0 {
-                Some(gettext("On"))
-            } else {
-                None
-            };
-            let mut spoken = format!("{}, {}", account_label(account.id).short, account.email);
-            if let Some(word) = state_word {
-                // A screen reader hears the state the row shows.
-                spoken = format!("{spoken}, {word}");
+            if let Some(word) = &line.word {
                 row.append(
                     &gtk::Label::builder()
                         .label(word)
@@ -184,7 +106,7 @@ impl Contacts {
                         .build(),
                 );
             }
-            let button = self.nav_button(row, "", &spoken, List::Account(account.id), &current);
+            let button = self.nav_button(row, "", &line.spoken, line.list.clone(), &current);
             button.add_css_class("stack");
             if on {
                 // A right-click, or the menu key, offers Turn Off Contacts.
@@ -195,12 +117,21 @@ impl Contacts {
                     .build();
                 popover.set_child(Some(&item));
                 popover.set_parent(&button);
-                let (weak, owner) = (Rc::downgrade(self), account.clone());
+                let weak = Rc::downgrade(self);
                 let shown = popover.clone();
                 item.connect_clicked(move |_| {
                     shown.popdown();
-                    if let Some(this) = weak.upgrade() {
-                        this.turn_off(owner.clone());
+                    if let Some(this) = weak.upgrade()
+                        && let Some(owner) = this
+                            .state
+                            .borrow()
+                            .data
+                            .accounts
+                            .iter()
+                            .find(|a| a.id == account)
+                            .cloned()
+                    {
+                        this.turn_off(owner);
                     }
                 });
                 let click = gtk::GestureClick::builder().button(3).build();

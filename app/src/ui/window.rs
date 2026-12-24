@@ -809,15 +809,8 @@ impl MainWindow {
                     super::contacts::Hooks {
                         search_mail: Box::new(move |addresses| {
                             if let Some(win) = search.upgrade() {
-                                let terms: Vec<String> = addresses
-                                    .iter()
-                                    .map(|a| {
-                                        let a = a.replace('\\', "\\\\").replace('"', "\\\"");
-                                        format!("from:\"{a}\" OR to:\"{a}\"")
-                                    })
-                                    .collect();
                                 win.show_space(mailrs_client::settings::Space::Mail);
-                                win.search(terms.join(" OR "));
+                                win.search(mailrs_client::contacts::page::mail_query(&addresses));
                             }
                         }),
                         open_thread: Box::new(move |account_id, thread_id| {
@@ -2276,25 +2269,25 @@ impl MainWindow {
                 return;
             };
             let vip = app.settings_with(|s| s.is_vip(&address));
-            let person = match card {
-                Some(card) => contact_card::Person {
-                    name: card.contact.display().to_string(),
-                    email: card.contact.email().unwrap_or(address.as_str()).to_string(),
-                    addresses: card.contact.emails.clone(),
-                    organization: card.contact.organization.clone(),
-                    phone: card.contact.phone.clone(),
-                    photo: card.photo,
-                    vip,
-                },
-                None => contact_card::Person {
-                    name: name.unwrap_or_else(|| address.clone()),
-                    email: address.clone(),
-                    addresses: vec![address.clone()],
-                    organization: None,
-                    phone: None,
-                    photo: app.photo(&address),
-                    vip,
-                },
+            let card = mailrs_client::contacts::card::card(
+                card,
+                &address,
+                name.as_deref(),
+                vip,
+                app.photo(&address),
+            );
+            let person = contact_card::Person {
+                name: card.name.clone(),
+                email: card.email.clone(),
+                addresses: card.addresses.iter().map(|a| a.address.clone()).collect(),
+                organization: card.organization.clone(),
+                phone: card.phone.clone(),
+                photo: card
+                    .face
+                    .file
+                    .as_ref()
+                    .map(|file| app.core.contacts().photo_dir().join(file)),
+                vip,
             };
             let display = person.name.clone();
             let window = Rc::clone(&this);

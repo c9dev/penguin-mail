@@ -23,7 +23,7 @@ use futures::StreamExt;
 use futures::future::LocalBoxFuture;
 use mailrs_domain::{AccountId, MessageBody};
 
-use crate::recent::Weighed;
+use mailrs_client::recent::Weighed;
 use mailrs_client::core::{Core, Sync};
 use mailrs_client::inline::InlineImage;
 use mailrs_client::open_thread::run::InlinePictures as Found;
@@ -53,14 +53,8 @@ const THUMBNAIL_BYTES: usize = 4 * 1024 * 1024;
 /// A picture by account, message and Gmail's attachment id.
 pub(super) type Key = (AccountId, String, String);
 
-impl Weighed for InlineImage {
-    fn weight(&self) -> usize {
-        self.bytes.len()
-    }
-}
-
 /// Pictures by [`Key`], kept up to a number of bytes.
-pub(super) type Recent<V = String> = crate::recent::Recent<Key, V>;
+pub(super) type Recent<V = String> = mailrs_client::recent::Recent<Key, V>;
 
 /// One attachment to show as a picture.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -322,7 +316,7 @@ mod tests {
         for n in 0..64 {
             recent.put(key(n), large.clone());
         }
-        assert!(recent.used() <= INLINE_BYTES);
+        assert!(recent.get(&key(0)).is_none(), "the oldest made room");
         assert!(recent.get(&key(63)).is_some(), "the newest is kept");
     }
 

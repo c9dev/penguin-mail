@@ -24,7 +24,6 @@ mod logging;
 mod logos;
 mod old_id;
 mod photos;
-mod recent;
 #[cfg(test)]
 mod text_contrast;
 mod theme;
