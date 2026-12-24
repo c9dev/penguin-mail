@@ -876,7 +876,14 @@ fn wire(inner: &Rc<Inner>, core: &Rc<Core>) {
                 return Ok(());
             }
             let _ = args.SetCancel(true);
-            inner.navigated(&uri);
+            // A refresh or a form goes to the web with no click. The app's
+            // own scripts click `mailrs:` links, which count as no click
+            // here, so those pass. The cleaner lets none into a message.
+            let mut clicked = BOOL::default();
+            let _ = args.IsUserInitiated(&mut clicked);
+            if clicked.as_bool() || uri.starts_with("mailrs:") {
+                inner.navigated(&uri);
+            }
             Ok(())
         }));
         let mut token = 0;
@@ -976,7 +983,9 @@ fn wire(inner: &Rc<Inner>, core: &Rc<Core>) {
                     let mut raw = OwnedText::default();
                     let _ = args.Uri(raw.out());
                     let uri = raw.read().unwrap_or_default();
-                    if !uri.is_empty() {
+                    let mut clicked = BOOL::default();
+                    let _ = args.IsUserInitiated(&mut clicked);
+                    if clicked.as_bool() && !uri.is_empty() {
                         inner.navigated(&uri);
                     }
                 }

@@ -8,7 +8,7 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::future::Future;
-use std::pin::Pin;
+use std::pin::{Pin, pin};
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -191,6 +191,8 @@ pub struct FakeEffects {
     /// Where `save_draft` puts a draft, as the composer's Save Draft
     /// reaches Gmail through the core.
     connected: Arc<Connected>,
+    /// Where the save runs, as the app's own save crosses to its runtime.
+    runtime: tokio::runtime::Handle,
 }
 
 impl Effects for FakeEffects {
@@ -483,9 +485,11 @@ impl Effects for FakeEffects {
                 .connected
                 .account(draft.account_id)
                 .ok_or("that account is not connected")?;
-            account
-                .save_draft(raw, draft.thread_id.clone(), draft.draft_id.clone())
+            let (thread, held) = (draft.thread_id.clone(), draft.draft_id.clone());
+            self.runtime
+                .spawn(async move { account.save_draft(raw, thread, held).await })
                 .await
+                .expect("the save runs")
                 .map_err(|e| e.to_string())?;
             self.asked.borrow_mut().saved_drafts.push(draft);
             Ok(())
@@ -495,6 +499,16 @@ impl Effects for FakeEffects {
 
 /// Runs the modules' futures on the test's own tokio runtime.
 struct Runtime(tokio::runtime::Handle);
+
+/// The handle of a runtime that has shut down: work given to it never runs.
+fn ended_runtime() -> tokio::runtime::Handle {
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .build()
+        .expect("a runtime");
+    let handle = runtime.handle().clone();
+    runtime.shutdown_background();
+    handle
+}
 
 impl Background for Runtime {
     fn start(&self, task: Pin<Box<dyn Future<Output = ()> + Send>>) {
@@ -506,6 +520,7 @@ impl Background for Runtime {
 
 pub struct Harness {
     pub tools: Tools<Connected>,
+    window: tokio::runtime::Handle,
     pub gmail: Arc<FakeGmail>,
     pub one_click: Arc<FakeOneClick>,
     pub db: Db,
@@ -788,6 +803,7 @@ impl Harness {
             browser: RefCell::new(None),
             desk: Rc::clone(&desk),
             connected: Arc::clone(&modules.accounts),
+            runtime: tokio::runtime::Handle::current(),
         });
         let tools = Tools::new(
             modules,
@@ -797,6 +813,7 @@ impl Harness {
         );
         Harness {
             tools,
+            window: ended_runtime(),
             gmail,
             one_click,
             db,
@@ -823,8 +840,16 @@ impl Harness {
     }
 
     /// Runs one tool call and gives back its JSON, or its error message.
+    /// The app polls a tool on the window's thread, which has no tokio
+    /// runtime. The one entered here has ended, so a tool that reads the
+    /// store itself, and not through `Tools::call`, fails its test.
     pub async fn run(&self, name: &str, input: Value) -> Result<Value, String> {
-        match self.tools.run(name, input).await {
+        let mut call = pin!(self.tools.run(name, input));
+        let outcome = std::future::poll_fn(|cx| {
+            let _window = self.window.enter();
+            call.as_mut().poll(cx)
+        });
+        match outcome.await {
             mailrs_ai::ToolOutcome::File(_) => {
                 Err("Expected a JSON tool result, received an original file.".into())
             }

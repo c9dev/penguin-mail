@@ -114,6 +114,38 @@ async fn check_body(body: &str) {
     );
 }
 
+/// A refresh or a form in a page asks for nothing: only a clicked link
+/// reaches the browser. The cleaner takes both out of a message, and this
+/// holds when it misses one. WebView2 calls a form a script sends a click,
+/// so it is the page's own policy that stops a form.
+pub(crate) async fn a_page_goes_nowhere_without_a_click() {
+    let page = WebView::reading("mailrs-refresh-check", |request| request.refuse());
+    let asked = Rc::new(RefCell::new(Vec::<String>::new()));
+    let seen = Rc::clone(&asked);
+    page.on_navigate(move |uri| seen.borrow_mut().push(uri.to_string()));
+    let window = gtk::Window::builder().child(&page.widget()).build();
+    window.present();
+    page.load_html(
+        "<!doctype html><html><head>\
+         <meta http-equiv=\"Content-Security-Policy\" content=\"form-action 'none'\">\
+         <meta http-equiv=\"refresh\" content=\"0;url=https://refresh.example/\"></head><body>\
+         <form id=\"f\" action=\"https://form.example/\"></form>\
+         <a id=\"l\" href=\"https://link.example/\">go</a></body></html>",
+    );
+    gtk::glib::timeout_future(Duration::from_millis(1500)).await;
+    evaluate(&page, "document.getElementById('f').submit(); 'ok'").await;
+    gtk::glib::timeout_future(Duration::from_millis(500)).await;
+    evaluate(&page, "document.getElementById('l').click(); 'ok'").await;
+    for _ in 0..100 {
+        if !asked.borrow().is_empty() {
+            break;
+        }
+        gtk::glib::timeout_future(Duration::from_millis(50)).await;
+    }
+    window.close();
+    assert_eq!(*asked.borrow(), ["https://link.example/"]);
+}
+
 /// The menu button on each message asks for that message's menu through
 /// the same `mailrs:menu/` link a right click uses.
 pub(crate) async fn menu_button_asks_for_the_menu() {
