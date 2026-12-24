@@ -17257,23 +17257,23 @@ msgstr[0] "{date} · {age} rok"
 msgstr[1] "{date} · {age} lata"
 msgstr[2] "{date} · {age} lat"
 
-#: domain/src/invitation.rs:88
+#: domain/src/invitation.rs:89
 msgid "Yes"
 msgstr "Tak"
 
-#: domain/src/invitation.rs:89
+#: domain/src/invitation.rs:90
 msgid "No"
 msgstr "Nie"
 
-#: domain/src/invitation.rs:90 domain/src/invitation.rs:99
+#: domain/src/invitation.rs:91 domain/src/invitation.rs:100
 msgid "Maybe"
 msgstr "Może"
 
-#: domain/src/invitation.rs:97
+#: domain/src/invitation.rs:98
 msgid "Going"
 msgstr "Wezmę udział"
 
-#: domain/src/invitation.rs:98
+#: domain/src/invitation.rs:99
 msgid "Not going"
 msgstr "Nie wezmę udziału"
 

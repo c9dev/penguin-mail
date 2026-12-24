@@ -16654,23 +16654,23 @@ msgid "{date} · {age} year old"
 msgid_plural "{date} · {age} years old"
 msgstr[0] "{date} · {age}세"
 
-#: domain/src/invitation.rs:88
+#: domain/src/invitation.rs:89
 msgid "Yes"
 msgstr "예"
 
-#: domain/src/invitation.rs:89
+#: domain/src/invitation.rs:90
 msgid "No"
 msgstr "아니요"
 
-#: domain/src/invitation.rs:90 domain/src/invitation.rs:99
+#: domain/src/invitation.rs:91 domain/src/invitation.rs:100
 msgid "Maybe"
 msgstr "미정"
 
-#: domain/src/invitation.rs:97
+#: domain/src/invitation.rs:98
 msgid "Going"
 msgstr "참석"
 
-#: domain/src/invitation.rs:98
+#: domain/src/invitation.rs:99
 msgid "Not going"
 msgstr "불참"
 
