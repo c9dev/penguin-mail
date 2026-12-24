@@ -204,6 +204,12 @@ struct ListSpan {
     earlier: Cell<bool>,
     /// A read of later days is under way.
     later: Cell<bool>,
+    /// A read of the days the list holds is under way, to redraw them.
+    refilling: Cell<bool>,
+    /// Earlier days to read once that read has landed.
+    owed_earlier: Cell<bool>,
+    /// Later days to read once that read has landed.
+    owed_later: Cell<bool>,
 }
 
 /// Each account's calendars, and the occurrences on the shown ones over
@@ -449,6 +455,9 @@ impl CalendarRun {
                 exhausted: Cell::new(false),
                 earlier: Cell::new(false),
                 later: Cell::new(false),
+                refilling: Cell::new(false),
+                owed_earlier: Cell::new(false),
+                owed_later: Cell::new(false),
             },
             fill_owed: Cell::new(false),
             refreshing: Cell::new(false),
@@ -800,6 +809,9 @@ impl CalendarRun {
         self.list.exhausted.set(false);
         self.list.earlier.set(false);
         self.list.later.set(false);
+        self.list.refilling.set(false);
+        self.list.owed_earlier.set(false);
+        self.list.owed_later.set(false);
         let accounts = self.desk.accounts();
         let this = Rc::clone(self);
         self.spawn(async move { this.list_window(first, last, accounts, ticket).await });
@@ -807,8 +819,9 @@ impl CalendarRun {
 
     /// Reads the days the narrow list holds again and redraws them in
     /// place. A list whose first window has not landed reads that window.
-    /// Earlier or later days still reading give way to this read, so the
-    /// next scroll to an end asks for them again.
+    /// Earlier or later days still reading, or asked for meanwhile, are
+    /// read after this read, which would otherwise draw over them. The
+    /// scroll that asked may be the last one: the Mac's list asks once.
     fn refill_list(self: &Rc<Self>) {
         let Some(last) = self.list.last.get() else {
             self.fill_list();
@@ -816,12 +829,17 @@ impl CalendarRun {
         };
         let first = self.list.first.get();
         let ticket = self.start(Place::List);
-        self.list.earlier.set(false);
-        self.list.later.set(false);
+        if self.list.earlier.replace(false) {
+            self.list.owed_earlier.set(true);
+        }
+        if self.list.later.replace(false) {
+            self.list.owed_later.set(true);
+        }
+        self.list.refilling.set(true);
         let accounts = self.desk.accounts();
         let this = Rc::clone(self);
         self.spawn(async move {
-            let wanted = this.wanted(ticket);
+            let wanted = this.wanted(ticket.clone());
             let (from, to) = day_span(first, last);
             if let Some(found) = wanted
                 .ask(
@@ -831,6 +849,17 @@ impl CalendarRun {
                 .await
             {
                 wanted.on_screen(|e| e.redraw_list(found, first, last));
+            }
+            // A newer read of the list takes over what is owed.
+            if !this.ledger.is_newest(&ticket) {
+                return;
+            }
+            this.list.refilling.set(false);
+            if this.list.owed_earlier.replace(false) {
+                this.load_earlier();
+            }
+            if this.list.owed_later.replace(false) {
+                this.load_later();
             }
         });
     }
@@ -879,6 +908,10 @@ impl CalendarRun {
     /// at `range::earliest_agenda_day`.
     pub fn load_earlier(self: &Rc<Self>) {
         if self.list.earlier.get() || self.list.exhausted.get() {
+            return;
+        }
+        if self.list.refilling.get() {
+            self.list.owed_earlier.set(true);
             return;
         }
         let cutoff = range::earliest_agenda_day(self.desk.today());
@@ -953,6 +986,10 @@ impl CalendarRun {
             return;
         };
         if self.list.later.get() {
+            return;
+        }
+        if self.list.refilling.get() {
+            self.list.owed_later.set(true);
             return;
         }
         let Some((first, last)) = range::agenda_later(held_to, self.desk.today()) else {

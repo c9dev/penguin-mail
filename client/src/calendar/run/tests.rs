@@ -462,6 +462,62 @@ async fn a_second_scroll_near_the_end_while_later_days_load_asks_nothing_more() 
     );
 }
 
+/// A list with an event in each direction past what its first read holds.
+fn list_with_more_both_ways() -> std::rc::Rc<FakeWindow> {
+    let window = FakeWindow::new();
+    window.with(|v| {
+        v.showing_list = true;
+        v.copy = vec![
+            event_at("Earlier", fixture_day() - chrono::Days::new(20), 9),
+            event_at("Now", fixture_day(), 9),
+            event_at("Later", fixture_day() + chrono::Days::new(70), 9),
+        ];
+    });
+    window
+}
+
+#[tokio::test]
+async fn a_refill_during_a_read_of_more_days_reads_them_after_it() {
+    let window = list_with_more_both_ways();
+    let run = window.run();
+    run.fill_list();
+    window.settle().await;
+    // A sync lands while the days are read. Nothing scrolls again: the
+    // Mac asks once, when the last row comes on screen.
+    window.during(Step::Occurrences, |_, run| run.refill_list());
+    run.load_later();
+    window.settle().await;
+    assert_eq!(window.view.borrow().list, ["Now", "Later"]);
+    window.during(Step::Occurrences, |_, run| run.refill_list());
+    run.load_earlier();
+    window.settle().await;
+    assert_eq!(window.view.borrow().list, ["Earlier", "Now", "Later"]);
+}
+
+#[tokio::test]
+async fn more_days_asked_for_during_a_refill_are_not_drawn_over() {
+    let window = list_with_more_both_ways();
+    let run = window.run();
+    run.fill_list();
+    window.settle().await;
+    let slow_refill = window.hold(Step::Occurrences);
+    run.refill_list();
+    let asks = {
+        let run = run.clone();
+        async move {
+            run.load_later();
+            run.load_earlier();
+            for _ in 0..50 {
+                tokio::task::yield_now().await;
+            }
+            let _ = slow_refill.send(());
+        }
+    };
+    futures::join!(window.settle(), asks);
+    window.settle().await;
+    assert_eq!(window.view.borrow().list, ["Earlier", "Now", "Later"]);
+}
+
 #[tokio::test]
 async fn the_list_stops_loading_later_days_two_years_ahead() {
     let window = FakeWindow::new();
