@@ -17,6 +17,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Changing or deleting a calendar event through the assistant, or through an AI tool connected to Penguin Mail, no longer closes the app.
 - A message no longer fails to open with "The server asked Penguin Mail to wait" when the server only asks for a second or two. Penguin Mail waits and asks again.
 - Add to Calendar for a file with several events adds all of them on an Outlook account, not only the first.
+- On a Mac, denying Penguin Mail a keychain item asks you to sign in again instead of retrying every few minutes.
 
 ## 1.1.3 (2026-12-23)
 

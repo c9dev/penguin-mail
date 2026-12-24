@@ -107,6 +107,8 @@ rusqlite = { version = "0.44.0", features = ["bundled"] }
 # the platform's certificate store.
 rustls = "0.23.47"
 rustls-platform-verifier = "0.7.1"
+# Reads the code a macOS keychain refusal carries.
+security-framework = "3.7.0"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 serde_path_to_error = "0.1.20"

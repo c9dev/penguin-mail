@@ -54,6 +54,10 @@ pub enum GmailError {
     OAuth(String),
     #[error("keyring error: {0}")]
     Keyring(String),
+    /// The keychain would not give the token up: the person clicked Deny,
+    /// or the other app's owner declined. Only a new sign-in helps.
+    #[error("the keychain refused to give up the sign-in")]
+    KeyringRefused,
     /// A file to upload is no longer where it was picked. The path names
     /// where it was.
     #[error("the file is no longer at {0}")]

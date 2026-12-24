@@ -2549,6 +2549,14 @@ impl Reach {
             {
                 return Err(SyncError::NoAnswer(mailrs_sync::KEYRING).into());
             }
+            // `MAILRS_DEMO_REFUSED_KEYRING` names an account whose keychain
+            // item was refused, as a Deny click does, to see how the app
+            // asks to sign in again.
+            if std::env::var("MAILRS_DEMO_REFUSED_KEYRING")
+                .is_ok_and(|id| id == account.id.to_string())
+            {
+                return Ok(Connected::NeedsSignIn);
+            }
             // The demo's accounts talk to their sample servers and need no
             // client and no secret.
             return demo

@@ -110,7 +110,7 @@ impl BackendError {
 impl From<GmailError> for BackendError {
     fn from(err: GmailError) -> Self {
         match err {
-            GmailError::NeedsReauth => BackendError::NeedsReauth,
+            GmailError::NeedsReauth | GmailError::KeyringRefused => BackendError::NeedsReauth,
             GmailError::Network(detail) => BackendError::Offline(detail),
             GmailError::RateLimited { retry_after } => BackendError::RateLimited(retry_after),
             GmailError::NotFound => BackendError::NotFound,
