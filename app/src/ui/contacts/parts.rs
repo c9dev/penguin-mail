@@ -282,15 +282,21 @@ pub fn button(text: &str, classes: &[&str]) -> gtk::Button {
 
 /// The window's own buttons (close, and whatever else the desktop adds),
 /// for the end of a head that reaches the window's right edge. Contacts
-/// has no header bar to carry them.
+/// and Tasks have no header bar to carry them. The stylesheet keeps them
+/// where Mail's and the calendar's header bars put them.
 // shortcut: only the end side; a desktop that puts buttons at the start
-// shows none in Contacts. Add start-side controls if someone reports it.
+// shows none in Contacts or Tasks. Add start-side controls if someone reports it.
 pub fn window_controls() -> gtk::WindowControls {
     gtk::WindowControls::builder()
         .side(gtk::PackType::End)
-        .valign(gtk::Align::Center)
+        .valign(gtk::Align::Start)
         .css_classes(["cts-controls"])
         .build()
+}
+
+/// `head` as a part of the window you can drag it by, as a header bar is.
+pub fn draggable(head: &gtk::Box) -> gtk::WindowHandle {
+    gtk::WindowHandle::builder().child(head).build()
 }
 
 pub fn icon_button(name: &str, spoken: &str, classes: &[&str]) -> gtk::Button {

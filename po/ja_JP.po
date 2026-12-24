@@ -718,7 +718,7 @@ msgid "Copy Link"
 msgstr "リンクをコピー"
 
 #: app/src/ui/add_account.rs:955 app/src/ui/add_account.rs:1180
-#: app/src/ui/contacts/mod.rs:596 app/src/ui/hide_my_email.rs:379
+#: app/src/ui/contacts/mod.rs:592 app/src/ui/hide_my_email.rs:379
 #: app/src/ui/hide_my_email.rs:383 app/src/ui/key_import.rs:213
 #: app/src/ui/switch_jmap.rs:640
 msgid "Try Again"
@@ -732,8 +732,8 @@ msgstr "再試行"
 #: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:2428
 #: app/src/ui/composer/mod.rs:2695 app/src/ui/composer/mod.rs:3202
 #: app/src/ui/composer/mod.rs:3714 app/src/ui/confirm.rs:29
-#: app/src/ui/contacts/editor.rs:598 app/src/ui/contacts/mod.rs:1239
-#: app/src/ui/contacts/mod.rs:1365 app/src/ui/contacts/person.rs:789
+#: app/src/ui/contacts/editor.rs:598 app/src/ui/contacts/mod.rs:1235
+#: app/src/ui/contacts/mod.rs:1362 app/src/ui/contacts/person.rs:789
 #: app/src/ui/contacts/person.rs:988 app/src/ui/message_actions.rs:559
 #: app/src/ui/preferences/keyboard.rs:166 app/src/ui/rules.rs:700
 #: app/src/ui/rules.rs:908 app/src/ui/rules/run.rs:123
@@ -1076,7 +1076,7 @@ msgid "Use your Google project again"
 msgstr "Google プロジェクトをもう一度使う"
 
 #: app/src/ui/add_account.rs:4178 app/src/ui/contacts/mod.rs:295
-#: app/src/ui/contacts/mod.rs:585 app/src/ui/own_project.rs:761
+#: app/src/ui/contacts/mod.rs:581 app/src/ui/own_project.rs:761
 #: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2595
 msgid "Open Google Cloud"
 msgstr "Google Cloudを開く"
@@ -1292,7 +1292,7 @@ msgstr "実行中"
 
 #: app/src/ui/assistant.rs:1134 app/src/ui/assistant.rs:1297
 #: app/src/ui/calendar/editor.rs:285 app/src/ui/hide_my_email.rs:854
-#: app/src/ui/tasks/mod.rs:837 app/src/ui/tasks/rows.rs:247
+#: app/src/ui/tasks/mod.rs:838 app/src/ui/tasks/rows.rs:247
 #: app/src/ui/tasks/side.rs:77
 msgid "Done"
 msgstr "完了"
@@ -1424,8 +1424,8 @@ msgid "Removed {server}"
 msgstr "{server} を削除しました"
 
 #: app/src/ui/assistant_mcp_prefs.rs:202 app/src/ui/contacts/side.rs:169
-#: app/src/ui/preferences.rs:1433 app/src/ui/tasks/pane.rs:463
-#: app/src/ui/tasks/pane.rs:619
+#: app/src/ui/preferences.rs:1433 app/src/ui/tasks/pane.rs:459
+#: app/src/ui/tasks/pane.rs:615
 msgid "Off"
 msgstr "無効"
 
@@ -1506,7 +1506,7 @@ msgid "Save"
 msgstr "保存"
 
 #: app/src/ui/assistant_mcp_prefs.rs:347 app/src/ui/calendar/manage.rs:666
-#: app/src/ui/message_actions.rs:555 app/src/ui/tasks/mod.rs:224
+#: app/src/ui/message_actions.rs:555 app/src/ui/tasks/mod.rs:225
 #: app/src/ui/window/cards.rs:357
 msgid "Add"
 msgstr "追加"
@@ -2193,8 +2193,8 @@ msgstr "会議"
 msgid "Decline"
 msgstr "辞退"
 
-#: app/src/ui/calendar/editor.rs:646 app/src/ui/contacts/mod.rs:1467
-#: app/src/ui/contacts/mod.rs:1480
+#: app/src/ui/calendar/editor.rs:646 app/src/ui/contacts/mod.rs:1464
+#: app/src/ui/contacts/mod.rs:1477
 msgid "None"
 msgstr "なし"
 
@@ -2266,7 +2266,7 @@ msgid "Stops"
 msgstr "終了条件"
 
 #: app/src/ui/calendar/editor.rs:1075 app/src/ui/calendar/editor.rs:1080
-#: app/src/ui/tasks/pane.rs:472 app/src/ui/tasks/pane.rs:715
+#: app/src/ui/tasks/pane.rs:468 app/src/ui/tasks/pane.rs:711
 msgid "Never"
 msgstr "なし"
 
@@ -2350,8 +2350,8 @@ msgstr "リマインダーを削除"
 #: app/src/ui/calendar/editor.rs:1707 app/src/ui/calendar/editor.rs:1718
 #: app/src/ui/calendar/popover.rs:273 app/src/ui/contacts/editor.rs:413
 #: app/src/ui/contacts/editor.rs:451 app/src/ui/contacts/ops.rs:253
-#: app/src/ui/contacts/person.rs:503 app/src/ui/tasks/pane.rs:1059
-#: app/src/ui/tasks/pane.rs:1067
+#: app/src/ui/contacts/person.rs:503 app/src/ui/tasks/pane.rs:1055
+#: app/src/ui/tasks/pane.rs:1063
 msgid "Notes"
 msgstr "メモ"
 
@@ -2404,8 +2404,8 @@ msgid "Time zone"
 msgstr "タイムゾーン"
 
 #: app/src/ui/calendar/editor.rs:2095 app/src/ui/composer/mod.rs:505
-#: app/src/ui/rules/run.rs:76 app/src/ui/tasks/mod.rs:188
-#: app/src/ui/tasks/mod.rs:192 app/src/ui/thread_list.rs:500
+#: app/src/ui/rules/run.rs:76 app/src/ui/tasks/mod.rs:193
+#: app/src/ui/tasks/mod.rs:197 app/src/ui/thread_list.rs:500
 #: app/src/ui/thread_list.rs:506 app/src/ui/thread_list.rs:1602
 msgid "More"
 msgstr "その他"
@@ -2917,8 +2917,8 @@ msgid "Could not add the holidays: {reason}"
 msgstr "祝日を追加できませんでした: {reason}"
 
 #: app/src/ui/calendar/mod.rs:341 app/src/ui/tasks/make.rs:62
-#: app/src/ui/tasks/mod.rs:833 app/src/ui/tasks/mod.rs:1485
-#: app/src/ui/tasks/pane.rs:580 app/src/ui/tasks/side.rs:53
+#: app/src/ui/tasks/mod.rs:834 app/src/ui/tasks/mod.rs:1486
+#: app/src/ui/tasks/pane.rs:576 app/src/ui/tasks/side.rs:53
 msgid "Today"
 msgstr "今日"
 
@@ -3012,7 +3012,7 @@ msgid "Removed “{title}” from your calendar"
 msgstr "カレンダーから「{title}」を削除しました"
 
 #: app/src/ui/calendar/mod.rs:2323 app/src/ui/calendar/mod.rs:2381
-#: app/src/ui/tasks/mod.rs:1334
+#: app/src/ui/tasks/mod.rs:1335
 msgid "Deleted “{title}”"
 msgstr "「{title}」を削除しました"
 
@@ -3332,7 +3332,7 @@ msgstr "誕生日"
 #: app/src/ui/calendar/task_lane.rs:42 app/src/ui/sidebar.rs:480
 #: app/src/ui/sidebar.rs:972 app/src/ui/sidebar.rs:2270
 #: app/src/ui/tasks/make.rs:111 app/src/ui/tasks/mod.rs:164
-#: app/src/ui/tasks/mod.rs:1065
+#: app/src/ui/tasks/mod.rs:1066
 msgid "Tasks"
 msgstr "タスク"
 
@@ -3957,7 +3957,7 @@ msgstr "下書きを保存しました"
 msgid "Save as Draft?"
 msgstr "下書きとして保存しますか？"
 
-#: app/src/ui/composer/mod.rs:2694 app/src/ui/contacts/mod.rs:1698
+#: app/src/ui/composer/mod.rs:2694 app/src/ui/contacts/mod.rs:1695
 #: app/src/ui/mod.rs:338
 msgid "Discard"
 msgstr "破棄"
@@ -4457,7 +4457,7 @@ msgstr "未保存の変更"
 msgid "Back"
 msgstr "戻る"
 
-#: app/src/ui/contacts/editor.rs:591 app/src/ui/contacts/mod.rs:1409
+#: app/src/ui/contacts/editor.rs:591 app/src/ui/contacts/mod.rs:1406
 msgid "New contact"
 msgstr "新しい連絡先"
 
@@ -4465,7 +4465,7 @@ msgstr "新しい連絡先"
 msgid "Edit contact"
 msgstr "連絡先を編集"
 
-#: app/src/ui/contacts/editor.rs:649 app/src/ui/contacts/mod.rs:1146
+#: app/src/ui/contacts/editor.rs:649 app/src/ui/contacts/mod.rs:1142
 #: app/src/ui/contacts/person.rs:1252
 msgid "Turn contacts on for an account first."
 msgstr "先にアカウントの連絡先をオンにしてください。"
@@ -4563,36 +4563,36 @@ msgid "Turn on Contacts for your Google project"
 msgstr "Google プロジェクトで連絡先をオンにする"
 
 #: app/src/ui/contacts/mod.rs:312 app/src/ui/contacts/mod.rs:317
-#: app/src/ui/tasks/mod.rs:195 app/src/ui/tasks/mod.rs:200
+#: app/src/ui/tasks/mod.rs:200 app/src/ui/tasks/mod.rs:205
 msgid "Show Lists"
 msgstr "一覧を表示"
 
-#: app/src/ui/contacts/mod.rs:479
+#: app/src/ui/contacts/mod.rs:475
 msgid "Selected"
 msgstr "選択済み"
 
-#: app/src/ui/contacts/mod.rs:763
+#: app/src/ui/contacts/mod.rs:759
 msgid "Could not load contacts: {reason}"
 msgstr "連絡先を読み込めませんでした: {reason}"
 
-#: app/src/ui/contacts/mod.rs:908
+#: app/src/ui/contacts/mod.rs:904
 msgid "Deletes {name} in {account}"
 msgstr "{account} の {name} を削除します"
 
-#: app/src/ui/contacts/mod.rs:934
+#: app/src/ui/contacts/mod.rs:930
 msgid "Keeps both contacts. Nothing is deleted."
 msgstr "両方の連絡先を残します。何も削除されません。"
 
-#: app/src/ui/contacts/mod.rs:967
+#: app/src/ui/contacts/mod.rs:963
 msgid "Seen in {count} message"
 msgid_plural "Seen in {count} messages"
 msgstr[0] "{count} 件のメッセージで確認"
 
-#: app/src/ui/contacts/mod.rs:1093 app/src/ui/contacts/mod.rs:1145
+#: app/src/ui/contacts/mod.rs:1089 app/src/ui/contacts/mod.rs:1141
 msgid "Contacts are off"
 msgstr "連絡先はオフです"
 
-#: app/src/ui/contacts/mod.rs:1097
+#: app/src/ui/contacts/mod.rs:1093
 msgid ""
 "{account} keeps its address book on this computer. Turn contacts on to show "
 "it here."
@@ -4600,7 +4600,7 @@ msgstr ""
 "{account} はアドレス帳をこのコンピューターに保存しています。ここに表示するに"
 "は連絡先をオンにしてください。"
 
-#: app/src/ui/contacts/mod.rs:1101
+#: app/src/ui/contacts/mod.rs:1097
 msgid ""
 "{account} can keep an address book. That book is on the server, not on this "
 "computer. Turn contacts on to copy it here. Turning contacts off later "
@@ -4610,19 +4610,19 @@ msgstr ""
 "ンピューターにはありません。連絡先をオンにするとここにコピーします。後でオフ"
 "にすると、そのコピーは削除されます。"
 
-#: app/src/ui/contacts/mod.rs:1114
+#: app/src/ui/contacts/mod.rs:1110
 msgid "No matching contacts"
 msgstr "一致する連絡先はありません"
 
-#: app/src/ui/contacts/mod.rs:1115
+#: app/src/ui/contacts/mod.rs:1111
 msgid "Nothing matches that search."
 msgstr "検索に一致するものはありません。"
 
-#: app/src/ui/contacts/mod.rs:1121
+#: app/src/ui/contacts/mod.rs:1117
 msgid "No shared addresses"
 msgstr "共通のアドレスはありません"
 
-#: app/src/ui/contacts/mod.rs:1123
+#: app/src/ui/contacts/mod.rs:1119
 msgid ""
 "No two contacts in one account share an address. Nothing is waiting to be "
 "deleted."
@@ -4630,60 +4630,60 @@ msgstr ""
 "1つのアカウントで同じアドレスを持つ連絡先はありません。削除待ちのものはありま"
 "せん。"
 
-#: app/src/ui/contacts/mod.rs:1128
+#: app/src/ui/contacts/mod.rs:1124
 msgid "No close names"
 msgstr "似た名前はありません"
 
-#: app/src/ui/contacts/mod.rs:1129
+#: app/src/ui/contacts/mod.rs:1125
 msgid "No two accounts hold a close name that is not linked yet."
 msgstr "まだリンクされていない似た名前を持つアカウントはありません。"
 
-#: app/src/ui/contacts/mod.rs:1133
+#: app/src/ui/contacts/mod.rs:1129
 msgid "Everyone is a contact"
 msgstr "全員が連絡先です"
 
-#: app/src/ui/contacts/mod.rs:1134
+#: app/src/ui/contacts/mod.rs:1130
 msgid "Everyone the mailbox has seen is saved as a contact already."
 msgstr "メールボックスで見かけた人はすでに連絡先に保存されています。"
 
-#: app/src/ui/contacts/mod.rs:1138
+#: app/src/ui/contacts/mod.rs:1134
 msgid "No VIPs yet"
 msgstr "VIP はまだありません"
 
-#: app/src/ui/contacts/mod.rs:1140
+#: app/src/ui/contacts/mod.rs:1136
 msgid ""
 "Add a person to VIPs from their page, so you can open them from this list."
 msgstr "その人のページから VIP に追加すると、この一覧から開けます。"
 
-#: app/src/ui/contacts/mod.rs:1150
+#: app/src/ui/contacts/mod.rs:1146
 msgid "No contacts yet"
 msgstr "連絡先はまだありません"
 
-#: app/src/ui/contacts/mod.rs:1152
+#: app/src/ui/contacts/mod.rs:1148
 msgid ""
 "Contacts are on for this account. Nothing has been copied onto this computer."
 msgstr ""
 "このアカウントの連絡先はオンです。このコンピューターにはまだ何もコピーされて"
 "いません。"
 
-#: app/src/ui/contacts/mod.rs:1177
+#: app/src/ui/contacts/mod.rs:1173
 msgid "Turn On"
 msgstr "オンにする"
 
-#: app/src/ui/contacts/mod.rs:1205
+#: app/src/ui/contacts/mod.rs:1201
 msgid "Contacts are on for {account}."
 msgstr "{account} の連絡先はオンです。"
 
-#: app/src/ui/contacts/mod.rs:1206
+#: app/src/ui/contacts/mod.rs:1202
 msgid "Contacts are on for {account}. The book on this computer is empty."
 msgstr ""
 "{account} の連絡先をオンにしました。このコンピューターのアドレス帳は空です。"
 
-#: app/src/ui/contacts/mod.rs:1228
+#: app/src/ui/contacts/mod.rs:1224
 msgid "Turn Off Contacts?"
 msgstr "連絡先をオフにしますか？"
 
-#: app/src/ui/contacts/mod.rs:1231
+#: app/src/ui/contacts/mod.rs:1227
 msgid ""
 "Turn off contacts for {account}? Its contacts stay saved on this computer "
 "and come back when you turn them on."
@@ -4691,7 +4691,7 @@ msgstr ""
 "{account} の連絡先をオフにしますか？連絡先はこのコンピューターに保存されたま"
 "まで、オンにすると戻ります。"
 
-#: app/src/ui/contacts/mod.rs:1233
+#: app/src/ui/contacts/mod.rs:1229
 msgid ""
 "Turn off contacts for {account}? Its contacts are removed from this "
 "computer; the server keeps them."
@@ -4699,106 +4699,106 @@ msgstr ""
 "{account} の連絡先をオフにしますか？連絡先はこのコンピューターから削除されま"
 "す。サーバーには残ります。"
 
-#: app/src/ui/contacts/mod.rs:1240 app/src/ui/seasonal/mod.rs:394
+#: app/src/ui/contacts/mod.rs:1236 app/src/ui/seasonal/mod.rs:394
 msgid "Turn Off"
 msgstr "オフにする"
 
-#: app/src/ui/contacts/mod.rs:1267
+#: app/src/ui/contacts/mod.rs:1263
 msgid "Contacts are off for {account}."
 msgstr "{account} の連絡先はオフです。"
 
-#: app/src/ui/contacts/mod.rs:1344
+#: app/src/ui/contacts/mod.rs:1341
 msgid "Search same address"
 msgstr "同じアドレスを検索"
 
-#: app/src/ui/contacts/mod.rs:1345
+#: app/src/ui/contacts/mod.rs:1342
 msgid "Search same person"
 msgstr "同じ人を検索"
 
-#: app/src/ui/contacts/mod.rs:1346
+#: app/src/ui/contacts/mod.rs:1343
 msgid "Search correspondents"
 msgstr "やり取りした相手を検索"
 
-#: app/src/ui/contacts/mod.rs:1347
+#: app/src/ui/contacts/mod.rs:1344
 msgid "Search contacts"
 msgstr "連絡先を検索"
 
-#: app/src/ui/contacts/mod.rs:1356
+#: app/src/ui/contacts/mod.rs:1353
 msgid "{count} selected"
 msgid_plural "{count} selected"
 msgstr[0] "{count} 件選択中"
 
-#: app/src/ui/contacts/mod.rs:1373
+#: app/src/ui/contacts/mod.rs:1370
 msgid "Delete {count}"
 msgstr "{count} 件を削除"
 
-#: app/src/ui/contacts/mod.rs:1396
+#: app/src/ui/contacts/mod.rs:1393
 msgid "Select several contacts"
 msgstr "複数の連絡先を選択"
 
-#: app/src/ui/contacts/mod.rs:1433 app/src/ui/contacts/mod.rs:1457
+#: app/src/ui/contacts/mod.rs:1430 app/src/ui/contacts/mod.rs:1454
 msgid "{count} person"
 msgid_plural "{count} people"
 msgstr[0] "{count} 人"
 
-#: app/src/ui/contacts/mod.rs:1444
+#: app/src/ui/contacts/mod.rs:1441
 msgid "{count} of {total}"
 msgstr "{total} 件中 {count} 件"
 
-#: app/src/ui/contacts/mod.rs:1453 app/src/ui/contacts/side.rs:90
+#: app/src/ui/contacts/mod.rs:1450 app/src/ui/contacts/side.rs:90
 msgid "All contacts"
 msgstr "すべての連絡先"
 
-#: app/src/ui/contacts/mod.rs:1455 app/src/ui/contacts/side.rs:92
+#: app/src/ui/contacts/mod.rs:1452 app/src/ui/contacts/side.rs:92
 #: app/src/ui/sidebar.rs:1752 app/src/ui/sidebar.rs:1754
 #: app/src/ui/sidebar.rs:2404 app/src/ui/sidebar.rs:2406
 msgid "VIPs"
 msgstr "VIP"
 
-#: app/src/ui/contacts/mod.rs:1463 app/src/ui/contacts/side.rs:98
+#: app/src/ui/contacts/mod.rs:1460 app/src/ui/contacts/side.rs:98
 msgid "From mail"
 msgstr "メールから"
 
-#: app/src/ui/contacts/mod.rs:1463
+#: app/src/ui/contacts/mod.rs:1460
 msgid "Not contacts yet"
 msgstr "まだ連絡先ではありません"
 
-#: app/src/ui/contacts/mod.rs:1465 app/src/ui/contacts/side.rs:104
+#: app/src/ui/contacts/mod.rs:1462 app/src/ui/contacts/side.rs:104
 msgid "Same address"
 msgstr "同じアドレス"
 
-#: app/src/ui/contacts/mod.rs:1470 app/src/ui/contacts/mod.rs:1483
+#: app/src/ui/contacts/mod.rs:1467 app/src/ui/contacts/mod.rs:1480
 msgid "{count} pair"
 msgid_plural "{count} pairs"
 msgstr[0] "{count} 組"
 
-#: app/src/ui/contacts/mod.rs:1478 app/src/ui/contacts/person.rs:984
+#: app/src/ui/contacts/mod.rs:1475 app/src/ui/contacts/person.rs:984
 #: app/src/ui/contacts/side.rs:110
 msgid "Same person"
 msgstr "同じ人"
 
-#: app/src/ui/contacts/mod.rs:1577
+#: app/src/ui/contacts/mod.rs:1574
 msgid "{count} contact could not be deleted: {reason}"
 msgid_plural "{count} contacts could not be deleted: {reason}"
 msgstr[0] "{count} 件の連絡先を削除できませんでした: {reason}"
 
-#: app/src/ui/contacts/mod.rs:1693
+#: app/src/ui/contacts/mod.rs:1690
 msgid "Discard Contact Changes?"
 msgstr "連絡先の変更を破棄しますか?"
 
-#: app/src/ui/contacts/mod.rs:1694
+#: app/src/ui/contacts/mod.rs:1691
 msgid "Your changes have not been saved to the account."
 msgstr "変更はアカウントに保存されていません。"
 
-#: app/src/ui/contacts/mod.rs:1697 app/src/ui/mod.rs:337
+#: app/src/ui/contacts/mod.rs:1694 app/src/ui/mod.rs:337
 msgid "Keep Editing"
 msgstr "編集を続ける"
 
-#: app/src/ui/contacts/mod.rs:1761
+#: app/src/ui/contacts/mod.rs:1758
 msgid "{name} from {account}"
 msgstr "{account} の {name}"
 
-#: app/src/ui/contacts/mod.rs:1770
+#: app/src/ui/contacts/mod.rs:1767
 msgid "Deleted {list}."
 msgstr "{list} を削除しました。"
 
@@ -5207,7 +5207,7 @@ msgid "Not allowed when you signed in"
 msgstr "ログイン時に許可されませんでした"
 
 #: app/src/ui/conversation.rs:440 app/src/ui/conversation.rs:823
-#: app/src/ui/tasks/pane.rs:801 app/src/ui/toolbar/customize.rs:16
+#: app/src/ui/tasks/pane.rs:797 app/src/ui/toolbar/customize.rs:16
 #: app/src/ui/window/message_menu.rs:130 app/src/ui/window/shortcuts.rs:571
 msgid "Reply"
 msgstr "返信"
@@ -8673,26 +8673,26 @@ msgid "New Task"
 msgstr "新規タスク"
 
 #: app/src/ui/tasks/make.rs:41 app/src/ui/tasks/make.rs:46
-#: app/src/ui/tasks/pane.rs:79
+#: app/src/ui/tasks/pane.rs:75
 msgid "Task"
 msgstr "タスク"
 
-#: app/src/ui/tasks/make.rs:49 app/src/ui/tasks/pane.rs:453
+#: app/src/ui/tasks/make.rs:49 app/src/ui/tasks/pane.rs:449
 msgid "Due"
 msgstr "期限"
 
-#: app/src/ui/tasks/make.rs:63 app/src/ui/tasks/mod.rs:1486
-#: app/src/ui/tasks/pane.rs:586
+#: app/src/ui/tasks/make.rs:63 app/src/ui/tasks/mod.rs:1487
+#: app/src/ui/tasks/pane.rs:582
 msgid "Tomorrow"
 msgstr "明日"
 
-#: app/src/ui/tasks/make.rs:65 app/src/ui/tasks/mod.rs:1489
-#: app/src/ui/tasks/mod.rs:1570 app/src/ui/tasks/pane.rs:598
+#: app/src/ui/tasks/make.rs:65 app/src/ui/tasks/mod.rs:1490
+#: app/src/ui/tasks/mod.rs:1571 app/src/ui/tasks/pane.rs:594
 msgid "No date"
 msgstr "日付なし"
 
 #: app/src/ui/tasks/make.rs:109 app/src/ui/tasks/make.rs:118
-#: app/src/ui/tasks/pane.rs:478
+#: app/src/ui/tasks/pane.rs:474
 msgid "List"
 msgstr "リスト"
 
@@ -8716,102 +8716,103 @@ msgstr "設定"
 msgid "Pick a time"
 msgstr "時刻を選択"
 
-#: app/src/ui/tasks/mod.rs:184 app/src/ui/tasks/mod.rs:252
+#: app/src/ui/tasks/mod.rs:186 app/src/ui/tasks/mod.rs:190
+#: app/src/ui/tasks/mod.rs:253
 msgid "Search tasks"
 msgstr "タスクを検索"
 
-#: app/src/ui/tasks/mod.rs:218
+#: app/src/ui/tasks/mod.rs:219
 msgid "Add a task, such as “Call the bank Friday 10:00 #work”"
 msgstr "タスクを追加します。例: 「金曜 10:00 銀行に電話 #仕事」"
 
-#: app/src/ui/tasks/mod.rs:222
+#: app/src/ui/tasks/mod.rs:223
 msgid "Add a task"
 msgstr "タスクを追加"
 
-#: app/src/ui/tasks/mod.rs:238
+#: app/src/ui/tasks/mod.rs:239
 msgid "What was read"
 msgstr "読み取った内容"
 
-#: app/src/ui/tasks/mod.rs:248
+#: app/src/ui/tasks/mod.rs:249
 msgid "Search tasks and people"
 msgstr "タスクと人を検索"
 
-#: app/src/ui/tasks/mod.rs:661
+#: app/src/ui/tasks/mod.rs:662
 msgid "Could not load tasks: {reason}"
 msgstr "タスクを読み込めませんでした: {reason}"
 
-#: app/src/ui/tasks/mod.rs:815
+#: app/src/ui/tasks/mod.rs:816
 msgid "free from {from} to {to}"
 msgstr "{from} から {to} まで空き"
 
-#: app/src/ui/tasks/mod.rs:834 app/src/ui/tasks/side.rs:59
+#: app/src/ui/tasks/mod.rs:835 app/src/ui/tasks/side.rs:59
 msgid "Upcoming"
 msgstr "今後"
 
-#: app/src/ui/tasks/mod.rs:835 app/src/ui/tasks/side.rs:65
+#: app/src/ui/tasks/mod.rs:836 app/src/ui/tasks/side.rs:65
 msgid "All Tasks"
 msgstr "すべてのタスク"
 
-#: app/src/ui/tasks/mod.rs:836 app/src/ui/tasks/side.rs:71
+#: app/src/ui/tasks/mod.rs:837 app/src/ui/tasks/side.rs:71
 msgid "From Mail"
 msgstr "メールから"
 
-#: app/src/ui/tasks/mod.rs:868
+#: app/src/ui/tasks/mod.rs:869
 msgid "{count} task"
 msgid_plural "{count} tasks"
 msgstr[0] "{count} 件のタスク"
 
-#: app/src/ui/tasks/mod.rs:889 app/src/ui/tasks/side.rs:296
+#: app/src/ui/tasks/mod.rs:890 app/src/ui/tasks/side.rs:296
 msgid "Rename List"
 msgstr "リスト名を変更"
 
-#: app/src/ui/tasks/mod.rs:890
+#: app/src/ui/tasks/mod.rs:891
 msgid "Change Color"
 msgstr "色を変更"
 
-#: app/src/ui/tasks/mod.rs:891
+#: app/src/ui/tasks/mod.rs:892
 msgid "Delete List"
 msgstr "リストを削除"
 
-#: app/src/ui/tasks/mod.rs:895 app/src/ui/tasks/side.rs:116
+#: app/src/ui/tasks/mod.rs:896 app/src/ui/tasks/side.rs:116
 #: app/src/ui/tasks/side.rs:118 app/src/ui/tasks/side.rs:259
 msgid "New List"
 msgstr "新規リスト"
 
-#: app/src/ui/tasks/mod.rs:947
+#: app/src/ui/tasks/mod.rs:948
 msgid "Could not save the task: {reason}"
 msgstr "タスクを保存できませんでした: {reason}"
 
-#: app/src/ui/tasks/mod.rs:1079
+#: app/src/ui/tasks/mod.rs:1080
 msgid "Added “{title}”"
 msgstr "「{title}」を追加しました"
 
-#: app/src/ui/tasks/mod.rs:1163 app/src/ui/window.rs:4916
+#: app/src/ui/tasks/mod.rs:1164 app/src/ui/window.rs:4916
 msgid "Done: “{title}”"
 msgstr "完了: 「{title}」"
 
-#: app/src/ui/tasks/mod.rs:1311
+#: app/src/ui/tasks/mod.rs:1312
 msgid "Moved {count} task to today"
 msgid_plural "Moved {count} tasks to today"
 msgstr[0] "{count} 件のタスクを今日に移動しました"
 
-#: app/src/ui/tasks/mod.rs:1484
+#: app/src/ui/tasks/mod.rs:1485
 msgid "Overdue"
 msgstr "期限超過"
 
-#: app/src/ui/tasks/mod.rs:1487
+#: app/src/ui/tasks/mod.rs:1488
 msgid "This week"
 msgstr "今週"
 
-#: app/src/ui/tasks/mod.rs:1488
+#: app/src/ui/tasks/mod.rs:1489
 msgid "Later"
 msgstr "後で"
 
-#: app/src/ui/tasks/mod.rs:1567
+#: app/src/ui/tasks/mod.rs:1568
 msgid "Due {day}"
 msgstr "期限 {day}"
 
-#: app/src/ui/tasks/mod.rs:1585
+#: app/src/ui/tasks/mod.rs:1586
 msgid "Show Task"
 msgstr "タスクを表示"
 
@@ -8827,63 +8828,63 @@ msgstr "タスクを削除"
 msgid "Close task"
 msgstr "タスクを閉じる"
 
-#: app/src/ui/tasks/pane.rs:357
+#: app/src/ui/tasks/pane.rs:353
 msgid "Task name"
 msgstr "タスク名"
 
-#: app/src/ui/tasks/pane.rs:460
+#: app/src/ui/tasks/pane.rs:456
 msgid "Remind me"
 msgstr "後で通知"
 
-#: app/src/ui/tasks/pane.rs:469
+#: app/src/ui/tasks/pane.rs:465
 msgid "Repeat"
 msgstr "繰り返し"
 
-#: app/src/ui/tasks/pane.rs:592
+#: app/src/ui/tasks/pane.rs:588
 msgid "Next week"
 msgstr "来週"
 
-#: app/src/ui/tasks/pane.rs:597
+#: app/src/ui/tasks/pane.rs:593
 msgid "Pick a date…"
 msgstr "日付を選択…"
 
-#: app/src/ui/tasks/pane.rs:662
+#: app/src/ui/tasks/pane.rs:658
 msgid "Pick a time…"
 msgstr "時刻を選択…"
 
-#: app/src/ui/tasks/pane.rs:740
+#: app/src/ui/tasks/pane.rs:736
 msgid "Moved to the list “{name}”"
 msgstr "リスト「{name}」に移動しました"
 
-#: app/src/ui/tasks/pane.rs:757
+#: app/src/ui/tasks/pane.rs:753
 msgid "From this message"
 msgstr "このメッセージから"
 
-#: app/src/ui/tasks/pane.rs:804
+#: app/src/ui/tasks/pane.rs:800
 msgid "Open Message"
 msgstr "メッセージを開く"
 
-#: app/src/ui/tasks/pane.rs:836 app/src/ui/tasks/pane.rs:847
+#: app/src/ui/tasks/pane.rs:832 app/src/ui/tasks/pane.rs:843
 msgid "Mark done when I reply"
 msgstr "返信したら完了にする"
 
-#: app/src/ui/tasks/pane.rs:894
+#: app/src/ui/tasks/pane.rs:890
 msgid "This message is gone. The task keeps the sender and the subject."
 msgstr "このメッセージはもうありません。タスクには送信者と件名が残ります。"
 
-#: app/src/ui/tasks/pane.rs:904
+#: app/src/ui/tasks/pane.rs:900
 msgid "Steps"
 msgstr "ステップ"
 
-#: app/src/ui/tasks/pane.rs:952
+#: app/src/ui/tasks/pane.rs:948
 msgid "Remove step"
 msgstr "ステップを削除"
 
-#: app/src/ui/tasks/pane.rs:958
+#: app/src/ui/tasks/pane.rs:954
 msgid "Remove step: {title}"
 msgstr "ステップを削除: {title}"
 
-#: app/src/ui/tasks/pane.rs:979 app/src/ui/tasks/pane.rs:982
+#: app/src/ui/tasks/pane.rs:975 app/src/ui/tasks/pane.rs:978
 msgid "Add a step"
 msgstr "ステップを追加"
 

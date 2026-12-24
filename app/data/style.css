@@ -1607,6 +1607,8 @@ popover.event-popover button.popover-open-mail {
   padding: 0;
   border-radius: 16px;
 }
+/* A button with a label, Add Task, keeps its words off the pill's ends. */
+.toolbar-capsule > button.image-text-button { padding: 0 12px; }
 /* A hairline between two buttons, in `line2`, 9 to 23 px of the pill's
    32 (25 % to 75 % of a 28 px button sitting 2 px into it). */
 .toolbar-capsule > * + * {
@@ -2360,8 +2362,17 @@ button.cts-nav.stack { padding-top: 6px; padding-bottom: 6px; }
 .cts-list { background: var(--view-bg-color); }
 .cts-person { background: var(--view-bg-color); border-left: 1px solid var(--line-color); }
 .app-dark .cts-person { border-left-color: var(--line-color); }
-.cts-listhead { min-height: 52px; padding: 8px 12px 8px 16px; }
-.cts-listhead.accounthead { padding-top: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line-color); }
+/* Every head in Contacts and Tasks centres its first line on the line
+   Mail's and the calendar's header bars use, 23 px below the top, and ends 6 px from the right where it holds the window's buttons, as
+   those do: the buttons stay put when you
+   switch views, whatever size the icon theme draws them. */
+.cts-controls { min-height: 32px; }
+/* libadwaita's own 5 px would make these 34 px, a pixel off the line. */
+.cts-controls > button, menubutton.tk-headbtn > button { padding-top: 4px; padding-bottom: 4px; }
+.cts-listhead > .cts-controls, .cts-phead > .cts-controls { margin-right: -6px; }
+.cts-listhead.accounthead > .cts-controls, .cts-listhead.accounthead > .cts-iconbtn { margin-top: -6px; }
+.cts-listhead { min-height: 32px; padding: 7px 12px 8px 16px; }
+.cts-listhead.accounthead { padding-top: 13px; padding-bottom: 12px; border-bottom: 1px solid var(--line-color); }
 .app-dark .cts-listhead.accounthead { border-bottom-color: var(--line-color); }
 .cts-h2 { font-size: 1.02em; font-weight: 800; letter-spacing: -0.015em; }
 .cts-count { font-size: 0.85em; color: alpha(currentColor, 0.75); }
@@ -2423,15 +2434,16 @@ button.cts-iconbtn:hover { background: alpha(black, 0.06); }
 button.cts-btn .cts-icon { color: inherit; }
 
 /* The person */
-.cts-ident { padding: 20px 24px 18px 20px; border-bottom: 1px solid var(--line-color); }
+.cts-ident { padding: 7px 6px 18px 20px; border-bottom: 1px solid var(--line-color); }
 .app-dark .cts-ident { border-bottom-color: var(--line-color); }
+.cts-ident-copy { margin: 12px 18px 0 0; }
 .cts-who { padding: 2px 0 0; }
 .cts-who-name { font-size: 1.5em; font-weight: 700; letter-spacing: -0.02em; }
 .cts-who-sub { font-size: 0.95em; color: alpha(currentColor, 0.75); margin-top: 3px; }
 .app-dark .cts-who-sub { color: alpha(currentColor, 0.64); }
 .cts-who-chips { margin-top: 8px; }
 .cts-actions { margin-top: 16px; }
-.cts-phead { min-height: 52px; padding: 8px 12px 8px 16px; border-bottom: 1px solid var(--line-color); }
+.cts-phead { min-height: 32px; padding: 7px 12px 8px 16px; border-bottom: 1px solid var(--line-color); }
 .app-dark .cts-phead { border-bottom-color: var(--line-color); }
 .cts-pbody { padding: 20px 32px 40px; }
 .cts-sec { margin: 22px 2px 8px; font-size: 0.89em; font-weight: 700; letter-spacing: -0.01em; }
@@ -2572,9 +2584,9 @@ button.tk-newlist:hover { background: alpha(currentColor, 0.06); color: inherit;
 .tk-dot { min-width: 9px; min-height: 9px; border-radius: 99px; background: var(--tk-c); }
 .tk-meta .tk-dot, .tk-chip .tk-dot { min-width: 8px; min-height: 8px; }
 
-/* The header: its title, buttons and the switch share one centre line, 32 px
-   below the top. */
-.tk-head { padding: 16px 18px 10px 26px; border-spacing: 4px; }
+/* The header: its title, its buttons and the window's share one centre line,
+   23 px below the top. */
+.tk-head { padding: 7px 6px 10px 26px; border-spacing: 4px; }
 .tk-title { min-height: 32px; font-size: 1.43em; font-weight: 800; letter-spacing: -0.015em; }
 .tk-sub { font-size: 0.89em; margin-top: -1px; color: alpha(currentColor, 0.75); font-feature-settings: "tnum"; }
 .app-dark .tk-sub { color: alpha(currentColor, 0.64); }
@@ -2664,7 +2676,7 @@ button.tk-status-button { margin-top: 12px; }
    circle, icon and avatar is at 44, and the words at 65. */
 .tk-pane { min-width: 372px; background: var(--view-bg-color); border-left: 1px solid var(--line2-color); }
 .tk-pane.tk-pane-mid { min-width: 330px; }
-.tk-pbar { padding: 16px 14px 6px 14px; border-spacing: 6px; }
+.tk-pbar { padding: 7px 6px 6px 14px; border-spacing: 6px; }
 .tk-pbody { padding: 6px 22px 24px; border-spacing: 20px; }
 .tk-ptitle { padding-left: 12px; border-spacing: 11px; }
 button.tk-pck { margin: -2px -6px -11px -6px; }
