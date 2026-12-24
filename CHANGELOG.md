@@ -63,6 +63,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 - The Mac app no longer crashes now and then after it reads an unsubscribe page.
 - In the Mac app's Tasks, a task ticked during a search can be opened again in its pane, Undo takes back only the change it names, and an Undo that fails says so.
+- In the Mac app, the line that says a message went, with its Undo, stays in Penguin Mail's window instead of floating over other apps.
 - New Task links the message it was opened on, even when a reply arrives while it is open.
 - The calendar's list of days goes on when you scroll to its end while the calendar is syncing, instead of now and then stopping there or skipping a month.
 - The Mac calendar's hours line up with the days when scroll bars always show.
