@@ -9,7 +9,7 @@ use mailrs_ffi::{
 use crate::common::{BOTH, Running, demo_lock};
 
 #[derive(Default)]
-struct Drawn {
+pub(super) struct Drawn {
     page: Mutex<Option<TasksPageData>>,
     lane: Mutex<Option<TasksLaneData>>,
 }
@@ -25,7 +25,7 @@ impl TasksSink for Drawn {
 }
 
 impl Drawn {
-    fn now(&self) -> TasksPageData {
+    pub(super) fn now(&self) -> TasksPageData {
         self.page.lock().unwrap().clone().expect("a page")
     }
 
@@ -38,7 +38,7 @@ impl Drawn {
     }
 }
 
-fn opened(running: &mut Running) -> (Arc<TasksHandle>, Arc<Drawn>) {
+pub(super) fn opened(running: &mut Running) -> (Arc<TasksHandle>, Arc<Drawn>) {
     let drawn = Arc::new(Drawn::default());
     let mail = Arc::clone(&running.mail);
     let tasks = running

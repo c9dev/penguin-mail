@@ -4,7 +4,7 @@
 //! whether the system took it. A reminder nobody took, or that nobody
 //! answered in five seconds, is not recorded as shown, so the next check or
 //! a restart posts it again. The task reminders go through the same poster
-//! and share the timer.
+//! and share the timer. One loop runs every check, one at a time.
 
 use std::collections::HashMap;
 use std::rc::{Rc, Weak};
@@ -300,20 +300,16 @@ impl Owned {
         }));
     }
 
-    /// A check now, on the owner's tasks: the copy changed, or the host
-    /// gave its poster.
-    pub(crate) fn check_reminders(self: &Rc<Self>) {
-        let reminders = self.reminders.borrow().clone();
-        let owned = Rc::clone(self);
-        self.tasks.spawner().spawn(Box::pin(async move {
-            if let Some(reminders) = reminders {
-                reminders.check().await;
-            }
-            owned.check_task_reminders().await;
-        }));
+    /// A check now: the copy changed, or the host gave its poster. The
+    /// loop runs it, since a check started beside the loop's makes one of
+    /// the two give up, and the loop then slept a whole minute or lost
+    /// when the other said to look again.
+    pub(crate) fn check_reminders(&self) {
+        self.wake_reminders();
     }
 
     /// A task changed, and with it perhaps when the next reminder is due.
+    /// A wake during a check makes the loop check again once it ends.
     pub(crate) fn wake_reminders(&self) {
         let wake = self.reminder_ports.borrow_mut().wake.take();
         if let Some(wake) = wake {

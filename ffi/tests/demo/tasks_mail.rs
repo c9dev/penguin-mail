@@ -287,3 +287,68 @@ fn a_task_reminds_once_snoozes_and_is_ticked_from_its_reminder() {
         mail.close();
     }
 }
+
+/// A notification service that takes each reminder and says so two
+/// seconds later, so a check waits on it, as it may on a busy Mac.
+struct SlowDesktop {
+    mail: Arc<mailrs_ffi::PenguinMail>,
+    posted: std::sync::Mutex<Vec<String>>,
+}
+
+impl mailrs_ffi::ReminderPoster for SlowDesktop {
+    fn post(&self, notice: mailrs_ffi::ReminderNoticeData) {
+        self.posted.lock().unwrap().push(notice.title);
+        let mail = Arc::clone(&self.mail);
+        std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_secs(2));
+            mail.reminder_posted(notice.id, true);
+        });
+    }
+
+    fn withdraw(&self, _ids: Vec<String>) {}
+}
+
+/// Waits up to `secs` for the desktop to have been given `title`.
+fn shown_within(desktop: &SlowDesktop, title: &str, secs: u64) -> bool {
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(secs);
+    while std::time::Instant::now() < until {
+        if desktop.posted.lock().unwrap().iter().any(|t| t == title) {
+            return true;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    false
+}
+
+#[test]
+fn a_reminder_set_while_a_check_waits_on_the_desktop_goes_up_after_it() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mail = Arc::clone(&running.mail);
+        // With no poster yet the check shows nothing, so the demo's task
+        // is still due when the desktop comes.
+        running.wait(30, mail.check_reminders_for_tests(today_at(23, 40)));
+        let desktop = Arc::new(SlowDesktop {
+            mail: Arc::clone(&mail),
+            posted: std::sync::Mutex::default(),
+        });
+        let poster = Arc::clone(&desktop) as Arc<dyn mailrs_ffi::ReminderPoster>;
+        running.wait(30, mail.set_reminder_poster(poster));
+        let first = "Task: Send Priya the offsite budget";
+        assert!(shown_within(&desktop, first, 10), "{mode:?}: the due task goes up");
+
+        // The check waits for the desktop's answer while this one is set.
+        let (tasks, drawn) = super::tasks::opened(&mut running);
+        assert!(running.wait(30, tasks.add("Water the plants today".into())).unwrap());
+        let row = drawn.now().rows.into_iter().find(|r| r.title == "Water the plants");
+        let id = row.expect("the new task is today's").id;
+        let remind = mailrs_ffi::TaskEditData::Remind { at: Some("23:30".into()) };
+        running.wait(30, tasks.edit(id, remind)).unwrap();
+        assert!(
+            shown_within(&desktop, "Task: Water the plants", 15),
+            "{mode:?}: it goes up once the check ends, not a minute later"
+        );
+        mail.close();
+    }
+}
