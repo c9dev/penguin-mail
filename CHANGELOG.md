@@ -29,6 +29,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Checking for updates yourself always answers, even when the daily check is already under way.
 - Stop ends what the assistant was doing at once. It no longer asks a question after that, or labels part of the mail.
 - Renaming an AI tool server keeps its access token when the keyring could not be read as the dialog opened.
+- Writing a message no longer fetches a picture from an address inside your own network, which a link that opens a message could ask for. Behind a proxy, a signature's web picture is left out while you write; it still goes out with the message.
 
 ## 1.1.3 (2026-12-23)
 
