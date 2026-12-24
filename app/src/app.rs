@@ -30,6 +30,7 @@ use mailrs_client::core::Core;
 use mailrs_client::notify;
 use mailrs_client::permission::{Occasion, Permission};
 use mailrs_client::settings::{Change, ColorScheme, Effect, Effects, Settings, TopBarIcon};
+use mailrs_client::tasks::reminding::TaskReminders;
 use mailrs_client::unread::{Ask, Counted, Counter, Unread};
 use mailrs_sync::mailbox::Counts;
 
@@ -199,6 +200,7 @@ pub struct App {
     reminder_wake: RefCell<Option<glib::SourceId>>,
     /// The event reminder checks: one runs at a time.
     reminders: Rc<reminders::GtkReminders>,
+    task_reminders: task_reminders::GtkTaskReminders,
     /// Finds and installs newer releases. None in the demo and in a cargo
     /// build, which never update.
     updater: Option<Rc<crate::update::Updater>>,
@@ -309,6 +311,10 @@ impl App {
             storage,
             reminder_wake: RefCell::new(None),
             reminders: App::new_reminders(&desk_core, weak),
+            task_reminders: TaskReminders::new(
+                Rc::clone(&desk_core),
+                task_reminders::GtkTaskPoster(weak.clone()),
+            ),
             updater: crate::update::Updater::for_this_copy(core_demo).map(Rc::new),
             mcp_socket: RefCell::new(None),
             mcp_requests,
