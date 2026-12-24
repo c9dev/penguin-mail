@@ -63,10 +63,10 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - The Mac app no longer crashes now and then after it reads an unsubscribe page.
 - In the Mac app's Tasks, a task ticked during a search can be opened again in its pane, Undo takes back only the change it names, and an Undo that fails says so.
 - In the Mac app, the line that says a message went, with its Undo, stays in Penguin Mail's window instead of floating over other apps.
-- New Task links the message it was opened on, even when a reply arrives while it is open.
+- In the Mac app, New Task links the message it was opened on, even when a reply arrives while it is open.
 - The calendar's list of days goes on when you scroll to its end while the calendar is syncing, instead of now and then stopping there or skipping a month.
 - In the Mac app's calendar, the list of days goes on each time you scroll to its end or its top, and a sync leaves you where you were in it.
-- The Mac calendar's hours line up with the days when scroll bars always show.
+- In the Mac app, the calendar's hours line up with the days when scroll bars always show.
 - In the Mac app, No to every meeting of a series asks first and says how many it declines, and the choice between one meeting and all no longer carries over to the next invitation.
 - In the Mac app, a click on a new-mail notification shows the message when Calendar or Contacts is open.
 - In the Mac app, Settings shows the signature Gmail keeps for an account that has none of its own.
@@ -87,7 +87,6 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - In the Mac app, the storage warning above the list keeps the account's address whole and puts Review Storage under it when the list is narrow.
 - In the Mac app's week view, every day's date sits on the same line, whether or not a working place shows under it.
 - A message no longer fails to open with "The server asked Penguin Mail to wait" when the server only asks for a second or two. Penguin Mail waits and asks again.
-- Quitting while a message waits out Undo Send now sends it instead of losing it.
 - Denying Penguin Mail a keychain item on a Mac asks you to sign in again instead of retrying every few minutes.
 - Add to Calendar for a file with several events adds all of them on an Outlook account, not only the first.
 - Drag the window by the top of Tasks and Contacts, as you can in Mail and Calendar. The window's buttons now stay in one place when you switch between the four.
