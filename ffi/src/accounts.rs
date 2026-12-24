@@ -370,12 +370,35 @@ pub(crate) struct Read {
     /// The labels the sidebar shows of each of `mail`, in its order.
     shown: HashMap<AccountId, Vec<Label>>,
     /// Every account, a calendar account too.
-    pub(crate) every: Vec<AccountId>,
+    pub(crate) every: Vec<Account>,
     /// The accounts with mail and the labels the sidebar may show of
     /// each, which are all but the ones the person hid.
     pub(crate) visible: Vec<(Account, Vec<Label>)>,
     /// Where the person put each account's labels among their siblings.
     pub(crate) positions: HashMap<AccountId, HashMap<String, i64>>,
+}
+
+/// Sets the names and colors `accounts` wear in a row, a chip or a toast,
+/// for the owner's thread. Whoever draws them calls it with the accounts
+/// it read itself, as the GTK window does: a read of its own elsewhere can
+/// answer after the first rows are drawn.
+pub(crate) fn carry_words(accounts: &[Account], settings: &Settings) {
+    mailrs_client::format::set_account_labels(crate::recipients::labels(accounts, settings));
+    mailrs_client::format::set_account_colors(
+        accounts
+            .iter()
+            .filter_map(|account| Some((account.id, chosen_color(account, settings)?)))
+            .collect(),
+    );
+}
+
+/// The color the person chose for `account`, if any.
+fn chosen_color(account: &Account, settings: &Settings) -> Option<usize> {
+    settings
+        .account_colors
+        .iter()
+        .find(|(email, _)| email.eq_ignore_ascii_case(&account.email))
+        .map(|(_, index)| *index)
 }
 
 /// Reads the accounts and their labels and puts them in the order
@@ -395,7 +418,7 @@ pub(crate) async fn read(core: &Core, settings: &Settings) -> anyhow::Result<Rea
         .await?;
     // Stable, so accounts the person never placed keep the store's order.
     read.sort_by_key(|(account, ..)| settings.account_rank(&account.email));
-    let every = read.iter().map(|(account, ..)| account.id).collect();
+    let every = read.iter().map(|(account, ..)| account.clone()).collect();
     let mut shown = HashMap::new();
     let mut visible = Vec::new();
     let mut placed = HashMap::new();
@@ -595,12 +618,8 @@ fn label_mailbox(account: &Account, label: &Label) -> Mailbox {
 /// The colour the sidebar gives `account`: the one chosen for it, or one
 /// by the order accounts were added.
 fn color(account: &Account, settings: &Settings) -> String {
-    let chosen = settings
-        .account_colors
-        .iter()
-        .find(|(email, _)| email.eq_ignore_ascii_case(&account.email))
-        .map(|(_, index)| *index);
-    let index = mailrs_client::format::color_index(account.id, chosen);
+    let index =
+        mailrs_client::format::color_index(account.id, chosen_color(account, settings));
     mailrs_client::format::PALETTE[index].to_string()
 }
 

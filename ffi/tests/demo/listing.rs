@@ -1098,6 +1098,49 @@ fn a_chosen_account_color_is_on_the_rows_from_the_first_list() {
     );
 }
 
+/// The first list and the owner's start each read the accounts, in no set
+/// order, so a list that relied on the other read drew the default colors
+/// when it came first.
+#[test]
+fn a_list_wears_the_account_colors_whoever_read_them_last() {
+    let _demo = demo_lock();
+    let folder = tempfile::tempdir().unwrap();
+    let file = folder.path().join("settings.toml");
+    std::fs::write(&file, "[account_colors]\n\"Dana@Fernwood.example\" = 7\n").unwrap();
+    let _var = crate::common::DemoVar::set("MAILRS_SETTINGS", &file);
+    let mut running = Running::open(Mode::Thread);
+    let mut first = Shown::open(&running);
+    first.list.show(unified(StandardBox::Inbox));
+    first.until(&mut running, "the first page", |s| s.set_rows() > 0);
+    let id = dana(&mut running);
+    // The start's read as it is before it answers: nothing chosen yet.
+    let mail = Arc::clone(&running.mail);
+    running
+        .wait(
+            30,
+            mail.on_owner(|_| -> LocalBoxFuture<'static, ()> {
+                Box::pin(async {
+                    mailrs_client::format::set_account_colors(Default::default());
+                    mailrs_client::format::set_account_labels(Default::default());
+                })
+            }),
+        )
+        .unwrap();
+    let mut shown = Shown::open(&running);
+    shown.list.show(unified(StandardBox::Inbox));
+    shown.until(&mut running, "the second list", |s| s.set_rows() > 0);
+    let dots = dots_of(&shown, id);
+    assert!(!dots.is_empty());
+    assert!(
+        dots.iter().all(|dot| *dot == Some(7)),
+        "the list ignored the chosen color: {dots:?}"
+    );
+    assert!(
+        shown.rows.iter().all(|row| row.account_name.is_some()),
+        "a row does not say whose it is"
+    );
+}
+
 #[test]
 fn a_color_chosen_now_reaches_the_rows_of_the_open_list() {
     let _demo = demo_lock();

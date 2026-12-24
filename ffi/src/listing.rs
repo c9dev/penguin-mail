@@ -1186,7 +1186,8 @@ impl OpenList {
     fn accounts_read(self: &Rc<Self>, read: accounts::Read) {
         let relist = self.relist.replace(false);
         self.run
-            .accounts_live(&read.every.iter().copied().collect());
+            .accounts_live(&read.every.iter().map(|account| account.id).collect());
+        accounts::carry_words(&read.every, &self.shared.settings.settings());
         let labels: HashSet<(AccountId, String)> = read
             .mail
             .iter()

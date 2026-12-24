@@ -16,7 +16,6 @@ use mailrs_client::contacts::run::{
     Answer, ApiOff, ContactsRun, Context, Desk, Lane, Leave, ListData, PageData, Port,
 };
 use mailrs_client::core::Core;
-use mailrs_client::format::{set_account_colors, set_account_labels};
 use mailrs_client::settings::Change;
 use mailrs_domain::{Account, AccountId};
 use mailrs_store::address_book::{self, Contact, MailWith};
@@ -124,17 +123,7 @@ impl Port for OwnerPort {
                 .map_err(|e| e.to_string())?;
             let settings = owned.settings.settings();
             // Chips and words name accounts through these.
-            set_account_labels(crate::recipients::labels(&accounts, &settings));
-            set_account_colors(
-                settings
-                    .account_colors
-                    .iter()
-                    .filter_map(|(email, index)| {
-                        let id = accounts.iter().find(|a| a.email == *email)?.id;
-                        Some((id, *index))
-                    })
-                    .collect(),
-            );
+            crate::accounts::carry_words(&accounts, &settings);
             super::records::set_photo_dir(self.core.contacts().photo_dir().to_owned());
             *self.accounts.borrow_mut() = accounts;
             let stored = book::load(&self.core).await.map_err(|e| e.to_string());

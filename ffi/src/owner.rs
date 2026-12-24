@@ -451,28 +451,15 @@ impl Owned {
         self.carry_account_words();
     }
 
-    /// The names and colors accounts wear in a row, a chip or a toast,
-    /// read for this thread. Contacts used to be the only one to set them,
-    /// so All Inboxes drew the default colors until it had been opened.
+    /// The names and colors accounts wear, for what draws them before a
+    /// list or Contacts has read the accounts. The settings are read after
+    /// the accounts, so a change saved meanwhile is not undone here.
     fn carry_account_words(&self) {
-        let (core, settings) = (Rc::clone(&self.core), self.settings.settings());
+        let (core, settings) = (Rc::clone(&self.core), Rc::clone(&self.settings));
         self.tasks.spawner().spawn(Box::pin(async move {
-            let Ok(accounts) = core.read(mailrs_store::accounts::list_accounts).await else {
-                return;
-            };
-            mailrs_client::format::set_account_labels(crate::recipients::labels(
-                &accounts, &settings,
-            ));
-            mailrs_client::format::set_account_colors(
-                settings
-                    .account_colors
-                    .iter()
-                    .filter_map(|(email, index)| {
-                        let id = accounts.iter().find(|a| a.email == *email)?.id;
-                        Some((id, *index))
-                    })
-                    .collect(),
-            );
+            if let Ok(accounts) = core.read(mailrs_store::accounts::list_accounts).await {
+                crate::accounts::carry_words(&accounts, &settings.settings());
+            }
         }));
     }
 
