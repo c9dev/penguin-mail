@@ -77,12 +77,27 @@ pub fn load_key(name: &str) -> Option<String> {
         .and_then(|keys| keys.get(name).cloned())
 }
 
+/// Set by a test that saves keys, so nothing reaches the person's own
+/// keyring: a save then changes the cache and no more.
+#[cfg(test)]
+static MEMORY_ONLY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Keeps every key this process saves in memory from now on.
+#[cfg(test)]
+pub(crate) fn keep_keys_in_memory() {
+    MEMORY_ONLY.store(true, std::sync::atomic::Ordering::SeqCst);
+}
+
 /// A stored key, read from the keyring itself when the startup preload did
 /// not cover it, as for an MCP server's token. It can wait on the keyring,
 /// so it belongs off the GTK thread.
 pub fn read_key(name: &str) -> Option<String> {
     if let Some(key) = load_key(name) {
         return Some(key);
+    }
+    #[cfg(test)]
+    if MEMORY_ONLY.load(std::sync::atomic::Ordering::SeqCst) {
+        return None;
     }
     let key = keys().load(name).ok().flatten().filter(|k| !k.is_empty())?;
     CACHE
@@ -91,6 +106,40 @@ pub fn read_key(name: &str) -> Option<String> {
         .get_or_insert_with(HashMap::new)
         .insert(name.to_string(), key.clone());
     Some(key)
+}
+
+/// Carries a stored key to another name. The keyring is asked in the
+/// background, and the old key goes only once the new one is kept, so a
+/// keyring that refuses either step does not cost the person the key.
+pub fn move_key(from: &str, to: &str) {
+    let (from, to) = (from.to_string(), to.to_string());
+    let carry = move || {
+        let Some(key) = read_key(&from) else { return };
+        let newer = {
+            let mut cache = CACHE.lock().expect("the key cache lock is never poisoned");
+            let keys = cache.get_or_insert_with(HashMap::new);
+            let newer = keys.contains_key(&to);
+            keys.entry(to.clone()).or_insert_with(|| key.clone());
+            newer
+        };
+        // A key saved under the new name meanwhile is the one to keep.
+        if newer {
+            return save_key(&from, "");
+        }
+        #[cfg(test)]
+        if MEMORY_ONLY.load(std::sync::atomic::Ordering::SeqCst) {
+            return save_key(&from, "");
+        }
+        match keys().save(&to, &key) {
+            Ok(()) => save_key(&from, ""),
+            Err(err) => tracing::warn!(error = %err, "could not move the assistant's API key"),
+        }
+    };
+    #[cfg(test)]
+    if MEMORY_ONLY.load(std::sync::atomic::Ordering::SeqCst) {
+        return carry();
+    }
+    std::thread::spawn(carry);
 }
 
 /// Stores an API key, or removes it when empty. The keyring write happens
@@ -105,6 +154,10 @@ pub fn save_key(name: &str, key: &str) {
         } else {
             keys.insert(name.clone(), key.clone());
         }
+    }
+    #[cfg(test)]
+    if MEMORY_ONLY.load(std::sync::atomic::Ordering::SeqCst) {
+        return;
     }
     std::thread::spawn(move || {
         let store = keys();

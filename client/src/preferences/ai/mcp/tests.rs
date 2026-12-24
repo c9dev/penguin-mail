@@ -43,11 +43,17 @@ fn settings_with(servers: Vec<McpServer>) -> Settings {
 }
 
 #[test]
-fn a_rename_saves_the_typed_token_under_the_new_name() {
+fn a_rename_moves_the_token_key() {
     let old = url_server("tools", true);
     let renamed = url_server("work-tools", true);
     let kept = plan_save(Some(&old), &renamed, &Token::Keep);
-    assert!(kept.is_empty());
+    assert_eq!(
+        kept,
+        vec![KeyOp::Move {
+            from: "mcp:tools".into(),
+            to: "mcp:work-tools".into()
+        }]
+    );
     let typed = plan_save(Some(&old), &renamed, &Token::Set(" new-token ".into()));
     assert_eq!(
         typed,
@@ -61,8 +67,33 @@ fn a_rename_saves_the_typed_token_under_the_new_name() {
             }
         ]
     );
+    // A token stays behind when the new name is for another server.
+    let mut elsewhere = renamed.clone();
+    elsewhere.transport = McpTransport::Http {
+        url: "https://other.example.net/mcp".into(),
+    };
+    assert!(plan_save(Some(&old), &elsewhere, &Token::Keep).is_empty());
     // The same name with the token left alone does nothing to the keyring.
     assert!(plan_save(Some(&old), &old, &Token::Keep).is_empty());
+}
+
+#[test]
+fn applying_a_move_carries_the_token_and_forgets_the_old_key() {
+    assistant::keep_keys_in_memory();
+    assistant::save_key("mcp:moving-from", "the-token");
+    apply_keys(&[KeyOp::Move {
+        from: "mcp:moving-from".into(),
+        to: "mcp:moving-to".into(),
+    }]);
+    assert_eq!(
+        assistant::load_key("mcp:moving-to").as_deref(),
+        Some("the-token")
+    );
+    assert_eq!(assistant::load_key("mcp:moving-from"), None);
+    apply_keys(&[KeyOp::Remove {
+        key: "mcp:moving-to".into(),
+    }]);
+    assert_eq!(assistant::load_key("mcp:moving-to"), None);
 }
 
 #[test]

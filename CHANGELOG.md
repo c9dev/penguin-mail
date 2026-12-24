@@ -23,6 +23,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - The dates of the seasonal holidays in Preferences are written in the language Penguin Mail runs in.
 - Checking for updates yourself always answers, even when the daily check is already under way.
 - Stop ends what the assistant was doing at once. It no longer asks a question after that, or labels part of the mail.
+- Renaming an AI tool server keeps its access token when the keyring could not be read as the dialog opened.
 
 ## 1.1.3 (2026-12-23)
 

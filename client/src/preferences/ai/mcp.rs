@@ -119,6 +119,11 @@ pub enum KeyOp {
     Remove {
         key: String,
     },
+    /// Carries a saved token to a new name.
+    Move {
+        from: String,
+        to: String,
+    },
 }
 
 /// What saving `server` over `was` does to the keyring. A URL server keeps
@@ -140,8 +145,16 @@ pub fn plan_save(was: Option<&McpServer>, server: &McpServer, token: &Token) -> 
                 });
             }
         }
-        // The saved token could not be read, so it stays where it is.
-        (McpTransport::Http { .. }, Token::Keep) => {}
+        (McpTransport::Http { .. }, Token::Keep) => {
+            // A token belongs to the server it was given for, so it does not
+            // follow the name to another address. It stays under the old one.
+            if let Some(old) = renamed.filter(|old| same_origin(old, server)) {
+                ops.push(KeyOp::Move {
+                    from: old.token_key(),
+                    to: key,
+                });
+            }
+        }
         _ => {
             // No token wanted: a command server has none, and an emptied
             // field removes it.
@@ -154,6 +167,17 @@ pub fn plan_save(was: Option<&McpServer>, server: &McpServer, token: &Token) -> 
         }
     }
     ops
+}
+
+/// Whether both are URL servers at the same scheme, host and port.
+fn same_origin(one: &McpServer, other: &McpServer) -> bool {
+    let origin = |server: &McpServer| match &server.transport {
+        McpTransport::Http { url, .. } => {
+            reqwest::Url::parse(url).ok().map(|url| url.origin())
+        }
+        _ => None,
+    };
+    matches!((origin(one), origin(other)), (Some(a), Some(b)) if a == b)
 }
 
 /// What removing `server` does to the keyring and to the settings.
@@ -180,6 +204,9 @@ pub fn apply_keys(ops: &[KeyOp]) {
         match op {
             KeyOp::Save { key, text } => assistant::save_key(key, text),
             KeyOp::Remove { key } => assistant::save_key(key, ""),
+            KeyOp::Move { from, to } => {
+                assistant::move_key(from, to);
+            }
         }
     }
 }
