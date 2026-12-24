@@ -99,6 +99,10 @@ const MOST_ATTRIBUTES: i32 = 1_000;
 /// could be in, the most attributes any of them has by now. It never counts
 /// fewer than the parser.
 pub(crate) fn crowded(html: &str) -> bool {
+    has_more_attributes_than(MOST_ATTRIBUTES, html)
+}
+
+fn has_more_attributes_than(limit: i32, html: &str) -> bool {
     const NONE: i32 = -1;
     // In a tag's name; before an attribute; in its name; after it; before
     // its value; in a value in double quotes, single quotes or none.
@@ -110,56 +114,79 @@ pub(crate) fn crowded(html: &str) -> bool {
     const DOUBLE: usize = 5;
     const SINGLE: usize = 6;
     const BARE: usize = 7;
+    // Where a byte takes a tag from one state, and whether it starts an
+    // attribute; `None` when it ends the tag.
+    let step = |state: usize, byte: u8| {
+        Some(match (state, byte) {
+            (DOUBLE, b'"') | (SINGLE, b'\'') => (BEFORE, 0),
+            (DOUBLE | SINGLE, _) => (state, 0),
+            (_, b'>') => return None,
+            (EQUALS, b'"') => (DOUBLE, 0),
+            (EQUALS, b'\'') => (SINGLE, 0),
+            (EQUALS, b) if b.is_ascii_whitespace() => (EQUALS, 0),
+            (EQUALS, _) => (BARE, 0),
+            (NAME | AFTER, b'=') => (EQUALS, 0),
+            (NAME | AFTER, b) if b.is_ascii_whitespace() => (AFTER, 0),
+            (BARE, b'/') => (BARE, 0),
+            (_, b) if b == b'/' || b.is_ascii_whitespace() => (BEFORE, 0),
+            (BEFORE | AFTER, _) => (NAME, 1),
+            _ => (state, 0),
+        })
+    };
     let bytes = html.as_bytes();
     let mut most = [NONE; 8];
     let mut at = 0;
     while at < bytes.len() {
-        let live = |but: usize| most.iter().enumerate().any(|(i, n)| i != but && *n != NONE);
         // Text, and a picture written into its own address, are most of a
-        // long message, and nothing in them moves a tag on.
-        let skip: Option<&[u8]> = match () {
-            () if !live(8) => Some(b"<"),
-            () if !live(DOUBLE) => Some(b"<\""),
-            _ => None,
-        };
-        if let Some(stops) = skip {
-            match bytes[at..].iter().position(|b| stops.contains(b)) {
+        // long message, and a tag is most often the only one it could be.
+        let mut live = (0..most.len()).filter(|state| most[*state] != NONE);
+        match (live.next(), live.next()) {
+            (None, _) => match html[at..].find('<') {
                 Some(next) => at += next,
                 None => return false,
+            },
+            (Some(mut state), None) => {
+                let mut count = std::mem::replace(&mut most[state], NONE);
+                let mut ended = false;
+                while at < bytes.len()
+                    && bytes[at] != b'<'
+                    && !(bytes[at] == b'/' && bytes[at - 1] == b'<')
+                {
+                    let Some((to, more)) = step(state, bytes[at]) else {
+                        ended = true;
+                        break;
+                    };
+                    (state, count) = (to, count + more);
+                    at += 1;
+                }
+                if count > limit {
+                    return true;
+                }
+                if ended {
+                    at += 1;
+                    continue;
+                }
+                if at == bytes.len() {
+                    return false;
+                }
+                most[state] = count;
             }
+            _ => {}
         }
         let byte = bytes[at];
         let mut next = [NONE; 8];
-        for (state, &count) in most.iter().enumerate() {
-            if count == NONE {
-                continue;
+        for (state, &count) in most.iter().enumerate().filter(|(_, count)| **count != NONE) {
+            if let Some((to, more)) = step(state, byte) {
+                next[to] = next[to].max(count + more);
             }
-            let (to, count) = match (state, byte) {
-                (DOUBLE, b'"') | (SINGLE, b'\'') => (BEFORE, count),
-                (DOUBLE | SINGLE, _) => (state, count),
-                (_, b'>') => continue,
-                (EQUALS, b'"') => (DOUBLE, count),
-                (EQUALS, b'\'') => (SINGLE, count),
-                (EQUALS, b) if b.is_ascii_whitespace() => (EQUALS, count),
-                (EQUALS, _) => (BARE, count),
-                (NAME | AFTER, b'=') => (EQUALS, count),
-                (NAME | AFTER, b) if b.is_ascii_whitespace() => (AFTER, count),
-                (BARE, b'/') => (BARE, count),
-                (_, b) if b == b'/' || b.is_ascii_whitespace() => (BEFORE, count),
-                (BEFORE | AFTER, _) => (NAME, count + 1),
-                _ => (state, count),
-            };
-            next[to] = next[to].max(count);
-        }
-        let name = at + 1 + usize::from(bytes.get(at + 1) == Some(&b'/'));
-        if byte == b'<' && bytes.get(name).is_some_and(u8::is_ascii_alphabetic) {
-            next[TAG] = next[TAG].max(0);
         }
         // The slash of an end tag stands before its name, not after it.
-        if byte == b'/' && at > 0 && bytes[at - 1] == b'<' {
+        let name = at + 1 + usize::from(bytes.get(at + 1) == Some(&b'/'));
+        let starts = byte == b'<' && bytes.get(name).is_some_and(u8::is_ascii_alphabetic);
+        if starts || (byte == b'/' && at > 0 && bytes[at - 1] == b'<') {
             next[TAG] = next[TAG].max(0);
         }
-        if next.iter().any(|count| *count > MOST_ATTRIBUTES) {
+        if next.iter().any(|count| *count > limit) {
             return true;
         }
         most = next;
@@ -489,6 +516,69 @@ mod tests {
             assert!(crate::effort::too_much(&html));
             assert!(html_to_text(&html).ends_with("hello"), "{}", &html[..40]);
         }
+    }
+
+    /// The limit holds only if no tag is counted short, whatever stands
+    /// before it, so the parser itself is asked.
+    #[test]
+    fn no_tag_is_counted_shorter_than_the_parser_reads_it() {
+        const BITS: &[&str] = &[
+            "<",
+            ">",
+            "/",
+            "=",
+            "\"",
+            "'",
+            " ",
+            "\t",
+            "\n",
+            "\u{c}",
+            "\0",
+            "a",
+            "b ",
+            "c=",
+            " d",
+            "<p",
+            "</p",
+            "<!--",
+            "-->",
+            "<style>",
+            "</style>",
+            "<script>",
+            "</script>",
+            "<title>",
+            "</title>",
+            "&amp;",
+            "<![CDATA[",
+            "é",
+            "?",
+            "!",
+        ];
+        let mut dice = 88_172_645_463_325_252u64;
+        let mut roll = |n: usize| {
+            dice ^= dice << 13;
+            dice ^= dice >> 7;
+            dice ^= dice << 17;
+            (dice % n as u64) as usize
+        };
+        let mut over = 0;
+        for _ in 0..60_000 {
+            let html: String = (0..4 + roll(28)).map(|_| BITS[roll(BITS.len())]).collect();
+            let mut most = 0;
+            walk(&html, |piece| {
+                if let Piece::Tag(tag) = piece {
+                    most = most.max(tag.attributes.len());
+                }
+            });
+            if most > 2 {
+                over += 1;
+                assert!(
+                    has_more_attributes_than(2, &html),
+                    "{most} attributes: {html:?}"
+                );
+            }
+        }
+        assert!(over > 1_000, "{over} inputs had a tag to count");
     }
 
     #[test]

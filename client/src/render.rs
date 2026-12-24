@@ -163,7 +163,7 @@ pub fn head(conversation: &Head, theme: &Theme) -> String {
     };
     let _ = write!(
         html,
-        "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'none'; \
+        "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'none'; form-action 'none'; \
          style-src 'unsafe-inline'{remote}; img-src data: mailrs-cid:{remote}; font-src data:{remote}\">"
     );
     let _ = write!(html, "<style>{}</style></head><body>", page_css(theme));
@@ -2576,7 +2576,8 @@ mod tests {
             &theme(),
         );
         assert!(
-            blocked.contains("img-src data: mailrs-cid:;") && blocked.contains("script-src 'none'"),
+            blocked.contains("img-src data: mailrs-cid:;")
+                && blocked.contains("script-src 'none'; form-action 'none'"),
             "{blocked}"
         );
         let allowed = render(
