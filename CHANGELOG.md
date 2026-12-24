@@ -24,6 +24,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- In the Mac app, Summarize and Explain are buttons beside the assistant's in the toolbar, which leaves the row they took to your mail.
 - In the Mac app, Send waits for a file that is still being read and for a masked address that is still being made, and stays put when one of them fails, naming the file.
 - In the Mac app, Return in To, Cc, Bcc and a meeting's guests keeps the full address you typed instead of a longer one that starts the same.
 - The Mac app's composer says when a reply goes to another address than the sender's, when a Send Later message passed its hour while you had it open, and when signing or encrypting it took it out of Send Later.

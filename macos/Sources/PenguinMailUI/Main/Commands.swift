@@ -285,8 +285,16 @@ struct MainToolbar: ToolbarContent {
                 enabled: model.commands.states.isEmpty ? model.hasTarget : model.commands.isOn(.addTask))
         }
         ToolbarSpacer(.fixed, placement: .primaryAction)
-        ToolbarItem(placement: .primaryAction) {
+        // Summarize and Explain beside the assistant that answers them: a
+        // row of their own over the conversation took a line of its mail.
+        ToolbarItemGroup(placement: .primaryAction) {
             AssistantToggle(model: model.assistant)
+            ForEach(AnalysisKind.allCases, id: \.self) { kind in
+                AnalysisButton(
+                    kind: kind, title: model.assistant.title(of: kind),
+                    enabled: model.conversation.key != nil
+                ) { Task { await model.assistant.analyze(kind) } }
+            }
         }
     }
 }
@@ -313,6 +321,15 @@ struct MessageToolbar: ToolbarContent {
         ToolbarItem(placement: .primaryAction) { button(.flag) }
         ToolbarItem(placement: .primaryAction) {
             AddTaskButton(conversation: model.conversation, enabled: true)
+        }
+        if model.canAnalyze {
+            ToolbarItemGroup(placement: .primaryAction) {
+                ForEach(AnalysisKind.allCases, id: \.self) { kind in
+                    AnalysisButton(kind: kind, title: model.analysisTitle(kind), enabled: true) {
+                        model.analyze?(kind)
+                    }
+                }
+            }
         }
     }
 
@@ -361,6 +378,33 @@ extension View {
     /// A key equivalent when there is one.
     @ViewBuilder fileprivate func optionalShortcut(_ shortcut: KeyboardShortcut?) -> some View {
         if let shortcut { keyboardShortcut(shortcut) } else { self }
+    }
+}
+
+extension AnalysisKind: CaseIterable {
+    public static var allCases: [AnalysisKind] { [.summarize, .explain] }
+}
+
+/// Summarize or Explain in a toolbar: an icon, with Rust's words for the
+/// tooltip and VoiceOver. It waits, dimmed, until those have been read.
+struct AnalysisButton: View {
+    let kind: AnalysisKind
+    let title: String?
+    let enabled: Bool
+    let run: () -> Void
+
+    var body: some View {
+        Button(action: run) { Label(title ?? "", systemImage: Self.symbol(kind)) }
+            .disabled(!enabled || title == nil)
+            .help(title ?? "")
+            .accessibilityLabel(title ?? "")
+    }
+
+    static func symbol(_ kind: AnalysisKind) -> String {
+        switch kind {
+        case .summarize: "text.line.3.summary"
+        case .explain: "questionmark.bubble"
+        }
     }
 }
 

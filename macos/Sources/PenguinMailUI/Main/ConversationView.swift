@@ -13,9 +13,6 @@ struct ConversationView: View {
     var queuedPress: ((QueuedButtonKind) -> Void)?
     /// The nine colors a face's initials sit on, when the window has them.
     var palette: [String] = []
-    /// Summarize and Explain for the conversation shown, or nil where the
-    /// window has no assistant to ask.
-    var analysis: AnalysisActions?
     /// The holiday dressing the main window, whose scene stands in for the
     /// empty pane.
     var season: SeasonData?
@@ -33,18 +30,6 @@ struct ConversationView: View {
                 }
             } else {
                 VStack(spacing: 0) {
-                    if let analysis {
-                        HStack(spacing: 8) {
-                            ForEach(AnalysisKind.allCases, id: \.self) { kind in
-                                if let title = analysis.title(kind) {
-                                    Button(title) { analysis.run(kind) }
-                                        .buttonStyle(.bordered).controlSize(.small)
-                                }
-                            }
-                            Spacer()
-                        }
-                        .padding(.horizontal, 8).padding(.vertical, 4)
-                    }
                     if conversation.imageOffer != nil {
                         HStack {
                             Text(tr("Remote images are hidden to protect your privacy"))
@@ -337,14 +322,4 @@ struct ToastBar: View {
             }
         }
     }
-}
-
-/// What the two analysis buttons above a conversation say and do.
-struct AnalysisActions {
-    let title: (AnalysisKind) -> String?
-    let run: (AnalysisKind) -> Void
-}
-
-extension AnalysisKind: CaseIterable {
-    public static var allCases: [AnalysisKind] { [.summarize, .explain] }
 }

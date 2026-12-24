@@ -392,8 +392,8 @@ a window of its own and Dock brings it back; closing the detached window
 docks the chat instead of ending it. The words, the markdown blocks, the
 approval cards, the model list and the rules for what a question may do
 come from Rust (`client::assistant::{words,markdown,pane,models}`), and the
-window draws them. One chat belongs to the app, not to a window. Summarize and Explain sit above
-the open conversation and in the View menu. A link in an answer asks
+window draws them. One chat belongs to the app, not to a window. Summarize and Explain sit beside
+the assistant's button in the toolbar, in a message window's toolbar and in the View menu. A link in an answer asks
 "Open this link?" before it opens, and an approval card has no default
 button, so Return never allows an action.
 

@@ -13,13 +13,7 @@ public struct MessageView: View {
     }
 
     public var body: some View {
-        ConversationView(
-            conversation: model.conversation,
-            analysis: model.canAnalyze
-                ? AnalysisActions(
-                    title: { model.analysisTitle($0) }, run: { kind in model.analyze?(kind) })
-                : nil
-        ) { link in
+        ConversationView(conversation: model.conversation) { link in
             Task { await model.mailto(link) }
         }
         .overlay(alignment: .bottom) {
