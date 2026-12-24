@@ -89,9 +89,10 @@ pub fn may_check(state: &State, asked: bool, on: bool, last: Option<i64>, now: i
 }
 
 /// Whether the answer to a check comes too late to count, with things at
-/// `state` by now: an install began.
-pub fn overtaken(state: &State) -> bool {
-    state.installing()
+/// `state` by now: an install began, or the person asked for a check of
+/// their own while a timed one ran.
+pub fn overtaken(state: &State, asked: bool) -> bool {
+    state.installing() || (!asked && *state == State::Checking)
 }
 
 /// What a finished check leaves behind.
@@ -361,9 +362,13 @@ mod tests {
 
     #[test]
     fn an_answer_that_comes_after_install_was_pressed_changes_nothing() {
-        assert!(overtaken(&State::Installing(version("0.2.0"))));
-        assert!(overtaken(&State::Installed(version("0.2.0"))));
-        assert!(!overtaken(&State::Available(release("0.2.0"))));
+        for asked in [false, true] {
+            assert!(overtaken(&State::Installing(version("0.2.0")), asked));
+            assert!(overtaken(&State::Installed(version("0.2.0")), asked));
+            assert!(!overtaken(&State::Available(release("0.2.0")), asked));
+        }
+        assert!(overtaken(&State::Checking, false));
+        assert!(!overtaken(&State::Checking, true));
     }
 
     #[test]

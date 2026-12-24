@@ -100,7 +100,7 @@ impl App {
                 .await;
             // Install may have been pressed while GitHub answered, and the
             // banner must not go back to offering it.
-            if update::overtaken(&updater.state()) {
+            if update::overtaken(&updater.state(), asked) {
                 return;
             }
             let running = version::Version::running();

@@ -21,6 +21,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - On a Mac, signing and encryption find gpg from Homebrew, MacPorts or GPG Suite when Penguin Mail was opened from the Finder.
 - The calendar's list of days goes on when you scroll to its end while the calendar is syncing, instead of now and then stopping there or skipping a month.
 - The dates of the seasonal holidays in Preferences are written in the language Penguin Mail runs in.
+- Checking for updates yourself always answers, even when the daily check is already under way.
 
 ## 1.1.3 (2026-12-23)
 
