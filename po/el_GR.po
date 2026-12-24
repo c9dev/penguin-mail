@@ -12544,7 +12544,7 @@ msgstr ""
 "κατευθείαν στον Κάδο απορριμμάτων."
 
 #: client/src/assistant/run.rs:1504 client/src/assistant/run/calendar.rs:233
-#: client/src/assistant/run/calendar.rs:903
+#: client/src/assistant/run/calendar.rs:902
 msgid "%a %-d %b"
 msgstr "%a %-d %b"
 
@@ -12652,7 +12652,7 @@ msgstr ""
 "{account}, και προσθήκη κανόνα {provider} για τη μελλοντική αλληλογραφία του;"
 
 #: client/src/assistant/run/calendar.rs:239
-#: client/src/assistant/run/calendar.rs:907
+#: client/src/assistant/run/calendar.rs:906
 msgid "%a %-d %b %H:%M"
 msgstr "%a %-d %b, %H:%M"
 
@@ -12723,11 +12723,11 @@ msgstr ""
 "Διαγραφή όλων των συμβάντων της σειράς «{title}» από το ημερολόγιο για το "
 "{account};"
 
-#: client/src/assistant/run/calendar.rs:809
+#: client/src/assistant/run/calendar.rs:808
 msgid "Its guests are told."
 msgstr "Οι προσκεκλημένοι του ενημερώνονται."
 
-#: client/src/assistant/run/calendar.rs:840
+#: client/src/assistant/run/calendar.rs:839
 msgid "Answer {answer} to “{title}”?"
 msgstr "Απάντηση «{answer}» στο «{title}»;"
 

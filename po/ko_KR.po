@@ -12056,7 +12056,7 @@ msgstr ""
 "{address}를 차단할까요? 앞으로 이 주소의 메일은 바로 휴지통으로 이동합니다."
 
 #: client/src/assistant/run.rs:1504 client/src/assistant/run/calendar.rs:233
-#: client/src/assistant/run/calendar.rs:903
+#: client/src/assistant/run/calendar.rs:902
 msgid "%a %-d %b"
 msgstr "%-m월 %-d일 %a"
 
@@ -12159,7 +12159,7 @@ msgstr ""
 "대한 {provider} 규칙을 추가할까요?"
 
 #: client/src/assistant/run/calendar.rs:239
-#: client/src/assistant/run/calendar.rs:907
+#: client/src/assistant/run/calendar.rs:906
 msgid "%a %-d %b %H:%M"
 msgstr "%-m월 %-d일 %a %H:%M"
 
@@ -12226,11 +12226,11 @@ msgid ""
 "Delete every event of the series “{title}” from the calendar for {account}?"
 msgstr "{account}의 캘린더에서 \"{title}\" 반복 일정의 모든 일정을 삭제할까요?"
 
-#: client/src/assistant/run/calendar.rs:809
+#: client/src/assistant/run/calendar.rs:808
 msgid "Its guests are told."
 msgstr "참석자에게 알립니다."
 
-#: client/src/assistant/run/calendar.rs:840
+#: client/src/assistant/run/calendar.rs:839
 msgid "Answer {answer} to “{title}”?"
 msgstr "\"{title}\"에 {answer}(으)로 응답할까요?"
 
