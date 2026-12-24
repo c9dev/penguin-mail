@@ -21,6 +21,7 @@ use std::collections::BTreeMap;
 use std::str::FromStr;
 
 use chrono::{Duration, NaiveDate, NaiveDateTime, TimeZone};
+use icalendar::parser::Component as Parsed;
 use icalendar::{
     Calendar, CalendarComponent, CalendarDateTime, Component, DatePerhapsTime, Property,
 };
@@ -441,7 +442,8 @@ pub fn read_all(ics: &str) -> Vec<Invitation> {
 /// [`read_all`] that tells a file the parser refused, with its reason,
 /// from a file that parsed and holds no events.
 pub fn try_read_all(ics: &str) -> Result<Vec<Invitation>, String> {
-    let calendar = repair(ics).parse::<Calendar>()?;
+    let lines = lines_of(ics);
+    let calendar = Calendar::from(blocks_of(&lines)?);
     // Without a METHOD the file is not somebody's request. RFC 5545 has
     // it describe events, which is what PUBLISH says.
     let method = match calendar.property_value("METHOD") {
@@ -618,37 +620,135 @@ fn event_of(component: &CalendarComponent) -> Option<Block<'_>> {
     }
 }
 
-/// Mailers send iCalendar with lone newlines, with a byte-order mark, and
-/// with lowercase `begin:vevent`. The grammar wants none of that, so this
-/// puts the text back in shape before the parser sees it: CRLF line ends,
-/// no mark, and property names in capitals, which is how the rest of this
-/// module looks them up.
-fn repair(ics: &str) -> String {
-    let mut out = String::with_capacity(ics.len() + 64);
-    for line in ics.trim_start_matches('\u{feff}').split('\n') {
-        let line = line.strip_suffix('\r').unwrap_or(line);
-        match property_name(line) {
-            // BEGIN and END name a block, and the name is looked up too.
-            Some(name) if name == "BEGIN" || name == "END" => {
-                out.push_str(&line.to_ascii_uppercase());
-            }
-            Some(name) => {
-                out.push_str(&name);
-                out.push_str(&line[name.len()..]);
-            }
-            None => out.push_str(line),
-        }
-        out.push_str("\r\n");
-    }
-    out
+/// How deep blocks may sit inside each other. A calendar, its event and
+/// the event's alarm make three.
+const MAX_DEPTH: usize = 8;
+
+/// One line of a file, whole and with its name in capitals, which is how
+/// the rest of this module looks names up.
+enum Line {
+    Begin(String),
+    End(String),
+    /// A property in a block of its own, for the parser to read alone.
+    Property(String),
+    Blank,
+    /// A line whose name is not one a calendar should have, for the parser
+    /// to judge. What it refuses too makes the file unreadable.
+    Other(String),
 }
 
-/// The property name a line opens with, in capitals, or `None` when the
-/// line continues the one before it or holds no name at all.
-fn property_name(line: &str) -> Option<String> {
-    if line.starts_with([' ', '\t']) {
-        return None;
+/// The lines of a file. Mailers send lone newlines, a byte-order mark and
+/// lowercase `begin:vevent`, and fold a long line over several.
+fn lines_of(ics: &str) -> Vec<Line> {
+    let mut whole: Vec<String> = Vec::new();
+    for line in ics.trim_start_matches('\u{feff}').split('\n') {
+        let line = line.trim_end_matches('\r');
+        match (line.strip_prefix([' ', '\t']), whole.last_mut()) {
+            (Some(rest), Some(last)) => last.push_str(rest),
+            _ => whole.push(line.to_string()),
+        }
     }
+    whole
+        .iter()
+        .map(|line| {
+            let named = |name: &str| {
+                let (key, value) = line.split_once(':')?;
+                key.eq_ignore_ascii_case(name)
+                    .then(|| value.trim().to_ascii_uppercase())
+            };
+            if let Some(name) = named("BEGIN") {
+                Line::Begin(name)
+            } else if let Some(name) = named("END") {
+                Line::End(name)
+            } else if let Some(name) = property_name(line) {
+                Line::Property(format!(
+                    "BEGIN:X\r\n{name}{}\r\nEND:X\r\n",
+                    &line[name.len()..]
+                ))
+            } else if line.trim().is_empty() {
+                Line::Blank
+            } else {
+                Line::Other(format!("BEGIN:X\r\n{line}\r\nEND:X\r\n"))
+            }
+        })
+        .collect()
+}
+
+/// The calendar `lines` hold, or the blocks themselves when no calendar
+/// goes around them.
+///
+/// The parser reads one line at a time and the blocks are put together
+/// here. Given the whole file it calls itself for each block in a block,
+/// so a file with thousands of them overflowed the stack and ended the
+/// app, and a line written to run on into the next could hide that from
+/// any count made beforehand.
+fn blocks_of(lines: &[Line]) -> Result<icalendar::parser::Calendar<'_>, String> {
+    let mut open: Vec<(usize, Parsed<'_>)> = Vec::new();
+    let mut done: Vec<Parsed<'_>> = Vec::new();
+    for (at, line) in lines.iter().enumerate() {
+        if open.len() > MAX_DEPTH {
+            return Err(format!("too many blocks inside each other at line {at}"));
+        }
+        match (line, open.last_mut()) {
+            (Line::Begin(name), _) => open.push((
+                at + 1,
+                Parsed {
+                    name: name.clone().into(),
+                    properties: Vec::new(),
+                    components: Vec::new(),
+                },
+            )),
+            (Line::End(name), Some((began, top))) => {
+                if top.name.as_ref() != name {
+                    return Err(format!("the block at line {began} has no end"));
+                }
+                let (_, block) = open.pop().expect("a block is open");
+                match open.last_mut() {
+                    Some((_, around)) => around.components.push(block),
+                    None => done.push(block),
+                }
+            }
+            // One line the parser cannot read costs the event that line.
+            (Line::Property(text), Some((_, top))) => {
+                let read = icalendar::parser::read_calendar_simple(text).unwrap_or_default();
+                top.properties
+                    .extend(read.into_iter().flat_map(|x| x.properties));
+            }
+            (Line::Other(text), Some((began, _)))
+                if icalendar::parser::read_calendar_simple(text).is_err() =>
+            {
+                return Err(format!("text with no name in the block at line {began}"));
+            }
+            _ => {}
+        }
+    }
+    if let Some((began, _)) = open.first() {
+        return Err(format!("the block at line {began} has no end"));
+    }
+    if done.is_empty() {
+        return Err("there is no calendar in the text".to_string());
+    }
+    // A file may hold several calendars; the first one's METHOD counts.
+    let mut calendar = icalendar::parser::Calendar {
+        properties: Vec::new(),
+        components: Vec::new(),
+    };
+    for block in done {
+        if block.name != "VCALENDAR" {
+            calendar.components.push(block);
+            continue;
+        }
+        if calendar.properties.is_empty() {
+            calendar.properties = block.properties;
+        }
+        calendar.components.extend(block.components);
+    }
+    Ok(calendar)
+}
+
+/// The property name a line opens with, in capitals, or `None` when it
+/// holds no name.
+fn property_name(line: &str) -> Option<String> {
     let end = line.find([';', ':'])?;
     let name = &line[..end];
     (!name.is_empty() && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-'))

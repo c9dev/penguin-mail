@@ -94,6 +94,9 @@ windows = { version = "0.62", features = [
 ] }
 
 [dev-dependencies]
+# The hostile input test feeds every parser a server or a sender reaches.
+mailrs-dav.workspace = true
+mailrs-sieve.workspace = true
 tempfile.workspace = true
 # Paused time, for the tests of waiting on the first connection.
 tokio = { workspace = true, features = ["test-util"] }

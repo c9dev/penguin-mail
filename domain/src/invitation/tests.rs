@@ -1196,3 +1196,92 @@ fn a_calendar_with_no_events_reads_as_an_empty_list() {
     let text = ics(&["BEGIN:VCALENDAR", "VERSION:2.0", "END:VCALENDAR"]);
     assert_eq!(try_read_all(&text), Ok(Vec::new()));
 }
+
+/// The parser calls itself for each block in a block. Without the limit
+/// this overflows the stack, which no caller can catch.
+#[test]
+fn blocks_nested_without_end_are_refused_and_not_parsed() {
+    let deep = format!("BEGIN:VCALENDAR\r\n{}", "BEGIN:VEVENT\r\n".repeat(50_000));
+    assert!(try_read_all(&deep).is_err());
+    // Each hides a block from a count of BEGIN and END: an END with more
+    // behind it, a line with no colon, and quotes that close elsewhere.
+    for block in [
+        "BEGIN:A\r\nEND:ABEGIN:A\r\n",
+        "BEGIN:VEVENT\r\nX;A=\r\nEND:VEVENT\r\n",
+        "BEGIN:VEVENT\r\nX;A=\"\r\nEND:VEVENT\r\nY;B=\":v\r\n",
+        "BEGIN:A\r\nX;A=b\";C=\"d:e\r\nEND:A\r\nY:\":v\r\n",
+    ] {
+        let _ = try_read_all(&format!("BEGIN:VCALENDAR\r\n{}", block.repeat(50_000)));
+    }
+}
+
+/// Lines no calendar should have, which the parser takes all the same.
+#[test]
+fn a_line_with_an_odd_name_does_not_cost_the_event() {
+    for odd in [
+        "X_FOO:bar",
+        "X-WR.NAME:bar",
+        "item1.X-FOO:bar",
+        "X/Y:bar",
+        "\u{c9}TAT:bar",
+        "X-FOO",
+        ":bar",
+        "X-FOO;BAR=1",
+        "",
+    ] {
+        let read = read(&ics(&[
+            "BEGIN:VCALENDAR",
+            "BEGIN:VEVENT",
+            "UID:1",
+            odd,
+            "SUMMARY:Lunch",
+            "END:VEVENT",
+            "END:VCALENDAR",
+        ]));
+        assert_eq!(read.expect(odd).summary, "Lunch", "{odd}");
+    }
+}
+
+#[test]
+fn every_calendar_in_a_file_gives_its_events() {
+    let one = |uid: &str| {
+        format!(
+            "BEGIN:VCALENDAR\r\nMETHOD:PUBLISH\r\nBEGIN:VEVENT\r\nUID:{uid}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+        )
+    };
+    let events = read_all(&format!(
+        "BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n{}{}",
+        one("a"),
+        one("b")
+    ));
+    assert_eq!(
+        events.iter().map(|e| e.uid.as_str()).collect::<Vec<_>>(),
+        ["a", "b"]
+    );
+}
+
+#[test]
+fn a_mistake_far_into_a_line_is_an_error_and_not_a_panic() {
+    let late = ics(&[
+        "BEGIN:VCALENDAR",
+        &format!("X{}\u{e9}:v", "a".repeat(70_000)),
+    ]);
+    assert!(try_read_all(&late).is_err());
+}
+
+#[test]
+fn a_quote_left_open_does_not_take_the_event_along() {
+    let text = ics(&[
+        "BEGIN:VCALENDAR",
+        "BEGIN:VEVENT",
+        "UID:1",
+        "ORGANIZER;CN=\"Ann:mailto:ann@example.com",
+        "SUMMARY:Lun",
+        " ch",
+        "END:VEVENT",
+        "END:VCALENDAR",
+    ]);
+    let read = read(&text).expect("an event");
+    assert_eq!(read.summary, "Lunch");
+    assert_eq!(read.organizer.unwrap().email, "ann@example.com");
+}

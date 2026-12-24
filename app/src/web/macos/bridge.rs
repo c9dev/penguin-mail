@@ -16,7 +16,7 @@ use objc2_app_kit::{
 use objc2_foundation::{NSNumber, NSObjectProtocol, NSRect, NSString};
 use objc2_web_kit::{
     WKNavigation, WKNavigationAction, WKNavigationActionPolicy, WKNavigationDelegate,
-    WKScriptMessage, WKScriptMessageHandler, WKURLSchemeHandler, WKURLSchemeTask,
+    WKNavigationType, WKScriptMessage, WKScriptMessageHandler, WKURLSchemeHandler, WKURLSchemeTask,
     WKUserContentController, WKWebView, WKWebViewConfiguration,
 };
 
@@ -77,7 +77,9 @@ define_class!(
                 return;
             }
             handler.call((WKNavigationActionPolicy::Cancel,));
-            if let Some(owner) = self.ivars().owner.borrow().upgrade() {
+            // A refresh or a form goes somewhere with no click on a link.
+            let clicked = unsafe { action.navigationType() } == WKNavigationType::LinkActivated;
+            if clicked && let Some(owner) = self.ivars().owner.borrow().upgrade() {
                 owner.navigated(&uri);
             }
         }
