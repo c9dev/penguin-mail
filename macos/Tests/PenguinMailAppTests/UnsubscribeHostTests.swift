@@ -1,4 +1,5 @@
 import Foundation
+import Network
 import Testing
 
 @testable import PenguinMailApp
@@ -23,7 +24,7 @@ struct UnsubscribeHostTests {
 
         func loadStarted() { note("started") }
         func loadFinished() { note("finished") }
-        func loadFailed(reason: String) { note("failed") }
+        func loadFailed(reason: String) { note("failed:\(reason)") }
         func alerted(message: String) { note("alert:\(message)") }
         func scriptAnswered(token: UInt64, answer: String) {
             lock.withLock { answers[token] = answer }
@@ -45,10 +46,10 @@ struct UnsubscribeHostTests {
         "data:text/html;charset=utf-8," + (body.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")
     }
 
-    func until(_ what: String, _ done: () -> Bool) async throws {
+    func until(_ what: @autoclosure () -> String, _ done: () -> Bool) async throws {
         let limit = ContinuousClock.now + .seconds(20)
         while !done() {
-            if ContinuousClock.now > limit { Issue.record("timed out: \(what)"); return }
+            if ContinuousClock.now > limit { Issue.record("timed out: \(what())"); return }
             try await Task.sleep(for: .milliseconds(20))
         }
     }
@@ -116,13 +117,30 @@ struct UnsubscribeHostTests {
         #expect(answer == "" || answer.hasPrefix("error"), "\(answer)")
     }
 
+    /// A server on this computer that hangs up on whoever calls, and its
+    /// port. A port nobody listens on is no stand-in: a CI machine left the
+    /// call to one unanswered.
+    func serverThatHangsUp() async throws -> (NWListener, UInt16) {
+        let parameters = NWParameters.tcp
+        parameters.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: .any)
+        let listener = try NWListener(using: parameters)
+        listener.newConnectionHandler = { $0.cancel() }
+        listener.start(queue: .global())
+        try await until("the server") { (listener.port?.rawValue ?? 0) != 0 }
+        return (listener, try #require(listener.port).rawValue)
+    }
+
     @Test func aPageThatCannotBeReachedSaysSo() async throws {
+        let (server, port) = try await serverThatHangsUp()
+        defer { server.cancel() }
         let host = UnsubscribeWebHost(filters: Self.filters)
         let events = Events()
         host.events = events
         defer { host.stop() }
-        host.load(url: "http://127.0.0.1:1/never")
-        try await until("the failure") { events.seen.contains("failed") }
+        host.load(url: "http://127.0.0.1:\(port)/never")
+        try await until("the failure, after \(events.seen)") {
+            events.seen.contains { $0.hasPrefix("failed:") }
+        }
     }
 
     /// A page of two files in a folder of their own: `a.html` goes to

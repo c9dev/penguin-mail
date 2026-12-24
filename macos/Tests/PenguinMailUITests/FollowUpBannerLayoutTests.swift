@@ -27,10 +27,12 @@ struct FollowUpBannerLayoutTests {
         model.followUpBanner = nil
         try await Task.sleep(for: .milliseconds(300))
         let without = host.fittingSize.height
+        // Not the 900 asked for: the system fits a window to a small screen.
+        let height = window.frame.height
         model.followUpBanner = "3 sent messages have had no reply"
         try await Task.sleep(for: .milliseconds(300))
         let with = host.fittingSize.height
         #expect(with - without < 100, "the banner adds a line or three, not \(with - without) pt")
-        #expect(window.frame.height == 900, "the window keeps its size")
+        #expect(window.frame.height == height, "the window keeps its size")
     }
 }

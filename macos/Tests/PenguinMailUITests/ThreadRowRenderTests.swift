@@ -21,7 +21,14 @@ struct ThreadRowRenderTests {
         host.frame = CGRect(origin: .zero, size: size)
         host.layoutSubtreeIfNeeded()
         host.displayIfNeeded()
-        let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        // Two pixels to a point whatever the screen has: a plain screen, as
+        // on CI, would give a quarter of the ink a Retina one does.
+        let bitmap = try #require(
+            NSBitmapImageRep(
+                bitmapDataPlanes: nil, pixelsWide: Int(size.width) * 2, pixelsHigh: Int(size.height) * 2,
+                bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+        bitmap.size = size
         host.cacheDisplay(in: host.bounds, to: bitmap)
         // Pixels that are not the page's white: a blank picture has none.
         var inked = 0
