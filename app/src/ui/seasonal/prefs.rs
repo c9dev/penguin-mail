@@ -6,10 +6,9 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use chrono::{Datelike, NaiveDate};
-use gtk::glib;
 use mailrs_client::seasonal::{Holiday, Seasonal, SeasonalChange};
 use mailrs_client::settings::Change;
-use mailrs_domain::translate::{fill, gettext};
+use mailrs_domain::translate::{date_locale, fill, gettext};
 
 use super::canvas::{Canvas, Part};
 use crate::app::App;
@@ -201,19 +200,9 @@ fn dates_with(
     }
 }
 
-/// A date's part in the desktop's language, by a `strftime` pattern.
+/// A date's part in the language of the app, by a `strftime` pattern.
 fn shown(date: NaiveDate, pattern: &str) -> String {
-    glib::DateTime::from_local(
-        date.year(),
-        date.month() as i32,
-        date.day() as i32,
-        0,
-        0,
-        0.0,
-    )
-    .ok()
-    .and_then(|d| d.format(pattern).ok())
-    .map_or_else(String::new, |s| s.to_string())
+    date.format_localized(pattern, date_locale()).to_string()
 }
 
 #[cfg(test)]
