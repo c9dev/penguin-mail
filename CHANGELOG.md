@@ -8,6 +8,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 ### New
 
 - Let a message action run by itself on new mail, for every account or one, such as a script or an AI agent that labels and flags each message as it arrives. Turn on New Mail in the action's dialog in Preferences, under Reading. It is off until you do, runs one program at a time, and never runs on mail an account already had.
+- Markdown tables go out as real HTML tables, and a table in received mail keeps its rows when you reply to it.
 
 ### Fixed
 

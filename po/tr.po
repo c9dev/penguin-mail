@@ -13577,7 +13577,7 @@ msgstr "Henüz yanıt yok"
 msgid "{time} {city}"
 msgstr "{time} {city}"
 
-#: client/src/compose.rs:718 client/src/compose.rs:4532
+#: client/src/compose.rs:718 client/src/compose.rs:5346
 msgid "Add at least one recipient."
 msgstr "En az bir alıcı ekleyin."
 
@@ -13585,19 +13585,19 @@ msgstr "En az bir alıcı ekleyin."
 msgid "“{address}” is not an email address."
 msgstr "“{address}” bir e-posta adresi değil."
 
-#: client/src/compose.rs:1452
+#: client/src/compose.rs:1807
 msgid "On {date}, {sender} wrote:"
 msgstr "{date} tarihinde {sender} yazdı:"
 
-#: client/src/compose.rs:1458
+#: client/src/compose.rs:1813
 msgid "{sender} wrote:"
 msgstr "{sender} yazdı:"
 
-#: client/src/compose.rs:1835
+#: client/src/compose.rs:2252
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail iletiyi oluşturamadı."
 
-#: client/src/compose.rs:1859
+#: client/src/compose.rs:2276
 msgid "The list did not give one address to write to."
 msgstr "Liste, yazılabilecek tek bir adres vermedi."
 
