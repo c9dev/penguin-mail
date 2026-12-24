@@ -96,7 +96,8 @@ jobs:
           PENGUIN_MAIL_GOOGLE_CLIENT_ID: ${{ secrets.PENGUIN_MAIL_GOOGLE_CLIENT_ID }}
           PENGUIN_MAIL_GOOGLE_CLIENT_SECRET: ${{ secrets.PENGUIN_MAIL_GOOGLE_CLIENT_SECRET }}
           PENGUIN_MAIL_MICROSOFT_CLIENT_ID: ${{ secrets.MICROSOFT_CLIENT_ID }}
-        run: scripts/build-macos-app.sh --release --arch ${{ matrix.arch }}
+          PENGUIN_MAIL_ARCH: ${{ matrix.arch }}
+        run: scripts/build-macos-app.sh --release --arch "$PENGUIN_MAIL_ARCH"
       - name: Check the bundle loads no Homebrew or GTK library
         run: scripts/check-macos-app.sh "target/macos-app/Penguin Mail.app"
       - name: Sign and pack the app
