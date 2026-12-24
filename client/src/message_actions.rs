@@ -446,6 +446,12 @@ pub async fn run(
         // A group of its own, so stopping it reaches what it started too.
         #[cfg(unix)]
         command.process_group(0);
+        // An app started from the Finder gets a PATH without Homebrew's
+        // folder, for its own search and for the program's.
+        #[cfg(target_os = "macos")]
+        if !action.env.contains_key("PATH") {
+            command.env("PATH", mailrs_pgp::gnupg::search_path());
+        }
         // No console window opens beside the app.
         #[cfg(windows)]
         command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
@@ -1224,6 +1230,16 @@ mod tests {
         async fn a_program_that_runs_too_long_is_stopped() {
             let outcome = run_sh("sleep 30", Duration::from_millis(200)).await;
             assert_eq!(outcome, Outcome::TimedOut);
+        }
+
+        #[cfg(target_os = "macos")]
+        #[tokio::test]
+        async fn a_program_finds_what_homebrew_installed() {
+            let script = r#"for dir in /opt/homebrew/bin /opt/local/bin; do
+                case ":$PATH:" in *":$dir:"*) ;; *) echo "no $dir" >&2; exit 1 ;; esac
+            done"#;
+            let outcome = run_sh(script, TIMEOUT).await;
+            assert_eq!(outcome, Outcome::Done(Reply::default()));
         }
 
         #[tokio::test]
