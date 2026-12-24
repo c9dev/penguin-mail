@@ -12095,7 +12095,7 @@ msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr "Chặn {address}? Thư sau này từ địa chỉ này sẽ vào thẳng Thùng rác."
 
 #: client/src/assistant/run.rs:1504 client/src/assistant/run/calendar.rs:233
-#: client/src/assistant/run/calendar.rs:903
+#: client/src/assistant/run/calendar.rs:902
 msgid "%a %-d %b"
 msgstr "%a, %-d/%-m"
 
@@ -12197,7 +12197,7 @@ msgstr ""
 "{provider} cho thư sau này của họ?"
 
 #: client/src/assistant/run/calendar.rs:239
-#: client/src/assistant/run/calendar.rs:907
+#: client/src/assistant/run/calendar.rs:906
 msgid "%a %-d %b %H:%M"
 msgstr "%a, %-d/%-m %H:%M"
 
@@ -12263,11 +12263,11 @@ msgid ""
 "Delete every event of the series “{title}” from the calendar for {account}?"
 msgstr "Xóa mọi sự kiện của chuỗi “{title}” khỏi lịch của {account}?"
 
-#: client/src/assistant/run/calendar.rs:809
+#: client/src/assistant/run/calendar.rs:808
 msgid "Its guests are told."
 msgstr "Khách của sự kiện sẽ được thông báo."
 
-#: client/src/assistant/run/calendar.rs:840
+#: client/src/assistant/run/calendar.rs:839
 msgid "Answer {answer} to “{title}”?"
 msgstr "Trả lời {answer} cho “{title}”?"
 

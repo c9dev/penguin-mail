@@ -12498,7 +12498,7 @@ msgstr ""
 "попадать в корзину."
 
 #: client/src/assistant/run.rs:1504 client/src/assistant/run/calendar.rs:233
-#: client/src/assistant/run/calendar.rs:903
+#: client/src/assistant/run/calendar.rs:902
 msgid "%a %-d %b"
 msgstr "%a, %-d %b"
 
@@ -12607,7 +12607,7 @@ msgstr ""
 "{provider} для дальнейших писем?"
 
 #: client/src/assistant/run/calendar.rs:239
-#: client/src/assistant/run/calendar.rs:907
+#: client/src/assistant/run/calendar.rs:906
 msgid "%a %-d %b %H:%M"
 msgstr "%a, %-d %b, %H:%M"
 
@@ -12673,11 +12673,11 @@ msgid ""
 "Delete every event of the series “{title}” from the calendar for {account}?"
 msgstr "Удалить все события серии «{title}» из календаря для {account}?"
 
-#: client/src/assistant/run/calendar.rs:809
+#: client/src/assistant/run/calendar.rs:808
 msgid "Its guests are told."
 msgstr "Гости будут уведомлены."
 
-#: client/src/assistant/run/calendar.rs:840
+#: client/src/assistant/run/calendar.rs:839
 msgid "Answer {answer} to “{title}”?"
 msgstr "Ответить «{answer}» на «{title}»?"
 

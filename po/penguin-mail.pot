@@ -11695,7 +11695,7 @@ msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr ""
 
 #: client/src/assistant/run.rs:1504 client/src/assistant/run/calendar.rs:233
-#: client/src/assistant/run/calendar.rs:903
+#: client/src/assistant/run/calendar.rs:902
 msgid "%a %-d %b"
 msgstr ""
 
@@ -11784,7 +11784,7 @@ msgid ""
 msgstr ""
 
 #: client/src/assistant/run/calendar.rs:239
-#: client/src/assistant/run/calendar.rs:907
+#: client/src/assistant/run/calendar.rs:906
 msgid "%a %-d %b %H:%M"
 msgstr ""
 
@@ -11850,11 +11850,11 @@ msgid ""
 "Delete every event of the series “{title}” from the calendar for {account}?"
 msgstr ""
 
-#: client/src/assistant/run/calendar.rs:809
+#: client/src/assistant/run/calendar.rs:808
 msgid "Its guests are told."
 msgstr ""
 
-#: client/src/assistant/run/calendar.rs:840
+#: client/src/assistant/run/calendar.rs:839
 msgid "Answer {answer} to “{title}”?"
 msgstr ""
 
