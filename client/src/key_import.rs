@@ -236,8 +236,15 @@ pub fn failure_of_smime(err: &SmimeError) -> Failure {
     }
 }
 
-/// Imports `file` through the engine for `kind`.
+/// Imports `file` through the engine for `kind`. The demo runs nothing: its
+/// core would reach the person's own keyring, which a throwaway store of
+/// sample accounts has no business changing.
 pub async fn import(core: &Core, kind: Kind, file: &[u8]) -> Result<Vec<Import>, Failure> {
+    if core.demo {
+        return Err(Failure::Other(gettext(
+            "Importing keys is turned off in the demo.",
+        )));
+    }
     // The engines run on a blocking thread, which takes its own copy.
     let bytes = file.to_vec();
     match kind {
