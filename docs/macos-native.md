@@ -440,7 +440,6 @@ Each is a ruling in the plan's ledger, and each can be turned around.
   reconnect after a wake.
 - **Storage.** The band's close button hides it until the next launch, as
   GTK's does.
-- **About.** It has no update line or button until the update check exists.
 - **Keys.** Help > Keyboard Shortcuts opens Settings > Keyboard, where the
   keys can be changed; the GTK app has a separate dialog. The GTK Donate
   menu item is a link in About.
