@@ -35,6 +35,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - After Undo, a booking card offers Remove from Calendar only when its events are back on the calendar.
 - On a Mac, a message action finds programs from Homebrew and MacPorts when Penguin Mail was opened from the Finder.
 - Deleting a contact takes the birthday off the calendar at once.
+- Forwarding a message with files from an account that is not connected opens the message and names the files it could not include, instead of doing nothing.
 
 ## 1.1.3 (2026-12-23)
 

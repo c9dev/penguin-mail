@@ -2968,13 +2968,6 @@ impl MainWindow {
         let held = view
             .find(|open| open.opened_files.get(&answering.target.id).cloned())
             .unwrap_or_default();
-        let fetches = answering
-            .attachments
-            .iter()
-            .any(|(index, a)| held.get(*index).is_none() && a.attachment_id.is_some());
-        if fetches && self.core.account(answering.account_id).is_none() {
-            return;
-        }
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             let files = compose::forwarding::files(&this.core, &answering, held).await;
