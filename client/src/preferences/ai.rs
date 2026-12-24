@@ -45,7 +45,8 @@ pub struct LanguageChoice {
     /// The index of Other.
     pub other: usize,
     pub name_title: String,
-    /// What the name field holds.
+    /// What the name field holds. Empty unless the language is the
+    /// person's own.
     pub name: String,
     /// Whether the name field shows: only for Other.
     pub shows_name: bool,
@@ -78,7 +79,11 @@ pub fn language_choice(settings: &Settings) -> LanguageChoice {
         selected,
         other,
         name_title: gettext("Language Name"),
-        name: chosen.clone(),
+        name: if selected == other {
+            chosen.clone()
+        } else {
+            String::new()
+        },
         shows_name: selected == other,
         name_problem: name_problem(),
     }

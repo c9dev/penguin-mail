@@ -47,7 +47,7 @@ fn other_shows_the_name_field_only_for_a_custom_language() {
     settings.ai.language = "Czech".into();
     let named = shown(&settings);
     assert_eq!(named.labels[named.selected], "Czech");
-    assert!(!named.shows_name);
+    assert!(!named.shows_name && named.name.is_empty());
     settings.ai.language = "Sindarin".into();
     let custom = shown(&settings);
     assert_eq!((custom.selected, custom.shows_name), (custom.other, true));
