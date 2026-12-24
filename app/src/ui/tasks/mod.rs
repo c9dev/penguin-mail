@@ -148,8 +148,13 @@ impl Tasks {
             .build();
         titles.append(&head_title);
         titles.append(&head_sub);
-        let search_button = parts::icon_button("search", &gettext("Search tasks"), &["tk-headbtn"]);
-        search_button.set_valign(gtk::Align::Start);
+        let search_button = gtk::Button::builder()
+            .icon_name("system-search-symbolic")
+            .tooltip_text(gettext("Search tasks"))
+            .valign(gtk::Align::Start)
+            .css_classes(["cts-iconbtn", "tk-headbtn"])
+            .build();
+        super::name(&search_button, &gettext("Search tasks"));
         let more_button = gtk::MenuButton::builder()
             .icon_name("view-more-symbolic")
             .tooltip_text(gettext("More"))
@@ -165,11 +170,7 @@ impl Tasks {
             .visible(false)
             .build();
         super::name(&sidebar_button, &gettext("Show Lists"));
-        let controls = gtk::WindowControls::builder()
-            .side(gtk::PackType::End)
-            .valign(gtk::Align::Start)
-            .halign(gtk::Align::End)
-            .build();
+        let controls = parts::window_controls();
         let head = gtk::Box::builder().css_classes(["tk-head"]).build();
         head.append(&sidebar_button);
         head.append(&titles);
@@ -271,7 +272,7 @@ impl Tasks {
             .hexpand(true)
             .css_classes(["tk-list"])
             .build();
-        main.append(&head);
+        main.append(&parts::draggable(&head));
         main.append(&entry_frame);
         main.append(&search_frame);
         main.append(&list_stack);

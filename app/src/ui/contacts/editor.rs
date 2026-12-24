@@ -536,7 +536,7 @@ impl Contacts {
         phead.append(&unsaved);
         phead.append(&save);
         phead.append(&parts::window_controls());
-        self.pane.append(&phead);
+        self.pane.append(&parts::draggable(&phead));
         self.pane.append(&error);
 
         // Save stays off for a new contact until it has a name or address.

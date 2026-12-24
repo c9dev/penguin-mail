@@ -85,6 +85,9 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Quitting while a message waits out Undo Send now sends it instead of losing it.
 - Denying Penguin Mail a keychain item on a Mac asks you to sign in again instead of retrying every few minutes.
 - Add to Calendar for a file with several events adds all of them on an Outlook account, not only the first.
+- Drag the window by the top of Tasks and Contacts, as you can in Mail and Calendar. The window's buttons now stay in one place when you switch between the four.
+- The Add Task button above a message has room around its label.
+- In a narrow window, the buttons above a message no longer push the window's close button out of sight. The ones that do not fit move into the More menu.
 
 ## 1.1.3 (2026-12-23)
 

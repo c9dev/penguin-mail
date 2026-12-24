@@ -137,7 +137,7 @@ impl Contacts {
                     let head = gtk::Box::builder().css_classes(["cts-phead"]).build();
                     head.append(&gtk::Box::builder().hexpand(true).build());
                     head.append(&parts::window_controls());
-                    self.pane.append(&head);
+                    self.pane.append(&parts::draggable(&head));
                 }
                 None => {}
                 Some((RowKind::Person(i), id)) => self.person_pane(i, &id, &list),
@@ -164,7 +164,7 @@ impl Contacts {
             .build();
         // Folded, Back and the window's buttons get a row of their own, so
         // the name and address keep the pane's whole width.
-        let bar = gtk::Box::builder().margin_bottom(8).build();
+        let bar = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         let back = parts::icon_button("back", &gettext("Back"), &["back"]);
         let weak = Rc::downgrade(self);
         back.connect_clicked(move |_| {
@@ -184,6 +184,7 @@ impl Contacts {
         let copy = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .hexpand(true)
+            .css_classes(["cts-ident-copy"])
             .build();
         let who_row = gtk::Box::builder()
             .spacing(16)
@@ -210,7 +211,6 @@ impl Contacts {
         copy.append(actions);
         row.append(&copy);
         let controls = parts::window_controls();
-        controls.set_valign(gtk::Align::Start);
         self.nav
             .bind_property("collapsed", &controls, "visible")
             .invert_boolean()
@@ -322,7 +322,7 @@ impl Contacts {
         let chips = (!page.accounts.is_empty()).then(|| parts::chips(&page.accounts, 6));
         let who = self.photo_avatar(&page.name, 72, Some(shown));
         let header = self.ident(&who, &page.name, &page.email, chips, &actions);
-        self.pane.append(&header);
+        self.pane.append(&parts::draggable(&header));
 
         let body = body_box();
         if let Some(words) = &page.hint {
@@ -584,7 +584,7 @@ impl Contacts {
         phead.append(&cancel);
         phead.append(&delete);
         phead.append(&parts::window_controls());
-        self.pane.append(&phead);
+        self.pane.append(&parts::draggable(&phead));
         let body = body_box();
         let decide = self.two_columns();
         let left = gtk::Box::builder()
@@ -741,7 +741,7 @@ impl Contacts {
         phead.append(&cancel);
         phead.append(&link);
         phead.append(&parts::window_controls());
-        self.pane.append(&phead);
+        self.pane.append(&parts::draggable(&phead));
         let body = body_box();
         let decide = self.two_columns();
         let left = gtk::Box::builder()
@@ -888,7 +888,7 @@ impl Contacts {
         actions.append(&save);
         let who = parts::avatar(&page.name, 72, None);
         let header = self.ident(&who, &page.name, &page.sub, None, &actions);
-        self.pane.append(&header);
+        self.pane.append(&parts::draggable(&header));
         let body = body_box();
         body.append(&parts::hint(&page.hint));
         if page.mail_pending {
