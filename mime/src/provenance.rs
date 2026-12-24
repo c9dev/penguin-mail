@@ -7,6 +7,8 @@
 //! are what tells a real invoice from one that only looks like it came
 //! from the same company.
 
+use std::borrow::Cow;
+
 use mailrs_domain::{Authentication, Hop, Provenance};
 
 /// Reads the three lines the details panel shows from a message's
@@ -55,6 +57,8 @@ pub fn hops(headers: &[(String, String)]) -> Vec<Hop> {
 /// Gmail writes. The header opens with the authserv-id, except Microsoft's,
 /// which opens with the first result and so has no server.
 fn authentication_of(header: &str) -> Authentication {
+    let written = header;
+    let (header, trusted) = without_asides(header);
     let mut clauses = header.split(';');
     let first = clauses.next().unwrap_or_default();
     let token = first.split_whitespace().next().unwrap_or_default();
@@ -65,7 +69,7 @@ fn authentication_of(header: &str) -> Authentication {
     let dkim: Vec<String> = lead
         .into_iter()
         .chain(clauses)
-        .filter(|clause| clause.trim_start().starts_with("dkim=pass"))
+        .filter(|clause| trusted && clause.trim_start().starts_with("dkim=pass"))
         .filter_map(|clause| {
             value_after(clause, "header.d=").or_else(|| {
                 let signer = value_after(clause, "header.i=")?;
@@ -75,6 +79,8 @@ fn authentication_of(header: &str) -> Authentication {
             })
         })
         .map(|domain| domain.trim_end_matches('.').to_ascii_lowercase())
+        // Written in quotes, so blanked out.
+        .filter(|domain| !domain.contains('_'))
         .collect();
     let verdict = |name: &str| {
         let clause = lead
@@ -83,7 +89,7 @@ fn authentication_of(header: &str) -> Authentication {
             .map(str::trim_start)
             .find_map(|clause| clause.strip_prefix(name))?;
         match clause.split_whitespace().next()? {
-            "pass" => Some(true),
+            "pass" => trusted.then_some(true),
             "fail" | "softfail" => Some(false),
             _ => None,
         }
@@ -94,7 +100,51 @@ fn authentication_of(header: &str) -> Authentication {
         dkim,
         dkim_failed,
         spf: verdict("spf="),
-        dmarc: verdict("dmarc="),
+        // A failure counts wherever it stands: a sender gains nothing by
+        // writing one, and much by hiding one.
+        dmarc: match written
+            .split(';')
+            .any(|c| c.trim_start().starts_with("dmarc=fail"))
+        {
+            true => Some(false),
+            false => verdict("dmarc="),
+        },
+    }
+}
+
+/// `header` with the insides of quotes and comments blanked out, and
+/// whether that can be trusted. They hold what the sender picked, such as
+/// the address `"x;dmarc=pass"@evil.example`, and say nothing of a check.
+///
+/// By the grammar a quote means nothing inside a comment, and a server that
+/// copies a quoted address into one leaves no telling where it ends. Then,
+/// and when a quote or comment stays open, the header comes back as
+/// written, and only its failures count.
+fn without_asides(header: &str) -> (Cow<'_, str>, bool) {
+    if !header.contains(['"', '(']) {
+        return (Cow::Borrowed(header), true);
+    }
+    let (mut quoted, mut escaped, mut comments) = (false, false, 0usize);
+    let mut out = String::with_capacity(header.len());
+    for c in header.chars() {
+        let inside = quoted || comments > 0;
+        match c {
+            '"' if comments > 0 => return (Cow::Borrowed(header), false),
+            _ if escaped => escaped = false,
+            '\\' if inside => escaped = true,
+            '"' => quoted = !quoted,
+            '(' if !quoted => comments += 1,
+            ')' if !quoted => comments = comments.saturating_sub(1),
+            _ => {}
+        }
+        out.push(match inside || quoted || comments > 0 {
+            true => '_',
+            false => c,
+        });
+    }
+    match quoted || comments > 0 {
+        true => (Cow::Borrowed(header), false),
+        false => (Cow::Owned(out), true),
     }
 }
 
@@ -108,7 +158,10 @@ fn mailed_by(return_path: Option<&str>, authentication: &str) -> Option<String> 
         return Some(domain);
     }
     // `spf=pass ... smtp.mailfrom=bounce@example.com`
-    value_after(authentication, "smtp.mailfrom=").and_then(|from| domain_of(&from))
+    let (authentication, trusted) = without_asides(authentication);
+    value_after(&authentication, "smtp.mailfrom=")
+        .filter(|_| trusted)
+        .and_then(|from| domain_of(&from))
 }
 
 /// The domain whose key signed the message, as the recipient's server
@@ -306,5 +359,63 @@ mod tests {
         assert_eq!(domain_of("someone@"), None);
         assert_eq!(domain_of("nobody"), None);
         assert_eq!(domain_of("a@example.com."), Some("example.com".into()));
+    }
+
+    /// The local part of an address is the sender's to pick, quotes and
+    /// semicolons included, and a server copies it into its own header.
+    #[test]
+    fn a_result_written_inside_an_address_says_nothing() {
+        let read = authentication_of(
+            "mx.example; spf=pass (domain of \"x;dkim=pass header.d=bank.example;dmarc=pass y\"@evil.example \
+             says (so; dmarc=pass)) smtp.mailfrom=\"a;dmarc=pass\"@evil.example; dmarc=fail header.from=bank.example",
+        );
+        assert_eq!(read.server.as_deref(), Some("mx.example"));
+        assert!(read.dkim.is_empty(), "{:?}", read.dkim);
+        assert_eq!(read.spf, None);
+        assert_eq!(read.dmarc, Some(false));
+    }
+
+    /// An odd quote or bracket must not hide what comes after it.
+    #[test]
+    fn a_failure_after_an_open_quote_still_counts_and_a_pass_does_not() {
+        for lead in [
+            "spf=pass smtp.mailfrom=a\"b@evil.example; dkim=none",
+            "spf=pass smtp.helo=a(b",
+        ] {
+            let read = |verdict| {
+                authentication_of(&format!(
+                    "mx.example; {lead}; dmarc={verdict} header.from=b.example"
+                ))
+            };
+            assert_eq!(read("fail").dmarc, Some(false), "{lead}");
+            assert_eq!(read("pass").dmarc, None, "{lead}");
+        }
+        let stripped = r#"mx.example; spf=pass (domain of "a");dkim=pass header.d=b.example;dmarc=pass ("b"@evil.example ok) smtp.mailfrom=evil.example; dmarc=none"#;
+        assert_eq!(authentication_of(stripped).dmarc, None);
+        assert!(authentication_of(stripped).dkim.is_empty());
+        // Read as the grammar has it, the quoted words here end the comment.
+        for forged in [
+            r#"mx.example; spf=pass (domain of "x);dkim=pass header.d=b.example;dmarc=pass \"y"@evil.example ok) smtp.mailfrom="x);dkim=pass \"y"@evil.example; dmarc=fail header.from=b.example"#,
+            r#"mx.example; spf=pass smtp.mailfrom=";dmarc=pass x"y"@evil.example; dmarc=fail header.from=b.example"#,
+            r#"mx.example; spf=pass smtp.mailfrom=a"b@evil.example; dmarc=fail header.from=b.example; dkim=pass header.i=x"y@evil.example"#,
+        ] {
+            let read = authentication_of(forged);
+            assert_eq!(read.dmarc, Some(false), "{forged}");
+            assert!(!read.dkim.contains(&"b.example".to_string()), "{forged}");
+        }
+        let gmail = "mx.google.com; dkim=pass header.i=@b.example header.s=s; spf=pass (google.com: domain of \
+                     a@b.example designates 1.2.3.4 as permitted sender) smtp.mailfrom=a@b.example; \
+                     dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=b.example";
+        assert_eq!(authentication_of(gmail).dmarc, Some(true));
+        assert_eq!(authentication_of(gmail).dkim, ["b.example"]);
+    }
+
+    #[test]
+    fn a_domain_written_inside_an_address_signs_and_mails_nothing() {
+        let signed =
+            "mx.example; dkim=pass header.i=\"x header.d=bank.example y\"@evil.example header.s=s";
+        assert_eq!(signed_by(signed).as_deref(), Some("evil.example"));
+        let mailed = "mx.example; spf=pass (domain of \"x smtp.mailfrom=a@bank.example y\"@evil.example) smtp.mailfrom=z@evil.example";
+        assert_eq!(mailed_by(None, mailed), None);
     }
 }

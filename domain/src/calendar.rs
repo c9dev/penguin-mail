@@ -977,6 +977,12 @@ fn rule_set(event: &Event, here: chrono_tz::Tz) -> Option<RRuleSet> {
         tracing::warn!(rules = ?event.rules, "a repeat rule too fast to read");
         return None;
     }
+    // `rrule` cuts a weekday two bytes from its end, which panics inside a
+    // letter that takes more. A rule has only ASCII in it.
+    if !rules.iter().all(|rule| rule.is_ascii()) {
+        tracing::warn!(rules = ?event.rules, "a repeat rule with letters no rule has");
+        return None;
+    }
     let text = format!(
         "DTSTART;TZID={name}:{}\n{}",
         start.format("%Y%m%dT%H%M%S"),
@@ -1247,6 +1253,13 @@ mod tests {
                 lisbon(2026, 10, 20, 9, 0)
             ]
         );
+    }
+
+    #[test]
+    fn a_weekday_with_a_letter_no_rule_has_leaves_the_first_occurrence() {
+        let event = standup(&["RRULE:FREQ=WEEKLY;BYDAY=1漢"]);
+        let got = expand(&event, event.start, event.start + 90 * 86_400_000);
+        assert_eq!(got, [(event.start, event.end)]);
     }
 
     #[test]

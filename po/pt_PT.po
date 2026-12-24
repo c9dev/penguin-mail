@@ -17056,23 +17056,23 @@ msgid_plural "{date} · {age} years old"
 msgstr[0] "{date} · {age} ano de idade"
 msgstr[1] "{date} · {age} anos de idade"
 
-#: domain/src/invitation.rs:88
+#: domain/src/invitation.rs:89
 msgid "Yes"
 msgstr "Sim"
 
-#: domain/src/invitation.rs:89
+#: domain/src/invitation.rs:90
 msgid "No"
 msgstr "Não"
 
-#: domain/src/invitation.rs:90 domain/src/invitation.rs:99
+#: domain/src/invitation.rs:91 domain/src/invitation.rs:100
 msgid "Maybe"
 msgstr "Talvez"
 
-#: domain/src/invitation.rs:97
+#: domain/src/invitation.rs:98
 msgid "Going"
 msgstr "Vai"
 
-#: domain/src/invitation.rs:98
+#: domain/src/invitation.rs:99
 msgid "Not going"
 msgstr "Não vai"
 

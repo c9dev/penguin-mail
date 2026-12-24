@@ -5,10 +5,6 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ## Unreleased
 
-### New
-
-- Let a message action run by itself on new mail, for every account or one, such as a script or an AI agent that labels and flags each message as it arrives. Turn on New Mail in the action's dialog in Preferences, under Reading. It is off until you do, runs one program at a time, and never runs on mail an account already had.
-
 ### Improved
 
 - Choosing Other under AI Language starts with an empty name instead of the language you had.
@@ -16,10 +12,6 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
-- Drag the window by the top of Tasks and Contacts, as you can in Mail and Calendar. The window's buttons now stay in one place when you switch between the four.
-- The Add Task button above a message has room around its label.
-- In a narrow window, the buttons above a message no longer push the window's close button out of sight. The ones that do not fit move into the More menu.
-- Changing or deleting a calendar event through the assistant, or through an AI tool connected to Penguin Mail, no longer closes the app.
 - A message no longer fails to open with "The server asked Penguin Mail to wait" when the server only asks for a second or two. Penguin Mail waits and asks again.
 - Add to Calendar for a file with several events adds all of them on an Outlook account, not only the first.
 - On a Mac, denying Penguin Mail a keychain item asks you to sign in again instead of retrying every few minutes.
@@ -39,6 +31,27 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - A Send Later message whose draft could not be opened still goes out at its hour.
 - Edit Draft brings the open message forward after it was saved, instead of opening a second window on the same draft.
 - Quitting waits for a message that is on its way, also when you log out during its Undo time, and a message that cannot be sent then is kept in Drafts.
+
+## 1.1.4 (2026-12-24)
+
+### New
+
+- Let a message action run by itself on new mail, for every account or one, such as a script or an AI agent that labels and flags each message as it arrives. Turn on New Mail in the action's dialog in Preferences, under Reading. It is off until you do, runs one program at a time, and never runs on mail an account already had.
+
+### Fixed
+
+- This version closes security holes, listed first below. Please update soon.
+- A crafted message can no longer open a web page by itself or cover the app's own buttons.
+- A crafted invitation or plain text message no longer closes the app or stops the calendar from loading.
+- Sender logos are looked up for the sender's main domain only, so the lookup no longer tells a sender who read a message.
+- Sender checks are read more strictly, so a sender has less room to make a message look checked.
+- A small message can no longer grow into a page of hundreds of megabytes. Penguin Mail shows its text instead.
+- A message built from endless attributes or special characters no longer takes half a minute to open.
+- POP3 and Sieve connections stop when anything arrives before encryption starts, as IMAP and SMTP already did.
+- Drag the window by the top of Tasks and Contacts, as you can in Mail and Calendar. The window's buttons now stay in one place when you switch between the four.
+- The Add Task button above a message has room around its label.
+- In a narrow window, the buttons above a message no longer push the window's close button out of sight. The ones that do not fit move into the More menu.
+- Changing or deleting a calendar event through the assistant, or through an AI tool connected to Penguin Mail, no longer closes the app.
 
 ## 1.1.3 (2026-12-23)
 
