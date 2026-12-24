@@ -693,6 +693,41 @@ fn reaching_the_end_appends_later_days_once() {
     }
 }
 
+/// A change to the copy, as a sync makes, keeps the days the reader has
+/// loaded: a list that started over would take them back to today.
+#[test]
+fn a_change_to_the_copy_redraws_the_agenda_in_place() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("the week", &heard, week_with_blocks);
+        calendar.set_view(CalendarViewKind::Agenda);
+        until("the agenda", &heard, replaced);
+        calendar.near_end();
+        until("later days", &heard, |h| {
+            agendas(h)
+                .iter()
+                .any(|c| matches!(c, AgendaChange::Append { .. }))
+        });
+        let before = agendas(&heard);
+        let last = days_of(before.last().unwrap()).last().unwrap().day.clone();
+        // Leaving a search reads the copy again, as a sync's end does.
+        calendar.end_search();
+        until("the agenda again", &heard, |h| agendas(h).len() > before.len());
+        std::thread::sleep(std::time::Duration::from_millis(700));
+        let after = agendas(&heard).split_off(before.len());
+        for change in &after {
+            let AgendaChange::Redraw { days } = change else {
+                panic!("{mode:?}: the list started over: {change:?}");
+            };
+            assert!(days.last().unwrap().day >= last, "{mode:?}: it lost days");
+        }
+        running.mail.close();
+    }
+}
+
 #[test]
 fn reaching_the_top_prepends_earlier_days_or_says_there_are_none() {
     let _demo = demo_lock();

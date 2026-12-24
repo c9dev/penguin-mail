@@ -1314,14 +1314,15 @@ impl OpenCalendar {
         }));
     }
 
-    /// Reads the calendars and the page again.
+    /// Reads the calendars again, and with them the page. The run fills the
+    /// page once the calendars are in; filling it here as well started the
+    /// agenda over, and took the reader back to today.
     pub(crate) fn reload(&self) {
         if self.closed.get() || !self.on_screen.get() {
             return;
         }
         if let Some(run) = self.run() {
             run.reload();
-            run.fill_all();
         }
     }
 

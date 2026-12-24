@@ -137,9 +137,19 @@ struct AgendaView: View {
                                 .padding(8)
                         }
                         DayList(days: model.agenda, open: open)
-                        Color.clear.frame(height: 1)
-                            .onAppear { model.nearEnd() }
                     }
+                }
+                // `onAppear` on a row at the end fires once, when the list
+                // comes on screen, so the scroll itself says where it is. The
+                // height is part of the end's answer: days that arrive and
+                // still leave the end in sight ask for the next ones.
+                .onScrollGeometryChange(for: AgendaEnd.self) { AgendaEnd($0) } action: { _, end in
+                    if end.near { model.nearEnd() }
+                }
+                .onScrollGeometryChange(for: Bool.self) {
+                    $0.contentOffset.y + $0.contentInsets.top < AgendaEnd.reach
+                } action: { _, atTop in
+                    if atTop { model.nearStart() }
                 }
                 .onChange(of: model.agendaStarts) {
                     if let first = model.agenda.first { reader.scrollTo(first.day, anchor: .top) }
@@ -149,6 +159,19 @@ struct AgendaView: View {
                 }
             }
         }
+    }
+}
+
+/// Whether the end of the agenda is in reach, and how tall the list was then.
+struct AgendaEnd: Equatable {
+    /// How close to an end, in points, asks for more days.
+    static let reach: CGFloat = 200
+    let near: Bool
+    let height: CGFloat
+
+    init(_ scroll: ScrollGeometry) {
+        height = scroll.contentSize.height
+        near = height - scroll.visibleRect.maxY < Self.reach
     }
 }
 

@@ -66,6 +66,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - In the Mac app, the line that says a message went, with its Undo, stays in Penguin Mail's window instead of floating over other apps.
 - New Task links the message it was opened on, even when a reply arrives while it is open.
 - The calendar's list of days goes on when you scroll to its end while the calendar is syncing, instead of now and then stopping there or skipping a month.
+- In the Mac app's calendar, the list of days goes on each time you scroll to its end or its top, and a sync leaves you where you were in it.
 - The Mac calendar's hours line up with the days when scroll bars always show.
 - In the Mac app, No to every meeting of a series asks first and says how many it declines, and the choice between one meeting and all no longer carries over to the next invitation.
 - In the Mac app, a click on a new-mail notification shows the message when Calendar or Contacts is open.
