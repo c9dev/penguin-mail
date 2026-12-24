@@ -37,7 +37,7 @@ pub fn reply_link(address: &str, words: &str) -> ReplyLink {
             address: None,
         },
         None => ReplyLink {
-            after: format!(" ({})", address),
+            after: format!(" ({})", super::show_marks(address)),
             address: None,
         },
     }
@@ -66,5 +66,9 @@ mod tests {
         let other = reply_link("file:///etc/passwd", "notes");
         assert_eq!(other.address, None);
         assert_eq!(other.after, " (file:///etc/passwd)");
+        // A character nobody sees is spelled out, so it cannot hide a part.
+        let hidden = reply_link("file:///notes\u{202e}txt", "notes");
+        assert_eq!(hidden.address, None);
+        assert!(!hidden.after.contains('\u{202e}'), "{}", hidden.after);
     }
 }
