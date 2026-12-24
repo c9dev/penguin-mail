@@ -188,10 +188,11 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Translation template is current
         run: scripts/update-po.sh --check
-      # Every feature the GTK app shows belongs in the Mac app too, or in
-      # macos/parity.toml with the reason it is not there yet.
-      - name: The Mac app keeps up with the GTK app
-        run: scripts/mac-parity.py
+      # A report for the Mac app's maintainer. It never fails a pull request:
+      # a change to the GTK app does not have to touch the Mac side.
+      - name: What the Mac app lacks (report only)
+        continue-on-error: true
+        run: scripts/mac-parity.py | tee -a "$GITHUB_STEP_SUMMARY"
       # --no-net skips fetching the screenshots, which live on main: a
       # branch that adds one would fail here until it merged.
       - name: Store listing and desktop entry are valid

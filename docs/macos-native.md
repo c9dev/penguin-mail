@@ -64,12 +64,14 @@ Homebrew's GTK, and packaged by `scripts/package-macos.sh`.
    under `macos/Sources` through `scripts/extract-swift-po.py`, which takes
    only the plain string given to `tr`. A new string needs European
    Portuguese in `po/pt_PT.po` in the same change.
-6. **What GTK has, the Mac has.** A feature added to the GTK app comes to
-   this app in the same change, or `macos/parity.toml` lists it: `missing`
+6. **The Mac follows GTK, and GTK never waits for it.** A change to the GTK
+   app does not have to touch this one. Whoever maintains the Mac app ports
+   the feature afterwards, or lists it in `macos/parity.toml`: `missing`
    with a follow-up below, `linux_only`, or `mac_has` where this app does it
-   its own way. `scripts/mac-parity.py` fails on a string only the GTK app
-   shows that the file does not cover. `AGENTS.md`, under "Two front ends",
-   says what to do after bringing `main` in.
+   its own way. `scripts/mac-parity.py` lists the strings only the GTK app
+   shows that the file does not cover. It only reports, and never fails a
+   pull request. `AGENTS.md`, under "Two front ends", says what to do after
+   bringing `main` in.
 
 ## Quitting
 
@@ -491,5 +493,5 @@ with what it costs, and its words go in `macos/parity.toml` as `missing`.
 
 `mac-parity.py` compares words, so it cannot see a feature that shares its
 words with the GTK app and behaves differently: the agenda grew once and
-then stopped at its end, and the check stayed green. Try a ported feature in
+then stopped at its end, and the report had nothing to say. Try a ported feature in
 the app as well.

@@ -23,7 +23,6 @@ run after your last edit:
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 scripts/update-po.sh --check      # stale? run scripts/update-po.sh, commit the result
-scripts/mac-parity.py             # a GTK feature the Mac app lacks and macos/parity.toml does not list
 scripts/a11y-names.sh             # only when you touched the UI; exits 1 on an unnamed control
 ```
 
@@ -122,21 +121,23 @@ a good icon look broken.
 
 Penguin Mail has two front ends over the same Rust: the GTK app in `app/`
 (Linux, Windows, and macOS 14 and 15) and the SwiftUI app in `macos/`
-(macOS 26 and later), which reaches Rust through `ffi/`. They are one
-product, so a feature a person can use in one belongs in the other.
+(macOS 26 and later), which reaches Rust through `ffi/`. A change to the
+GTK app never has to touch the Mac side: the Mac app has a maintainer who
+brings GTK features over.
 
 - **Build it once.** What a window decides goes into `client` or `sync`,
-  and both front ends call it; only the drawing is per front end. Moving
-  GTK logic out of `app/` first is part of the change, not a refactor for
-  later. `docs/macos-native.md` has the Mac app's rules.
-- **Ship both, or say why not.** A change that adds or changes something a
-  person sees in the GTK app makes the same change in the Mac app, with
-  its ffi call and Swift view. When that cannot happen in the same change,
-  or the feature makes no sense on a Mac, `macos/parity.toml` says so:
-  `missing` (with a follow-up in `docs/macos-native.md`), `linux_only`, or
-  `mac_has` when the Mac does it its own way. `scripts/mac-parity.py` finds
-  every string only the GTK app shows and fails on one the file does not
-  cover, and on an entry that no longer applies.
+  and both front ends call it; only the drawing is per front end. When
+  the Mac app needs logic that still sits in `app/`, moving it out is part
+  of that port, not a refactor for later. `docs/macos-native.md` has the
+  Mac app's rules.
+- **The Mac app follows on its own.** A pull request for the GTK app needs
+  no ffi call, no Swift view and no line in `macos/parity.toml`.
+  `scripts/mac-parity.py` lists every string only the GTK app shows that
+  `macos/parity.toml` does not cover, and every entry that no longer
+  applies. It only reports and always exits 0. The Mac app's maintainer
+  works through the list: port the feature, or record it as `missing`
+  (with a follow-up in `docs/macos-native.md`), `linux_only`, or `mac_has`
+  when the Mac does it its own way.
 - **Bringing `main` into a Mac branch.** After a rebase or a merge, run
   `scripts/update-po.sh` and `scripts/mac-parity.py`. A new line is a GTK
   feature `main` added: port it, or list it as `missing`. Where both sides

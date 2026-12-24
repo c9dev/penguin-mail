@@ -8,14 +8,18 @@ app/. One that no code outside app/ holds as a string literal (client,
 sync, domain, ffi and the Swift sources) is something only the GTK app
 says: a feature the Mac app has not got, or has in words of its own, or
 one that is Linux only. The template alone cannot tell: update-po.sh keeps
-one file's references for a string several files share. macos/parity.toml says which, file by file; this
-script fails on a GTK-only string it does not cover, and on a covered
-string that is no longer GTK-only, so the list shrinks as features reach
-the Mac. It fails as well on an entry with no strings left, and on a `why`
-that names a source file the repository does not have. It cannot tell
-whether a `why` is still true: read the entry when its feature changes.
+one file's references for a string several files share. macos/parity.toml
+says which, file by file; this script lists each GTK-only string it does not
+cover, and each covered string that is no longer GTK-only, so the list
+shrinks as features reach the Mac. It names as well an entry with no strings
+left, and a `why` that names a source file the repository does not have. It
+cannot tell whether a `why` is still true: read the entry when its feature
+changes.
 
-    scripts/mac-parity.py            check, exit 1 on anything uncovered
+It is a report for whoever maintains the Mac app, and never a reason to hold
+up a change to the GTK app: it exits 0 whatever it finds.
+
+    scripts/mac-parity.py            print what the list does not cover
     scripts/mac-parity.py --missing  print the known gaps, file by file
 
 Run scripts/update-po.sh first: the check reads the template it writes.
@@ -114,7 +118,7 @@ def main():
                 print(f"{path}: {entry.get('why', '')}")
                 for words in ["every string"] if missing == "*" else missing:
                     print(f"    {words}")
-        return 0
+        return
 
     problems = []
     names = {
@@ -151,15 +155,14 @@ def main():
         print(line)
     if problems:
         print(
-            f"\n{len(problems)} lines. A GTK feature belongs in the Mac app too: port it, "
-            "or say in macos/parity.toml why the Mac does without it (linux_only), "
-            "has it in its own words (mac_has), or still lacks it (missing). "
-            "Remove an entry once it no longer applies.",
-            file=sys.stderr,
+            f"\n{len(problems)} lines for the Mac app's maintainer. Port each feature, or say "
+            "in macos/parity.toml why the Mac does without it (linux_only), has it in "
+            "its own words (mac_has), or still lacks it (missing). Remove an entry once "
+            "it no longer applies. A change to the GTK app does not have to."
         )
-        return 1
-    return 0
+    else:
+        print("macos/parity.toml covers every string only the GTK app shows.")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

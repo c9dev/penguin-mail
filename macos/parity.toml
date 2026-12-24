@@ -1,7 +1,7 @@
 # What only the GTK app says, and why the Mac app does without it.
 #
 # scripts/mac-parity.py lists every string the GTK app (app/) shows that no
-# code the Mac app runs holds, and fails on one this file does not cover.
+# code the Mac app runs holds and this file does not cover. It only reports.
 # Each GTK file gets one entry:
 #
 #   linux_only  Linux or GTK only on purpose, or a difference the owner
@@ -11,8 +11,8 @@
 #   missing     A feature the Mac app still lacks. Each is a follow-up in
 #               docs/macos-native.md; port it and delete the line.
 #
-# "*" covers every string of the file. A line that no longer applies fails
-# the check too, so this file only ever lists what is true today.
+# "*" covers every string of the file. The script names a line that no
+# longer applies too, so this file can list only what is true today.
 
 [files."app/data/io.github.c9dev.PenguinMail.desktop"]
 why = "linux_only: desktop file comment and keywords."
