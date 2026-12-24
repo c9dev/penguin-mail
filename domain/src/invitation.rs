@@ -639,7 +639,6 @@ enum Line {
 
 /// What a calendar calls its properties (RFC 5545 section 3.8, 7986, 9073).
 const PROPERTIES: &[&str] = &[
-    "ACTION",
     "ATTACH",
     "ATTENDEE",
     "CALSCALE",
@@ -706,6 +705,29 @@ fn block_name(line: &str, key: &str) -> Option<String> {
     (written.trim().eq_ignore_ascii_case(key) && end > 0).then(|| value[..end].to_ascii_uppercase())
 }
 
+/// The blocks a calendar holds (RFC 5545 section 3.6).
+const BLOCKS: &[&str] = &[
+    "VCALENDAR",
+    "VEVENT",
+    "VTODO",
+    "VJOURNAL",
+    "VFREEBUSY",
+    "VTIMEZONE",
+    "STANDARD",
+    "DAYLIGHT",
+    "VALARM",
+];
+
+/// Whether an indented line begins or ends a block. A fold may well fall
+/// before the word in a description that says "End: 10:00", so only a real
+/// block's name counts.
+fn indented_block(line: &str) -> bool {
+    ["BEGIN", "END"]
+        .iter()
+        .filter_map(|key| block_name(line, key))
+        .any(|name| BLOCKS.contains(&name.as_str()))
+}
+
 /// Whether `line` can only be the start of a line of its own.
 fn starts_a_line(line: &str) -> bool {
     ["BEGIN", "END"]
@@ -741,7 +763,7 @@ impl Reached {
 /// The lines of a file. Mailers send lone newlines, a byte-order mark and
 /// lowercase `begin:vevent`, and fold a long line over several. Some break
 /// a line inside its parameters with no fold, which can only go on in the
-/// next, and some indent a `BEGIN`, which is no fold.
+/// next, and some indent a `BEGIN:VEVENT`, which is no fold.
 fn lines_of(ics: &str) -> Vec<Line> {
     let mut whole: Vec<String> = Vec::new();
     // Of the last line, kept as it grows: reading it again for each piece
@@ -749,13 +771,8 @@ fn lines_of(ics: &str) -> Vec<Line> {
     let mut reached = Reached::default();
     for line in ics.trim_start_matches('\u{feff}').split('\n') {
         let line = line.trim_end_matches('\r');
-        let block = || {
-            ["BEGIN", "END"]
-                .iter()
-                .any(|key| block_name(line, key).is_some())
-        };
         match (line.strip_prefix([' ', '\t']), whole.last_mut()) {
-            (Some(_), _) if block() => {
+            (Some(_), _) if indented_block(line) => {
                 whole.push(line.trim().to_string());
                 reached = Reached::default();
                 reached.read(line);

@@ -30,7 +30,7 @@ fn steps(html: &str, most: u64) -> u64 {
     let mut parser = html5ever::parse_fragment(
         Counter {
             taken: Rc::clone(&taken),
-            run: Cell::new(0),
+            marks: Cell::new(0),
         },
         ParseOpts::default(),
         QualName::new(None, ns!(html), local_name!("div")),
@@ -49,26 +49,26 @@ fn steps(html: &str, most: u64) -> u64 {
 /// What writing `text` out again costs. For each `&` and each character of
 /// the kind of a no-break space, html5ever's serializer looks for the next
 /// `<`, `>` or, in an attribute, quote, to the end of the text when there
-/// is none. So half a megabyte of `&a` took it half a minute. `run` is how
-/// long the text has gone without one.
-fn searched(text: &str, attribute: bool, run: &mut u64) -> u64 {
-    let mut steps = 0;
+/// is none. So half a megabyte of `&a` took it half a minute. `marks` is how
+/// many of those looks pass over what comes next.
+fn searched(text: &str, attribute: bool, marks: &mut u64) -> u64 {
+    let mut read = 0;
     for byte in text.bytes() {
         match byte {
-            b'<' | b'>' => *run = 0,
-            b'"' if attribute => *run = 0,
-            b'&' | 0xC2 => steps += *run / 1024,
+            b'<' | b'>' => *marks = 0,
+            b'"' if attribute => *marks = 0,
+            b'&' | 0xC2 => *marks += 1,
             _ => {}
         }
-        *run += 1;
+        read += *marks;
     }
-    steps
+    read / 1024
 }
 
 struct Counter {
     taken: Rc<Cell<u64>>,
     /// See [`searched`], for the text being put together.
-    run: Cell<u64>,
+    marks: Cell<u64>,
 }
 
 impl Counter {
@@ -83,11 +83,11 @@ impl Counter {
     fn put(&self, child: &NodeOrText<Rc<QualName>>) {
         match child {
             NodeOrText::AppendText(text) => {
-                let mut run = self.run.get();
-                self.add(searched(text, false, &mut run));
-                self.run.set(run);
+                let mut marks = self.marks.get();
+                self.add(searched(text, false, &mut marks));
+                self.marks.set(marks);
             }
-            NodeOrText::AppendNode(_) => self.run.set(0),
+            NodeOrText::AppendNode(_) => self.marks.set(0),
         }
     }
 
@@ -207,6 +207,7 @@ mod tests {
             ),
             "&a".repeat(500_000),
             "\u{a0}".repeat(500_000),
+            format!("{}{}", "& ".repeat(100_000), "x".repeat(4_800_000)),
             format!("<p title=\"{}\">", "&a".repeat(500_000)),
             format!(
                 "<p><b title='{}'>{}",

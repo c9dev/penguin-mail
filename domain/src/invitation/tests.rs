@@ -1265,6 +1265,10 @@ fn a_file_broken_in_small_ways_still_gives_its_event() {
     for (from, to) in [
         ("Europe/Lis", "Europe/Lis\r\n"),
         ("ROLE=REQ-PA", "ROLE=REQ-PA\r\n"),
+        (
+            "ROLE=REQ-PARTICIPANT",
+            "ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-\r\nACTION",
+        ),
         ("CN=\"Ann", "CN=\"Ann\r\n"),
         ("END:VALARM", "END:VALARM_"),
         ("BEGIN:VEVENT", " BEGIN:VEVENT"),
@@ -1275,6 +1279,32 @@ fn a_file_broken_in_small_ways_still_gives_its_event() {
             read(&whole.replacen(from, to, 1)).as_ref(),
             Some(&sound),
             "{to:?}"
+        );
+    }
+}
+
+#[test]
+fn a_fold_before_a_word_like_end_is_a_fold() {
+    for (kept, folded) in [
+        ("Start: 9:00\\n", " End: 10:00\\nBring a laptop"),
+        ("All week ", " begin: Monday"),
+        ("The", "\tend: thanks"),
+    ] {
+        let read = read(&ics(&[
+            "BEGIN:VCALENDAR",
+            "BEGIN:VEVENT",
+            "UID:1",
+            &format!("DESCRIPTION:{kept}"),
+            folded,
+            "SUMMARY:Lunch",
+            "END:VEVENT",
+            "END:VCALENDAR",
+        ]))
+        .expect(folded);
+        let words = format!("{kept}{}", &folded[1..]).replace("\\n", "\n");
+        assert_eq!(
+            (read.summary.as_str(), read.description),
+            ("Lunch", Some(words))
         );
     }
 }

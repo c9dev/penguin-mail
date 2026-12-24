@@ -155,6 +155,10 @@ pub(crate) fn crowded(html: &str) -> bool {
         if byte == b'<' && bytes.get(name).is_some_and(u8::is_ascii_alphabetic) {
             next[TAG] = next[TAG].max(0);
         }
+        // The slash of an end tag stands before its name, not after it.
+        if byte == b'/' && at > 0 && bytes[at - 1] == b'<' {
+            next[TAG] = next[TAG].max(0);
+        }
         if next.iter().any(|count| *count > MOST_ATTRIBUTES) {
             return true;
         }
@@ -471,6 +475,8 @@ mod tests {
             format!("<p{}>hello", names(100_000, "=\">\"")),
             format!("<p{}>hello", names(100_000, "='x'").replace(' ', "/")),
             format!("</p{}>hello", names(100_000, "=x")),
+            format!("</p=\"{}>hello", names(100_000, "")),
+            format!("</p ='{}>hello", names(100_000, "")),
             format!(
                 "<p x=\"\"{}>hello",
                 names(100_000, "=\"\"").replace(' ', "")
