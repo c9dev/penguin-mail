@@ -17,8 +17,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Sender logos are looked up for the sender's main domain only, so the lookup no longer tells a sender who read a message.
 - Sender checks are read more strictly, so a sender has less room to make a message look checked.
 - A small message can no longer grow into a page of hundreds of megabytes. Penguin Mail shows its text instead.
-- A message with a hundred thousand attributes on one tag no longer takes half a minute to open.
-- Calendar files damaged in small ways, such as a line broken in the wrong place, still open.
+- A message built from endless attributes or special characters no longer takes half a minute to open.
 - POP3 and Sieve connections stop when anything arrives before encryption starts, as IMAP and SMTP already did.
 - Drag the window by the top of Tasks and Contacts, as you can in Mail and Calendar. The window's buttons now stay in one place when you switch between the four.
 - The Add Task button above a message has room around its label.

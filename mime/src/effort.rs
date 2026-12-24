@@ -12,8 +12,8 @@ use html5ever::tendril::{StrTendril, TendrilSink};
 use html5ever::{Attribute, LocalName, Namespace, ParseOpts, QualName, local_name, ns};
 
 /// The steps any message may take, and what each byte adds. A step is a
-/// look at an open element. Ordinary mail takes three to ten a byte, and
-/// this many take a tenth of a second.
+/// look at an open element, or a byte of an attribute written out.
+/// Ordinary mail takes three to ten a byte.
 const ANY: u64 = 5_000_000;
 const A_BYTE: u64 = 20;
 
@@ -46,9 +46,28 @@ fn steps(html: &str, most: u64) -> u64 {
     taken.get()
 }
 
+/// What writing `text` out again costs. For each `&` and each character of
+/// the kind of a no-break space, html5ever's serializer looks for the next
+/// `<`, `>` or, in an attribute, quote, to the end of the text when there
+/// is none. So half a megabyte of `&a` took it half a minute. `run` is how
+/// long the text has gone without one.
+fn searched(text: &str, attribute: bool, run: &mut u64) -> u64 {
+    let mut steps = 0;
+    for byte in text.bytes() {
+        match byte {
+            b'<' | b'>' => *run = 0,
+            b'"' if attribute => *run = 0,
+            b'&' | 0xC2 => steps += *run / 1024,
+            _ => {}
+        }
+        *run += 1;
+    }
+    steps
+}
+
 struct Counter {
     taken: Rc<Cell<u64>>,
-    /// How long the text being put together is so far.
+    /// See [`searched`], for the text being put together.
     run: Cell<u64>,
 }
 
@@ -61,13 +80,12 @@ impl Counter {
         self.taken.set(self.taken.get() + steps);
     }
 
-    /// Each piece put after a text costs a look at all of it, which is
-    /// what a megabyte of `&a` makes of half a million pieces.
     fn put(&self, child: &NodeOrText<Rc<QualName>>) {
         match child {
             NodeOrText::AppendText(text) => {
-                self.run.set(self.run.get() + text.len() as u64);
-                self.add(self.run.get() / 4096);
+                let mut run = self.run.get();
+                self.add(searched(text, false, &mut run));
+                self.run.set(run);
             }
             NodeOrText::AppendNode(_) => self.run.set(0),
         }
@@ -117,8 +135,16 @@ impl TreeSink for Counter {
         // An element costs the cleaner some fifty looks at one, and is
         // written out whole. One left open in a paragraph is made again,
         // attributes and all, in every paragraph after it.
-        let written: usize = attrs.iter().map(|a| 20 + a.value.len()).sum();
-        self.add(50 + written as u64);
+        let written: u64 = attrs
+            .iter()
+            .map(|a| {
+                let marks = a.value.bytes().filter(|b| b"\"&<>".contains(b)).count();
+                // Each of these comes out as a reference, up to six long.
+                let long = 20 + a.value.len() + 5 * marks;
+                long as u64 + searched(&a.value, true, &mut 0)
+            })
+            .sum();
+        self.add(50 + written);
         Self::node(name)
     }
     fn create_comment(&self, _: StrTendril) -> Self::Handle {
@@ -180,6 +206,13 @@ mod tests {
                 "<p>x".repeat(2_325)
             ),
             "&a".repeat(500_000),
+            "\u{a0}".repeat(500_000),
+            format!("<p title=\"{}\">", "&a".repeat(500_000)),
+            format!(
+                "<p><b title='{}'>{}",
+                "\"".repeat(8_000),
+                "<p>x".repeat(600)
+            ),
             format!("<div>{fonts}</div>{}", "<div>x</div>".repeat(3_000)),
         ] {
             assert!(too_much(&html), "{}", &html[..40]);
@@ -198,7 +231,9 @@ mod tests {
             ),
             format!("{nested}{}", card.repeat(10_000)),
             "<a name=x>".repeat(20_000),
-            format!("<pre>{}", "a log line &lt;main&gt; of some words\n".repeat(20_000)),
+            format!("<pre>{}", "a log line &lt;main&gt; of some words &amp; more\n".repeat(100_000)),
+            // A long letter, in one piece, with a fixed space now and then.
+            format!("<pre>{}", "Olá, até já.\u{a0} « Sim » disse a Ana & o João. ".repeat(4_000)),
             format!("<img src=\"data:image/png;base64,{}\">", "iVBOR/w0K".repeat(500_000)),
             "<p class=MsoNormal style='margin:0cm;font-size:11.0pt;font-family:\"Calibri\",sans-serif'>\
              <span lang=PT style='color:#1F497D'>Bom dia,<o:p></o:p></span></p>"
