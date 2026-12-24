@@ -637,28 +637,150 @@ enum Line {
     Other(String),
 }
 
+/// What a calendar calls its properties (RFC 5545 section 3.8, 7986, 9073).
+const PROPERTIES: &[&str] = &[
+    "ACTION",
+    "ATTACH",
+    "ATTENDEE",
+    "CALSCALE",
+    "CATEGORIES",
+    "CLASS",
+    "COLOR",
+    "COMMENT",
+    "COMPLETED",
+    "CONFERENCE",
+    "CONTACT",
+    "CREATED",
+    "DESCRIPTION",
+    "DTEND",
+    "DTSTAMP",
+    "DTSTART",
+    "DUE",
+    "DURATION",
+    "EXDATE",
+    "EXRULE",
+    "FREEBUSY",
+    "GEO",
+    "IMAGE",
+    "LAST-MODIFIED",
+    "LOCATION",
+    "METHOD",
+    "NAME",
+    "ORGANIZER",
+    "PERCENT-COMPLETE",
+    "PRIORITY",
+    "PRODID",
+    "RDATE",
+    "RECURRENCE-ID",
+    "REFRESH-INTERVAL",
+    "RELATED-TO",
+    "REPEAT",
+    "REQUEST-STATUS",
+    "RESOURCES",
+    "RRULE",
+    "SEQUENCE",
+    "SOURCE",
+    "STATUS",
+    "STYLED-DESCRIPTION",
+    "SUMMARY",
+    "TRANSP",
+    "TRIGGER",
+    "TZID",
+    "TZNAME",
+    "TZOFFSETFROM",
+    "TZOFFSETTO",
+    "TZURL",
+    "UID",
+    "URL",
+    "VERSION",
+];
+
+/// The block a `BEGIN` or `END` line names, whichever `key` asks for. What
+/// stands after the name, as in `END:VALARM_`, is no part of it.
+fn block_name(line: &str, key: &str) -> Option<String> {
+    let (written, value) = line.split_once(':')?;
+    let value = value.trim_start();
+    let end = value
+        .find(|c: char| !(c.is_ascii_alphanumeric() || c == '-'))
+        .unwrap_or(value.len());
+    (written.trim().eq_ignore_ascii_case(key) && end > 0).then(|| value[..end].to_ascii_uppercase())
+}
+
+/// Whether `line` can only be the start of a line of its own.
+fn starts_a_line(line: &str) -> bool {
+    ["BEGIN", "END"]
+        .iter()
+        .any(|key| block_name(line, key).is_some())
+        || property_name(line)
+            .is_some_and(|name| name.starts_with("X-") || PROPERTIES.contains(&name.as_str()))
+}
+
+/// How far a line has come: whether it has parameters, is inside quotes,
+/// and has reached the colon its value starts at.
+#[derive(Default)]
+struct Reached {
+    parameters: bool,
+    quoted: bool,
+    value: bool,
+}
+
+impl Reached {
+    fn read(&mut self, more: &str) {
+        for c in more.chars() {
+            match c {
+                _ if self.value => return,
+                '"' => self.quoted = !self.quoted,
+                ':' if !self.quoted => self.value = true,
+                ';' => self.parameters = true,
+                _ => {}
+            }
+        }
+    }
+}
+
 /// The lines of a file. Mailers send lone newlines, a byte-order mark and
-/// lowercase `begin:vevent`, and fold a long line over several.
+/// lowercase `begin:vevent`, and fold a long line over several. Some break
+/// a line inside its parameters with no fold, which can only go on in the
+/// next, and some indent a `BEGIN`, which is no fold.
 fn lines_of(ics: &str) -> Vec<Line> {
     let mut whole: Vec<String> = Vec::new();
+    // Of the last line, kept as it grows: reading it again for each piece
+    // would cost the square of a long one.
+    let mut reached = Reached::default();
     for line in ics.trim_start_matches('\u{feff}').split('\n') {
         let line = line.trim_end_matches('\r');
+        let block = || {
+            ["BEGIN", "END"]
+                .iter()
+                .any(|key| block_name(line, key).is_some())
+        };
         match (line.strip_prefix([' ', '\t']), whole.last_mut()) {
-            (Some(rest), Some(last)) => last.push_str(rest),
-            _ => whole.push(line.to_string()),
+            (Some(_), _) if block() => {
+                whole.push(line.trim().to_string());
+                reached = Reached::default();
+                reached.read(line);
+            }
+            (Some(rest), Some(last)) => {
+                last.push_str(rest);
+                reached.read(rest);
+            }
+            (None, Some(last)) if reached.parameters && !reached.value && !starts_a_line(line) => {
+                last.push_str(line);
+                reached.read(line);
+            }
+            _ => {
+                whole.push(line.to_string());
+                reached = Reached::default();
+                reached.read(line);
+            }
         }
     }
     whole
         .iter()
         .map(|line| {
-            let named = |name: &str| {
-                let (key, value) = line.split_once(':')?;
-                key.eq_ignore_ascii_case(name)
-                    .then(|| value.trim().to_ascii_uppercase())
-            };
-            if let Some(name) = named("BEGIN") {
+            if let Some(name) = block_name(line, "BEGIN") {
                 Line::Begin(name)
-            } else if let Some(name) = named("END") {
+            } else if let Some(name) = block_name(line, "END") {
                 Line::End(name)
             } else if let Some(name) = property_name(line) {
                 Line::Property(format!(

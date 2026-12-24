@@ -1242,6 +1242,55 @@ fn a_line_with_an_odd_name_does_not_cost_the_event() {
     }
 }
 
+/// Damage other calendar programs read past.
+#[test]
+fn a_file_broken_in_small_ways_still_gives_its_event() {
+    let whole = ics(&[
+        "BEGIN:VCALENDAR",
+        "METHOD:REQUEST",
+        "BEGIN:VEVENT",
+        "UID:1",
+        "DTSTART:20270108T100000Z",
+        "DTEND;TZID=Europe/Lisbon:20270108T110000",
+        "ATTENDEE;ROLE=REQ-PARTICIPANT;CN=\"Ann; B\":mailto:ann@example.com",
+        "SUMMARY:Lunch",
+        "BEGIN:VALARM",
+        "TRIGGER:-PT10M",
+        "END:VALARM",
+        "END:VEVENT",
+        "END:VCALENDAR",
+    ]);
+    let sound = read(&whole).expect("the sound file");
+    assert_eq!(sound.guests.len(), 1);
+    for (from, to) in [
+        ("Europe/Lis", "Europe/Lis\r\n"),
+        ("ROLE=REQ-PA", "ROLE=REQ-PA\r\n"),
+        ("CN=\"Ann", "CN=\"Ann\r\n"),
+        ("END:VALARM", "END:VALARM_"),
+        ("BEGIN:VEVENT", " BEGIN:VEVENT"),
+        ("END:VEVENT", "\tEND:VEVENT "),
+    ] {
+        assert!(whole.contains(from), "{from}");
+        assert_eq!(
+            read(&whole.replacen(from, to, 1)).as_ref(),
+            Some(&sound),
+            "{to:?}"
+        );
+    }
+}
+
+/// The search for the rest of a broken line must not cost the square of
+/// the file.
+#[test]
+fn a_line_that_never_reaches_its_value_is_read_quickly() {
+    let start = std::time::Instant::now();
+    let _ = try_read_all(&format!(
+        "BEGIN:VCALENDAR\r\nX;A=b\r\n{}",
+        "c;d\r\n".repeat(200_000)
+    ));
+    assert!(start.elapsed().as_secs() < 10, "{:?}", start.elapsed());
+}
+
 #[test]
 fn a_calendar_that_asks_for_something_else_stays_out() {
     let one = |method: &str, uid: &str| {

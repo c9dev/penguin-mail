@@ -22,7 +22,7 @@ const A_BYTE: u64 = 20;
 /// stops as soon as the answer is yes.
 pub fn too_much(html: &str) -> bool {
     let most = ANY + A_BYTE * html.len() as u64;
-    steps(html, most) > most
+    crate::html::crowded(html) || steps(html, most) > most
 }
 
 fn steps(html: &str, most: u64) -> u64 {

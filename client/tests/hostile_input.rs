@@ -342,6 +342,7 @@ fn samples() -> Vec<(Kind, Vec<u8>)> {
         (Kind::Sieve, SCRIPT),
         (Kind::Zip, "PK\u{3}\u{4}"),
         // What once got through, for the mangling to start from.
+        (Kind::Html, "<p a b=\">\" c='d'e/f g=h><!-- <p a=\" -->x"),
         (
             Kind::Html,
             "<p><b style=\"color:red;aaaaaaaaaaaaaaaaaaaa\"><p>x<p>x<p>x&a&a&a",

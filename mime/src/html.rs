@@ -59,7 +59,21 @@ pub enum Piece<'a> {
 /// Comments and the doctype are left out, and so is nothing else: the
 /// text inside `<script>` and `<style>` arrives as text, for the caller
 /// to drop.
-pub fn walk(html: &str, visit: impl FnMut(Piece<'_>)) {
+///
+/// Text with a tag no one writes by hand or by program, of a thousand
+/// attributes, comes as its words alone (see [`crowded`]).
+pub fn walk(html: &str, mut visit: impl FnMut(Piece<'_>)) {
+    if crowded(html) {
+        let mut rest = html;
+        while !rest.is_empty() {
+            let (text, tag) = rest.split_at(rest.find('<').unwrap_or(rest.len()));
+            if !text.is_empty() {
+                visit(Piece::Text(text));
+            }
+            rest = tag.split_once('>').map_or("", |(_, after)| after);
+        }
+        return;
+    }
     let sink = Sink {
         visit: RefCell::new(visit),
         text: RefCell::new(String::new()),
@@ -70,6 +84,84 @@ pub fn walk(html: &str, visit: impl FnMut(Piece<'_>)) {
     let _ = tokenizer.feed(&input);
     tokenizer.end();
     tokenizer.sink.flush();
+}
+
+/// How many attributes a tag may have. html5ever holds each new name
+/// against all before it, so two hundred thousand on one tag took it half a
+/// minute. The most a mail program writes is some tens.
+const MOST_ATTRIBUTES: i32 = 1_000;
+
+/// Whether a tag in `html` has more attributes than any real one.
+///
+/// Where a tag starts depends on what is a comment, a style or a script,
+/// which only the parser knows. So this follows a tag from every `<` that
+/// could start one, all in one pass: it keeps, for each state the tokenizer
+/// could be in, the most attributes any of them has by now. It never counts
+/// fewer than the parser.
+pub(crate) fn crowded(html: &str) -> bool {
+    const NONE: i32 = -1;
+    // In a tag's name; before an attribute; in its name; after it; before
+    // its value; in a value in double quotes, single quotes or none.
+    const TAG: usize = 0;
+    const BEFORE: usize = 1;
+    const NAME: usize = 2;
+    const AFTER: usize = 3;
+    const EQUALS: usize = 4;
+    const DOUBLE: usize = 5;
+    const SINGLE: usize = 6;
+    const BARE: usize = 7;
+    let bytes = html.as_bytes();
+    let mut most = [NONE; 8];
+    let mut at = 0;
+    while at < bytes.len() {
+        let live = |but: usize| most.iter().enumerate().any(|(i, n)| i != but && *n != NONE);
+        // Text, and a picture written into its own address, are most of a
+        // long message, and nothing in them moves a tag on.
+        let skip: Option<&[u8]> = match () {
+            () if !live(8) => Some(b"<"),
+            () if !live(DOUBLE) => Some(b"<\""),
+            _ => None,
+        };
+        if let Some(stops) = skip {
+            match bytes[at..].iter().position(|b| stops.contains(b)) {
+                Some(next) => at += next,
+                None => return false,
+            }
+        }
+        let byte = bytes[at];
+        let mut next = [NONE; 8];
+        for (state, &count) in most.iter().enumerate() {
+            if count == NONE {
+                continue;
+            }
+            let (to, count) = match (state, byte) {
+                (DOUBLE, b'"') | (SINGLE, b'\'') => (BEFORE, count),
+                (DOUBLE | SINGLE, _) => (state, count),
+                (_, b'>') => continue,
+                (EQUALS, b'"') => (DOUBLE, count),
+                (EQUALS, b'\'') => (SINGLE, count),
+                (EQUALS, b) if b.is_ascii_whitespace() => (EQUALS, count),
+                (EQUALS, _) => (BARE, count),
+                (NAME | AFTER, b'=') => (EQUALS, count),
+                (NAME | AFTER, b) if b.is_ascii_whitespace() => (AFTER, count),
+                (BARE, b'/') => (BARE, count),
+                (_, b) if b == b'/' || b.is_ascii_whitespace() => (BEFORE, count),
+                (BEFORE | AFTER, _) => (NAME, count + 1),
+                _ => (state, count),
+            };
+            next[to] = next[to].max(count);
+        }
+        let name = at + 1 + usize::from(bytes.get(at + 1) == Some(&b'/'));
+        if byte == b'<' && bytes.get(name).is_some_and(u8::is_ascii_alphabetic) {
+            next[TAG] = next[TAG].max(0);
+        }
+        if next.iter().any(|count| *count > MOST_ATTRIBUTES) {
+            return true;
+        }
+        most = next;
+        at += 1;
+    }
+    false
 }
 
 struct Sink<F> {
@@ -369,6 +461,49 @@ impl Text {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_tag_of_a_hundred_thousand_attributes_gives_its_words_at_once() {
+        let names =
+            |n: usize, with: &str| (0..n).map(|i| format!(" a{i}{with}")).collect::<String>();
+        for html in [
+            format!("<p{}>hello", names(100_000, "")),
+            format!("<p{}>hello", names(100_000, "=\">\"")),
+            format!("<p{}>hello", names(100_000, "='x'").replace(' ', "/")),
+            format!("</p{}>hello", names(100_000, "=x")),
+            format!(
+                "<p x=\"\"{}>hello",
+                names(100_000, "=\"\"").replace(' ', "")
+            ),
+            // What looks like a tag before it takes a quote along.
+            format!("<!-- <p a=\" --><p{}>hello", names(100_000, "")),
+            format!("<style><p a='</style><p{}>hello", names(100_000, "")),
+        ] {
+            assert!(crowded(&html), "{}", &html[..40]);
+            assert!(crate::effort::too_much(&html));
+            assert!(html_to_text(&html).ends_with("hello"), "{}", &html[..40]);
+        }
+    }
+
+    #[test]
+    fn long_real_mail_is_not_crowded() {
+        let row = "<td class=a style='x: y' width=\"10\" title=\"a > b, 5 < 6 and <so on> or c\">1 < 2</td>";
+        for html in [
+            row.repeat(20_000),
+            format!(
+                "<img src=\"data:image/png;base64,{}\">",
+                "iVB/w0K=".repeat(200_000)
+            ),
+            format!(
+                "<p>{}",
+                "words with 'quotes' and \"more\" in them ".repeat(20_000)
+            ),
+            format!("<style>{}</style>", "a>b{c:\"d\"}\n".repeat(20_000)),
+            format!("<!-- {} -->", "<if mso> a b c d e f ".repeat(20_000)),
+        ] {
+            assert!(!crowded(&html), "{}", &html[..40]);
+        }
+    }
 
     #[test]
     fn a_head_that_is_never_closed_ends_at_the_body() {
