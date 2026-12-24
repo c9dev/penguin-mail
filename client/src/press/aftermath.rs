@@ -58,6 +58,9 @@ pub struct Aftermath {
     /// or search on screen again. Mail moved or put back can add rows only
     /// a fresh search shows.
     pub relist_remote: bool,
+    /// Draw the rows as read. A mailbox the server lists cannot read its
+    /// rows again one by one, so the change event leaves them unread.
+    pub read: bool,
     /// Read the counts, the list and the open conversations again.
     pub refresh: bool,
     /// Read the sidebar counts again.
@@ -75,6 +78,7 @@ impl Aftermath {
         drop_rows: false,
         prune: false,
         relist_remote: false,
+        read: false,
         refresh: false,
         counts: false,
         flag: Flag::Keep,
@@ -91,9 +95,10 @@ impl Aftermath {
         match cause {
             Cause::Did(action, history) => Aftermath {
                 prune: history == History::Record,
+                read: is_read_mark(action) && mailbox.is_remote(),
                 // A read mark taken on the reader's behalf changes one row,
-                // which the store's change event redraws in place; listing
-                // the folder again would drop the pages scrolled to.
+                // which `read` redraws in place; listing the folder again
+                // would drop the pages scrolled to.
                 relist_remote: (history == History::Skip && !is_read_mark(action))
                     || (history == History::Record && relists(action, mailbox)),
                 refresh: matches!(action, MailAction::Flag(_)),
@@ -356,6 +361,9 @@ mod tests {
             &done(),
         );
         assert!(!shown.relist_remote);
+        // The rows are drawn as read instead, where the server lists them.
+        assert!(read.read && shown.read);
+        assert!(!did(&triage(TriageAction::MarkRead), inbox()).read);
         assert!(!did(&triage(TriageAction::Trash), inbox()).relist_remote);
     }
 

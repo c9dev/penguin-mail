@@ -73,6 +73,9 @@ impl MainWindow {
             self.list
                 .retain(|row| !done.iter().any(|target| covers(target, row)));
         }
+        if after.read {
+            self.list.show_read(done);
+        }
         if after.prune {
             self.listing.prune(done.to_vec());
         }

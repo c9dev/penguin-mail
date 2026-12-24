@@ -739,6 +739,18 @@ impl ThreadList {
         self.redraw_made(|row| reads_row(&reading.target, row));
     }
 
+    /// Draws the rows of `read` as read, where they stand.
+    pub fn show_read(&self, read: &[Target]) {
+        self.update_rows(|row| {
+            let reads = read.iter().any(|target| reads_row(target, row));
+            if reads {
+                Rc::make_mut(row).unread = false;
+            }
+            reads
+        });
+        self.redraw_made(|row| read.iter().any(|target| covers(target, row)));
+    }
+
     /// Draws the rows' dates again when `today` differs from the day they
     /// were drawn for. Returns whether the dates were redrawn.
     fn roll_day(&self, today: chrono::NaiveDate) -> bool {
