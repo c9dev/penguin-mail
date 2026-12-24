@@ -4,8 +4,8 @@
 
 use super::fake::{FakeWindow, Step, event_at, fixture_day};
 use super::{Older, PageId, Unreached};
-use crate::ui::calendar::block::key_of;
-use crate::ui::calendar::range::{Range, ViewKind};
+use crate::calendar::key_of;
+use crate::calendar::range::{Range, ViewKind};
 
 /// The page on screen in a fresh fake.
 const ON_SCREEN: PageId = PageId(1);
@@ -482,8 +482,8 @@ async fn a_refill_during_a_read_of_more_days_reads_them_after_it() {
     let run = window.run();
     run.fill_list();
     window.settle().await;
-    // A sync lands while the days are read. Nothing scrolls
-    // again, as when the list already shows its last row.
+    // A sync lands while the days are read. Nothing scrolls again: the
+    // Mac asks once, when the last row comes on screen.
     window.during(Step::Occurrences, |_, run| run.refill_list());
     run.load_later();
     window.settle().await;

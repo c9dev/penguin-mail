@@ -23,6 +23,7 @@ use crate::tray::{AccountUnread, MailTray, TrayCommand};
 use crate::ui::autocomplete::Contacts;
 use crate::ui::composer::spell;
 use crate::ui::window::{MainWindow, Notice, Reveal};
+use mailrs_client::calendar::keeper::{self, CoreSource, Hears, Keeper};
 use mailrs_client::compose::Identity;
 use mailrs_client::core::Core;
 use mailrs_client::notify;
@@ -63,7 +64,7 @@ type AppAction = Box<dyn Fn(&Rc<App>)>;
 
 type CalendarFile = (
     PathBuf,
-    Option<(Option<std::time::SystemTime>, u64)>,
+    Option<mailrs_client::calendar_file::Stamp>,
     glib::WeakRef<adw::Window>,
 );
 
@@ -165,10 +166,9 @@ pub struct App {
     /// Whether the Tasks space shows, which the window's room follows as it
     /// does Contacts'.
     pub tasks_visible: Cell<bool>,
-    /// The person heard this run that the Calendar API is off in their
-    /// own project. A read that works clears it, so a later switch-off
-    /// is told again.
-    calendar_api_off_told: Cell<bool>,
+    /// Keeps the calendar copy fresh; it tells the person once that the
+    /// Calendar API is off in their own project.
+    calendars: RefCell<Option<Rc<Keeper>>>,
     /// Contact photos, read from disk as rows and conversations ask. The
     /// files on disk are known whenever the suggestions load.
     photos: Rc<crate::photos::ContactPhotos>,
@@ -195,8 +195,8 @@ pub struct App {
     /// The timer for the next event reminder check. Each check replaces
     /// it with one set for the next reminder due, at most a minute away.
     reminder_wake: RefCell<Option<glib::SourceId>>,
-    /// A reminder check is reading or posting; another waits for it.
-    reminders_running: Cell<bool>,
+    /// The event reminder checks: one runs at a time.
+    reminders: Rc<reminders::GtkReminders>,
     /// Finds and installs newer releases. None in the demo and in a cargo
     /// build, which never update.
     updater: Option<Rc<crate::update::Updater>>,
@@ -233,6 +233,7 @@ impl App {
         };
         let opened = Settings::open(&settings_path);
         let counted_by = Rc::clone(&core);
+        let desk_core = Rc::clone(&core);
         let logos = Rc::new(crate::logos::Logos::new(
             mailrs_client::core::logo_dir(core.demo_folder()),
             Rc::clone(&core),
@@ -242,7 +243,7 @@ impl App {
         let app_id = gio_app
             .application_id()
             .map_or_else(|| crate::APP_ID.to_string(), |id| id.to_string());
-        let app = Rc::new(App {
+        let app = Rc::new_cyclic(|weak| App {
             gio: gio_app.clone(),
             core,
             window: RefCell::new(None),
@@ -293,7 +294,7 @@ impl App {
             contacts_api_off: RefCell::new(None),
             contacts_visible: Cell::new(false),
             tasks_visible: Cell::new(false),
-            calendar_api_off_told: Cell::new(false),
+            calendars: RefCell::new(None),
             photos: Rc::new(crate::photos::ContactPhotos::new()),
             logos,
             pending_sends: Cell::new(0),
@@ -305,14 +306,13 @@ impl App {
             scheduler_running: Cell::new(false),
             storage,
             reminder_wake: RefCell::new(None),
-            reminders_running: Cell::new(false),
+            reminders: App::new_reminders(&desk_core, weak),
             updater: crate::update::Updater::for_this_copy(core_demo).map(Rc::new),
             mcp_socket: RefCell::new(None),
             mcp_requests,
             _hold: gio_app.hold(),
         });
-        mailrs_client::locale_time::set_week_start_setting(app.settings.borrow().week_start);
-        crate::clock_format::set_preference(app.settings.borrow().calendar_clock);
+        mailrs_client::settings::carry::calendar_words(&app.settings.borrow());
         app.install_actions();
         // The demo shares the cache folder with the real app, which may
         // have a program at work on a file in it.
@@ -546,8 +546,7 @@ impl App {
             self.dress_tray();
         }
         if effects.has(Effect::Calendar) {
-            mailrs_client::locale_time::set_week_start_setting(self.settings.borrow().week_start);
-            crate::clock_format::set_preference(self.settings.borrow().calendar_clock);
+            mailrs_client::settings::carry::calendar_words(&self.settings.borrow());
         }
         if !effects.is_empty() {
             self.tell_window(Notice::SettingsChanged(effects));
@@ -1492,41 +1491,23 @@ impl App {
         });
     }
 
+    /// The calendar keeper, made on first use over this app's window.
+    fn calendar_keeper(self: &Rc<Self>) -> Rc<Keeper> {
+        let mut slot = self.calendars.borrow_mut();
+        Rc::clone(slot.get_or_insert_with(|| {
+            Rc::new(Keeper::new(
+                Rc::new(CoreSource(Rc::clone(&self.core))),
+                Rc::new(CalendarEars(Rc::downgrade(self))),
+            ))
+        }))
+    }
+
     /// Sends one account's queued calendar changes now rather than at
     /// the next tick, then reloads the calendar so pending marks clear.
     /// Offline, the queue waits for the network to return.
     pub fn push_calendar(self: &Rc<Self>, account_id: AccountId) {
-        if !self.core.network() {
-            return;
-        }
-        let this = Rc::clone(self);
-        glib::spawn_future_local(async move {
-            let copy = this.core.calendar_copy();
-            let sent = this
-                .core
-                .call(async move {
-                    Ok::<_, mailrs_sync::SyncError>(copy.send_reporting(account_id).await)
-                })
-                .await;
-            let (turned_down, failed) = match sent {
-                Ok(done) => done,
-                Err(err) => {
-                    tracing::info!(%err, "calendar changes wait for the next try");
-                    return;
-                }
-            };
-            if let Some(err) = &failed {
-                tracing::info!(%err, "calendar changes wait for the next try");
-            }
-            let Some(window) = this.window() else { return };
-            // A failed send still tells of the changes it dropped first.
-            if failed.is_none() || !turned_down.is_empty() {
-                window.calendar_refreshed(&mailrs_sync::calendar_copy::Refreshed {
-                    turned_down,
-                    ..mailrs_sync::calendar_copy::Refreshed::default()
-                });
-            }
-        });
+        let keeper = self.calendar_keeper();
+        glib::spawn_future_local(async move { keeper.push(account_id).await });
     }
 
     /// Keeps the calendar copy fresh. Runs on a short timer and on a
@@ -1536,72 +1517,9 @@ impl App {
     /// an open calendar's offline line and Refresh debounce follow
     /// whatever this pass finds.
     pub fn refresh_calendars(self: &Rc<Self>) {
-        if !self.core.network() {
-            if let Some(window) = self.window() {
-                window.calendar.refresh_done();
-                window.calendar.network_changed();
-            }
-            return;
-        }
-        let accounts: Vec<AccountId> = self.accounts.borrow().iter().map(|a| a.id).collect();
-        if accounts.is_empty() {
-            if let Some(window) = self.window() {
-                window.calendar.refresh_done();
-            }
-            return;
-        }
-        let window_open = self.core.window_open();
-        let this = Rc::clone(self);
+        let keeper = self.calendar_keeper();
         glib::spawn_future_local(async move {
-            let copy = this.core.calendar_copy();
-            let now = mailrs_sync::now_millis();
-            let read = this
-                .core
-                .call(async move { copy.refresh_due(&accounts, now, window_open).await })
-                .await;
-            if let Some(window) = this.window() {
-                window.calendar.refresh_done();
-                window.calendar.synced(read.is_ok());
-            }
-            match read {
-                Ok(refreshed) => {
-                    this.calendar_api_off_told.set(false);
-                    for turned_down in &refreshed.turned_down {
-                        tracing::info!(event = %turned_down.event, "a calendar change was turned down");
-                    }
-                    if !refreshed.needs_permission.is_empty() {
-                        tracing::info!(
-                            accounts = ?refreshed.needs_permission,
-                            "calendar permission missing"
-                        );
-                    }
-                    if let Some(window) = this.window() {
-                        window.calendar_refreshed(&refreshed);
-                        if refreshed.events > 0 {
-                            window.calendar_read_for_threads();
-                        }
-                    }
-                    // A change read from Google may bring a reminder
-                    // closer than the next minute's check.
-                    if refreshed.events > 0 {
-                        this.check_event_reminders();
-                    }
-                }
-                Err(err) => {
-                    // Calendar switched off in the person's own project
-                    // refuses every read until it is turned on. The person
-                    // hears it once, not at every refresh.
-                    if let Some((service, url)) = api_off(&err)
-                        && !this.calendar_api_off_told.replace(true)
-                    {
-                        this.tell_window(Notice::ApiOff {
-                            service: &service,
-                            enable_url: &url,
-                        });
-                    }
-                    tracing::warn!(%err, "could not read the calendars");
-                }
-            }
+            keeper.tick().await;
         });
     }
 
@@ -1610,12 +1528,14 @@ impl App {
     /// tray-only cadence.
     fn watch_calendars(self: &Rc<Self>) {
         let weak = Rc::downgrade(self);
-        glib::timeout_add_seconds_local(15, move || match weak.upgrade() {
-            Some(app) => {
-                app.refresh_calendars();
-                glib::ControlFlow::Continue
+        glib::timeout_add_seconds_local(keeper::TICK.as_secs() as u32, move || {
+            match weak.upgrade() {
+                Some(app) => {
+                    app.refresh_calendars();
+                    glib::ControlFlow::Continue
+                }
+                None => glib::ControlFlow::Break,
             }
-            None => glib::ControlFlow::Break,
         });
         self.refresh_calendars();
     }
@@ -2751,6 +2671,56 @@ fn after_last_window(demo: bool, accounts: Option<usize>) -> AfterLastWindow {
         (true, _) => AfterLastWindow::Stay,
         (false, Some(0)) => AfterLastWindow::Quit,
         (false, _) => AfterLastWindow::Shed,
+    }
+}
+
+/// The app's side of the calendar keeper: what each pass found goes to
+/// the open window, the calendar and the reminders.
+struct CalendarEars(std::rc::Weak<App>);
+
+impl Hears for CalendarEars {
+    fn refreshed(&self, changed: keeper::Changed) {
+        let Some(app) = self.0.upgrade() else { return };
+        if let Some(window) = app.window() {
+            window.calendar_copy_changed(&changed);
+            if changed.threads {
+                window.calendar_read_for_threads();
+            }
+        }
+        // A change read from Google may bring a reminder closer than the
+        // next minute's check.
+        if changed.reminders {
+            app.check_event_reminders();
+        }
+    }
+
+    fn ended(&self, ok: bool) {
+        if let Some(window) = self.0.upgrade().and_then(|app| app.window()) {
+            window.calendar.refresh_done();
+            window.calendar.synced(ok);
+        }
+    }
+
+    fn offline(&self) {
+        if let Some(window) = self.0.upgrade().and_then(|app| app.window()) {
+            window.calendar.refresh_done();
+            window.calendar.network_changed();
+        }
+    }
+
+    fn no_accounts(&self) {
+        if let Some(window) = self.0.upgrade().and_then(|app| app.window()) {
+            window.calendar.refresh_done();
+        }
+    }
+
+    fn api_off(&self, service: String, enable_url: String) {
+        if let Some(app) = self.0.upgrade() {
+            app.tell_window(Notice::ApiOff {
+                service: &service,
+                enable_url: &enable_url,
+            });
+        }
     }
 }
 

@@ -71,6 +71,18 @@ pub fn current_token(text: &str) -> (usize, &str) {
     (start + token.len() - trimmed.len(), trimmed.trim_end())
 }
 
+/// The field's text once `chosen`, a formatted address, replaces the word
+/// being typed in `text`, followed by a comma for the next one.
+pub fn picked_text(text: &str, chosen: &str) -> String {
+    let (start, _) = current_token(text);
+    let head = text[..start].trim_end();
+    if head.is_empty() {
+        format!("{chosen}, ")
+    } else {
+        format!("{head} {chosen}, ")
+    }
+}
+
 /// What a suggestion row shows about where a person comes from.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Cue {

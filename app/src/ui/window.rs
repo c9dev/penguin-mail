@@ -1349,7 +1349,7 @@ impl MainWindow {
         let settings = window.settings();
         window.conversation.set_toolbar(settings.toolbar.as_deref());
         window.list.set_pull_to_refresh(settings.pull_to_refresh);
-        crate::booking_reader::apply(&settings, window.core.demo);
+        mailrs_client::booking_reader::apply(&settings, window.core.demo);
         crate::ui::thread_row::show_booking_marks(settings.show_booking_cards);
         window.list.set_appearance(
             settings.preview_lines,
@@ -5342,7 +5342,7 @@ impl MainWindow {
             Effect::ListShape => self.listing.change(|screen| Some(screen.list_shape())),
             Effect::PullToRefresh => self.list.set_pull_to_refresh(settings.pull_to_refresh),
             Effect::Bookings => {
-                crate::booking_reader::apply(&settings, self.core.demo);
+                mailrs_client::booking_reader::apply(&settings, self.core.demo);
                 crate::ui::thread_row::show_booking_marks(settings.show_booking_cards);
                 self.list.rebind();
             }

@@ -215,7 +215,7 @@ fn reading_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
     ));
     // Without a model for Reading Bookings the switch has nothing to turn
     // on, so it says where to choose one.
-    let model = crate::booking_reader::offers(&settings.ai);
+    let model = mailrs_client::booking_reader::offers(&settings.ai);
     let reads = switch(
         app,
         &gettext("Read Bookings With the Assistant"),
