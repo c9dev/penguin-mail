@@ -4,6 +4,7 @@ use super::MainWindow;
 use crate::ui::conversation::ConversationView;
 use adw::prelude::*;
 use gtk::glib;
+use mailrs_client::rules::from;
 use mailrs_domain::translate::gettext;
 use mailrs_domain::{MessageMeta, Role, Target};
 use std::rc::Rc;
@@ -30,8 +31,8 @@ impl MainWindow {
         } else {
             self.list.selected_rows()
         };
-        if rows.len() > 1 {
-            return self.toast(&gettext("Select one message to create a rule"));
+        if let Err(line) = from::selection(rows.len()) {
+            return self.toast(&line);
         }
         let Some(row) = rows.first() else {
             if let Some(id) = view.find(|open| {
@@ -85,7 +86,7 @@ impl MainWindow {
             }
             match loaded {
                 Ok(Some(message)) => win.open_rule_from(message, &win.window.clone().upcast()),
-                Ok(None) => win.toast(&gettext("This message is no longer available")),
+                Ok(None) => win.toast(&from::gone_line()),
                 Err(err) => win.failed(&gettext("Could not load the message: {reason}"), &err),
             }
         });
@@ -100,9 +101,7 @@ impl MainWindow {
 
     fn open_rule_from(self: &Rc<Self>, message: MessageMeta, parent: &gtk::Window) {
         if message.in_role(Role::Drafts) {
-            return self.toast(&gettext(
-                "Choose a received or sent message to create a rule",
-            ));
+            return self.toast(&from::draft_line());
         }
         let Some(app) = self.app.upgrade() else {
             return;

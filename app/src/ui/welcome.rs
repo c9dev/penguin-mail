@@ -4,7 +4,6 @@
 //! the rest.
 
 use adw::prelude::*;
-use mailrs_domain::translate::gettext;
 
 use crate::ui::add_account::{browser_legend, by_hand_list, tiles};
 use crate::ui::post_band::PostBand;
@@ -29,17 +28,16 @@ pub fn first_account_page(
 ) -> gtk::Widget {
     let band = PostBand::new(BAND, SCALE);
     band.show(Band::Idle, None, None);
+    let words = mailrs_client::add_account::pages::welcome(microsoft);
     let title = gtk::Label::builder()
-        .label(gettext("Add your first account"))
+        .label(&words.title)
         .wrap(true)
         .justify(gtk::Justification::Center)
         .accessible_role(gtk::AccessibleRole::Heading)
         .css_classes(["post-first-title"])
         .build();
     let lede = gtk::Label::builder()
-        .label(gettext(
-            "Choose where your mail lives. You can add more later from the main menu.",
-        ))
+        .label(&words.lede)
         .wrap(true)
         .justify(gtk::Justification::Center)
         .css_classes(["post-first-lede"])

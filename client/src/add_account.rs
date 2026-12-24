@@ -7,8 +7,12 @@
 //! `mailrs::ui::add_account` draws what these say.
 
 pub mod added;
+pub mod browser;
 pub mod lookup;
+pub mod pages;
 pub mod post;
+pub mod run;
+pub mod shared;
 
 use std::cell::Cell;
 
@@ -1031,6 +1035,24 @@ pub fn keyring_unplugged(err: &anyhow::Error, plug: Plug) -> Option<Failure> {
 }
 
 impl Failure {
+    /// The page's heading and the line under it when a server did not
+    /// answer: which one, and that the password stayed on this computer
+    /// when that server was the first one asked. None for a refusal, which
+    /// keeps the page's own heading.
+    pub fn unreachable_page(&self) -> Option<(String, Option<String>)> {
+        let FailureKind::Unreachable {
+            host,
+            password_sent,
+            ..
+        } = &self.kind
+        else {
+            return None;
+        };
+        let heading = fill(&gettext("Could not reach {host}"), &[("host", host)]);
+        let lede = (!password_sent).then(|| gettext("Your password was not sent."));
+        Some((heading, lede))
+    }
+
     /// A failure with nothing from the server and no page to help.
     fn plain(line: String, title: String, body: String) -> Failure {
         Failure {
@@ -3500,19 +3522,38 @@ mod tests {
             "The server did not answer. Check the server name and port, or try again when you are online."
         );
         assert_eq!(said.said.as_deref(), Some("connection timed out"));
+        assert_eq!(
+            said.unreachable_page(),
+            Some((
+                "Could not reach imap.example.org".into(),
+                Some("Your password was not sent.".into())
+            ))
+        );
     }
 
     #[test]
     fn an_outgoing_server_out_of_reach_comes_after_the_password_went_in() {
         let gone = anyhow::Error::new(CheckError::Smtp(ImapError::Network("refused".into())));
+        let said = failure(&gone, &fastmail());
         assert_eq!(
-            failure(&gone, &fastmail()).kind,
+            said.kind,
             FailureKind::Unreachable {
                 host: "smtp.example.org".into(),
                 port: 465,
                 password_sent: true,
             }
         );
+        assert_eq!(
+            said.unreachable_page(),
+            Some(("Could not reach smtp.example.org".into(), None)),
+            "the password went to the incoming server, so nothing says it stayed"
+        );
+    }
+
+    #[test]
+    fn a_refused_password_keeps_the_page_heading() {
+        let refused = anyhow::Error::new(CheckError::Imap(ImapError::Auth { text: "no".into() }));
+        assert_eq!(failure(&refused, &fastmail()).unreachable_page(), None);
     }
 
     #[test]

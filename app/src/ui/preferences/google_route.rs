@@ -9,64 +9,13 @@ use std::rc::Rc;
 use adw::prelude::*;
 use gtk::glib;
 use mailrs_domain::translate::{fill, gettext};
-use mailrs_domain::{Account, AccountId, GmailSignIn, MailRoute, Provider, SignInClient};
+use mailrs_domain::{Account, AccountId, GmailSignIn, Provider};
 use mailrs_sync::Offers;
 
 use crate::app::App;
-use mailrs_client::offered::{self, calendar_link};
+use mailrs_client::offered::calendar_link;
 
-/// One line of a Gmail account's page.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Line {
-    /// What the account's sign-in gives: every Gmail feature, or mail,
-    /// calendar and contacts only.
-    Features { every: bool },
-    /// An account that reads its mail through this computer's sign-in has
-    /// no filters, aliases or automatic reply, and says so.
-    Limits { text: String },
-    /// The account signs in through the person's own Google project.
-    OwnProject,
-    /// Something the account does on gmail.com only, with the link.
-    Gap {
-        text: String,
-        link: &'static str,
-        label: String,
-    },
-}
-
-/// The lines under an account's address, from how it signs in.
-pub fn lines(sign_in: &GmailSignIn) -> Vec<Line> {
-    let mut lines = Vec::new();
-    let on_goa = sign_in.on_online_accounts();
-    match sign_in.route() {
-        MailRoute::GmailApi => lines.push(Line::Features { every: true }),
-        MailRoute::Imap => {
-            lines.push(Line::Features { every: false });
-            if on_goa {
-                lines.push(Line::Limits {
-                    text: gettext(
-                        "Filters, aliases and the automatic reply need Gmail's own connection, which this computer's Google sign-in doesn't offer.",
-                    ),
-                });
-            } else {
-                lines.push(Line::Gap {
-                    text: offered::filters_gap(),
-                    link: offered::FILTERS_LINK,
-                    label: offered::filters_link_label(),
-                });
-                lines.push(Line::Gap {
-                    text: offered::reply_gap(),
-                    link: offered::SETTINGS_LINK,
-                    label: offered::settings_link_label(),
-                });
-            }
-        }
-    }
-    if sign_in.client() == SignInClient::Own {
-        lines.push(Line::OwnProject);
-    }
-    lines
-}
+pub use mailrs_client::preferences::account::{GmailLine as Line, gmail_lines as lines};
 
 /// Points an "Open Google Cloud" link at the project of the account with
 /// this address, once the keyring says which project that is.
@@ -400,54 +349,6 @@ fn connect_button(name: &str, account: AccountId, connect: &Rc<dyn Fn(AccountId)
     let connect = Rc::clone(connect);
     button.connect_clicked(move |_| connect(account));
     button
-}
-
-#[cfg(test)]
-mod tests {
-    use super::{Line, lines};
-    use mailrs_domain::{GmailSignIn, MailRoute, SignInClient};
-
-    fn sign_in(client: SignInClient, route: MailRoute) -> GmailSignIn {
-        match route {
-            MailRoute::GmailApi => GmailSignIn::BuiltInApi.with_google_token(client),
-            MailRoute::Imap => GmailSignIn::AppPassword { google: client },
-        }
-    }
-
-    #[test]
-    fn an_api_account_has_every_feature() {
-        let found = lines(&sign_in(SignInClient::Own, MailRoute::GmailApi));
-        assert_eq!(found, [Line::Features { every: true }, Line::OwnProject]);
-    }
-
-    #[test]
-    fn only_an_account_on_its_own_project_says_so() {
-        let built_in = lines(&sign_in(SignInClient::BuiltIn, MailRoute::Imap));
-        assert!(!built_in.contains(&Line::OwnProject));
-    }
-
-    #[test]
-    fn a_built_in_api_account_has_every_feature_and_nothing_more_to_say() {
-        let found = lines(&GmailSignIn::BuiltInApi);
-        assert_eq!(found, [Line::Features { every: true }]);
-    }
-
-    #[test]
-    fn an_imap_account_points_filters_and_the_reply_to_gmail() {
-        let found = lines(&sign_in(SignInClient::BuiltIn, MailRoute::Imap));
-        assert_eq!(found[0], Line::Features { every: false });
-        assert!(found.contains(&Line::Gap {
-            text: "Your Gmail filters still run. Change them on gmail.com.".into(),
-            link: "https://mail.google.com/mail/#settings/filters",
-            label: "Open Gmail Filters".into(),
-        }));
-        assert!(found.contains(&Line::Gap {
-            text: "Set your automatic reply on gmail.com.".into(),
-            link: "https://mail.google.com/mail/#settings/general",
-            label: "Open Gmail Settings".into(),
-        }));
-        assert_eq!(found.len(), 3);
-    }
 }
 
 #[cfg(test)]

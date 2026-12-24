@@ -14,7 +14,7 @@ use gtk::{gio, glib};
 #[cfg(not(windows))]
 use ksni::TrayMethods;
 use mailrs_domain::translate::{fill, gettext};
-use mailrs_domain::{Account, AccountId, ChangeEvent, Label, Provider};
+use mailrs_domain::{Account, AccountId, ChangeEvent, Label};
 use mailrs_store::{accounts, labels, messages};
 use mailrs_sync::{History, MovedFrom};
 
@@ -222,14 +222,7 @@ impl App {
         let (mcp_requests, mcp_calls) = async_channel::unbounded();
         let core_demo = core.demo;
         // Demo mode must not change the real preferences.
-        let demo_settings = core
-            .demo_folder()
-            .filter(|_| std::env::var_os("MAILRS_SETTINGS").is_none());
-        let settings_path = if let Some(folder) = demo_settings {
-            folder.join("settings.toml")
-        } else {
-            Settings::default_path()
-        };
+        let settings_path = Settings::path_for(core.demo_folder());
         let opened = Settings::open(&settings_path);
         let counted_by = Rc::clone(&core);
         let desk_core = Rc::clone(&core);
@@ -633,15 +626,8 @@ impl App {
         window.present();
         window.run_demo_script();
         if let Some(aside) = self.settings_broken.borrow_mut().take() {
-            let name = aside
-                .file_name()
-                .map(|n| n.to_string_lossy().into_owned())
-                .unwrap_or_default();
-            window.notice(Notice::Toast(fill(
-                &gettext(
-                    "Your preferences could not be read, so Penguin Mail started from the defaults. The old file is kept as {file}.",
-                ),
-                &[("file", &name)],
+            window.notice(Notice::Toast(mailrs_client::notices::settings_broken(
+                &aside,
             )));
         }
         window
@@ -1035,7 +1021,6 @@ impl App {
                 let mut out: Vec<(Account, Vec<Label>)> = Vec::new();
                 let mut order = HashMap::new();
                 let mut hidden = HashMap::new();
-                let mut through_browser = HashSet::new();
                 let mut microsoft_owners = HashMap::new();
                 for account in accounts::list_accounts(c)? {
                     if let Some(owner) = accounts::microsoft_owner(c, account.id)? {
@@ -1044,16 +1029,11 @@ impl App {
                     let account_labels = labels::list_labels(c, account.id)?;
                     order.insert(account.id, labels::positions(c, account.id)?);
                     hidden.insert(account.id, labels::hidden_ids(c, account.id)?);
-                    if account.provider == Provider::Jmap
-                        && mailrs_store::jmap::load(c, account.id)?
-                            .is_some_and(|saved| saved.auth == mailrs_store::jmap::JmapAuth::OAuth)
-                    {
-                        through_browser.insert(account.id);
-                    }
                     out.push((account, account_labels));
                 }
                 let consent = accounts::all_consent(c)?;
-                let google_sign_ins = accounts::google_sign_ins(c)?;
+                let facts = mailrs_client::account_status::read_facts(c)?;
+                let (google_sign_ins, through_browser) = (facts.google, facts.through_browser);
                 Ok((
                     out,
                     (order, hidden),
@@ -1096,8 +1076,8 @@ impl App {
         Ok(loaded)
     }
 
-    /// Whether `account_id` is a JMAP account that signed in through the
-    /// browser, as `reload_accounts` last read it.
+    /// Whether `account_id` signs in again in the browser, which the Sign
+    /// In notice says, as `reload_accounts` last read it.
     pub fn signs_in_through_browser(&self, account_id: AccountId) -> bool {
         self.through_browser.borrow().contains(&account_id)
     }
@@ -1974,43 +1954,15 @@ impl App {
     }
 
     fn rules_tick(self: &Rc<Self>) {
-        let accounts: Vec<AccountId> = self
-            .accounts
-            .borrow()
-            .iter()
-            .filter(|a| {
-                matches!(
-                    a.provider,
-                    Provider::Imap | Provider::Pop3 | Provider::Jmap | Provider::Ews
-                )
-            })
-            .map(|a| a.id)
-            .collect();
+        let accounts = self.accounts.borrow().clone();
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            for account_id in accounts {
-                if this.core.rules_here(account_id) {
-                    if let Err(err) = this.core.run_rules(account_id).await {
-                        tracing::warn!(account = account_id, %err, "local rules did not run");
-                    }
-                    continue;
-                }
-                if !this.core.network() {
-                    continue;
-                }
-                match this.core.send_rule_changes(account_id).await {
-                    Ok(sent) => {
-                        for words in sent.refused {
-                            this.tell_window(Notice::RuleRefused(words));
-                        }
-                        if let Some(script) = sent.would_replace {
-                            this.ask_to_replace(account_id, &script);
-                        }
-                    }
-                    Err(err) => {
-                        tracing::info!(account = account_id, %err, "rule changes still wait")
-                    }
-                }
+            let ticked = mailrs_client::rules::tick::tick(&*this.core, &accounts).await;
+            for line in ticked.refused {
+                this.tell_window(Notice::Toast(line));
+            }
+            for (account_id, script) in ticked.would_replace {
+                this.ask_to_replace(account_id, &script);
             }
         });
     }
@@ -2034,21 +1986,10 @@ impl App {
             }
             let this = Rc::clone(&this);
             glib::spawn_future_local(async move {
-                let settings = this.core.gmail_settings();
-                let sent = this
-                    .core
-                    .call(async move {
-                        settings.take_over_rules(account_id).await?;
-                        settings.send_rule_changes(account_id).await
-                    })
-                    .await;
-                match sent {
-                    Ok(sent) => {
-                        for words in sent.refused {
-                            this.tell_window(Notice::RuleRefused(words));
-                        }
-                    }
-                    Err(err) => this.tell_window(Notice::RuleRefused(err.to_string())),
+                let refused =
+                    mailrs_client::rules::tick::replace_and_send(&this.core, account_id).await;
+                for line in refused {
+                    this.tell_window(Notice::Toast(line));
                 }
             });
         });

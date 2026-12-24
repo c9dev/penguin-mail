@@ -41,6 +41,7 @@ pub mod inline;
 pub mod invitation;
 pub mod key_import;
 pub mod keyring_plug;
+pub mod language;
 pub mod language_names;
 pub mod link_safety;
 pub mod listing;

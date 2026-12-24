@@ -16,15 +16,20 @@ use adw::prelude::*;
 use gtk::glib;
 use mailrs_domain::calendar::hours::WorkingHours;
 use mailrs_domain::calendar::week::WeekStart;
-use mailrs_domain::translate::date_locale;
 use mailrs_domain::{Account, AccountId};
 use mailrs_sync::config::SyncConfig;
 use mailrs_sync::{Offers, Withheld};
 
 use crate::app::App;
 use crate::autostart;
-use crate::language;
 use crate::ui::window::Notice;
+use mailrs_client::language;
+use mailrs_client::preferences::hours::{
+    WEEK_MONDAY_FIRST, end_hours, ending_at, start_hours, starting_at, weekday_words,
+    words as working_hours_words,
+};
+use mailrs_client::preferences::signature_preview as preview;
+use mailrs_client::preferences::space::line as state_line;
 use mailrs_client::offered::missing_lines;
 use mailrs_client::settings::{
     Change, Choice, Settings, cache_choices, nearest, nearest_window, poll_choices, window_choices,
@@ -651,11 +656,7 @@ fn accounts_page(
             grant.clone(),
             &row,
         );
-        let unavailable = if account.provider == mailrs_domain::Provider::Microsoft {
-            gettext("Mailbox storage is not available through this connection.")
-        } else {
-            gettext("The server has not reported its storage usage.")
-        };
+        let unavailable = mailrs_client::preferences::space::unavailable(account.provider);
         let (space_row, update) = space::Row::new(
             &gettext("Space on the Server"),
             storage.get(&account.id).copied(),
@@ -684,9 +685,7 @@ fn accounts_page(
                     .use_markup(false)
                     .build(),
             );
-        } else if account.provider == mailrs_domain::Provider::Microsoft
-            && account.provider_name() == "Microsoft 365"
-        {
+        } else if mailrs_client::add_account::shared::takes_shared_mailboxes(account) {
             row.add_row(&shared_mailbox::row(app, account));
             let teams = adw::SwitchRow::builder()
                 .title(gettext("Add Microsoft Teams to New Calendar Invitations"))
@@ -948,95 +947,32 @@ fn writing_page(
 /// styles on what the writer types, so Markdown and plain text ignore them,
 /// and quoted text keeps the look it arrived with.
 fn text_style_group(app: &Rc<App>, settings: &Settings) -> adw::PreferencesGroup {
-    use mailrs_client::richtext::{Font, SIZES};
+    use mailrs_client::richtext::choices;
+    let (title, description) = choices::default_style_heading();
     let group = adw::PreferencesGroup::builder()
-        .title(gettext("Default Text Style"))
-        .description(gettext(
-            "Used for what you type in new messages, replies and forwards. \
-             Rich text only; quoted text keeps its own look.",
-        ))
+        .title(title)
+        .description(description)
         .build();
-    let current = settings.compose_defaults;
-    let default = gettext("Default");
-    let fonts: Vec<String> = std::iter::once(default.clone())
-        .chain(Font::ALL.iter().map(|f| f.name().to_string()))
-        .collect();
-    let sizes: Vec<String> = std::iter::once(default.clone())
-        .chain(
-            SIZES
-                .iter()
-                .map(|pt| fill(&gettext("{size} pt"), &[("size", &pt.to_string())])),
-        )
-        .collect();
-    let palette = super::composer::palette(false);
-    let colors: Vec<String> = std::iter::once(default)
-        .chain(palette.iter().map(|(_, name)| name.clone()))
-        .collect();
-    let at = |index: u32| (index as usize).checked_sub(1);
-    let row = |title: String, labels: &[String], selected: u32| {
-        let labels: Vec<&str> = labels.iter().map(String::as_str).collect();
-        adw::ComboRow::builder()
-            .title(title)
+    for row in choices::default_style_rows(&settings.compose_defaults) {
+        let labels: Vec<&str> = row.labels.iter().map(String::as_str).collect();
+        let combo = adw::ComboRow::builder()
+            .title(&row.title)
             .model(&gtk::StringList::new(&labels))
-            .selected(selected)
-            .build()
-    };
-    let change = |app: &Rc<App>, edit: Box<dyn Fn(&mut mailrs_client::richtext::TypeDefaults)>| {
-        let mut defaults = app.settings().compose_defaults;
-        edit(&mut defaults);
-        app.change_settings(Change::ComposeDefaults(defaults));
-    };
-
-    let font_row = row(
-        gettext("Font"),
-        &fonts,
-        current
-            .font
-            .and_then(|f| Font::ALL.iter().position(|x| *x == f))
-            .map_or(0, |i| i as u32 + 1),
-    );
-    let weak = Rc::downgrade(app);
-    font_row.connect_selected_notify(move |row| {
-        if let Some(app) = weak.upgrade() {
-            let font = at(row.selected()).map(|i| Font::ALL[i]);
-            change(&app, Box::new(move |d| d.font = font));
-        }
-    });
-    group.add(&font_row);
-
-    let size_row = row(
-        gettext("Size"),
-        &sizes,
-        current
-            .size
-            .and_then(|s| SIZES.iter().position(|x| *x == s))
-            .map_or(0, |i| i as u32 + 1),
-    );
-    let weak = Rc::downgrade(app);
-    size_row.connect_selected_notify(move |row| {
-        if let Some(app) = weak.upgrade() {
-            let size = at(row.selected()).map(|i| SIZES[i]);
-            change(&app, Box::new(move |d| d.size = size));
-        }
-    });
-    group.add(&size_row);
-
-    let color_row = row(
-        gettext("Text Color"),
-        &colors,
-        current
-            .color
-            .and_then(|c| palette.iter().position(|(x, _)| *x == c))
-            .map_or(0, |i| i as u32 + 1),
-    );
-    let weak = Rc::downgrade(app);
-    color_row.connect_selected_notify(move |row| {
-        if let Some(app) = weak.upgrade() {
-            let color = at(row.selected()).map(|i| super::composer::palette(false)[i].0);
-            change(&app, Box::new(move |d| d.color = color));
-        }
-    });
-    group.add(&color_row);
+            .selected(row.selected as u32)
+            .build();
+        let weak = Rc::downgrade(app);
+        let key = row.key;
+        combo.connect_selected_notify(move |combo| {
+            let Some(app) = weak.upgrade() else { return };
+            let current = app.settings().compose_defaults;
+            if let Some(defaults) =
+                choices::default_style_changed(current, key, combo.selected() as usize)
+            {
+                app.change_settings(Change::ComposeDefaults(defaults));
+            }
+        });
+        group.add(&combo);
+    }
     group
 }
 
@@ -1095,12 +1031,8 @@ fn protection_group(
     ));
     // Every answer here means running a program, so the group goes up
     // saying so and fills itself in, and again after an import.
-    let mut addresses: Vec<String> = accounts.iter().map(|a| a.email.clone()).collect();
-    for alias in settings.send_as.values().flatten() {
-        addresses.push(alias.email.clone());
-    }
-    addresses.sort();
-    addresses.dedup();
+    let emails: Vec<String> = accounts.iter().map(|a| a.email.clone()).collect();
+    let addresses = mailrs_client::preferences::protection::addresses_of(&emails, settings);
     let rows = Rows {
         group: group.clone(),
         keys: keys.clone(),
@@ -1169,63 +1101,14 @@ async fn fill_protection(app: Rc<App>, rows: Rows) {
         certificates,
         addresses,
     } = rows;
-    let mut programs = Vec::new();
-    if app.core.has_gpg() {
-        let version = app
-            .core
-            .gpg(|pgp| Ok(mailrs_client::pgp::version(pgp)))
-            .await;
-        programs.push(named("gpg", version.ok().flatten()));
-        let wanted = addresses.as_ref().clone();
-        match app.core.gpg(move |pgp| pgp.keys_for(&wanted)).await {
-            Ok(held) => keys.set_subtitle(&mailrs_client::pgp::own_keys(&held)),
-            Err(err) => keys.set_subtitle(&fill(
-                &gettext("gpg could not be asked: {reason}"),
-                &[("reason", &err.to_string())],
-            )),
-        }
+    let said = mailrs_client::preferences::protection::lines(&app.core, &addresses).await;
+    if let Some(line) = &said.keys {
+        keys.set_subtitle(line);
     }
-    if app.core.has_gpgsm() {
-        let version = app
-            .core
-            .gpgsm(|smime| Ok(mailrs_client::smime::version(smime)))
-            .await;
-        programs.push(named("gpgsm", version.ok().flatten()));
-        let wanted = addresses.as_ref().clone();
-        match app
-            .core
-            .gpgsm(move |smime| smime.signing_certificates(&wanted))
-            .await
-        {
-            Ok(held) => certificates.set_subtitle(&mailrs_client::smime::own_certificates(&held)),
-            Err(err) => certificates.set_subtitle(&fill(
-                &gettext("gpgsm could not be asked: {reason}"),
-                &[("reason", &err.to_string())],
-            )),
-        }
+    if let Some(line) = &said.certificates {
+        certificates.set_subtitle(line);
     }
-    let named =
-        mailrs_client::protection::joined(&programs.iter().map(String::as_str).collect::<Vec<_>>());
-    // The verb agrees with the programs: "gpg, which holds" but "gpg and
-    // gpgsm, which hold".
-    filling.set_description(Some(&fill_plural(
-        "Penguin Mail signs and encrypts through {programs}, which holds your \
-         keys and asks for your passphrase itself.",
-        "Penguin Mail signs and encrypts through {programs}, which hold your \
-         keys and ask for your passphrase themselves.",
-        programs.len(),
-        &[("programs", &named)],
-    )));
-}
-
-/// One program with the version it reported, for the line naming what the
-/// signing runs through. A program that would not say leaves the number
-/// out rather than guessing at one.
-fn named(program: &str, version: Option<String>) -> String {
-    match version {
-        Some(version) => format!("{program} {version}"),
-        None => program.to_string(),
-    }
+    filling.set_description(Some(&said.description));
 }
 
 /// Tells the writer where to get a dictionary: a package on Linux and
@@ -1410,12 +1293,7 @@ fn sync_page(
         |c, v| c.body_cache_mb = Some(v),
     );
     storage.add(&cache);
-    let downloads = vec![
-        (0_i64, gettext("Off")),
-        (100, gettext("100 messages")),
-        (300, gettext("300 messages")),
-        (1000, gettext("1,000 messages")),
-    ];
+    let downloads = mailrs_client::preferences::prefetch_choices();
     storage.add(&sync_combo(
         &downloads,
         &gettext("Download Recent Inbox Messages"),
@@ -1500,51 +1378,6 @@ fn sync_page(
     page
 }
 
-/// A size on a server, as `human_size` writes it but keeping the tenth
-/// from 10 GB up: on a nearly full account "14.3 GB of 15 GB" says how
-/// much room is left, where "14 GB" hides it. A whole number drops it.
-fn space_size(bytes: u64) -> String {
-    const UNITS: [&str; 3] = ["KB", "MB", "GB"];
-    if bytes < 1024 {
-        return format!("{bytes} B");
-    }
-    let mut value = bytes as f64 / 1024.0;
-    let mut unit = 0;
-    while value >= 1024.0 && unit < UNITS.len() - 1 {
-        value /= 1024.0;
-        unit += 1;
-    }
-    let tenths = (value * 10.0).round();
-    if value >= 10.0 && tenths % 10.0 == 0.0 {
-        format!("{} {}", tenths / 10.0, UNITS[unit])
-    } else {
-        format!("{:.1} {}", tenths / 10.0, UNITS[unit])
-    }
-}
-
-/// "2.1 GB of 15 GB".
-fn amount_line(storage: mailrs_sync::Storage) -> String {
-    fill(
-        &gettext("{used} of {limit}"),
-        &[
-            ("used", &space_size(storage.used)),
-            ("limit", &space_size(storage.limit)),
-        ],
-    )
-}
-
-/// The row's second line: the amount, and how full once past the warning.
-fn state_line(storage: mailrs_sync::Storage) -> String {
-    let amount = amount_line(storage);
-    if storage.full() {
-        fill(&gettext("{amount} · Full"), &[("amount", &amount)])
-    } else if storage.past_warning() {
-        fill(&gettext("{amount} · Nearly full"), &[("amount", &amount)])
-    } else {
-        amount
-    }
-}
-
 /// The senders whose images load without asking, each with a way off the
 /// list. The rows fill in once the store answers, so opening Preferences
 /// never waits on it.
@@ -1621,65 +1454,6 @@ fn allowed_image_senders(app: &Rc<App>) -> adw::ExpanderRow {
     row
 }
 
-/// The seven weekdays in `Settings::working_hours.days`' own storage
-/// order, Monday first. Preferences shows the week starting on Monday
-/// whatever the desktop's own locale does: this is a settings row, not
-/// the calendar's own grid, and the storage order it edits is fixed.
-const WEEK_MONDAY_FIRST: [chrono::Weekday; 7] = [
-    chrono::Weekday::Mon,
-    chrono::Weekday::Tue,
-    chrono::Weekday::Wed,
-    chrono::Weekday::Thu,
-    chrono::Weekday::Fri,
-    chrono::Weekday::Sat,
-    chrono::Weekday::Sun,
-];
-
-/// `day` in `pattern`'s words: `Weekday` carries no date of its own, so
-/// this pairs it with a known Monday, the way
-/// `ui::calendar::sidebar::weekday_initials` names the mini month's
-/// weekday row.
-fn weekday_words(day: chrono::Weekday, pattern: &str) -> String {
-    let monday = chrono::NaiveDate::from_ymd_opt(2024, 1, 1).expect("2024-01-01 is a Monday");
-    (monday + chrono::Days::new(u64::from(day.num_days_from_monday())))
-        .format_localized(pattern, date_locale())
-        .to_string()
-}
-
-/// "09:00–18:00, Monday to Friday": [`WorkingHours`]'s hours and days in
-/// words, for the row's subtitle.
-fn working_hours_words(hours: &WorkingHours) -> String {
-    let time = fill(
-        &gettext("{start}–{end}"),
-        &[
-            (
-                "start",
-                &mailrs_client::clock_format::time_text(hours.start_time()),
-            ),
-            (
-                "end",
-                &mailrs_client::clock_format::time_text(hours.end_time()),
-            ),
-        ],
-    );
-    let days = match hours.days {
-        [true, true, true, true, true, false, false] => gettext("Monday to Friday"),
-        [true, true, true, true, true, true, true] => gettext("Every day of the week"),
-        [false, false, false, false, false, false, false] => gettext("No days"),
-        _ => WEEK_MONDAY_FIRST
-            .iter()
-            .zip(hours.days)
-            .filter(|(_, worked)| *worked)
-            .map(|(&day, _)| weekday_words(day, &gettext("%a")))
-            .collect::<Vec<_>>()
-            .join(&gettext(", ")),
-    };
-    fill(
-        &gettext("{time}, {days}"),
-        &[("time", &time), ("days", &days)],
-    )
-}
-
 /// A drop-down of the day's 24 whole hours, in the clock
 /// [`mailrs_client::clock_format::current`] names, `current`'s own hour selected.
 /// A drop-down of whole hours, `hours` in order, on `current`. Hour 24 is
@@ -1687,11 +1461,7 @@ fn working_hours_words(hours: &WorkingHours) -> String {
 fn hour_dropdown(hours: &[u32], current: u32) -> gtk::DropDown {
     let labels: Vec<String> = hours
         .iter()
-        .map(|hour| {
-            mailrs_client::clock_format::time_text(
-                chrono::NaiveTime::from_hms_opt(hour % 24, 0, 0).unwrap_or_default(),
-            )
-        })
+        .map(|hour| mailrs_client::preferences::hours::hour_label(*hour))
         .collect();
     let refs: Vec<&str> = labels.iter().map(String::as_str).collect();
     let drop = gtk::DropDown::builder()
@@ -1701,40 +1471,6 @@ fn hour_dropdown(hours: &[u32], current: u32) -> gtk::DropDown {
     let at = hours.iter().position(|h| *h == current).unwrap_or(0);
     drop.set_selected(u32::try_from(at).unwrap_or(0));
     drop
-}
-
-/// The hours the working day may start at.
-fn start_hours() -> Vec<u32> {
-    (0..24).collect()
-}
-
-/// The hours the working day may end at: an hour after midnight at the
-/// earliest, and midnight at the day's end at the latest.
-fn end_hours() -> Vec<u32> {
-    (1..=24).collect()
-}
-
-/// `hours` starting at `hour`. An end at or before it moves to an hour
-/// after it, so the working day never runs backwards, which would shade
-/// the whole day.
-fn starting_at(mut hours: WorkingHours, hour: u32) -> WorkingHours {
-    let start = u16::try_from(hour.min(23) * 60).unwrap_or(0);
-    hours.start_minutes = start;
-    if hours.end_minutes <= start {
-        hours.end_minutes = start + 60;
-    }
-    hours
-}
-
-/// `hours` ending at `hour`. A start at or after it moves to an hour
-/// before it.
-fn ending_at(mut hours: WorkingHours, hour: u32) -> WorkingHours {
-    let end = u16::try_from(hour.clamp(1, 24) * 60).unwrap_or(24 * 60);
-    hours.end_minutes = end;
-    if hours.start_minutes >= end {
-        hours.start_minutes = end - 60;
-    }
-    hours
 }
 
 fn calendar_clock_row(
@@ -2004,17 +1740,15 @@ fn never_translate_row(app: &Rc<App>, settings: &Settings) -> adw::ExpanderRow {
     );
     row.add_css_class("preference-explanation");
     row.set_tooltip_text(Some(row.subtitle().as_str()));
-    let mut languages: Vec<_> = mailrs_client::translation::named_languages().collect();
-    languages.sort_by_key(|language| language.name());
-    for language in languages {
+    for language in mailrs_client::preferences::never_translate(settings) {
         let code = language.code;
         row.add_row(&switch(
             app,
-            &language.name(),
+            &language.name,
             None,
-            settings.never_translate.iter().any(|never| never == code),
+            language.never,
             move |never| Change::NeverTranslate {
-                language: code.to_string(),
+                language: code.clone(),
                 never,
             },
         ));
@@ -2102,107 +1836,4 @@ fn sync_combo<T: Copy + 'static>(
         }
     });
     row
-}
-
-/// The first line of a signature, for the row's subtitle.
-fn preview(signature: &str) -> String {
-    // An HTML signature shows its first line of text, not its first tag.
-    let text = match mailrs_client::compose::is_html_signature(signature) {
-        true => mailrs_client::compose::html_to_text(signature),
-        false => signature.to_string(),
-    };
-    text.lines()
-        .find(|l| !l.trim().is_empty())
-        .map_or_else(|| gettext("No signature"), |l| l.trim().to_string())
-}
-
-#[cfg(test)]
-mod tests {
-    use mailrs_domain::calendar::hours::WorkingHours;
-
-    use super::{amount_line, end_hours, ending_at, starting_at, state_line};
-
-    const GIB: u64 = 1 << 30;
-
-    fn space(used: u64, limit: u64) -> mailrs_sync::Storage {
-        mailrs_sync::Storage::new(used, limit, None).unwrap()
-    }
-
-    #[test]
-    fn the_amount_reads_used_of_limit() {
-        assert_eq!(
-            amount_line(space(2_254_857_830, 16_106_127_360)),
-            "2.1 GB of 15 GB"
-        );
-    }
-
-    #[test]
-    fn the_amount_keeps_a_tenth_above_ten_gigabytes() {
-        assert_eq!(
-            amount_line(space(143 * GIB / 10, 15 * GIB)),
-            "14.3 GB of 15 GB"
-        );
-    }
-
-    #[test]
-    fn the_amount_keeps_a_tenth_below_ten_gigabytes() {
-        assert_eq!(amount_line(space(5 * GIB, 5 * GIB)), "5.0 GB of 5.0 GB");
-    }
-
-    #[test]
-    fn a_row_with_room_says_only_the_amount() {
-        assert_eq!(
-            state_line(space(21 * GIB / 10, 30 * GIB)),
-            "2.1 GB of 30 GB"
-        );
-    }
-
-    #[test]
-    fn a_row_past_the_warning_says_nearly_full() {
-        assert_eq!(
-            state_line(space(143 * GIB / 10, 15 * GIB)),
-            "14.3 GB of 15 GB · Nearly full"
-        );
-    }
-
-    #[test]
-    fn a_full_row_says_full() {
-        assert_eq!(
-            state_line(space(5 * GIB, 5 * GIB)),
-            "5.0 GB of 5.0 GB · Full"
-        );
-    }
-
-    fn nine_to_six() -> WorkingHours {
-        WorkingHours::default()
-    }
-
-    #[test]
-    fn a_start_past_the_end_moves_the_end_an_hour_after_it() {
-        let hours = starting_at(nine_to_six(), 19);
-        assert_eq!((hours.start_minutes, hours.end_minutes), (19 * 60, 20 * 60));
-    }
-
-    #[test]
-    fn a_start_at_the_last_hour_ends_the_day_at_midnight() {
-        let hours = starting_at(nine_to_six(), 23);
-        assert_eq!((hours.start_minutes, hours.end_minutes), (23 * 60, 24 * 60));
-    }
-
-    #[test]
-    fn an_end_before_the_start_moves_the_start_an_hour_before_it() {
-        let hours = ending_at(nine_to_six(), 8);
-        assert_eq!((hours.start_minutes, hours.end_minutes), (7 * 60, 8 * 60));
-    }
-
-    #[test]
-    fn a_change_that_keeps_the_order_moves_nothing_else() {
-        let hours = ending_at(starting_at(nine_to_six(), 8), 17);
-        assert_eq!((hours.start_minutes, hours.end_minutes), (8 * 60, 17 * 60));
-    }
-
-    #[test]
-    fn the_day_can_end_at_midnight_and_not_at_its_first_hour() {
-        assert_eq!(end_hours(), (1..=24).collect::<Vec<u32>>());
-    }
 }

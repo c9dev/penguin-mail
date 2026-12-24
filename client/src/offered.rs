@@ -826,6 +826,19 @@ pub fn still_held_line(count: usize) -> String {
     )
 }
 
+/// What Remove Account asks before it goes ahead when calling the account's
+/// messages back left some behind; none when it can go ahead.
+pub fn left_behind_lines(left: &mailrs_sync::Left) -> Option<String> {
+    let mut lines = Vec::new();
+    if left.held > 0 {
+        lines.push(still_held_line(left.held));
+    }
+    if !left.unsaved.is_empty() {
+        lines.push(unsaved_line(&left.unsaved));
+    }
+    (!lines.is_empty()).then(|| lines.join("\n\n"))
+}
+
 /// What Remove Account's confirmation adds when `count` messages of the
 /// account have not been sent: the removal deletes their rows. `None` when
 /// none waits.

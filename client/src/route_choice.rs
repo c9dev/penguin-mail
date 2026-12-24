@@ -180,6 +180,31 @@ fn own_project_row(recommended: bool, saved: bool) -> RouteRow {
     }
 }
 
+/// What choosing a route does next.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RouteNext {
+    /// Opens the own Google project setup where the person left it.
+    Setup,
+    /// Opens the setup's last page with the project kept from before.
+    SavedProject,
+    /// Signs in through the browser at once.
+    Browser,
+    AppPassword,
+    OnlineAccounts,
+}
+
+/// What `route` leads to. The setup opens unless the environment names an
+/// own Google client, which wins over any the setup would make.
+pub fn after(route: Route, environment_client: bool) -> RouteNext {
+    match route {
+        Route::SavedProject => RouteNext::SavedProject,
+        Route::OwnProject if environment_client => RouteNext::Browser,
+        Route::OwnProject => RouteNext::Setup,
+        Route::Goa => RouteNext::OnlineAccounts,
+        Route::AppPassword => RouteNext::AppPassword,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -301,5 +326,14 @@ mod tests {
             "Want every Gmail feature? Your own Google project gives you all of them, free."
         );
         assert_eq!(title(), "Choose how Penguin Mail signs in to Gmail");
+    }
+
+    #[test]
+    fn the_own_project_route_opens_the_setup_unless_the_environment_names_a_client() {
+        assert_eq!(after(Route::OwnProject, false), RouteNext::Setup);
+        assert_eq!(after(Route::OwnProject, true), RouteNext::Browser);
+        assert_eq!(after(Route::SavedProject, true), RouteNext::SavedProject);
+        assert_eq!(after(Route::AppPassword, false), RouteNext::AppPassword);
+        assert_eq!(after(Route::Goa, false), RouteNext::OnlineAccounts);
     }
 }
