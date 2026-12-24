@@ -2363,9 +2363,10 @@ button.cts-nav.stack { padding-top: 6px; padding-bottom: 6px; }
 .cts-person { background: var(--view-bg-color); border-left: 1px solid var(--line-color); }
 .app-dark .cts-person { border-left-color: var(--line-color); }
 /* Every head in Contacts and Tasks centres its first line on the line
-   Mail's and the calendar's header bars use, 23 px below the top, and ends 6 px from the right where it holds the window's buttons, as
-   those do: the buttons stay put when you
-   switch views, whatever size the icon theme draws them. */
+   Mail's and the calendar's header bars use, 23 px below the top, and ends
+   6 px from the right where it holds the window's buttons, as those do: the
+   buttons stay put when you switch views, whatever size the icon theme
+   draws them. */
 .cts-controls { min-height: 32px; }
 /* libadwaita's own 5 px would make these 34 px, a pixel off the line. */
 .cts-controls > button, menubutton.tk-headbtn > button { padding-top: 4px; padding-bottom: 4px; }

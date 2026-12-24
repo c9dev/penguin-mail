@@ -582,6 +582,9 @@ pub struct ConversationView {
     /// The page's requests for pictures that have not arrived yet.
     held: RefCell<Vec<(Address, web::Request)>>,
     compact: Cell<bool>,
+    /// The bar's narrowest width with every button it would show while not
+    /// compact, without the window's buttons.
+    full_bar: Cell<i32>,
     detached: Cell<bool>,
     /// A loose message's window, which has no mailbox to act on.
     loose: Cell<bool>,
@@ -1031,6 +1034,7 @@ impl ConversationView {
             waiting: RefCell::new(Vec::new()),
             held: RefCell::new(Vec::new()),
             compact: Cell::new(false),
+            full_bar: Cell::new(0),
             detached: Cell::new(false),
             loose: Cell::new(false),
             tags: Cell::new(false),
@@ -1204,11 +1208,21 @@ impl ConversationView {
         arrow_of(&self.label_button)
     }
 
-    /// The narrowest the pane can go, its bar of buttons, without and
-    /// then with the window's buttons (`ui::header_least`). The message
-    /// itself reflows to any width.
+    /// The narrowest the pane can go with all its buttons, and then the
+    /// width of the window's buttons (`ui::header_least`). The bar sets it
+    /// while a message is open, which reflows to any width, and the page's
+    /// own words do while none is.
     pub fn least_width(&self) -> (i32, i32) {
-        crate::ui::header_least(&self.header)
+        let (bar, buttons) = crate::ui::header_least(&self.header);
+        // Compact, the bar still answers for all its buttons: the window
+        // would otherwise make room for the short bar and bring them back.
+        let bar = if self.compact.get() {
+            self.full_bar.get()
+        } else {
+            bar
+        };
+        let page = self.page.measure(gtk::Orientation::Horizontal, -1).0;
+        (bar.max(page - buttons), buttons)
     }
 
     /// Words the Labels button and its menu item for how the accounts in
@@ -2305,10 +2319,12 @@ impl ConversationView {
         self.follow_holds();
     }
 
-    /// On phone widths, secondary actions move into the "more" menu.
+    /// Where the whole bar does not fit, secondary actions move into the
+    /// "more" menu.
     pub fn set_compact(&self, compact: bool) {
-        self.compact.set(compact);
-        self.follow_holds();
+        if self.compact.replace(compact) != compact {
+            self.follow_holds();
+        }
     }
 
     /// Shows the header buttons for what the pane holds now.
@@ -2325,9 +2341,17 @@ impl ConversationView {
     /// Shows the header buttons `holds` calls for, and each capsule while
     /// it holds a button that shows.
     fn apply_toolbar(&self, holds: Holds) {
+        if self.compact.get() {
+            self.show_buttons(holds, false);
+            self.full_bar.set(crate::ui::header_least(&self.header).0);
+        }
+        self.show_buttons(holds, self.compact.get());
+    }
+
+    fn show_buttons(&self, holds: Holds, compact: bool) {
         let on = toolbar::On {
             holds,
-            compact: self.compact.get(),
+            compact,
             detached: self.detached.get(),
             tags: self.tags.get(),
         };
@@ -2709,6 +2733,20 @@ pub(crate) fn check_custom_theme_accent() {
         gtk::gdk::RGBA::parse(&theme.accent_text).unwrap(),
         gtk::gdk::RGBA::parse(style.accent_color().to_standalone_rgba(true).to_str()).unwrap()
     );
+}
+
+/// The window decides from this width whether the bar goes compact, so a
+/// compact bar that asked for less would come back in full at once.
+#[cfg(test)]
+pub(crate) fn check_compact_bar_asks_for_all_its_buttons() {
+    let view = ConversationView::new(|_| {});
+    view.apply_toolbar(Holds::Message);
+    let short = || crate::ui::header_least(&view.header).0;
+    let (full, asked) = (short(), view.least_width().0);
+    view.compact.set(true);
+    view.apply_toolbar(Holds::Message);
+    assert!(short() < full, "the compact bar is shorter");
+    assert_eq!(view.least_width().0, asked);
 }
 
 /// How soon after a redraw a page that crashes again stays as it is.
