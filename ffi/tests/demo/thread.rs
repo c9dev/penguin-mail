@@ -2097,8 +2097,8 @@ fn two_conversations_open_at_once_each_draw_their_own() {
                 .any(|s| matches!(s, Seen::Patch(a) if a.iter().any(|a| a.message_id == first)))
         });
         main.settle(&mut running, 1);
-        // Only the window's own message counts: a conversation the main pane
-        // held for two seconds is marked read, and that patch is its own.
+        // Only the window's own message counts: the conversation the main
+        // pane opened is marked read, and that patch is its own.
         assert!(
             !main
                 .log
@@ -2140,9 +2140,9 @@ fn two_conversations_open_at_once_each_draw_their_own() {
             "{mode:?}: the twin flipped"
         );
         main.settle(&mut running, 1);
-        // The main pane's own conversation is marked read two seconds after
-        // it opened, and that patch is its own: only the twin's toggle of
-        // `first` must stay out.
+        // The main pane's own conversation is marked read once it is open,
+        // and that patch is its own: only the twin's toggle of `first` must
+        // stay out.
         assert!(
             !main.log[main_before..].iter().any(|s| match s {
                 Seen::Patch(a) => a.iter().any(|a| a.message_id == first),
