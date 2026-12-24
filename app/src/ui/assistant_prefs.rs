@@ -9,6 +9,8 @@ use gtk::glib;
 use mailrs_ai::{ApiProvider, CliTool, Model, ModelList, ProviderConfig};
 
 use crate::app::App;
+use mailrs_client::preferences::ai as ai_page;
+use mailrs_client::preferences::ai::connections as conn;
 use mailrs_client::assistant::{self, ANTHROPIC_KEY, LOCAL_KEY};
 use mailrs_client::settings::{
     AiChange, AiProvider, AiSettings, Change, Choice, Feature, MAX_ROUNDS, MIN_ROUNDS, Use,
@@ -333,7 +335,7 @@ pub fn page(app: &Rc<App>, dialog: &adw::ToastOverlay) -> adw::PreferencesPage {
         Rc::clone(&refresh_api),
     ));
     page.add(&used_for);
-    page.add(&language_group(app, dialog, &ai));
+    page.add(&language_group(app, dialog));
 
     let reasoning = adw::PreferencesGroup::builder()
         .title(gettext("Reasoning"))
@@ -417,42 +419,24 @@ pub fn page(app: &Rc<App>, dialog: &adw::ToastOverlay) -> adw::PreferencesPage {
     page
 }
 
-fn language_group(
-    app: &Rc<App>,
-    dialog: &adw::ToastOverlay,
-    ai: &AiSettings,
-) -> adw::PreferencesGroup {
+fn language_group(app: &Rc<App>, dialog: &adw::ToastOverlay) -> adw::PreferencesGroup {
+    let choice = ai_page::language_choice(&app.settings());
     let group = adw::PreferencesGroup::builder()
-        .title(gettext("AI Language"))
-        .description(gettext(
-            "Language for assistant responses, summaries, and translations. Email replies \
-             and drafts follow the language of the correspondence unless you ask otherwise.",
-        ))
+        .title(choice.title.as_str())
+        .description(choice.description.as_str())
         .build();
-    let languages: Rc<Vec<_>> = Rc::new(mailrs_client::translation::target_languages().collect());
-    let mut labels = vec![gettext("Same as Interface")];
-    labels.extend(languages.iter().map(|language| language.name()));
-    labels.push(gettext("Other…"));
-    let other = labels.len() as u32 - 1;
-    let selected = if ai.language.is_empty() {
-        0
-    } else {
-        languages
-            .iter()
-            .position(|language| language.english == ai.language)
-            .map_or(other, |at| at as u32 + 1)
-    };
-    let choices: Vec<&str> = labels.iter().map(String::as_str).collect();
+    let labels: Vec<&str> = choice.labels.iter().map(String::as_str).collect();
+    let other = choice.other as u32;
     let pick = adw::ComboRow::builder()
-        .title(gettext("AI Language"))
-        .model(&gtk::StringList::new(&choices))
-        .selected(selected)
+        .title(choice.title.as_str())
+        .model(&gtk::StringList::new(&labels))
+        .selected(choice.selected as u32)
         .build();
     let custom = adw::EntryRow::builder()
-        .title(gettext("Language Name"))
-        .text(&ai.language)
+        .title(choice.name_title.as_str())
+        .text(&choice.name)
         .show_apply_button(true)
-        .visible(selected == other)
+        .visible(choice.shows_name)
         .build();
     let field = custom.clone();
     let weak = Rc::downgrade(app);
@@ -463,12 +447,11 @@ fn language_group(
             field.grab_focus();
             return;
         }
-        let name = selected
-            .checked_sub(1)
-            .and_then(|at| languages.get(at as usize))
-            .map_or("", |language| language.english);
-        if let Some(app) = weak.upgrade() {
-            app.change_settings(Change::Ai(AiChange::Language(name.into())));
+        if let Ok(Some(change)) =
+            ai_page::change(ai_page::key::LANGUAGE, ai_page::Value::Index(selected as usize))
+            && let Some(app) = weak.upgrade()
+        {
+            app.change_settings(change);
         }
     });
     custom.connect_changed(|row| row.remove_css_class("error"));
@@ -476,15 +459,21 @@ fn language_group(
     let toasts = dialog.downgrade();
     custom.connect_apply(move |row| {
         let Some(toasts) = toasts.upgrade() else { return };
-        let Some(name) = mailrs_client::assistant::language::normalize(&row.text()).filter(|name| !name.is_empty()) else {
-            row.add_css_class("error");
-            toasts.add_toast(crate::ui::toast(&gettext("Enter a language name of up to 80 characters, using letters, spaces, hyphens, apostrophes, or parentheses.")));
-            return;
-        };
-        row.remove_css_class("error");
-        row.set_text(&name);
-        if let Some(app) = weak.upgrade() {
-            app.change_settings(Change::Ai(AiChange::Language(name)));
+        match ai_page::change(ai_page::key::LANGUAGE_NAME, ai_page::Value::Text(row.text().into())) {
+            Ok(Some(change)) => {
+                row.remove_css_class("error");
+                if let Some(name) = ai_page::normalized_name(&row.text()) {
+                    row.set_text(&name);
+                }
+                if let Some(app) = weak.upgrade() {
+                    app.change_settings(change);
+                }
+            }
+            Ok(None) => {}
+            Err(why) => {
+                row.add_css_class("error");
+                toasts.add_toast(crate::ui::toast(&why));
+            }
         }
     });
     group.add(&pick);
@@ -505,7 +494,7 @@ fn always_allowed(app: &Rc<App>) -> adw::PreferencesGroup {
     let keys = app.settings().assistant_allowed_tools;
     group.set_visible(!keys.is_empty());
     for key in keys {
-        let (source, tool) = key.split_once('/').unwrap_or(("", key.as_str()));
+        let (source, tool) = ai_page::split_tool(&key);
         let row = adw::ActionRow::builder()
             .title(glib::markup_escape_text(tool))
             .subtitle(glib::markup_escape_text(source))
@@ -624,7 +613,7 @@ fn test_row(
         // person looks at a different one is how a working server gets
         // reported as broken.
         let ai = app.settings().ai;
-        let config = match typed.config(ai.clone(), connection, &test_model(&ai, connection)) {
+        let config = match conn::test_config(&ai, &typed.entered(), connection) {
             Ok(config) => config,
             Err(problem) => return toasts.add_toast(crate::ui::toast(&problem)),
         };
@@ -646,25 +635,6 @@ fn test_row(
         });
     });
     row
-}
-
-/// The model a connection's Test button asks: the one a feature already
-/// runs there, else the assistant's model for it.
-fn model_to_test(ai: &AiSettings, connection: AiProvider) -> String {
-    Feature::ALL
-        .into_iter()
-        .map(|feature| ai.resolved(feature))
-        .find(|(on, model)| *on == connection && !model.trim().is_empty())
-        .map(|(_, model)| model)
-        .unwrap_or_else(|| ai.model_on(connection).to_string())
-}
-
-/// The model name a Test asks with. A connection with none chosen yet is
-/// still worth testing, and listing models needs no name.
-fn test_model(ai: &AiSettings, connection: AiProvider) -> String {
-    Some(model_to_test(ai, connection))
-        .filter(|model| !model.trim().is_empty())
-        .unwrap_or_else(|| "list".to_string())
 }
 
 /// One feature under Used For: where it runs and on which model.
@@ -736,25 +706,12 @@ fn feature_row(app: &Rc<App>, ai: &AiSettings, feature: Feature, typed: &Typed) 
     let weak = Rc::downgrade(app);
     connection.connect_selected_notify(move |row| {
         let Some(app) = weak.upgrade() else { return };
-        let Some(choice) = choices.get(row.selected() as usize).cloned() else {
+        let ai = app.settings().ai;
+        let Some(change) = conn::choose_use(&ai, feature, row.selected() as usize) else {
             return;
         };
-        let ai = app.settings().ai;
-        let choice = match choice {
-            Use::SameAsAssistant => Use::SameAsAssistant,
-            Use::Model { connection, .. } => {
-                // Staying on a connection keeps the model already chosen
-                // there. Moving to another one starts from the assistant's
-                // model on it, which is a model that connection has.
-                let model = match ai.use_for(feature) {
-                    Use::Model {
-                        connection: was,
-                        model,
-                    } if was == connection => model,
-                    _ => ai.model_on(connection).to_string(),
-                };
-                Use::Model { connection, model }
-            }
+        let Change::Ai(AiChange::Use { choice, .. }) = &change else {
+            return;
         };
         let on = match &choice {
             Use::Model { connection, model } => {
@@ -765,7 +722,7 @@ fn feature_row(app: &Rc<App>, ai: &AiSettings, feature: Feature, typed: &Typed) 
         };
         picker.connection.set(on);
         model_row.set_visible(on != AiProvider::Off);
-        app.change_settings(Change::Ai(AiChange::Use { feature, choice }));
+        app.change_settings(change);
     });
     FeatureRow {
         feature,
@@ -792,64 +749,27 @@ struct Typed {
 }
 
 impl Typed {
+    /// What the dialog shows, for the shared rules to write over the saved
+    /// settings.
+    fn entered(&self) -> conn::Entered {
+        conn::Entered {
+            base_url: self.base_url.text().to_string(),
+            local_key: self.local_key.text().to_string(),
+            anthropic_key: self.anthropic_key.text().to_string(),
+            api_provider: Some(self.api_provider.selected() as usize),
+            api_key: self.api_key.text().to_string(),
+        }
+    }
+
     /// A connection with whatever is on screen written over the saved
-    /// settings, ready to talk to `model`. It goes through
-    /// `assistant::model_for` like every feature does, as the assistant on
-    /// a copy of the settings, so testing a connection builds the same
-    /// thing using it would.
+    /// settings, ready to talk to `model`.
     fn config(
         &self,
-        mut ai: AiSettings,
+        ai: AiSettings,
         connection: AiProvider,
         model: &str,
     ) -> Result<ProviderConfig, String> {
-        // The provider shown, which the model below belongs to.
-        let provider = ApiProvider::ALL
-            .get(self.api_provider.selected() as usize)
-            .copied()
-            .unwrap_or(ai.api_provider);
-        ai.api_provider = provider;
-        ai.set_use(
-            Feature::Assistant,
-            Use::Model {
-                connection,
-                model: model.to_string(),
-            },
-        );
-        let address = self.base_url.text().trim().to_string();
-        if !address.is_empty() {
-            ai.base_url = address;
-        }
-        // A key typed and not applied is still in its field: one that
-        // reached the keyring clears it.
-        let typed_key = match connection {
-            AiProvider::Local => self.local_key.text().trim().to_string(),
-            AiProvider::Anthropic => self.anthropic_key.text().trim().to_string(),
-            AiProvider::Api => self.api_key.text().trim().to_string(),
-            _ => String::new(),
-        };
-        if connection == AiProvider::Api && !typed_key.is_empty() {
-            return Ok(ProviderConfig::Api {
-                provider,
-                api_key: typed_key,
-                model: model.trim().to_string(),
-            });
-        }
-        if connection == AiProvider::Anthropic && !typed_key.is_empty() {
-            // `model_for` refuses for want of a saved key before it could
-            // be told about this one, so this answers in its place.
-            return Ok(ProviderConfig::Anthropic {
-                api_key: typed_key,
-                model: model.trim().to_string(),
-            });
-        }
-        let mut config = assistant::model_for(&ai, Feature::Assistant)?;
-        if let ProviderConfig::OpenAiCompatible { api_key, .. } = &mut config
-            && !typed_key.is_empty()
-        {
-            *api_key = Some(typed_key);
-        }
-        Ok(config)
+        conn::config(&ai, &self.entered(), connection, model)
     }
 
     /// The same, with a model name standing in, for asking a server what
@@ -1016,7 +936,7 @@ fn fill_popover(
         let listed = match found {
             Ok(listed) => listed,
             Err(err) => {
-                note.set_label(&sentence(&err));
+                note.set_label(&conn::sentence(&err));
                 note.set_visible(true);
                 return;
             }
@@ -1118,17 +1038,6 @@ fn matches_query(row: &gtk::ListBoxRow, query: &str) -> bool {
     };
     let text = format!("{} {}", row.title(), row.subtitle().unwrap_or_default()).to_lowercase();
     query.split_whitespace().all(|word| text.contains(word))
-}
-
-/// An error as a sentence, since the errors start in lower case.
-fn sentence(err: &anyhow::Error) -> String {
-    let text = err.to_string();
-    let mut chars = text.chars();
-    let start: String = match chars.next() {
-        Some(first) => first.to_uppercase().collect(),
-        None => return text,
-    };
-    format!("{start}{}.", chars.as_str().trim_end_matches('.'))
 }
 
 /// Servers, coding-agent CLIs and API keys found on this computer, each with a Use button

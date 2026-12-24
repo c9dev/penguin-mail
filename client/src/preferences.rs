@@ -1,5 +1,7 @@
 //! What the Preferences pages show, as rows a window draws.
 
+pub mod ai;
+
 /// One row of a pane.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Row {

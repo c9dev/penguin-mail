@@ -5,11 +5,15 @@ pub mod chat;
 pub mod external;
 mod host;
 pub mod language;
+pub mod links;
+pub mod models;
 mod prompt;
 pub mod reading;
+pub mod relay;
 pub mod run;
 pub mod sources;
 pub mod turn;
+pub mod words;
 pub mod writing;
 
 use std::collections::HashMap;
