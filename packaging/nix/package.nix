@@ -43,6 +43,7 @@ rustPlatform.buildRustPackage {
         (root + /vendor)
         (root + /scripts/stage.sh)
         (root + /packaging/apt/penguin-mail-archive-keyring.gpg)
+        (root + /macos/App/edition)
       ]
       ++ map (member: root + "/${member}") manifest.workspace.members
     );
