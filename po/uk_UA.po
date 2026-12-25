@@ -17549,7 +17549,7 @@ msgstr "Ця розмова"
 msgid "That account is gone."
 msgstr "Цей обліковий запис не під'єднано."
 
-#: ffi/src/setup.rs:601
+#: ffi/src/setup.rs:602
 #, fuzzy
 msgid "Session"
 msgstr "URL сеансу"

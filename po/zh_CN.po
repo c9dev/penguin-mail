@@ -16613,7 +16613,7 @@ msgstr "这个对话"
 msgid "That account is gone."
 msgstr "此账号尚未连接。"
 
-#: ffi/src/setup.rs:601
+#: ffi/src/setup.rs:602
 #, fuzzy
 msgid "Session"
 msgstr "会话网址"

@@ -17349,7 +17349,7 @@ msgstr "Percakapan ini"
 msgid "That account is gone."
 msgstr "Akun tersebut tidak terhubung."
 
-#: ffi/src/setup.rs:601
+#: ffi/src/setup.rs:602
 #, fuzzy
 msgid "Session"
 msgstr "URL Sesi"

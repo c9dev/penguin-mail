@@ -17279,7 +17279,7 @@ msgstr "Bu yazışma"
 msgid "That account is gone."
 msgstr "Bu hesap bağlı değil."
 
-#: ffi/src/setup.rs:601
+#: ffi/src/setup.rs:602
 #, fuzzy
 msgid "Session"
 msgstr "Oturum URL'si"

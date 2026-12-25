@@ -16621,7 +16621,7 @@ msgstr "這個對話"
 msgid "That account is gone."
 msgstr "此帳號尚未連線。"
 
-#: ffi/src/setup.rs:601
+#: ffi/src/setup.rs:602
 #, fuzzy
 msgid "Session"
 msgstr "工作階段網址"

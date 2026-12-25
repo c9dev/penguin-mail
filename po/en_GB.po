@@ -15788,7 +15788,7 @@ msgstr "This conversation has no draft."
 msgid "That account is gone."
 msgstr "That account is gone."
 
-#: ffi/src/setup.rs:601
+#: ffi/src/setup.rs:602
 msgid "Session"
 msgstr "Session"
 

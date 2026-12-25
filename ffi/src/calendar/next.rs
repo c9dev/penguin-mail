@@ -5,6 +5,7 @@
 //! calendars show or what color they are read it again.
 
 use std::rc::{Rc, Weak};
+#[cfg(feature = "fake")]
 use std::sync::Arc;
 
 use mailrs_client::calendar::core_calendar::CoreCalendar;

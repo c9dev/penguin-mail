@@ -16398,7 +16398,7 @@ msgstr ""
 msgid "That account is gone."
 msgstr ""
 
-#: ffi/src/setup.rs:601
+#: ffi/src/setup.rs:602
 msgid "Session"
 msgstr ""
 

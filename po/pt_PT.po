@@ -17385,7 +17385,7 @@ msgstr "Esta conversa não tem rascunho."
 msgid "That account is gone."
 msgstr "Essa conta já não existe."
 
-#: ffi/src/setup.rs:601
+#: ffi/src/setup.rs:602
 msgid "Session"
 msgstr "Sessão"
 

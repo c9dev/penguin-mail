@@ -416,6 +416,7 @@ pub(crate) struct OpenSetup {
     sink: Arc<dyn SetupSink>,
     asking: Asking,
     microsoft: bool,
+    #[cfg_attr(not(feature = "fake"), allow(dead_code))]
     hold: Option<Holding>,
     again: RefCell<Option<Account>>,
     /// What the JMAP account signing in again kept from before.

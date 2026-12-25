@@ -17036,7 +17036,7 @@ msgstr "このスレッド"
 msgid "That account is gone."
 msgstr "そのアカウントは接続されていません。"
 
-#: ffi/src/setup.rs:601
+#: ffi/src/setup.rs:602
 #, fuzzy
 msgid "Session"
 msgstr "セッション URL"

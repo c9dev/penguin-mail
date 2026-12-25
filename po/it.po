@@ -17438,7 +17438,7 @@ msgstr "Questa conversazione"
 msgid "That account is gone."
 msgstr "Quell'account non è connesso."
 
-#: ffi/src/setup.rs:601
+#: ffi/src/setup.rs:602
 #, fuzzy
 msgid "Session"
 msgstr "URL della sessione"
