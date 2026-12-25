@@ -15,6 +15,8 @@ mod common;
 
 mod account_menu;
 mod actions;
+mod ai_settings;
+mod assistant;
 mod body;
 mod calendar;
 mod calendar_changes;
@@ -63,3 +65,4 @@ mod templates;
 mod thread;
 mod wake;
 mod welcome;
+mod writing;

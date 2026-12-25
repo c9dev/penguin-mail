@@ -146,6 +146,10 @@ pub(crate) struct Owned {
     pub(crate) lists: RefCell<HashMap<u64, Rc<OpenList>>>,
     /// The conversations Swift has open, by their handle's key.
     pub(crate) threads: RefCell<HashMap<u64, Rc<OpenConversation>>>,
+    /// The assistants Swift has open, by their handle's key.
+    pub(crate) assistants: RefCell<HashMap<u64, Rc<crate::assistant::OpenAssistant>>>,
+    /// The standing socket outside AI apps reach the tools through.
+    pub(crate) outside: crate::relay::Outside,
     /// This owner, for work that outlives the call that starts it.
     pub(crate) me: RefCell<std::rc::Weak<Owned>>,
     /// The Add Account sheets Swift has open, by their handle's key.
@@ -323,6 +327,8 @@ impl Owned {
             tasks,
             lists: RefCell::default(),
             threads: RefCell::default(),
+            assistants: RefCell::default(),
+            outside: crate::relay::Outside::new(),
             me: RefCell::default(),
             setups: RefCell::default(),
             settings_open: RefCell::default(),
@@ -558,7 +564,11 @@ impl Owned {
     /// windows), and `ContactsNeedPermission` for each account Google
     /// refused.
     pub(crate) fn change_settings(&self, change: mailrs_client::settings::Change) -> Effects {
+        let outside = matches!(change, mailrs_client::settings::Change::McpServer(_));
         let effects = self.settings.change(change);
+        if outside {
+            self.sync_outside();
+        }
         let books = effects.address_books().clone();
         if effects.is_empty() && !books.read && books.forget.is_empty() {
             return effects;
@@ -757,6 +767,7 @@ impl Owner {
                 owned.start_contacts();
                 owned.start_unread();
                 owned.start_update_checks();
+                owned.start_outside();
                 owned.carry_saved_settings();
                 pool.run_until(async {
                     while let Ok(command) = inbox.recv().await {
@@ -775,6 +786,9 @@ impl Owner {
                 // stop, since nothing else would stop a stdio server. The
                 // turn's own future is dropped below, never awaited: a model
                 // that never answers must not hold the quit.
+                for open in owned.assistants.borrow().values() {
+                    open.close_for_quit();
+                }
                 mailrs_client::assistant::sources::mcp::registry().stop_all();
                 // The jobs still running go first, so their callers hear
                 // Closed, and the core, its folder and its sync lock go

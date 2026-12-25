@@ -15,6 +15,7 @@ mod about;
 mod account_menu;
 mod accounts;
 mod actions;
+mod assistant;
 mod autosave;
 mod body;
 mod calendar;
@@ -45,6 +46,7 @@ mod protection_settings;
 mod pull;
 mod queued;
 mod recipients;
+mod relay;
 mod seasonal;
 mod settings;
 mod setup;
@@ -73,6 +75,12 @@ pub use accounts::{
 pub use actions::{
     ActOutcome, CallOffKind, CommandId, CommandState, MailCommand, PresetData, QuestionData,
     RowButtonKind,
+};
+pub use assistant::{
+    AnalysisKind, AssistantChange, AssistantHandle, AssistantMenuData, AssistantSink,
+    AssistantState, AssistantWords, AttachmentChipData, BlockData, CardData, ItemData,
+    ModelMenuData, ModelRowData, OnScreenData, OpenConversationData, RowData, SpanData,
+    StarterData, StarterKind, ToolStateData, ToolSwitchData, TurnData, TurnMarkData, VerdictData,
 };
 pub use autosave::{AutosaveState, CloseQuestionData};
 pub use body::{
@@ -183,6 +191,7 @@ pub use recipients::{
     ChipData, MoveData, OfferEndData, OfferTimes, RecipientField, RecipientSuggestion,
     SaveOfferData, SavedData,
 };
+pub use relay::{is_mcp_relay, run_mcp_relay};
 pub use seasonal::{
     HolidayKind, HolidayTileData, HolidaysData, SeasonAccentData, SeasonClip, SeasonCornerData,
     SeasonData, SeasonFrame, SeasonGreetingData, SeasonMatrix, SeasonRect, SeasonScene,
