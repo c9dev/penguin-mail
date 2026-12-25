@@ -110,6 +110,11 @@ pub struct Words {
     pub read: String,
 }
 
+/// The words for actions in `mailbox`, on rows marked `marks`.
+pub fn words(mailbox: Option<&Mailbox>, marks: Marks) -> Words {
+    words_in(mailbox.and_then(Mailbox::folder), marks)
+}
+
 /// The words for actions in `folder`, on rows marked `marks`.
 pub fn words_in(folder: Option<Folder>, marks: Marks) -> Words {
     Words {
@@ -339,6 +344,46 @@ mod tests {
             false,
         );
         assert!(OUTBOX.iter().all(|name| !on(&super::table(&inbox), name)));
+    }
+
+    #[test]
+    fn junk_in_junk_reads_not_junk() {
+        let in_junk = Mailbox::Folder {
+            account_id: Some(1),
+            folder: Folder::Junk,
+        };
+        assert_eq!(words(Some(&in_junk), Marks::default()).junk, "Not Junk");
+        let inbox = Mailbox::Unified(Standard::Inbox);
+        assert_eq!(words(Some(&inbox), Marks::default()).junk, "Junk");
+    }
+
+    #[test]
+    fn trash_in_trash_deletes_forever() {
+        let trash = folder(Folder::Trash);
+        assert_eq!(
+            words(Some(&trash), Marks::default()).trash,
+            "Delete Forever"
+        );
+        let inbox = Mailbox::Unified(Standard::Inbox);
+        assert_eq!(words(Some(&inbox), Marks::default()).trash, "Move to Trash");
+    }
+
+    #[test]
+    fn the_marks_turn_the_words_over() {
+        let inbox = Mailbox::Unified(Standard::Inbox);
+        let off = words(Some(&inbox), Marks::default());
+        assert_eq!((off.mute.as_str(), off.flag.as_str()), ("Mute", "Flag"));
+        assert_eq!(off.read, "Mark as Unread");
+        let on = words(
+            Some(&inbox),
+            Marks {
+                muted: true,
+                flagged: true,
+                unread: true,
+            },
+        );
+        assert_eq!((on.mute.as_str(), on.flag.as_str()), ("Unmute", "Unflag"));
+        assert_eq!(on.read, "Mark as Read");
     }
 
     #[test]

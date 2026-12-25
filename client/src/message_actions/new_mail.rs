@@ -109,6 +109,10 @@ impl<H: Host> NewMail<H> {
         })
     }
 
+    pub fn host(&self) -> &H {
+        &self.host
+    }
+
     /// Whether any action takes new mail at all, before the store is
     /// read for one.
     fn any_wanted(&self) -> bool {

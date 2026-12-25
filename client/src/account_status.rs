@@ -69,6 +69,22 @@ pub fn status(account: &Account) -> Option<Status> {
     Some(Status { kind, line })
 }
 
+/// What a banner's button does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Fix {
+    SignInAgain,
+    ReviewCertificate,
+}
+
+/// A banner over the mail list.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Banner {
+    pub account: AccountId,
+    pub title: String,
+    pub button: String,
+    pub fix: Fix,
+}
+
 /// What the store knows of how each account signs in, which the sign-in
 /// banner needs.
 #[derive(Debug, Clone, Default)]
@@ -95,10 +111,49 @@ pub fn read_facts(conn: &Connection) -> mailrs_store::Result<SignInFacts> {
     })
 }
 
+/// The banners to show: one for the first account that needs to sign in
+/// again and does not read through Online Accounts (whose own banner
+/// says what that needs), then one for each account that waits on a
+/// certificate review.
+pub fn banners(accounts: &[Account], facts: &SignInFacts) -> Vec<Banner> {
+    let mut shown = Vec::new();
+    let reauth = accounts.iter().find(|account| {
+        account.state == AccountState::NeedsReauth
+            && !facts
+                .google
+                .get(&account.id)
+                .is_some_and(GmailSignIn::on_online_accounts)
+    });
+    if let Some(account) = reauth {
+        shown.push(Banner {
+            account: account.id,
+            title: crate::add_account::sign_in_again_banner(
+                &account.email,
+                facts.through_browser.contains(&account.id),
+            ),
+            button: gettext("Sign In"),
+            fix: Fix::SignInAgain,
+        });
+    }
+    for account in accounts
+        .iter()
+        .filter(|account| account.state == AccountState::NeedsCertificate)
+    {
+        shown.push(Banner {
+            account: account.id,
+            title: crate::certificate::banner_title(&account.email),
+            button: gettext("Review Certificate"),
+            fix: Fix::ReviewCertificate,
+        });
+    }
+    shown
+}
+
 #[cfg(test)]
 mod tests {
+    use std::collections::{HashMap, HashSet};
 
-    use mailrs_domain::{Account, AccountState, Provider};
+    use mailrs_domain::{Account, AccountState, GmailSignIn, Provider};
 
     use super::*;
 
@@ -183,5 +238,71 @@ mod tests {
             kind(AccountState::Bootstrapping),
             Some(StatusKind::Downloading)
         );
+    }
+
+    #[test]
+    fn a_reauth_banner_names_the_first_account_that_needs_it() {
+        let accounts = [
+            account(1, "fine@example.org", AccountState::Ok),
+            account(2, "first@example.org", AccountState::NeedsReauth),
+            account(3, "second@example.org", AccountState::NeedsReauth),
+        ];
+        let shown = banners(&accounts, &SignInFacts::default());
+        assert_eq!(shown.len(), 1);
+        assert_eq!(shown[0].account, 2);
+        assert_eq!(shown[0].fix, Fix::SignInAgain);
+        assert_eq!(shown[0].button, "Sign In");
+        assert_eq!(
+            shown[0].title,
+            "Sign in again to keep first@example.org syncing"
+        );
+    }
+
+    #[test]
+    fn an_account_on_online_accounts_gets_no_sign_in_banner() {
+        let accounts = [account(7, "me@gmail.com", AccountState::NeedsReauth)];
+        let facts = SignInFacts {
+            google: HashMap::from([(
+                7,
+                GmailSignIn::OnlineAccounts {
+                    goa_id: "account_1".into(),
+                },
+            )]),
+            through_browser: HashSet::new(),
+        };
+        assert!(banners(&accounts, &facts).is_empty());
+    }
+
+    #[test]
+    fn a_jmap_account_that_signed_in_through_the_browser_is_told_to_use_it() {
+        let accounts = [account(4, "me@fastmail.example", AccountState::NeedsReauth)];
+        let facts = SignInFacts {
+            google: HashMap::new(),
+            through_browser: HashSet::from([4]),
+        };
+        assert_eq!(
+            banners(&accounts, &facts)[0].title,
+            "Sign in again through the browser to keep me@fastmail.example syncing"
+        );
+    }
+
+    #[test]
+    fn each_account_waiting_on_a_certificate_gets_a_banner() {
+        let accounts = [
+            account(1, "a@example.org", AccountState::NeedsCertificate),
+            account(2, "b@example.org", AccountState::NeedsReauth),
+            account(3, "c@example.org", AccountState::NeedsCertificate),
+        ];
+        let shown = banners(&accounts, &SignInFacts::default());
+        let fixes: Vec<_> = shown.iter().map(|b| (b.account, b.fix)).collect();
+        assert_eq!(
+            fixes,
+            vec![
+                (2, Fix::SignInAgain),
+                (1, Fix::ReviewCertificate),
+                (3, Fix::ReviewCertificate)
+            ]
+        );
+        assert_eq!(shown[1].button, "Review Certificate");
     }
 }

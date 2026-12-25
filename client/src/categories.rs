@@ -2,9 +2,13 @@
 //! windows use: what a tab's badge and spoken name say, which tabs a bar
 //! has, and what the toast says once a sender's mail moved.
 
+use std::collections::HashMap;
+
 use mailrs_domain::Category;
 use mailrs_domain::translate::{fill, fill_plural, gettext, with_reason};
 use mailrs_sync::Permitted;
+
+use crate::offered::InboxBar;
 
 /// The badge on a chip's corner: nothing with nothing unread, the count
 /// up to 99, and "99+" past that, since a longer number would spill off
@@ -28,6 +32,34 @@ pub fn spoken(category: Category, unread: i64) -> String {
         unread as usize,
         &[("name", &category.name()), ("count", &unread.to_string())],
     )
+}
+
+/// One tab of the switcher over the inbox.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Chip {
+    pub category: Category,
+    pub title: String,
+    pub spoken: String,
+    pub badge: String,
+}
+
+/// The tabs `bar` has, in order, with what each says for `unread`.
+pub fn chips(bar: InboxBar, unread: &HashMap<Category, i64>) -> Vec<Chip> {
+    let set: &[Category] = match bar {
+        InboxBar::Categories => &Category::ALL,
+        InboxBar::Focus => &Category::FOCUS,
+    };
+    set.iter()
+        .map(|category| {
+            let count = unread.get(category).copied().unwrap_or(0);
+            Chip {
+                category: *category,
+                title: category.name(),
+                spoken: spoken(*category, count),
+                badge: badge(count),
+            }
+        })
+        .collect()
 }
 
 /// What Categorize Sender says once it ran.
@@ -115,6 +147,20 @@ mod tests {
     #[test]
     fn a_chip_past_the_badge_still_says_the_whole_count() {
         assert_eq!(spoken(Category::Promotions, 150), "Promotions, 150 unread");
+    }
+
+    #[test]
+    fn gmails_bar_has_five_tabs_and_focused_inbox_two() {
+        let unread = HashMap::from([(Category::Primary, 6), (Category::Promotions, 150)]);
+        let gmail = chips(InboxBar::Categories, &unread);
+        let names: Vec<&str> = gmail.iter().map(|c| c.title.as_str()).collect();
+        assert_eq!(names, ["All", "Primary", "Updates", "Promotions", "Social"]);
+        assert_eq!(gmail[1].badge, "6");
+        assert_eq!(gmail[3].badge, "99+");
+        assert_eq!(gmail[3].spoken, "Promotions, 150 unread");
+        let focus = chips(InboxBar::Focus, &HashMap::new());
+        assert_eq!(focus.len(), 2);
+        assert_eq!(focus[0].category, Category::Focused);
     }
 
     #[test]
