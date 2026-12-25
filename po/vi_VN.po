@@ -10284,18 +10284,16 @@ msgid_plural "Could not save {count} people to contacts in {account}"
 msgstr[0] "Không thể lưu {count} người vào danh bạ của {account}"
 
 #: client/src/contacts/commands.rs:104
-#, fuzzy
 msgid "New Contact"
 msgstr "Liên hệ mới"
 
 #: client/src/contacts/commands.rs:111
-#, fuzzy
 msgid "Edit Card"
-msgstr "Sửa thư nháp"
+msgstr "Sửa thẻ"
 
 #: client/src/contacts/commands.rs:155
 msgid "Find"
-msgstr ""
+msgstr "Tìm"
 
 #: client/src/contacts/form.rs:170
 msgid "Enter a name or an email address."
@@ -10611,10 +10609,9 @@ msgid "Contacts are off for {account}."
 msgstr "Danh bạ của {account} đã tắt."
 
 #: client/src/contacts/lists.rs:647
-#, fuzzy
 msgid "{count} contact selected"
 msgid_plural "{count} contacts selected"
-msgstr[0] "Đã chọn {count}"
+msgstr[0] "Đã chọn {count} liên hệ"
 
 #: client/src/contacts/lists.rs:668
 msgid "Turn Off Contacts?"
@@ -11074,9 +11071,8 @@ msgid "{label}, on this mail"
 msgstr "{label}, trên thư này"
 
 #: client/src/filing/picker.rs:66
-#, fuzzy
 msgid "{label}, on some of this mail"
-msgstr "{label}, trên thư này"
+msgstr "{label}, trên một số thư trong đây"
 
 #: client/src/filing/picker.rs:362
 msgid "Select mail from one account to tag it."
@@ -11409,9 +11405,8 @@ msgid "Proposed a new time"
 msgstr "Đã đề xuất thời gian mới"
 
 #: client/src/invitation/answers.rs:202
-#, fuzzy
 msgid "This event has no time to move"
-msgstr "Thư này không có người gửi để ghi nhớ."
+msgstr "Sự kiện này không có giờ để dời"
 
 #: client/src/invitation/answers.rs:243
 msgid "Nothing in this file can be added, since its events have no start time"
@@ -11541,9 +11536,8 @@ msgid "{name} proposed this time"
 msgstr "{name} đã đề xuất thời gian này"
 
 #: client/src/invitation/card.rs:580
-#, fuzzy
 msgid "{name}: {said}"
-msgstr "{name}, {address}"
+msgstr "{name}: {said}"
 
 #: client/src/invitation/strip.rs:63
 msgid "Your morning"
@@ -13371,7 +13365,7 @@ msgstr ""
 #: client/src/preferences/ai/connections.rs:193
 msgid ""
 "Could not keep the key in the keychain ({reason}). It works until you quit."
-msgstr ""
+msgstr "Không thể giữ khóa trong chuỗi khóa ({reason}). Khóa vẫn dùng được cho đến khi bạn thoát."
 
 #: client/src/preferences/ai/mcp.rs:49
 msgid "Starts when the assistant needs it"
@@ -13526,13 +13520,12 @@ msgid "{time}, {days}"
 msgstr "{time}, {days}"
 
 #: client/src/preferences/pane.rs:648
-#, fuzzy
 msgid "Menu Bar Icon"
-msgstr "Biểu tượng trên thanh trên cùng"
+msgstr "Biểu tượng trên thanh menu"
 
 #: client/src/preferences/pane.rs:649
 msgid "Shows unread mail and the next event"
-msgstr ""
+msgstr "Hiển thị thư chưa đọc và sự kiện tiếp theo"
 
 #: client/src/preferences/protection.rs:45
 msgid ""
@@ -13558,9 +13551,8 @@ msgid "Holidays"
 msgstr "Các dịp lễ"
 
 #: client/src/preferences/search.rs:101
-#, fuzzy
 msgid "Start at Login"
-msgstr "Khởi động trong khay hệ thống khi đăng nhập"
+msgstr "Khởi động khi đăng nhập"
 
 #: client/src/preferences/search.rs:114
 msgid "Rules"
@@ -16552,21 +16544,18 @@ msgid "the plan would type something other than the address"
 msgstr "kế hoạch sẽ nhập nội dung khác ngoài địa chỉ"
 
 #: client/src/update/mac_install.rs:100
-#, fuzzy
 msgid "This release has no app for this Mac."
-msgstr "Máy chủ không có hộp thư cho thao tác này."
+msgstr "Bản phát hành này không có ứng dụng cho máy Mac này."
 
 #: client/src/update/mac_install.rs:105
-#, fuzzy
 msgid ""
 "Penguin Mail cannot change the folder it is in. Download the release from "
 "its page instead."
-msgstr "Penguin Mail không thể đổi danh sách lịch của máy chủ JMAP."
+msgstr "Penguin Mail không thể thay đổi thư mục đang chứa nó. Hãy tải bản phát hành từ trang của bản đó."
 
 #: client/src/update/mac_install.rs:335
-#, fuzzy
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
-msgstr "Tổ chức của bạn không cho phép Penguin Mail dùng lịch này."
+msgstr "Bản tải về không chứa Penguin Mail chạy được trên máy Mac này."
 
 #: client/src/update/mod.rs:137
 msgid "Penguin Mail {version} is up to date"
@@ -16628,12 +16617,11 @@ msgstr "Cập nhật lên {version} thất bại"
 msgid ""
 "The update to {version} failed after it had changed how your mail is stored. "
 "Some of what it saved may not show until {version} is installed again."
-msgstr ""
+msgstr "Cập nhật lên {version} thất bại sau khi đã thay đổi cách lưu thư của bạn. Một số nội dung bản đó đã lưu có thể không hiện cho đến khi {version} được cài lại."
 
 #: client/src/update/mod.rs:269
-#, fuzzy
 msgid "Go Back to {version}"
-msgstr "Cập nhật lên {version} thất bại"
+msgstr "Quay lại {version}"
 
 #: client/src/update/mod.rs:274
 msgid "Penguin Mail {version} is available"
@@ -16921,69 +16909,60 @@ msgid "Is flagged"
 msgstr "Có cờ"
 
 #: ffi/src/calendar/spaces.rs:338
-#, fuzzy
 msgid "Go to Date…"
-msgstr "Đi tới ngày"
+msgstr "Đi tới ngày…"
 
 #: ffi/src/categories.rs:169
-#, fuzzy
 msgid "Allow Categorize Sender"
-msgstr "Phân loại người gửi"
+msgstr "Cho phép phân loại người gửi"
 
 #: ffi/src/commands.rs:200
 msgid "Make Text Bigger"
-msgstr ""
+msgstr "Phóng to chữ"
 
 #: ffi/src/commands.rs:201
 msgid "Make Text Smaller"
-msgstr ""
+msgstr "Thu nhỏ chữ"
 
 #: ffi/src/commands.rs:202
-#, fuzzy
 msgid "Normal Text Size"
 msgstr "Cỡ chữ bình thường"
 
 #: ffi/src/drafts.rs:57
-#, fuzzy
 msgid "This conversation has no draft."
-msgstr "Cuộc hội thoại này"
+msgstr "Cuộc hội thoại này không có thư nháp."
 
 #: ffi/src/settings/servers.rs:110
-#, fuzzy
 msgid "That account is gone."
-msgstr "Tài khoản đó chưa kết nối."
+msgstr "Tài khoản đó không còn nữa."
 
 #: ffi/src/setup.rs:602
-#, fuzzy
 msgid "Session"
-msgstr "URL phiên"
+msgstr "Phiên"
 
 #: ffi/src/templates.rs:152
-#, fuzzy
 msgid "That template is gone."
-msgstr "Đã lưu mẫu thư"
+msgstr "Mẫu thư đó không còn nữa."
 
 #: ffi/src/update.rs:156
 msgid "Homebrew updates this copy"
-msgstr ""
+msgstr "Homebrew cập nhật bản này"
 
 #: ffi/src/update.rs:213
-#, fuzzy
 msgid "The new version could not take over, so this one stays."
-msgstr "Máy chủ không nhận các quy tắc."
+msgstr "Phiên bản mới không thể tiếp quản nên phiên bản này được giữ lại."
 
 #: ffi/src/update.rs:293
-#, fuzzy
 msgid "Penguin Mail restarts once your mail is sent"
-msgstr "Danh sách của Penguin Mail"
+msgstr "Penguin Mail sẽ khởi động lại sau khi thư của bạn được gửi"
 
 #: ffi/src/update.rs:296
 msgid "Finish or close the open form first, then restart"
-msgstr ""
+msgstr "Hãy hoàn tất hoặc đóng biểu mẫu đang mở trước, rồi khởi động lại"
 
 #: ffi/src/update.rs:355
 msgid "Click to see it and install it."
-msgstr ""
+msgstr "Nhấp để xem và cài đặt."
 
 #: sync/src/account/outbox.rs:111
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."

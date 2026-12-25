@@ -10321,18 +10321,16 @@ msgid_plural "Could not save {count} people to contacts in {account}"
 msgstr[0] "{count} 人を {account} の連絡先に保存できませんでした"
 
 #: client/src/contacts/commands.rs:104
-#, fuzzy
 msgid "New Contact"
 msgstr "新しい連絡先"
 
 #: client/src/contacts/commands.rs:111
-#, fuzzy
 msgid "Edit Card"
-msgstr "下書きを編集"
+msgstr "カードを編集"
 
 #: client/src/contacts/commands.rs:155
 msgid "Find"
-msgstr ""
+msgstr "検索"
 
 #: client/src/contacts/form.rs:170
 msgid "Enter a name or an email address."
@@ -10651,10 +10649,9 @@ msgid "Contacts are off for {account}."
 msgstr "{account} の連絡先はオフです。"
 
 #: client/src/contacts/lists.rs:647
-#, fuzzy
 msgid "{count} contact selected"
 msgid_plural "{count} contacts selected"
-msgstr[0] "{count} 件選択中"
+msgstr[0] "{count} 件の連絡先を選択中"
 
 #: client/src/contacts/lists.rs:668
 msgid "Turn Off Contacts?"
@@ -11117,9 +11114,8 @@ msgid "{label}, on this mail"
 msgstr "{label}、このメールに設定済み"
 
 #: client/src/filing/picker.rs:66
-#, fuzzy
 msgid "{label}, on some of this mail"
-msgstr "{label}、このメールに設定済み"
+msgstr "{label}、このメールの一部に設定済み"
 
 #: client/src/filing/picker.rs:362
 msgid "Select mail from one account to tag it."
@@ -11452,9 +11448,8 @@ msgid "Proposed a new time"
 msgstr "新しい時刻を提案しました"
 
 #: client/src/invitation/answers.rs:202
-#, fuzzy
 msgid "This event has no time to move"
-msgstr "このメッセージには記憶できる差出人がありません。"
+msgstr "この予定には移動できる時刻がありません"
 
 #: client/src/invitation/answers.rs:243
 msgid "Nothing in this file can be added, since its events have no start time"
@@ -11583,9 +11578,8 @@ msgid "{name} proposed this time"
 msgstr "{name}さんがこの時間を提案しました"
 
 #: client/src/invitation/card.rs:580
-#, fuzzy
 msgid "{name}: {said}"
-msgstr "{name}、{address}"
+msgstr "{name}: {said}"
 
 #: client/src/invitation/strip.rs:63
 msgid "Your morning"
@@ -13422,7 +13416,7 @@ msgstr ""
 #: client/src/preferences/ai/connections.rs:193
 msgid ""
 "Could not keep the key in the keychain ({reason}). It works until you quit."
-msgstr ""
+msgstr "キーをキーチェーンに保存できませんでした（{reason}）。終了するまでは使用できます。"
 
 #: client/src/preferences/ai/mcp.rs:49
 msgid "Starts when the assistant needs it"
@@ -13578,13 +13572,12 @@ msgid "{time}, {days}"
 msgstr "{time}、{days}"
 
 #: client/src/preferences/pane.rs:648
-#, fuzzy
 msgid "Menu Bar Icon"
-msgstr "トップバーのアイコン"
+msgstr "メニューバーのアイコン"
 
 #: client/src/preferences/pane.rs:649
 msgid "Shows unread mail and the next event"
-msgstr ""
+msgstr "未読メールと次の予定を表示します"
 
 #: client/src/preferences/protection.rs:45
 msgid ""
@@ -13610,9 +13603,8 @@ msgid "Holidays"
 msgstr "祝日"
 
 #: client/src/preferences/search.rs:101
-#, fuzzy
 msgid "Start at Login"
-msgstr "ログイン時にトレイで起動"
+msgstr "ログイン時に起動"
 
 #: client/src/preferences/search.rs:114
 msgid "Rules"
@@ -16628,21 +16620,18 @@ msgid "the plan would type something other than the address"
 msgstr "操作計画にはアドレス以外の入力が含まれていました"
 
 #: client/src/update/mac_install.rs:100
-#, fuzzy
 msgid "This release has no app for this Mac."
-msgstr "サーバーに対象のメールボックスがありません。"
+msgstr "このリリースにはこのMac用のアプリがありません。"
 
 #: client/src/update/mac_install.rs:105
-#, fuzzy
 msgid ""
 "Penguin Mail cannot change the folder it is in. Download the release from "
 "its page instead."
-msgstr "Penguin MailはJMAPサーバーのカレンダー一覧を変更できません。"
+msgstr "Penguin Mailは、自身があるフォルダーを変更できません。代わりにリリースのページからダウンロードしてください。"
 
 #: client/src/update/mac_install.rs:335
-#, fuzzy
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
-msgstr "組織が Penguin Mail にこのカレンダーの使用を許可していません。"
+msgstr "ダウンロードしたファイルに、このMacで動作するPenguin Mailが含まれていません。"
 
 #: client/src/update/mod.rs:137
 msgid "Penguin Mail {version} is up to date"
@@ -16704,12 +16693,11 @@ msgstr "{version} への更新に失敗しました"
 msgid ""
 "The update to {version} failed after it had changed how your mail is stored. "
 "Some of what it saved may not show until {version} is installed again."
-msgstr ""
+msgstr "{version}への更新は、メールの保存方法を変更した後で失敗しました。{version}を再びインストールするまで、更新で保存された内容の一部が表示されないことがあります。"
 
 #: client/src/update/mod.rs:269
-#, fuzzy
 msgid "Go Back to {version}"
-msgstr "{version} への更新に失敗しました"
+msgstr "{version}に戻す"
 
 #: client/src/update/mod.rs:274
 msgid "Penguin Mail {version} is available"
@@ -16998,69 +16986,60 @@ msgid "Is flagged"
 msgstr "フラグあり"
 
 #: ffi/src/calendar/spaces.rs:338
-#, fuzzy
 msgid "Go to Date…"
-msgstr "日付へ移動"
+msgstr "日付へ移動…"
 
 #: ffi/src/categories.rs:169
-#, fuzzy
 msgid "Allow Categorize Sender"
-msgstr "差出人のカテゴリを設定"
+msgstr "差出人のカテゴリ設定を許可"
 
 #: ffi/src/commands.rs:200
 msgid "Make Text Bigger"
-msgstr ""
+msgstr "文字を大きくする"
 
 #: ffi/src/commands.rs:201
 msgid "Make Text Smaller"
-msgstr ""
+msgstr "文字を小さくする"
 
 #: ffi/src/commands.rs:202
-#, fuzzy
 msgid "Normal Text Size"
 msgstr "標準の文字サイズ"
 
 #: ffi/src/drafts.rs:57
-#, fuzzy
 msgid "This conversation has no draft."
-msgstr "このスレッド"
+msgstr "このスレッドには下書きがありません。"
 
 #: ffi/src/settings/servers.rs:110
-#, fuzzy
 msgid "That account is gone."
-msgstr "そのアカウントは接続されていません。"
+msgstr "そのアカウントはもう存在しません。"
 
 #: ffi/src/setup.rs:602
-#, fuzzy
 msgid "Session"
-msgstr "セッション URL"
+msgstr "セッション"
 
 #: ffi/src/templates.rs:152
-#, fuzzy
 msgid "That template is gone."
-msgstr "テンプレートを保存しました"
+msgstr "そのテンプレートはもう存在しません。"
 
 #: ffi/src/update.rs:156
 msgid "Homebrew updates this copy"
-msgstr ""
+msgstr "このPenguin MailはHomebrewで更新します"
 
 #: ffi/src/update.rs:213
-#, fuzzy
 msgid "The new version could not take over, so this one stays."
-msgstr "サーバーがルールを受け付けませんでした。"
+msgstr "新しいバージョンに切り替えられなかったため、このバージョンのままになります。"
 
 #: ffi/src/update.rs:293
-#, fuzzy
 msgid "Penguin Mail restarts once your mail is sent"
-msgstr "Penguin Mail 内の一覧"
+msgstr "メールの送信が終わるとPenguin Mailが再起動します"
 
 #: ffi/src/update.rs:296
 msgid "Finish or close the open form first, then restart"
-msgstr ""
+msgstr "先に開いているフォームを完了するか閉じてから、再起動してください"
 
 #: ffi/src/update.rs:355
 msgid "Click to see it and install it."
-msgstr ""
+msgstr "クリックすると内容を確認してインストールできます。"
 
 #: sync/src/account/outbox.rs:111
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."

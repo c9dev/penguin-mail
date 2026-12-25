@@ -10254,18 +10254,16 @@ msgid_plural "Could not save {count} people to contacts in {account}"
 msgstr[0] "{account}의 연락처에 {count}명을 저장할 수 없습니다"
 
 #: client/src/contacts/commands.rs:104
-#, fuzzy
 msgid "New Contact"
 msgstr "새 연락처"
 
 #: client/src/contacts/commands.rs:111
-#, fuzzy
 msgid "Edit Card"
-msgstr "임시보관 메일 편집"
+msgstr "카드 편집"
 
 #: client/src/contacts/commands.rs:155
 msgid "Find"
-msgstr ""
+msgstr "찾기"
 
 #: client/src/contacts/form.rs:170
 msgid "Enter a name or an email address."
@@ -10581,10 +10579,9 @@ msgid "Contacts are off for {account}."
 msgstr "{account}의 연락처가 꺼졌습니다."
 
 #: client/src/contacts/lists.rs:647
-#, fuzzy
 msgid "{count} contact selected"
 msgid_plural "{count} contacts selected"
-msgstr[0] "{count}개 선택됨"
+msgstr[0] "연락처 {count}개 선택됨"
 
 #: client/src/contacts/lists.rs:668
 msgid "Turn Off Contacts?"
@@ -11046,9 +11043,8 @@ msgid "{label}, on this mail"
 msgstr "{label}, 이 메일에 있음"
 
 #: client/src/filing/picker.rs:66
-#, fuzzy
 msgid "{label}, on some of this mail"
-msgstr "{label}, 이 메일에 있음"
+msgstr "{label}, 이 메일 일부에 있음"
 
 #: client/src/filing/picker.rs:362
 msgid "Select mail from one account to tag it."
@@ -11379,9 +11375,8 @@ msgid "Proposed a new time"
 msgstr "새 시간을 제안했습니다"
 
 #: client/src/invitation/answers.rs:202
-#, fuzzy
 msgid "This event has no time to move"
-msgstr "이 메시지에는 기억할 발신자가 없습니다."
+msgstr "이 일정에는 옮길 시간이 없습니다"
 
 #: client/src/invitation/answers.rs:243
 msgid "Nothing in this file can be added, since its events have no start time"
@@ -11510,9 +11505,8 @@ msgid "{name} proposed this time"
 msgstr "{name}님이 이 시간을 제안했습니다"
 
 #: client/src/invitation/card.rs:580
-#, fuzzy
 msgid "{name}: {said}"
-msgstr "{name}, {address}"
+msgstr "{name}: {said}"
 
 #: client/src/invitation/strip.rs:63
 msgid "Your morning"
@@ -13333,7 +13327,7 @@ msgstr ""
 #: client/src/preferences/ai/connections.rs:193
 msgid ""
 "Could not keep the key in the keychain ({reason}). It works until you quit."
-msgstr ""
+msgstr "키를 키체인에 보관할 수 없습니다({reason}). 종료할 때까지는 작동합니다."
 
 #: client/src/preferences/ai/mcp.rs:49
 msgid "Starts when the assistant needs it"
@@ -13488,13 +13482,12 @@ msgid "{time}, {days}"
 msgstr "{time}, {days}"
 
 #: client/src/preferences/pane.rs:648
-#, fuzzy
 msgid "Menu Bar Icon"
-msgstr "상단 바 아이콘"
+msgstr "메뉴 막대 아이콘"
 
 #: client/src/preferences/pane.rs:649
 msgid "Shows unread mail and the next event"
-msgstr ""
+msgstr "읽지 않은 메일과 다음 일정을 표시합니다"
 
 #: client/src/preferences/protection.rs:45
 msgid ""
@@ -13520,9 +13513,8 @@ msgid "Holidays"
 msgstr "명절"
 
 #: client/src/preferences/search.rs:101
-#, fuzzy
 msgid "Start at Login"
-msgstr "로그인 시 트레이에서 시작"
+msgstr "로그인 시 시작"
 
 #: client/src/preferences/search.rs:114
 msgid "Rules"
@@ -16512,21 +16504,18 @@ msgid "the plan would type something other than the address"
 msgstr "계획에 주소 이외의 내용 입력이 포함됨"
 
 #: client/src/update/mac_install.rs:100
-#, fuzzy
 msgid "This release has no app for this Mac."
-msgstr "서버에 이 작업을 위한 메일함이 없습니다."
+msgstr "이 버전에는 이 Mac용 앱이 없습니다."
 
 #: client/src/update/mac_install.rs:105
-#, fuzzy
 msgid ""
 "Penguin Mail cannot change the folder it is in. Download the release from "
 "its page instead."
-msgstr "Penguin Mail은 JMAP 서버의 캘린더 목록을 변경할 수 없습니다."
+msgstr "Penguin Mail이 자신이 있는 폴더를 변경할 수 없습니다. 대신 해당 버전의 페이지에서 다운로드하세요."
 
 #: client/src/update/mac_install.rs:335
-#, fuzzy
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
-msgstr "조직에서 Penguin Mail의 이 캘린더 사용을 허용하지 않습니다."
+msgstr "다운로드한 파일에 이 Mac에서 실행되는 Penguin Mail이 없습니다."
 
 #: client/src/update/mod.rs:137
 msgid "Penguin Mail {version} is up to date"
@@ -16588,12 +16577,11 @@ msgstr "{version} 업데이트 실패"
 msgid ""
 "The update to {version} failed after it had changed how your mail is stored. "
 "Some of what it saved may not show until {version} is installed again."
-msgstr ""
+msgstr "{version} 업데이트가 메일 저장 방식을 바꾼 뒤에 실패했습니다. {version}을(를) 다시 설치할 때까지 업데이트가 저장한 내용 일부가 보이지 않을 수 있습니다."
 
 #: client/src/update/mod.rs:269
-#, fuzzy
 msgid "Go Back to {version}"
-msgstr "{version} 업데이트 실패"
+msgstr "{version}(으)로 되돌리기"
 
 #: client/src/update/mod.rs:274
 msgid "Penguin Mail {version} is available"
@@ -16880,69 +16868,60 @@ msgid "Is flagged"
 msgstr "깃발 표시됨"
 
 #: ffi/src/calendar/spaces.rs:338
-#, fuzzy
 msgid "Go to Date…"
-msgstr "날짜로 이동"
+msgstr "날짜로 이동…"
 
 #: ffi/src/categories.rs:169
-#, fuzzy
 msgid "Allow Categorize Sender"
-msgstr "발신자 분류"
+msgstr "발신자 분류 허용"
 
 #: ffi/src/commands.rs:200
 msgid "Make Text Bigger"
-msgstr ""
+msgstr "글자 크게"
 
 #: ffi/src/commands.rs:201
 msgid "Make Text Smaller"
-msgstr ""
+msgstr "글자 작게"
 
 #: ffi/src/commands.rs:202
-#, fuzzy
 msgid "Normal Text Size"
 msgstr "기본 글자 크기"
 
 #: ffi/src/drafts.rs:57
-#, fuzzy
 msgid "This conversation has no draft."
-msgstr "이 대화"
+msgstr "이 대화에는 임시보관 메일이 없습니다."
 
 #: ffi/src/settings/servers.rs:110
-#, fuzzy
 msgid "That account is gone."
-msgstr "해당 계정이 연결되어 있지 않습니다."
+msgstr "해당 계정은 더 이상 없습니다."
 
 #: ffi/src/setup.rs:602
-#, fuzzy
 msgid "Session"
-msgstr "세션 URL"
+msgstr "세션"
 
 #: ffi/src/templates.rs:152
-#, fuzzy
 msgid "That template is gone."
-msgstr "템플릿 저장됨"
+msgstr "해당 템플릿은 더 이상 없습니다."
 
 #: ffi/src/update.rs:156
 msgid "Homebrew updates this copy"
-msgstr ""
+msgstr "Homebrew에서 이 Penguin Mail을 업데이트합니다"
 
 #: ffi/src/update.rs:213
-#, fuzzy
 msgid "The new version could not take over, so this one stays."
-msgstr "서버가 규칙을 받지 않았습니다."
+msgstr "새 버전으로 전환하지 못해 현재 버전을 유지합니다."
 
 #: ffi/src/update.rs:293
-#, fuzzy
 msgid "Penguin Mail restarts once your mail is sent"
-msgstr "Penguin Mail의 제공업체 목록"
+msgstr "메일을 보낸 뒤 Penguin Mail이 다시 시작됩니다"
 
 #: ffi/src/update.rs:296
 msgid "Finish or close the open form first, then restart"
-msgstr ""
+msgstr "먼저 열려 있는 양식을 마치거나 닫은 다음 다시 시작하세요"
 
 #: ffi/src/update.rs:355
 msgid "Click to see it and install it."
-msgstr ""
+msgstr "클릭하여 확인하고 설치하세요."
 
 #: sync/src/account/outbox.rs:111
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."

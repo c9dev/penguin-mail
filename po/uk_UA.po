@@ -10557,18 +10557,16 @@ msgstr[1] "Не вдалося зберегти {count} особи до конт
 msgstr[2] "Не вдалося зберегти {count} осіб до контактів у {account}"
 
 #: client/src/contacts/commands.rs:104
-#, fuzzy
 msgid "New Contact"
 msgstr "Новий контакт"
 
 #: client/src/contacts/commands.rs:111
-#, fuzzy
 msgid "Edit Card"
-msgstr "Змінити чернетку"
+msgstr "Змінити картку"
 
 #: client/src/contacts/commands.rs:155
 msgid "Find"
-msgstr ""
+msgstr "Знайти"
 
 #: client/src/contacts/form.rs:170
 msgid "Enter a name or an email address."
@@ -10900,12 +10898,11 @@ msgid "Contacts are off for {account}."
 msgstr "Контакти для {account} вимкнено."
 
 #: client/src/contacts/lists.rs:647
-#, fuzzy
 msgid "{count} contact selected"
 msgid_plural "{count} contacts selected"
-msgstr[0] "Вибрано: {count}"
-msgstr[1] "Вибрано: {count}"
-msgstr[2] "Вибрано: {count}"
+msgstr[0] "Вибрано {count} контакт"
+msgstr[1] "Вибрано {count} контакти"
+msgstr[2] "Вибрано {count} контактів"
 
 #: client/src/contacts/lists.rs:668
 msgid "Turn Off Contacts?"
@@ -11390,9 +11387,8 @@ msgid "{label}, on this mail"
 msgstr "{label}, на цьому листі"
 
 #: client/src/filing/picker.rs:66
-#, fuzzy
 msgid "{label}, on some of this mail"
-msgstr "{label}, на цьому листі"
+msgstr "{label}, на частині цих листів"
 
 #: client/src/filing/picker.rs:362
 msgid "Select mail from one account to tag it."
@@ -11727,9 +11723,8 @@ msgid "Proposed a new time"
 msgstr "Запропоновано новий час"
 
 #: client/src/invitation/answers.rs:202
-#, fuzzy
 msgid "This event has no time to move"
-msgstr "У цього повідомлення немає відправника, якого можна запам'ятати."
+msgstr "У цієї події немає часу, який можна перенести"
 
 #: client/src/invitation/answers.rs:243
 msgid "Nothing in this file can be added, since its events have no start time"
@@ -11871,9 +11866,8 @@ msgid "{name} proposed this time"
 msgstr "{name} пропонує цей час"
 
 #: client/src/invitation/card.rs:580
-#, fuzzy
 msgid "{name}: {said}"
-msgstr "{name}, {address}"
+msgstr "{name}: {said}"
 
 #: client/src/invitation/strip.rs:63
 msgid "Your morning"
@@ -13778,7 +13772,7 @@ msgstr ""
 #: client/src/preferences/ai/connections.rs:193
 msgid ""
 "Could not keep the key in the keychain ({reason}). It works until you quit."
-msgstr ""
+msgstr "Не вдалося зберегти ключ у в'язці ключів ({reason}). Він працюватиме, доки ви не вийдете."
 
 #: client/src/preferences/ai/mcp.rs:49
 msgid "Starts when the assistant needs it"
@@ -13936,13 +13930,12 @@ msgid "{time}, {days}"
 msgstr "{time}, {days}"
 
 #: client/src/preferences/pane.rs:648
-#, fuzzy
 msgid "Menu Bar Icon"
-msgstr "Значок у верхній панелі"
+msgstr "Значок у смузі меню"
 
 #: client/src/preferences/pane.rs:649
 msgid "Shows unread mail and the next event"
-msgstr ""
+msgstr "Показує непрочитану пошту та наступну подію"
 
 #: client/src/preferences/protection.rs:45
 msgid ""
@@ -13974,9 +13967,8 @@ msgid "Holidays"
 msgstr "Свята"
 
 #: client/src/preferences/search.rs:101
-#, fuzzy
 msgid "Start at Login"
-msgstr "Запускати в системному лотку під час входу"
+msgstr "Запускати під час входу"
 
 #: client/src/preferences/search.rs:114
 msgid "Rules"
@@ -17122,22 +17114,18 @@ msgid "the plan would type something other than the address"
 msgstr "план ввів би щось інше, ніж адресу"
 
 #: client/src/update/mac_install.rs:100
-#, fuzzy
 msgid "This release has no app for this Mac."
-msgstr "На сервері немає поштової скриньки для цього."
+msgstr "У цьому випуску немає програми для цього Mac."
 
 #: client/src/update/mac_install.rs:105
-#, fuzzy
 msgid ""
 "Penguin Mail cannot change the folder it is in. Download the release from "
 "its page instead."
-msgstr "Penguin Mail не може змінювати список календарів сервера JMAP."
+msgstr "Penguin Mail не може змінити теку, у якій міститься. Натомість завантажте випуск з його сторінки."
 
 #: client/src/update/mac_install.rs:335
-#, fuzzy
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
-msgstr ""
-"Ваша організація не дозволяє Penguin Mail використовувати цей календар."
+msgstr "У завантаженому файлі немає Penguin Mail, який працює на цьому Mac."
 
 #: client/src/update/mod.rs:137
 msgid "Penguin Mail {version} is up to date"
@@ -17200,12 +17188,11 @@ msgstr "Не вдалося оновити до {version}"
 msgid ""
 "The update to {version} failed after it had changed how your mail is stored. "
 "Some of what it saved may not show until {version} is installed again."
-msgstr ""
+msgstr "Не вдалося оновити до {version}: збій стався після того, як оновлення змінило спосіб зберігання вашої пошти. Частина збереженого ним може не відображатися, доки {version} не буде встановлено знову."
 
 #: client/src/update/mod.rs:269
-#, fuzzy
 msgid "Go Back to {version}"
-msgstr "Не вдалося оновити до {version}"
+msgstr "Повернутися до {version}"
 
 #: client/src/update/mod.rs:274
 msgid "Penguin Mail {version} is available"
@@ -17511,69 +17498,60 @@ msgid "Is flagged"
 msgstr "З прапорцем"
 
 #: ffi/src/calendar/spaces.rs:338
-#, fuzzy
 msgid "Go to Date…"
-msgstr "Перейти до дати"
+msgstr "Перейти до дати…"
 
 #: ffi/src/categories.rs:169
-#, fuzzy
 msgid "Allow Categorize Sender"
-msgstr "Визначити категорію відправника"
+msgstr "Дозволити визначати категорію відправника"
 
 #: ffi/src/commands.rs:200
 msgid "Make Text Bigger"
-msgstr ""
+msgstr "Збільшити текст"
 
 #: ffi/src/commands.rs:201
 msgid "Make Text Smaller"
-msgstr ""
+msgstr "Зменшити текст"
 
 #: ffi/src/commands.rs:202
-#, fuzzy
 msgid "Normal Text Size"
 msgstr "Звичайний розмір тексту"
 
 #: ffi/src/drafts.rs:57
-#, fuzzy
 msgid "This conversation has no draft."
-msgstr "Ця розмова"
+msgstr "У цій розмові немає чернетки."
 
 #: ffi/src/settings/servers.rs:110
-#, fuzzy
 msgid "That account is gone."
-msgstr "Цей обліковий запис не під'єднано."
+msgstr "Цього облікового запису більше немає."
 
 #: ffi/src/setup.rs:602
-#, fuzzy
 msgid "Session"
-msgstr "URL сеансу"
+msgstr "Сеанс"
 
 #: ffi/src/templates.rs:152
-#, fuzzy
 msgid "That template is gone."
-msgstr "Шаблон збережено"
+msgstr "Цього шаблону більше немає."
 
 #: ffi/src/update.rs:156
 msgid "Homebrew updates this copy"
-msgstr ""
+msgstr "Цю копію оновлює Homebrew"
 
 #: ffi/src/update.rs:213
-#, fuzzy
 msgid "The new version could not take over, so this one stays."
-msgstr "Сервер не прийняв правила."
+msgstr "Нова версія не змогла замінити цю, тому залишається ця."
 
 #: ffi/src/update.rs:293
-#, fuzzy
 msgid "Penguin Mail restarts once your mail is sent"
-msgstr "Власний список Penguin Mail"
+msgstr "Penguin Mail перезапуститься після надсилання вашої пошти"
 
 #: ffi/src/update.rs:296
 msgid "Finish or close the open form first, then restart"
-msgstr ""
+msgstr "Спершу заповніть або закрийте відкриту форму, а потім перезапустіть"
 
 #: ffi/src/update.rs:355
 msgid "Click to see it and install it."
-msgstr ""
+msgstr "Клацніть, щоб переглянути та встановити."
 
 #: sync/src/account/outbox.rs:111
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."

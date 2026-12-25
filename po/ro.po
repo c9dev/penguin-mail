@@ -10597,18 +10597,16 @@ msgstr[1] "Nu s-au putut salva {count} persoane în contactele din {account}"
 msgstr[2] "Nu s-au putut salva {count} de persoane în contactele din {account}"
 
 #: client/src/contacts/commands.rs:104
-#, fuzzy
 msgid "New Contact"
 msgstr "Contact nou"
 
 #: client/src/contacts/commands.rs:111
-#, fuzzy
 msgid "Edit Card"
-msgstr "Editează ciorna"
+msgstr "Editează fișa"
 
 #: client/src/contacts/commands.rs:155
 msgid "Find"
-msgstr ""
+msgstr "Caută"
 
 #: client/src/contacts/form.rs:170
 msgid "Enter a name or an email address."
@@ -10941,12 +10939,11 @@ msgid "Contacts are off for {account}."
 msgstr "Contactele pentru {account} sunt dezactivate."
 
 #: client/src/contacts/lists.rs:647
-#, fuzzy
 msgid "{count} contact selected"
 msgid_plural "{count} contacts selected"
-msgstr[0] "{count} selectat"
-msgstr[1] "{count} selectate"
-msgstr[2] "{count} selectate"
+msgstr[0] "{count} contact selectat"
+msgstr[1] "{count} contacte selectate"
+msgstr[2] "{count} de contacte selectate"
 
 #: client/src/contacts/lists.rs:668
 msgid "Turn Off Contacts?"
@@ -11437,9 +11434,8 @@ msgid "{label}, on this mail"
 msgstr "{label}, pe acest mesaj"
 
 #: client/src/filing/picker.rs:66
-#, fuzzy
 msgid "{label}, on some of this mail"
-msgstr "{label}, pe acest mesaj"
+msgstr "{label}, pe o parte din aceste mesaje"
 
 #: client/src/filing/picker.rs:362
 msgid "Select mail from one account to tag it."
@@ -11779,9 +11775,8 @@ msgid "Proposed a new time"
 msgstr "Ați propus o nouă oră"
 
 #: client/src/invitation/answers.rs:202
-#, fuzzy
 msgid "This event has no time to move"
-msgstr "Acest mesaj nu are un expeditor care să fie reținut."
+msgstr "Acest eveniment nu are o oră care să fie mutată"
 
 #: client/src/invitation/answers.rs:243
 msgid "Nothing in this file can be added, since its events have no start time"
@@ -11924,9 +11919,8 @@ msgid "{name} proposed this time"
 msgstr "{name} a propus această oră"
 
 #: client/src/invitation/card.rs:580
-#, fuzzy
 msgid "{name}: {said}"
-msgstr "{name}, {address}"
+msgstr "{name}: {said}"
 
 #: client/src/invitation/strip.rs:63
 msgid "Your morning"
@@ -13857,7 +13851,7 @@ msgstr ""
 #: client/src/preferences/ai/connections.rs:193
 msgid ""
 "Could not keep the key in the keychain ({reason}). It works until you quit."
-msgstr ""
+msgstr "Cheia nu a putut fi păstrată în portchei ({reason}). Funcționează până când închideți aplicația."
 
 #: client/src/preferences/ai/mcp.rs:49
 msgid "Starts when the assistant needs it"
@@ -14016,13 +14010,12 @@ msgid "{time}, {days}"
 msgstr "{time}, {days}"
 
 #: client/src/preferences/pane.rs:648
-#, fuzzy
 msgid "Menu Bar Icon"
-msgstr "Pictograma din bara de sus"
+msgstr "Pictogramă în bara de meniu"
 
 #: client/src/preferences/pane.rs:649
 msgid "Shows unread mail and the next event"
-msgstr ""
+msgstr "Afișează mesajele necitite și următorul eveniment"
 
 #: client/src/preferences/protection.rs:45
 msgid ""
@@ -14054,9 +14047,8 @@ msgid "Holidays"
 msgstr "Sărbători"
 
 #: client/src/preferences/search.rs:101
-#, fuzzy
 msgid "Start at Login"
-msgstr "Pornește în bara de sistem la autentificare"
+msgstr "Pornește la autentificare"
 
 #: client/src/preferences/search.rs:114
 msgid "Rules"
@@ -17207,23 +17199,18 @@ msgid "the plan would type something other than the address"
 msgstr "planul ar fi tastat altceva decât adresa"
 
 #: client/src/update/mac_install.rs:100
-#, fuzzy
 msgid "This release has no app for this Mac."
-msgstr "Serverul nu are o căsuță poștală pentru aceasta."
+msgstr "Această versiune nu are o aplicație pentru acest Mac."
 
 #: client/src/update/mac_install.rs:105
-#, fuzzy
 msgid ""
 "Penguin Mail cannot change the folder it is in. Download the release from "
 "its page instead."
-msgstr "Penguin Mail nu poate modifica lista de calendare a unui server JMAP."
+msgstr "Penguin Mail nu poate modifica dosarul în care se află. Descărcați în schimb versiunea de pe pagina ei."
 
 #: client/src/update/mac_install.rs:335
-#, fuzzy
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
-msgstr ""
-"Organizația dumneavoastră nu permite ca Penguin Mail să folosească acest "
-"calendar."
+msgstr "Descărcarea nu conține un Penguin Mail care să ruleze pe acest Mac."
 
 #: client/src/update/mod.rs:137
 msgid "Penguin Mail {version} is up to date"
@@ -17286,12 +17273,11 @@ msgstr "Actualizarea la {version} a eșuat"
 msgid ""
 "The update to {version} failed after it had changed how your mail is stored. "
 "Some of what it saved may not show until {version} is installed again."
-msgstr ""
+msgstr "Actualizarea la {version} a eșuat după ce a schimbat modul în care este stocată corespondența. O parte din ce a salvat s-ar putea să nu apară până când {version} nu este instalată din nou."
 
 #: client/src/update/mod.rs:269
-#, fuzzy
 msgid "Go Back to {version}"
-msgstr "Actualizarea la {version} a eșuat"
+msgstr "Revino la {version}"
 
 #: client/src/update/mod.rs:274
 msgid "Penguin Mail {version} is available"
@@ -17599,69 +17585,60 @@ msgid "Is flagged"
 msgstr "Are steguleț"
 
 #: ffi/src/calendar/spaces.rs:338
-#, fuzzy
 msgid "Go to Date…"
-msgstr "Mergi la dată"
+msgstr "Mergi la dată…"
 
 #: ffi/src/categories.rs:169
-#, fuzzy
 msgid "Allow Categorize Sender"
-msgstr "Clasifică expeditorul"
+msgstr "Permite clasificarea expeditorului"
 
 #: ffi/src/commands.rs:200
 msgid "Make Text Bigger"
-msgstr ""
+msgstr "Mărește textul"
 
 #: ffi/src/commands.rs:201
 msgid "Make Text Smaller"
-msgstr ""
+msgstr "Micșorează textul"
 
 #: ffi/src/commands.rs:202
-#, fuzzy
 msgid "Normal Text Size"
 msgstr "Dimensiune normală a textului"
 
 #: ffi/src/drafts.rs:57
-#, fuzzy
 msgid "This conversation has no draft."
-msgstr "Această conversație"
+msgstr "Această conversație nu are nicio ciornă."
 
 #: ffi/src/settings/servers.rs:110
-#, fuzzy
 msgid "That account is gone."
-msgstr "Acel cont nu este conectat."
+msgstr "Acel cont nu mai există."
 
 #: ffi/src/setup.rs:602
-#, fuzzy
 msgid "Session"
-msgstr "URL-ul sesiunii"
+msgstr "Sesiune"
 
 #: ffi/src/templates.rs:152
-#, fuzzy
 msgid "That template is gone."
-msgstr "Șablonul a fost salvat"
+msgstr "Acel șablon nu mai există."
 
 #: ffi/src/update.rs:156
 msgid "Homebrew updates this copy"
-msgstr ""
+msgstr "Homebrew actualizează această copie"
 
 #: ffi/src/update.rs:213
-#, fuzzy
 msgid "The new version could not take over, so this one stays."
-msgstr "Serverul nu a acceptat regulile."
+msgstr "Versiunea nouă nu a putut prelua, așa că rămâne aceasta."
 
 #: ffi/src/update.rs:293
-#, fuzzy
 msgid "Penguin Mail restarts once your mail is sent"
-msgstr "Lista proprie Penguin Mail"
+msgstr "Penguin Mail repornește după ce corespondența este trimisă"
 
 #: ffi/src/update.rs:296
 msgid "Finish or close the open form first, then restart"
-msgstr ""
+msgstr "Terminați sau închideți mai întâi formularul deschis, apoi reporniți"
 
 #: ffi/src/update.rs:355
 msgid "Click to see it and install it."
-msgstr ""
+msgstr "Faceți clic pentru a o vedea și instala."
 
 #: sync/src/account/outbox.rs:111
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."

@@ -10523,18 +10523,16 @@ msgstr[1] ""
 "No se han podido guardar {count} personas en los contactos de {account}"
 
 #: client/src/contacts/commands.rs:104
-#, fuzzy
 msgid "New Contact"
 msgstr "Contacto nuevo"
 
 #: client/src/contacts/commands.rs:111
-#, fuzzy
 msgid "Edit Card"
-msgstr "Editar borrador"
+msgstr "Editar tarjeta"
 
 #: client/src/contacts/commands.rs:155
 msgid "Find"
-msgstr ""
+msgstr "Buscar"
 
 #: client/src/contacts/form.rs:170
 msgid "Enter a name or an email address."
@@ -10860,11 +10858,10 @@ msgid "Contacts are off for {account}."
 msgstr "Los contactos de {account} están desactivados."
 
 #: client/src/contacts/lists.rs:647
-#, fuzzy
 msgid "{count} contact selected"
 msgid_plural "{count} contacts selected"
-msgstr[0] "{count} seleccionado"
-msgstr[1] "{count} seleccionados"
+msgstr[0] "{count} contacto seleccionado"
+msgstr[1] "{count} contactos seleccionados"
 
 #: client/src/contacts/lists.rs:668
 msgid "Turn Off Contacts?"
@@ -11343,9 +11340,8 @@ msgid "{label}, on this mail"
 msgstr "{label}, en este correo"
 
 #: client/src/filing/picker.rs:66
-#, fuzzy
 msgid "{label}, on some of this mail"
-msgstr "{label}, en este correo"
+msgstr "{label}, en parte de este correo"
 
 #: client/src/filing/picker.rs:362
 msgid "Select mail from one account to tag it."
@@ -11682,9 +11678,8 @@ msgid "Proposed a new time"
 msgstr "Se ha propuesto otra hora"
 
 #: client/src/invitation/answers.rs:202
-#, fuzzy
 msgid "This event has no time to move"
-msgstr "Este mensaje no tiene ningún remitente que recordar."
+msgstr "Este evento no tiene una hora que mover"
 
 #: client/src/invitation/answers.rs:243
 msgid "Nothing in this file can be added, since its events have no start time"
@@ -11821,9 +11816,8 @@ msgid "{name} proposed this time"
 msgstr "{name} ha propuesto esta hora"
 
 #: client/src/invitation/card.rs:580
-#, fuzzy
 msgid "{name}: {said}"
-msgstr "{name}, {address}"
+msgstr "{name}: {said}"
 
 #: client/src/invitation/strip.rs:63
 msgid "Your morning"
@@ -13722,7 +13716,7 @@ msgstr ""
 #: client/src/preferences/ai/connections.rs:193
 msgid ""
 "Could not keep the key in the keychain ({reason}). It works until you quit."
-msgstr ""
+msgstr "No se ha podido guardar la clave en el llavero ({reason}). Funciona hasta que salgas."
 
 #: client/src/preferences/ai/mcp.rs:49
 msgid "Starts when the assistant needs it"
@@ -13880,13 +13874,12 @@ msgid "{time}, {days}"
 msgstr "{time}, {days}"
 
 #: client/src/preferences/pane.rs:648
-#, fuzzy
 msgid "Menu Bar Icon"
-msgstr "Icono de la barra superior"
+msgstr "Icono en la barra de menús"
 
 #: client/src/preferences/pane.rs:649
 msgid "Shows unread mail and the next event"
-msgstr ""
+msgstr "Muestra el correo sin leer y el próximo evento"
 
 #: client/src/preferences/protection.rs:45
 msgid ""
@@ -13915,9 +13908,8 @@ msgid "Holidays"
 msgstr "Fiestas"
 
 #: client/src/preferences/search.rs:101
-#, fuzzy
 msgid "Start at Login"
-msgstr "Iniciar en la bandeja del sistema al iniciar sesión"
+msgstr "Abrir al iniciar sesión"
 
 #: client/src/preferences/search.rs:114
 msgid "Rules"
@@ -17015,22 +17007,18 @@ msgid "the plan would type something other than the address"
 msgstr "el plan escribiría algo distinto de la dirección"
 
 #: client/src/update/mac_install.rs:100
-#, fuzzy
 msgid "This release has no app for this Mac."
-msgstr "El servidor no tiene ningún buzón para esto."
+msgstr "Esta versión no tiene una aplicación para este Mac."
 
 #: client/src/update/mac_install.rs:105
-#, fuzzy
 msgid ""
 "Penguin Mail cannot change the folder it is in. Download the release from "
 "its page instead."
-msgstr ""
-"Penguin Mail no puede cambiar la lista de calendarios de un servidor JMAP."
+msgstr "Penguin Mail no puede modificar la carpeta en la que está. Descarga la versión desde su página."
 
 #: client/src/update/mac_install.rs:335
-#, fuzzy
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
-msgstr "Tu organización no permite que Penguin Mail use este calendario."
+msgstr "La descarga no contiene un Penguin Mail que funcione en este Mac."
 
 #: client/src/update/mod.rs:137
 msgid "Penguin Mail {version} is up to date"
@@ -17094,12 +17082,11 @@ msgstr "Ha fallado la actualización a {version}"
 msgid ""
 "The update to {version} failed after it had changed how your mail is stored. "
 "Some of what it saved may not show until {version} is installed again."
-msgstr ""
+msgstr "La actualización a {version} ha fallado después de cambiar la forma en que se guarda tu correo. Puede que parte de lo que guardó no aparezca hasta que se vuelva a instalar {version}."
 
 #: client/src/update/mod.rs:269
-#, fuzzy
 msgid "Go Back to {version}"
-msgstr "Ha fallado la actualización a {version}"
+msgstr "Volver a {version}"
 
 #: client/src/update/mod.rs:274
 msgid "Penguin Mail {version} is available"
@@ -17398,69 +17385,60 @@ msgid "Is flagged"
 msgstr "Tiene bandera"
 
 #: ffi/src/calendar/spaces.rs:338
-#, fuzzy
 msgid "Go to Date…"
-msgstr "Ir a una fecha"
+msgstr "Ir a una fecha…"
 
 #: ffi/src/categories.rs:169
-#, fuzzy
 msgid "Allow Categorize Sender"
-msgstr "Clasificar al remitente"
+msgstr "Permitir clasificar al remitente"
 
 #: ffi/src/commands.rs:200
 msgid "Make Text Bigger"
-msgstr ""
+msgstr "Agrandar el texto"
 
 #: ffi/src/commands.rs:201
 msgid "Make Text Smaller"
-msgstr ""
+msgstr "Reducir el texto"
 
 #: ffi/src/commands.rs:202
-#, fuzzy
 msgid "Normal Text Size"
 msgstr "Tamaño de texto normal"
 
 #: ffi/src/drafts.rs:57
-#, fuzzy
 msgid "This conversation has no draft."
-msgstr "Esta conversación"
+msgstr "Esta conversación no tiene ningún borrador."
 
 #: ffi/src/settings/servers.rs:110
-#, fuzzy
 msgid "That account is gone."
-msgstr "Esa cuenta no está conectada."
+msgstr "Esa cuenta ya no existe."
 
 #: ffi/src/setup.rs:602
-#, fuzzy
 msgid "Session"
-msgstr "URL de sesión"
+msgstr "Sesión"
 
 #: ffi/src/templates.rs:152
-#, fuzzy
 msgid "That template is gone."
-msgstr "Plantilla guardada"
+msgstr "Esa plantilla ya no existe."
 
 #: ffi/src/update.rs:156
 msgid "Homebrew updates this copy"
-msgstr ""
+msgstr "Homebrew actualiza esta copia"
 
 #: ffi/src/update.rs:213
-#, fuzzy
 msgid "The new version could not take over, so this one stays."
-msgstr "El servidor no ha aceptado las reglas."
+msgstr "La versión nueva no ha podido tomar el relevo, así que se mantiene esta."
 
 #: ffi/src/update.rs:293
-#, fuzzy
 msgid "Penguin Mail restarts once your mail is sent"
-msgstr "Lista propia de Penguin Mail"
+msgstr "Penguin Mail se reiniciará cuando se haya enviado tu correo"
 
 #: ffi/src/update.rs:296
 msgid "Finish or close the open form first, then restart"
-msgstr ""
+msgstr "Termina o cierra primero el formulario abierto y después reinicia"
 
 #: ffi/src/update.rs:355
 msgid "Click to see it and install it."
-msgstr ""
+msgstr "Haz clic para verla e instalarla."
 
 #: sync/src/account/outbox.rs:111
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."
