@@ -1535,6 +1535,7 @@ mod tests {
         crate::ui::calendar::popover::checks::run();
         crate::ui::calendar::attachments::checks::run();
         crate::ui::checks::run();
+        crate::ui::combo_value::checks::run();
         crate::ui::thread_list::checks::run();
         crate::ui::sidebar::checks::run();
         crate::ui::undo_lane::checks::run();
