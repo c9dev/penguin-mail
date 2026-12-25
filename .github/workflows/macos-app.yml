@@ -91,6 +91,12 @@ jobs:
         run: |
           scripts/build-native-mac.sh
           swift test --package-path macos
+      - name: Test the installing of an update
+        # These tests build on a Mac alone: they sign apps, exchange them and
+        # run the script that opens the new one.
+        if: matrix.arch == 'arm64'
+        run: |
+          cargo test --locked -p mailrs-client --lib update::
       - name: Read the app's name
         run: echo "APP=$(scripts/mac-edition.sh app-name).app" >> "$GITHUB_ENV"
       - name: Build the app
