@@ -8,14 +8,15 @@
 //! drops the answer when another is up.
 
 use chrono::{DateTime, Days, Local, TimeDelta};
-use mailrs_domain::invitation::{Answer, Invitation, Method};
+use mailrs_domain::invitation::{Answer, Card, Invitation, Method, When};
 use mailrs_domain::translate::{fill, fill_plural, gettext};
 use mailrs_domain::{AccountId, EpochMillis};
-use mailrs_sync::Change;
+use mailrs_sync::{Change, Spot};
 
-use super::{AddTo, Showing};
+use super::strip::Strip;
+use super::{AddTo, Proposal, Showing};
 use crate::calendar_words as words;
-use crate::format::event_moved_from;
+use crate::format::{event_moved_from, event_when};
 
 /// The calendars of one account a file's events can go on: the ones it
 /// can write to, its own first. `account` is added to each label when
@@ -319,6 +320,336 @@ pub fn news_tone(showing: &Showing) -> &'static str {
     }
 }
 
+/// One line of the guest list.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Guest {
+    pub name: String,
+    /// What they answered, in words.
+    pub said: String,
+    /// The two as one sentence: "Ann Lee: Yes".
+    pub line: String,
+}
+
+/// The guest count that opens the guest list, with the list.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Guests {
+    /// "4 of 6 said yes".
+    pub label: String,
+    /// "4 guests · 2 yes, 1 maybe, 1 awaiting".
+    pub summary: String,
+    pub rows: Vec<Guest>,
+}
+
+/// One answer button.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AnswerButton {
+    pub answer: Answer,
+    /// Whether it is the answer the person sent.
+    pub pressed: bool,
+    /// Whether it draws with the accent colour, as the calendar does.
+    pub filled: bool,
+}
+
+/// What the card says now.
+#[derive(Debug, Clone, PartialEq)]
+pub struct InvitationCard {
+    pub uid: String,
+    pub message_id: String,
+    pub title: String,
+    /// The time and place on one line. None for a file of several events,
+    /// whose list names each.
+    pub when: Option<String>,
+    /// One row per event of a file that holds several.
+    pub events: Vec<String>,
+    /// What the message did to the event, and the tone that colours it.
+    pub news: Option<(String, &'static str)>,
+    /// How the series runs and who organizes it.
+    pub meta: Option<String>,
+    pub guests: Option<Guests>,
+    /// What else the person has on while the event runs.
+    pub clash: Option<String>,
+    /// The hours around the event, once the calendar's copy has them.
+    pub strip: Option<Strip>,
+    /// Whether answer buttons show at all: a cancellation, a reply from
+    /// someone else and an invitation the person sent are news, not a
+    /// question.
+    pub answerable: bool,
+    pub answers: Vec<AnswerButton>,
+    /// Whether the card asks if an answer covers this occurrence or the
+    /// series.
+    pub reach: bool,
+    /// The times offered to the organizer, and Pick a Time last.
+    pub proposals: Vec<(String, Proposal)>,
+    pub calendar: CalendarButton,
+    /// Join, with the words on the button and the link it opens.
+    pub join: Option<(String, String)>,
+    /// The calendars a file's events can go on.
+    pub targets: Vec<AddTo>,
+    /// Where the last answer, or the add, went.
+    pub went: Option<String>,
+    /// Whether Grant Access is on offer.
+    pub access: bool,
+}
+
+/// The invitation on the card, and what the calendar has told it since.
+pub struct Held {
+    showing: Showing,
+    busy: Vec<String>,
+    strip: Option<Strip>,
+    targets: Vec<AddTo>,
+    went: Option<String>,
+    access: bool,
+    /// A card of a Calendar File window holds one file, whose events may
+    /// name no id.
+    file_owned: bool,
+}
+
+impl Held {
+    pub fn new(showing: Showing) -> Held {
+        Held {
+            showing,
+            busy: Vec::new(),
+            strip: None,
+            targets: Vec::new(),
+            went: None,
+            access: false,
+            file_owned: false,
+        }
+    }
+
+    pub fn file_owned(mut self) -> Held {
+        self.file_owned = true;
+        self
+    }
+
+    pub fn showing(&self) -> &Showing {
+        &self.showing
+    }
+
+    /// Whether the card still shows the invitation `uid` names.
+    pub fn shows(&self, uid: &str) -> bool {
+        still_showing(Some(self.showing.invitation.uid.as_str()), uid)
+    }
+
+    /// Like `shows`, for a calendar's result.
+    pub fn shows_target(&self, uid: &str) -> bool {
+        still_shows_target(
+            Some(self.showing.invitation.uid.as_str()),
+            uid,
+            self.file_owned,
+        )
+    }
+
+    /// What else the person has on while the event runs.
+    pub fn set_busy(&mut self, uid: &str, busy: Vec<String>) -> bool {
+        let shown = self.shows(uid);
+        if shown {
+            self.busy = busy;
+        }
+        shown
+    }
+
+    pub fn set_strip(&mut self, uid: &str, strip: Strip) -> bool {
+        let shown = self.shows(uid);
+        if shown {
+            self.strip = Some(strip);
+        }
+        shown
+    }
+
+    /// How the series runs, in the place the repeat rule held.
+    pub fn set_series(&mut self, uid: &str, line: String) -> bool {
+        let shown = self.shows(uid);
+        if shown {
+            self.showing.invitation.repeats = Some(line);
+        }
+        shown
+    }
+
+    pub fn set_on_calendar(&mut self, uid: &str, spot: Spot) -> bool {
+        let shown = self.shows_target(uid);
+        if shown {
+            self.showing.on_calendar = Some(spot);
+        }
+        shown
+    }
+
+    /// The event the card showed left the calendar, since the person deleted
+    /// it there: the card offers Add to Calendar again.
+    pub fn set_off_calendar(&mut self, uid: &str) -> bool {
+        let shown = self.shows_target(uid);
+        if shown {
+            self.showing.on_calendar = None;
+        }
+        shown
+    }
+
+    /// Says the events went on `calendar` and turns Add to Calendar into
+    /// Show in Calendar, which opens the first of them. `calendar` is
+    /// empty when the account never named it.
+    pub fn set_added(&mut self, uid: &str, calendar: &str, spots: &[Spot]) -> bool {
+        let Some(first) = spots.first() else {
+            return false;
+        };
+        if !self.shows_target(uid) {
+            return false;
+        }
+        self.went = Some(match (calendar.is_empty(), spots.len()) {
+            (true, 1) => gettext("Added to your calendar"),
+            (true, count) => fill_plural(
+                "Added {count} events to your calendar",
+                "Added {count} events to your calendar",
+                count,
+                &[("count", &count.to_string())],
+            ),
+            (false, 1) => fill(&gettext("Added to {calendar}"), &[("calendar", calendar)]),
+            (false, count) => fill_plural(
+                "Added {count} events to {calendar}",
+                "Added {count} events to {calendar}",
+                count,
+                &[("count", &count.to_string()), ("calendar", calendar)],
+            ),
+        });
+        self.showing.on_calendar = Some(first.clone());
+        true
+    }
+
+    pub fn set_targets(&mut self, uid: &str, targets: Vec<AddTo>) -> bool {
+        let shown = self.shows_target(uid);
+        if shown {
+            self.targets = targets;
+        }
+        shown
+    }
+
+    pub fn targets(&self) -> &[AddTo] {
+        &self.targets
+    }
+
+    pub fn set_went(&mut self, uid: &str, went: Option<String>) -> bool {
+        let shown = self.shows(uid);
+        if shown {
+            self.went = went;
+        }
+        shown
+    }
+
+    /// Puts the card back where an answer left it.
+    pub fn set_answer(&mut self, uid: &str, answer: Option<Answer>) -> bool {
+        let shown = self.shows(uid);
+        if shown {
+            self.showing.answer = answer;
+        }
+        shown
+    }
+
+    pub fn offer_access(&mut self) {
+        self.access = true;
+    }
+
+    /// The card, worded for `now`.
+    pub fn card(&self, now: DateTime<Local>) -> InvitationCard {
+        let showing = &self.showing;
+        let event = &showing.invitation;
+        let answerable = event.card() == Card::Answer && !sent_by_me(showing);
+        let several = !showing.also.is_empty();
+        let title = match (several, event.summary.is_empty()) {
+            (true, _) => fill_plural(
+                "{count} events",
+                "{count} events",
+                showing.also.len() + 1,
+                &[("count", &(showing.also.len() + 1).to_string())],
+            ),
+            (false, true) => gettext("Untitled event"),
+            (false, false) => event.summary.clone(),
+        };
+        let when = event.when.as_ref().map(|when| event_when(when, now));
+        let attending = attending(showing);
+        let guests = (!attending.is_empty()).then(|| Guests {
+            label: said_yes(&attending),
+            summary: guest_summary(&attending),
+            rows: attending
+                .iter()
+                .map(|guest| {
+                    let said = match guest.answer {
+                        Some(answer) => answer.said(),
+                        None => gettext("No reply yet"),
+                    };
+                    Guest {
+                        line: fill(
+                            &gettext("{name}: {said}"),
+                            &[("name", &guest.name), ("said", &said)],
+                        ),
+                        name: guest.name.clone(),
+                        said,
+                    }
+                })
+                .collect(),
+        });
+        let mut meta = joined(&[event.repeats.clone(), organizer_line(event)]);
+        if guests.is_some() && !meta.is_empty() {
+            meta.push_str(DOT.trim_end());
+        }
+        let proposals = match event.when {
+            Some(When::At { starts_at, .. }) if answerable => {
+                let mut offered: Vec<(String, Proposal)> = nearby(starts_at)
+                    .into_iter()
+                    .map(|(label, at)| (label, Proposal::At(at)))
+                    .collect();
+                offered.push((gettext("Pick a Time…"), Proposal::Pick));
+                offered
+            }
+            _ => Vec::new(),
+        };
+        InvitationCard {
+            uid: event.uid.clone(),
+            message_id: showing.message_id.clone(),
+            title,
+            when: match several {
+                true => None,
+                false => {
+                    Some(joined(&[when, event.location.clone()])).filter(|line| !line.is_empty())
+                }
+            },
+            events: match several {
+                true => std::iter::once(event)
+                    .chain(&showing.also)
+                    .map(|event| {
+                        let title = match event.summary.is_empty() {
+                            true => gettext("Untitled event"),
+                            false => event.summary.clone(),
+                        };
+                        let when = event.when.as_ref().map(|when| event_when(when, now));
+                        joined(&[Some(title), when])
+                    })
+                    .collect(),
+                false => Vec::new(),
+            },
+            news: news(showing, now).map(|line| (line, news_tone(showing))),
+            meta: Some(meta).filter(|line| !line.is_empty()),
+            guests,
+            clash: clash(&self.busy),
+            strip: self.strip.clone(),
+            answerable,
+            answers: ANSWERS
+                .into_iter()
+                .map(|answer| AnswerButton {
+                    answer,
+                    pressed: showing.answer == Some(answer),
+                    filled: words::answer_filled(answer, showing.answer),
+                })
+                .collect(),
+            reach: answerable && event.occurrence.is_some(),
+            proposals,
+            calendar: calendar_button(showing),
+            join: join_link(event).map(|link| (words::join_words(&link), link)),
+            targets: self.targets.clone(),
+            went: self.went.clone(),
+            access: self.access,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -388,6 +719,19 @@ mod tests {
     fn other_events_are_never_dashed() {
         assert!(!dashed(false, None));
         assert!(!dashed(false, Some(Answer::Yes)));
+    }
+
+    #[test]
+    fn an_event_on_the_calendar_offers_show_in_place_of_add() {
+        let mut showing = showing("REQUEST", &[]);
+        assert_eq!(calendar_button(&showing), CalendarButton::Add);
+        showing.on_calendar = Some(Spot {
+            account_id: 1,
+            calendar: "primary".to_string(),
+            id: "design".to_string(),
+            start: 1_718_010_000_000,
+        });
+        assert_eq!(calendar_button(&showing), CalendarButton::Show);
     }
 
     #[test]
@@ -506,6 +850,43 @@ mod tests {
         );
     }
 
+    /// Phase D review M10: the name and the answer are one sentence from
+    /// Rust, so a frontend joins nothing.
+    #[test]
+    fn a_guests_line_names_them_and_what_they_said() {
+        let held = Held::new(showing(
+            "REQUEST",
+            &[
+                "ATTENDEE;PARTSTAT=ACCEPTED;CN=Ann Lee:mailto:ann@example.com",
+                "ATTENDEE;PARTSTAT=NEEDS-ACTION;CN=Bo Chen:mailto:bo@example.com",
+            ],
+        ));
+        let card = held.card(Local::now());
+        let rows = card.guests.expect("guests").rows;
+        assert_eq!(rows[0].line, format!("Ann Lee: {}", rows[0].said));
+        assert_eq!(rows[1].line, "Bo Chen: No reply yet");
+    }
+
+    #[test]
+    fn a_card_whose_event_left_the_calendar_offers_add_again() {
+        let mut held = Held::new(showing("REQUEST", &[]));
+        let uid = held.showing().invitation.uid.clone();
+        assert!(held.set_on_calendar(
+            &uid,
+            Spot {
+                account_id: 1,
+                calendar: "primary".into(),
+                id: "e".into(),
+                start: 1,
+            }
+        ));
+        assert_eq!(held.card(Local::now()).calendar, CalendarButton::Show);
+        assert!(held.set_off_calendar(&uid));
+        assert_eq!(held.card(Local::now()).calendar, CalendarButton::Add);
+        // A card for another invitation is left alone.
+        assert!(!held.set_off_calendar("another"));
+    }
+
     #[test]
     fn the_guest_line_counts_who_said_yes() {
         let showing = showing(
@@ -595,6 +976,22 @@ mod tests {
     }
 
     #[test]
+    fn a_request_offers_three_answers_and_five_ways_to_propose() {
+        let held = Held::new(showing(
+            "REQUEST",
+            &["ATTENDEE;CN=Me:mailto:me@example.com"],
+        ));
+        let card = held.card(Local::now());
+        assert!(card.answerable);
+        assert_eq!(card.answers.len(), 3);
+        assert!(card.answers.iter().all(|a| !a.pressed));
+        // Four times near the asked one, and a way to pick another.
+        assert_eq!(card.proposals.len(), 5);
+        assert_eq!(card.proposals.last().map(|p| p.1), Some(Proposal::Pick));
+        assert_eq!(card.title, "Design review");
+    }
+
+    #[test]
     fn four_nearby_times_are_offered() {
         let labels: Vec<String> = nearby(1_718_010_000_000)
             .into_iter()
@@ -612,15 +1009,33 @@ mod tests {
     }
 
     #[test]
-    fn an_event_on_the_calendar_offers_show_in_place_of_add() {
-        let mut showing = showing("REQUEST", &[]);
-        assert_eq!(calendar_button(&showing), CalendarButton::Add);
-        showing.on_calendar = Some(mailrs_sync::Spot {
-            account_id: 1,
-            calendar: "primary".to_string(),
-            id: "design".to_string(),
-            start: 1_718_010_000_000,
-        });
-        assert_eq!(calendar_button(&showing), CalendarButton::Show);
+    fn an_invitation_the_person_sent_has_no_answers() {
+        let mut mine = showing("REQUEST", &[]);
+        mine.me = vec!["priya@example.com".to_string()];
+        let card = Held::new(mine).card(Local::now());
+        assert!(!card.answerable);
+        assert!(card.proposals.is_empty());
+        assert!(!card.reach);
+    }
+
+    #[test]
+    fn a_late_answer_for_another_invitation_changes_nothing() {
+        let mut held = Held::new(showing("REQUEST", &[]));
+        assert!(!held.set_busy("other@example.com", vec!["Lunch".into()]));
+        assert!(!held.set_went("", Some("Sent".into())));
+        assert!(!held.set_answer("other@example.com", Some(Answer::Yes)));
+        let card = held.card(Local::now());
+        assert!(card.clash.is_none() && card.went.is_none());
+        assert!(card.answers.iter().all(|a| !a.pressed));
+        // The one on screen takes them.
+        assert!(held.set_busy("design@example.com", vec!["Lunch".into()]));
+        assert!(held.set_answer("design@example.com", Some(Answer::Yes)));
+        let card = held.card(Local::now());
+        assert_eq!(card.clash.as_deref(), Some("You have Lunch then"));
+        assert!(
+            card.answers
+                .iter()
+                .any(|a| a.pressed && a.answer == Answer::Yes)
+        );
     }
 }

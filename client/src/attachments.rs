@@ -157,6 +157,47 @@ pub fn all_held(files: &[(usize, Attachment)], held: &[Vec<u8>]) -> bool {
     files.iter().all(|(index, _)| held.len() > *index)
 }
 
+/// The attachment a row stands for, with the account it belongs to.
+pub fn attachment_at(
+    open: &OpenThread,
+    message_id: &str,
+    index: usize,
+) -> Option<(AccountId, Attachment)> {
+    let body = open.bodies.get(message_id)?.as_ref().ok()?;
+    Some((open.account_id, body.attachments.get(index)?.clone()))
+}
+
+/// The bytes of one file that came out of an encrypted message, or of a
+/// loose message's own, when the open thread holds them.
+pub fn held_file(open: &OpenThread, message_id: &str, index: usize) -> Option<Vec<u8>> {
+    open.opened_files.get(message_id)?.get(index).cloned()
+}
+
+/// Where the bytes of a row's file come from.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Source {
+    /// Out of an encrypted message: already here, and Gmail holds only the
+    /// ciphertext, so there is nothing to fetch and nothing to wait for.
+    Held(Vec<u8>),
+    /// On the server, by Gmail's attachment id.
+    Fetch { attachment_id: String },
+}
+
+/// A row's file and where to get it, or none when the row is not on
+/// screen or names no way to fetch the file.
+pub fn source_of(
+    open: &OpenThread,
+    message_id: &str,
+    index: usize,
+) -> Option<(AccountId, Attachment, Source)> {
+    let (account_id, attachment) = attachment_at(open, message_id, index)?;
+    if let Some(data) = held_file(open, message_id, index) {
+        return Some((account_id, attachment, Source::Held(data)));
+    }
+    let attachment_id = attachment.attachment_id.clone()?;
+    Some((account_id, attachment, Source::Fetch { attachment_id }))
+}
+
 /// The files Save All writes for one message, and the bytes the window
 /// already holds for them.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -450,6 +491,39 @@ mod tests {
         assert_eq!(names, [(1, "notes.txt")]);
         assert_eq!(all.account_id, 7);
         assert!(save_all_of(&open, "nothing").is_none());
+    }
+
+    #[test]
+    fn save_all_takes_a_file_out_of_an_encrypted_message_by_its_held_bytes() {
+        let mut open = thread_with(
+            "m1",
+            vec![file("contract.pdf", None, None), file("b.txt", None, None)],
+            "",
+        );
+        open.opened_files.insert("m1".into(), vec![b"pdf".to_vec()]);
+        let all = save_all_of(&open, "m1").unwrap();
+        assert_eq!(all.files.len(), 1, "the second has neither id nor bytes");
+        assert!(all_held(&all.files, &all.held));
+        let (_, _, source) = source_of(&open, "m1", 0).unwrap();
+        assert_eq!(source, Source::Held(b"pdf".to_vec()));
+        assert!(
+            source_of(&open, "m1", 1).is_none(),
+            "nothing to fetch it by"
+        );
+    }
+
+    #[test]
+    fn a_row_with_a_server_id_is_fetched() {
+        let open = thread_with("m1", vec![file("a.txt", Some("a9"), None)], "");
+        let (account, attachment, source) = source_of(&open, "m1", 0).unwrap();
+        assert_eq!((account, attachment.filename.as_str()), (7, "a.txt"));
+        assert_eq!(
+            source,
+            Source::Fetch {
+                attachment_id: "a9".into()
+            }
+        );
+        assert!(source_of(&open, "m1", 4).is_none());
     }
 
     #[test]

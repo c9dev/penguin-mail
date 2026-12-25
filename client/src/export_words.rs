@@ -3,7 +3,7 @@
 //! (`MailActions::export_mbox_file`, `export_message`); both frontends ask
 //! the person where the file goes and call this for the rest.
 
-use mailrs_domain::translate::fill_plural;
+use mailrs_domain::translate::{fill, fill_plural, gettext};
 use mailrs_domain::{AccountId, EpochMillis};
 use mailrs_sync::export::file_name;
 
@@ -51,6 +51,34 @@ pub fn message_file(
         meta.id.clone(),
         file_name(subject, meta.date, "eml"),
     ))
+}
+
+/// Said while the file is written.
+pub fn exporting_line() -> String {
+    gettext("Exporting…")
+}
+
+/// Said once the file is written.
+pub fn saved_line(file: &str) -> String {
+    fill(&gettext("Saved {file}"), &[("file", file)])
+}
+
+/// Said when the file could not be written.
+pub fn failed_line(reason: &str) -> String {
+    fill(
+        &gettext("Could not export the mail: {reason}"),
+        &[("reason", reason)],
+    )
+}
+
+/// Said when there is no conversation to export.
+pub fn open_first_line() -> String {
+    gettext("Open a conversation first")
+}
+
+/// Said when an account's mail cannot be reached.
+pub fn not_connected_line() -> String {
+    gettext("That account is not connected")
 }
 
 #[cfg(test)]
@@ -111,5 +139,14 @@ mod tests {
         let (_, id, name) = message_file(&open, Some("m0")).unwrap();
         assert_eq!((id.as_str(), name.as_str()), ("m0", "Hello 2026-01-05.eml"));
         assert!(message_file(&open, Some("gone")).is_none());
+    }
+
+    #[test]
+    fn what_is_said_names_the_file() {
+        assert_eq!(saved_line("a.mbox"), "Saved a.mbox");
+        assert_eq!(
+            failed_line("disk full"),
+            "Could not export the mail: disk full"
+        );
     }
 }

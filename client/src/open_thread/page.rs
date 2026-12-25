@@ -466,6 +466,15 @@ impl OpenThread {
         open
     }
 
+    /// The article drawn for a message, when it shows the state the
+    /// message is in now: what a host that cannot flip the page in place
+    /// sends after a toggle. None when other changes wait in it, which
+    /// the next page then carries.
+    pub fn current_article(&self, message_id: &str) -> Option<Article> {
+        let (inputs, article) = self.drawn.articles.get(message_id)?;
+        (inputs.expanded == self.expanded.contains(message_id)).then(|| article.clone())
+    }
+
     /// Opens every message and answers the ones that were closed.
     pub fn open_every_message(&mut self) -> Vec<String> {
         let closed: Vec<String> = self

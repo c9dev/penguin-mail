@@ -220,6 +220,22 @@ pub async fn refile(
     .is_ok()
 }
 
+/// The calendars a booking's events can go on, or that the account
+/// withholds the permission to ask.
+pub async fn targets(core: &Core, account_id: AccountId) -> Permitted<Vec<AddTo>> {
+    let calendars = core.calendar();
+    let listed = core
+        .call(async move { calendars.calendars(account_id).await })
+        .await;
+    match listed {
+        Ok(Permitted::Done(list)) => {
+            Permitted::Done(crate::invitation::card::targets_of(account_id, list, None))
+        }
+        Ok(Permitted::NeedsPermission) => Permitted::NeedsPermission,
+        Err(_) => Permitted::Done(Vec::new()),
+    }
+}
+
 /// What filing a booking's events did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Filing {
