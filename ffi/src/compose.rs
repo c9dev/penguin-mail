@@ -886,10 +886,22 @@ impl SendNotices for Composing {
         }
     }
 
-    // Swift shows no outbox list and posts no notifications yet.
-    fn outbox_changed(&self) {}
+    fn outbox_changed(&self) {
+        let owned = self.owned.borrow().upgrade();
+        if let Some(owned) = owned {
+            crate::queued::changed(&owned);
+        }
+    }
 
-    fn reminders_returned(&self, _: Vec<MessageMeta>) {}
+    /// One notification for each conversation that came back, as the GTK
+    /// app posts them: whatever is on screen, since the person asked to be
+    /// told now.
+    fn reminders_returned(&self, newest: Vec<MessageMeta>) {
+        let owned = self.owned.borrow().upgrade();
+        if let Some(owned) = owned {
+            owned.announce_reminders(newest);
+        }
+    }
 
     fn tasks_answered(&self, done: Vec<mailrs_client::tasks::Done>) {
         let owned = self.owned.borrow().upgrade();

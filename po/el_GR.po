@@ -9444,12 +9444,12 @@ msgstr "Βασιλικός"
 msgid "Tomato"
 msgstr "Ντομάτα"
 
-#: client/src/calendar/editor.rs:125 client/src/calendar/editor.rs:1113
+#: client/src/calendar/editor.rs:125 client/src/calendar/editor.rs:1105
 msgid "By email"
 msgstr "Με email"
 
-#: client/src/calendar/editor.rs:126 client/src/calendar/editor.rs:1109
-#: client/src/calendar/editor.rs:1113
+#: client/src/calendar/editor.rs:126 client/src/calendar/editor.rs:1101
+#: client/src/calendar/editor.rs:1105
 msgid "Reminder"
 msgstr "Υπενθύμιση"
 
@@ -11468,20 +11468,20 @@ msgstr "Διαγραφή του «{name}»;"
 msgid "Deleted “{name}”"
 msgstr "Διαγράφηκε το «{name}»"
 
-#: client/src/filing/picker.rs:63
+#: client/src/filing/picker.rs:64
 msgid "{label}, on this mail"
 msgstr "{label}, σε αυτή την αλληλογραφία"
 
-#: client/src/filing/picker.rs:65
+#: client/src/filing/picker.rs:66
 #, fuzzy
 msgid "{label}, on some of this mail"
 msgstr "{label}, σε αυτή την αλληλογραφία"
 
-#: client/src/filing/picker.rs:361
+#: client/src/filing/picker.rs:362
 msgid "Select mail from one account to tag it."
 msgstr "Επιλέξτε αλληλογραφία από έναν λογαριασμό για να της βάλετε ετικέτα."
 
-#: client/src/filing/picker.rs:369
+#: client/src/filing/picker.rs:370
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr ""
 "Αυτός ο λογαριασμός δεν έχει ακόμη ετικέτες. Δημιουργήστε μία στο Outlook."
@@ -13928,33 +13928,33 @@ msgid ""
 "Could not keep the key in the keychain ({reason}). It works until you quit."
 msgstr ""
 
-#: client/src/preferences/ai/mcp.rs:53
+#: client/src/preferences/ai/mcp.rs:49
 msgid "Starts when the assistant needs it"
 msgstr "Ξεκινά όταν τον χρειαστεί ο βοηθός"
 
-#: client/src/preferences/ai/mcp.rs:54
+#: client/src/preferences/ai/mcp.rs:50
 msgid "Starting…"
 msgstr "Εκκίνηση…"
 
-#: client/src/preferences/ai/mcp.rs:56
+#: client/src/preferences/ai/mcp.rs:52
 msgid "Connected, {count} tool"
 msgid_plural "Connected, {count} tools"
 msgstr[0] "Συνδέθηκε, {count} εργαλείο"
 msgstr[1] "Συνδέθηκε, {count} εργαλεία"
 
-#: client/src/preferences/ai/mcp.rs:62
+#: client/src/preferences/ai/mcp.rs:58
 msgid "Could not connect: {reason}"
 msgstr "Δεν ήταν δυνατή η σύνδεση: {reason}"
 
-#: client/src/preferences/ai/mcp.rs:225
+#: client/src/preferences/ai/mcp.rs:221
 msgid "Give the server a short name of letters, digits, - and _"
 msgstr "Δώστε στον διακομιστή ένα σύντομο όνομα με γράμματα, ψηφία, - και _"
 
-#: client/src/preferences/ai/mcp.rs:233
+#: client/src/preferences/ai/mcp.rs:229
 msgid "Another server has that name"
 msgstr "Υπάρχει ήδη άλλος διακομιστής με αυτό το όνομα"
 
-#: client/src/preferences/ai/mcp.rs:239
+#: client/src/preferences/ai/mcp.rs:235
 msgid "Enter a URL that starts with http:// or https://"
 msgstr "Εισαγάγετε ένα URL που αρχίζει με http:// ή https://"
 

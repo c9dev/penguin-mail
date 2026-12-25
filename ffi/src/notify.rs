@@ -11,6 +11,7 @@ use std::sync::Arc;
 use futures::future::LocalBoxFuture;
 use mailrs_client::notify::run::{Announcer, Carry, Desk, Reads};
 use mailrs_client::notify::{Button, Notice};
+use mailrs_client::press::aftermath::Cause;
 use mailrs_client::settings::Settings;
 use mailrs_domain::{AccountId, ChangeEvent, MessageMeta, Target};
 use mailrs_sync::MovedFrom;
@@ -137,6 +138,7 @@ impl Desk for OwnDesk {
         owned
             .open_threads()
             .iter()
+            .filter(|open| open.is_viewed())
             .filter_map(|open| open.target())
             .collect()
     }
@@ -250,6 +252,19 @@ impl Owned {
         }
     }
 
+    /// Posts one notification for each of `newest`, the mail whose Remind
+    /// Me came due.
+    pub(crate) fn announce_reminders(&self, newest: Vec<MessageMeta>) {
+        let desk = self.flow.desk();
+        if !desk.on() {
+            return;
+        }
+        let settings = desk.settings();
+        for message in newest {
+            self.flow.post(vec![message], &settings, &HashSet::new());
+        }
+    }
+
     pub(crate) fn set_notifier(&self, notifier: Arc<dyn Notifier>) {
         *self.flow.desk().notifier.borrow_mut() = Some(notifier);
     }
@@ -273,15 +288,24 @@ impl Owned {
             },
             Carry::Copy(code) => NoticeOutcome::Copied { code },
             Carry::Act(target, action) => {
+                let history = mailrs_sync::History::Record;
                 let outcome = self
                     .core
                     .act(
                         vec![target],
-                        action,
-                        mailrs_sync::History::Record,
+                        action.clone(),
+                        history,
                         MovedFrom::nowhere(),
                     )
                     .await;
+                // The keyboard's Undo reaches this change first.
+                self.undos.passed_by(&outcome);
+                crate::actions::after_mail(
+                    self,
+                    &self.listener,
+                    Cause::Did(&action, history),
+                    &outcome,
+                );
                 if let Some(error) = outcome.first_error() {
                     tracing::warn!(error, "a notification's button failed");
                 }

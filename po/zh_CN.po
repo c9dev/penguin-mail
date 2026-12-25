@@ -8960,12 +8960,12 @@ msgstr "罗勒绿"
 msgid "Tomato"
 msgstr "番茄红"
 
-#: client/src/calendar/editor.rs:125 client/src/calendar/editor.rs:1113
+#: client/src/calendar/editor.rs:125 client/src/calendar/editor.rs:1105
 msgid "By email"
 msgstr "以电子邮件"
 
-#: client/src/calendar/editor.rs:126 client/src/calendar/editor.rs:1109
-#: client/src/calendar/editor.rs:1113
+#: client/src/calendar/editor.rs:126 client/src/calendar/editor.rs:1101
+#: client/src/calendar/editor.rs:1105
 msgid "Reminder"
 msgstr "提醒"
 
@@ -10834,20 +10834,20 @@ msgstr "是否删除「{name}」？"
 msgid "Deleted “{name}”"
 msgstr "已删除「{name}」"
 
-#: client/src/filing/picker.rs:63
+#: client/src/filing/picker.rs:64
 msgid "{label}, on this mail"
 msgstr "{label}，此邮件已应用"
 
-#: client/src/filing/picker.rs:65
+#: client/src/filing/picker.rs:66
 #, fuzzy
 msgid "{label}, on some of this mail"
 msgstr "{label}，此邮件已应用"
 
-#: client/src/filing/picker.rs:361
+#: client/src/filing/picker.rs:362
 msgid "Select mail from one account to tag it."
 msgstr "请选择同一账号中的邮件以添加类别。"
 
-#: client/src/filing/picker.rs:369
+#: client/src/filing/picker.rs:370
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr "此账号尚无类别。请在 Outlook 中创建。"
 
@@ -13077,32 +13077,32 @@ msgid ""
 "Could not keep the key in the keychain ({reason}). It works until you quit."
 msgstr ""
 
-#: client/src/preferences/ai/mcp.rs:53
+#: client/src/preferences/ai/mcp.rs:49
 msgid "Starts when the assistant needs it"
 msgstr "助手需要时启动"
 
-#: client/src/preferences/ai/mcp.rs:54
+#: client/src/preferences/ai/mcp.rs:50
 msgid "Starting…"
 msgstr "正在启动…"
 
-#: client/src/preferences/ai/mcp.rs:56
+#: client/src/preferences/ai/mcp.rs:52
 msgid "Connected, {count} tool"
 msgid_plural "Connected, {count} tools"
 msgstr[0] "已连接，{count} 个工具"
 
-#: client/src/preferences/ai/mcp.rs:62
+#: client/src/preferences/ai/mcp.rs:58
 msgid "Could not connect: {reason}"
 msgstr "无法连接：{reason}"
 
-#: client/src/preferences/ai/mcp.rs:225
+#: client/src/preferences/ai/mcp.rs:221
 msgid "Give the server a short name of letters, digits, - and _"
 msgstr "请以字母、数字、- 和 _ 为服务器取一个简短名称"
 
-#: client/src/preferences/ai/mcp.rs:233
+#: client/src/preferences/ai/mcp.rs:229
 msgid "Another server has that name"
 msgstr "已有其他服务器使用此名称"
 
-#: client/src/preferences/ai/mcp.rs:239
+#: client/src/preferences/ai/mcp.rs:235
 msgid "Enter a URL that starts with http:// or https://"
 msgstr "请输入以 http:// 或 https:// 开头的 URL"
 

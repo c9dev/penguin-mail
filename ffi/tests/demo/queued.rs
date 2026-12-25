@@ -4,10 +4,12 @@
 use std::sync::Arc;
 
 use crate::common::list::Shown;
-use crate::common::{BOTH, Running, demo_lock};
+use crate::common::{BOTH, Running, change_settings, demo_lock};
+use crate::compose::{Heard, account, blank, listen, next, on_owner};
+use mailrs_client::settings::UndoSend;
 use mailrs_ffi::{
-    ArticlePatch, AttachmentRow, CallOffKind, CommandId, ImageOffer, MailCommand, MailboxKey,
-    QueuedButtonKind, ThemeKind, ThreadHandle, ThreadKey, ThreadSink,
+    ArticlePatch, AttachmentRow, CallOffKind, CommandId, EngineEvent, ImageOffer, MailCommand,
+    MailboxKey, QueuedButtonKind, SendWhenData, ThemeKind, ThreadHandle, ThreadKey, ThreadSink,
 };
 
 struct Quiet;
@@ -171,5 +173,75 @@ fn canceling_a_scheduled_message_says_where_it_went() {
             .wait(30, async move { mail.cancel_scheduled(later).await })
             .expect("the lines");
         assert!(!cancelled.lines.is_empty(), "{mode:?}: {cancelled:?}");
+    }
+}
+
+/// A message that failed waits longer after each try. The network coming
+/// back sends it now.
+#[test]
+fn the_network_coming_back_sends_what_waits() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = Shown::open(&running);
+        shown.list.show(MailboxKey::Outbox);
+        shown.until(&mut running, "the outbox", |s| !s.rows.is_empty());
+        let waiting = shown.rows.len();
+        running.mail.network_changed(false);
+        running.mail.network_changed(true);
+        shown.until(&mut running, "the message to leave the outbox", |s| {
+            s.rows.len() < waiting
+        });
+    }
+}
+
+/// A message the server could not be reached for stays in the Outbox: an
+/// open one lists it, and the counts are read again.
+#[test]
+fn a_send_with_no_server_shows_in_the_open_outbox() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let hearing = listen(&running);
+        change_settings(&mut running, |settings| settings.undo_send = UndoSend::Off);
+        running.mail.accounts_changed();
+        let (account, _) = account(&mut running);
+        let mut draft = blank(&mut running, account);
+        draft.to = vec!["ann@example.com".into()];
+        draft.subject = "Written on a train".into();
+        on_owner(&mut running, move |core| {
+            Box::pin(async move {
+                core.demo_gmail(account)
+                    .unwrap()
+                    .with(|gmail| gmail.offline = true);
+            })
+        });
+        let mut shown = Shown::open(&running);
+        shown.list.show(MailboxKey::Outbox);
+        shown.until(&mut running, "the outbox", |s| !s.rows.is_empty());
+        // What the settings change above set off has settled by now, so
+        // only the send can list the mailbox again.
+        std::thread::sleep(std::time::Duration::from_secs(2));
+        while running.events.try_recv().is_ok() {}
+        let mail = Arc::clone(&running.mail);
+        running
+            .wait(30, mail.send(draft, SendWhenData::Now, None))
+            .expect("the send answers");
+        shown.until(&mut running, "the message in the outbox", |s| {
+            s.rows.iter().any(|row| row.subject == "Written on a train")
+        });
+        let events = running.events.clone();
+        running.wait_for(30, "the counts to be read again", async move {
+            while let Ok(event) = events.recv().await {
+                if matches!(event, EngineEvent::CountsStale) {
+                    return;
+                }
+            }
+        });
+        let heard = next(&mut running, &hearing);
+        assert!(
+            matches!(&heard, Heard::Toast(said) if said.starts_with("Waiting in the Outbox")),
+            "{mode:?}: {heard:?}"
+        );
     }
 }

@@ -285,6 +285,14 @@ impl ThreadHandle {
         self.on_thread(move |open| open.show(key));
     }
 
+    /// Says whether the person is looking at this conversation: it is on
+    /// screen in a window that has the keyboard, not behind the calendar or
+    /// another app. New mail in a conversation being looked at posts no
+    /// notification. Until this is said, nobody is looking.
+    pub fn set_viewed(&self, viewed: bool) {
+        self.on_thread(move |open| open.viewed.set(viewed));
+    }
+
     /// Lets the conversation on screen load its remote pictures, which
     /// the page blocks until asked unless the settings say always. `offer`
     /// is the one the person answered; nothing loads unless it still
@@ -506,6 +514,7 @@ impl Drop for ThreadHandle {
             let gone = owned.threads.borrow_mut().remove(&key);
             if let Some(gone) = gone {
                 gone.closed.set(true);
+                gone.let_page_go();
                 gone.ports.scratch.forget_all();
             }
         });
@@ -520,6 +529,8 @@ pub(crate) struct OpenConversation {
     /// Set when Swift let go of the handle, so a call still running for
     /// it writes nothing that outlives it.
     closed: Cell<bool>,
+    /// Whether the person is looking at it, as Swift last said.
+    viewed: Cell<bool>,
     /// Reports that can still be taken back, by the token their toast holds.
     reported: RefCell<booking::Reports>,
     report_tokens: Cell<u64>,
@@ -584,6 +595,11 @@ impl OpenConversation {
         self.view.read(|open| open.target())
     }
 
+    /// Whether the person is looking at this conversation.
+    pub(crate) fn is_viewed(&self) -> bool {
+        self.viewed.get()
+    }
+
     fn new(
         owned: &Rc<Owned>,
         sink: Arc<dyn ThreadSink>,
@@ -597,6 +613,7 @@ impl OpenConversation {
             view,
             ports,
             closed: Cell::new(false),
+            viewed: Cell::new(false),
             reported: RefCell::default(),
             report_tokens: Cell::new(0),
             leaving: RefCell::default(),

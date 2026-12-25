@@ -330,6 +330,24 @@ impl OpenConversation {
         step
     }
 
+    /// Drops the question a conversation that closes leaves unanswered,
+    /// and the page read for it.
+    pub(super) fn let_page_go(&self) {
+        if let Some(leaving) = self.leaving.take() {
+            self.release(leaving.stage);
+        }
+    }
+
+    /// A page that was read and is not going to be pressed goes with the
+    /// run.
+    fn release(&self, stage: Stage) {
+        if let Stage::Ready(_, lease) = stage
+            && let Some(owned) = self.ports.owner()
+        {
+            owned.release_page(lease);
+        }
+    }
+
     async fn leave(&self, yes: bool) -> UnsubscribeStep {
         let Some(leaving) = self.leaving.take() else {
             return UnsubscribeStep::Said {
@@ -337,13 +355,7 @@ impl OpenConversation {
             };
         };
         if !yes {
-            // A page that was read and is not going to be pressed goes
-            // with the run.
-            if let Stage::Ready(_, lease) = leaving.stage
-                && let Some(owned) = self.ports.owner()
-            {
-                owned.release_page(lease);
-            }
+            self.release(leaving.stage);
             return UnsubscribeStep::Said {
                 line: String::new(),
             };
@@ -390,7 +402,7 @@ impl OpenConversation {
                 )
                 .await;
                 owned.set_page_busy(false);
-                if !self.view.is_showing(&offer.target) {
+                if self.closed.get() || !self.view.is_showing(&offer.target) {
                     owned.release_page(lease);
                     return UnsubscribeStep::Said {
                         line: String::new(),

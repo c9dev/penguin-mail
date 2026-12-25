@@ -69,6 +69,16 @@ struct Running {
     recorded: Vec<mailrs_sync::Recorded>,
 }
 
+impl Running {
+    /// Stops the check or the run now going, and forgets what the check
+    /// found.
+    fn stop(&mut self) {
+        self.progress.cancel.store(true, Ordering::Relaxed);
+        self.generation += 1;
+        self.plan = None;
+    }
+}
+
 /// One rule that would change mail, as a check found it.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct RunRowData {
@@ -843,10 +853,7 @@ impl RulesHandle {
     pub async fn cancel_run(&self) -> Result<(), FfiError> {
         self.ask((), |_, open| {
             Box::pin(async move {
-                let mut run = open.run.borrow_mut();
-                run.progress.cancel.store(true, Ordering::Relaxed);
-                run.generation += 1;
-                run.plan = None;
+                open.run.borrow_mut().stop();
             })
         })
         .await
@@ -914,7 +921,8 @@ impl RulesHandle {
         .await
     }
 
-    /// Closes the window: answers still on their way are dropped.
+    /// Closes the window: answers still on their way are dropped, a check
+    /// stops, and a run stops between batches, keeping what it did so far.
     pub fn close(&self) {
         let Some(mail) = self.mail.upgrade() else {
             return;
@@ -923,6 +931,7 @@ impl RulesHandle {
         mail.post(move |owned| {
             if let Some(open) = owned.rules_open.borrow_mut().remove(&key) {
                 open.closed.set(true);
+                open.run.borrow_mut().stop();
             }
         });
     }
