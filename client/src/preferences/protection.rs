@@ -69,6 +69,24 @@ pub async fn lines(core: &Core, addresses: &[String]) -> Lines {
     let mut programs = Vec::new();
     let mut keys = None;
     let mut certificates = None;
+    #[cfg(any(test, feature = "fake"))]
+    if core.faked_keys().is_some() {
+        // A test's engines have no version to report.
+        let held = protection::held(core, addresses).await;
+        if let Some(held) = held.pgp {
+            programs.push(named("gpg", None));
+            keys = Some(pgp::own_keys(&held));
+        }
+        if let Some(held) = held.smime {
+            programs.push(named("gpgsm", None));
+            certificates = Some(smime::own_certificates(&held));
+        }
+        return Lines {
+            description: programs_line(&programs),
+            keys,
+            certificates,
+        };
+    }
     if core.has_gpg() {
         let version = core.gpg(|pgp| Ok(pgp::version(pgp))).await;
         programs.push(named("gpg", version.ok().flatten()));
@@ -109,6 +127,7 @@ pub async fn lines(core: &Core, addresses: &[String]) -> Lines {
 mod tests {
     use super::*;
     use crate::compose::SendAsAddress;
+    use crate::preferences::pane::{self, Row};
 
     #[test]
     fn one_program_agrees_its_verb() {
@@ -155,5 +174,35 @@ mod tests {
             addresses_of(&accounts, &settings),
             ["a@example.test", "b@example.test", "c@example.test"]
         );
+    }
+
+    #[test]
+    fn the_switches_carry_the_settings() {
+        let settings = Settings {
+            sign_by_default: true,
+            ..Settings::default()
+        };
+        let rows = &pane::protection(&settings)[0].rows;
+        let on = |key: &str| {
+            rows.iter().find_map(|row| match row {
+                Row::Switch { key: k, on, .. } if k == key => Some(*on),
+                _ => None,
+            })
+        };
+        assert_eq!(on("sign-by-default"), Some(true));
+        assert_eq!(on("encrypt-when-possible"), Some(false));
+    }
+
+    #[test]
+    fn the_switch_keys_make_their_changes() {
+        use crate::settings::Change;
+        assert!(matches!(
+            pane::switch_change("sign-by-default", true),
+            Some(Change::SignByDefault(true))
+        ));
+        assert!(matches!(
+            pane::switch_change("encrypt-when-possible", false),
+            Some(Change::EncryptWhenPossible(false))
+        ));
     }
 }

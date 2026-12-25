@@ -4888,6 +4888,8 @@ impl MainWindow {
                 }
             }
             Effect::MessageActions => crate::ui::message_actions::list(&settings.message_actions),
+            // The icon in a Mac's menu bar; the tray here has its own setting.
+            Effect::MenuBarIcon => {}
             Effect::TextSize => {
                 for view in self.views() {
                     view.set_zoom(settings.text_size.zoom());

@@ -58,6 +58,47 @@ pub fn unavailable(provider: Provider) -> String {
     }
 }
 
+/// What a row of space draws.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Gauge {
+    /// The second line.
+    pub line: String,
+    /// How full, from 0 to 1. `None` shows no gauge: a report that is not
+    /// there must not read as zero usage.
+    pub fraction: Option<f64>,
+    /// The word at the gauge's end: "Full" or "42%".
+    pub end: Option<String>,
+    pub full: bool,
+    pub nearly_full: bool,
+}
+
+pub fn gauge(storage: Option<Storage>, provider: Provider) -> Gauge {
+    let Some(storage) = storage else {
+        return Gauge {
+            line: unavailable(provider),
+            fraction: None,
+            end: None,
+            full: false,
+            nearly_full: false,
+        };
+    };
+    let full = storage.full();
+    Gauge {
+        line: line(storage),
+        fraction: Some((storage.used as f64 / storage.limit as f64).min(1.0)),
+        end: Some(if full {
+            gettext("Full")
+        } else {
+            fill(
+                &gettext("{percent}%"),
+                &[("percent", &storage.percent().to_string())],
+            )
+        }),
+        full,
+        nearly_full: !full && storage.past_warning(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -109,5 +150,23 @@ mod tests {
         let said = unavailable(Provider::Microsoft);
         assert!(said.contains("not available"), "{said}");
         assert_ne!(said, unavailable(Provider::Imap));
+    }
+
+    #[test]
+    fn a_missing_report_draws_no_gauge() {
+        let gauge = gauge(None, Provider::Imap);
+        assert_eq!(gauge.fraction, None);
+        assert_eq!(gauge.end, None);
+    }
+
+    #[test]
+    fn a_full_gauge_says_full_and_a_nearly_full_one_its_percent() {
+        let full = gauge(Some(space(5 * GIB, 5 * GIB)), Provider::Imap);
+        assert!(full.full && !full.nearly_full);
+        assert_eq!(full.end.as_deref(), Some("Full"));
+        let nearly = gauge(Some(space(143 * GIB / 10, 15 * GIB)), Provider::Imap);
+        assert!(nearly.nearly_full && !nearly.full);
+        assert_eq!(nearly.end.as_deref(), Some("95%"));
+        assert!((nearly.fraction.unwrap() - 0.953).abs() < 0.01);
     }
 }

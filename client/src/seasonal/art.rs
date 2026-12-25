@@ -12,6 +12,7 @@ use serde::Deserialize;
 
 use super::Holiday;
 use super::anim::{Anim, Ease, Kind, Pose};
+use super::play;
 
 /// What `scripts/seasonal-art.mjs` wrote for one moving or static group.
 #[derive(Debug, Deserialize)]
@@ -348,7 +349,125 @@ pub fn walk(nodes: &[Node], seconds: Option<f64>, painter: &mut impl Painter) {
     }
 }
 
+/// A matrix as SVG writes one: `x' = a x + c y + e`, `y' = b x + d y + f`.
+pub type Matrix = [f64; 6];
+
+const UNMOVED: Matrix = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
+
+/// `inner` first, then `outer`.
+fn both(outer: Matrix, inner: Matrix) -> Matrix {
+    let [a, b, c, d, e, f] = outer;
+    let [p, q, r, s, t, u] = inner;
+    [
+        a * p + c * q,
+        b * p + d * q,
+        a * r + c * s,
+        b * r + d * s,
+        a * t + c * u + e,
+        b * t + d * u + f,
+    ]
+}
+
+/// A pose around its animation's origin.
+fn posed(pose: Pose, origin: (f32, f32)) -> Matrix {
+    let (ox, oy) = (f64::from(origin.0), f64::from(origin.1));
+    let (sin, cos) = pose.rot.to_radians().sin_cos();
+    let turned = [
+        cos * pose.sx,
+        sin * pose.sx,
+        -sin * pose.sy,
+        cos * pose.sy,
+        ox + pose.tx,
+        oy + pose.ty,
+    ];
+    both(turned, [1.0, 0.0, 0.0, 1.0, -ox, -oy])
+}
+
+/// One step of a frame, for a front end that draws from a plain list. The
+/// matrices are whole: each places its picture or clip in the scene, not
+/// in the group around it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Step {
+    Picture {
+        picture: usize,
+        at: Rect,
+        matrix: Matrix,
+    },
+    /// Everything up to the matching [`Step::Close`] is cut to the ellipse
+    /// (centre and radii) and drawn together at `opacity`.
+    Open {
+        clip: Option<([f32; 4], Matrix)>,
+        opacity: f64,
+    },
+    Close,
+}
+
+/// The painter that writes a frame down as [`Step`]s.
+struct Listing {
+    steps: Vec<Step>,
+    matrices: Vec<Matrix>,
+}
+
+impl Listing {
+    fn matrix(&self) -> Matrix {
+        self.matrices.last().copied().unwrap_or(UNMOVED)
+    }
+
+    /// Whether a group needs steps of its own around its contents.
+    fn wraps(group: &Group, pose: Option<Pose>) -> bool {
+        group.clip.is_some() || pose.is_some_and(|pose| pose.opacity < 0.999)
+    }
+}
+
+impl Painter for Listing {
+    fn enter(&mut self, group: &Group, pose: Option<Pose>) {
+        let mut matrix = self.matrix();
+        if let Some(own) = group.matrix {
+            matrix = both(matrix, own.map(f64::from));
+        }
+        if Listing::wraps(group, pose) {
+            self.steps.push(Step::Open {
+                clip: group.clip.map(|clip| (clip, matrix)),
+                opacity: pose.map_or(1.0, |pose| pose.opacity),
+            });
+        }
+        if let (Some(anim), Some(pose)) = (&group.anim, pose) {
+            matrix = both(matrix, posed(pose, anim.origin));
+        }
+        self.matrices.push(matrix);
+    }
+
+    fn picture(&mut self, picture: usize, at: Rect) {
+        let matrix = self.matrix();
+        self.steps.push(Step::Picture {
+            picture,
+            at,
+            matrix,
+        });
+    }
+
+    fn leave(&mut self, group: &Group, pose: Option<Pose>) {
+        self.matrices.pop();
+        if Listing::wraps(group, pose) {
+            self.steps.push(Step::Close);
+        }
+    }
+}
+
 impl Sketch {
+    /// One frame as a list: the scene `seconds` into its motion, or at
+    /// rest for none, with the confetti over it while a burst runs.
+    pub fn steps(&self, seconds: Option<f64>, burst: Option<f64>) -> Vec<Step> {
+        let mut listing = Listing {
+            steps: Vec::new(),
+            matrices: Vec::new(),
+        };
+        walk(&self.tree, seconds, &mut listing);
+        if let Some(since) = burst.filter(|&since| play::bursting(since)) {
+            walk(&self.confetti, Some(since), &mut listing);
+        }
+        listing.steps
+    }
 }
 
 /// The scene drawn for `holiday`, or none when its file does not read,
@@ -499,6 +618,100 @@ mod tests {
                 assert!(Kind::named(&name).is_some(), "{key}: {name}");
             }
         }
+    }
+
+    /// Where a step's matrix puts a point.
+    fn put(m: Matrix, x: f64, y: f64) -> (f64, f64) {
+        (m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5])
+    }
+
+    #[test]
+    fn a_frame_at_rest_lists_each_picture_where_it_was_drawn() {
+        let look = Look {
+            dark: false,
+            scale: 1.0,
+            still: false,
+        };
+        let sketch = raw_scene().sketch(&look, true);
+        let steps = sketch.steps(None, None);
+        assert_eq!(steps.len(), 3, "the confetti waits for a burst");
+        for step in steps {
+            let Step::Picture { matrix, .. } = step else {
+                panic!("nothing at rest is cut or faded: {step:?}");
+            };
+            assert_eq!(matrix, UNMOVED);
+        }
+    }
+
+    #[test]
+    fn a_moving_frame_carries_the_pose_around_the_origin() {
+        let look = Look {
+            dark: false,
+            scale: 1.0,
+            still: false,
+        };
+        let sketch = raw_scene().sketch(&look, false);
+        let steps = sketch.steps(Some(0.0), None);
+        // The fall is 2 of its 9 seconds in: 330 units a cycle.
+        let Step::Picture { matrix, .. } = steps[1] else {
+            panic!("the falling picture")
+        };
+        assert!((put(matrix, 0.0, 0.0).1 - 330.0 * 2.0 / 9.0).abs() < 1e-6);
+        // The sway starts at -13 degrees and turns around (5, 0), which
+        // stays where it is.
+        let Step::Picture { matrix, .. } = steps[2] else {
+            panic!("the swaying picture")
+        };
+        let (x, y) = put(matrix, 5.0, 0.0);
+        assert!((x - 5.0).abs() < 1e-6 && y.abs() < 1e-6);
+        let (x, _) = put(matrix, 5.0, 10.0);
+        assert!((x - (5.0 + 10.0 * 13f64.to_radians().sin())).abs() < 1e-6);
+    }
+
+    #[test]
+    fn a_burst_fades_its_pieces_and_ends() {
+        let look = Look {
+            dark: false,
+            scale: 1.0,
+            still: false,
+        };
+        let sketch = raw_scene().sketch(&look, true);
+        let late = sketch.steps(Some(1.0), Some(0.4 + 1.6 * 0.95));
+        let opened = late.iter().find_map(|step| match step {
+            Step::Open { opacity, .. } => Some(*opacity),
+            _ => None,
+        });
+        assert!(opened.is_some_and(|o| o > 0.0 && o < 1.0), "{late:?}");
+        assert_eq!(late.last(), Some(&Step::Close));
+        assert_eq!(sketch.steps(Some(9.0), Some(play::BURST_SECONDS)).len(), 3);
+    }
+
+    #[test]
+    fn a_clip_keeps_the_place_of_its_own_group() {
+        let raw: RawScene = serde_json::from_str(
+            r##"{"w":10,"h":10,"tree":[{"t":"g","m":[2,0,0,2,5,0],"clip":[1,1,1,1],"kids":[
+                {"t":"g","m":[1,0,0,1,3,0],"kids":[{"t":"l","x":0,"y":0,"w":1,"h":1,"svg":"<rect/>"}]}]}]}"##,
+        )
+        .unwrap();
+        let look = Look {
+            dark: false,
+            scale: 1.0,
+            still: false,
+        };
+        let steps = raw.sketch(&look, false).steps(None, None);
+        let [
+            Step::Open {
+                clip: Some((_, clip)),
+                ..
+            },
+            Step::Picture { matrix, .. },
+            Step::Close,
+        ] = steps[..]
+        else {
+            panic!("{steps:?}")
+        };
+        assert_eq!(put(clip, 0.0, 0.0), (5.0, 0.0));
+        assert_eq!(put(matrix, 0.0, 0.0), (11.0, 0.0));
     }
 
     #[test]

@@ -329,6 +329,38 @@ pub fn typed_changes(
         .collect()
 }
 
+/// What a shared mailbox's row says under its title.
+pub fn shared_line(owner: &Account) -> String {
+    format!(
+        "{}\n{}",
+        fill(
+            &gettext("Signed in through {account}"),
+            &[("account", &owner.email)]
+        ),
+        gettext("Shared mailboxes support mail only.")
+    )
+}
+
+/// Show Only Subscribed Folders is for IMAP accounts.
+pub fn shows_subscribed(account: &Account) -> bool {
+    account.provider == Provider::Imap
+}
+
+/// The Teams switch and the shared mailbox row are for Microsoft 365, and
+/// a shared mailbox has neither.
+pub fn shows_teams(account: &Account, shared: bool) -> bool {
+    !shared && crate::add_account::shared::takes_shared_mailboxes(account)
+}
+
+/// The Calendar, Contacts and Rules Servers rows are for the accounts that
+/// look for them by an address of their own.
+pub fn shows_servers(account: &Account) -> bool {
+    matches!(
+        account.provider,
+        Provider::Imap | Provider::Pop3 | Provider::Jmap
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use mailrs_domain::AccountState;
@@ -591,5 +623,15 @@ mod tests {
         assert_eq!(typed_server(&[found("typed")], ServiceKind::CalDav), ("https://c/".into(), "ann".into()));
         assert_eq!(typed_server(&[found("found")], ServiceKind::CalDav), ("https://c/".into(), String::new()));
         assert_eq!(typed_server(&[], ServiceKind::CalDav), (String::new(), String::new()));
+    }
+
+    #[test]
+    fn the_account_rows_a_provider_shows() {
+        assert!(shows_subscribed(&account(Provider::Imap)));
+        assert!(!shows_subscribed(&account(Provider::Pop3)));
+        assert!(shows_servers(&account(Provider::Jmap)));
+        assert!(!shows_servers(&gmail()));
+        assert!(!shows_teams(&account(Provider::Imap), false));
+        assert!(shared_line(&gmail()).starts_with("Signed in through me@gmail.com"));
     }
 }
