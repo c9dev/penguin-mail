@@ -517,6 +517,23 @@ jobs:
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
 
+  macos-app:
+    name: Build the macOS SwiftUI app
+    needs: version
+    uses: ./.github/workflows/macos-app.yml # zizmor: ignore[self-repository]
+    with:
+      source_ref: ${{ needs.version.outputs.source_sha }}
+      use_cache: false
+    secrets:
+      PENGUIN_MAIL_GOOGLE_CLIENT_ID: ${{ secrets.PENGUIN_MAIL_GOOGLE_CLIENT_ID }}
+      PENGUIN_MAIL_GOOGLE_CLIENT_SECRET: ${{ secrets.PENGUIN_MAIL_GOOGLE_CLIENT_SECRET }}
+      MICROSOFT_CLIENT_ID: ${{ secrets.MICROSOFT_CLIENT_ID }}
+      MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+      MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+
   # The installer is unsigned. GTK comes from the cache a run on main wrote,
   # so no other run can plant a prefix inside a release.
   windows:
@@ -533,7 +550,7 @@ jobs:
 
   publish:
     name: Publish the release
-    needs: [version, ci, build, appimage, rpm, debian, arch, flatpak, macos, windows]
+    needs: [version, ci, build, appimage, rpm, debian, arch, flatpak, macos, macos-app, windows]
     if: needs.version.outputs.publish == 'true'
     permissions:
       contents: write

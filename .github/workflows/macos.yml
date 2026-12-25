@@ -1,5 +1,9 @@
 name: macOS package
 
+# The GTK app. Its zips carry the plain name while the SwiftUI app
+# (macos-app.yml) is a preview, and penguin-mail-legacy after that:
+# macos/App/edition decides.
+
 on:
   workflow_call:
     inputs:
