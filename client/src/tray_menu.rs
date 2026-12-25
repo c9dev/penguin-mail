@@ -1,4 +1,5 @@
-//! The menu that shows unread mail outside the window, the tray's. The
+//! The menus that show unread mail outside the window: the tray's on Linux
+//! and Windows, the menu bar icon's on a Mac, and the Mac Dock's. The
 //! accounts with unread mail come first, then what the menu does.
 
 use mailrs_domain::AccountId;
@@ -79,6 +80,8 @@ pub enum TrayCommand {
     Open,
     /// Show the window on this account's inbox.
     OpenInbox(AccountId),
+    /// Show the calendar on the event [`Tray::event`] words.
+    ShowEvent,
     Compose,
     Check,
     CheckForUpdates,
@@ -109,6 +112,9 @@ pub struct Tray<'a> {
     /// The unread messages of All Inboxes.
     pub unread: i64,
     pub accounts: &'a [AccountUnread],
+    /// The next event as its card says it: when it is, and what. Only the
+    /// Mac's menu has it.
+    pub event: Option<(&'a str, &'a str)>,
     /// This copy can look for a newer release, so the menu offers to.
     pub can_update: bool,
     /// A newer release waiting to be installed.
@@ -150,6 +156,11 @@ pub fn menu_rows(tray: Tray) -> Vec<MenuRow> {
     if !rows.is_empty() {
         rows.push(MenuRow::Separator);
     }
+    if let Some((when, what)) = tray.event {
+        rows.push(MenuRow::Disabled { label: when.into() });
+        rows.push(item(what.into(), TrayCommand::ShowEvent));
+        rows.push(MenuRow::Separator);
+    }
     rows.push(MenuRow::Item {
         label: gettext("Mark All as Read"),
         enabled: tray.unread > 0,
@@ -179,6 +190,63 @@ pub fn menu_rows(tray: Tray) -> Vec<MenuRow> {
     }
     rows.push(MenuRow::Separator);
     rows.push(item(gettext("Quit"), TrayCommand::Quit));
+    rows
+}
+
+/// What a row of the Dock menu does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DockKind {
+    /// Shows the inbox of the account the row names.
+    Inbox,
+    /// Nothing is unread anywhere: words only.
+    NoUnread,
+    MarkAllRead,
+    NewMessage,
+    CheckMail,
+}
+
+/// One row of the Dock menu.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DockRow {
+    pub kind: DockKind,
+    pub title: String,
+    pub account: Option<AccountId>,
+    pub enabled: bool,
+}
+
+/// The Dock menu: each inbox with unread mail, or the line that says there
+/// is none, then Mark All as Read, New Message and Check for Mail.
+pub fn dock_rows(accounts: &[AccountUnread], unread: i64) -> Vec<DockRow> {
+    let mut rows: Vec<DockRow> = account_lines(accounts)
+        .into_iter()
+        .map(|line| match line {
+            AccountLine::Unread { id, label } => DockRow {
+                kind: DockKind::Inbox,
+                title: label,
+                account: Some(id),
+                enabled: true,
+            },
+            AccountLine::NoUnread(title) => DockRow {
+                kind: DockKind::NoUnread,
+                title,
+                account: None,
+                enabled: false,
+            },
+        })
+        .collect();
+    let item = |kind, title: String, enabled| DockRow {
+        kind,
+        title,
+        account: None,
+        enabled,
+    };
+    rows.push(item(
+        DockKind::MarkAllRead,
+        gettext("Mark All as Read"),
+        unread > 0,
+    ));
+    rows.push(item(DockKind::NewMessage, gettext("New Message"), true));
+    rows.push(item(DockKind::CheckMail, gettext("Check for Mail"), true));
     rows
 }
 
@@ -249,6 +317,33 @@ mod tests {
     }
 
     #[test]
+    fn the_next_event_sits_between_the_inboxes_and_the_commands() {
+        let accounts = [unread(1, "a@example.com", 2)];
+        let rows = menu_rows(Tray {
+            unread: 2,
+            accounts: &accounts,
+            event: Some(("Next · in 20 min", "Sprint planning · 10:00")),
+            ..Tray::default()
+        });
+        assert!(
+            matches!(&rows[0], MenuRow::Item { command, .. } if *command == TrayCommand::OpenInbox(1))
+        );
+        assert_eq!(rows[1], MenuRow::Separator);
+        let when = "Next · in 20 min".to_string();
+        assert_eq!(rows[2], MenuRow::Disabled { label: when });
+        assert_eq!(
+            rows[3],
+            MenuRow::Item {
+                label: "Sprint planning · 10:00".into(),
+                enabled: true,
+                command: TrayCommand::ShowEvent
+            }
+        );
+        assert_eq!(rows[4], MenuRow::Separator);
+        assert_eq!(rows.len(), 11);
+    }
+
+    #[test]
     fn a_waiting_update_takes_the_place_of_the_check() {
         let commands = |tray: Tray| -> Vec<TrayCommand> {
             menu_rows(tray)
@@ -280,5 +375,38 @@ mod tests {
         assert_eq!(label(999), "999");
         assert_eq!(label(1000), "999+");
         assert_eq!(title(2), "Penguin Mail: 2 unread messages");
+    }
+
+    #[test]
+    fn the_dock_menu_lists_each_inbox_then_its_commands() {
+        let rows = dock_rows(
+            &[unread(1, "a@example.com", 0), unread(2, "b@example.com", 4)],
+            4,
+        );
+        let kinds: Vec<_> = rows.iter().map(|r| r.kind).collect();
+        assert_eq!(
+            kinds,
+            [
+                DockKind::Inbox,
+                DockKind::MarkAllRead,
+                DockKind::NewMessage,
+                DockKind::CheckMail
+            ]
+        );
+        assert_eq!(rows[0].account, Some(2));
+        assert_eq!(rows[0].title, "b@example.com, 4 unread messages");
+        assert!(rows[1].enabled);
+    }
+
+    #[test]
+    fn with_nothing_unread_the_dock_says_so_and_marks_nothing() {
+        let rows = dock_rows(&[unread(1, "a@example.com", 0)], 0);
+        assert_eq!(rows[0].kind, DockKind::NoUnread);
+        assert!(!rows[0].enabled);
+        let mark = rows
+            .iter()
+            .find(|r| r.kind == DockKind::MarkAllRead)
+            .unwrap();
+        assert!(!mark.enabled);
     }
 }

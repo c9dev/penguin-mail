@@ -165,6 +165,7 @@ impl MailTray {
         menu_rows(Tray {
             unread: self.unread,
             accounts: &self.accounts,
+            event: None,
             can_update: self.can_update,
             update: self.update.as_deref(),
         })
