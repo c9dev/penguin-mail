@@ -2562,6 +2562,7 @@ dependencies = [
  "ammonia",
  "anyhow",
  "async-channel 2.5.0",
+ "aws-lc-rs",
  "base64 0.23.1",
  "chrono",
  "chrono-tz",
