@@ -8,7 +8,7 @@ use chrono::{Datelike, Local, NaiveDate};
 use mailrs_domain::translate::{date_locale, fill, gettext};
 
 use super::{Holiday, Seasonal, SeasonalChange};
-use crate::preferences::{Group, Row};
+use crate::preferences::pane::{Group, Row};
 
 /// A date to treat as today, for checking the art out of season. Read
 /// only by debug builds and by the demo.
@@ -280,6 +280,22 @@ mod tests {
         assert_eq!(enabled(&off), [true, false, false]);
         assert!(holidays(&on, december()).enabled);
         assert!(!holidays(&off, december()).enabled);
+    }
+
+    #[test]
+    fn every_switch_changes_what_its_row_shows() {
+        let mut seasonal = Seasonal::default();
+        for row in switches(&seasonal).rows {
+            switched(row.key(), false).unwrap().apply_to(&mut seasonal);
+        }
+        for tile in holidays(&seasonal, december()).tiles {
+            assert!(tile.on);
+            switched(&tile.key, false).unwrap().apply_to(&mut seasonal);
+        }
+        assert!(!seasonal.touches && !seasonal.colour && !seasonal.motion);
+        assert!(holidays(&seasonal, december()).tiles.iter().all(|t| !t.on));
+        assert_eq!(switched("seasonal-holiday.diwali", true), None);
+        assert_eq!(switched("threading", true), None);
     }
 
     #[test]

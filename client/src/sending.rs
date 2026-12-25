@@ -40,6 +40,31 @@ pub const SCHEDULER_INTERVAL: Duration = Duration::from_secs(30);
 /// chose Quit should not watch the window much longer.
 pub const QUIT_PATIENCE: Duration = Duration::from_secs(15);
 
+/// A message a quit could not keep anywhere: not sent, not in the outbox,
+/// not in Drafts. See [`Sending::flush_for_quit`].
+pub struct Unkept {
+    draft: Draft,
+    problem: String,
+    notices: Rc<dyn SendNotices>,
+}
+
+impl Unkept {
+    pub fn draft(&self) -> &Draft {
+        &self.draft
+    }
+
+    /// Why no place would take it.
+    pub fn problem(&self) -> &str {
+        &self.problem
+    }
+
+    /// Opens the message again where it was written, saying why, for an
+    /// app that stayed open.
+    pub fn hand_back(self) {
+        self.notices.reopen(self.draft, Some(&self.problem));
+    }
+}
+
 /// Waiting and running work, wherever the frontend keeps its loop.
 pub trait Clock {
     /// Ends once `d` has passed.
@@ -140,6 +165,8 @@ pub struct Sending {
     posting: Rc<Count>,
     /// A quit has begun, so no composer opens to take a message back.
     quitting: Cell<bool>,
+    /// What the quit under way could keep nowhere.
+    unkept: RefCell<Vec<Unkept>>,
     scheduler_running: Cell<bool>,
 }
 
@@ -225,6 +252,7 @@ impl Sending {
             storing: Rc::default(),
             posting: Rc::default(),
             quitting: Cell::new(false),
+            unkept: RefCell::default(),
             scheduler_running: Cell::new(false),
         })
     }
@@ -392,7 +420,10 @@ impl Sending {
             return notices.reopen(draft, problem);
         }
         let _storing = self.storing.begin();
-        self.keep_as_draft(draft, problem.unwrap_or_default()).await;
+        let unkept = self
+            .keep_as_draft(draft, problem.unwrap_or_default(), notices)
+            .await;
+        self.unkept.borrow_mut().extend(unkept);
     }
 
     /// Calls back a message inside its Undo delay and opens it again, in
@@ -442,7 +473,12 @@ impl Sending {
     /// being built or written is waited for past that, and one that cannot be
     /// built is saved to Drafts, which may wait on the server: losing the
     /// message is worse than a slow quit.
-    pub fn flush_for_quit(self: &Rc<Self>) -> LocalBoxFuture<'static, ()> {
+    ///
+    /// The answer holds the messages that could be neither sent, nor kept
+    /// in the outbox, nor saved to Drafts. An app that goes anyway, as the
+    /// GTK app does, lets them go; one that stays open hands them back to
+    /// their composers with [`Unkept::hand_back`].
+    pub fn flush_for_quit(self: &Rc<Self>) -> LocalBoxFuture<'static, Vec<Unkept>> {
         self.quitting.set(true);
         let (this, patience) = (Rc::clone(self), self.clock.sleep(QUIT_PATIENCE));
         async move {
@@ -467,17 +503,32 @@ impl Sending {
                 this.storing.ended().await;
             }
             this.quitting.set(false);
+            this.unkept.take()
         }
         .boxed_local()
     }
 
     /// Saves a message that could not be built as the app quit to Drafts,
     /// as its composer would, since no composer can open to take it back.
-    async fn keep_as_draft(&self, draft: Draft, problem: &str) {
+    /// The message itself comes back when Drafts will not have it either.
+    async fn keep_as_draft(
+        &self,
+        draft: Draft,
+        problem: &str,
+        notices: Rc<dyn SendNotices>,
+    ) -> Option<Unkept> {
         tracing::warn!(%problem, "a message could not be sent as the app quit; saving it to Drafts");
         let saved = protection::saving::save(&self.core, &draft, draft.encrypt, draft.standard);
-        if let Err(err) = saved.await {
-            tracing::warn!(error = %err, "could not save the unsent message to Drafts either");
+        match saved.await {
+            Ok(_) => None,
+            Err(err) => {
+                tracing::warn!(error = %err, "could not save the unsent message to Drafts either");
+                Some(Unkept {
+                    draft,
+                    problem: format!("{problem} ({err:#})"),
+                    notices,
+                })
+            }
         }
     }
 

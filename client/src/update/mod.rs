@@ -1,7 +1,11 @@
 //! Finding a newer release: where an update stands, when a check runs and
-//! what it came to. Installing one is the app's own (`app/src/update/`).
+//! what it came to. The GTK app installs one in `app/src/update/`, the Mac
+//! app in [`mac_install`].
 
 pub mod github;
+pub mod mac;
+pub mod mac_install;
+pub mod signature;
 pub mod version;
 
 use std::path::PathBuf;
@@ -244,6 +248,25 @@ fn with_version(words: &str, version: Version) -> String {
 /// The line that says an install did not work.
 pub fn failed_line(version: Version) -> String {
     with_version(&gettext("The update to {version} failed"), version)
+}
+
+/// The line after an update that failed once it had changed how the mail
+/// is stored: this older version opens the store, but what the new one
+/// added may not show.
+pub fn failed_on_newer_store_line(version: Version) -> String {
+    with_version(
+        &gettext(
+            "The update to {version} failed after it had changed how your mail is stored. \
+             Some of what it saved may not show until {version} is installed again.",
+        ),
+        version,
+    )
+}
+
+/// The start failure page's button that puts back the version an update
+/// just replaced.
+pub fn go_back_words(version: Version) -> String {
+    with_version(&gettext("Go Back to {version}"), version)
 }
 
 /// The line that says a release is out.

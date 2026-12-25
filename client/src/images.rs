@@ -105,6 +105,13 @@ pub fn remember(from: &str) -> Remember {
     }
 }
 
+/// The offer a one-time load makes: none when the newest sender names
+/// nobody or is already allowed.
+pub fn offer_after_load(newest: Option<&str>, list: &[ImageSender]) -> Option<Remember> {
+    let from = newest?;
+    (!allowed(list, Some(from))).then(|| remember(from))
+}
+
 /// What is said once a sender is remembered. `whole_domain` says `name`
 /// is a domain.
 pub fn remembered_line(name: &str, whole_domain: bool) -> String {
@@ -124,6 +131,14 @@ pub fn remembered_line(name: &str, whole_domain: bool) -> String {
 /// Said when the message names no sender to remember.
 pub fn no_sender_line() -> String {
     gettext("This message has no sender to remember.")
+}
+
+/// Said when remembering a sender failed.
+pub fn failed_line(reason: &str) -> String {
+    fill(
+        &gettext("Could not remember that sender: {reason}"),
+        &[("reason", reason)],
+    )
 }
 
 /// The names of the senders a question about several of them lists, with
@@ -240,6 +255,15 @@ mod tests {
         assert_eq!(none.domain, None);
         assert_eq!(none.from_domain, None);
         assert_eq!(remember("ann@").domain, None);
+    }
+
+    #[test]
+    fn a_one_time_load_offers_only_a_sender_not_yet_allowed() {
+        let list = vec![address("ann@example.com")];
+        assert!(offer_after_load(Some("ann@example.com"), &list).is_none());
+        assert!(offer_after_load(None, &list).is_none());
+        let offered = offer_after_load(Some("bob@example.com"), &list).unwrap();
+        assert_eq!(offered.sender, "bob@example.com");
     }
 
     #[test]

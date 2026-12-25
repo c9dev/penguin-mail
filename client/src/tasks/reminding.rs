@@ -67,6 +67,11 @@ pub fn notice_id(task: i64) -> String {
     format!("task-{task}")
 }
 
+/// The task a reminder's id names.
+pub fn task_of(notice: &str) -> Option<i64> {
+    notice.strip_prefix("task-")?.parse().ok()
+}
+
 /// Where the reminders go up.
 pub trait Poster {
     /// Posts `notice` and answers whether the desktop took it.
@@ -166,6 +171,13 @@ fn day_at(now: EpochMillis) -> Option<NaiveDate> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_reminder_is_named_for_its_task() {
+        assert_eq!(task_of(&notice_id(7)), Some(7));
+        assert_eq!(task_of("event-reminder/1/primary/call/0/10"), None);
+        assert_eq!(task_of("{\"call\":1}"), None);
+    }
 
     #[test]
     fn it_says_the_task_and_offers_mark_done_and_snooze() {

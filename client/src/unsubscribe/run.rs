@@ -2,7 +2,7 @@
 //! window: what a thread offers, the way out of it, the questions in
 //! front of the person, the leaving itself and the words after it.
 //!
-//! The GTK window and the Mac app both call this. Each keeps the dialogs and
+//! The GTK window and `ffi` both call this. Each keeps the dialogs and
 //! the toast, and reads a page its own way: the GTK window with a hidden
 //! WebKit view, the Mac app by handing the page to the person's browser.
 
@@ -120,6 +120,17 @@ pub fn line(sender: &str, way: Way) -> ListLine {
         name: sender.to_string(),
         way,
     }
+}
+
+/// The question before any sender page is contacted: its heading and what
+/// loading one tells the sender.
+pub fn pages_question() -> (String, String) {
+    (
+        gettext("Load Unsubscribe Pages?"),
+        gettext(
+            "Loading these pages contacts their servers and runs their scripts. The sender may learn that you opened the link, and opening it may unsubscribe you. You will be asked again before a form is submitted.",
+        ),
+    )
 }
 
 /// How leaving a list without a page ended.

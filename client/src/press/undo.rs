@@ -5,7 +5,7 @@
 //! before the action has a place on the undo stack. [`Run`] answers what
 //! a press of Undo does then: reverse the record now, wait for the action
 //! to end, or nothing, since the action failed, recorded nothing or was
-//! undone already. A window keeps one per action.
+//! undone already. The GTK window and `ffi` keep one per action.
 
 use std::cell::Cell;
 
@@ -48,6 +48,10 @@ impl Run {
             undo_wanted: Cell::new(false),
             count: Cell::new(count),
         }
+    }
+
+    pub fn running(&self) -> bool {
+        self.state.get() == State::Running
     }
 
     /// How many conversations or messages it was asked to change, or once

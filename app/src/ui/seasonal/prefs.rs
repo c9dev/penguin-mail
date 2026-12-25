@@ -5,7 +5,7 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
-use mailrs_client::preferences::Row;
+use mailrs_client::preferences::pane::Row;
 use mailrs_client::settings::Change;
 use mailrs_client::seasonal::{Seasonal, look};
 
@@ -27,7 +27,10 @@ pub fn groups(app: &Rc<App>, seasonal: &Seasonal) -> [adw::PreferencesGroup; 2] 
             line,
             on,
             ..
-        } = row;
+        } = row
+        else {
+            continue;
+        };
         let subtitle = line.unwrap_or_default();
         let row = adw::SwitchRow::builder()
             .title(title)

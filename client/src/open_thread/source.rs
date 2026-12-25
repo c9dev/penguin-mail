@@ -3,6 +3,7 @@
 //! As offers.
 
 use mailrs_domain::AccountId;
+use mailrs_domain::translate::{fill, gettext};
 
 use super::OpenThread;
 
@@ -51,6 +52,19 @@ pub fn eml_name(subject: &str) -> String {
         .trim()
         .to_string();
     format!("{}.eml", if name.is_empty() { "message" } else { &name })
+}
+
+/// The window's title.
+pub fn title() -> String {
+    gettext("Message Source")
+}
+
+/// Said when the bytes could not be fetched.
+pub fn failed_line(reason: &str) -> String {
+    fill(
+        &gettext("Could not load the source: {reason}"),
+        &[("reason", reason)],
+    )
 }
 
 #[cfg(test)]

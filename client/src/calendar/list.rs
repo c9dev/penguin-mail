@@ -557,6 +557,376 @@ pub fn add_items(subscribes: bool) -> Vec<AddKind> {
 
 // ---- The sidebar as data ----------------------------------------------
 
+/// One day of the mini month.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MiniDay {
+    pub day: NaiveDate,
+    pub number: u32,
+    pub in_month: bool,
+    pub today: bool,
+    /// The day the page is on.
+    pub picked: bool,
+    /// Under the week the grid shows.
+    pub in_view: bool,
+    pub busy: bool,
+    pub spoken: String,
+}
+
+/// The mini month: only the weeks that hold the month's days.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Mini {
+    /// "December 2026".
+    pub title: String,
+    /// The first of the month shown.
+    pub month: NaiveDate,
+    pub weekdays: Vec<String>,
+    pub days: Vec<MiniDay>,
+}
+
+/// The mini month of the month that holds `month`, marking `picked` (the
+/// day the page is on), the week in view `band` and the days with events.
+pub fn mini_month(
+    month: NaiveDate,
+    picked: NaiveDate,
+    band: Option<(NaiveDate, NaiveDate)>,
+    today: NaiveDate,
+    busy_days: &HashSet<NaiveDate>,
+) -> Mini {
+    let first = month.with_day(1).unwrap_or(month);
+    let start = week_start_of(first);
+    let days = (0..weeks_shown(first) * 7)
+        .map(|index| {
+            let day = start + Days::new(index as u64);
+            let look = day_look(day, index % 7, today, picked, first, band);
+            let busy = busy_days.contains(&day);
+            MiniDay {
+                day,
+                number: day.day(),
+                in_month: !look.outside,
+                today: look.today,
+                picked: look.selected,
+                in_view: look.in_view,
+                busy,
+                spoken: crate::calendar_words::mini_day_words(day, busy),
+            }
+        })
+        .collect();
+    Mini {
+        title: first
+            .format_localized(&gettext("%B %Y"), date_locale())
+            .to_string(),
+        month: first,
+        weekdays: weekday_initials(),
+        days,
+    }
+}
+
+/// What an account's calendars need from the person before they show.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FixKind {
+    Connect,
+    GrantAccess,
+    SignInAgain,
+}
+
+/// A button under an account's calendars.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Fix {
+    pub kind: FixKind,
+    pub title: String,
+    /// What a screen reader says: the title alone names no account.
+    pub spoken: String,
+}
+
+/// One entry of a calendar row's menu.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ItemKind {
+    Hide,
+    MuteReminders,
+    Color,
+    Rename,
+    Delete,
+    Unsubscribe,
+    /// Read a subscription by link again now.
+    Refresh,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MenuItem {
+    pub kind: ItemKind,
+    pub title: String,
+    /// Reminders are muted: the entry says Unmute.
+    pub checked: bool,
+}
+
+/// One calendar in the list.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CalendarRow {
+    pub account: AccountId,
+    pub calendar: String,
+    pub name: String,
+    /// What a screen reader says after the name.
+    pub detail: String,
+    pub color: String,
+    pub shown: bool,
+    pub muted: bool,
+    /// Why a subscription's last read failed: a quiet mark on the row.
+    pub problem: Option<String>,
+    pub menu: Vec<MenuItem>,
+}
+
+/// One account's part of the list.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AccountList {
+    pub account: AccountId,
+    pub address: String,
+    /// What the heading says: the address, or "Subscriptions" for the
+    /// calendars subscribed to by link.
+    pub title: String,
+    /// Whether the account has a heading: not once every calendar is off
+    /// the list.
+    pub heading: bool,
+    pub folded: bool,
+    pub line: Option<String>,
+    pub fix: Option<Fix>,
+    pub calendar_only: bool,
+    pub rows: Vec<CalendarRow>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HiddenCalendar {
+    pub account: AccountId,
+    pub calendar: String,
+    /// "Show Holidays".
+    pub title: String,
+}
+
+/// What Add Calendar offers one account.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AddAccount {
+    pub account: AccountId,
+    pub address: String,
+    pub kinds: Vec<AddKind>,
+}
+
+/// One color a calendar can take, by its hex, with its name.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ColorChoice {
+    pub hex: String,
+    pub name: String,
+}
+
+/// The whole calendar sidebar.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Sidebar {
+    pub mini: Mini,
+    pub accounts: Vec<AccountList>,
+    pub birthdays: bool,
+    /// "Hidden Calendars", while any calendar is off the list.
+    pub hidden_title: Option<String>,
+    pub hidden: Vec<HiddenCalendar>,
+    pub add: Vec<AddAccount>,
+    /// Add Calendar's item for a calendar link, which needs no account.
+    pub link_title: String,
+    /// The heading over it, when accounts' own items stand above it.
+    pub link_heading: Option<String>,
+    pub colors: Vec<ColorChoice>,
+    pub original_color: String,
+}
+
+/// What a row's menu says, from what [`row_menu`] offers.
+fn menu_items(calendar: &Calendar, account: &SidebarAccount, muted: bool) -> Vec<MenuItem> {
+    let offered = row_menu(calendar, account.changeable, account.subscribes);
+    let mut items = vec![
+        MenuItem {
+            kind: ItemKind::Hide,
+            title: gettext("Hide from the List"),
+            checked: false,
+        },
+        MenuItem {
+            kind: ItemKind::MuteReminders,
+            title: match muted {
+                true => gettext("Unmute Reminders"),
+                false => gettext("Mute Reminders"),
+            },
+            checked: muted,
+        },
+    ];
+    for (item, kind, title) in [
+        (RowItem::Color, ItemKind::Color, gettext("Color")),
+        (RowItem::Refresh, ItemKind::Refresh, gettext("Refresh")),
+        (RowItem::Rename, ItemKind::Rename, gettext("Rename…")),
+        (RowItem::Delete, ItemKind::Delete, gettext("Delete…")),
+        (
+            RowItem::Unsubscribe,
+            ItemKind::Unsubscribe,
+            gettext("Unsubscribe…"),
+        ),
+    ] {
+        if offered.contains(&item) {
+            items.push(MenuItem {
+                kind,
+                title,
+                checked: false,
+            });
+        }
+    }
+    items
+}
+
+fn fix_of(kind: FixKind, title: String, account: &str) -> Fix {
+    let spoken = match kind {
+        FixKind::Connect => fill(
+            &gettext("Connect the calendar for {account}"),
+            &[("account", account)],
+        ),
+        FixKind::GrantAccess => fill(
+            &gettext("Grant Access for {account}"),
+            &[("account", account)],
+        ),
+        FixKind::SignInAgain => fill(
+            &gettext("Sign in again to {account}"),
+            &[("account", account)],
+        ),
+    };
+    Fix {
+        kind,
+        title,
+        spoken,
+    }
+}
+
+/// The sidebar the accounts, the mini month and the settings call for.
+/// `folded` holds the lower-case addresses whose calendars are folded,
+/// `muted` the keys of [`crate::settings::muted_key`].
+pub fn sidebar(
+    accounts: &[SidebarAccount],
+    mini: Mini,
+    folded: &HashSet<String>,
+    muted: &HashSet<String>,
+    birthdays: bool,
+) -> Sidebar {
+    // The subscriptions are no account's, so their group closes the list.
+    let ordered = accounts
+        .iter()
+        .filter(|a| !a.is_feeds())
+        .chain(accounts.iter().filter(|a| a.is_feeds()));
+    let lists = ordered
+        .map(|account| {
+            let (calendars, line, mut fix) = match &account.reach {
+                CalendarReach::Calendars(list) => (list.as_slice(), None, None),
+                CalendarReach::PrimaryOnly(list) => (
+                    list.as_slice(),
+                    None,
+                    Some(fix_of(
+                        FixKind::GrantAccess,
+                        gettext("Grant Access to show shared calendars"),
+                        &account.address,
+                    )),
+                ),
+                CalendarReach::Withheld => (
+                    [].as_slice(),
+                    Some(gettext("Penguin Mail cannot see this account's calendars")),
+                    Some(fix_of(
+                        FixKind::GrantAccess,
+                        gettext("Grant Access"),
+                        &account.address,
+                    )),
+                ),
+                CalendarReach::NotOffered(reason) => ([].as_slice(), Some(reason.clone()), None),
+                CalendarReach::NotConnected => (
+                    [].as_slice(),
+                    Some(gettext("Not connected")),
+                    Some(fix_of(
+                        FixKind::Connect,
+                        gettext("Connect"),
+                        &account.address,
+                    )),
+                ),
+            };
+            let mut line = line;
+            if account.needs_sign_in() {
+                line = Some(gettext("The server refused the password"));
+                fix = Some(fix_of(
+                    FixKind::SignInAgain,
+                    gettext("Sign In Again"),
+                    &account.address,
+                ));
+            }
+            let rows = calendars
+                .iter()
+                .map(|calendar| {
+                    let is_muted =
+                        muted.contains(&crate::settings::muted_key(account.id, &calendar.id));
+                    CalendarRow {
+                        account: account.id,
+                        calendar: calendar.id.clone(),
+                        name: calendar.name.clone(),
+                        detail: row_detail(account, calendar),
+                        color: calendar.color.clone(),
+                        shown: calendar.shown,
+                        muted: is_muted,
+                        problem: account.problems.get(&calendar.id).cloned(),
+                        menu: menu_items(calendar, account, is_muted),
+                    }
+                })
+                .collect();
+            AccountList {
+                account: account.id,
+                address: account.address.clone(),
+                title: account.title(),
+                heading: shows_heading(account),
+                folded: folded.contains(&account.address.to_lowercase()),
+                line,
+                fix,
+                // The subscriptions' group has no account to sign in to
+                // or remove.
+                calendar_only: account.calendar_only() && !account.is_feeds(),
+                rows,
+            }
+        })
+        .collect();
+    let hidden: Vec<HiddenCalendar> = accounts
+        .iter()
+        .flat_map(|account| {
+            account.hidden.iter().map(|calendar| HiddenCalendar {
+                account: account.id,
+                calendar: calendar.id.clone(),
+                title: fill(&gettext("Show {calendar}"), &[("calendar", &calendar.name)]),
+            })
+        })
+        .collect();
+    let adding = adding_accounts(accounts);
+    let link_heading = link_heading(adding.len());
+    let add = adding
+        .into_iter()
+        .map(|(account, address)| AddAccount {
+            kinds: add_items(accounts.iter().any(|a| a.id == account && a.subscribes)),
+            account,
+            address,
+        })
+        .collect();
+    Sidebar {
+        mini,
+        accounts: lists,
+        birthdays,
+        hidden_title: (!hidden.is_empty()).then(|| gettext("Hidden Calendars")),
+        hidden,
+        add,
+        link_title: link_title(),
+        link_heading,
+        colors: crate::format::LABEL_COLORS
+            .iter()
+            .enumerate()
+            .map(|(index, (hex, _))| ColorChoice {
+                hex: (*hex).to_string(),
+                name: crate::format::label_color_name(index),
+            })
+            .collect(),
+        original_color: gettext("Original Color"),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::collections::HashMap;
@@ -1340,6 +1710,89 @@ mod tests {
     }
 
     #[test]
+    fn the_mini_month_marks_the_week_on_screen() {
+        let day = d(2026, 12, 18);
+        let band = in_view(ViewKind::Week, day);
+        let busy: HashSet<NaiveDate> = [d(2026, 12, 16)].into();
+        let mini = mini_month(day, day, band, day, &busy);
+        assert_eq!(mini.month, d(2026, 12, 1));
+        assert!(mini.days.len().is_multiple_of(7) && mini.days.len() >= 28);
+        let picked: Vec<_> = mini.days.iter().filter(|d| d.picked).collect();
+        assert_eq!(picked.len(), 1);
+        assert_eq!(picked[0].day, day);
+        assert_eq!(mini.days.iter().filter(|d| d.today).count(), 1);
+        let in_view: Vec<_> = mini
+            .days
+            .iter()
+            .filter(|d| d.in_view)
+            .map(|d| d.day)
+            .collect();
+        assert_eq!(in_view.len(), 7);
+        assert!(in_view.contains(&day));
+        assert!(
+            mini.days
+                .iter()
+                .any(|d| d.day == d2(2026, 12, 16) && d.busy)
+        );
+        assert_eq!(mini.weekdays.len(), 7);
+    }
+
+    fn d2(y: i32, m: u32, day: u32) -> NaiveDate {
+        NaiveDate::from_ymd_opt(y, m, day).unwrap()
+    }
+
+    #[test]
+    fn a_calendar_row_carries_its_menu_and_its_muted_state() {
+        let account = SidebarAccount {
+            id: 1,
+            address: "a@example.com".into(),
+            reach: CalendarReach::Calendars(vec![calendar("work")]),
+            hidden: vec![calendar("old")],
+            changeable: true,
+            subscribes: true,
+            provider: Provider::Gmail,
+            mail_off: false,
+            state: AccountState::Ok,
+            problems: HashMap::new(),
+        };
+        let muted: HashSet<String> = [crate::settings::muted_key(1, "work")].into();
+        let day = d2(2026, 12, 18);
+        let bar = sidebar(
+            &[account],
+            mini_month(day, day, None, day, &HashSet::new()),
+            &HashSet::new(),
+            &muted,
+            true,
+        );
+        let list = &bar.accounts[0];
+        assert!(list.heading && !list.folded && list.line.is_none() && list.fix.is_none());
+        let row = &list.rows[0];
+        assert!(row.muted);
+        assert_eq!(row.detail, "a@example.com");
+        let kinds: Vec<ItemKind> = row.menu.iter().map(|i| i.kind).collect();
+        assert_eq!(
+            kinds,
+            [
+                ItemKind::Hide,
+                ItemKind::MuteReminders,
+                ItemKind::Color,
+                ItemKind::Rename,
+                ItemKind::Delete
+            ]
+        );
+        assert!(row.menu[1].checked && row.menu[1].title == "Unmute Reminders");
+        assert_eq!(bar.hidden.len(), 1);
+        assert_eq!(bar.hidden[0].title, "Show old");
+        assert_eq!(bar.hidden_title.as_deref(), Some("Hidden Calendars"));
+        assert_eq!(
+            bar.add[0].kinds,
+            [AddKind::New, AddKind::Subscribe, AddKind::Holidays]
+        );
+        assert!(bar.birthdays);
+        assert_eq!(bar.colors.len(), crate::format::LABEL_COLORS.len());
+    }
+
+    #[test]
     fn the_empty_page_offers_connect_for_each_waiting_gmail_account_then_a_link() {
         let gmail = account(1, "dana@example.com");
         let no_calendar = Offers {
@@ -1365,6 +1818,113 @@ mod tests {
         assert_eq!(none.link, "Subscribe to Calendar Link…");
         assert_eq!(none.add, "Add Calendar");
         assert!(empty_page(&[]).is_some(), "no account at all");
+    }
+
+    #[test]
+    fn subscriptions_by_link_close_the_list_and_say_why_a_read_failed() {
+        let mut feed = calendar("feed:team");
+        feed.name = "Team".into();
+        feed.access = Access::Feed;
+        let mut quiet = calendar("feed:quiet");
+        quiet.access = Access::Feed;
+        let holder = SidebarAccount {
+            id: 9,
+            address: "subscriptions".into(),
+            reach: CalendarReach::Calendars(vec![feed, quiet]),
+            hidden: Vec::new(),
+            changeable: true,
+            subscribes: true,
+            provider: Provider::Feeds,
+            mail_off: false,
+            state: AccountState::Ok,
+            problems: HashMap::new(),
+        };
+        let gmail = SidebarAccount {
+            id: 1,
+            provider: Provider::Gmail,
+            address: "a@example.com".into(),
+            reach: CalendarReach::Calendars(vec![calendar("work")]),
+            ..holder.clone()
+        };
+        let problems = HashMap::from([(
+            9,
+            HashMap::from([("feed:team".to_string(), "The server said 404".to_string())]),
+        )]);
+        let accounts = with_problems(vec![holder, gmail], &problems);
+        let day = d2(2026, 12, 18);
+        let bar = sidebar(
+            &accounts,
+            mini_month(day, day, None, day, &HashSet::new()),
+            &HashSet::new(),
+            &HashSet::new(),
+            false,
+        );
+        assert_eq!(bar.accounts[0].title, "a@example.com");
+        let group = &bar.accounts[1];
+        assert_eq!(group.title, "Subscriptions", "the group closes the list");
+        assert!(!group.calendar_only, "no account to sign in to or remove");
+        let team = &group.rows[0];
+        assert_eq!(team.problem.as_deref(), Some("The server said 404"));
+        assert_eq!(
+            team.detail,
+            "Subscription. You can only read this calendar. The server said 404"
+        );
+        assert!(
+            team.menu
+                .iter()
+                .any(|i| i.kind == ItemKind::Refresh && i.title == "Refresh")
+        );
+        assert_eq!(group.rows[1].problem, None);
+        assert_eq!(
+            group.rows[1].detail,
+            "Subscription. You can only read this calendar"
+        );
+        assert_eq!(bar.link_title, "Subscribe to Calendar Link…");
+        assert_eq!(bar.link_heading.as_deref(), Some("Without an Account"));
+        assert_eq!(link_heading(0), None, "alone, the link needs no heading");
+    }
+
+    #[test]
+    fn an_account_that_needs_something_says_so_and_offers_the_fix() {
+        let base = SidebarAccount {
+            id: 1,
+            address: "a@example.com".into(),
+            reach: CalendarReach::Withheld,
+            hidden: vec![],
+            changeable: true,
+            subscribes: true,
+            provider: Provider::Gmail,
+            mail_off: false,
+            state: AccountState::Ok,
+            problems: HashMap::new(),
+        };
+        let day = d2(2026, 12, 18);
+        let mini = || mini_month(day, day, None, day, &HashSet::new());
+        let none = HashSet::new();
+        let fix_for = |reach, state| {
+            let account = SidebarAccount {
+                reach,
+                state,
+                ..base.clone()
+            };
+            let bar = sidebar(&[account], mini(), &none, &none, false);
+            let list = bar.accounts[0].clone();
+            (list.line, list.fix.map(|f| (f.kind, f.title, f.spoken)))
+        };
+        let (line, fix) = fix_for(CalendarReach::Withheld, AccountState::Ok);
+        assert_eq!(
+            line.as_deref(),
+            Some("Penguin Mail cannot see this account's calendars")
+        );
+        assert_eq!(fix.unwrap().0, FixKind::GrantAccess);
+        let (line, fix) = fix_for(CalendarReach::NotConnected, AccountState::Ok);
+        assert_eq!(line.as_deref(), Some("Not connected"));
+        let fix = fix.unwrap();
+        assert_eq!(fix.0, FixKind::Connect);
+        assert!(fix.2.contains("a@example.com"));
+        let (line, fix) = fix_for(CalendarReach::PrimaryOnly(vec![]), AccountState::Ok);
+        assert!(line.is_none());
+        assert_eq!(fix.unwrap().1, "Grant Access to show shared calendars");
     }
 
     #[test]

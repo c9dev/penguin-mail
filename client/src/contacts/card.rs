@@ -37,6 +37,19 @@ pub struct Card {
     pub found: Option<ContactKey>,
 }
 
+/// What the reader picked. Each one is something the app does elsewhere.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Choice {
+    /// Write to this address.
+    Write(String),
+    /// Add to the VIPs, or take out again.
+    ToggleVip,
+    /// Search for everything this person sent.
+    AllMail,
+    /// Open the person in Contacts.
+    ShowInContacts,
+}
+
 /// The card of `address`: what the address book knows, else what the
 /// message header says (`name`). `photo_of_address` is a photo on disk for
 /// an address in no contact.

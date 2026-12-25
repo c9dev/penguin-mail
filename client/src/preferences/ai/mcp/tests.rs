@@ -110,6 +110,10 @@ fn a_url_server_keeps_its_token_in_the_keyring_not_the_settings() {
     let settings = settings_with(vec![server.clone()]);
     let saved = serde_json::to_string(&settings.mcp_servers).unwrap();
     assert!(!saved.contains("bearer-secret"), "{saved}");
+    // The record says a token is saved and never what it is.
+    let shown = editor(Some(&server), true);
+    assert!(shown.values.token_saved);
+    assert!(!format!("{shown:?}").contains("bearer-secret"));
     // A command server has no token to keep: saving one clears any.
     let command = command_server("local");
     assert_eq!(
@@ -185,6 +189,41 @@ fn reading_keeps_a_servers_switch_and_splits_the_command_line() {
 }
 
 #[test]
+fn turning_a_server_off_stops_it() {
+    let mut settings = settings_with(vec![command_server("local")]);
+    enable_change("local", false).apply_to(&mut settings);
+    assert!(!settings.mcp_servers[0].enabled);
+    // The registry stops whatever the settings no longer hold running.
+    mcp::registry().reconcile(&settings.mcp_servers);
+    assert_eq!(
+        mcp::registry().status("local"),
+        Status::Waiting,
+        "nothing runs for a disabled server"
+    );
+}
+
+#[test]
+fn the_row_says_off_for_a_disabled_server() {
+    let settings = settings_with(vec![url_server("on", true), url_server("off", false)]);
+    let page = mcp(&settings, |name| match name {
+        "on" => Status::Connected { tools: 3 },
+        _ => Status::Failed("should not be asked".into()),
+    });
+    assert_eq!(page.rows[0].status, "Connected, 3 tools");
+    assert!(page.rows[0].enabled);
+    assert_eq!(page.rows[1].status, "Off");
+    assert!(!page.rows[1].enabled);
+    assert_eq!(page.count_line, "2 servers");
+    assert_eq!(page.rows[1].summary, "https://tools.example/mcp");
+    assert_eq!(page.rows[0].edit_name, "Edit on");
+    assert_eq!(page.rows[0].use_name, "Use on");
+    assert_eq!(
+        mcp(&Settings::default(), |_| Status::Waiting).count_line,
+        "0 servers"
+    );
+}
+
+#[test]
 fn removing_a_server_removes_its_token() {
     let server = url_server("tools", true);
     let (ops, change) = plan_remove(&server);
@@ -218,4 +257,64 @@ fn a_status_says_how_many_tools_or_what_went_wrong() {
         "Starts when the assistant needs it"
     );
     assert_eq!(status_text(&Status::Starting), "Starting…");
+}
+
+#[test]
+fn the_editor_holds_what_the_saved_server_holds() {
+    let blank = editor(None, false);
+    assert_eq!(blank.title, "Add Server");
+    assert_eq!(blank.save_label, "Add");
+    assert_eq!(blank.values.kind, Kind::Command);
+    let server = McpServer {
+        transport: McpTransport::Stdio {
+            command: "npx".into(),
+            args: vec!["-y".into(), "my dir".into()],
+            env: BTreeMap::from([("A".to_string(), "1".to_string())]),
+        },
+        ..command_server("local")
+    };
+    let editing = editor(Some(&server), false);
+    assert_eq!(editing.title, "Edit Server");
+    assert_eq!(editing.save_label, "Save");
+    assert_eq!(editing.values.command_line, "A=1 npx -y 'my dir'");
+    assert!(!editing.values.token_saved);
+    let url = editor(Some(&url_server("tools", true)), true);
+    assert_eq!(url.values.kind, Kind::Url);
+    assert_eq!(url.values.url, "https://tools.example/mcp");
+}
+
+#[test]
+fn a_test_token_is_the_typed_one_or_the_saved_one() {
+    assistant::keep_keys_in_memory();
+    let server = url_server("test-token-server", true);
+    assistant::save_key(&server.token_key(), "saved-token");
+    assert_eq!(
+        test_token(Some(&server), &Token::Keep).as_deref(),
+        Some("saved-token")
+    );
+    assert_eq!(
+        test_token(Some(&server), &Token::Set(" typed ".into())).as_deref(),
+        Some("typed")
+    );
+    assert_eq!(test_token(Some(&server), &Token::Set("".into())), None);
+    assert_eq!(test_token(None, &Token::Keep), None);
+    assistant::save_key(&server.token_key(), "");
+}
+
+#[test]
+fn a_move_the_keychain_refuses_keeps_the_old_token() {
+    assistant::keep_keys_in_memory();
+    assistant::save_key("mcp:refused-from", "the-token");
+    assistant::refuse_key_writes(true);
+    let result = apply_keys_checked(&[KeyOp::Move {
+        from: "mcp:refused-from".into(),
+        to: "mcp:refused-to".into(),
+    }]);
+    assistant::refuse_key_writes(false);
+    assert!(result.is_err());
+    assert_eq!(
+        assistant::load_key("mcp:refused-from").as_deref(),
+        Some("the-token"),
+        "the old key goes only after the new one is kept"
+    );
 }

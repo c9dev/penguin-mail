@@ -224,6 +224,15 @@ pub fn holidays_body(address: &str) -> String {
     )
 }
 
+/// The label colors a calendar can take, as the swatches name them.
+pub fn colors() -> Vec<(String, String)> {
+    crate::format::LABEL_COLORS
+        .iter()
+        .enumerate()
+        .map(|(index, (hex, _))| ((*hex).to_string(), crate::format::label_color_name(index)))
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use mailrs_sync::SyncError;
@@ -359,6 +368,25 @@ mod tests {
             subscription_of(&ListChange::Delete { account, calendar }),
             None
         );
+    }
+
+    #[test]
+    fn the_sheets_say_what_they_ask_and_start_on_blue() {
+        let new = new_sheet("ana@example.com");
+        assert_eq!(new.heading, "New Calendar");
+        assert!(new.body.unwrap().contains("ana@example.com"));
+        assert_eq!(new.color, FIRST_COLOR);
+        assert_eq!(
+            crate::format::LABEL_COLORS[FIRST_COLOR].0,
+            colors()[FIRST_COLOR].0
+        );
+        let rename = rename_sheet("Work");
+        assert_eq!(
+            (rename.heading.as_str(), rename.text.as_str()),
+            ("Rename Calendar", "Work")
+        );
+        assert!(rename.body.is_none());
+        assert!(subscribe_sheet().body.unwrap().contains("webcal"));
     }
 
     #[test]

@@ -15,6 +15,7 @@ mod imap;
 mod jmap;
 mod one_click;
 mod pop3;
+pub mod probe;
 mod query;
 mod sent;
 

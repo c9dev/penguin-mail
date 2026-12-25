@@ -8,6 +8,42 @@
 use mailrs_domain::Address;
 use mailrs_domain::translate::{fill, gettext};
 
+use crate::compose::{format_recipients, is_address, parse_recipients};
+
+/// One recipient as a field draws it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Chip {
+    /// The recipient as the field keeps it: `Name <address>` or the
+    /// address alone.
+    pub text: String,
+    /// What the chip shows: the name, or the address when there is none.
+    pub shown: String,
+    pub email: String,
+    /// Whether the address is one the message can go to. A chip that is
+    /// not is drawn in red.
+    pub valid: bool,
+    /// What a screen reader says of the chip.
+    pub spoken: String,
+}
+
+/// The chips `text` makes: one for each address in it, in order.
+pub fn chips(text: &str) -> Vec<Chip> {
+    parse_recipients(text)
+        .into_iter()
+        .map(|address| {
+            let shown = chip_label(&address);
+            let valid = is_address(&address.email);
+            Chip {
+                text: format_recipients(std::slice::from_ref(&address)),
+                spoken: chip_name(&shown, &address.email, valid),
+                shown,
+                email: address.email,
+                valid,
+            }
+        })
+        .collect()
+}
+
 /// What a recipient's chip says: the name, unless it is blank or holds an
 /// "@" without being the address, which would show one person as another.
 pub fn chip_label(address: &Address) -> String {
@@ -73,6 +109,15 @@ impl Field {
     }
 }
 
+/// The fields a chip in `here` may move to, with the words of each.
+pub fn moves_from(here: Field) -> Vec<(Field, String)> {
+    Field::ALL
+        .into_iter()
+        .filter(|field| *field != here)
+        .map(|field| (field, field.move_title()))
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -131,5 +176,35 @@ mod tests {
             chip_name("not an email", "not an email", false),
             "not an email, not an address"
         );
+    }
+
+    #[test]
+    fn a_comma_separated_paste_makes_one_chip_each() {
+        let made = chips("Ann Lee <ann@example.com>, bo@example.com");
+        assert_eq!(made.len(), 2);
+        assert_eq!(made[0].shown, "Ann Lee");
+        assert_eq!(made[0].text, "Ann Lee <ann@example.com>");
+        assert_eq!(made[0].spoken, "Ann Lee, ann@example.com");
+        assert_eq!(made[1].shown, "bo@example.com");
+        assert!(made.iter().all(|chip| chip.valid));
+    }
+
+    #[test]
+    fn a_half_typed_address_makes_a_wrong_chip() {
+        let made = chips("ann@");
+        assert_eq!(made.len(), 1);
+        assert!(!made[0].valid);
+        assert!(made[0].spoken.ends_with("not an address"), "{:?}", made[0]);
+    }
+
+    #[test]
+    fn nothing_typed_makes_no_chip() {
+        assert!(chips("  ").is_empty());
+    }
+
+    #[test]
+    fn the_move_menu_names_the_other_two_fields() {
+        let titles: Vec<String> = moves_from(Field::Cc).into_iter().map(|m| m.1).collect();
+        assert_eq!(titles, ["Move to To", "Move to Bcc"]);
     }
 }

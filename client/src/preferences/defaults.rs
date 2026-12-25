@@ -4,7 +4,7 @@
 use mailrs_domain::Account;
 use mailrs_domain::translate::{fill, gettext};
 
-use crate::settings::{AccountChoice, AccountUse, Settings, accounts_for};
+use crate::settings::{AccountChoice, AccountUse, Change, Settings, accounts_for};
 
 /// One picker: the general default account (`task` is `None`) or one task's.
 #[derive(Debug, Clone, PartialEq)]
@@ -122,6 +122,28 @@ pub fn pickers(settings: &Settings, accounts: &[Account]) -> Pickers {
     }
 }
 
+/// The change a picker's choice makes: a task's default, or the default
+/// account over them all.
+pub fn pick(settings: &Settings, task: Option<AccountUse>, choice: AccountChoice) -> Change {
+    match task {
+        Some(task) => {
+            let mut defaults = settings.account_defaults.clone();
+            defaults.set(task, choice);
+            Change::AccountDefaults(defaults)
+        }
+        None => Change::DefaultAccount(match choice {
+            AccountChoice::Account(email) => Some(email),
+            _ => None,
+        }),
+    }
+}
+
+pub fn use_for_all(settings: &Settings, on: bool) -> Change {
+    let mut defaults = settings.account_defaults.clone();
+    defaults.use_for_all = on;
+    Change::AccountDefaults(defaults)
+}
+
 #[cfg(test)]
 mod tests {
     use mailrs_domain::{AccountState, Provider};
@@ -187,5 +209,26 @@ mod tests {
         assert_eq!(new.values[1], AccountChoice::Default);
         assert_eq!(new.values.len(), 4);
         assert!(new.explain.is_some() && pickers.general.explain.is_none());
+    }
+
+    #[test]
+    fn choosing_for_a_task_and_for_all_make_their_changes() {
+        let settings = Settings::default();
+        assert!(matches!(
+            pick(&settings, None, AccountChoice::Account("a@example.com".into())),
+            Change::DefaultAccount(Some(_))
+        ));
+        assert!(matches!(
+            pick(&settings, None, AccountChoice::Automatic),
+            Change::DefaultAccount(None)
+        ));
+        assert!(matches!(
+            pick(&settings, Some(AccountUse::Replies), AccountChoice::Default),
+            Change::AccountDefaults(_)
+        ));
+        let Change::AccountDefaults(defaults) = use_for_all(&settings, true) else {
+            panic!()
+        };
+        assert!(defaults.use_for_all);
     }
 }

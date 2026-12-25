@@ -2010,6 +2010,8 @@ impl App {
                         this.show_window();
                     }
                     TrayCommand::OpenInbox(id) => this.show_inbox_of(id),
+                    // Only the Mac's menu lists the next event.
+                    TrayCommand::ShowEvent => {}
                     TrayCommand::Compose => this.compose_to(""),
                     TrayCommand::Check => this.core.poke_all(),
                     TrayCommand::CheckForUpdates => this.check_for_updates(true),

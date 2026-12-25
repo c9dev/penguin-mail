@@ -7,11 +7,13 @@
 //! is kept in the settings, so a restart does not bring it back. The close
 //! button hides it until the next launch.
 
+use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, HashMap};
 
 use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{Account, AccountId};
 use mailrs_sync::Storage;
+use mailrs_sync::mailbox::{Mailbox, Standard};
 
 /// What the band says about `address`, or `None` while it has room.
 pub fn banner_line(address: &str, storage: Storage) -> Option<String> {
@@ -39,6 +41,49 @@ pub fn banner_line(address: &str, storage: Storage) -> Option<String> {
 /// after nearly full, nearly full again after full, or room again.
 pub fn stays_dismissed(when_full: bool, storage: Storage) -> bool {
     storage.past_warning() && storage.full() == when_full
+}
+
+/// Whether the band for `account` shows over `mailbox`: All Inboxes and
+/// the account's own mailboxes, but not a search, which is about what
+/// was asked for.
+pub fn shows_in(mailbox: &Mailbox, account: AccountId) -> bool {
+    match mailbox {
+        Mailbox::Unified(Standard::Inbox) => true,
+        Mailbox::Search { .. } => false,
+        _ => mailbox.account() == Some(account),
+    }
+}
+
+/// Whether the account was full when its band last changed, and whether
+/// the person closed the band at that level. Closing lasts until the next
+/// launch or the next level, as Review Storage's dismissal does: a band
+/// closed while nearly full comes back once the account is full, and the
+/// other way round.
+#[derive(Default)]
+pub struct Level {
+    full: Cell<bool>,
+    closed: Cell<bool>,
+}
+
+impl Level {
+    pub fn set_full(&self, full: bool) {
+        if self.full.replace(full) != full {
+            self.closed.set(false);
+        }
+    }
+
+    pub fn close(&self) {
+        self.closed.set(true);
+    }
+
+    /// Whether the account was full when the band last changed.
+    pub fn full(&self) -> bool {
+        self.full.get()
+    }
+
+    pub fn closed(&self) -> bool {
+        self.closed.get()
+    }
 }
 
 /// One account's band.
@@ -91,12 +136,52 @@ pub fn rebuild(
     rebuilt
 }
 
+/// Which bands the person closed since the app started.
+#[derive(Default)]
+pub struct Bands {
+    levels: RefCell<HashMap<AccountId, Level>>,
+}
+
+impl Bands {
+    /// Takes in the bands wanted now: an account that has none forgets
+    /// its close, and one whose level changed has its band back.
+    pub fn set(&self, bands: &[Band]) {
+        let mut levels = self.levels.borrow_mut();
+        levels.retain(|id, _| bands.iter().any(|band| band.account == *id));
+        for band in bands {
+            levels.entry(band.account).or_default().set_full(band.full);
+        }
+    }
+
+    /// The close button: hides the account's band until the next launch
+    /// or the next level.
+    pub fn close(&self, account: AccountId) {
+        if let Some(level) = self.levels.borrow().get(&account) {
+            level.close();
+        }
+    }
+
+    /// The bands that show over `mailbox`.
+    pub fn visible(&self, bands: &[Band], mailbox: &Mailbox) -> Vec<Band> {
+        let levels = self.levels.borrow();
+        bands
+            .iter()
+            .filter(|band| {
+                shows_in(mailbox, band.account)
+                    && !levels.get(&band.account).is_some_and(Level::closed)
+            })
+            .cloned()
+            .collect()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::collections::HashMap;
 
     use mailrs_domain::{Account, AccountState, Provider};
     use mailrs_sync::Storage;
+    use mailrs_sync::mailbox::{Mailbox, Standard};
 
     use super::*;
 
@@ -113,6 +198,50 @@ mod tests {
             provider: Provider::Imap,
             provider_name: None,
         }
+    }
+
+    #[test]
+    fn a_closed_band_comes_back_when_the_account_fills_up() {
+        let level = Level::default();
+        level.set_full(false);
+        level.close();
+        level.set_full(false);
+        assert!(level.closed(), "the same level keeps it closed");
+        level.set_full(true);
+        assert!(!level.closed(), "full is new news");
+    }
+
+    #[test]
+    fn the_band_shows_in_all_inboxes_and_the_accounts_own_mailboxes() {
+        assert!(shows_in(&Mailbox::Unified(Standard::Inbox), 3));
+        assert!(shows_in(
+            &Mailbox::Standard {
+                account_id: 3,
+                which: Standard::Sent
+            },
+            3
+        ));
+        assert!(!shows_in(
+            &Mailbox::Standard {
+                account_id: 4,
+                which: Standard::Inbox
+            },
+            3
+        ));
+    }
+
+    #[test]
+    fn the_band_stays_out_of_mailboxes_that_are_not_the_accounts() {
+        assert!(!shows_in(&Mailbox::Outbox, 3));
+        assert!(!shows_in(&Mailbox::Scheduled, 3));
+        assert!(!shows_in(&Mailbox::Unified(Standard::Sent), 3));
+        assert!(!shows_in(
+            &Mailbox::Search {
+                query: "kites".into(),
+                account_id: Some(3)
+            },
+            3
+        ));
     }
 
     #[test]
@@ -217,5 +346,76 @@ mod tests {
         assert_eq!(rebuilt.bands.len(), 1);
         assert!(rebuilt.bands[0].full);
         assert_eq!(rebuilt.lapsed, vec!["a@x.example", "b@x.example"]);
+    }
+
+    fn band(account: i64, full: bool) -> Band {
+        Band {
+            account,
+            email: format!("{account}@x.example"),
+            line: String::new(),
+            full,
+        }
+    }
+
+    #[test]
+    fn the_bands_that_show_follow_the_mailbox() {
+        let bands = [band(1, false), band(2, false)];
+        let held = Bands::default();
+        held.set(&bands);
+        let ids = |mailbox: &Mailbox| -> Vec<i64> {
+            held.visible(&bands, mailbox)
+                .iter()
+                .map(|b| b.account)
+                .collect()
+        };
+        assert_eq!(ids(&Mailbox::Unified(Standard::Inbox)), vec![1, 2]);
+        assert_eq!(
+            ids(&Mailbox::Standard {
+                account_id: 2,
+                which: Standard::Sent
+            }),
+            vec![2]
+        );
+        assert!(ids(&Mailbox::Outbox).is_empty());
+    }
+
+    #[test]
+    fn a_closed_band_stays_closed_until_its_level_changes() {
+        let held = Bands::default();
+        let nearly = [band(1, false)];
+        held.set(&nearly);
+        held.close(1);
+        assert!(
+            held.visible(&nearly, &Mailbox::Unified(Standard::Inbox))
+                .is_empty()
+        );
+        held.set(&nearly);
+        assert!(
+            held.visible(&nearly, &Mailbox::Unified(Standard::Inbox))
+                .is_empty(),
+            "the same level keeps it down"
+        );
+        let full = [band(1, true)];
+        held.set(&full);
+        assert_eq!(
+            held.visible(&full, &Mailbox::Unified(Standard::Inbox))
+                .len(),
+            1
+        );
+    }
+
+    #[test]
+    fn an_account_that_leaves_forgets_its_close() {
+        let held = Bands::default();
+        let nearly = [band(1, false)];
+        held.set(&nearly);
+        held.close(1);
+        held.set(&[]);
+        held.set(&nearly);
+        assert_eq!(
+            held.visible(&nearly, &Mailbox::Unified(Standard::Inbox))
+                .len(),
+            1
+        );
     }
 }

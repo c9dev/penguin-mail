@@ -4,6 +4,7 @@
 
 pub mod edit;
 pub mod letters;
+pub mod mac;
 pub mod names;
 mod table;
 

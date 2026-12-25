@@ -435,6 +435,62 @@ pub fn quote_removed_line() -> String {
     gettext("Quoted text removed")
 }
 
+/// The lines of a reply's quote that Remove Quoted Text takes out: the
+/// last run of quoted lines, the line that introduces it when it ends in a
+/// colon ("On 21 Dec, Ana wrote:", in any language), and the blank lines
+/// around them that would be left over. `lines` gives each line's quote
+/// depth and its words. None when no line is quoted.
+pub fn quoted_part(lines: &[(u8, &str)]) -> Option<std::ops::Range<usize>> {
+    let blank = |i: usize| lines[i].0 == 0 && lines[i].1.trim().is_empty();
+    let last = lines.iter().rposition(|(depth, _)| *depth > 0)?;
+    // A quote's paragraphs may stand apart by blank lines of their own.
+    let mut first = last;
+    loop {
+        let mut above = first;
+        while above > 0 && blank(above - 1) {
+            above -= 1;
+        }
+        match above > 0 && lines[above - 1].0 > 0 {
+            true => first = above - 1,
+            false => break,
+        }
+    }
+    let mut above = first;
+    while above > 0 && blank(above - 1) {
+        above -= 1;
+    }
+    if above > 0 && lines[above - 1].0 == 0 && lines[above - 1].1.trim_end().ends_with(':') {
+        first = above - 1;
+        while first > 0 && blank(first - 1) {
+            first -= 1;
+        }
+    }
+    let mut end = last + 1;
+    // Blank lines after the quote go too, when nothing follows them.
+    if (end..lines.len()).all(blank) {
+        end = lines.len();
+    }
+    Some(first..end)
+}
+
+/// [`quoted_part`] for a body written as Markdown, by its lines split at
+/// each newline: a line's depth is how many `>` start it.
+pub fn quoted_markdown_part(markdown: &str) -> Option<std::ops::Range<usize>> {
+    let lines: Vec<(u8, &str)> = markdown
+        .split('\n')
+        .map(|line| {
+            let depth = line
+                .trim_start()
+                .chars()
+                .take_while(|c| *c == '>' || *c == ' ')
+                .filter(|c| *c == '>')
+                .count();
+            (u8::try_from(depth).unwrap_or(u8::MAX), line)
+        })
+        .collect();
+    quoted_part(&lines)
+}
+
 /// What the composer says once the writer took the forwarded original out.
 pub fn forward_removed_line() -> String {
     gettext("Forwarded message removed")
@@ -1557,6 +1613,22 @@ pub fn rich_signature_change(
     Some((first, end - first, replacement))
 }
 
+/// `body` with its signature swapped from `old` to `new`, by the rule
+/// [`rich_signature_change`] gives, for a frontend that holds the body as
+/// blocks rather than in an editor. `None` when nothing changes.
+pub fn swap_rich_signature(
+    body: &RichBody,
+    old: &str,
+    new: &str,
+    separator: bool,
+) -> Option<RichBody> {
+    let (first, removed, replacement) =
+        rich_signature_change(body.blocks.iter().cloned(), old, new, separator)?;
+    let mut blocks = body.blocks.clone();
+    blocks.splice(first..first + removed, replacement.blocks);
+    Some(RichBody { blocks })
+}
+
 /// Puts `signature` below what is written and above the quote: at the top
 /// of an empty new message, under the words in a message that already has
 /// them, and before the quoted original in a reply. `separator` puts the
@@ -1887,6 +1959,43 @@ pub fn parse_mailto(rest: &str) -> Mailto {
         }
     }
     mailto
+}
+
+/// `mailto` as a `mailto:` link that [`parse_mailto`] reads back the same.
+/// Every byte outside RFC 3986's unreserved set is percent-encoded, so a
+/// comma, `?` or `&` in a field stays inside it.
+pub fn mailto_link(mailto: &Mailto) -> String {
+    fn encode(text: &str) -> String {
+        let mut out = String::with_capacity(text.len());
+        for byte in text.bytes() {
+            match byte {
+                b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' | b'@' => {
+                    out.push(byte as char);
+                }
+                _ => out.push_str(&format!("%{byte:02X}")),
+            }
+        }
+        out
+    }
+    let mut link = format!("mailto:{}", encode(&mailto.to));
+    let fields = [
+        ("cc", &mailto.cc),
+        ("bcc", &mailto.bcc),
+        ("subject", &mailto.subject),
+        ("body", &mailto.body),
+    ];
+    let mut joiner = '?';
+    for (name, value) in fields {
+        if value.is_empty() {
+            continue;
+        }
+        link.push(joiner);
+        link.push_str(name);
+        link.push('=');
+        link.push_str(&encode(value));
+        joiner = '&';
+    }
+    link
 }
 
 /// A fresh `Message-ID`, without angle brackets, in the sender's domain.
@@ -2390,6 +2499,38 @@ mod tests {
     }
 
     #[test]
+    fn remove_quoted_text_takes_the_quote_its_heading_and_the_blank_lines_around() {
+        let lines = [
+            (0, "Sounds good."),
+            (0, ""),
+            (0, "Dana"),
+            (0, ""),
+            (0, "On Mon 21 Dec, Ana wrote:"),
+            (1, "Shall we meet?"),
+            (0, ""),
+            (1, "Bring the map."),
+            (2, "Earlier words"),
+            (1, ""),
+            (0, ""),
+        ];
+        assert_eq!(quoted_part(&lines), Some(3..11));
+        // A heading edited away leaves the quote alone to go.
+        let bare = [(0, "Fine."), (0, "Thanks"), (1, "Shall we meet?")];
+        assert_eq!(quoted_part(&bare), Some(2..3));
+        // Words after the quote stay, and so does the blank line before them.
+        let inline = [(0, "Ana wrote:"), (1, "Shall we?"), (0, ""), (0, "Yes.")];
+        assert_eq!(quoted_part(&inline), Some(0..2));
+        assert_eq!(quoted_part(&[(0, "Nothing quoted")]), None);
+    }
+
+    #[test]
+    fn remove_quoted_text_reads_markdown_quotes_by_their_marks() {
+        let markdown = "Sure.\n\nOn Mon, Ana wrote:\n> Lunch?\n> > Earlier\n";
+        assert_eq!(quoted_markdown_part(markdown), Some(1..6));
+        assert_eq!(quoted_markdown_part("Plain > not a quote"), None);
+    }
+
+    #[test]
     fn the_missing_file_question_quotes_the_sentence() {
         let promise = Promise {
             sentence: "See attached.".into(),
@@ -2430,6 +2571,21 @@ mod tests {
             }
         );
         assert_eq!(parse_mailto("?subject=Hi").to, "");
+    }
+
+    #[test]
+    fn a_mailto_link_written_out_reads_back_the_same() {
+        let written = Mailto {
+            to: "Ann Lee <ann@example.com>, bo@example.com".into(),
+            cc: "cy@example.com".into(),
+            bcc: String::new(),
+            subject: "Lunch & plans? 100% #yes".into(),
+            body: "Hi,\nSee you = then\n\u{65e5}\u{672c}".into(),
+        };
+        let link = mailto_link(&written);
+        let rest = link.strip_prefix("mailto:").expect("a mailto: link");
+        assert_eq!(parse_mailto(rest), written);
+        assert_eq!(mailto_link(&Mailto::default()), "mailto:");
     }
 
     fn addr(name: Option<&str>, email: &str) -> Address {
@@ -3572,6 +3728,22 @@ mod tests {
                 "{template}"
             );
         }
+    }
+
+    #[test]
+    fn a_swapped_rich_signature_keeps_the_words_and_the_quote() {
+        let typed = "Hello\n\nOn Monday, Ann wrote:\n> Original message";
+        let body = RichBody::from_markdown(&with_signature(typed, "Ann Lee", true));
+        let swapped = swap_rich_signature(&body, "Ann Lee", "Bo Peep", true).expect("it changes");
+        assert_eq!(
+            swapped,
+            RichBody::from_markdown(&with_signature(typed, "Bo Peep", true))
+        );
+        assert_eq!(
+            swap_rich_signature(&body, "Cy", "Bo Peep", true),
+            None,
+            "an edited one stays"
+        );
     }
 
     #[test]

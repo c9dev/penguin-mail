@@ -9,8 +9,8 @@ use mailrs_gmail::labels as gmail;
 use rusqlite::Connection;
 
 use super::{
-    MIGRATIONS, configure, forget_old_copies, migrate, open_connection, open_with, restore,
-    schema_version,
+    MIGRATIONS, configure, forget_old_copies, from_newer, migrate, open_connection, open_with,
+    restore, schema_version,
 };
 use crate::StoreError;
 
@@ -1938,4 +1938,13 @@ fn threads_get_the_dates_of_their_newest_draft_and_received_message() {
         dates(&conn),
         [(50, 90, 50, "from me".into()), (70, 70, 70, "new".into())]
     );
+}
+
+#[test]
+fn a_store_a_newer_version_changed_says_so() {
+    let conn = super::open_in_memory().unwrap();
+    assert!(!from_newer(&conn).unwrap());
+    conn.pragma_update(None, "user_version", MIGRATIONS.len() as i64 + 1)
+        .unwrap();
+    assert!(from_newer(&conn).unwrap());
 }

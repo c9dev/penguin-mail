@@ -8,6 +8,8 @@
 
 use std::ops::Range;
 
+use super::is_html_signature;
+
 /// What a button or shortcut makes of the selection.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mark {
@@ -18,6 +20,33 @@ pub enum Mark {
 
 /// The address a new link starts with, selected so typing replaces it.
 const ADDRESS: &str = "https://";
+
+/// A signature after a mark went on or came off.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Marked {
+    /// The whole signature.
+    pub text: String,
+    /// The characters to select afterwards, counted in `char`s.
+    pub selection: Range<usize>,
+}
+
+/// `mark` written around the characters `selection` covers in the whole
+/// signature `text`, or taken off when they already wear it. The signature
+/// as a whole decides between Markdown and HTML marks. A selection past the
+/// end is clamped to what the text holds, and a backwards one becomes the
+/// cursor at its end.
+pub fn mark_signature(text: &str, selection: Range<usize>, mark: Mark) -> Marked {
+    let html = is_html_signature(text);
+    let byte = |at: usize| text.char_indices().nth(at).map_or(text.len(), |(i, _)| i);
+    let end = byte(selection.end);
+    let start = byte(selection.start).min(end);
+    let (middle, chosen) = marked(&text[start..end], mark, html);
+    let before = text[..start].chars().count();
+    Marked {
+        text: format!("{}{middle}{}", &text[..start], &text[end..]),
+        selection: chosen.start + before..chosen.end + before,
+    }
+}
 
 /// `selected` with `mark` written around it, or taken off when it already
 /// wears it, and the character range in the result to select afterwards:
@@ -162,5 +191,31 @@ mod tests {
             marked("<b>a</b> and <b>b</b>", Mark::Bold, true),
             ("<b><b>a</b> and <b>b</b></b>".into(), 3..24)
         );
+    }
+
+    #[test]
+    fn the_whole_signature_gets_the_mark_where_the_selection_is() {
+        let marked = mark_signature("Jürgen Smith\nAcme", 7..12, Mark::Bold);
+        assert_eq!(marked.text, "Jürgen **Smith**\nAcme");
+        assert_eq!(marked.selection, 9..14);
+        let cursor = mark_signature("Jürgen", 6..6, Mark::Link);
+        assert_eq!(cursor.text, "Jürgen[](https://)");
+        assert_eq!(cursor.selection, 9..17);
+    }
+
+    #[test]
+    fn an_html_signature_takes_tags() {
+        let marked = mark_signature("<p>Jane Doe</p>", 3..7, Mark::Italic);
+        assert_eq!(marked.text, "<p><i>Jane</i> Doe</p>");
+        assert_eq!(marked.selection, 6..10);
+    }
+
+    #[test]
+    fn a_selection_out_of_range_is_clamped() {
+        let marked = mark_signature("Jane", 2..40, Mark::Bold);
+        assert_eq!(marked.text, "Ja**ne**");
+        let (from, to) = (3, 1);
+        let backwards = mark_signature("Jane", from..to, Mark::Bold);
+        assert_eq!(backwards.text, "J****ane");
     }
 }

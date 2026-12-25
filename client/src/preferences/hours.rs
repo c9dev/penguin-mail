@@ -54,6 +54,29 @@ pub fn words(hours: &WorkingHours) -> String {
     )
 }
 
+/// One day of the week as a toggle names it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Day {
+    /// The short form on the toggle ("M").
+    pub initial: String,
+    /// The full name, for a screen reader ("Monday").
+    pub name: String,
+}
+
+pub fn days() -> Vec<Day> {
+    WEEK_MONDAY_FIRST
+        .iter()
+        .map(|&day| Day {
+            initial: weekday_words(day, &gettext("%a"))
+                .chars()
+                .next()
+                .map(String::from)
+                .unwrap_or_default(),
+            name: weekday_words(day, &gettext("%A")),
+        })
+        .collect()
+}
+
 /// The hours the working day may start at.
 pub fn start_hours() -> Vec<u32> {
     (0..24).collect()
@@ -132,6 +155,13 @@ mod tests {
     fn the_day_can_end_at_midnight_and_not_at_its_first_hour() {
         assert_eq!(end_hours(), (1..=24).collect::<Vec<u32>>());
         assert_eq!(start_hours().len(), 24);
+    }
+
+    #[test]
+    fn the_week_has_seven_named_days_starting_on_monday() {
+        let days = days();
+        assert_eq!(days.len(), 7);
+        assert!(days.iter().all(|d| !d.name.is_empty() && !d.initial.is_empty()));
     }
 
     #[test]

@@ -4,13 +4,16 @@
 
 use std::collections::{HashMap, HashSet};
 
+use chrono::NaiveDate;
 use mailrs_domain::calendar::Calendar;
 use mailrs_domain::translate::gettext;
 use mailrs_domain::{Account, AccountId};
 use mailrs_sync::{Offers, Withheld};
 
 use super::draft::{self, TypeChoice};
+use super::range::{Range, ViewKind};
 use super::run::Older;
+use super::shown::{self, Showing};
 
 /// An account as the calendar reads it: who it is, what its provider
 /// offers, and what its consent withheld.
@@ -114,12 +117,77 @@ pub fn older_note(saying: Option<Older>) -> Option<OlderNote> {
     })
 }
 
+/// One choice of the view switch.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ViewChoice {
+    pub view: ViewKind,
+    pub title: String,
+}
+
+/// The header over the range `kind` around `day` shows.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Bar {
+    /// The view on screen.
+    pub view: ViewKind,
+    /// The title's bold part, "September" or "Monday 21".
+    pub title: String,
+    /// The year, or the month and year, beside it.
+    pub title_rest: String,
+    /// The week tag, "W39"; empty for a month.
+    pub week: String,
+    pub views: Vec<ViewChoice>,
+    pub previous: String,
+    pub next: String,
+}
+
+/// The header for `kind` around `day`, in a window wide enough for every
+/// view.
+pub fn bar(kind: ViewKind, day: NaiveDate) -> Bar {
+    let showing = shown::showing(kind, false);
+    let titled = match showing {
+        Showing::Day => ViewKind::Day,
+        Showing::Week => ViewKind::Week,
+        Showing::Month | Showing::Agenda => ViewKind::Month,
+    };
+    let (title, title_rest, week) = Range::around(titled, day).title();
+    let (previous, next) = shown::arrow_names(showing);
+    Bar {
+        view: kind,
+        title,
+        title_rest,
+        week,
+        views: [
+            ViewKind::Day,
+            ViewKind::Week,
+            ViewKind::Month,
+            ViewKind::Agenda,
+        ]
+        .into_iter()
+        .map(|view| ViewChoice {
+            view,
+            title: shown::toggle_label(match view {
+                ViewKind::Day => "day",
+                ViewKind::Week => "week",
+                ViewKind::Month => "month",
+                ViewKind::Agenda => "agenda",
+            }),
+        })
+        .collect(),
+        previous,
+        next,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use mailrs_domain::calendar::Access;
     use mailrs_domain::{AccountState, Provider};
 
     use super::*;
+
+    fn day() -> NaiveDate {
+        NaiveDate::from_ymd_opt(2026, 9, 24).unwrap()
+    }
 
     fn calendar(id: &str) -> Calendar {
         Calendar {
@@ -129,6 +197,21 @@ mod tests {
             primary: true,
             ..Calendar::default()
         }
+    }
+
+    #[test]
+    fn the_title_names_the_month_bold_and_the_year_beside_it() {
+        mailrs_domain::translate::set_date_locale("en_US");
+        let header = bar(ViewKind::Month, day());
+        assert_eq!(header.title, "September");
+        assert_eq!(header.title_rest, "2026");
+        assert_eq!(header.week, "");
+        assert_eq!(header.previous, "Previous Month");
+        let week = bar(ViewKind::Week, day());
+        assert!(week.week.starts_with('W'));
+        assert_eq!(week.next, "Next Week");
+        let titles: Vec<&str> = header.views.iter().map(|v| v.title.as_str()).collect();
+        assert_eq!(titles, ["Day", "Week", "Month", "Agenda"]);
     }
 
     #[test]

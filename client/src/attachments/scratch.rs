@@ -17,6 +17,18 @@ use std::path::{Path, PathBuf};
 
 use super::unique_path;
 
+/// The folder the copies go in: the demo's own, so a demo leaves nothing
+/// of the person's behind, and otherwise a folder under the cache that
+/// the frontend named with `folders::use_these`.
+pub fn folder(demo: Option<&Path>) -> PathBuf {
+    match demo {
+        Some(demo) => demo.join("previews"),
+        None => crate::folders::cache()
+            .join("penguin-mail")
+            .join("previews"),
+    }
+}
+
 /// Marks a file the mail brought as downloaded from the internet, so
 /// Windows warns before it runs a script or an installer. It does nothing
 /// elsewhere. A volume with no alternate streams (FAT, exFAT) refuses the
@@ -125,6 +137,19 @@ impl Scratch {
             !decrypted
         });
     }
+
+    /// Deletes every copy this one wrote, as the conversation that
+    /// previewed them leaves, when no window of ours waits on them.
+    pub fn forget_all(&self) {
+        for (path, _) in self.kept.take() {
+            remove(&path);
+        }
+    }
+
+    /// How many copies are kept, for tests.
+    pub fn count(&self) -> usize {
+        self.kept.borrow().len()
+    }
 }
 
 fn remove(path: &Path) {
@@ -220,5 +245,18 @@ mod tests {
         scratch.forget_decrypted();
         assert!(!secret.exists());
         assert!(plain.exists(), "another program may still have it open");
+    }
+
+    #[test]
+    fn a_conversation_that_leaves_takes_all_its_copies() {
+        let home = tempfile::tempdir().unwrap();
+        let scratch = Scratch::default();
+        let one = write(home.path(), "a.pdf", b"s").unwrap();
+        let two = write(home.path(), "b.pdf", b"p").unwrap();
+        scratch.kept(one.clone(), true);
+        scratch.kept(two.clone(), false);
+        scratch.forget_all();
+        assert!(!one.exists() && !two.exists());
+        assert_eq!(scratch.count(), 0);
     }
 }

@@ -1,0 +1,58 @@
+[package]
+name = "mailrs-ffi"
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+# Only `lib`: the static library the Swift app and tests link is about
+# 1.4 GB in a debug build, so
+# scripts/build-native-mac.sh asks for it with `cargo rustc` rather than
+# every build of the workspace writing one.
+crate-type = ["lib"]
+
+[features]
+# Lets this crate's own tests run any job on the owner, such as one that
+# never answers.
+fake = []
+
+[dependencies]
+mailrs-client.workspace = true
+mailrs-domain.workspace = true
+# Reads what a call asks for through `Core::read`.
+mailrs-store.workspace = true
+# The owner thread's stack size.
+mailrs-sync.workspace = true
+# A certificate the system refused, which a sign-in puts to the person.
+mailrs-tls.workspace = true
+# Server Settings names the discovered servers by their own types.
+mailrs-discover.workspace = true
+# A row dates itself against the clock now.
+chrono.workspace = true
+# The zone the Mac is set to, which an event in another zone names beside
+# its time.
+chrono-tz.workspace = true
+uniffi.workspace = true
+# The own-thread executor, and the answer each call awaits.
+futures.workspace = true
+# Commands to the owner thread, and the signal that it closed.
+async-channel.workspace = true
+# The listing run's ports answer with `anyhow` errors.
+anyhow.workspace = true
+# A list's waits run on the core's own runtime.
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+# The tests reach the owner through the `fake` feature.
+mailrs-ffi = { path = ".", features = ["fake"] }
+# The tests read the drafts the demo's Gmail holds.
+mailrs-client = { workspace = true, features = ["fake"] }
+# The own-project key file the tests write.
+tempfile.workspace = true
+# The signed mail the tests deliver, and the reads that find it.
+mailrs-pgp.workspace = true
+rusqlite.workspace = true

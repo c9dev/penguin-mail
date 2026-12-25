@@ -13,7 +13,10 @@ pub mod defaults;
 pub mod destinations;
 pub mod gmail_signature;
 pub mod hours;
+pub mod keyboard;
+pub mod pane;
 pub mod protection;
+pub mod search;
 pub mod space;
 pub mod typed_servers;
 
@@ -27,6 +30,55 @@ pub fn signature_preview(signature: &str) -> String {
     text.lines()
         .find(|l| !l.trim().is_empty())
         .map_or_else(|| gettext("No signature"), |l| l.trim().to_string())
+}
+
+/// Which of the notification rows can be changed. The rows depend on each
+/// other: nothing below the main switch matters while it is off, and the
+/// message preview needs the sender and subject line it extends.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Notifying {
+    /// Show Sender and Subject.
+    pub previews: bool,
+    /// Show Message Preview.
+    pub message_preview: bool,
+    /// Bold Subject.
+    pub bold_subject: bool,
+    /// Message Preview Length.
+    pub preview_length: bool,
+    /// Only for VIPs.
+    pub vips_only: bool,
+    /// The Buttons disclosure.
+    pub buttons: bool,
+}
+
+pub fn notifying(settings: &Settings) -> Notifying {
+    let on = settings.notifications;
+    let shows = on && settings.notification_previews;
+    Notifying {
+        previews: on,
+        message_preview: shows,
+        bold_subject: shows,
+        preview_length: shows && settings.notification_message_preview,
+        vips_only: on,
+        buttons: on,
+    }
+}
+
+/// The rows that exist on this platform at all.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Rows {
+    /// Draw Messages Without the GPU: a WebKitGTK workaround for Linux.
+    pub gpu_switch: bool,
+    /// Bold Subject: the notification centers of other desktops bold it
+    /// themselves.
+    pub bold_subject: bool,
+}
+
+pub const fn rows() -> Rows {
+    Rows {
+        gpu_switch: cfg!(target_os = "linux"),
+        bold_subject: cfg!(target_os = "macos"),
+    }
 }
 
 /// One language Never Translate lists.
@@ -66,29 +118,45 @@ pub fn prefetch_choices() -> Vec<(i64, String)> {
     ]
 }
 
-/// One row of a pane.
-#[derive(Debug, Clone, PartialEq)]
-pub enum Row {
-    Switch {
-        key: String,
-        title: String,
-        line: Option<String>,
-        on: bool,
-        enabled: bool,
-    },
-}
-
-/// A heading and the rows under it.
-#[derive(Debug, Clone, PartialEq)]
-pub struct Group {
-    pub title: Option<String>,
-    pub description: Option<String>,
-    pub rows: Vec<Row>,
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn message_preview_needs_notifications_and_previews_on() {
+        let mut settings = Settings {
+            notifications: true,
+            notification_previews: true,
+            ..Settings::default()
+        };
+        assert!(notifying(&settings).message_preview);
+        settings.notification_previews = false;
+        assert!(!notifying(&settings).message_preview);
+        assert!(notifying(&settings).previews);
+        settings.notifications = false;
+        assert!(!notifying(&settings).previews);
+        assert!(!notifying(&settings).buttons);
+    }
+
+    #[test]
+    fn the_preview_length_follows_the_preview_switch() {
+        let mut settings = Settings {
+            notifications: true,
+            notification_previews: true,
+            notification_message_preview: false,
+            ..Settings::default()
+        };
+        assert!(!notifying(&settings).preview_length);
+        settings.notification_message_preview = true;
+        assert!(notifying(&settings).preview_length);
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn the_mac_has_bold_subject_and_no_gpu_switch() {
+        assert!(rows().bold_subject);
+        assert!(!rows().gpu_switch);
+    }
 
     #[test]
     fn the_downloads_offer_off_and_three_counts() {

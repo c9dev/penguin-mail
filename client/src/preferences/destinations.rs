@@ -88,6 +88,12 @@ pub struct Row {
 }
 
 impl Row {
+    /// Whether the label at `index` is still `label`: the calendars and
+    /// accounts can change between showing the row and the choice, and a
+    /// choice made on an older list must not land on another entry.
+    pub fn still(&self, index: u32, label: &str) -> bool {
+        self.labels.get(index as usize).is_some_and(|l| l == label)
+    }
 }
 
 /// Both rows of `account`, and what each label stands for.
@@ -288,6 +294,49 @@ mod tests {
         let named = HashMap::from([("me@home.example".to_string(), "Home".to_string())]);
         let choices = calendar_choices(&accounts, &calendars, &named);
         assert_eq!(choices[2].label, "Home (Home)");
+    }
+
+    #[test]
+    fn the_rows_offer_default_then_each_calendar_and_each_other_contacts_account() {
+        let (accounts, calendars) = world();
+        let everyone: Vec<(Account, Offers)> = accounts
+            .into_iter()
+            .map(|a| {
+                let contacts = a.id != 1;
+                (
+                    a,
+                    Offers {
+                        contacts,
+                        ..Offers::EVERYTHING
+                    },
+                )
+            })
+            .collect();
+        let rows = choices(
+            1,
+            &everyone,
+            &calendars,
+            &HashMap::new(),
+            Some(&(2, "team".into())),
+            Some(3),
+        );
+        assert_eq!(rows.invitations.labels[0], "Default");
+        assert_eq!(rows.invitations.labels.len(), 4);
+        assert_eq!(rows.invitations.selected, 2);
+        assert_eq!(rows.calendar_at(2), Some((2, "team".to_string())));
+        assert_eq!(rows.calendar_at(0), None, "Default keeps no calendar");
+        assert_eq!(rows.calendar_at(9), None);
+        assert_eq!(
+            rows.contacts.labels,
+            ["This Account", "me@work.example", "me@home.example"],
+            "every other account with contacts, by its address"
+        );
+        assert_eq!(rows.contacts.selected, 2);
+        assert_eq!(rows.contacts_at(1), Some(2));
+        assert_eq!(rows.contacts_at(0), None);
+        assert!(rows.contacts.still(1, "me@work.example"));
+        assert!(!rows.contacts.still(1, "me@home.example"), "the list moved");
+        assert!(!rows.contacts.still(7, "me@work.example"));
     }
 
     #[test]

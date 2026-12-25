@@ -163,6 +163,27 @@ impl Answering {
             target,
         }
     }
+
+    /// As [`OpenThread::answering`], for a message no window shows, from
+    /// what the store and the server hold of it. `None` for a forward with
+    /// no body. Ciphertext is not quoted.
+    pub fn stored(
+        account_id: AccountId,
+        thread: Vec<MessageMeta>,
+        target: MessageMeta,
+        body: Option<&MessageBody>,
+        forward: bool,
+    ) -> Option<Self> {
+        if forward && body.is_none() {
+            return None;
+        }
+        let secret = body.is_some_and(protection::ciphertext);
+        let mut answering = Self::of(account_id, thread, target, body, forward, secret);
+        if secret && !forward {
+            answering.text.clear();
+        }
+        Some(answering)
+    }
 }
 
 /// Everything shown for one open thread.
@@ -1075,6 +1096,24 @@ mod tests {
         );
         assert_eq!(open.body_state(None), Some(super::BodyState::Loaded));
         assert!(open.answering(None, true).is_some());
+    }
+
+    #[test]
+    fn a_message_no_window_shows_is_forwarded_only_with_its_body() {
+        let stored = |body: Option<&mailrs_domain::MessageBody>, forward| {
+            Answering::stored(1, Vec::new(), message("m1", false), body, forward)
+        };
+        assert!(stored(None, true).is_none(), "only a preview line to send");
+        let reply = stored(None, false).expect("a reply quotes the preview");
+        assert_eq!(reply.text, message("m1", false).snippet);
+
+        let sealed = mailrs_domain::MessageBody {
+            text: Some("-----BEGIN PGP MESSAGE-----\nhQE".into()),
+            ..Default::default()
+        };
+        let reply = stored(Some(&sealed), false).unwrap();
+        assert!(reply.secret, "the answer starts encrypted");
+        assert_eq!(reply.text, "", "ciphertext is not quoted");
     }
 
     #[test]

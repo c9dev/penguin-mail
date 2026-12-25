@@ -2791,26 +2791,31 @@ impl MainWindow {
         follow: Option<Rc<ConversationView>>,
     ) -> gtk::Popover {
         let popover = gtk::Popover::new();
-        let accounts = targets.iter().map(|t| t.account_id).collect();
-        let listed =
-            mailrs_client::filing::picker::tags(&accounts, &|id| self.labels_of(id), &applied);
-        let tags = match listed {
-            Ok(tags) => tags,
-            Err(text) => {
-                popover.set_child(Some(
-                    &gtk::Label::builder()
-                        .label(text)
-                        .wrap(true)
-                        .max_width_chars(28)
-                        .margin_top(12)
-                        .margin_bottom(12)
-                        .margin_start(12)
-                        .margin_end(12)
-                        .build(),
-                ));
-                return popover;
-            }
-        };
+        let accounts: Vec<AccountId> = targets.iter().map(|t| t.account_id).collect();
+        // `applied` is known for one conversation alone; for more it is
+        // empty and every tag shows off.
+        let carried: HashMap<String, usize> = applied.into_iter().map(|id| (id, 1)).collect();
+        let picker = mailrs_client::filing::picker::tags(
+            &accounts,
+            targets.len(),
+            &|id| self.labels_of(id),
+            &carried,
+        );
+        if let Some(text) = &picker.message {
+            popover.set_child(Some(
+                &gtk::Label::builder()
+                    .label(text)
+                    .wrap(true)
+                    .max_width_chars(28)
+                    .margin_top(12)
+                    .margin_bottom(12)
+                    .margin_start(12)
+                    .margin_end(12)
+                    .build(),
+            ));
+            return popover;
+        }
+        let tags = picker.find("");
         let list = gtk::ListBox::builder()
             .css_classes(["navigation-sidebar"])
             .selection_mode(gtk::SelectionMode::None)
@@ -4883,6 +4888,8 @@ impl MainWindow {
                 }
             }
             Effect::MessageActions => crate::ui::message_actions::list(&settings.message_actions),
+            // The icon in a Mac's menu bar; the tray here has its own setting.
+            Effect::MenuBarIcon => {}
             Effect::TextSize => {
                 for view in self.views() {
                     view.set_zoom(settings.text_size.zoom());

@@ -68,6 +68,8 @@ pub enum Method {
     /// From the Windows installer. The new installer replaces the files
     /// once this copy has quit.
     WindowsInstaller,
+    /// The SwiftUI app, from a zip. `mac::newer` also looks inside it.
+    MacApp,
 }
 
 /// The files an update downloads.
@@ -86,6 +88,12 @@ const DEB_ARCH: &str = "arm64";
 #[cfg(not(target_arch = "aarch64"))]
 const DEB_ARCH: &str = "amd64";
 
+/// The CPU word in this build's macOS zip name.
+#[cfg(target_arch = "aarch64")]
+const MAC_ARCH: &str = "arm64";
+#[cfg(not(target_arch = "aarch64"))]
+const MAC_ARCH: &str = "x86_64";
+
 /// The CPU word in this build's tarball name.
 #[cfg(target_arch = "aarch64")]
 const TARBALL_ARCH: &str = "aarch64";
@@ -98,6 +106,11 @@ pub fn tarball_name(version: &Version) -> String {
     format!("penguin-mail-{version}-{TARBALL_ARCH}")
 }
 
+/// The name of the SwiftUI app's notarized zip.
+pub(super) fn mac_zip_name(version: &Version) -> String {
+    format!("penguin-mail-{version}-macos-{MAC_ARCH}.zip")
+}
+
 /// The package this install method needs from a release, the sums to check
 /// it by, and their signature. A release missing the package or the sums
 /// offers nothing.
@@ -108,6 +121,14 @@ pub fn pick<'a>(release: &'a Release, method: &Method) -> Option<Download<'a>> {
         Method::Deb => format!("penguin-mail_{v}_{DEB_ARCH}.deb"),
         Method::Local { .. } => format!("{}.tar.gz", tarball_name(&v)),
         Method::WindowsInstaller => format!("penguin-mail-{v}-setup.exe"),
+        Method::MacApp => {
+            // A build without Apple's certificates says so in its name.
+            let signed = mac_zip_name(&v);
+            match find(&signed) {
+                Some(_) => signed,
+                None => signed.replace(".zip", "-unsigned.zip"),
+            }
+        }
     };
     Some(Download {
         package: find(&wanted)?,
@@ -260,6 +281,19 @@ mod tests {
         // it refuses it.
         let unsigned = release("0.2.0", &[deb_name.as_str(), "SHA256SUMS"]);
         assert!(pick(&unsigned, &Method::Deb).unwrap().signature.is_none());
+    }
+
+    #[test]
+    fn a_mac_takes_the_signed_zip_first_and_never_the_legacy_one() {
+        let unsigned = format!("penguin-mail-0.2.0-macos-{MAC_ARCH}-unsigned.zip");
+        let signed = format!("penguin-mail-0.2.0-macos-{MAC_ARCH}.zip");
+        let legacy = format!("penguin-mail-legacy-0.2.0-macos-{MAC_ARCH}.zip");
+        let both = release("0.2.0", &[&unsigned, &signed, "SHA256SUMS"]);
+        assert_eq!(pick(&both, &Method::MacApp).unwrap().package.name, signed);
+        let one = release("0.2.0", &[&legacy, &unsigned, "SHA256SUMS"]);
+        assert_eq!(pick(&one, &Method::MacApp).unwrap().package.name, unsigned);
+        let old = release("0.2.0", &[&legacy, "SHA256SUMS"]);
+        assert!(pick(&old, &Method::MacApp).is_none());
     }
 
     #[test]

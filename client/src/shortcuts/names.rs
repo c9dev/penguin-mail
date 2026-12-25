@@ -62,6 +62,16 @@ const SYMBOLS: &[(&str, char)] = &[
     ("asciitilde", '~'),
 ];
 
+/// Every name the table and a recording may use.
+pub fn all() -> impl Iterator<Item = String> {
+    let letters = ('a'..='z').chain('0'..='9').map(String::from);
+    let functions = (1..=35).map(|n| format!("F{n}"));
+    letters
+        .chain(functions)
+        .chain(SPECIAL.iter().map(|s| (*s).to_string()))
+        .chain(SYMBOLS.iter().map(|(name, _)| (*name).to_string()))
+}
+
 /// What a toolkit knows about keys the table does not list: GDK knows every
 /// keysym, such as `KP_Add` or `ecaron`, and the GTK recorder lets a person
 /// record any of them. The GTK app installs GDK's answers once at start, on
@@ -119,9 +129,65 @@ fn function_number(name: &str) -> Option<u32> {
     name.strip_prefix('F')?.parse().ok()
 }
 
+/// A key a press may be recorded as, for a Mac key code that names no
+/// character: GDK's name for it.
+pub fn named_by_code(key_code: u16) -> Option<String> {
+    Some(
+        match key_code {
+            36 => "Return",
+            48 => "Tab",
+            49 => "space",
+            51 => "BackSpace",
+            53 => "Escape",
+            76 => "KP_Enter",
+            115 => "Home",
+            116 => "Page_Up",
+            // The table binds both, and Delete is the one GTK reports for the
+            // forward-delete key of a full keyboard.
+            117 => "Delete",
+            119 => "End",
+            121 => "Page_Down",
+            123 => "Left",
+            124 => "Right",
+            125 => "Down",
+            126 => "Up",
+            122 => "F1",
+            120 => "F2",
+            99 => "F3",
+            118 => "F4",
+            96 => "F5",
+            97 => "F6",
+            98 => "F7",
+            100 => "F8",
+            101 => "F9",
+            109 => "F10",
+            103 => "F11",
+            111 => "F12",
+            105 => "F13",
+            107 => "F14",
+            113 => "F15",
+            106 => "F16",
+            64 => "F17",
+            79 => "F18",
+            80 => "F19",
+            90 => "F20",
+            _ => return None,
+        }
+        .to_string(),
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_listed_name_is_known_and_a_stranger_is_not() {
+        assert!(all().all(|name| known(&name)));
+        assert!(!known("Hyper_L"));
+        assert!(!known("F36"));
+        assert!(!known("A"));
+    }
 
     #[test]
     fn symbols_and_letters_type_their_characters() {
@@ -152,5 +218,18 @@ mod tests {
     fn the_toolkit_is_the_installing_threads_alone() {
         use_toolkit(KEYPAD_PLUS);
         assert!(!std::thread::spawn(|| known("KP_Add")).join().unwrap());
+    }
+
+    #[test]
+    fn a_mac_key_code_names_a_special_key() {
+        assert_eq!(named_by_code(36).as_deref(), Some("Return"));
+        assert_eq!(named_by_code(123).as_deref(), Some("Left"));
+        assert_eq!(named_by_code(96).as_deref(), Some("F5"));
+        assert_eq!(named_by_code(0), None);
+    }
+
+    #[test]
+    fn forward_delete_records_as_delete() {
+        assert_eq!(named_by_code(117).as_deref(), Some("Delete"));
     }
 }

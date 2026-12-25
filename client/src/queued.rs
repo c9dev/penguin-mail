@@ -2,8 +2,8 @@
 //! above it, what Send Now, Edit and Delete say once they ran, and what
 //! Cancel Send says about where each message went.
 
-use mailrs_domain::translate::{fill_plural, gettext};
-use mailrs_sync::Cancelled;
+use mailrs_domain::translate::{fill_plural, gettext, with_reason};
+use mailrs_sync::{Cancelled, Posted};
 
 use crate::open_thread::Unsent;
 
@@ -21,6 +21,14 @@ pub enum Button {
 }
 
 impl Button {
+    pub fn title(self) -> String {
+        match self {
+            Button::Edit => gettext("Edit…"),
+            Button::SendNow => gettext("Send Now"),
+            Button::Delete => gettext("Delete"),
+            Button::CancelSend => gettext("Cancel Send"),
+        }
+    }
 }
 
 /// The card above a queued message: when it goes, or why it has not gone
@@ -47,10 +55,29 @@ pub fn card(unsent: &Unsent) -> Card {
     }
 }
 
+/// The draft a waiting message was written as, which a composer reopens;
+/// none for a message whose draft cannot be read back.
+pub fn draft_of(message: &mailrs_store::outbox::Queued) -> Option<crate::compose::Draft> {
+    serde_json::from_str(&message.composer).ok()
+}
+
 /// Why a message in the Outbox does not open for editing. An encrypted one
 /// is stored without its text, which stays out of the file in the clear.
 pub fn cannot_edit_line() -> String {
     gettext("This message is encrypted, so it can be sent or deleted, but not edited.")
+}
+
+/// What a send of a waiting message says, or none when it went out and the
+/// caller has more to say about who to offer to save.
+pub fn posted_line(posted: &Result<Posted, impl std::fmt::Display>) -> String {
+    match posted {
+        Ok(Posted::Sent(_)) => gettext("Message sent"),
+        Ok(Posted::Waiting(_)) => gettext("Still not sent. It stays in the Outbox."),
+        // Another try sent it first.
+        Ok(Posted::Gone) => gettext("That message is no longer waiting."),
+        Ok(Posted::Refused(problem)) => with_reason(&gettext("Not sent: {reason}"), problem, &[]),
+        Err(err) => with_reason(&gettext("Not sent: {reason}"), err, &[]),
+    }
 }
 
 /// What Delete says once `count` waiting messages were dropped.
@@ -247,7 +274,36 @@ mod tests {
     }
 
     #[test]
-    fn what_a_delete_says() {
+    fn a_stuck_message_offers_edit_send_now_and_delete() {
+        let stuck = card(&Unsent {
+            line: "Not sent. Next try in 5 minutes.".into(),
+            stuck: true,
+        });
+        assert_eq!(stuck.title, "This message has not been sent");
+        assert_eq!(
+            stuck.buttons,
+            [Button::Edit, Button::SendNow, Button::Delete]
+        );
+        let later = card(&Unsent {
+            line: "Goes tomorrow at 9".into(),
+            stuck: false,
+        });
+        assert_eq!(later.title, "This message is waiting to be sent");
+        assert_eq!(later.buttons, [Button::CancelSend]);
+        assert_eq!(Button::SendNow.title(), "Send Now");
+    }
+
+    #[test]
+    fn what_a_send_and_a_delete_say() {
+        let sent: Result<Posted, String> = Ok(Posted::Sent("id".into()));
+        assert_eq!(posted_line(&sent), "Message sent");
+        let waiting: Result<Posted, String> = Ok(Posted::Waiting(3));
+        assert_eq!(
+            posted_line(&waiting),
+            "Still not sent. It stays in the Outbox."
+        );
+        let refused: Result<Posted, String> = Ok(Posted::Refused("too big".into()));
+        assert_eq!(posted_line(&refused), "Not sent: too big");
         assert_eq!(dropped_line(1), "Deleted. It will not be sent.");
         assert_eq!(dropped_line(2), "Deleted. They will not be sent.");
     }

@@ -149,10 +149,10 @@ impl Logos {
             // remembered, so the next bind tries again. The Mac app keeps
             // an SVG this app does not draw, so it is looked up again and
             // kept as a PNG.
-            Entry::Unknown if self.core.demo || !self.core.network() => {
+            Entry::Unknown | Entry::Svg(_) if self.core.demo || !self.core.network() => {
                 return Some(domain);
             }
-            Entry::Unknown => self.look_up(domain.clone()),
+            Entry::Unknown | Entry::Svg(_) => self.look_up(domain.clone()),
         }
         self.settled.borrow_mut().insert(domain.clone());
         Some(domain)

@@ -106,6 +106,11 @@ impl Keymap {
         self.preset
     }
 
+    /// The chord `key` answers to, as a sequence answers to its first key.
+    pub fn chord_of(&self, key: &Key) -> Chord {
+        self.chord(key)
+    }
+
     fn chord(&self, key: &Key) -> Chord {
         match key.place {
             // A sequence answers to the key that starts it.
@@ -133,6 +138,25 @@ pub struct Chord {
 }
 
 impl Chord {
+    /// Whether Command (the table's `<Primary>`) is part of it.
+    pub fn primary(&self) -> bool {
+        self.primary
+    }
+
+    pub fn shift(&self) -> bool {
+        self.shift
+    }
+
+    /// Whether Option (the table's `<Alt>`) is part of it.
+    pub fn alt(&self) -> bool {
+        self.alt
+    }
+
+    /// The key's GDK name, in lower case.
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
     pub fn parse(trigger: &str) -> Chord {
         let (mut primary, mut shift, mut alt) = (false, false, false);
         let mut rest = trigger;

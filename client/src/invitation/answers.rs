@@ -8,11 +8,11 @@
 
 use mailrs_domain::invitation::{Answer, Invitation, Scope, When};
 use mailrs_domain::translate::{fill, fill_plural, gettext};
-use mailrs_domain::EpochMillis;
+use mailrs_domain::{Address, EpochMillis};
 use mailrs_sync::calendar::Added;
 use mailrs_sync::{Permitted, Sent, Spot, Told};
 
-use super::AddTo;
+use super::{AddTo, Showing};
 use crate::core::Core;
 
 /// What an answer left behind.
@@ -112,6 +112,51 @@ pub async fn decline_question(
     Some(decline_all_line(left))
 }
 
+/// Sends the answer to the invitation `showing` holds.
+pub async fn answer(
+    core: &Core,
+    account_id: mailrs_domain::AccountId,
+    showing: &Showing,
+    answer: Answer,
+    scope: Scope,
+    note: Option<String>,
+) -> Result<Answered, String> {
+    let Some(me) = showing.answering_as() else {
+        return Err(gettext(
+            "This invitation names no event, so there is nothing to answer",
+        ));
+    };
+    if showing.invitation.uid.trim().is_empty() {
+        return Err(gettext(
+            "This invitation names no event, so there is nothing to answer",
+        ));
+    }
+    let organizer = showing
+        .invitation
+        .organizer
+        .as_ref()
+        .map(|who| who.display().to_string());
+    let (invitation, before) = (showing.invitation.clone(), showing.answer);
+    let invitations = core.invitations();
+    let sent = core
+        .call(async move {
+            invitations
+                .answer(
+                    account_id,
+                    &invitation,
+                    &me,
+                    answer,
+                    scope,
+                    note,
+                    mailrs_sync::now_millis(),
+                )
+                .await
+        })
+        .await
+        .map_err(|err| err.to_string())?;
+    Ok(answered(&sent, answer, before, organizer.as_deref()))
+}
+
 /// What a proposal says once it went.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Proposed {
@@ -138,6 +183,41 @@ pub fn proposed(told: Told, organizer: Option<&str>) -> Proposed {
             }),
         },
     }
+}
+
+/// Mails the organizer the proposal to move the event to `starts_at`.
+pub async fn propose(
+    core: &Core,
+    account_id: mailrs_domain::AccountId,
+    invitation: Invitation,
+    me: Address,
+    scope: Scope,
+    starts_at: EpochMillis,
+) -> Result<Proposed, String> {
+    let organizer = invitation
+        .organizer
+        .as_ref()
+        .map(|who| who.display().to_string());
+    let Some(when) = moved(&invitation, starts_at) else {
+        return Err(gettext("This event has no time to move"));
+    };
+    let invitations = core.invitations();
+    let told = core
+        .call(async move {
+            invitations
+                .propose(
+                    account_id,
+                    &invitation,
+                    &me,
+                    &when,
+                    scope,
+                    mailrs_sync::now_millis(),
+                )
+                .await
+        })
+        .await
+        .map_err(|err| err.to_string())?;
+    Ok(proposed(told, organizer.as_deref()))
 }
 
 /// What adding a file's events did.
@@ -191,12 +271,39 @@ pub async fn import(
     Ok(imported(done))
 }
 
+/// What a failed answer says.
+pub fn answer_failed_line(reason: &str) -> String {
+    fill(
+        &gettext("Could not send your reply: {reason}"),
+        &[("reason", reason)],
+    )
+}
+
+/// What a failed proposal says.
+pub fn proposal_failed_line(reason: &str) -> String {
+    fill(
+        &gettext("Could not send your proposal: {reason}"),
+        &[("reason", reason)],
+    )
+}
+
 /// What a failed add says.
 pub fn add_failed_line(reason: &str) -> String {
     fill(
         &gettext("Could not add to your calendar: {reason}"),
         &[("reason", reason)],
     )
+}
+
+/// The folder an invitation's `.ics` is written to for the desktop's
+/// calendar to open: the demo's own, so a demo leaves nothing behind.
+pub fn file_folder(demo: Option<&std::path::Path>) -> std::path::PathBuf {
+    match demo {
+        Some(demo) => demo.join("invitations"),
+        None => crate::folders::cache()
+            .join("penguin-mail")
+            .join("invitations"),
+    }
 }
 
 /// The event moved to `starts_at`, keeping the length the organizer gave

@@ -9,6 +9,7 @@ pub mod assistant;
 pub mod attachcheck;
 pub mod attachments;
 pub mod cards;
+pub mod auto_reply;
 pub mod booking_reader;
 pub mod booking_words;
 pub mod calendar;

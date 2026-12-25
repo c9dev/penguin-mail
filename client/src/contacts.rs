@@ -4,6 +4,7 @@
 
 pub mod book;
 pub mod card;
+pub mod commands;
 pub mod form;
 pub mod keeper;
 pub mod lists;
@@ -11,6 +12,7 @@ pub mod ops;
 pub mod page;
 pub mod pairs;
 pub mod people;
+pub mod run;
 
 use mailrs_domain::translate::{fill, fill_plural, gettext};
 use mailrs_domain::{AccountId, Address};

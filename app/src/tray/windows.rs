@@ -220,6 +220,7 @@ fn command_key(command: &TrayCommand) -> String {
         TrayCommand::Toggle => "toggle".into(),
         TrayCommand::Open => "open".into(),
         TrayCommand::OpenInbox(id) => format!("inbox-{id}"),
+        TrayCommand::ShowEvent => "event".into(),
         TrayCommand::Compose => "compose".into(),
         TrayCommand::Check => "check".into(),
         TrayCommand::CheckForUpdates => "check-updates".into(),
