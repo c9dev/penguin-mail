@@ -4,21 +4,19 @@
 
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
-use std::path::PathBuf;
 use std::rc::{Rc, Weak};
 
 use adw::prelude::*;
 use gtk::{gio, glib};
 use mailrs_domain::translate::{fill, fill_plural, gettext, with_reason};
 use mailrs_domain::{
-    Account, AccountId, AccountState, Category, ChangeEvent, EpochMillis, Label, MessageBody,
-    Provider, RemoveSetting, Role, SignInClient, Target, ThreadSummary,
+    Account, AccountId, AccountState, Category, ChangeEvent, EpochMillis, Label, Provider,
+    RemoveSetting, Role, Target, ThreadSummary,
 };
-use mailrs_store::services::ServiceKind;
 use mailrs_sync::sign_in::{Browser, Wanted};
 use mailrs_sync::{
-    Emptiable, History, MailAction, MovedFrom, Offers, Permitted, Reopened, Scope, TriageAction,
-    View, Withheld,
+    Emptiable, History, MailAction, MovedFrom, Offers, Permitted, Scope, TriageAction, View,
+    Withheld,
 };
 
 use super::add_account::{Done, Opening, OwnStart};
@@ -32,21 +30,25 @@ use super::sidebar::Sidebar;
 use super::thread_list::{Picked, ThreadList};
 use super::{Mailbox, welcome};
 use crate::app::{App, Signature};
-use aftermath::Cause;
 use futures::FutureExt;
 use futures::future::{LocalBoxFuture, Shared};
-use listing::ListingRun;
+use mailrs_client::add_account::browser::{self, Again};
 use mailrs_client::assistant::ToolRequest;
 use mailrs_client::compose::{self, ReplyKind};
 use mailrs_client::core::Core;
+use mailrs_client::drafts::editing::{self, Ask};
+use mailrs_client::listing::ListingRun;
+use mailrs_client::listing::on_screen::{self, OnScreen, Redraw, Reveal};
 use mailrs_client::offered::Filing;
 use mailrs_client::open_thread::{BodyState, OpenThread};
 use mailrs_client::permission::{Occasion, Permission};
+use mailrs_client::press::aftermath::{Cause, covers, leaves, some_stayed};
+use mailrs_client::press::reach::Reach;
+use mailrs_client::press::triage;
+use mailrs_client::press::{self, Press, PressEffects, Pressed, Question};
 use mailrs_client::settings::{Change, Effect, Settings};
+use mailrs_client::tasks::from_mail::FromMail;
 use mailrs_client::unread::Counted;
-use on_screen::{OnScreen, Redraw};
-use press::{Press, PressEffects, Pressed, Question};
-use reach::Reach;
 
 mod across;
 mod aftermath;
@@ -63,7 +65,6 @@ mod customize_mailboxes;
 pub(crate) use customize_mailboxes::check_released;
 mod attention;
 mod detached;
-mod editing;
 mod export;
 mod flags;
 mod followup;
@@ -73,17 +74,14 @@ mod images;
 mod in_flight;
 mod invitation;
 mod link_menu;
-mod listing;
 mod loose;
 mod message_actions;
 mod message_menu;
 mod notice;
-mod on_screen;
 mod organize;
 mod outbox;
 mod pgp;
 mod pictures;
-mod press;
 pub(super) mod previews;
 mod reach;
 mod read_folder;
@@ -103,14 +101,9 @@ mod storage;
 mod thread;
 mod translation;
 mod trash;
-mod triage;
 mod undo_send;
 
 pub use notice::Notice;
-
-/// Bodies fetched at once when a thread opens. Each one is a 5-unit Gmail
-/// call and an account may spend 250 units a second.
-pub(super) const BODY_FETCHES: usize = 10;
 
 /// Whether a refresh should list the mailbox again. Listing a folder or a
 /// search means a Gmail search for every account on screen, so the window
@@ -119,15 +112,6 @@ pub(super) const BODY_FETCHES: usize = 10;
 enum Reload {
     Yes,
     No,
-}
-
-/// What to do with a thread opened from outside the window.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Reveal {
-    /// Show it.
-    Read,
-    /// Show it and answer its newest message.
-    Reply,
 }
 
 type AccountAction = Box<dyn Fn(&Rc<MainWindow>, Account)>;
@@ -141,6 +125,7 @@ pub struct MainWindow {
     /// Mail actions still on their way to the server: the rows they took
     /// out of the list and the toast that speaks for them.
     in_flight: in_flight::InFlight,
+    toast_on_screen: in_flight::ToastOnScreen,
     /// Every notice that is up: what the bell, its popover and the urgent
     /// cards over the list show.
     notices: RefCell<notices::Items>,
@@ -175,8 +160,6 @@ pub struct MainWindow {
     /// back to the space it showed last.
     space_restored: Cell<bool>,
     startup_account_applied: Cell<bool>,
-    /// The drafts being opened or open in a composer.
-    editing: editing::Editing<crate::ui::composer::Composer>,
     sidebar: Rc<Sidebar>,
     list: Rc<ThreadList>,
     conversation: Rc<ConversationView>,
@@ -303,85 +286,17 @@ pub(crate) fn track_dark_class(window: &adw::Window) {
     });
 }
 
-/// The toast after erasing.
-fn deleted_forever_message(count: usize, threaded: bool) -> String {
-    let number = count.to_string();
-    let values = [("count", number.as_str())];
-    match (threaded, count) {
-        (_, 1) => gettext("Deleted forever"),
-        (true, _) => fill_plural(
-            "Deleted {count} conversation forever",
-            "Deleted {count} conversations forever",
-            count,
-            &values,
-        ),
-        (false, _) => fill_plural(
-            "Deleted {count} message forever",
-            "Deleted {count} messages forever",
-            count,
-            &values,
-        ),
-    }
-}
+use mailrs_client::filing::picker::{Mark, filing_choice, label_row_name, move_choice, shown_name};
 
-/// What a row of the label popover says. The tick beside the name is the
-/// only sign that a label is already on the mail, so the name carries it.
-fn label_row_name(label: &str, applied: bool) -> String {
-    let shown = shown_name(label);
+/// The mark of a row that is on the mail, or not.
+fn mark(applied: bool) -> Mark {
     match applied {
-        true => fill(&gettext("{label}, on this mail"), &[("label", &shown)]),
-        false => shown,
+        true => Mark::On,
+        false => Mark::Off,
     }
 }
 
-/// A nested label's name as the picker shows it, `Work › Tax` for
-/// `Work/Tax`.
-fn shown_name(label: &str) -> String {
-    label.replace('/', " › ")
-}
-
-/// What choosing a row of the label picker does. On an account that files
-/// in folders a message sits in one folder, so a row moves it there and
-/// the toast names it as `name`; with labels a row puts its label on, or
-/// takes it off when `applied`.
-fn filing_choice(filing: Filing, id: &str, name: &str, applied: bool) -> Press {
-    match filing {
-        Filing::Folders => Press::Move {
-            folder: id.to_string(),
-            name: name.to_string(),
-        },
-        Filing::Labels if applied => Press::Label(TriageAction::RemoveLabel(id.to_string())),
-        Filing::Labels => Press::Label(TriageAction::AddLabel(id.to_string())),
-    }
-}
-
-/// What choosing a row does when the picker was opened as Move to: on a
-/// label account a row not yet on the mail puts it there and takes the
-/// mail out of the mailbox it is shown in, as a drop onto that label does.
-fn move_choice(
-    filing: Filing,
-    account_id: AccountId,
-    id: &str,
-    name: &str,
-    applied: bool,
-) -> Press {
-    match filing {
-        Filing::Labels if !applied => Press::Drop(Mailbox::Label {
-            account_id,
-            label_id: id.to_string(),
-            name: name.to_string(),
-        }),
-        _ => filing_choice(filing, id, name, applied),
-    }
-}
-
-/// The toast after adding or removing a VIP.
-fn vip_message(added: bool, who: &str) -> String {
-    match added {
-        true => fill(&gettext("Added {person} to VIPs"), &[("person", who)]),
-        false => fill(&gettext("Removed {person} from VIPs"), &[("person", who)]),
-    }
-}
+use mailrs_client::press::words::{deleted_forever as deleted_forever_message, vip_changed as vip_message};
 
 /// What a mailbox that would not load says.
 fn load_failed(err: &impl std::fmt::Display) -> String {
@@ -412,141 +327,6 @@ const RELEASES: &str = "https://github.com/c9dev/penguin-mail/releases";
 /// a label called "R&D" would otherwise show nothing at all.
 pub(crate) fn toast_title(text: &str) -> glib::GString {
     glib::markup_escape_text(text)
-}
-
-/// The toast line when archiving made the account's Archive folder,
-/// because its server had none.
-fn archive_made_line(provider: &str, name: &str) -> String {
-    fill(
-        &gettext("Made a folder called “{name}” on {provider} for archived mail"),
-        &[("name", name), ("provider", provider)],
-    )
-}
-
-/// The colour a flag toast names.
-fn flagged_message(color: mailrs_domain::FlagColor) -> String {
-    use mailrs_domain::FlagColor;
-    match color {
-        FlagColor::Red => gettext("Flagged red"),
-        FlagColor::Orange => gettext("Flagged orange"),
-        FlagColor::Yellow => gettext("Flagged yellow"),
-        FlagColor::Green => gettext("Flagged green"),
-        FlagColor::Blue => gettext("Flagged blue"),
-        FlagColor::Purple => gettext("Flagged purple"),
-        FlagColor::Gray => gettext("Flagged gray"),
-    }
-}
-
-/// The toast after an action, or `None` when the change speaks for itself.
-fn done_message(action: &MailAction, count: usize, threaded: bool) -> Option<String> {
-    let number = count.to_string();
-    let values = [("count", number.as_str())];
-    let action = match action {
-        MailAction::Triage(action) => action,
-        MailAction::Flag(color) => return color.map(flagged_message),
-        MailAction::Label { .. } => return Some(gettext("Labels changed")),
-        MailAction::Mute { muted } => {
-            return Some(match (*muted, count > 1, threaded) {
-                (true, false, _) => gettext("Muted"),
-                (false, false, _) => gettext("Unmuted"),
-                (true, true, true) => fill_plural(
-                    "Muted {count} conversation",
-                    "Muted {count} conversations",
-                    count,
-                    &values,
-                ),
-                (true, true, false) => fill_plural(
-                    "Muted {count} message",
-                    "Muted {count} messages",
-                    count,
-                    &values,
-                ),
-                (false, true, true) => fill_plural(
-                    "Unmuted {count} conversation",
-                    "Unmuted {count} conversations",
-                    count,
-                    &values,
-                ),
-                (false, true, false) => fill_plural(
-                    "Unmuted {count} message",
-                    "Unmuted {count} messages",
-                    count,
-                    &values,
-                ),
-            });
-        }
-        MailAction::Remind { .. } | MailAction::CancelReminder => return None,
-        // The drop's own words name the mailbox it carried the mail to.
-        MailAction::MoveTo { .. } => return None,
-        MailAction::DismissFollowUp => {
-            return Some(fill_plural(
-                "Dismissed {count} follow-up",
-                "Dismissed {count} follow-ups",
-                count,
-                &values,
-            ));
-        }
-    };
-    let many = count > 1;
-    Some(match (action, many, threaded) {
-        (TriageAction::Archive, false, _) => gettext("Archived"),
-        (TriageAction::Archive, true, true) => fill_plural(
-            "Archived {count} conversation",
-            "Archived {count} conversations",
-            count,
-            &values,
-        ),
-        (TriageAction::Archive, true, false) => fill_plural(
-            "Archived {count} message",
-            "Archived {count} messages",
-            count,
-            &values,
-        ),
-        (TriageAction::Trash, false, _) => gettext("Moved to Trash"),
-        (TriageAction::Trash, true, true) => fill_plural(
-            "Moved {count} conversation to Trash",
-            "Moved {count} conversations to Trash",
-            count,
-            &values,
-        ),
-        (TriageAction::Trash, true, false) => fill_plural(
-            "Moved {count} message to Trash",
-            "Moved {count} messages to Trash",
-            count,
-            &values,
-        ),
-        (TriageAction::Junk, false, _) => gettext("Marked as junk"),
-        (TriageAction::Junk, true, true) => fill_plural(
-            "Marked {count} conversation as junk",
-            "Marked {count} conversations as junk",
-            count,
-            &values,
-        ),
-        (TriageAction::Junk, true, false) => fill_plural(
-            "Marked {count} message as junk",
-            "Marked {count} messages as junk",
-            count,
-            &values,
-        ),
-        (TriageAction::Untrash | TriageAction::NotJunk, false, _) => gettext("Moved to the Inbox"),
-        (TriageAction::Untrash | TriageAction::NotJunk, true, true) => fill_plural(
-            "Moved {count} conversation to the Inbox",
-            "Moved {count} conversations to the Inbox",
-            count,
-            &values,
-        ),
-        (TriageAction::Untrash | TriageAction::NotJunk, true, false) => fill_plural(
-            "Moved {count} message to the Inbox",
-            "Moved {count} messages to the Inbox",
-            count,
-            &values,
-        ),
-        (
-            TriageAction::AddLabel(_) | TriageAction::RemoveLabel(_) | TriageAction::Relabel { .. },
-            ..,
-        ) => gettext("Labels changed"),
-        _ => return None,
-    })
 }
 
 /// The first monitor's size in logical pixels, which a remembered window
@@ -809,15 +589,8 @@ impl MainWindow {
                     super::contacts::Hooks {
                         search_mail: Box::new(move |addresses| {
                             if let Some(win) = search.upgrade() {
-                                let terms: Vec<String> = addresses
-                                    .iter()
-                                    .map(|a| {
-                                        let a = a.replace('\\', "\\\\").replace('"', "\\\"");
-                                        format!("from:\"{a}\" OR to:\"{a}\"")
-                                    })
-                                    .collect();
                                 win.show_space(mailrs_client::settings::Space::Mail);
-                                win.search(terms.join(" OR "));
+                                win.search(mailrs_client::contacts::page::mail_query(&addresses));
                             }
                         }),
                         open_thread: Box::new(move |account_id, thread_id| {
@@ -1208,6 +981,7 @@ impl MainWindow {
                 core: Rc::clone(&app.core),
                 toasts,
                 in_flight: in_flight::InFlight::default(),
+                toast_on_screen: in_flight::ToastOnScreen::default(),
                 notices: RefCell::default(),
                 goa_banner_reads: Cell::new(0),
                 sequence: Cell::new(None),
@@ -1224,14 +998,16 @@ impl MainWindow {
                 calendar,
                 space_restored: Cell::new(false),
                 startup_account_applied: Cell::new(false),
-                editing: editing::Editing::default(),
                 sidebar,
                 list,
                 conversation,
                 listing: Rc::new(ListingRun::new(
                     app.settings_with(|s| s.default_category),
                     Rc::new(searching::ListPane(weak.clone())),
-                    Rc::new(searching::CoreLists::new(Rc::clone(&app.core))),
+                    Rc::new(mailrs_client::listing::core_lists::CoreLists::new(
+                        Rc::clone(&app.core),
+                        Rc::new(crate::app::GlibClock),
+                    )),
                 )),
                 accounts_read: RefCell::new(None),
                 authorizing: Cell::new(false),
@@ -1349,7 +1125,7 @@ impl MainWindow {
         let settings = window.settings();
         window.conversation.set_toolbar(settings.toolbar.as_deref());
         window.list.set_pull_to_refresh(settings.pull_to_refresh);
-        crate::booking_reader::apply(&settings, window.core.demo);
+        mailrs_client::booking_reader::apply(&settings, window.core.demo);
         crate::ui::thread_row::show_booking_marks(settings.show_booking_cards);
         window.list.set_appearance(
             settings.preview_lines,
@@ -1623,8 +1399,7 @@ impl MainWindow {
             // sidebar.
             ChangeEvent::ArchiveMade { account_id, name } => {
                 if let Some(account) = self.account(*account_id) {
-                    let provider = mailrs_discover::resolved_provider_name(account.provider_name());
-                    self.toast(&archive_made_line(&provider, name));
+                    self.toast(&mailrs_client::notices::archive_made(&account, name));
                 }
             }
         }
@@ -1713,7 +1488,7 @@ impl MainWindow {
         // A label deleted elsewhere, by the assistant or in the browser,
         // leaves the window on a mailbox that is no longer there, so the
         // inbox takes over as it does for a signed-out account.
-        let still_there = still_there(&self.shown(), &data);
+        let still_there = mailrs_client::listing::on_screen::still_there(&self.shown(), &data);
         let vanished = self
             .listing
             .transition(|screen| screen.accounts_read(still_there));
@@ -2161,13 +1936,11 @@ impl MainWindow {
             // it from what the outbox kept.
             Picked::One(row) => self.open_thread(Rc::unwrap_or_clone(row)),
             Picked::Many(rows) => {
-                self.conversation.show_many(
-                    rows.len(),
-                    self.settings_with(|s| s.threading),
-                    rows.iter().any(|r| r.unread),
-                    rows.iter().all(|r| r.starred),
-                    rows.iter().all(|r| r.muted),
-                );
+                let threading = self.settings_with(|s| s.threading);
+                let summaries: Vec<mailrs_domain::ThreadSummary> =
+                    rows.iter().map(|row| (**row).clone()).collect();
+                self.conversation
+                    .show_many(&mailrs_client::listing::selected::many(&summaries, threading));
             }
             Picked::None => self.conversation.leave(),
         }
@@ -2276,27 +2049,28 @@ impl MainWindow {
                 return;
             };
             let vip = app.settings_with(|s| s.is_vip(&address));
-            let person = match card {
-                Some(card) => contact_card::Person {
-                    name: card.contact.display().to_string(),
-                    email: card.contact.email().unwrap_or(address.as_str()).to_string(),
-                    addresses: card.contact.emails.clone(),
-                    organization: card.contact.organization.clone(),
-                    phone: card.contact.phone.clone(),
-                    photo: card.photo,
-                    vip,
-                },
-                None => contact_card::Person {
-                    name: name.unwrap_or_else(|| address.clone()),
-                    email: address.clone(),
-                    addresses: vec![address.clone()],
-                    organization: None,
-                    phone: None,
-                    photo: app.photo(&address),
-                    vip,
-                },
+            let card = mailrs_client::contacts::card::card(
+                card,
+                &address,
+                name.as_deref(),
+                vip,
+                app.photo(&address),
+            );
+            let person = contact_card::Person {
+                name: card.name.clone(),
+                email: card.email.clone(),
+                addresses: card.addresses.iter().map(|a| a.address.clone()).collect(),
+                organization: card.organization.clone(),
+                phone: card.phone.clone(),
+                photo: card
+                    .face
+                    .file
+                    .as_ref()
+                    .map(|file| app.core.contacts().photo_dir().join(file)),
+                vip,
             };
             let display = person.name.clone();
+            let all_mail = card.all_mail.clone();
             let window = Rc::clone(&this);
             contact_card::present(&this.window, person, move |choice| match choice {
                 contact_card::Choice::Write(to) => {
@@ -2314,7 +2088,7 @@ impl MainWindow {
                     window.toast(&vip_message(added, &display));
                 }
                 contact_card::Choice::AllMail => {
-                    window.search(format!("from:{address}"));
+                    window.search(all_mail.clone());
                 }
             });
         });
@@ -2563,15 +2337,9 @@ impl MainWindow {
     /// Preferences rows all end at.
     pub fn grant_access(self: &Rc<Self>, account_id: AccountId) {
         if let Some(account) = self.account(account_id) {
-            // A Gmail account on the IMAP route with no calendar token has
-            // nothing to grant again: the calendar consent adds it. One on
-            // the API takes its calendar with its mail, so it signs in
-            // again.
-            let imap = self.route_of(account_id) == Some(mailrs_domain::MailRoute::Imap);
-            if imap
-                && mailrs_client::offered::calendar_link(&account, self.offers(account_id))
-                    .shows_connect()
-            {
+            use mailrs_client::preferences::account::{Grant, grant};
+            let route = self.route_of(account_id);
+            if grant(&account, route, self.offers(account_id)) == Grant::ConnectCalendar {
                 return self.connect_calendar(account);
             }
             self.grant(account.email);
@@ -2655,9 +2423,9 @@ impl MainWindow {
             } else {
                 Vec::new()
             };
-        let leaving = aftermath::leaves(&action, &self.shown()).then(|| {
+        let leaving = leaves(&action, &self.shown()).then(|| {
             self.list
-                .retain(|row| !targets.iter().any(|target| aftermath::covers(target, row)));
+                .retain(|row| !targets.iter().any(|target| covers(target, row)));
             self.follow_selection();
             self.in_flight.leave(&targets)
         });
@@ -2683,7 +2451,7 @@ impl MainWindow {
                 this.ran(run, &outcome);
             }
             // What the action did not change lists again where it was.
-            if leaving.is_some() && outcome.done.len() < asked {
+            if some_stayed(leaving.is_some(), asked, &outcome) {
                 this.listing.everything();
             }
             if let Some(error) = outcome.first_error() {
@@ -2797,7 +2565,7 @@ impl MainWindow {
             .css_classes(["flat"])
             .build();
         crate::ui::name(&inbox, &gettext("Move to Inbox"));
-        let into_inbox = crate::ui::moving::move_action(
+        let into_inbox = mailrs_client::moving::move_action(
             &from,
             &Mailbox::Standard {
                 account_id,
@@ -2918,7 +2686,7 @@ impl MainWindow {
                 // label is off, which says nothing out loud.
                 crate::ui::name(
                     &row,
-                    &label_row_name(&label.name, applied.contains(&label.id)),
+                    &label_row_name(&label.name, mark(applied.contains(&label.id))),
                 );
                 row
             }
@@ -3023,36 +2791,26 @@ impl MainWindow {
         follow: Option<Rc<ConversationView>>,
     ) -> gtk::Popover {
         let popover = gtk::Popover::new();
-        let accounts: HashSet<AccountId> = targets.iter().map(|t| t.account_id).collect();
-        let message = |text: &str| {
-            gtk::Label::builder()
-                .label(text)
-                .wrap(true)
-                .max_width_chars(28)
-                .margin_top(12)
-                .margin_bottom(12)
-                .margin_start(12)
-                .margin_end(12)
-                .build()
+        let accounts = targets.iter().map(|t| t.account_id).collect();
+        let listed =
+            mailrs_client::filing::picker::tags(&accounts, &|id| self.labels_of(id), &applied);
+        let tags = match listed {
+            Ok(tags) => tags,
+            Err(text) => {
+                popover.set_child(Some(
+                    &gtk::Label::builder()
+                        .label(text)
+                        .wrap(true)
+                        .max_width_chars(28)
+                        .margin_top(12)
+                        .margin_bottom(12)
+                        .margin_start(12)
+                        .margin_end(12)
+                        .build(),
+                ));
+                return popover;
+            }
         };
-        let Some(&account_id) = accounts.iter().next().filter(|_| accounts.len() == 1) else {
-            popover.set_child(Some(&message(&gettext(
-                "Select mail from one account to tag it.",
-            ))));
-            return popover;
-        };
-        let mut tags: Vec<Label> = self
-            .labels_of(account_id)
-            .into_iter()
-            .filter(|l| l.kind == mailrs_domain::LabelKind::Tag)
-            .collect();
-        tags.sort_by_key(|l| l.name.to_lowercase());
-        if tags.is_empty() {
-            popover.set_child(Some(&message(&gettext(
-                "This account has no tags yet. Make one in Outlook.",
-            ))));
-            return popover;
-        }
         let list = gtk::ListBox::builder()
             .css_classes(["navigation-sidebar"])
             .selection_mode(gtk::SelectionMode::None)
@@ -3062,7 +2820,7 @@ impl MainWindow {
             // The tick keeps its place at zero opacity when the tag is off,
             // so the dot and the name start at the same x on every row.
             let check = gtk::Image::from_icon_name("object-select-symbolic");
-            check.set_opacity(if applied.contains(&tag.id) { 1.0 } else { 0.0 });
+            check.set_opacity(if tag.mark == Mark::On { 1.0 } else { 0.0 });
             row.append(&check);
             row.append(&super::sidebar::tag_dot(tag.color.as_deref()));
             row.append(&gtk::Label::builder().label(&tag.name).xalign(0.0).build());
@@ -3072,7 +2830,7 @@ impl MainWindow {
                 .build();
             // The tick is drawn at zero opacity when the tag is off, which
             // says nothing out loud.
-            crate::ui::name(&row, &label_row_name(&tag.name, applied.contains(&tag.id)));
+            crate::ui::name(&row, &tag.spoken);
             list.append(&row);
         }
         let (weak, pop) = (Rc::downgrade(self), popover.clone());
@@ -3083,12 +2841,7 @@ impl MainWindow {
             pop.popdown();
             win.press_label(
                 targets.clone(),
-                filing_choice(
-                    Filing::Labels,
-                    &tag.id,
-                    &tag.name,
-                    applied.contains(&tag.id),
-                ),
+                filing_choice(Filing::Labels, &tag.id, &tag.name, tag.mark == Mark::On),
                 follow.as_ref(),
             );
         });
@@ -3178,9 +2931,7 @@ impl MainWindow {
             None => return,
             Some(BodyState::Loading) => return self.answer_when_loaded(view, kind, only),
             Some(BodyState::Failed) if kind == ReplyKind::Forward => {
-                return self.toast(&gettext(
-                    "Could not load the message, so it was not forwarded.",
-                ));
+                return self.toast(&compose::forwarding::not_loaded());
             }
             Some(_) => {}
         }
@@ -3203,114 +2954,23 @@ impl MainWindow {
         words: Option<&str>,
     ) {
         let app = Rc::clone(app);
-        let mailrs_client::open_thread::Answering {
-            account_id,
-            target,
-            delivered_to,
-            reply_to,
-            text,
-            html,
-            thread,
-            attachments,
-            secret,
-        } = answering;
-        let forwarded_html = html.clone();
-        // Every address the account sends as, so the reply comes from the
-        // one the message was written to.
-        let mine = app.my_addresses(account_id, &target, &delivered_to);
-        let mut draft = compose::respond(
-            kind,
-            account_id,
-            &mine,
-            &target,
-            &text,
-            html.as_deref(),
-            &thread,
-            &reply_to,
-        );
-        let task = if kind == ReplyKind::Forward {
-            mailrs_client::settings::AccountUse::Forwards
-        } else {
-            mailrs_client::settings::AccountUse::Replies
-        };
-        if let Some(outgoing) = app.account_for(task, Some(account_id))
-            && outgoing != account_id
-        {
-            draft.use_account(outgoing, app.blank_draft(outgoing).from);
-            if kind != ReplyKind::Forward {
-                let mine = app.my_addresses(outgoing, &target, &delivered_to);
-                draft.to.retain(|to| {
-                    !mine
-                        .iter()
-                        .any(|own| own.email.eq_ignore_ascii_case(&to.email))
-                });
-                draft.cc.retain(|cc| {
-                    !mine
-                        .iter()
-                        .any(|own| own.email.eq_ignore_ascii_case(&cc.email))
-                });
-            }
-        }
+        let mut draft = app.outgoing(|outgoing| outgoing.answer(kind, &answering));
         if let Some(words) = words {
-            draft.markdown = format!("{words}\n\n");
+            draft.begin_with(words);
         }
-        // A message that arrived encrypted is answered encrypted.
-        draft.encrypt |= secret;
-        if attachments.is_empty() {
+        if answering.attachments.is_empty() {
             app.open_composer(draft, Signature::Add);
             return;
         }
-        // Files the window already holds, by index: a loose message's, or
-        // the ones an engine cut out of an encrypted one. Only the rest
-        // are fetched.
-        // Each file is taken out as it is attached rather than copied: a
-        // loose message can hold tens of megabytes of them.
-        let mut held: Vec<Option<Vec<u8>>> = view
-            .find(|open| open.opened_files.get(&target.id).cloned())
-            .unwrap_or_default()
-            .into_iter()
-            .map(Some)
-            .collect();
-        let sync = self.core.account(account_id);
-        let fetches = attachments
-            .iter()
-            .any(|(index, a)| held.get(*index).is_none() && a.attachment_id.is_some());
-        if fetches && sync.is_none() {
-            return;
-        }
+        let held = view
+            .find(|open| open.opened_files.get(&answering.target.id).cloned())
+            .unwrap_or_default();
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            for (index, attachment) in attachments {
-                if let Some(bytes) = held.get_mut(index).and_then(Option::take) {
-                    draft.attachments.push(compose::forwarded_file(
-                        attachment,
-                        bytes,
-                        forwarded_html.as_deref(),
-                    ));
-                    continue;
-                }
-                let (Some(sync), Some(attachment_id)) =
-                    (sync.as_ref(), attachment.attachment_id.clone())
-                else {
-                    continue;
-                };
-                let (s, m) = (sync.clone(), target.id.clone());
-                match this
-                    .core
-                    .call(async move { s.attachment(&m, &attachment_id).await })
-                    .await
-                {
-                    Ok(data) => draft.attachments.push(compose::forwarded_file(
-                        attachment,
-                        data,
-                        forwarded_html.as_deref(),
-                    )),
-                    Err(err) => this.toast(&with_reason(
-                        &gettext("Could not include {file}: {reason}"),
-                        &err,
-                        &[("file", &attachment.filename)],
-                    )),
-                }
+            let files = compose::forwarding::files(&this.core, &answering, held).await;
+            draft.attachments.extend(files.attachments);
+            for line in files.missing {
+                this.toast(&line);
             }
             app.open_composer(draft, Signature::Add);
         });
@@ -3331,7 +2991,7 @@ impl MainWindow {
             return;
         }
         if kind == ReplyKind::Forward {
-            self.toast(&gettext("Loading the message to forward…"));
+            self.toast(&compose::forwarding::loading());
         }
         let (this, view, only) = (Rc::clone(self), Rc::clone(view), only.map(str::to_string));
         glib::spawn_future_local(async move {
@@ -3370,132 +3030,41 @@ impl MainWindow {
         let Some((account_id, thread_id, in_thread, message)) = found else {
             return;
         };
-        let Some(sync) = self.core.account(account_id) else {
-            return;
-        };
-        let claim = match self.editing.ask(format!("{account_id}/{}", message.id)) {
-            editing::Ask::Free(claim) => claim,
-            editing::Ask::Open(composer) => return composer.window().present(),
-            editing::Ask::Loading => return,
+        let claim = match app.editing.ask(editing::key(account_id, &message.id)) {
+            Ask::Free(claim) => claim,
+            Ask::Open(composer) => return composer.window().present(),
+            Ask::Loading => return,
         };
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let (s, m) = (sync.clone(), message.id.clone());
-            let mut draft_id = this
-                .core
-                .call(async move { s.draft_id_for(&m).await })
-                .await
-                .ok()
-                .flatten();
-            let waiting = match draft_id.clone() {
-                Some(id) => {
-                    let outbox = this.core.outbox();
-                    this.core
-                        .call(async move { outbox.find_draft(account_id, &id).await })
-                        .await
-                        .ok()
-                        .flatten()
-                }
-                None => None,
-            };
-            // A copy the server holds for Send Later is called back before
-            // the composer may touch it, or the server would send it beside
-            // whatever the person does here.
-            let mut source = message.id.clone();
-            let mut kept_bytes = None;
-            let mut locked = None;
-            // The row of a held message called back for this composer.
-            let mut reopened = None;
-            let send_at = waiting.as_ref().map(|row| row.send_at);
-            // The row a composer holds open: the pass that sends what is due
-            // leaves it alone until the window closes.
-            let mut open_row = None;
-            if let Some(row) = waiting {
-                open_row = Some(row.id);
-                let (outbox, id) = (this.core.outbox(), row.id);
-                match this
-                    .core
-                    .call(async move { outbox.reopen_held(id).await })
-                    .await
-                {
-                    Ok(Reopened::Free) => {}
-                    Ok(Reopened::Draft(now)) => {
-                        reopened = Some(now.id);
-                        draft_id = now.draft_id.clone();
-                        source = now.message_id.clone().unwrap_or(source);
-                        kept_bytes = now.raw;
+            let blank = app.blank_draft(account_id);
+            let opened =
+                mailrs_client::drafts::reopen(&this.core, blank, &thread_id, in_thread, &message)
+                    .await;
+            let opening = match opened {
+                Ok(opening) => opening,
+                Err(refused) => {
+                    if refused.scheduled_changed {
                         this.scheduled_changed();
                     }
-                    Ok(Reopened::AlreadySent) => {
-                        this.scheduled_changed();
-                        return this.toast(&gettext("The server had already sent this message."));
+                    if !refused.words.is_empty() {
+                        this.toast(&refused.words);
                     }
-                    Ok(Reopened::Gone) => {
-                        this.scheduled_changed();
-                        return this.toast(&gettext(
-                            "This message was canceled in another app and is no longer in Drafts.",
-                        ));
-                    }
-                    Ok(Reopened::Locked { notice, can_cancel }) => {
-                        let target = row.thread_id.clone().map(|thread| Target {
-                            account_id,
-                            thread_id: thread,
-                            message_id: row.message_id.clone(),
-                        });
-                        locked = Some((notice, target.filter(|_| can_cancel)));
-                        // The server's copy has no Bcc; the row's bytes do.
-                        kept_bytes = row.raw.clone();
-                        draft_id = None;
-                    }
-                    Err(err) => {
-                        return this.toast(&with_reason(
-                            &gettext("Could not open the draft: {reason}"),
-                            &err,
-                            &[],
-                        ));
-                    }
-                }
-            }
-            let mut draft = app.blank_draft(account_id);
-            // Only the message as Gmail holds it carries the Bcc, the reply
-            // headers and the bytes of the files, readable or encrypted.
-            // Opening without them would save a draft that had lost them.
-            let raw = match kept_bytes {
-                Some(raw) => raw,
-                None => {
-                    let s = sync.clone();
-                    match this
-                        .core
-                        .call(async move { s.raw_message(&source).await })
-                        .await
-                    {
-                        Ok(raw) => raw.as_ref().clone(),
-                        Err(err) => {
-                            return this.toast(&with_reason(
-                                &gettext("Could not open the draft: {reason}"),
-                                &err,
-                                &[],
-                            ));
-                        }
-                    }
+                    return;
                 }
             };
-            if let Err(problem) =
-                mailrs_client::protection::saving::reopened(&this.core, raw, &mut draft).await
-            {
-                return this.toast(&problem);
+            if opening.scheduled_changed {
+                this.scheduled_changed();
             }
-            draft.thread_id = in_thread.then_some(thread_id);
-            draft.send_at = send_at;
-            draft.draft_id = draft_id;
+            let send_at = opening.draft.send_at;
             // The composer that saved it signed it then.
-            let Some(composer) = app.open_composer(draft, Signature::AsWritten) else {
+            let Some(composer) = app.open_composer(opening.draft, Signature::AsWritten) else {
                 return;
             };
             claim.keep(&composer);
             // Closed as it opened, it goes back to the server for its hour,
             // so it still goes with the laptop shut.
-            if let Some(id) = reopened {
+            if let Some(id) = opening.reopened {
                 let weak = Rc::downgrade(&this);
                 composer.on_closed_unchanged(Box::new(move || {
                     if let Some(win) = weak.upgrade() {
@@ -3503,16 +3072,16 @@ impl MainWindow {
                     }
                 }));
             }
-            if let Some(id) = open_row {
-                let outbox = this.core.outbox();
-                composer.on_destroy(Box::new(move || outbox.close_composer(id)));
+            if let Some(open_row) = opening.open_row {
+                let open_row = Cell::new(Some(open_row));
+                composer.on_destroy(Box::new(move || drop(open_row.take())));
                 if let Some(at) = send_at
-                    && locked.is_none()
+                    && opening.locked.is_none()
                 {
                     composer.watch_hour(at);
                 }
             }
-            if let Some((notice, target)) = locked {
+            if let Some((notice, target)) = opening.locked {
                 let cancel = target.map(|target| {
                     let weak = Rc::downgrade(&this);
                     Box::new(move || {
@@ -3629,51 +3198,28 @@ impl MainWindow {
                 .services_found(account.id)
                 .await
                 .unwrap_or_default();
-            let book = crate::ui::contacts_prefs::typed_server(&found, ServiceKind::CardDav);
-            let calendar = crate::ui::contacts_prefs::typed_server(&found, ServiceKind::CalDav);
-            crate::ui::dav_edit::present(
-                &app,
-                &account,
-                (calendar.0.as_str(), calendar.1.as_str()),
-                (book.0.as_str(), book.1.as_str()),
-                &window,
-                || {},
-            );
+            crate::ui::dav_edit::present(&app, &account, found, &window, || {});
         });
     }
 
     fn sign_in_again(self: &Rc<Self>, account: Account) {
-        // A Google account added for its calendar has only the built-in
-        // client's token to renew: no app password, and Online Accounts
-        // holds nothing of it.
-        if account.mail_off {
-            self.sign_in_in_browser(Browser::Google, Some(account.email));
-            return;
-        }
-        // A Gmail account that reads its mail over IMAP signs in again
-        // with a new app password, and one on Online Accounts signs in
-        // again there.
         let sign_in = self
             .app
             .upgrade()
             .and_then(|app| app.google_sign_in(account.id));
-        if account.provider == Provider::Gmail
-            && sign_in
-                .as_ref()
-                .is_some_and(mailrs_domain::GmailSignIn::on_online_accounts)
-        {
-            self.press_goa_banner(mailrs_client::goa_notice::Action::OpenOnlineAccounts);
-            return;
-        }
-        let imap_route =
-            sign_in.is_some_and(|sign_in| sign_in.route() == mailrs_domain::MailRoute::Imap);
-        if account.provider == Provider::Gmail && imap_route {
-            self.present_add_account(Opening::Again(account));
-            return;
-        }
-        match Browser::of(account.provider) {
-            Some(browser) => self.sign_in_in_browser(browser, Some(account.email)),
-            None => self.present_add_account(Opening::Again(account)),
+        match mailrs_client::add_account::browser::again(&account, sign_in.as_ref(), &self.core) {
+            Again::OnlineAccounts => {
+                self.press_goa_banner(mailrs_client::goa_notice::Action::OpenOnlineAccounts);
+            }
+            Again::Browser(browser) => self.sign_in_in_browser(browser, Some(account.email)),
+            Again::OwnProject { address } => self.present_add_account(Opening::OwnProject {
+                start: OwnStart::Resume,
+                address: Some(address),
+            }),
+            // The waiting page says why a build without a client cannot
+            // sign in, before any page opens.
+            Again::Refused(browser) => self.sign_in_in_browser(browser, Some(account.email)),
+            Again::Form => self.present_add_account(Opening::Again(account)),
         }
     }
 
@@ -3696,19 +3242,12 @@ impl MainWindow {
     /// gives a name at sign-in, and `offered::reads_send_as` asks only
     /// Gmail.
     fn keep_send_as_name(&self, account: &Account, name: Option<String>) {
-        if let (Some(app), Some(name)) = (self.app.upgrade(), name) {
-            let mut addresses = app.settings().senders(&account.email);
-            if let Some(own) = addresses
-                .iter_mut()
-                .find(|a| a.email.eq_ignore_ascii_case(&account.email))
-            {
-                own.name = Some(name);
-            }
-            app.change_settings(Change::SendAsAddresses {
-                account: account.email.clone(),
-                addresses,
-                at: mailrs_sync::now_millis(),
-            });
+        if let Some(app) = self.app.upgrade() {
+            mailrs_client::add_account::added::keep_name(
+                &crate::app::AppSettings(&app),
+                account,
+                name,
+            );
         }
     }
 
@@ -3718,21 +3257,17 @@ impl MainWindow {
     fn look_for_servers(self: &Rc<Self>, account: &Account) {
         let (win, account) = (Rc::clone(self), account.clone());
         glib::spawn_future_local(async move {
-            match win.core.find_services(account.clone()).await {
-                Ok(found) if found.contacts => {
-                    if let Some(app) = win.app.upgrade() {
-                        app.change_settings(Change::AccountContacts {
-                            email: account.email.clone(),
-                            on: true,
-                        });
-                    }
-                    win.refresh_accounts(Reload::Yes);
-                }
-                Ok(found) if found.calendar => win.refresh_accounts(Reload::Yes),
-                Ok(_) => {}
-                Err(err) => {
-                    tracing::info!(account = account.id, %err, "found no calendar or contacts server");
-                }
+            let Some(app) = win.app.upgrade() else {
+                return;
+            };
+            if mailrs_client::add_account::added::look_for_servers(
+                &win.core,
+                &crate::app::AppSettings(&app),
+                &account,
+            )
+            .await
+            {
+                win.refresh_accounts(Reload::Yes);
             }
         });
     }
@@ -3742,9 +3277,6 @@ impl MainWindow {
     /// address is refused. Add Account runs its own sign-in inside the
     /// dialog.
     fn sign_in_in_browser(self: &Rc<Self>, browser: Browser, address: Option<String>) {
-        // Without the build's client the browser would open for nothing,
-        // so say why at once. An own account signs in again through its
-        // own client. The demo goes on to its own message.
         let held = address
             .as_deref()
             .filter(|_| browser == Browser::Google)
@@ -3757,34 +3289,20 @@ impl MainWindow {
                     .max_by_key(|account| account.provider == mailrs_domain::Provider::Gmail)?;
                 app.google_sign_in(account.id)
             });
-        let own_account = held
-            .as_ref()
-            .is_some_and(|sign_in| sign_in.client() == SignInClient::Own);
-        // The built-in client carries no mail scope, so an account on it
-        // signs in again through a project of the person's own, unless the
-        // environment names one.
-        let built_in_account = held == Some(mailrs_domain::GmailSignIn::BuiltInApi)
-            && !matches!(
-                self.core.google_sign_in_client(None),
-                Ok(mailrs_sync::sign_in::ClientSource::Environment)
-            );
-        if !self.core.demo
-            && (built_in_account || !self.core.built_with_sign_in(browser, own_account))
-        {
-            return match browser {
-                // The address signs in through a project of the person's
-                // own, which the setup makes.
-                Browser::Google if address.is_some() => {
-                    self.present_add_account(Opening::OwnProject {
-                        start: OwnStart::Resume,
-                        address,
-                    });
-                }
-                Browser::Google => self.no_google_sign_in(),
-                Browser::Microsoft => self.no_sign_in(&gettext(
+        match browser::route(&self.core, browser, address.as_deref(), held.as_ref()) {
+            browser::Route::Go => {}
+            browser::Route::OwnProject { address } => {
+                return self.present_add_account(Opening::OwnProject {
+                    start: OwnStart::Resume,
+                    address: Some(address),
+                });
+            }
+            browser::Route::NoGoogle => return self.no_google_sign_in(),
+            browser::Route::NoMicrosoft => {
+                return self.no_sign_in(&gettext(
                     "This copy of Penguin Mail was built without Microsoft sign-in.",
-                )),
-            };
+                ));
+            }
         }
         if self.authorizing.replace(true) {
             // The first wait goes on listening for the browser, so the
@@ -4068,17 +3586,10 @@ impl MainWindow {
                     }
                 };
                 this.scheduled_changed();
-                let mut lines = Vec::new();
-                if left.held > 0 {
-                    lines.push(mailrs_client::offered::still_held_line(left.held));
-                }
-                if !left.unsaved.is_empty() {
-                    lines.push(mailrs_client::offered::unsaved_line(&left.unsaved));
-                }
-                if !lines.is_empty() {
+                if let Some(lines) = mailrs_client::offered::left_behind_lines(&left) {
                     let question = confirm(
                         &title,
-                        &lines.join("\n\n"),
+                        &lines,
                         &gettext("Remove Anyway"),
                         Tone::Destructive,
                     );
@@ -4839,26 +4350,9 @@ impl MainWindow {
 
     /// Says which tasks a reply just finished, with Undo.
     pub(super) fn tasks_answered(self: &Rc<Self>, done: Vec<mailrs_client::tasks::Done>) {
-        let Some((first, _)) = done.first() else {
-            return;
-        };
-        let words = match done.len() {
-            1 => fill(
-                &gettext("Sent. Task done: {task}"),
-                &[("task", &first.title)],
-            ),
-            n => fill_plural(
-                "Sent. {count} task done",
-                "Sent. {count} tasks done",
-                n,
-                &[("count", &n.to_string())],
-            ),
-        };
-        let undo = done
-            .into_iter()
-            .map(|(task, next)| mailrs_client::tasks::Undo::Untick(task.id, next.map(Box::new)))
-            .collect();
-        self.offer_task_undo(&words, undo);
+        if let Some(said) = mailrs_client::tasks::change::answered(done) {
+            self.offer_task_undo(&said.words, said.undo);
+        }
     }
 
     /// Reads the tasks again and says `words` in a toast with Undo, which
@@ -4881,7 +4375,7 @@ impl MainWindow {
             let core = Rc::clone(&win.core);
             glib::spawn_future_local(async move {
                 let _ = core
-                    .write(move |c| undo.into_iter().try_for_each(|step| step.run(c)))
+                    .write(move |c| mailrs_client::tasks::change::take_back(c, undo))
                     .await;
                 win.tasks.reload();
             });
@@ -4894,26 +4388,14 @@ impl MainWindow {
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             let today = chrono::Local::now().date_naive();
+            let now = mailrs_sync::now_millis();
             let ticked = this
                 .core
-                .write(move |c| {
-                    let Some(task) = mailrs_store::tasks::tasks(c)?
-                        .into_iter()
-                        .find(|t| t.id == id && !t.is_done())
-                    else {
-                        return Ok(None);
-                    };
-                    let next = mailrs_client::tasks::repeat::next_copy(&task, today);
-                    let made = mailrs_store::tasks::tick(c, id, mailrs_sync::now_millis(), next)?;
-                    Ok(Some((task, made.next)))
-                })
+                .write(move |c| mailrs_client::tasks::change::tick(c, id, today, now))
                 .await;
-            let Ok(Some((task, next))) = ticked else {
-                return;
-            };
-            let words = fill(&gettext("Done: “{title}”"), &[("title", &task.title)]);
-            let undo = mailrs_client::tasks::Undo::Untick(task.id, next.map(Box::new));
-            this.offer_task_undo(&words, vec![undo]);
+            if let Ok(Some((_, said))) = ticked {
+                this.offer_task_undo(&said.words, said.undo);
+            }
         });
     }
 
@@ -4958,15 +4440,8 @@ impl MainWindow {
                 strips.remove(&child);
             }
             let today = chrono::Local::now().date_naive();
-            for task in tasks.into_iter().filter(|t| !t.is_done()) {
-                let list = lists.iter().find(|l| l.id == task.list_id);
-                strips.append(&crate::ui::tasks::strip(
-                    &this.tasks,
-                    &this,
-                    &task,
-                    list,
-                    today,
-                ));
+            for (task, strip) in mailrs_client::tasks::page::strips(&tasks, &lists, today) {
+                strips.append(&crate::ui::tasks::strip(&this.tasks, &this, task, &strip));
             }
             let any = strips.first_child().is_some();
             band.set_visible(any);
@@ -4988,37 +4463,24 @@ impl MainWindow {
     /// Opens the New Task popover for the newest message of `view`, filled
     /// from what the message says. A bill or a deadline gives its date.
     pub(super) fn add_task_from(self: &Rc<Self>, view: &Rc<ConversationView>) {
-        let Some((account_id, thread_id, meta)) = view
-            .read(|open| {
-                let meta = match &open.only_message {
-                    Some(id) => open.messages.iter().find(|m| &m.id == id),
-                    None => open.messages.last(),
-                };
-                meta.cloned()
-                    .map(|m| (open.account_id, open.thread_id.clone(), m))
-            })
-            .flatten()
-        else {
+        let Some((account_id, thread_id, only)) = view.read(|open| {
+            (
+                open.account_id,
+                open.thread_id.clone(),
+                open.only_message.clone(),
+            )
+        }) else {
             return;
         };
         let (this, view) = (Rc::clone(self), Rc::clone(view));
         glib::spawn_future_local(async move {
-            let id = meta.id.clone();
-            let booking = this
+            let found = this
                 .core
-                .read(move |c| mailrs_store::bookings::for_message(c, account_id, &id))
-                .await
-                .ok()
-                .and_then(|rows| rows.into_iter().next())
-                .map(|row| row.booking);
-            let suggested = mailrs_client::tasks::suggest::from_message(&meta, booking.as_ref());
-            let link = mailrs_store::tasks::Link {
-                account_id: Some(account_id),
-                thread_id,
-                ..mailrs_client::tasks::link_to(&meta)
-            };
+                .read(move |c| FromMail::read(c, account_id, &thread_id, only.as_deref()))
+                .await;
+            let Ok(Some(from)) = found else { return };
             let anchor = view.add_task_anchor();
-            this.tasks.new_task_popover(&anchor, link, suggested);
+            this.tasks.new_task_popover(&anchor, from);
         });
     }
 
@@ -5342,7 +4804,7 @@ impl MainWindow {
             Effect::ListShape => self.listing.change(|screen| Some(screen.list_shape())),
             Effect::PullToRefresh => self.list.set_pull_to_refresh(settings.pull_to_refresh),
             Effect::Bookings => {
-                crate::booking_reader::apply(&settings, self.core.demo);
+                mailrs_client::booking_reader::apply(&settings, self.core.demo);
                 crate::ui::thread_row::show_booking_marks(settings.show_booking_cards);
                 self.list.rebind();
             }
@@ -5603,14 +5065,13 @@ impl MainWindow {
         let Some(app) = self.app.upgrade() else {
             return;
         };
-        let kept_here = mailrs_client::offered::kept_here_lines(&self.accounts());
-        let season = super::seasonal::current(&self.settings().seasonal);
-        let about = crate::ui::about::About::new(
-            app.can_update(),
+        let page = mailrs_client::about::page(
+            crate::ui::about::OS_NAME,
             &self.core.store_path,
-            &kept_here,
-            season,
+            &self.accounts(),
         );
+        let season = super::seasonal::current(&self.settings().seasonal);
+        let about = crate::ui::about::About::new(app.can_update(), &page, season);
         if let Some(state) = app.update_state() {
             about.show_update(&state);
         }
@@ -5749,109 +5210,10 @@ impl mailrs_client::unread::Shows for ShownCounts {
     }
 }
 
-pub(super) fn read_cached_body(
-    c: &rusqlite::Connection,
-    account_id: AccountId,
-    message_id: &str,
-) -> mailrs_store::Result<Option<MessageBody>> {
-    // Readers cannot write, so this leaves the access time alone; the body
-    // fetch that follows records the access.
-    // Keep old cached text visible while the thread run fills delivery headers.
-    mailrs_store::bodies::peek_body(c, account_id, message_id)
-}
-
 /// Whether the newest sender in `view` who is not the user is a VIP.
 fn sender_is_vip(view: &ConversationView, settings: &Settings) -> bool {
     view.read(|o| o.other_sender().is_some_and(|a| settings.is_vip(&a.email)))
         .unwrap_or(false)
-}
-
-/// An attachment name that stays within the chosen folder on every
-/// system. The sender picks the name, so anything a path or a Windows
-/// file name cannot hold becomes `_`, a reserved device name such as
-/// `CON.txt` gets a `_` in front, and trailing dots and spaces go.
-fn attachment_name(name: &str) -> String {
-    shortened(sanitized_name(name))
-}
-
-/// Longest attachment name kept, in bytes: file systems take 255, and
-/// `unique_path` may add " (2)" to it.
-const NAME_BYTES: usize = 240;
-
-/// Cuts `name` to [`NAME_BYTES`] at a character boundary of its stem and
-/// keeps its extension, so a long name still opens with the right program.
-fn shortened(name: String) -> String {
-    if name.len() <= NAME_BYTES {
-        return name;
-    }
-    let (stem, ext) = match name.rfind('.') {
-        Some(at) if at > 0 && name.len() - at <= 32 => name.split_at(at),
-        _ => (name.as_str(), ""),
-    };
-    let mut end = NAME_BYTES - ext.len();
-    while !stem.is_char_boundary(end) {
-        end -= 1;
-    }
-    format!("{}{ext}", stem[..end].trim_end_matches([' ', '.']))
-}
-
-fn sanitized_name(name: &str) -> String {
-    if !cfg!(windows) {
-        let clean: String = name
-            .chars()
-            .map(|c| if c == '/' || c == '\0' { '_' } else { c })
-            .collect();
-        return if clean.trim().is_empty() || clean == "." || clean == ".." {
-            "attachment".into()
-        } else {
-            clean
-        };
-    }
-    // Windows reads a backslash and a drive colon as path, refuses the
-    // other five, drops trailing dots and spaces, and keeps device names.
-    let mapped: String = name
-        .chars()
-        .map(|c| {
-            if c.is_control() || "/\\:*?\"<>|".contains(c) {
-                '_'
-            } else {
-                c
-            }
-        })
-        .collect();
-    let clean = mapped.trim_end_matches(['.', ' ']);
-    if clean.trim().is_empty() {
-        return "attachment".into();
-    }
-    let stem = clean.split('.').next().unwrap_or_default().trim_end();
-    let reserved = matches!(
-        stem.to_ascii_uppercase().as_str(),
-        "CON" | "PRN" | "AUX" | "NUL"
-    ) || matches!(stem.as_bytes(), [a, b, c, b'1'..=b'9']
-        if [a, b, c].map(u8::to_ascii_uppercase) == *b"COM"
-            || [a, b, c].map(u8::to_ascii_uppercase) == *b"LPT");
-    if reserved {
-        format!("_{clean}")
-    } else {
-        clean.to_string()
-    }
-}
-
-/// `dir/name`, or `dir/name (2).ext` and so on when that exists.
-fn unique_path(dir: &std::path::Path, name: &str) -> PathBuf {
-    let clean = attachment_name(name);
-    let candidate = dir.join(&clean);
-    if !candidate.exists() {
-        return candidate;
-    }
-    let (stem, ext) = match clean.rsplit_once('.') {
-        Some((stem, ext)) if !stem.is_empty() => (stem.to_string(), format!(".{ext}")),
-        _ => (clean.clone(), String::new()),
-    };
-    (2..)
-        .map(|n| dir.join(format!("{stem} ({n}){ext}")))
-        .find(|p| !p.exists())
-        .expect("some name is free")
 }
 
 /// The account and mailbox id to keep in step once `mailbox` lands on
@@ -5868,24 +5230,6 @@ fn follows(mailbox: &Mailbox, offers: Offers) -> Option<(AccountId, String)> {
             ..
         } if !offers.labels => Some((*account_id, label_id.clone())),
         _ => None,
-    }
-}
-
-/// Whether `mailbox` is still there once the accounts read as `data`. A
-/// mailbox of one account goes with that account, and a label goes when
-/// its account no longer lists it.
-fn still_there(mailbox: &Mailbox, data: &[(Account, Vec<Label>)]) -> bool {
-    match mailbox {
-        Mailbox::Label {
-            account_id,
-            label_id,
-            ..
-        } => data
-            .iter()
-            .any(|(a, labels)| a.id == *account_id && labels.iter().any(|l| &l.id == label_id)),
-        _ => mailbox
-            .account()
-            .is_none_or(|id| data.iter().any(|(a, _)| a.id == id)),
     }
 }
 
@@ -6009,52 +5353,6 @@ mod tests {
     }
 
     #[test]
-    fn a_long_attachment_name_is_cut_in_its_stem_and_keeps_its_extension() {
-        let name = format!("{}.pdf", "文".repeat(100));
-        let kept = attachment_name(&name);
-        assert!(kept.len() <= 240, "{} bytes", kept.len());
-        assert!(kept.ends_with(".pdf"));
-        assert!(kept.starts_with('文'));
-        assert_eq!(attachment_name("short.pdf"), "short.pdf");
-    }
-
-    #[cfg(not(windows))]
-    #[test]
-    fn attachment_names_stay_inside_the_folder_on_unix() {
-        for (given, kept) in [
-            ("a/b", "a_b"),
-            ("..\\x:y?", "..\\x:y?"),
-            (".", "attachment"),
-            ("..", "attachment"),
-            ("", "attachment"),
-        ] {
-            assert_eq!(attachment_name(given), kept, "{given}");
-        }
-    }
-
-    #[cfg(windows)]
-    #[test]
-    fn attachment_names_stay_inside_the_folder() {
-        for (given, kept) in [
-            ("..\\..\\x.bat", ".._.._x.bat"),
-            ("C:\\Windows\\x.bat", "C__Windows_x.bat"),
-            ("CON.txt", "_CON.txt"),
-            ("com1", "_com1"),
-            ("Lpt9.tar.gz", "_Lpt9.tar.gz"),
-            ("COM0.txt", "COM0.txt"),
-            ("abé", "abé"),
-            ("Re: Invoice?", "Re_ Invoice_"),
-            ("a/b", "a_b"),
-            (".", "attachment"),
-            ("..", "attachment"),
-            ("name. ", "name"),
-            ("", "attachment"),
-        ] {
-            assert_eq!(attachment_name(given), kept, "{given}");
-        }
-    }
-
-    #[test]
     fn a_folder_on_a_folder_account_is_followed_when_opened() {
         let work = Mailbox::Label {
             account_id: 7,
@@ -6109,125 +5407,8 @@ mod tests {
     }
 
     #[test]
-    fn a_mailbox_of_a_removed_account_is_gone() {
-        let account = |id| Account {
-            mail_off: false,
-            id,
-            email: format!("{id}@example.com"),
-            state: AccountState::Ok,
-            provider: mailrs_domain::Provider::Gmail,
-            provider_name: None,
-        };
-        let label = |account_id| Label {
-            role: None,
-            account_id,
-            id: "Label_1".into(),
-            name: "Work".into(),
-            kind: mailrs_domain::LabelKind::User,
-            color: None,
-        };
-        let both = vec![(account(1), vec![label(1)]), (account(2), vec![])];
-        let only_two = vec![(account(2), vec![])];
-        let inbox = Mailbox::Standard {
-            account_id: 1,
-            which: super::super::Standard::Inbox,
-        };
-        let unread = Mailbox::Set {
-            account_id: 1,
-            set: mailrs_domain::MailSet::Unseen,
-            name: "UNREAD".into(),
-        };
-        let work = Mailbox::Label {
-            account_id: 1,
-            label_id: "Label_1".into(),
-            name: "Work".into(),
-        };
-        for mailbox in [&inbox, &unread, &work] {
-            assert!(still_there(mailbox, &both), "{mailbox:?}");
-            assert!(!still_there(mailbox, &only_two), "{mailbox:?}");
-        }
-        let unlisted = vec![(account(1), vec![]), (account(2), vec![])];
-        assert!(
-            !still_there(&work, &unlisted),
-            "a label the account dropped"
-        );
-    }
-
-    #[test]
-    fn a_mute_toast_counts_the_conversations_it_covers() {
-        let toast = |muted, count| done_message(&MailAction::Mute { muted }, count, true);
-        assert_eq!(toast(true, 1).as_deref(), Some("Muted"));
-        assert_eq!(toast(true, 3).as_deref(), Some("Muted 3 conversations"));
-        assert_eq!(toast(false, 1).as_deref(), Some("Unmuted"));
-        assert_eq!(toast(false, 2).as_deref(), Some("Unmuted 2 conversations"));
-    }
-
-    #[test]
     fn a_toast_shows_an_ampersand_in_a_label_name_as_written() {
         assert_eq!(toast_title("Moved to R&D"), "Moved to R&amp;D");
         assert_eq!(toast_title("Archived"), "Archived");
-    }
-
-    #[test]
-    fn the_archive_line_names_the_folder_and_the_provider() {
-        assert_eq!(
-            archive_made_line("Fastmail", "Archive"),
-            "Made a folder called “Archive” on Fastmail for archived mail"
-        );
-    }
-
-    #[test]
-    fn a_label_row_says_whether_the_mail_already_carries_it() {
-        assert_eq!(label_row_name("Receipts", false), "Receipts");
-        assert_eq!(label_row_name("Receipts", true), "Receipts, on this mail");
-        assert_eq!(label_row_name("Work/Tax", false), "Work › Tax");
-    }
-
-    #[test]
-    fn move_to_on_a_label_account_puts_the_label_on_and_leaves_the_mailbox() {
-        let label = Mailbox::Label {
-            account_id: 3,
-            label_id: "Label_5".into(),
-            name: "Receipts".into(),
-        };
-        assert_eq!(
-            move_choice(Filing::Labels, 3, "Label_5", "Receipts", false),
-            Press::Drop(label.clone())
-        );
-        let inbox = Mailbox::Standard {
-            account_id: 3,
-            which: crate::ui::Standard::Inbox,
-        };
-        assert_eq!(
-            crate::ui::moving::move_action(&inbox, &label),
-            Ok(TriageAction::Relabel {
-                add: vec![mailrs_domain::MailSet::Mailbox("Label_5".into())],
-                remove: vec![mailrs_domain::MailSet::Role(mailrs_domain::Role::Inbox)],
-            })
-        );
-        // A label the mail carries already still comes off, as in the picker.
-        assert_eq!(
-            move_choice(Filing::Labels, 3, "Label_5", "Receipts", true),
-            Press::Label(TriageAction::RemoveLabel("Label_5".into()))
-        );
-    }
-
-    #[test]
-    fn a_folder_row_moves_the_mail_and_a_label_row_toggles_the_label() {
-        assert_eq!(
-            filing_choice(Filing::Folders, "Label_5", "Receipts", false),
-            Press::Move {
-                folder: "Label_5".into(),
-                name: "Receipts".into(),
-            }
-        );
-        assert_eq!(
-            filing_choice(Filing::Labels, "Label_5", "Receipts", false),
-            Press::Label(TriageAction::AddLabel("Label_5".into()))
-        );
-        assert_eq!(
-            filing_choice(Filing::Labels, "Label_5", "Receipts", true),
-            Press::Label(TriageAction::RemoveLabel("Label_5".into()))
-        );
     }
 }

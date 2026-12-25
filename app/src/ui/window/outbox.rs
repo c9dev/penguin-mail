@@ -143,9 +143,7 @@ impl MainWindow {
             // An encrypted message is stored without its text, which stays
             // out of the file in the clear, so it cannot be opened again.
             if message.composer.is_empty() {
-                return this.toast(&gettext(
-                    "This message is encrypted, so it can be sent or deleted, but not edited.",
-                ));
+                return this.toast(&mailrs_client::queued::cannot_edit_line());
             }
             let Ok(draft) = serde_json::from_str::<Draft>(&message.composer) else {
                 return this.toast(&gettext(
@@ -188,11 +186,7 @@ impl MainWindow {
             }
             this.left_queue(&view, &was);
             this.scheduled_changed();
-            this.toast(&if count == 1 {
-                gettext("Deleted. It will not be sent.")
-            } else {
-                gettext("Deleted. They will not be sent.")
-            });
+            this.toast(&mailrs_client::queued::dropped_line(count));
         });
     }
 }

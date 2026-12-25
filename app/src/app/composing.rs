@@ -1,45 +1,21 @@
-//! Starting a message: which account it comes from, the identity it
-//! carries, and whether it gets a signature. The window, the assistant,
-//! the tray and the command line all open composers through here, so the
-//! rules live in one place.
+//! Opening composers. The window, the assistant, the tray and the command
+//! line all open them through here; which account a message comes from,
+//! the identity it carries and its signature are
+//! `mailrs_client::compose::outgoing`'s.
 
 use std::rc::Rc;
 
 use gtk::prelude::*;
 
-use mailrs_domain::{Account, AccountId};
+use mailrs_domain::AccountId;
 
 use super::App;
 use crate::ui::composer::{Composer, Remembered, Writing};
 use mailrs_client::compose::Draft;
+use mailrs_client::drafts::editing;
 use mailrs_client::settings::{AccountUse, Change};
 
-/// Whether a message gets the signature of the address it comes from.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Signature {
-    /// A message Penguin Mail starts: a new one, a reply, a forward.
-    Add,
-    /// A message a composer opened before, which added the signature
-    /// then: a saved draft, an undone send, one back from the outbox. And
-    /// one the person never wrote, such as an unsubscribe request.
-    AsWritten,
-}
-
-/// The account a new message comes from: the one set in Preferences,
-/// else `hint`, the account on screen, else the first. Only an account
-/// with mail counts, so a calendar account never writes.
-fn choose_account(
-    accounts: &[Account],
-    preferred: Option<&str>,
-    hint: Option<AccountId>,
-) -> Option<AccountId> {
-    let writers = mailrs_domain::mail_accounts(accounts);
-    preferred
-        .and_then(|email| writers.iter().find(|a| a.email.eq_ignore_ascii_case(email)))
-        .or_else(|| hint.and_then(|id| writers.iter().find(|a| a.id == id)))
-        .or(writers.first())
-        .map(|a| a.id)
-}
+pub use mailrs_client::sending::Signature;
 
 impl App {
     /// The account a new message comes from. `hint` is the account the
@@ -50,37 +26,13 @@ impl App {
 
     /// Applies a task default while keeping a live contextual account as fallback.
     pub fn account_for(&self, task: AccountUse, hint: Option<AccountId>) -> Option<AccountId> {
-        let settings = self.settings.borrow();
-        let accounts = self.accounts();
-        let emails: Vec<_> = accounts
-            .iter()
-            .map(|account| account.email.as_str())
-            .collect();
-        let preferred = settings.preferred_live_account(task, &emails);
-        choose_account(&accounts, preferred, hint)
+        self.outgoing(|outgoing| outgoing.account_for(task, hint))
     }
 
     /// A blank message from the account. It starts from the address the account last sent from,
     /// while it is still one of its addresses, else from its default.
     pub fn blank_draft(&self, account_id: AccountId) -> Draft {
-        let last = self
-            .settings
-            .borrow()
-            .last_sender
-            .get(&self.account_email(account_id).to_lowercase())
-            .cloned();
-        let from = last.and_then(|email| {
-            self.identities()
-                .into_iter()
-                .find(|i| {
-                    i.account_id == account_id && i.address.email.eq_ignore_ascii_case(&email)
-                })
-                .map(|i| i.address)
-        });
-        Draft::new(
-            account_id,
-            from.unwrap_or_else(|| self.identity(account_id)),
-        )
+        self.outgoing(|outgoing| outgoing.blank(account_id))
     }
 
     /// Opens a composer on a new, signed message to `to`, which may be
@@ -200,6 +152,12 @@ impl App {
         );
         self.window_opened();
         self.composers.borrow_mut().push(Rc::clone(&composer));
+        let (app, saver) = (Rc::downgrade(self), Rc::downgrade(&composer));
+        composer.on_saved(Box::new(move |account, message| {
+            if let (Some(app), Some(composer)) = (app.upgrade(), saver.upgrade()) {
+                app.editing.follow(&composer, editing::key(account, message));
+            }
+        }));
         // Closing the window unrealizes it and drops GTK's own reference,
         // which leaves the composer's. A destroy handler holding the
         // composer would keep both forever, and the window's `destroy`
@@ -215,6 +173,7 @@ impl App {
                 let Some(closed) = closed.upgrade() else {
                     return;
                 };
+                app.editing.let_go(&closed);
                 app.composers
                     .borrow_mut()
                     .retain(|open| !Rc::ptr_eq(open, &closed));
@@ -233,22 +192,9 @@ impl App {
         }
     }
 
-    /// `draft` with the signature of the address it comes from. Gmail keeps
-    /// one per send-as address, so a reply from an alias is signed as that
-    /// alias.
-    fn signed(&self, mut draft: Draft) -> Draft {
-        let account = self.account_email(draft.account_id);
-        let settings = self.settings.borrow();
-        let template = settings.signature_for(&account, &draft.from.email);
-        draft.signature_separator = settings.signature_separator;
-        draft.markdown = mailrs_client::compose::with_signature(
-            &draft.markdown,
-            &mailrs_client::compose::expand_signature(template, &draft.from.email),
-            draft.signature_separator,
-        );
-        draft.html_signature =
-            mailrs_client::compose::expand_html_signature(template, &draft.from.email);
-        draft
+    /// `draft` with the signature of the address it comes from.
+    fn signed(&self, draft: Draft) -> Draft {
+        self.outgoing(|outgoing| outgoing.signed(draft))
     }
 
     /// Opens a composer on the new message that `rest`, what follows
@@ -258,86 +204,5 @@ impl App {
         if !self.new_mailto(None, mailrs_client::compose::parse_mailto(rest)) {
             self.show_window();
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use mailrs_domain::AccountState;
-
-    fn accounts() -> Vec<Account> {
-        ["ana@example.com", "rui@example.com"]
-            .iter()
-            .zip(1..)
-            .map(|(email, id)| Account {
-                mail_off: false,
-                id,
-                email: email.to_string(),
-                state: AccountState::Ok,
-                provider: mailrs_domain::Provider::Gmail,
-                provider_name: None,
-            })
-            .collect()
-    }
-
-    #[test]
-    fn the_preferred_account_wins_over_the_one_on_screen() {
-        assert_eq!(
-            choose_account(&accounts(), Some("RUI@example.com"), Some(1)),
-            Some(2)
-        );
-    }
-
-    #[test]
-    fn with_no_preference_the_account_on_screen_writes() {
-        assert_eq!(choose_account(&accounts(), None, Some(2)), Some(2));
-    }
-
-    #[test]
-    fn a_preference_for_a_removed_account_falls_back_to_the_hint_then_the_first() {
-        let gone = Some("old@example.com");
-        assert_eq!(choose_account(&accounts(), gone, Some(2)), Some(2));
-        assert_eq!(choose_account(&accounts(), gone, None), Some(1));
-    }
-
-    #[test]
-    fn a_calendar_account_never_writes() {
-        let mut all = accounts();
-        all.insert(
-            0,
-            Account {
-                mail_off: false,
-                id: 9,
-                email: "robin@cloud.example.org".into(),
-                state: AccountState::Ok,
-                provider: mailrs_domain::Provider::CalDav,
-                provider_name: None,
-            },
-        );
-        assert_eq!(
-            choose_account(&all, None, None),
-            Some(1),
-            "the first account with mail"
-        );
-        assert_eq!(
-            choose_account(&all, Some("robin@cloud.example.org"), None),
-            Some(1)
-        );
-        assert_eq!(
-            choose_account(&all, None, Some(9)),
-            Some(1),
-            "nor as the account on screen"
-        );
-        assert_eq!(
-            choose_account(&all[..1], None, None),
-            None,
-            "alone, it leaves nobody to write"
-        );
-    }
-
-    #[test]
-    fn no_account_writes_nothing() {
-        assert_eq!(choose_account(&[], None, None), None);
     }
 }

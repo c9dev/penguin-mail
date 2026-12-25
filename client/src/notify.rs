@@ -7,6 +7,8 @@
 //! into a [`Request`]. Nothing here touches GTK or the store, so the
 //! routing and the state check live under unit tests.
 
+pub mod run;
+
 use std::collections::{HashMap, HashSet, VecDeque};
 
 use mailrs_domain::{AccountId, MessageMeta, Role, Target};

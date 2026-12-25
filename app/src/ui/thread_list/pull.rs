@@ -1,46 +1,11 @@
 //! A deliberate overscroll at the top runs the same action as Check for Mail.
 use std::cell::RefCell;
 use std::rc::Rc;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use adw::prelude::*;
 use gtk::{gdk, glib};
-use mailrs_domain::translate::gettext;
-
-const DISTANCE: f64 = 140.0;
-const MIN_PULL_TIME: Duration = Duration::from_millis(350);
-
-#[derive(Default)]
-struct Gesture {
-    active: bool,
-    distance: f64,
-    since: Option<Instant>,
-    fired: bool,
-}
-
-impl Gesture {
-    fn begin(&mut self) {
-        *self = Self {
-            active: true,
-            ..Self::default()
-        };
-    }
-
-    fn scroll(&mut self, at_top: bool, dx: f64, dy: f64, now: Instant) -> bool {
-        if !self.active || self.fired {
-            return false;
-        }
-        if !at_top || !dx.is_finite() || !dy.is_finite() || dy >= 0.0 || dx.abs() > dy.abs() {
-            self.distance = 0.0;
-            self.since = None;
-            return false;
-        }
-        let since = *self.since.get_or_insert(now);
-        self.distance = (self.distance - dy).min(DISTANCE);
-        self.fired = self.distance >= DISTANCE && now.duration_since(since) >= MIN_PULL_TIME;
-        self.fired
-    }
-}
+use mailrs_client::pull::Pull as Gesture;
 
 pub(super) struct Pull {
     pub widget: gtk::Overlay,
@@ -73,7 +38,7 @@ impl Pull {
             .margin_end(12)
             .margin_bottom(8)
             .build();
-        super::super::name(&progress, &gettext("Pull to check for mail"));
+        super::super::name(&progress, &Gesture::default().words());
         indicator.append(&label);
         indicator.append(&progress);
         let widget = gtk::Overlay::builder().child(stack).build();
@@ -119,14 +84,10 @@ impl Pull {
                 this.gesture
                     .borrow_mut()
                     .scroll(at_top, dx * scale, dy * scale, Instant::now());
-            let distance = this.gesture.borrow().distance;
-            this.indicator.set_visible(distance > 0.0);
-            this.progress.set_fraction(distance / DISTANCE);
-            this.label.set_label(&if this.gesture.borrow().fired {
-                gettext("Checking for mail")
-            } else {
-                gettext("Pull to check for mail")
-            });
+            let fraction = this.gesture.borrow().fraction();
+            this.indicator.set_visible(fraction > 0.0);
+            this.progress.set_fraction(fraction);
+            this.label.set_label(&this.gesture.borrow().words());
             if fire {
                 let _ = this.widget.activate_action("win.check", None);
             }
@@ -158,67 +119,8 @@ impl Pull {
     }
 
     pub fn reset(&self) {
-        *self.gesture.borrow_mut() = Gesture::default();
+        self.gesture.borrow_mut().end();
         self.indicator.set_visible(false);
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_pull_needs_both_distance_and_time_and_fires_once() {
-        let mut pull = Gesture::default();
-        let start = Instant::now();
-        assert!(!pull.scroll(true, 0.0, -500.0, start));
-        pull.begin();
-        assert!(!pull.scroll(true, 0.0, -70.0, start));
-        assert!(!pull.scroll(true, 0.0, -69.0, start + MIN_PULL_TIME));
-        assert!(pull.scroll(true, 0.0, -1.0, start + MIN_PULL_TIME));
-        assert!(!pull.scroll(true, 0.0, -500.0, start + MIN_PULL_TIME));
-    }
-
-    #[test]
-    fn a_fast_flick_never_checks_even_when_it_travels_far() {
-        let mut pull = Gesture::default();
-        let start = Instant::now();
-        pull.begin();
-        assert!(!pull.scroll(true, 0.0, -400.0, start));
-        assert!(!pull.scroll(true, 0.0, -400.0, start + Duration::from_millis(100)));
-        pull = Gesture::default();
-        assert!(!pull.scroll(true, 0.0, -400.0, start + Duration::from_secs(1)));
-    }
-
-    #[test]
-    fn scrolling_to_the_top_does_not_count_toward_the_pull_time() {
-        let mut pull = Gesture::default();
-        let start = Instant::now();
-        pull.begin();
-        assert!(!pull.scroll(false, 0.0, -500.0, start));
-        let top = start + Duration::from_secs(2);
-        assert!(!pull.scroll(true, 0.0, -500.0, top));
-        assert!(!pull.scroll(true, 0.0, -10.0, top + Duration::from_millis(100)));
-        assert!(pull.scroll(true, 0.0, -10.0, top + MIN_PULL_TIME));
-    }
-
-    #[test]
-    fn changing_direction_or_leaving_the_top_resets_distance_and_time() {
-        let start = Instant::now();
-        for (at_top, dx, dy) in [
-            (true, 80.0, -20.0),
-            (true, 0.0, 1.0),
-            (false, 0.0, -5.0),
-            (true, f64::NAN, -5.0),
-        ] {
-            let mut pull = Gesture::default();
-            pull.begin();
-            assert!(!pull.scroll(true, 0.0, -100.0, start));
-            assert!(!pull.scroll(at_top, dx, dy, start + MIN_PULL_TIME));
-            assert_eq!(pull.distance, 0.0);
-            assert!(pull.since.is_none());
-            assert!(!pull.scroll(true, 0.0, -500.0, start + MIN_PULL_TIME));
-        }
     }
 }
 
@@ -272,7 +174,7 @@ pub(super) mod checks {
         assert_eq!(calls.get(), 0);
         controller.emit_by_name::<bool>("scroll", &[&0.0f64, &-500.0f64]);
         assert_eq!(calls.get(), 0, "a fast flick does not check");
-        pull.gesture.borrow_mut().since = Some(Instant::now() - MIN_PULL_TIME);
+        std::thread::sleep(std::time::Duration::from_millis(400));
         controller.emit_by_name::<bool>("scroll", &[&0.0f64, &-1.0f64]);
         assert_eq!(calls.get(), 1);
         pull.set_enabled(false);

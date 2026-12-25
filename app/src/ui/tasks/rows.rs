@@ -7,77 +7,19 @@ use adw::prelude::*;
 use chrono::NaiveDate;
 use gtk::glib;
 use mailrs_client::tasks::group::Group;
+use mailrs_client::tasks::page::{Heading, Mark, Row};
 use mailrs_client::tasks::words;
-use mailrs_domain::translate::{fill, fill_plural, gettext};
+use mailrs_domain::translate::{fill, gettext};
 use mailrs_store::tasks::Task;
 
-use super::{Filter, Tasks, group_words, hue_of, item_row, visible};
+use super::{Tasks, item_row};
 use crate::ui::contacts::parts;
-
-/// The heading drawn above the first task of a group.
-#[derive(Clone, PartialEq)]
-pub(super) struct Heading {
-    pub group: Group,
-    pub label: String,
-    pub sub: Option<String>,
-}
-
-/// One row of the list, ready to draw.
-#[derive(Clone, PartialEq)]
-pub(super) struct RowData {
-    pub task: Task,
-    pub heading: Option<Heading>,
-    /// The list's name and its place in the palette.
-    pub list: Option<(String, usize)>,
-    /// The list shows in the row unless the view is that list.
-    pub show_list: bool,
-    /// Today's own tasks need no date: the heading says it.
-    pub hide_today: bool,
-    /// The first row of a group has no line above it.
-    pub first: bool,
-    pub today: NaiveDate,
-}
 
 impl Tasks {
     /// Builds the rows for the state and puts them in the model, touching
     /// only the rows that changed so a row fading out is left alone.
     pub(super) fn rebuild(self: &Rc<Self>) {
-        let new = {
-            let state = self.state.borrow();
-            let mut previous = None;
-            visible(&state)
-                .into_iter()
-                .enumerate()
-                .map(|(at, (group, task))| {
-                    let opens = group.is_some() && group != previous;
-                    previous = group;
-                    let list = state
-                        .lists
-                        .iter()
-                        .find(|l| l.id == task.list_id)
-                        .map(|l| (l.name.clone(), hue_of(&l.color)));
-                    let heading = group.filter(|_| opens).map(|group| Heading {
-                        group,
-                        label: group_words(group),
-                        sub: (group == Group::Tomorrow).then(|| {
-                            mailrs_client::calendar_words::full_date_words(words::after(
-                                state.today,
-                                1,
-                            ))
-                        }),
-                    });
-                    RowData {
-                        first: at == 0 || heading.is_some(),
-                        heading,
-                        list,
-                        show_list: !matches!(state.filter, Filter::List(_)),
-                        hide_today: state.filter == Filter::Today,
-                        task,
-                        today: state.today,
-                    }
-                })
-                .collect::<Vec<_>>()
-        };
+        let new = self.state.borrow().page.rows();
         let old = std::mem::replace(&mut self.state.borrow_mut().rows, new.clone());
         let mut prefix = 0;
         while prefix < old.len() && prefix < new.len() && old[prefix] == new[prefix] {
@@ -106,60 +48,17 @@ impl Tasks {
 
     /// Says why the list is empty, or shows it.
     fn draw_status(&self) {
-        let (empty, filter, searching, coming, today) = {
-            let state = self.state.borrow();
-            let coming = state
-                .tasks
-                .iter()
-                .filter(|t| !t.is_done() && t.due.is_some_and(|d| d > state.today))
-                .count();
-            (
-                state.rows.is_empty(),
-                state.filter,
-                state.query.as_deref().is_some_and(|q| !q.is_empty()),
-                coming,
-                state.filter == Filter::Today,
-            )
-        };
+        let empty = self.state.borrow().rows.is_empty();
         self.list_stack
             .set_visible_child_name(if empty { "status" } else { "rows" });
         if !empty {
             return;
         }
-        let (title, body) = if searching {
-            (
-                gettext("No task matches"),
-                gettext("Try a word from the task, or the name of the person who wrote to you."),
-            )
-        } else if today {
-            (
-                gettext("Nothing left for today"),
-                match coming {
-                    0 => gettext("Add a task above, or make one from a message."),
-                    n => fill_plural(
-                        "{count} task is coming up.",
-                        "{count} tasks are coming up.",
-                        n,
-                        &[("count", &n.to_string())],
-                    ),
-                },
-            )
-        } else if filter == Filter::Done {
-            (
-                gettext("Nothing done yet"),
-                gettext("Tasks you tick off stay here for 30 days."),
-            )
-        } else {
-            (
-                gettext("No tasks here"),
-                gettext("Add one above, or press Add Task on a message."),
-            )
-        };
-        self.status_title.set_label(&title);
-        self.status_body.set_label(&body);
+        let words = self.state.borrow().page.empty();
+        self.status_title.set_label(&words.title);
+        self.status_body.set_label(&words.body);
         self.status_button.set_label(&gettext("Show Upcoming"));
-        self.status_button
-            .set_visible(today && coming > 0 && !searching);
+        self.status_button.set_visible(words.upcoming);
     }
 
     pub(super) fn wire_rows(self: &Rc<Self>, factory: &gtk::SignalListItemFactory) {
@@ -206,7 +105,7 @@ impl Tasks {
                 return;
             };
             this.fill_row(&holder, &row);
-            item.set_accessible_label(&this.row_spoken(&row));
+            item.set_accessible_label(&row.spoken());
             this.state
                 .borrow_mut()
                 .shown
@@ -240,24 +139,7 @@ impl Tasks {
         });
     }
 
-    /// What a screen reader says for the row.
-    fn row_spoken(&self, row: &RowData) -> String {
-        let mut said = vec![row.task.title.clone()];
-        if row.task.is_done() {
-            said.push(gettext("Done"));
-        } else if let Some(due) = row.task.due {
-            said.push(words::due_words(Some(due), row.today));
-        }
-        if let Some((name, _)) = &row.list {
-            said.push(name.clone());
-        }
-        if let Some(link) = &row.task.link {
-            said.push(words::party_words(link));
-        }
-        said.join(", ")
-    }
-
-    fn fill_row(self: &Rc<Self>, holder: &gtk::Box, row: &RowData) {
+    fn fill_row(self: &Rc<Self>, holder: &gtk::Box, row: &Row) {
         while let Some(child) = holder.first_child() {
             holder.remove(&child);
         }
@@ -265,7 +147,7 @@ impl Tasks {
         holder.remove_css_class("open");
         holder.remove_css_class("active");
         holder.remove_css_class("after-active");
-        if self.state.borrow().open == Some(row.task.id) {
+        if self.state.borrow().page.open == Some(row.task.id) {
             holder.add_css_class("open");
         }
         let task = &row.task;
@@ -297,12 +179,7 @@ impl Tasks {
             text.append(&meta);
         }
         line.append(&text);
-        let late = !task.is_done() && task.due.is_some_and(|d| d < row.today);
-        let when = if task.is_done() || (row.hide_today && task.due == Some(row.today)) {
-            String::new()
-        } else {
-            words::due_words(task.due, row.today)
-        };
+        let when = row.when();
         let when = gtk::Label::builder()
             .label(&when)
             .valign(gtk::Align::Start)
@@ -310,7 +187,7 @@ impl Tasks {
             .css_classes(["tk-when"])
             .visible(!when.is_empty())
             .build();
-        if late {
+        if row.late() {
             when.add_css_class("late");
         }
         line.append(&when);
@@ -410,8 +287,7 @@ impl Tasks {
         button
     }
 
-    fn meta_widget(&self, row: &RowData) -> Option<gtk::Box> {
-        let task = &row.task;
+    fn meta_widget(&self, row: &Row) -> Option<gtk::Box> {
         let meta = gtk::Box::builder()
             .spacing(14)
             .overflow(gtk::Overflow::Hidden)
@@ -443,57 +319,18 @@ impl Tasks {
             );
             item
         };
-        let mut any = false;
-        if let Some(link) = &task.link {
-            meta.append(&item(
-                Some("penguin-mail-ct-mail-symbolic"),
-                None,
-                &words::party_words(link),
-                true,
-            ));
-            any = true;
+        let marks = row.marks();
+        for (mark, text) in &marks {
+            let (icon, hue, shrink) = match mark {
+                Mark::Mail => (Some("penguin-mail-ct-mail-symbolic"), None, true),
+                Mark::List(hue) => (None, Some(*hue), true),
+                Mark::Reminder => (Some("alarm-symbolic"), None, false),
+                Mark::Repeat => (Some("penguin-mail-repeat-symbolic"), None, false),
+                Mark::Steps => (Some("view-list-bullet-symbolic"), None, false),
+            };
+            meta.append(&item(icon, hue, text, shrink));
         }
-        if row.show_list
-            && let Some((name, hue)) = &row.list
-        {
-            meta.append(&item(None, Some(*hue), name, true));
-            any = true;
-        }
-        if let Some(at) = task.remind {
-            meta.append(&item(
-                Some("alarm-symbolic"),
-                None,
-                &mailrs_client::clock_format::time_text(at),
-                false,
-            ));
-            any = true;
-        }
-        if let Some(repeat) = task.repeat {
-            meta.append(&item(
-                Some("penguin-mail-repeat-symbolic"),
-                None,
-                &words::repeat_words(repeat, task.due),
-                false,
-            ));
-            any = true;
-        }
-        if !task.steps.is_empty() {
-            let done = task.steps.iter().filter(|s| s.done).count();
-            meta.append(&item(
-                Some("view-list-bullet-symbolic"),
-                None,
-                &fill(
-                    &gettext("{done} of {total}"),
-                    &[
-                        ("done", &done.to_string()),
-                        ("total", &task.steps.len().to_string()),
-                    ],
-                ),
-                false,
-            ));
-            any = true;
-        }
-        any.then_some(meta)
+        (!marks.is_empty()).then_some(meta)
     }
 
     /// The buttons that show on hover and on the keyboard focus: Move to
@@ -521,7 +358,7 @@ impl Tasks {
             let weak = Rc::downgrade(self);
             button.connect_clicked(move |_| {
                 if let Some(this) = weak.upgrade() {
-                    let tomorrow = words::after(this.state.borrow().today, 1);
+                    let tomorrow = words::after(this.state.borrow().page.today, 1);
                     this.move_to(id, Some(tomorrow));
                 }
             });
@@ -554,7 +391,7 @@ impl Tasks {
     /// line shows above or below them.
     pub(super) fn mark_rows(&self) {
         let state = self.state.borrow();
-        let active = |id: i64| state.open == Some(id) || state.hover == Some(id);
+        let active = |id: i64| state.page.open == Some(id) || state.hover == Some(id);
         let ids: Vec<i64> = state.rows.iter().map(|r| r.task.id).collect();
         for (at, id) in ids.iter().enumerate() {
             let Some(holder) = state.shown.get(id).and_then(|w| w.upgrade()) else {
@@ -564,7 +401,7 @@ impl Tasks {
                 true => holder.add_css_class(class),
                 false => holder.remove_css_class(class),
             };
-            set("open", state.open == Some(*id));
+            set("open", state.page.open == Some(*id));
             set("active", active(*id));
             set("after-active", at > 0 && active(ids[at - 1]));
         }

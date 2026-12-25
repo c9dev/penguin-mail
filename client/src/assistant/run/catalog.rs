@@ -100,15 +100,16 @@ impl<A: Accounts> MailTool<A> {
             Run::File(handler) => handler(tools, input).await,
             Run::AsksFirst(planner) => {
                 let plan = planner(tools, input).await?;
+                // Stop can come while the plan is still being made, and
+                // then the question must not appear.
+                tools.still_wanted()?;
                 if let Some(question) = plan.question
                     && tools.asks()
                     && !tools.effects.confirm(question).await
                 {
                     return Err("The user declined.".into());
                 }
-                if !tools.caller_waits() {
-                    return Err("The call was given up.".into());
-                }
+                tools.still_wanted()?;
                 plan.change.await.map(ToolOutcome::Ok)
             }
         }

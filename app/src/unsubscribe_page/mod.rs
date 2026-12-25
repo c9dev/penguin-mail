@@ -21,3 +21,15 @@ pub type PageBrowser = hidden::Hidden<wkwebview::WkEngine>;
 pub type PageBrowser = hidden::Hidden<windows::WvEngine>;
 #[cfg(test)]
 pub use hidden::Waits;
+
+/// A hidden page that waits on GLib's loop.
+pub fn page_browser() -> PageBrowser {
+    PageBrowser::new(std::rc::Rc::new(crate::app::GlibClock))
+}
+
+/// The same, with shorter pauses for a check that reads pages off the
+/// disk.
+#[cfg(test)]
+pub fn page_browser_with(waits: Waits) -> PageBrowser {
+    PageBrowser::with_waits(std::rc::Rc::new(crate::app::GlibClock), waits)
+}

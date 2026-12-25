@@ -8,7 +8,6 @@
 mod controls;
 mod files;
 mod markup;
-mod model_catalog;
 
 use markup::to_pango;
 
@@ -21,6 +20,7 @@ use adw::prelude::*;
 use gtk::{gdk, glib, pango};
 use mailrs_ai::AgentEvent;
 
+use mailrs_client::assistant::words::{self, Starter};
 use mailrs_client::assistant::Analysis;
 use mailrs_client::assistant::chat::{Chat, Question, Tools};
 use mailrs_client::assistant::sources::{ApprovalRequest, Verdict};
@@ -31,19 +31,6 @@ use mailrs_client::assistant::{self, ToolRequest};
 use mailrs_client::core::Core;
 use mailrs_client::settings::{AiProvider, Settings};
 use mailrs_domain::translate::gettext;
-
-/// Starting points shown in an empty chat. The reader types over them, so
-/// they come out in the reader's language and not the model's.
-fn suggestions() -> [String; 6] {
-    [
-        gettext("Summarize this conversation"),
-        gettext("What needs a reply today?"),
-        gettext("Archive newsletters older than a week"),
-        gettext("Set an out-of-office reply for next week"),
-        gettext("Draft a reply to the open conversation"),
-        gettext("Explain this conversation"),
-    ]
-}
 
 /// How long the transcript takes to glide to its end, in milliseconds.
 const SCROLL_MS: u32 = 220;
@@ -63,7 +50,7 @@ pub struct AssistantPane {
     model: gtk::MenuButton,
     model_name: gtk::Label,
     known_model: RefCell<Option<(AiProvider, String, String)>>,
-    model_catalog: RefCell<model_catalog::ModelCache>,
+    model_catalog: RefCell<mailrs_client::assistant::models::ModelCache>,
     files: Rc<files::Files>,
     mcp: Cell<bool>,
     skills: Cell<bool>,
@@ -156,10 +143,7 @@ impl AssistantPane {
             .build();
         suggestion_list.add_css_class("assistant-starters");
         let intro = gtk::Label::builder()
-            .label(gettext(
-                "Ask about your mail, or tell me what to tidy. I can search, summarize, \
-                 sort, draft, and change settings.",
-            ))
+            .label(words::intro())
             .wrap(true)
             .xalign(0.0)
             .css_classes(["dim-label", "assistant-intro"])
@@ -218,17 +202,14 @@ impl AssistantPane {
         chat.append(&input_row);
 
         let setup_button = gtk::Button::builder()
-            .label(gettext("Choose a Model"))
+            .label(words::setup_button())
             .halign(gtk::Align::Center)
             .css_classes(["pill", "suggested-action"])
             .build();
         let setup = adw::StatusPage::builder()
             .icon_name("penguin-mail-sparkle-symbolic")
-            .title(gettext("Set Up the Assistant"))
-            .description(gettext(
-                "Use a local model from LM Studio, Ollama, or any server with OpenAI's \
-                 API. You can also use an Anthropic API key or your Claude subscription.",
-            ))
+            .title(words::setup_title())
+            .description(words::setup_body())
             .child(&setup_button)
             .build();
         setup.add_css_class("compact");
@@ -265,7 +246,7 @@ impl AssistantPane {
             model,
             model_name,
             known_model: RefCell::new(None),
-            model_catalog: RefCell::new(model_catalog::ModelCache::default()),
+            model_catalog: RefCell::new(mailrs_client::assistant::models::ModelCache::default()),
             files: Rc::clone(&files),
             mcp: Cell::new(true),
             skills: Cell::new(true),
@@ -314,22 +295,19 @@ impl AssistantPane {
                 pane.files.choose(&window);
             }
         });
-        let options = suggestions();
-        for (position, index) in [0, 5, 4, 1, 2, 3].into_iter().enumerate() {
-            if position == 0 || position == 3 {
+        let mut shown_group = None;
+        for suggestion in words::suggestions() {
+            if shown_group != Some(suggestion.group) {
+                shown_group = Some(suggestion.group);
                 let heading = gtk::Label::builder()
-                    .label(if position == 0 {
-                        gettext("This conversation")
-                    } else {
-                        gettext("Your mail")
-                    })
+                    .label(words::group_heading(suggestion.group))
                     .xalign(0.0)
                     .margin_top(20)
                     .css_classes(["caption-heading"])
                     .build();
                 suggestion_list.append(&heading);
             }
-            let text = options[index].clone();
+            let (text, starter) = (suggestion.text, suggestion.starter);
             // A suggestion wraps rather than setting the pane's minimum
             // width: the longest one, in Portuguese, is wider than the
             // narrowest window the app allows.
@@ -347,10 +325,10 @@ impl AssistantPane {
             let weak = Rc::downgrade(&pane);
             button.connect_clicked(move |_| {
                 if let Some(pane) = weak.upgrade() {
-                    match index {
-                        0 => (pane.on_analyze)(Analysis::Summarize),
-                        5 => (pane.on_analyze)(Analysis::Explain),
-                        _ => pane.ask(text.clone()),
+                    match starter {
+                        Starter::Summarize => (pane.on_analyze)(Analysis::Summarize),
+                        Starter::Explain => (pane.on_analyze)(Analysis::Explain),
+                        Starter::Ask => pane.ask(text.clone()),
                     }
                 }
             });
@@ -430,7 +408,7 @@ impl AssistantPane {
                 *provider == ai.provider && id == model && ai.provider != AiProvider::ClaudeCode
             })
             .map(|(_, _, name)| name.clone())
-            .unwrap_or_else(|| controls::model_label(ai.provider, model));
+            .unwrap_or_else(|| words::model_label(ai.provider, model));
         self.model_name.set_label(&subtitle);
         self.model.set_tooltip_text(Some(&subtitle));
         crate::ui::describe(&self.model, &gettext("Choose a Model"), &subtitle);
@@ -467,7 +445,7 @@ impl AssistantPane {
         let buffer = self.input.buffer();
         let (start, end) = buffer.bounds();
         let text = buffer.text(&start, &end, false);
-        if let Some(question) = question_to_send(&text, self.running.get()) {
+        if let Some(question) = words::question_to_send(&text, self.running.get()) {
             buffer.set_text("");
             let (text, shown, picked) = self.files.take(&question);
             self.ask_shown(text, shown, picked);
@@ -510,10 +488,10 @@ impl AssistantPane {
         self.reset();
         let settings = (self.settings)();
         if context.truncated {
-            self.note(&gettext("Some conversation text was left out because it is too long. This answer covers only the included text."), false);
+            self.note(&words::truncated_note(), false);
         }
         if !settings.ai.analysis_tools {
-            self.note(&gettext("Tools are off for this conversation and its follow-up questions. Choose New Chat to use tools again."), false);
+            self.note(&words::tools_off_note(), false);
         }
         let question = self.chat.borrow_mut().analyze(
             settings,
@@ -731,6 +709,11 @@ impl AssistantPane {
         }
     }
 
+    /// Whether Stop was pressed on the turn still running.
+    pub fn stopped(&self) -> bool {
+        self.running.get() && self.stop.borrow().is_none()
+    }
+
     /// Asks the user to approve an action. Resolves to their answer.
     pub async fn confirm(&self, question: &str) -> bool {
         self.decide(question, false).await != Verdict::Deny
@@ -819,11 +802,7 @@ impl AssistantPane {
         buttons.set_visible(false);
         card.append(
             &gtk::Label::builder()
-                .label(match verdict {
-                    Verdict::Once => gettext("Allowed"),
-                    Verdict::Always => gettext("Always allowed"),
-                    Verdict::Deny => gettext("Not allowed"),
-                })
+                .label(words::approval_answer(verdict))
                 .xalign(0.0)
                 .css_classes(["dim-label", "caption"])
                 .margin_start(12)
@@ -896,18 +875,11 @@ fn enter_sends(key: gdk::Key, modifiers: gdk::ModifierType) -> bool {
     ) && !modifiers.intersects(gdk::ModifierType::SHIFT_MASK | gdk::ModifierType::ALT_MASK)
 }
 
-/// What a send asks: the box's text, trimmed, unless it is blank or a turn
-/// is still running, when the text stays in the box.
-fn question_to_send(text: &str, running: bool) -> Option<String> {
-    let question = text.trim();
-    (!running && !question.is_empty()).then(|| question.to_string())
-}
-
 /// The question box and the text view inside it. The box grows with the
 /// question up to [`QUESTION_LINES`] and then scrolls. A text view has no
 /// placeholder of its own, so a dim label sits over it while it is empty.
 fn question_box() -> (gtk::Overlay, gtk::TextView) {
-    let placeholder = gettext("Ask Penguin Mail…");
+    let placeholder = words::placeholder();
     let input = gtk::TextView::builder()
         .wrap_mode(gtk::WrapMode::WordChar)
         .accepts_tab(false)
@@ -1394,7 +1366,7 @@ impl Status {
 mod tests {
     use gtk::gdk::{Key, ModifierType};
 
-    use super::{enter_sends, question_to_send};
+    use super::enter_sends;
 
     #[test]
     fn enter_sends_the_question_and_shift_enter_starts_a_line() {
@@ -1405,16 +1377,6 @@ mod tests {
         assert!(enter_sends(Key::Return, ModifierType::CONTROL_MASK));
         assert!(!enter_sends(Key::Return, ModifierType::SHIFT_MASK));
         assert!(!enter_sends(Key::KP_Enter, ModifierType::SHIFT_MASK));
-    }
-
-    #[test]
-    fn enter_during_a_run_keeps_the_question_in_the_box() {
-        assert_eq!(question_to_send("Archive them, (all) please", true), None);
-        assert_eq!(
-            question_to_send("  Archive them, (all) please\n", false).as_deref(),
-            Some("Archive them, (all) please")
-        );
-        assert_eq!(question_to_send(" \n ", false), None);
     }
 
     #[test]

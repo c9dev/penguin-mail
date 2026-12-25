@@ -6,7 +6,8 @@ use std::time::Duration;
 
 use gtk::prelude::*;
 
-use super::{MENU_SCRIPT, PATCH_SCRIPT, WebView};
+use super::{PATCH_SCRIPT, WebView};
+use mailrs_client::open_thread::scripts::MENU as MENU_SCRIPT;
 
 async fn evaluate(page: &WebView, script: &str) -> String {
     let answer = Rc::new(RefCell::new(None));

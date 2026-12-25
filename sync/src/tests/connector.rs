@@ -2641,3 +2641,45 @@ async fn signing_an_app_password_account_in_again_through_the_setup_asks_only_fo
     assert!(url.contains("client_id=cid"), "{url}");
     assert!(!url.contains("setup-cid"), "{url}");
 }
+
+/// A token store whose keychain says no, as a Deny click does.
+struct RefusingTokens;
+
+impl mailrs_gmail::TokenStore for RefusingTokens {
+    fn load(&self, _: &str) -> Result<Option<String>, mailrs_gmail::GmailError> {
+        Err(mailrs_gmail::GmailError::KeyringRefused)
+    }
+    fn save(&self, _: &str, _: &str) -> Result<(), mailrs_gmail::GmailError> {
+        Ok(())
+    }
+    fn delete(&self, _: &str) -> Result<(), mailrs_gmail::GmailError> {
+        Ok(())
+    }
+}
+
+#[tokio::test]
+async fn a_refused_password_needs_a_sign_in() {
+    let (db, _dir) = store().await;
+    let dana = imap_account(&db).await;
+    let reach = connector(&db, both_clients());
+    reach.secrets.passwords.save(dana.id, "secret").unwrap();
+    let crate::passwords::Passwords::Memory(memory) = &*reach.secrets.passwords else {
+        panic!("the test secrets live in memory");
+    };
+    memory.refuse_loads();
+    let connected = reach.connect(&dana).await.unwrap();
+    assert!(
+        matches!(connected, Connected::NeedsSignIn(Lacks::Secret)),
+        "a refusal asks for a new sign-in and is not an error to retry"
+    );
+}
+
+#[tokio::test]
+async fn a_refused_google_token_needs_a_sign_in() {
+    let (db, _dir) = store().await;
+    let me = gmail_account(&db).await;
+    let mut reach = connector(&db, both_clients());
+    reach.secrets.google = Arc::new(RefusingTokens);
+    let connected = reach.connect(&me).await.unwrap();
+    assert!(matches!(connected, Connected::NeedsSignIn(Lacks::Secret)));
+}

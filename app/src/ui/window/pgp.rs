@@ -14,7 +14,6 @@ use super::thread::Ports;
 use crate::ui::conversation::ConversationView;
 use mailrs_client::protection::run::{Answer, Claimed, Desk, Effects, Engines, Installed};
 use mailrs_client::protection::{Engine, Read};
-use mailrs_client::{pgp, smime};
 
 impl MainWindow {
     /// Starts the engine on the message `view` shows, without holding up
@@ -35,10 +34,7 @@ impl MainWindow {
 
 impl Desk for Ports {
     fn installed(&self) -> Installed {
-        Installed {
-            pgp: self.core.has_gpg(),
-            smime: self.core.has_gpgsm(),
-        }
+        self.reads.installed()
     }
 
     fn claim(&self, installed: Installed) -> Vec<Claimed> {
@@ -56,19 +52,7 @@ impl Effects for Ports {
         if let Some(raw) = self.view.find(|open| open.raw_of(&message_id)) {
             return Box::pin(async move { Ok(raw) });
         }
-        Box::pin(async move {
-            let sync = self
-                .core
-                .account(account_id)
-                .ok_or_else(|| "the account has stopped syncing".to_string())?;
-            self.core
-                .call_for(
-                    account_id,
-                    async move { sync.raw_message(&message_id).await },
-                )
-                .await
-                .map_err(|err| err.to_string())
-        })
+        self.reads.raw_message(account_id, message_id)
     }
 
     fn ask(
@@ -77,29 +61,11 @@ impl Effects for Ports {
         raw: Arc<Vec<u8>>,
         body: MessageBody,
     ) -> Answer<'_, Result<Read, String>> {
-        Box::pin(async move {
-            match opening {
-                Engine::Pgp(opening) => {
-                    self.core
-                        .gpg(move |pgp| Ok(pgp::read(pgp, opening, &raw, &body)))
-                        .await
-                }
-                Engine::Smime(opening) => {
-                    self.core
-                        .gpgsm(move |smime| Ok(smime::read(smime, opening, &raw, &body)))
-                        .await
-                }
-            }
-            .map_err(|err| err.to_string())
-        })
+        self.reads.ask_engine(opening, raw, body)
     }
 
     fn remembered(&self, opening: Engine, account_id: AccountId, message_id: &str) -> Option<Read> {
-        let keyring = self.core.keyring_stamp(opening);
-        self.core
-            .verdicts
-            .borrow()
-            .get(account_id, message_id, keyring)
+        self.reads.remembered(opening, account_id, message_id)
     }
 
     fn remember(&self, opening: Engine, account_id: AccountId, message_id: String, read: &Read) {
@@ -108,11 +74,7 @@ impl Effects for Ports {
         if self.view.find(|open| open.raw_of(&message_id)).is_some() {
             return;
         }
-        let keyring = self.core.keyring_stamp(opening);
-        self.core
-            .verdicts
-            .borrow_mut()
-            .keep(account_id, message_id, keyring, read);
+        self.reads.remember(opening, account_id, message_id, read);
     }
 
     /// Hands what the engine said to the thread run, which decides what

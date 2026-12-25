@@ -5,7 +5,6 @@
 
 use std::rc::Rc;
 
-use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{AccountId, Address, ChangeEvent};
 use mailrs_sync::{MailAction, Outcome};
 
@@ -62,9 +61,6 @@ pub enum Notice<'a> {
     /// How full an account's server is changed.
     StorageChanged,
     Toast(String),
-    /// A rule change that waited for the server was refused; the server's
-    /// words.
-    RuleRefused(String),
 }
 
 impl MainWindow {
@@ -103,10 +99,6 @@ impl MainWindow {
             Notice::OutboxChanged => self.scheduled_changed(),
             Notice::StorageChanged => self.rebuild_storage_banners(),
             Notice::Toast(text) => self.toast(&text),
-            Notice::RuleRefused(words) => self.toast(&fill(
-                &gettext("A rule that waited was refused: {reason}"),
-                &[("reason", &words)],
-            )),
         }
     }
 }

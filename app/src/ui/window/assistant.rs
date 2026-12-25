@@ -13,16 +13,15 @@ use mailrs_sync::{MailAction, Outcome, View};
 use serde_json::Value;
 
 use super::MainWindow;
-use super::aftermath::Cause;
 use crate::app::Signature;
 use crate::ui::unsubscribe;
-use crate::unsubscribe_page::PageBrowser;
 use mailrs_client::assistant::run::{
     Answer, Background, Desk, Effects, OnScreen, OpenConversation, Permission, Tools,
 };
 use mailrs_client::compose::{Draft, SendWhen};
 use mailrs_client::core::RunningEngine;
 use mailrs_client::permission::Occasion;
+use mailrs_client::press::aftermath::Cause;
 use mailrs_client::protection::{Held, Standard};
 use mailrs_client::settings::{Change, Settings};
 use mailrs_client::unsubscribe::{ListLine, RequestSent, Way};
@@ -173,7 +172,7 @@ impl Effects for Ports {
     }
 
     fn page_browser(&self) -> Rc<dyn Browser> {
-        Rc::new(PageBrowser::new())
+        Rc::new(crate::unsubscribe_page::page_browser())
     }
 
     fn page_adviser(&self) -> Option<Box<dyn Adviser>> {
@@ -249,6 +248,10 @@ impl Effects for Ports {
 
     fn queue_changed(&self) {
         self.0.scheduled_changed();
+    }
+
+    fn stopped(&self) -> bool {
+        self.0.assistant.stopped()
     }
 
     fn undone(&self, outcome: &Outcome) {

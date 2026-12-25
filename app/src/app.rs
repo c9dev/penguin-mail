@@ -14,20 +14,23 @@ use gtk::{gio, glib};
 #[cfg(not(windows))]
 use ksni::TrayMethods;
 use mailrs_domain::translate::{fill, gettext};
-use mailrs_domain::{Account, AccountId, Address, ChangeEvent, Label, Provider};
-use mailrs_store::{accounts, labels, messages};
+use mailrs_domain::{Account, AccountId, ChangeEvent, Label};
+use mailrs_store::{accounts, labels};
 use mailrs_sync::{History, MovedFrom};
 
-use crate::app::announce::announced;
 use crate::tray::{AccountUnread, MailTray, TrayCommand};
 use crate::ui::autocomplete::Contacts;
 use crate::ui::composer::spell;
-use crate::ui::window::{MainWindow, Notice, Reveal};
+use crate::ui::window::{MainWindow, Notice};
+use mailrs_client::calendar::keeper::{self, CoreSource, Hears, Keeper};
 use mailrs_client::compose::Identity;
+use mailrs_client::contacts::keeper as contacts_keeper;
 use mailrs_client::core::Core;
-use mailrs_client::notify;
+use mailrs_client::listing::on_screen::Reveal;
+use mailrs_client::notify::{self, run::Carry};
 use mailrs_client::permission::{Occasion, Permission};
 use mailrs_client::settings::{Change, ColorScheme, Effect, Effects, Settings, TopBarIcon};
+use mailrs_client::tasks::reminding::TaskReminders;
 use mailrs_client::unread::{Ask, Counted, Counter, Unread};
 use mailrs_sync::mailbox::Counts;
 
@@ -37,8 +40,8 @@ const BLOCK_REMOTE_RULES: &str = r#"[
   {"trigger": {"url-filter": "^ftp:"}, "action": {"type": "block"}}
 ]"#;
 
-mod announce;
 mod automatic;
+mod gtk_desk;
 mod calendar_file;
 mod composing;
 mod dictionaries;
@@ -48,7 +51,7 @@ mod mail_file;
 mod notifications;
 mod reminders;
 mod sending;
-pub(crate) use sending::Storing;
+pub(crate) use sending::GlibClock;
 mod storage;
 mod task_reminders;
 mod tray_feed;
@@ -63,7 +66,7 @@ type AppAction = Box<dyn Fn(&Rc<App>)>;
 
 type CalendarFile = (
     PathBuf,
-    Option<(Option<std::time::SystemTime>, u64)>,
+    Option<mailrs_client::calendar_file::Stamp>,
     glib::WeakRef<adw::Window>,
 );
 
@@ -111,10 +114,10 @@ pub struct App {
     chosen: async_channel::Sender<notify::Request>,
     /// The new-mail notifications posted this run, by token, so a click
     /// acts only on mail this copy announced.
-    issued: RefCell<notify::Issued>,
+    announcer: notify::run::Announcer<gtk_desk::GtkDesk>,
     notifications: notifications::Notifications,
     /// The message actions new mail started, waiting for their turn.
-    automatic: automatic::Queue,
+    automatic: automatic::Automatic,
     skip_first_window: Cell<bool>,
     filter_requested: Cell<bool>,
     /// Main window plus open composers.
@@ -123,6 +126,8 @@ pub struct App {
     /// be let go of when that window closes, or the window and the
     /// engine behind its Preview live on, hidden, as long as the app.
     composers: RefCell<Vec<Rc<crate::ui::composer::Composer>>>,
+    /// The drafts being opened or open in a composer.
+    pub(crate) editing: mailrs_client::drafts::editing::Editing<crate::ui::composer::Composer>,
     shed_generation: Cell<u64>,
     /// A message requested on the command line, opened on first activation.
     pending_compose: RefCell<Option<String>>,
@@ -156,29 +161,26 @@ pub struct App {
     /// list reloads only after new mail arrives.
     contacts: Contacts,
     pub(crate) contacts_stale: Cell<bool>,
-    /// The People API is off in the person's Google project: the service
-    /// and the address that turns it on, until a read works again.
-    pub contacts_api_off: RefCell<Option<(String, String)>>,
+    /// Reads the address books and remembers that the People API is off in
+    /// the person's Google project, until a read works again. Made on first
+    /// use over this app's window.
+    contacts_keeper: RefCell<Option<Rc<contacts_keeper::Keeper<ContactsEars>>>>,
     /// Whether the Contacts space shows, which answers that with its own
     /// banner in place of a dialog.
     pub contacts_visible: Cell<bool>,
     /// Whether the Tasks space shows, which the window's room follows as it
     /// does Contacts'.
     pub tasks_visible: Cell<bool>,
-    /// The person heard this run that the Calendar API is off in their
-    /// own project. A read that works clears it, so a later switch-off
-    /// is told again.
-    calendar_api_off_told: Cell<bool>,
+    /// Keeps the calendar copy fresh; it tells the person once that the
+    /// Calendar API is off in their own project.
+    calendars: RefCell<Option<Rc<Keeper>>>,
     /// Contact photos, read from disk as rows and conversations ask. The
     /// files on disk are known whenever the suggestions load.
     photos: Rc<crate::photos::ContactPhotos>,
     /// Sender logos, by domain, shown where a contact has no photo.
     logos: Rc<crate::logos::Logos>,
-    /// Messages waiting out the Undo Send delay.
-    pending_sends: Cell<usize>,
-    /// Messages whose bytes are being built or written to the outbox, which
-    /// a quit waits for.
-    storing: Cell<usize>,
+    /// Sending: the Undo Send delay, Send Later and the outbox loop.
+    sending: Rc<mailrs_client::sending::Sending>,
     /// Quit has begun: the windows are hidden and what waits is going out.
     quitting: Cell<bool>,
     /// A quit is waiting on the question about an open message or form.
@@ -189,14 +191,14 @@ pub struct App {
     dictionaries: dictionaries::Shared<spell::Dictionaries>,
     /// Which languages a dictionary is installed for, read once.
     installed_dictionaries: RefCell<Option<Vec<String>>>,
-    scheduler_running: Cell<bool>,
     /// How full each account's server said it was, read hourly.
     storage: Rc<storage::ServerSpace<storage::CoreStorage>>,
     /// The timer for the next event reminder check. Each check replaces
     /// it with one set for the next reminder due, at most a minute away.
     reminder_wake: RefCell<Option<glib::SourceId>>,
-    /// A reminder check is reading or posting; another waits for it.
-    reminders_running: Cell<bool>,
+    /// The event reminder checks: one runs at a time.
+    reminders: Rc<reminders::GtkReminders>,
+    task_reminders: task_reminders::GtkTaskReminders,
     /// Finds and installs newer releases. None in the demo and in a cargo
     /// build, which never update.
     updater: Option<Rc<crate::update::Updater>>,
@@ -208,9 +210,6 @@ pub struct App {
     _hold: gio::ApplicationHoldGuard,
 }
 
-/// The longest a quit waits for the messages it sends on the way out.
-const QUIT_WAIT: std::time::Duration = std::time::Duration::from_secs(15);
-
 impl App {
     pub fn new(
         gio_app: &gio::Application,
@@ -219,20 +218,21 @@ impl App {
         compose: Option<String>,
         file: Option<crate::NamedFile>,
     ) -> Rc<App> {
+        // GDK knows every key name, and the recorder lets a person record any
+        // of them, so a saved shortcut on a key the table does not list
+        // (KP_Add, a letter with an accent) keeps working.
+        mailrs_client::shortcuts::names::use_toolkit(mailrs_client::shortcuts::names::Toolkit {
+            known: |name| gtk::gdk::Key::from_name(name).is_some(),
+            char_of: |name| gtk::gdk::Key::from_name(name).and_then(|key| key.to_unicode()),
+        });
         let (chosen, picked) = async_channel::unbounded();
         let (mcp_requests, mcp_calls) = async_channel::unbounded();
         let core_demo = core.demo;
         // Demo mode must not change the real preferences.
-        let demo_settings = core
-            .demo_folder()
-            .filter(|_| std::env::var_os("MAILRS_SETTINGS").is_none());
-        let settings_path = if let Some(folder) = demo_settings {
-            folder.join("settings.toml")
-        } else {
-            Settings::default_path()
-        };
+        let settings_path = Settings::path_for(core.demo_folder());
         let opened = Settings::open(&settings_path);
         let counted_by = Rc::clone(&core);
+        let desk_core = Rc::clone(&core);
         let logos = Rc::new(crate::logos::Logos::new(
             mailrs_client::core::logo_dir(core.demo_folder()),
             Rc::clone(&core),
@@ -242,7 +242,8 @@ impl App {
         let app_id = gio_app
             .application_id()
             .map_or_else(|| crate::APP_ID.to_string(), |id| id.to_string());
-        let app = Rc::new(App {
+        let app = Rc::new_cyclic(|weak| App {
+            sending: App::new_sending(&core, weak),
             gio: gio_app.clone(),
             core,
             window: RefCell::new(None),
@@ -262,13 +263,17 @@ impl App {
             tray: Arc::new(Mutex::new(None)),
             tray_unread: tokio::sync::watch::Sender::new((0, Vec::new())),
             chosen,
-            issued: RefCell::default(),
+            announcer: notify::run::Announcer::new(gtk_desk::GtkDesk::new(weak.clone(), Rc::clone(&desk_core))),
             notifications: notifications::Notifications::new(gio_app, core_demo),
-            automatic: automatic::Queue::default(),
+            automatic: mailrs_client::message_actions::new_mail::NewMail::new(
+                Rc::clone(&desk_core),
+                automatic::GtkHost::new(weak.clone()),
+            ),
             skip_first_window: Cell::new(background),
             filter_requested: Cell::new(false),
             open_windows: Cell::new(0),
             composers: RefCell::new(Vec::new()),
+            editing: Default::default(),
             shed_generation: Cell::new(0),
             pending_compose: RefCell::new(compose),
             pending_file: RefCell::new(file),
@@ -290,29 +295,29 @@ impl App {
             settings_broken: RefCell::new(opened.broken),
             contacts: Rc::new(RefCell::new(Rc::new(Vec::new()))),
             contacts_stale: Cell::new(true),
-            contacts_api_off: RefCell::new(None),
+            contacts_keeper: RefCell::new(None),
             contacts_visible: Cell::new(false),
             tasks_visible: Cell::new(false),
-            calendar_api_off_told: Cell::new(false),
+            calendars: RefCell::new(None),
             photos: Rc::new(crate::photos::ContactPhotos::new()),
             logos,
-            pending_sends: Cell::new(0),
-            storing: Cell::new(0),
             quitting: Cell::new(false),
             asking_to_quit: Cell::new(false),
             dictionaries: dictionaries::Shared::default(),
             installed_dictionaries: RefCell::new(None),
-            scheduler_running: Cell::new(false),
             storage,
             reminder_wake: RefCell::new(None),
-            reminders_running: Cell::new(false),
+            reminders: App::new_reminders(&desk_core, weak),
+            task_reminders: TaskReminders::new(
+                Rc::clone(&desk_core),
+                task_reminders::GtkTaskPoster(weak.clone()),
+            ),
             updater: crate::update::Updater::for_this_copy(core_demo).map(Rc::new),
             mcp_socket: RefCell::new(None),
             mcp_requests,
             _hold: gio_app.hold(),
         });
-        mailrs_client::locale_time::set_week_start_setting(app.settings.borrow().week_start);
-        crate::clock_format::set_preference(app.settings.borrow().calendar_clock);
+        mailrs_client::settings::carry::calendar_words(&app.settings.borrow());
         app.install_actions();
         // The demo shares the cache folder with the real app, which may
         // have a program at work on a file in it.
@@ -330,6 +335,12 @@ impl App {
         let weak = Rc::downgrade(&app);
         gio_app.connect_shutdown(move |_| {
             let Some(app) = weak.upgrade() else { return };
+            // `App::quit` sends what waits out its Undo delay before it
+            // gets here. A way out that went around it still does, or the
+            // timer that would send it ends with the process.
+            if app.sending_held() {
+                glib::MainContext::default().block_on(app.sending.flush_for_quit());
+            }
             if let Some(window) = app.window() {
                 window.calendar.commit_all_now();
             }
@@ -546,8 +557,7 @@ impl App {
             self.dress_tray();
         }
         if effects.has(Effect::Calendar) {
-            mailrs_client::locale_time::set_week_start_setting(self.settings.borrow().week_start);
-            crate::clock_format::set_preference(self.settings.borrow().calendar_clock);
+            mailrs_client::settings::carry::calendar_words(&self.settings.borrow());
         }
         if !effects.is_empty() {
             self.tell_window(Notice::SettingsChanged(effects));
@@ -633,15 +643,8 @@ impl App {
         window.present();
         window.run_demo_script();
         if let Some(aside) = self.settings_broken.borrow_mut().take() {
-            let name = aside
-                .file_name()
-                .map(|n| n.to_string_lossy().into_owned())
-                .unwrap_or_default();
-            window.notice(Notice::Toast(fill(
-                &gettext(
-                    "Your preferences could not be read, so Penguin Mail started from the defaults. The old file is kept as {file}.",
-                ),
-                &[("file", &name)],
+            window.notice(Notice::Toast(mailrs_client::notices::settings_broken(
+                &aside,
             )));
         }
         window
@@ -802,7 +805,7 @@ impl App {
             if app.shed_generation.get() != generation || app.open_windows.get() > 0 {
                 return;
             }
-            if app.core.busy() || app.pending_sends.get() > 0 {
+            if app.core.busy() || app.sending_held() {
                 app.shed_after(generation, 10);
                 return;
             }
@@ -842,58 +845,27 @@ impl App {
             .unwrap_or_default()
     }
 
-    /// The address and display name mail from this account is sent as.
-    fn identity(&self, account_id: AccountId) -> Address {
-        self.identities()
-            .into_iter()
-            .find(|identity| identity.account_id == account_id)
-            .map(|identity| identity.address)
-            .unwrap_or_else(|| Address {
-                name: None,
-                email: self.account_email(account_id),
-            })
+    /// What starting a message reads of this app: the core, the settings,
+    /// the accounts in sidebar order and their display names.
+    pub(crate) fn outgoing<T>(
+        &self,
+        read: impl FnOnce(&mailrs_client::compose::outgoing::Outgoing) -> T,
+    ) -> T {
+        let accounts = self.accounts();
+        let settings = self.settings.borrow();
+        let names = |id: AccountId| self.names.borrow().get(&id).cloned();
+        read(&mailrs_client::compose::outgoing::Outgoing {
+            core: &self.core,
+            settings: &settings,
+            accounts: &accounts,
+            names: &names,
+        })
     }
 
     /// Every address every account may send from, accounts in sidebar order
     /// and each account's own address first.
     pub fn identities(&self) -> Vec<Identity> {
-        let settings = self.settings.borrow();
-        // A calendar account sends nothing, so it has no place in From.
-        let accounts = self.mail_accounts();
-        let emails: Vec<&str> = accounts.iter().map(|a| a.email.as_str()).collect();
-        let mut identities = Vec::new();
-        for email in settings.ordered(&emails) {
-            let Some(account) = accounts.iter().find(|a| a.email == email) else {
-                continue;
-            };
-            for sender in settings.senders(email) {
-                let name = sender.name.clone().or_else(|| {
-                    // Gmail gives no name for an alias it has none for; the
-                    // account's own name is the right stand-in.
-                    sender
-                        .email
-                        .eq_ignore_ascii_case(email)
-                        .then(|| self.names.borrow().get(&account.id).cloned())
-                        .flatten()
-                });
-                identities.push(Identity {
-                    suffixes: sender.suffixes,
-                    account_id: account.id,
-                    account_email: email.to_string(),
-                    signature: settings.signature_for(email, &sender.email).to_string(),
-                    address: Address {
-                        name,
-                        email: sender.email.clone(),
-                    },
-                    default: sender.default,
-                    masks: self
-                        .core
-                        .account(account.id)
-                        .is_some_and(|sync| sync.services().offers().masked_email),
-                });
-            }
-        }
-        identities
+        self.outgoing(|outgoing| outgoing.identities())
     }
 
     /// Every address one account sends as, to tell its own messages apart.
@@ -901,31 +873,6 @@ impl App {
         let account = self.account_email(account_id);
         let senders = self.settings.borrow().senders(&account);
         senders.into_iter().map(|s| s.email).collect()
-    }
-
-    /// The addresses one account sends as, for picking a reply's sender.
-    pub fn my_addresses(
-        &self,
-        account_id: AccountId,
-        original: &mailrs_domain::MessageMeta,
-        delivered_to: &[String],
-    ) -> Vec<Address> {
-        let account = self.account_email(account_id);
-        let mut senders = self.settings.borrow().senders(&account);
-        for sender in &mut senders {
-            if sender.name.is_none() && sender.email.eq_ignore_ascii_case(&account) {
-                sender.name = self.names.borrow().get(&account_id).cloned();
-            }
-        }
-        let mail = self
-            .core
-            .account(account_id)
-            .map(|sync| sync.services().mail.clone());
-        let masked = |email: &str| {
-            mail.as_ref()
-                .is_some_and(|mail| mail.is_masked(email) == Some(true))
-        };
-        mailrs_client::compose::reply_addresses(&senders, original, delivered_to, masked)
     }
 
     /// The dictionaries a composer for `account_id` should check against.
@@ -978,52 +925,20 @@ impl App {
         cache.get_or_insert_with(spell::installed_languages).clone()
     }
 
-    /// Asks Gmail which addresses each of `accounts` may send as and keeps
-    /// the answer, skipping an account asked within the day and one whose
-    /// server keeps no send-as addresses. Composers open on what was
-    /// stored last time, so this never holds a window up.
+    /// Reads the send-as addresses of each of `accounts` that is due.
     fn refresh_send_as(self: &Rc<Self>, accounts: &[Account]) {
-        let now = mailrs_sync::now_millis();
         for account in accounts {
-            if !mailrs_client::offered::reads_send_as(account) {
-                continue;
-            }
-            if !self.settings_with(|s| s.send_as_due(&account.email, now)) {
-                continue;
-            }
-            if self.core.account(account.id).is_none() {
-                continue;
-            }
-            let settings = self.core.gmail_settings();
-            let (this, email, id) = (Rc::clone(self), account.email.clone(), account.id);
+            let (this, account) = (Rc::clone(self), account.clone());
             glib::spawn_future_local(async move {
-                let Ok(addresses) = this
-                    .core
-                    .call(async move { settings.send_as(id).await })
-                    .await
-                else {
-                    return;
-                };
-                let addresses: Vec<mailrs_client::compose::SendAsAddress> = addresses
-                    .into_iter()
-                    .map(|a| mailrs_client::compose::SendAsAddress {
-                        email: a.email,
-                        name: a.name,
-                        signature: a.signature,
-                        default: a.default,
-                        ..Default::default()
-                    })
-                    .collect();
-                if addresses.is_empty() {
-                    return;
-                }
-                this.change_settings(Change::SendAsAddresses {
-                    account: email.clone(),
-                    addresses,
-                    at: mailrs_sync::now_millis(),
-                });
-                if let Some(name) = this.settings_with(|s| s.display_name(&email)) {
-                    this.names.borrow_mut().insert(id, name);
+                if mailrs_client::add_account::added::refresh_send_as(
+                    &this.core,
+                    &AppSettings(&this),
+                    &account,
+                )
+                .await
+                    && let Some(name) = this.settings_with(|s| s.display_name(&account.email))
+                {
+                    this.names.borrow_mut().insert(account.id, name);
                 }
             });
         }
@@ -1037,10 +952,13 @@ impl App {
         if self.account(account.id).is_none() {
             return;
         }
-        self.change_settings(Change::SignedInAgain {
-            account: account.email.clone(),
-        });
+        mailrs_client::add_account::added::signed_in(&AppSettings(self), account);
         self.refresh_send_as(std::slice::from_ref(account));
+    }
+
+    /// Counts something a quit waits for, until the answer drops.
+    pub(crate) fn storing(&self) -> mailrs_client::sending::Busy {
+        self.sending.storing()
     }
 
     /// Every account in the order chosen in Preferences or the sidebar.
@@ -1120,7 +1038,6 @@ impl App {
                 let mut out: Vec<(Account, Vec<Label>)> = Vec::new();
                 let mut order = HashMap::new();
                 let mut hidden = HashMap::new();
-                let mut through_browser = HashSet::new();
                 let mut microsoft_owners = HashMap::new();
                 for account in accounts::list_accounts(c)? {
                     if let Some(owner) = accounts::microsoft_owner(c, account.id)? {
@@ -1129,16 +1046,11 @@ impl App {
                     let account_labels = labels::list_labels(c, account.id)?;
                     order.insert(account.id, labels::positions(c, account.id)?);
                     hidden.insert(account.id, labels::hidden_ids(c, account.id)?);
-                    if account.provider == Provider::Jmap
-                        && mailrs_store::jmap::load(c, account.id)?
-                            .is_some_and(|saved| saved.auth == mailrs_store::jmap::JmapAuth::OAuth)
-                    {
-                        through_browser.insert(account.id);
-                    }
                     out.push((account, account_labels));
                 }
                 let consent = accounts::all_consent(c)?;
-                let google_sign_ins = accounts::google_sign_ins(c)?;
+                let facts = mailrs_client::account_status::read_facts(c)?;
+                let (google_sign_ins, through_browser) = (facts.google, facts.through_browser);
                 Ok((
                     out,
                     (order, hidden),
@@ -1181,8 +1093,8 @@ impl App {
         Ok(loaded)
     }
 
-    /// Whether `account_id` is a JMAP account that signed in through the
-    /// browser, as `reload_accounts` last read it.
+    /// Whether `account_id` signs in again in the browser, which the Sign
+    /// In notice says, as `reload_accounts` last read it.
     pub fn signs_in_through_browser(&self, account_id: AccountId) -> bool {
         self.through_browser.borrow().contains(&account_id)
     }
@@ -1379,12 +1291,8 @@ impl App {
     /// Deletes one account's contacts and photos from this computer and
     /// leaves the other accounts' alone. Turning its contacts off does this.
     fn forget_contacts(self: &Rc<Self>, email: &str) {
-        let Some(account_id) = self
-            .accounts
-            .borrow()
-            .iter()
-            .find(|a| a.email.eq_ignore_ascii_case(email))
-            .map(|a| a.id)
+        let Some(account_id) =
+            mailrs_client::settings::carry::account_of(&self.accounts.borrow(), email)
         else {
             return;
         };
@@ -1409,73 +1317,28 @@ impl App {
     /// this is safe to call on a timer. With `ask`, a missing permission
     /// puts the Grant Access dialog on screen instead of a log line.
     pub fn refresh_contacts(self: &Rc<Self>, ask: bool) {
-        let accounts: Vec<AccountId> = {
-            let settings = self.settings.borrow();
-            self.accounts
-                .borrow()
-                .iter()
-                .filter(|a| settings.reads_contacts(&a.email))
-                .map(|a| a.id)
-                .collect()
-        };
+        let accounts: Vec<AccountId> = mailrs_client::settings::carry::reading(
+            &self.settings.borrow(),
+            &self.accounts.borrow(),
+        );
         if accounts.is_empty() {
             return;
         }
-        let this = Rc::clone(self);
+        let (this, keeper) = (Rc::clone(self), self.contacts_keeper());
         glib::spawn_future_local(async move {
-            let book = this.core.contacts();
-            let now = mailrs_sync::now_millis();
-            let read = {
-                let accounts = accounts.clone();
-                this.core
-                    .call(async move { book.refresh_stale(&accounts, now).await })
-                    .await
-            };
-            match read {
-                Ok(refreshed) => {
-                    // Each account Google refused asks for itself, so the
-                    // person grants the one they just switched on.
-                    if let (true, Some(window)) = (ask, this.window()) {
-                        for account_id in &refreshed.needs_permission {
-                            window.ask_permission(
-                                *account_id,
-                                Permission::Contacts,
-                                Occasion::Needed,
-                            );
-                        }
-                    }
-                    if this.contacts_api_off.borrow_mut().take().is_some() {
-                        this.tell_window(Notice::ContactsLoaded);
-                    }
-                    this.contacts_added();
-                    if refreshed.contacts == 0 && refreshed.photos == 0 {
-                        return;
-                    }
-                    tracing::info!(
-                        contacts = refreshed.contacts,
-                        photos = refreshed.photos,
-                        "read the address book"
-                    );
-                }
-                Err(err) => {
-                    // A People API switched off in the Google Cloud project
-                    // refuses before Google can ask for the permission, so
-                    // the person has to hear what to turn on.
-                    if let Some((service, url)) = api_off(&err) {
-                        // Contacts says so in a banner of its own.
-                        if ask && !this.contacts_visible.get() {
-                            this.tell_window(Notice::ApiOff {
-                                service: &service,
-                                enable_url: &url,
-                            });
-                        }
-                        *this.contacts_api_off.borrow_mut() = Some((service, url));
-                        this.tell_window(Notice::ContactsLoaded);
-                    }
-                    tracing::warn!(error = %err, "could not read the address book");
-                }
-            }
+            let books = mailrs_client::settings::carry::CoreBooks(&this.core);
+            keeper.read(&books, &accounts, ask).await;
         });
+    }
+
+    /// The address book keeper, made on first use over this app's window.
+    pub fn contacts_keeper(self: &Rc<Self>) -> Rc<contacts_keeper::Keeper<ContactsEars>> {
+        let mut slot = self.contacts_keeper.borrow_mut();
+        Rc::clone(slot.get_or_insert_with(|| {
+            Rc::new(contacts_keeper::Keeper::new(ContactsEars(Rc::downgrade(
+                self,
+            ))))
+        }))
     }
 
     /// Reads the address books at startup and every hour after that.
@@ -1492,41 +1355,23 @@ impl App {
         });
     }
 
+    /// The calendar keeper, made on first use over this app's window.
+    fn calendar_keeper(self: &Rc<Self>) -> Rc<Keeper> {
+        let mut slot = self.calendars.borrow_mut();
+        Rc::clone(slot.get_or_insert_with(|| {
+            Rc::new(Keeper::new(
+                Rc::new(CoreSource(Rc::clone(&self.core))),
+                Rc::new(CalendarEars(Rc::downgrade(self))),
+            ))
+        }))
+    }
+
     /// Sends one account's queued calendar changes now rather than at
     /// the next tick, then reloads the calendar so pending marks clear.
     /// Offline, the queue waits for the network to return.
     pub fn push_calendar(self: &Rc<Self>, account_id: AccountId) {
-        if !self.core.network() {
-            return;
-        }
-        let this = Rc::clone(self);
-        glib::spawn_future_local(async move {
-            let copy = this.core.calendar_copy();
-            let sent = this
-                .core
-                .call(async move {
-                    Ok::<_, mailrs_sync::SyncError>(copy.send_reporting(account_id).await)
-                })
-                .await;
-            let (turned_down, failed) = match sent {
-                Ok(done) => done,
-                Err(err) => {
-                    tracing::info!(%err, "calendar changes wait for the next try");
-                    return;
-                }
-            };
-            if let Some(err) = &failed {
-                tracing::info!(%err, "calendar changes wait for the next try");
-            }
-            let Some(window) = this.window() else { return };
-            // A failed send still tells of the changes it dropped first.
-            if failed.is_none() || !turned_down.is_empty() {
-                window.calendar_refreshed(&mailrs_sync::calendar_copy::Refreshed {
-                    turned_down,
-                    ..mailrs_sync::calendar_copy::Refreshed::default()
-                });
-            }
-        });
+        let keeper = self.calendar_keeper();
+        glib::spawn_future_local(async move { keeper.push(account_id).await });
     }
 
     /// Keeps the calendar copy fresh. Runs on a short timer and on a
@@ -1536,72 +1381,9 @@ impl App {
     /// an open calendar's offline line and Refresh debounce follow
     /// whatever this pass finds.
     pub fn refresh_calendars(self: &Rc<Self>) {
-        if !self.core.network() {
-            if let Some(window) = self.window() {
-                window.calendar.refresh_done();
-                window.calendar.network_changed();
-            }
-            return;
-        }
-        let accounts: Vec<AccountId> = self.accounts.borrow().iter().map(|a| a.id).collect();
-        if accounts.is_empty() {
-            if let Some(window) = self.window() {
-                window.calendar.refresh_done();
-            }
-            return;
-        }
-        let window_open = self.core.window_open();
-        let this = Rc::clone(self);
+        let keeper = self.calendar_keeper();
         glib::spawn_future_local(async move {
-            let copy = this.core.calendar_copy();
-            let now = mailrs_sync::now_millis();
-            let read = this
-                .core
-                .call(async move { copy.refresh_due(&accounts, now, window_open).await })
-                .await;
-            if let Some(window) = this.window() {
-                window.calendar.refresh_done();
-                window.calendar.synced(read.is_ok());
-            }
-            match read {
-                Ok(refreshed) => {
-                    this.calendar_api_off_told.set(false);
-                    for turned_down in &refreshed.turned_down {
-                        tracing::info!(event = %turned_down.event, "a calendar change was turned down");
-                    }
-                    if !refreshed.needs_permission.is_empty() {
-                        tracing::info!(
-                            accounts = ?refreshed.needs_permission,
-                            "calendar permission missing"
-                        );
-                    }
-                    if let Some(window) = this.window() {
-                        window.calendar_refreshed(&refreshed);
-                        if refreshed.events > 0 {
-                            window.calendar_read_for_threads();
-                        }
-                    }
-                    // A change read from Google may bring a reminder
-                    // closer than the next minute's check.
-                    if refreshed.events > 0 {
-                        this.check_event_reminders();
-                    }
-                }
-                Err(err) => {
-                    // Calendar switched off in the person's own project
-                    // refuses every read until it is turned on. The person
-                    // hears it once, not at every refresh.
-                    if let Some((service, url)) = api_off(&err)
-                        && !this.calendar_api_off_told.replace(true)
-                    {
-                        this.tell_window(Notice::ApiOff {
-                            service: &service,
-                            enable_url: &url,
-                        });
-                    }
-                    tracing::warn!(%err, "could not read the calendars");
-                }
-            }
+            keeper.tick().await;
         });
     }
 
@@ -1610,12 +1392,14 @@ impl App {
     /// tray-only cadence.
     fn watch_calendars(self: &Rc<Self>) {
         let weak = Rc::downgrade(self);
-        glib::timeout_add_seconds_local(15, move || match weak.upgrade() {
-            Some(app) => {
-                app.refresh_calendars();
-                glib::ControlFlow::Continue
+        glib::timeout_add_seconds_local(keeper::TICK.as_secs() as u32, move || {
+            match weak.upgrade() {
+                Some(app) => {
+                    app.refresh_calendars();
+                    glib::ControlFlow::Continue
+                }
+                None => glib::ControlFlow::Break,
             }
-            None => glib::ControlFlow::Break,
         });
         self.refresh_calendars();
     }
@@ -1725,15 +1509,11 @@ impl App {
 
     /// Quits, after `next` runs. The windows go at once. A message being
     /// built or stored is waited for, and what waits out its Undo delay or
-    /// is on its way goes now. The app leaves when that is done or after
-    /// [`QUIT_WAIT`], except that it still waits for a message to be stored,
-    /// since that is local and losing the message is worse than a slow quit.
-    /// What is not out by then keeps its row and goes at the next start,
-    /// which looks in Sent before it sends. `next` starts the copy that
-    /// replaces this one, so it runs only once this one has let go of the
-    /// work, and answers whether to leave; the windows come back when it
-    /// says no. A second call leaves at once, unless a message is still
-    /// being stored.
+    /// is on its way goes now, as `Sending::flush_for_quit` bounds the wait.
+    /// `next` starts the copy that replaces this one, so it runs only once
+    /// this one has let go of the work, and answers whether to leave; the
+    /// windows come back when it says no. A second call leaves at once,
+    /// unless a message is still being stored.
     pub fn quit_with(self: &Rc<Self>, next: impl FnOnce(&Rc<Self>) -> bool + 'static) {
         // An open message or contact form is asked about first, as its
         // window would when closed. A second request while the question
@@ -1753,7 +1533,7 @@ impl App {
             return;
         }
         if self.quitting.replace(true) {
-            if self.storing.get() == 0 && next(self) {
+            if !self.sending.is_storing() && next(self) {
                 self.gio.quit();
             }
             return;
@@ -1779,21 +1559,7 @@ impl App {
         }
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let sending = async {
-                this.stored().await;
-                let outbox = this.core.outbox();
-                this.core
-                    .call(async move { outbox.send_all_now(mailrs_sync::now_millis()).await })
-                    .await
-            };
-            match glib::future_with_timeout(QUIT_WAIT, sending).await {
-                Ok(Ok(drained)) => this.tasks_answered(sending::answered_by(&drained)).await,
-                Ok(Err(_)) => {}
-                Err(_) => {
-                    tracing::info!("a message is still on its way; it goes at the next start");
-                    this.stored().await;
-                }
-            }
+            this.sending.flush_for_quit().await;
             match next(&this) {
                 true => this.gio.quit(),
                 false => {
@@ -1844,7 +1610,7 @@ impl App {
         for composer in asking {
             // A message on its way out, or a save about to land, settles by
             // itself; only what is still open after that is asked about.
-            let end = std::time::Instant::now() + QUIT_WAIT;
+            let end = std::time::Instant::now() + mailrs_client::sending::QUIT_PATIENCE;
             while composer.is_busy() && std::time::Instant::now() < end {
                 glib::timeout_future(std::time::Duration::from_millis(50)).await;
             }
@@ -1874,13 +1640,6 @@ impl App {
                 contacts.may_leave_form().await
             }
             _ => true,
-        }
-    }
-
-    /// Resolves once no message is being built or written to the outbox.
-    async fn stored(&self) {
-        while self.storing.get() > 0 {
-            glib::timeout_future(std::time::Duration::from_millis(50)).await;
         }
     }
 
@@ -1965,7 +1724,13 @@ impl App {
                     ChangeEvent::ThreadsChanged {
                         account_id,
                         thread_ids,
-                    } => this.settle_notifications(*account_id, thread_ids),
+                    } => {
+                        let (this, account_id, thread_ids) =
+                            (Rc::clone(&this), *account_id, thread_ids.clone());
+                        glib::spawn_future_local(async move {
+                            this.announcer.settle(account_id, &thread_ids).await;
+                        });
+                    }
                     _ => {}
                 }
             }
@@ -1979,7 +1744,7 @@ impl App {
             let Some(app) = weak.upgrade() else { return };
             let request = parameter
                 .and_then(|p| p.get::<String>())
-                .and_then(|p| app.issued.borrow().request(&p));
+                .and_then(|p| app.announcer.request(&p));
             match request {
                 Some(request) => {
                     let _ = app.chosen.try_send(request);
@@ -1999,155 +1764,45 @@ impl App {
         });
     }
 
-    /// Posts the new-mail notifications for `messages`. Each gets a fresh
-    /// token: clicks carry it back, and the app withdraws by it once the
-    /// mail is read.
-    pub(crate) fn announce_mail(
-        &self,
-        messages: Vec<mailrs_domain::MessageMeta>,
-        settings: &Settings,
-        with_code: &HashSet<String>,
-    ) {
-        use rand::distr::{Alphanumeric, SampleString};
-        for mut notice in notify::notices(
-            messages,
-            settings.notification_previews,
-            settings.notification_message_preview,
-            settings.notification_bold_subject,
-            settings.notification_preview_length,
-            settings.notification_buttons.clone(),
-        ) {
-            if notice
-                .target
-                .as_ref()
-                .and_then(|t| t.message_id.as_ref())
-                .is_some_and(|id| with_code.contains(id))
-            {
-                notice.offer_code();
-            }
-            let token = Alphanumeric.sample_string(&mut rand::rng(), 24);
-            let evicted = if let Some(target) = &notice.target {
-                self.issued.borrow_mut().issue(
-                    token.clone(),
-                    target.clone(),
-                    notice.buttons.clone(),
-                )
-            } else {
-                self.issued
-                    .borrow_mut()
-                    .issue_summary(token.clone(), notice.counted.clone())
-            };
-            // One pushed out of the list would stay on screen with clicks
-            // that do nothing, so it goes now.
-            if let Some(evicted) = evicted {
-                self.notifications.withdraw(&evicted);
-            }
-            self.notifications.mail(&token, &notice);
-        }
-    }
-
-    /// Takes back the notifications for mail in `thread_ids` that was read,
-    /// archived or trashed since it arrived, here or on another device.
-    /// The desktop keeps a notification until the app withdraws it, long
-    /// after the mail it announced was read in the window. Only the
-    /// messages still waited on in those threads are asked about, as ids
-    /// alone: a summary after days away waits on thousands, and the
-    /// store answers from its membership tables without building a row.
-    /// Each that settled drops out, and a notification goes once none is
-    /// left.
-    fn settle_notifications(self: &Rc<Self>, account_id: AccountId, thread_ids: &[String]) {
-        let asked = self.issued.borrow().in_threads(account_id, thread_ids);
-        if asked.is_empty() {
-            return;
-        }
-        let this = Rc::clone(self);
-        glib::spawn_future_local(async move {
-            let ids: Vec<String> = asked.iter().flat_map(|(_, ids)| ids.clone()).collect();
-            let still = this
-                .core
-                .read(move |c| messages::unread_in_inbox(c, account_id, &ids))
-                .await;
-            let still = match still {
-                Ok(still) => still,
-                Err(err) => {
-                    tracing::warn!(error = %err, "could not read the mail behind a notification");
-                    return;
-                }
-            };
-            for (token, ids) in asked {
-                let settled = notify::settled_among(&ids, &still);
-                if this.issued.borrow_mut().settle(&token, &settled) {
-                    this.notifications.withdraw(&token);
-                }
-            }
-        });
-    }
-
-    /// Does what somebody picked on a notification. The mail may have been
-    /// read, archived or trashed since it arrived, so the store decides
-    /// whether the button still has work to do; one that does not is
-    /// dropped rather than put through.
+    /// Does what somebody picked on a notification. The flow decides
+    /// whether the mail still has work to do; this carries it out.
     async fn carry_out(self: &Rc<Self>, request: notify::Request) {
-        let notify::Request { target, choice } = request;
-        let (account_id, thread_id) = (target.account_id, target.thread_id.clone());
-        let button = match choice {
-            notify::Choice::Open => {
+        match self.announcer.carry(request).await {
+            Carry::Open(target) => {
                 self.show_window()
-                    .reveal(account_id, thread_id, Reveal::Read);
-                return;
+                    .reveal(target.account_id, target.thread_id, Reveal::Read);
             }
-            notify::Choice::Button(button) => button,
-        };
-        let Some(message_id) = target.message_id.clone() else {
-            return;
-        };
-        let message = self
-            .core
-            .read(move |c| Ok(messages::by_ids(c, account_id, &[message_id])?.pop()))
-            .await;
-        // Mail the store no longer holds leaves nothing to act on.
-        let Ok(Some(message)) = message else { return };
-        if !notify::still_applies(button, &message) {
-            return;
-        }
-        if button == notify::Button::CopyCode {
-            // A copy that started in the tray has not started GTK, and
-            // without it there is no display to hold the clipboard.
-            let code = self.notice_code(account_id, message.id.clone()).await;
-            if code.is_some() {
+            Carry::Reply(target) => {
+                self.show_window()
+                    .reveal(target.account_id, target.thread_id, Reveal::Reply);
+            }
+            Carry::Copy(code) => {
+                // A copy that started in the tray has not started GTK, and
+                // without it there is no display to hold the clipboard.
                 crate::ensure_gtk();
+                if let Some(display) = gtk::gdk::Display::default() {
+                    display.clipboard().set_text(&code);
+                }
             }
-            if let Some(code) = code
-                && let Some(display) = gtk::gdk::Display::default()
-            {
-                display.clipboard().set_text(&code);
+            Carry::Act(target, action) => {
+                let outcome = self
+                    .core
+                    .act(
+                        vec![target],
+                        action.clone(),
+                        History::Record,
+                        MovedFrom::nowhere(),
+                    )
+                    .await;
+                self.tell_window(Notice::MailChanged {
+                    action: &action,
+                    outcome: &outcome,
+                });
+                if let Some(error) = outcome.first_error() {
+                    tracing::warn!(error, "a notification's button failed");
+                }
             }
-            return;
-        }
-        let Some(action) = button.action() else {
-            self.show_window()
-                .reveal(account_id, thread_id, Reveal::Reply);
-            return;
-        };
-        let outcome = self
-            .core
-            .act(
-                vec![target],
-                action.clone(),
-                History::Record,
-                MovedFrom::nowhere(),
-            )
-            .await;
-        self.tell_window(Notice::MailChanged {
-            action: &action,
-            outcome: &outcome,
-        });
-        if let Some(error) = outcome.first_error() {
-            tracing::warn!(
-                error,
-                button = button.label(),
-                "a notification's button failed"
-            );
+            Carry::Nothing => {}
         }
     }
 
@@ -2156,11 +1811,14 @@ impl App {
     /// mail it marks read raises no notification. An account
     /// whose rules run on the server announces at once.
     fn after_rules(self: &Rc<Self>, account_id: AccountId, message_ids: Vec<String>) {
-        if !self.core.rules_here(account_id) {
-            self.read_for_actions(account_id, message_ids.clone());
-            return self.announce(account_id, message_ids);
-        }
         let this = Rc::clone(self);
+        if !self.core.rules_here(account_id) {
+            self.automatic.arrived(account_id, message_ids.clone());
+            glib::spawn_future_local(async move {
+                this.announcer.announce(account_id, message_ids).await;
+            });
+            return;
+        }
         glib::spawn_future_local(async move {
             if let Err(err) = this.core.run_rules(account_id).await {
                 tracing::warn!(account = account_id, %err, "local rules did not run");
@@ -2169,13 +1827,15 @@ impl App {
             // their ids read again: thousands can arrive in one event
             // after days away, and each row is built from its JSON.
             match this
-                .core
-                .read(move |c| announced(c, account_id, &message_ids))
+                .announcer
+                .desk()
+                .reads
+                .announced(account_id, message_ids)
                 .await
             {
                 Ok(found) => {
-                    this.hand_to_actions(account_id, &found);
-                    this.announce_found(account_id, found);
+                    this.automatic.found(account_id, &found);
+                    this.announcer.announce_found(account_id, found).await;
                 }
                 Err(err) => {
                     tracing::warn!(account = account_id, %err, "could not read the mail behind a notification")
@@ -2208,43 +1868,15 @@ impl App {
     }
 
     fn rules_tick(self: &Rc<Self>) {
-        let accounts: Vec<AccountId> = self
-            .accounts
-            .borrow()
-            .iter()
-            .filter(|a| {
-                matches!(
-                    a.provider,
-                    Provider::Imap | Provider::Pop3 | Provider::Jmap | Provider::Ews
-                )
-            })
-            .map(|a| a.id)
-            .collect();
+        let accounts = self.accounts.borrow().clone();
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            for account_id in accounts {
-                if this.core.rules_here(account_id) {
-                    if let Err(err) = this.core.run_rules(account_id).await {
-                        tracing::warn!(account = account_id, %err, "local rules did not run");
-                    }
-                    continue;
-                }
-                if !this.core.network() {
-                    continue;
-                }
-                match this.core.send_rule_changes(account_id).await {
-                    Ok(sent) => {
-                        for words in sent.refused {
-                            this.tell_window(Notice::RuleRefused(words));
-                        }
-                        if let Some(script) = sent.would_replace {
-                            this.ask_to_replace(account_id, &script);
-                        }
-                    }
-                    Err(err) => {
-                        tracing::info!(account = account_id, %err, "rule changes still wait")
-                    }
-                }
+            let ticked = mailrs_client::rules::tick::tick(&*this.core, &accounts).await;
+            for line in ticked.refused {
+                this.tell_window(Notice::Toast(line));
+            }
+            for (account_id, script) in ticked.would_replace {
+                this.ask_to_replace(account_id, &script);
             }
         });
     }
@@ -2268,163 +1900,14 @@ impl App {
             }
             let this = Rc::clone(&this);
             glib::spawn_future_local(async move {
-                let settings = this.core.gmail_settings();
-                let sent = this
-                    .core
-                    .call(async move {
-                        settings.take_over_rules(account_id).await?;
-                        settings.send_rule_changes(account_id).await
-                    })
-                    .await;
-                match sent {
-                    Ok(sent) => {
-                        for words in sent.refused {
-                            this.tell_window(Notice::RuleRefused(words));
-                        }
-                    }
-                    Err(err) => this.tell_window(Notice::RuleRefused(err.to_string())),
+                let refused =
+                    mailrs_client::rules::tick::replace_and_send(&this.core, account_id).await;
+                for line in refused {
+                    this.tell_window(Notice::Toast(line));
                 }
             });
         });
         dialog.present(Some(&window.window));
-    }
-
-    /// Reads the mail behind `message_ids` and announces what deserves
-    /// it. An account whose rules run here goes through
-    /// [`Self::announce_found`] instead, with the rows it read already.
-    fn announce(self: &Rc<Self>, account_id: AccountId, message_ids: Vec<String>) {
-        if self.core.demo || !self.settings().notifications {
-            return;
-        }
-        let this = Rc::clone(self);
-        glib::spawn_future_local(async move {
-            match this
-                .core
-                .read(move |c| announced(c, account_id, &message_ids))
-                .await
-            {
-                Ok(found) => this.announce_found(account_id, found),
-                Err(err) => {
-                    tracing::warn!(account = account_id, %err, "could not read the mail behind a notification")
-                }
-            }
-        });
-    }
-
-    fn announce_found(
-        self: &Rc<Self>,
-        account_id: AccountId,
-        mut found: Vec<mailrs_domain::MessageMeta>,
-    ) {
-        let settings = self.settings();
-        if self.core.demo || !settings.notifications {
-            return;
-        }
-        let viewed = self.window().and_then(|w| w.viewed());
-        found.retain(|m| announce::eligible(m, &settings, viewed.as_ref()));
-        let targets = announce::preview_targets(&found, &settings);
-        if targets.is_empty() {
-            self.announce_ready(account_id, found);
-            return;
-        }
-        let this = Rc::clone(self);
-        glib::spawn_future_local(async move {
-            let lists = this.core.lists();
-            let length = settings.notification_preview_length.characters();
-            let mut previews = this
-                .core
-                .call(async move {
-                    Ok::<_, anyhow::Error>(
-                        announce::fill_previews(targets, |target| {
-                            lists.preview_up_to(target, length)
-                        })
-                        .await,
-                    )
-                })
-                .await
-                .unwrap_or_default();
-            // Re-read after fetching: mail may have been read, moved or deleted.
-            let ids: Vec<_> = found.into_iter().map(|m| m.id).collect();
-            match this
-                .core
-                .read(move |c| announced(c, account_id, &ids))
-                .await
-            {
-                Ok(mut found) => {
-                    for message in &mut found {
-                        if let Some(preview) = previews.remove(&message.id) {
-                            message.snippet = preview;
-                        }
-                    }
-                    this.announce_ready(account_id, found);
-                }
-                Err(err) => {
-                    tracing::warn!(account = account_id, %err, "could not refresh mail for notification")
-                }
-            }
-        });
-    }
-
-    /// Announces the new mail among `found`, as the store held it when
-    /// read, then asks the store again for the threads announced. Mail
-    /// read elsewhere between that read and the notifications
-    /// registering had its change event arrive with nothing to settle,
-    /// and this second look is what withdraws its notification.
-    fn announce_ready(
-        self: &Rc<Self>,
-        account_id: AccountId,
-        mut found: Vec<mailrs_domain::MessageMeta>,
-    ) {
-        let settings = self.settings();
-        if self.core.demo || !settings.notifications {
-            return;
-        }
-        // Mail read or filed between the engine's word and the read would
-        // get a notification nothing withdraws, so it gets none. Nor does
-        // mail in the conversation on screen, which the person is looking
-        // at; the rest is announced even while the window has focus, as
-        // the mail that came while the app was closed arrives right after
-        // it opens.
-        let viewed = self.window().and_then(|w| w.viewed());
-        found.retain(|m| announce::eligible(m, &settings, viewed.as_ref()));
-        if found.is_empty() {
-            return;
-        }
-        let threads: Vec<String> = found
-            .iter()
-            .map(|m| m.thread_id.clone())
-            .collect::<HashSet<_>>()
-            .into_iter()
-            .collect();
-        // A code is offered only when the booking scan accepted it, which
-        // needs the body, so those messages are looked at first.
-        let coded: Vec<String> = found
-            .iter()
-            .filter(|m| mailrs_domain::booking::account::find_code(&m.snippet).is_some())
-            .map(|m| m.id.clone())
-            .collect();
-        let this = Rc::clone(self);
-        glib::spawn_future_local(async move {
-            let mut accepted = HashSet::new();
-            for id in coded {
-                if this.notice_code(account_id, id.clone()).await.is_some() {
-                    accepted.insert(id);
-                }
-            }
-            this.announce_mail(found, &settings, &accepted);
-            this.settle_notifications(account_id, &threads);
-        });
-    }
-
-    /// The code of `message_id` the booking scan accepted, for a
-    /// notification to offer or copy.
-    async fn notice_code(&self, account_id: AccountId, message_id: String) -> Option<String> {
-        let sync = self.core.account(account_id)?;
-        self.core
-            .call(async move { Ok::<_, anyhow::Error>(sync.notice_code(&message_id).await) })
-            .await
-            .ok()
-            .flatten()
     }
 
     /// Registers the tray icon whenever a tray host appears on the session
@@ -2710,28 +2193,6 @@ impl Counter for CoreCounts {
     }
 }
 
-/// The API and its enable page, when `err` is Google saying the Cloud
-/// project has that API switched off.
-fn api_off(err: &anyhow::Error) -> Option<(String, String)> {
-    use mailrs_gmail::GmailError;
-    use mailrs_sync::{BackendError, SyncError};
-    match err.downcast_ref::<SyncError>() {
-        Some(SyncError::Backend(BackendError::ApiDisabled {
-            service,
-            enable_url,
-        })) => Some((service.clone(), enable_url.clone())),
-        // A call that went to Google without the sync crate in between,
-        // such as signing in, still answers in Gmail's own type.
-        _ => match err.downcast_ref::<GmailError>()? {
-            GmailError::ApiDisabled {
-                service,
-                enable_url,
-            } => Some((service.clone(), enable_url.clone())),
-            _ => None,
-        },
-    }
-}
-
 /// What the app does once its last window has closed.
 #[derive(Debug, PartialEq, Eq)]
 enum AfterLastWindow {
@@ -2751,6 +2212,106 @@ fn after_last_window(demo: bool, accounts: Option<usize>) -> AfterLastWindow {
         (true, _) => AfterLastWindow::Stay,
         (false, Some(0)) => AfterLastWindow::Quit,
         (false, _) => AfterLastWindow::Shed,
+    }
+}
+
+/// The app's settings, as the account code reads and changes them.
+pub struct AppSettings<'a>(pub &'a Rc<App>);
+
+impl mailrs_client::add_account::added::AccountSettings for AppSettings<'_> {
+    fn settings(&self) -> Settings {
+        App::settings(self.0)
+    }
+
+    fn change(&self, change: Change) {
+        self.0.change_settings(change);
+    }
+}
+
+/// The app's side of the address book keeper: a refused permission asks,
+/// a switched-off API tells the person, and a read refreshes what shows.
+pub struct ContactsEars(std::rc::Weak<App>);
+
+impl contacts_keeper::Ears for ContactsEars {
+    fn needs_permission(&self, account: AccountId) {
+        if let Some(window) = self.0.upgrade().and_then(|app| app.window()) {
+            window.ask_permission(account, Permission::Contacts, Occasion::Needed);
+        }
+    }
+
+    fn api_off(&self, service: &str, enable_url: &str, ask: bool) {
+        // Contacts says so in a banner of its own.
+        if let Some(app) = self.0.upgrade()
+            && ask
+            && !app.contacts_visible.get()
+        {
+            app.tell_window(Notice::ApiOff {
+                service,
+                enable_url,
+            });
+        }
+    }
+
+    fn banner(&self) {
+        if let Some(app) = self.0.upgrade() {
+            app.tell_window(Notice::ContactsLoaded);
+        }
+    }
+
+    fn changed(&self) {
+        if let Some(app) = self.0.upgrade() {
+            app.contacts_added();
+        }
+    }
+}
+
+/// The app's side of the calendar keeper: what each pass found goes to
+/// the open window, the calendar and the reminders.
+struct CalendarEars(std::rc::Weak<App>);
+
+impl Hears for CalendarEars {
+    fn refreshed(&self, changed: keeper::Changed) {
+        let Some(app) = self.0.upgrade() else { return };
+        if let Some(window) = app.window() {
+            window.calendar_copy_changed(&changed);
+            if changed.threads {
+                window.calendar_read_for_threads();
+            }
+        }
+        // A change read from Google may bring a reminder closer than the
+        // next minute's check.
+        if changed.reminders {
+            app.check_event_reminders();
+        }
+    }
+
+    fn ended(&self, ok: bool) {
+        if let Some(window) = self.0.upgrade().and_then(|app| app.window()) {
+            window.calendar.refresh_done();
+            window.calendar.synced(ok);
+        }
+    }
+
+    fn offline(&self) {
+        if let Some(window) = self.0.upgrade().and_then(|app| app.window()) {
+            window.calendar.refresh_done();
+            window.calendar.network_changed();
+        }
+    }
+
+    fn no_accounts(&self) {
+        if let Some(window) = self.0.upgrade().and_then(|app| app.window()) {
+            window.calendar.refresh_done();
+        }
+    }
+
+    fn api_off(&self, service: String, enable_url: String) {
+        if let Some(app) = self.0.upgrade() {
+            app.tell_window(Notice::ApiOff {
+                service: &service,
+                enable_url: &enable_url,
+            });
+        }
     }
 }
 

@@ -9,13 +9,14 @@ use adw::prelude::*;
 use gtk::{gio, glib};
 
 use crate::app::App;
-use mailrs_client::assistant::sources::mcp::{join_command_line, split_command_line};
+use mailrs_client::message_actions::form::{self, listed};
+use mailrs_client::message_actions::hand::{Handing, hand_over};
 use mailrs_client::message_actions::{
-    self as runner, Destination, Event, Facts, Leave, MessageAction, Outcome, Reply,
+    self as runner, Event, Leave, MessageAction, Outcome, words,
 };
 use mailrs_client::packaging::BUILT_FOR;
 use mailrs_client::settings::Change;
-use mailrs_domain::translate::{fill, gettext, with_reason};
+use mailrs_domain::translate::gettext;
 
 thread_local! {
     /// One menu for every conversation view, so a change in Preferences
@@ -26,12 +27,6 @@ thread_local! {
 /// The More menu's section of message actions.
 pub fn section() -> gio::Menu {
     SECTION.with(Clone::clone)
-}
-
-/// Whether the menus list `action`, and this package can start a program
-/// at all.
-fn listed(action: &MessageAction) -> bool {
-    action.listed() && runner::runs_in(BUILT_FOR)
 }
 
 /// Lists `actions` in the shared section. An item runs on what the view
@@ -50,40 +45,6 @@ pub fn list(actions: &[MessageAction]) {
             section.append_item(&item);
         }
     });
-}
-
-/// What went wrong in a run of the action named `name`, for a toast, or
-/// `None` when it worked.
-pub fn trouble(name: &str, outcome: &Outcome) -> Option<String> {
-    let action = [("action", name)];
-    Some(match outcome {
-        Outcome::Done(_) | Outcome::Stopped => return None,
-        Outcome::Failed {
-            code: Some(code),
-            said,
-        } => {
-            let code = code.to_string();
-            let values = [("action", name), ("code", code.as_str())];
-            match said {
-                Some(said) => with_reason(
-                    &gettext("{action} failed with status {code}: {reason}"),
-                    said,
-                    &values,
-                ),
-                None => fill(&gettext("{action} failed with status {code}"), &values),
-            }
-        }
-        Outcome::Failed { code: None, said } => match said {
-            Some(said) => with_reason(&gettext("{action} failed: {reason}"), said, &action),
-            None => fill(&gettext("{action} was stopped"), &action),
-        },
-        Outcome::TimedOut => fill(&gettext("{action} took too long and was stopped"), &action),
-        Outcome::NotStarted(reason) => with_reason(
-            &gettext("Could not start {action}: {reason}"),
-            reason,
-            &action,
-        ),
-    })
 }
 
 /// `name` as a menu shows it: GTK reads `_` in a menu label as the mark of
@@ -111,21 +72,9 @@ pub fn for_message(actions: &[MessageAction], message_id: &str) -> gio::Menu {
 pub fn group(app: &Rc<App>) -> adw::PreferencesGroup {
     let group = adw::PreferencesGroup::builder()
         .title(gettext("Message Actions"))
-        .description(gettext(
-            "Programs a message can be handed to from its menu. The program gets the \
-             message as an .eml file in place of %f, a JSON payload on its input, and its \
-             headers in variables that start with PENGUIN_MAIL_. An encrypted message is \
-             handed over as it arrived, still encrypted.",
-        ))
+        .description(words::about(BUILT_FOR))
         .build();
-    if let Some(sandbox) = BUILT_FOR.sandbox_name() {
-        group.set_description(Some(&fill(
-            &gettext(
-                "Off in this package: {sandbox} keeps Penguin Mail from starting programs on \
-                 your computer. Install Penguin Mail another way to use message actions.",
-            ),
-            &[("sandbox", sandbox)],
-        )));
+    if !runner::runs_in(BUILT_FOR) {
         return group;
     }
     let add = gtk::Button::builder()
@@ -176,9 +125,9 @@ impl List {
     }
 
     fn row(self: &Rc<Self>, action: &MessageAction) -> adw::ActionRow {
-        let command = join_command_line(&action.env, &action.command, &action.args);
+        let command = form::command_line(action);
         // What runs with nobody pressing anything is said in the list.
-        let said = match new_mail_in_words(action) {
+        let said = match words::new_mail_in_words(action) {
             Some(words) => format!("{command}\n{words}"),
             None => command,
         };
@@ -193,13 +142,7 @@ impl List {
             .active(action.enabled)
             .valign(gtk::Align::Center)
             .build();
-        crate::ui::name(
-            &enabled,
-            &fill(
-                &gettext("Turn {action} On or Off"),
-                &[("action", &action.name)],
-            ),
-        );
+        crate::ui::name(&enabled, &words::switch_name(&action.name));
         row.add_suffix(&enabled);
         let (weak, saved) = (Rc::downgrade(self), action.clone());
         enabled.connect_active_notify(move |switch| {
@@ -224,20 +167,14 @@ impl List {
             .css_classes(["flat"])
             .tooltip_text(gettext("Edit"))
             .build();
-        crate::ui::name(
-            &edit,
-            &fill(&gettext("Edit {action}"), &[("action", &action.name)]),
-        );
+        crate::ui::name(&edit, &words::edit_name(&action.name));
         let remove = gtk::Button::builder()
             .icon_name("user-trash-symbolic")
             .valign(gtk::Align::Center)
             .css_classes(["flat"])
             .tooltip_text(gettext("Remove"))
             .build();
-        crate::ui::name(
-            &remove,
-            &fill(&gettext("Remove {action}"), &[("action", &action.name)]),
-        );
+        crate::ui::name(&remove, &words::remove_name(&action.name));
         row.add_suffix(&edit);
         row.add_suffix(&remove);
         let (weak, saved) = (Rc::downgrade(self), action.clone());
@@ -276,86 +213,6 @@ impl List {
     }
 }
 
-/// Which new mail runs `action`, for its row, or `None` when none does.
-fn new_mail_in_words(action: &MessageAction) -> Option<String> {
-    action
-        .on_new_mail
-        .then(|| match action.accounts.is_empty() {
-            true => gettext("Runs on new mail in every account"),
-            false => fill(
-                &gettext("Runs on new mail in {accounts}"),
-                &[("accounts", &action.accounts.join(", "))],
-            ),
-        })
-}
-
-/// What a test run came to, for the dialog's toast. A test changes
-/// nothing, so this says what the reply would have done.
-fn tested(name: &str, outcome: &Outcome) -> String {
-    let Outcome::Done(reply) = outcome else {
-        return trouble(name, outcome).unwrap_or_default();
-    };
-    let asked = asked_for(reply);
-    match (&reply.toast, asked.is_empty()) {
-        (None, true) => gettext("It worked and asked for nothing"),
-        (Some(said), true) => fill(&gettext("It worked and said: {said}"), &[("said", said)]),
-        (None, false) => fill(
-            &gettext("It worked and asked for: {changes}"),
-            &[("changes", &asked.join(", "))],
-        ),
-        (Some(said), false) => fill(
-            &gettext("It worked and said: {said}. It asked for: {changes}"),
-            &[("said", said), ("changes", &asked.join(", "))],
-        ),
-    }
-}
-
-/// The follow-ups `reply` asks for, each in a few words.
-fn asked_for(reply: &Reply) -> Vec<String> {
-    let mut asked = Vec::new();
-    if let Some(label) = &reply.label {
-        asked.push(fill(&gettext("label {label}"), &[("label", label)]));
-    }
-    if let Some(label) = &reply.remove_label {
-        asked.push(fill(
-            &gettext("take off label {label}"),
-            &[("label", label)],
-        ));
-    }
-    match reply.flag {
-        Some(Some(color)) => {
-            asked.push(fill(&gettext("{color} flag"), &[("color", &color.name())]));
-        }
-        Some(None) => asked.push(gettext("take off the flag")),
-        None => {}
-    }
-    match reply.mark_read {
-        Some(true) => asked.push(gettext("mark read")),
-        Some(false) => asked.push(gettext("mark unread")),
-        None => {}
-    }
-    if reply.draft_reply.is_some() {
-        asked.push(gettext("draft a reply"));
-    }
-    match reply.destination() {
-        Some(Destination::Junk) => asked.push(gettext("mark as junk")),
-        Some(Destination::NotJunk) => asked.push(gettext("mark as not junk")),
-        Some(Destination::Named(name)) => {
-            asked.push(fill(&gettext("move to {folder}"), &[("folder", name)]))
-        }
-        Some(Destination::Later(at)) => asked.push(fill(
-            &gettext("remind you {when}"),
-            &[(
-                "when",
-                &mailrs_client::format::future_date(at, chrono::Local::now()),
-            )],
-        )),
-        Some(Destination::Archive) => asked.push(gettext("archive")),
-        None => {}
-    }
-    asked
-}
-
 /// Runs `action` as Send Test Message does, on the newest message of the
 /// conversation open in the main window, and puts what came of it in
 /// `answer`, in full: a toast would cut a long answer short. Nothing the
@@ -363,9 +220,7 @@ fn asked_for(reply: &Reply) -> Vec<String> {
 fn test_run(app: &Rc<App>, action: MessageAction, answer: &gtk::Label) {
     answer.set_visible(true);
     let Some(target) = app.window().and_then(|window| window.viewed()) else {
-        return answer.set_label(&gettext(
-            "Open a conversation in the window first, to test with its newest message",
-        ));
+        return answer.set_label(&words::nothing_to_test());
     };
     let Some(account) = app
         .mail_accounts()
@@ -375,44 +230,25 @@ fn test_run(app: &Rc<App>, action: MessageAction, answer: &gtk::Label) {
     else {
         return;
     };
-    answer.set_label(&fill(
-        &gettext("Testing {action}…"),
-        &[("action", &action.name)],
-    ));
-    let (core, db, actions) = (
-        Rc::clone(&app.core),
-        app.core.db.clone(),
-        app.core.actions(),
-    );
-    let (folder, leave) = (runner::folder(), Leave::now());
+    answer.set_label(&words::testing(&action.name));
+    let core = Rc::clone(&app.core);
+    let handing = Handing {
+        event: Event::Test,
+        target: mailrs_domain::Target {
+            message_id: None,
+            ..target
+        },
+        account,
+        mailbox: String::new(),
+        leave: Leave::now(),
+    };
     let answer = answer.downgrade();
     glib::spawn_future_local(async move {
         let name = action.name.clone();
-        let ran = core
-            .call(async move {
-                let (account_id, thread_id) = (target.account_id, target.thread_id.clone());
-                let messages = db
-                    .read(move |c| {
-                        mailrs_store::messages::thread_messages(c, account_id, &thread_id)
-                    })
-                    .await?;
-                let meta = runner::pick(messages, None)
-                    .ok_or_else(|| anyhow::anyhow!(gettext("the message is gone")))?;
-                let raw = actions.export_message(account_id, &meta.id).await?;
-                let facts = Facts::of(Event::Test, &meta, &account, "");
-                Ok::<_, anyhow::Error>(
-                    runner::run(&action, &raw, &facts, &folder, runner::TIMEOUT, leave).await,
-                )
-            })
-            .await;
-        let words = match ran {
-            Ok(Outcome::Stopped) => return,
-            Ok(outcome) => tested(&name, &outcome),
-            Err(err) => with_reason(
-                &gettext("Could not run {action}: {reason}"),
-                &err,
-                &[("action", &name)],
-            ),
+        let words = match hand_over(&core, action, handing).await {
+            Ok((_, Outcome::Stopped)) => return,
+            Ok((_, outcome)) => words::tested(&name, &outcome),
+            Err(err) => words::could_not_run(&name, &err),
         };
         if let Some(answer) = answer.upgrade() {
             answer.set_label(&words);
@@ -436,11 +272,7 @@ fn editor(
 ) {
     let editing = saved.is_some();
     let group = adw::PreferencesGroup::builder()
-        .description(gettext(
-            "The command runs on this computer with no shell, as in \
-             file-message --to support %f. Put NAME=value in front for the environment. \
-             Exit status 0 means it worked.",
-        ))
+        .description(words::about_command())
         .build();
     let name = adw::EntryRow::builder().title(gettext("Name")).build();
     let command = adw::EntryRow::builder()
@@ -449,57 +281,39 @@ fn editor(
     group.add(&name);
     group.add(&command);
 
-    // What hands the program a message, as a webhook's form lists the
-    // events it is sent. New mail is off until the person turns it on.
+    // What hands the program a message. New mail is off until the person
+    // turns it on.
+    let typed = form::Typed::of(saved.as_ref());
+    let runs_on = words::runs_on();
     let events = adw::PreferencesGroup::builder()
-        .title(gettext("Runs On"))
+        .title(&runs_on.title)
         .build();
     let in_menus = adw::SwitchRow::builder()
-        .title(gettext("Message Menus"))
-        .subtitle(gettext("List it in a message's menu and the More menu"))
-        .active(saved.as_ref().is_none_or(|action| action.in_menus))
+        .title(&runs_on.menus)
+        .subtitle(&runs_on.menus_detail)
+        .active(typed.in_menus)
         .build();
     let on_new_mail = adw::SwitchRow::builder()
-        .title(gettext("New Mail"))
-        .subtitle(gettext(
-            "Hand it each new message in the inbox while Penguin Mail runs",
-        ))
-        .active(saved.as_ref().is_some_and(|action| action.on_new_mail))
+        .title(&runs_on.new_mail)
+        .subtitle(&runs_on.new_mail_detail)
+        .active(typed.on_new_mail)
         .build();
-    // Each choice of the Accounts row and the accounts it stands for: all
-    // of them first, then each one.
-    let mut choices: Vec<(String, Vec<String>)> = vec![(gettext("All Accounts"), Vec::new())];
-    choices.extend(
-        app.mail_accounts()
-            .into_iter()
-            .map(|account| (account.email.clone(), vec![account.email])),
-    );
-    let watched = saved
-        .as_ref()
-        .map(|action| action.accounts.clone())
-        .unwrap_or_default();
-    // Several accounts written into the settings file by hand, or one
-    // removed since, stay a choice, so saving keeps them.
-    let chosen = choices
-        .iter()
-        .position(|(_, accounts)| *accounts == watched)
-        .unwrap_or_else(|| {
-            choices.push((watched.join(", "), watched));
-            choices.len() - 1
-        });
-    let labels: Vec<&str> = choices.iter().map(|(label, _)| label.as_str()).collect();
+    let addresses: Vec<String> = app
+        .mail_accounts()
+        .into_iter()
+        .map(|account| account.email)
+        .collect();
+    let (choices, chosen) = form::account_choices(&addresses, &typed.accounts);
+    let labels: Vec<&str> = choices.iter().map(|choice| choice.label.as_str()).collect();
     let accounts = adw::ComboRow::builder()
-        .title(gettext("Accounts"))
+        .title(&runs_on.accounts)
         .model(&gtk::StringList::new(&labels))
         .selected(chosen as u32)
         .build();
     events.add(&in_menus);
     events.add(&on_new_mail);
     events.add(&accounts);
-    let caution = gettext(
-        "Anyone can send mail that reaches this program. If it is an AI agent, what a \
-         message says can steer it, so give it only the tools the job needs.",
-    );
+    let caution = runs_on.caution;
     let (shown, said) = (accounts.downgrade(), events.downgrade());
     let explain = move |row: &adw::SwitchRow| {
         if let (Some(accounts), Some(group)) = (shown.upgrade(), said.upgrade()) {
@@ -513,10 +327,7 @@ fn editor(
     // A test delivery, as webhooks offer: it runs the command as typed,
     // saved or not, and changes nothing.
     let trial = adw::PreferencesGroup::builder()
-        .description(gettext(
-            "Hands the newest message of the open conversation to the program with the event \
-             test, and shows what it answered. Nothing it asks for is done.",
-        ))
+        .description(words::about_test())
         .build();
     let test = adw::ButtonRow::builder()
         .title(gettext("Send Test Message"))
@@ -535,11 +346,7 @@ fn editor(
     trial.add(&answer);
     if let Some(action) = &saved {
         name.set_text(&action.name);
-        command.set_text(&join_command_line(
-            &action.env,
-            &action.command,
-            &action.args,
-        ));
+        command.set_text(&form::command_line(action));
     }
 
     let page = adw::PreferencesPage::new();
@@ -577,47 +384,24 @@ fn editor(
         .child(&toolbar)
         .build();
 
-    let saved_enabled = saved.as_ref().is_none_or(|action| action.enabled);
     let was = saved.map(|action| action.name);
     let (weak, kept) = (Rc::downgrade(app), was.clone());
     // Reads the dialog into an action, or says what is missing.
-    let enabled = saved_enabled;
     let read = move || -> Result<MessageAction, String> {
-        let typed = name.text().trim().to_string();
-        if typed.is_empty() {
-            return Err(gettext("Give the action a name"));
-        }
-        let taken = weak.upgrade().is_some_and(|app| {
-            app.settings()
-                .message_actions
-                .iter()
-                .any(|a| a.name == typed && kept.as_deref() != Some(typed.as_str()))
-        });
-        if taken {
-            return Err(gettext("Another action has that name"));
-        }
-        let line = split_command_line(&command.text()).map_err(|problem| {
-            fill(
-                &gettext("The command line does not read: {problem}"),
-                &[("problem", &problem)],
-            )
-        })?;
-        if !in_menus.is_active() && !on_new_mail.is_active() {
-            return Err(gettext("Turn on Message Menus or New Mail"));
-        }
-        Ok(MessageAction {
-            name: typed,
-            command: line.command,
-            args: line.args,
-            env: line.env,
-            enabled,
+        let typed = form::Typed {
+            was: kept.clone(),
+            name: name.text().to_string(),
+            command: command.text().to_string(),
             in_menus: in_menus.is_active(),
             on_new_mail: on_new_mail.is_active(),
             accounts: choices
                 .get(accounts.selected() as usize)
-                .map(|(_, accounts)| accounts.clone())
+                .map(|choice| choice.accounts.clone())
                 .unwrap_or_default(),
-        })
+        };
+        let app = weak.upgrade();
+        let saved = app.as_ref().map(|app| app.settings());
+        form::read(&typed, saved.as_ref().map_or(&[], |s| &s.message_actions))
     };
     let read = Rc::new(read);
 

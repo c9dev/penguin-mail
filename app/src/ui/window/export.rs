@@ -7,12 +7,12 @@ use std::rc::Rc;
 use adw::prelude::*;
 use gtk::{gio, glib};
 use mailrs_domain::Target;
-use mailrs_sync::export;
 
 use super::MainWindow;
 use crate::ui::conversation::ConversationView;
 use mailrs_client::open_thread::OpenThread;
-use mailrs_domain::translate::{fill, fill_plural, gettext};
+use mailrs_client::export_words as words;
+use mailrs_domain::translate::{fill, gettext};
 
 impl MainWindow {
     /// Writes the selected conversations to one mbox file, or the one
@@ -29,23 +29,12 @@ impl MainWindow {
         if rows.is_empty() {
             return self.export_conversation(view);
         }
-        let newest = rows
-            .iter()
-            .map(|row| row.last_message_at)
-            .max()
-            .unwrap_or(0);
-        let name = match rows.len() {
-            1 => export::file_name(&rows[0].subject, rows[0].last_message_at, "mbox"),
-            count => {
-                let many = fill_plural(
-                    "{count} conversation",
-                    "{count} conversations",
-                    count,
-                    &[("count", &count.to_string())],
-                );
-                export::file_name(&many, newest, "mbox")
-            }
-        };
+        let name = words::selection_file(
+            &rows
+                .iter()
+                .map(|row| (row.subject.clone(), row.last_message_at))
+                .collect::<Vec<_>>(),
+        );
         let wanted = rows
             .iter()
             .map(|row| Target {
@@ -63,18 +52,7 @@ impl MainWindow {
         if view.read(OpenThread::is_loose) == Some(true) {
             return self.export_loose(view, Some(message_id));
         }
-        let found = view.find(|open| {
-            let meta = open.messages.iter().find(|m| m.id == message_id)?;
-            let subject = match meta.subject.trim().is_empty() {
-                true => open.subject.clone(),
-                false => meta.subject.clone(),
-            };
-            Some((
-                open.account_id,
-                meta.id.clone(),
-                export::file_name(&subject, meta.date, "eml"),
-            ))
-        });
+        let found = view.find(|open| words::message_file(open, Some(message_id)));
         let Some((account_id, message_id, name)) = found else {
             return self.toast(&gettext("Open a conversation first"));
         };
@@ -119,18 +97,8 @@ impl MainWindow {
     /// the message, or the newest one when `None`.
     fn export_loose(self: &Rc<Self>, view: &ConversationView, message_id: Option<&str>) {
         let found = view.find(|open| {
-            let meta = match message_id {
-                Some(id) => open.messages.iter().find(|m| m.id == id)?,
-                None => open.messages.last()?,
-            };
-            let subject = match meta.subject.trim().is_empty() {
-                true => open.subject.clone(),
-                false => meta.subject.clone(),
-            };
-            Some((
-                open.raw_of(&meta.id)?,
-                export::file_name(&subject, meta.date, "eml"),
-            ))
+            let (_, id, name) = words::message_file(open, message_id)?;
+            Some((open.raw_of(&id)?, name))
         });
         let Some((raw, name)) = found else {
             return self.toast(&gettext("Open a conversation first"));
@@ -170,7 +138,7 @@ impl MainWindow {
                     thread_id: open.thread_id.clone(),
                     message_id: open.only_message.clone(),
                 },
-                export::file_name(&open.subject, date, "mbox"),
+                words::conversation_file(&open.subject, date),
             )
         });
         let Some((wanted, name)) = open else {

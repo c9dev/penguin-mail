@@ -8,7 +8,7 @@ use mailrs_domain::translate::gettext;
 use mailrs_tls::CertIssue;
 
 use super::confirm::{Tone, confirm};
-use crate::certificate::{Review, review};
+use mailrs_client::certificate::{Review, review};
 
 /// A date as the person's locale writes it.
 fn date(secs: i64) -> String {

@@ -4,6 +4,7 @@
 
 use chrono::NaiveDate;
 use mailrs_domain::calendar::{Event, Occurrence};
+use mailrs_domain::translate::fill_plural;
 use mailrs_store::tasks::{List, Task};
 
 /// The calendar id every task occurrence carries. No account owns it.
@@ -67,6 +68,75 @@ pub fn task_of(o: &Occurrence) -> Option<i64> {
     o.event.id.strip_prefix("task-")?.parse().ok()
 }
 
+/// The most tasks a day of the Tasks row lists before "N more" takes the
+/// rest.
+const MOST: usize = 4;
+
+/// A task in the Tasks row: a ring that ticks and a name that opens it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Item {
+    pub id: i64,
+    pub title: String,
+    /// Its list's place in the palette.
+    pub hue: usize,
+}
+
+/// One day of the Tasks row.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct LaneDay {
+    pub shown: Vec<Item>,
+    /// What "N more" lists.
+    pub rest: Vec<Item>,
+}
+
+/// `o` as the Tasks row and the rings draw it, if it is a task.
+pub fn item_of(o: &Occurrence) -> Option<Item> {
+    Some(Item {
+        id: task_of(o)?,
+        title: o.event.title.clone(),
+        hue: super::page::hue_of(o.event.color.as_deref().unwrap_or("")),
+    })
+}
+
+/// The Tasks row of Day and Week, one entry for each of `days`, or nothing
+/// while none of them has a task. Four fit a day; a fifth turns the last
+/// two into "N more".
+pub fn lane(days: &[NaiveDate], found: &[Occurrence]) -> Vec<LaneDay> {
+    let on = |o: &Occurrence| {
+        // An all-day item falls on its UTC date.
+        chrono::DateTime::from_timestamp_millis(o.start).map(|d| d.date_naive())
+    };
+    let row: Vec<LaneDay> = days
+        .iter()
+        .map(|day| {
+            let mut shown: Vec<Item> = found
+                .iter()
+                .filter(|o| on(o) == Some(*day))
+                .filter_map(item_of)
+                .collect();
+            let rest = match shown.len() > MOST {
+                true => shown.split_off(MOST - 1),
+                false => Vec::new(),
+            };
+            LaneDay { shown, rest }
+        })
+        .collect();
+    match row.iter().all(|day| day.shown.is_empty()) {
+        true => Vec::new(),
+        false => row,
+    }
+}
+
+/// "2 more", under a day's tasks.
+pub fn more_words(count: usize) -> String {
+    fill_plural(
+        "{count} more",
+        "{count} more",
+        count,
+        &[("count", &count.to_string())],
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -102,6 +172,24 @@ mod tests {
         let mut done = task(2, Some(day(3)));
         done.done_at = Some(5);
         assert!(occurrence(&done, "").is_none());
+    }
+
+    #[test]
+    fn a_day_lists_four_tasks_and_a_fifth_folds_the_last_two() {
+        let on = |d, many: i64| (0..many).map(move |i| task(i64::from(d) * 10 + i, Some(day(d))));
+        let tasks: Vec<Task> = on(3, 4).chain(on(4, 5)).collect();
+        let found = occurrences(&tasks, &[], day(1), day(9));
+        let row = lane(&[day(2), day(3), day(4)], &found);
+        let counts: Vec<_> = row.iter().map(|d| (d.shown.len(), d.rest.len())).collect();
+        assert_eq!(counts, [(0, 0), (4, 0), (3, 2)]);
+        assert_eq!(row[2].rest[0].id, 43);
+        assert_eq!(more_words(2), "2 more");
+    }
+
+    #[test]
+    fn the_row_is_empty_while_no_day_on_screen_has_a_task() {
+        let found = occurrences(&[task(1, Some(day(9)))], &[], day(1), day(9));
+        assert!(lane(&[day(2), day(3)], &found).is_empty());
     }
 
     #[test]

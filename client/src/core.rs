@@ -217,6 +217,16 @@ impl Drop for InFlight {
 }
 
 impl Core {
+    /// The in-memory Gmail behind a demo Gmail account, for tests that
+    /// check what went out.
+    #[cfg(test)]
+    pub(crate) fn demo_gmail(
+        &self,
+        account_id: AccountId,
+    ) -> Option<Arc<mailrs_sync::fake::FakeGmail>> {
+        self.demo_mail.as_ref()?.gmail(account_id)
+    }
+
     /// The demo's own folder, where its settings belong too. None outside
     /// the demo.
     pub fn demo_folder(&self) -> Option<&Path> {
@@ -355,8 +365,8 @@ impl Core {
             outbox,
             rules,
             config: RefCell::new(config),
-            pgp: Pgp::find().ok(),
-            smime: Smime::find().ok(),
+            pgp: found(|| Pgp::find().ok()),
+            smime: found(|| Smime::find().ok()),
             verdicts: RefCell::default(),
             misses: RefCell::new(misses),
             switch_offers: RefCell::default(),
@@ -2549,6 +2559,14 @@ impl Reach {
             {
                 return Err(SyncError::NoAnswer(mailrs_sync::KEYRING).into());
             }
+            // `MAILRS_DEMO_REFUSED_KEYRING` names an account whose keychain
+            // item was refused, as a Deny click does, to see how the app
+            // asks to sign in again.
+            if std::env::var("MAILRS_DEMO_REFUSED_KEYRING")
+                .is_ok_and(|id| id == account.id.to_string())
+            {
+                return Ok(Connected::NeedsSignIn);
+            }
             // The demo's accounts talk to their sample servers and need no
             // client and no secret.
             return demo
@@ -2701,7 +2719,23 @@ impl<N: Net> Net for Watched<N> {
 }
 
 #[cfg(test)]
-mod tests {
+thread_local! {
+    /// Opens the next cores on this thread without gpg or gpgsm, so a test
+    /// that has an engine fail never runs the person's own.
+    pub(crate) static WITHOUT_ENGINES: Cell<bool> = const { Cell::new(false) };
+}
+
+/// The engine `find` finds, or none for a test that asked for none.
+fn found<T>(find: impl FnOnce() -> Option<T>) -> Option<T> {
+    #[cfg(test)]
+    if WITHOUT_ENGINES.get() {
+        return None;
+    }
+    find()
+}
+
+#[cfg(test)]
+pub(crate) mod tests {
     use std::sync::{Arc, Mutex, PoisonError};
 
     use super::Core;
@@ -2714,8 +2748,9 @@ mod tests {
     /// (`DemoFolder::make` numbers them), so the tests here share no file.
     /// Each core also starts a runtime and seeds a whole demo store, so the
     /// tests hold this for as long as a core lives and the run keeps one
-    /// in memory at a time.
-    static DEMO: Mutex<()> = Mutex::new(());
+    /// in memory at a time. Other modules' tests that open a demo core
+    /// take it too.
+    pub(crate) static DEMO: Mutex<()> = Mutex::new(());
 
     /// A sign-in waits seconds or minutes for the server or the browser, and
     /// a sync setting changed meanwhile replaces the engine. The account the

@@ -8,8 +8,17 @@
 //! text: it then decides both parts, HTML from the styled blocks and plain
 //! text stripped from the same blocks.
 
+pub mod autosave;
+pub mod forwarding;
 mod html_signature;
+pub mod links;
+pub mod outgoing;
+pub mod pictures;
+pub mod web_picture;
+pub mod writing;
+pub mod saving;
 mod senders;
+pub mod signature_marks;
 
 pub use html_signature::{
     HtmlSignature, expand as expand_html_signature, is_html as is_html_signature,
@@ -389,6 +398,48 @@ impl Forwarded {
     }
 }
 
+/// The forwarded original as the composer shows it under the editor:
+/// read-only and as it will go out, its pictures drawn from the draft's
+/// `parts`.
+pub fn forwarded_page(forwarded: &Forwarded, parts: &[OutgoingAttachment], dark: bool) -> String {
+    preview_page(
+        &gettext("Forwarded Message"),
+        &with_parts_as_data(forwarded.to_html(), parts),
+        dark,
+    )
+}
+
+/// The line over the files a message carries: how many and how big
+/// together, "2 attachments  ·  1.4 MB". None for no files.
+pub fn files_line(sizes: &[i64]) -> Option<String> {
+    if sizes.is_empty() {
+        return None;
+    }
+    let count = sizes.len();
+    let files = mailrs_domain::translate::fill_plural(
+        "{count} attachment",
+        "{count} attachments",
+        count,
+        &[("count", &count.to_string())],
+    );
+    let total = sizes.iter().fold(0_i64, |sum, size| sum.saturating_add(*size));
+    let size = crate::format::human_size(total);
+    Some(fill(
+        &gettext("{files}  ·  {size}"),
+        &[("files", &files), ("size", &size)],
+    ))
+}
+
+/// What the composer says once the writer took the quote out.
+pub fn quote_removed_line() -> String {
+    gettext("Quoted text removed")
+}
+
+/// What the composer says once the writer took the forwarded original out.
+pub fn forward_removed_line() -> String {
+    gettext("Forwarded message removed")
+}
+
 /// `body` as the page the composer's Preview and its forwarded message
 /// show, drawn dark when `dark`. A forwarded message is mail from outside,
 /// so the body goes through the reader's cleaner and the page refuses
@@ -663,6 +714,25 @@ fn yes() -> bool {
     true
 }
 
+/// The line under the recipients of a reply that goes to the address the
+/// sender asked for, [`Draft::redirected`], while that address is still
+/// among them.
+pub fn redirect_line<'a>(
+    redirected: Option<&(String, String)>,
+    recipients: impl IntoIterator<Item = &'a str>,
+) -> Option<String> {
+    let (address, sender) = redirected?;
+    recipients
+        .into_iter()
+        .any(|to| to.eq_ignore_ascii_case(address))
+        .then(|| {
+            fill(
+                &gettext("Replies to this message go to {address}, not to {sender}."),
+                &[("address", address), ("sender", sender)],
+            )
+        })
+}
+
 /// When the composer hands a message over for sending.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SendWhen {
@@ -825,6 +895,12 @@ pub struct Unfolding {
 }
 
 impl Draft {
+    /// Starts the body with `words`, which a message action's program
+    /// wrote, and leaves the cursor's line under them.
+    pub fn begin_with(&mut self, words: &str) {
+        self.markdown = format!("{words}\n\n");
+    }
+
     /// Puts the folded quote into the body under the writer's words, and
     /// gives back what went in. From here on
     /// the history is part of the body and the writer can trim it. `None`
@@ -979,6 +1055,46 @@ fn unkept_promise(draft: &Draft) -> Option<Promise> {
     let images = draft.attachments.iter().any(|a| a.content_id.is_some());
     let kept = files || (images && !promise.names_a_file);
     (!kept).then_some(promise)
+}
+
+/// A question the send gate puts to the writer, in words: the title, the
+/// line under it, the answer that keeps the message here and the one that
+/// lets it go.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Question {
+    pub title: String,
+    pub detail: String,
+    /// What to press to stay and fix it.
+    pub safe: String,
+    /// What to press to send all the same.
+    pub go: String,
+}
+
+/// The question about a message that promises a file and carries none.
+pub fn missing_file_question(promise: &Promise) -> Question {
+    Question {
+        title: gettext("Attachment Missing?"),
+        detail: fill(
+            &gettext("The message says “{sentence}” and carries no file."),
+            &[("sentence", &promise.sentence)],
+        ),
+        safe: gettext("Add Attachment"),
+        go: gettext("Send Anyway"),
+    }
+}
+
+/// The question about a message the writer meant to encrypt that cannot
+/// be: `reason` is what is in the way.
+pub fn readable_question(reason: &str) -> Question {
+    Question {
+        title: gettext("Send Without Encryption?"),
+        detail: fill(
+            &gettext("This message was to go out encrypted, and it cannot be. {reason}"),
+            &[("reason", reason)],
+        ),
+        safe: gettext("Cancel"),
+        go: gettext("Send Readable"),
+    }
 }
 
 /// Whether this reads as an address the message can go to.
@@ -1351,14 +1467,16 @@ pub fn expand_signature(template: &str, email: &str) -> String {
     result
 }
 
-/// Changes only an untouched rich signature, reading no further than the first
-/// history block. Quotes that belong to the generated signature are matched first.
-pub fn rich_signature_change(
+/// Where the signature `old` sits in a rich body: its first block, the end
+/// of the writer's part it closes (before a quoted original), and how many
+/// blocks the body has. With no signature, `first` is that end. `None`
+/// when a signature is given and not found right above the quote or at the
+/// end.
+pub(crate) fn rich_signature_span(
     blocks: impl IntoIterator<Item = Block>,
     old: &str,
-    new: &str,
     separator: bool,
-) -> Option<(usize, usize, RichBody)> {
+) -> Option<SignatureSpan> {
     let expected = if old.trim().is_empty() {
         RichBody::default()
     } else {
@@ -1403,6 +1521,25 @@ pub fn rich_signature_change(
     } else {
         matched.filter(|(_, past)| *past == end)?.0
     };
+    Some(SignatureSpan { first, end, count })
+}
+
+/// What [`rich_signature_span`] found.
+pub(crate) struct SignatureSpan {
+    pub first: usize,
+    pub end: usize,
+    pub count: usize,
+}
+
+/// Changes only an untouched rich signature, reading no further than the first
+/// history block. Quotes that belong to the generated signature are matched first.
+pub fn rich_signature_change(
+    blocks: impl IntoIterator<Item = Block>,
+    old: &str,
+    new: &str,
+    separator: bool,
+) -> Option<(usize, usize, RichBody)> {
+    let SignatureSpan { first, end, count } = rich_signature_span(blocks, old, separator)?;
     let mut replacement = if new.trim().is_empty() {
         RichBody::default()
     } else {
@@ -1476,7 +1613,7 @@ fn attribution_tail() -> String {
 
 /// Where the quoted original starts, counting the "On Monday, Ann wrote:"
 /// line that introduces it. `None` when nothing is quoted.
-fn quote_starts_at(markdown: &str) -> Option<usize> {
+pub(crate) fn quote_starts_at(markdown: &str) -> Option<usize> {
     quote_after_signature(markdown, "", true)
 }
 
@@ -2050,6 +2187,13 @@ pub fn signature_html(template: &str, email: &str) -> String {
     html_to_send(&markdown, None, None, html.as_ref(), false)
 }
 
+/// The sealed page a signature box's Preview shows: what `template` makes
+/// for `email`, as [`signature_html`] puts it under a message, drawn dark
+/// when the app is. `title` is the name a screen reader gives the page.
+pub fn signature_preview_page(title: &str, template: &str, email: &str, dark: bool) -> String {
+    preview_page(title, &signature_html(template, email), dark)
+}
+
 /// `html` with every `cid:` address of `parts` swapped for the part's data
 /// as a `data:` URI, for a page that shows the message without its parts.
 pub fn with_parts_as_data(mut html: String, parts: &[OutgoingAttachment]) -> String {
@@ -2234,6 +2378,36 @@ mod tests {
     use mail_parser::MessageParser;
 
     use super::*;
+
+    #[test]
+    fn the_files_line_counts_the_files_and_adds_their_sizes() {
+        assert_eq!(files_line(&[]), None);
+        assert_eq!(
+            files_line(&[1024, 2048]).as_deref(),
+            Some("2 attachments  ·  3.0 KB")
+        );
+        assert!(files_line(&[10]).unwrap().starts_with("1 attachment  ·  "));
+    }
+
+    #[test]
+    fn the_missing_file_question_quotes_the_sentence() {
+        let promise = Promise {
+            sentence: "See attached.".into(),
+            names_a_file: true,
+        };
+        let question = missing_file_question(&promise);
+        assert!(question.detail.contains("“See attached.”"), "{question:?}");
+        assert_eq!(question.safe, "Add Attachment");
+        assert_eq!(question.go, "Send Anyway");
+    }
+
+    #[test]
+    fn the_readable_question_names_the_reason() {
+        let question = readable_question("Ann has no key.");
+        assert!(question.detail.ends_with("Ann has no key."), "{question:?}");
+        assert_eq!(question.go, "Send Readable");
+        assert_eq!(question.safe, "Cancel");
+    }
 
     #[test]
     fn a_mailto_link_keeps_every_field_it_names() {
@@ -2820,6 +2994,17 @@ mod tests {
         );
         assert_eq!(draft.to, ask);
         assert_eq!(draft.cc, [addr(Some("Cy"), "cy@example.com")]);
+    }
+
+    #[test]
+    fn the_redirect_is_said_only_while_the_address_is_a_recipient() {
+        let asked = ("customer@example.org".to_string(), "Shop".to_string());
+        assert_eq!(
+            redirect_line(Some(&asked), ["cy@example.com", "Customer@example.org"]).as_deref(),
+            Some("Replies to this message go to customer@example.org, not to Shop.")
+        );
+        assert_eq!(redirect_line(Some(&asked), ["cy@example.com"]), None);
+        assert_eq!(redirect_line(None, ["customer@example.org"]), None);
     }
 
     #[test]
@@ -4429,6 +4614,14 @@ mod tests {
             !signature_html("", email).contains("<p"),
             "an empty signature shows nothing"
         );
+    }
+
+    #[test]
+    fn a_signature_preview_is_a_sealed_page() {
+        let page = signature_preview_page("Preview", "**Jane Doe**", "jane@example.com", true);
+        assert!(page.contains("<strong>Jane Doe</strong>"), "{page}");
+        assert!(page.contains("script-src 'none'"), "{page}");
+        assert!(page.contains("Preview"), "{page}");
     }
 
     #[test]

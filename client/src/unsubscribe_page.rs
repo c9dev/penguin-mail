@@ -28,6 +28,7 @@ use mailrs_domain::translate::{fill, gettext};
 use serde::{Deserialize, Serialize};
 
 mod adviser;
+pub mod hidden;
 mod rules;
 mod run;
 pub mod words;

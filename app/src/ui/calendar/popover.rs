@@ -19,52 +19,26 @@ use std::rc::Rc;
 use adw::prelude::*;
 use gtk::{gdk, gio, glib, pango};
 use mailrs_domain::AccountId;
-use mailrs_domain::calendar::{Event, Guest, Occurrence};
+use mailrs_domain::calendar::{Guest, Occurrence};
 use mailrs_domain::invitation::Answer;
-use mailrs_domain::translate::{fill, gettext};
+use mailrs_domain::translate::gettext;
 
 use super::attachments;
 use super::block::BlockButton;
 use super::draft;
-use super::kinds;
 use super::shown::{self, Refocus};
 use super::tint;
 use crate::ui::safe_popover::{PopoverResult, safe_popup};
+use mailrs_client::calendar::details::{
+    self, ANSWER_ORDER, Facts, Focus, MOST_GUESTS_SHOWN, guests_shown,
+};
 use mailrs_client::calendar_words as words;
-
-/// Guests past this many collapse behind "Show all", so a meeting of
-/// forty does not fill the popover.
-const MOST_GUESTS_SHOWN: usize = 5;
-
-/// The order the approved design answers in: Yes, Maybe, No.
-/// `Answer::ALL` orders Yes, No, Maybe, for the invitation card.
-const ANSWER_ORDER: [Answer; 3] = [Answer::Yes, Answer::Maybe, Answer::No];
 
 /// How tall the notes grow, in pixels, before they scroll. Mutter gives a
 /// popover no more height than the monitor has, and GTK destroys a popup
 /// that gets less height than its content needs, so notes shown whole
 /// with no cap closed the popover on a 1080-pixel screen.
 const NOTES_TALLEST: i32 = 480;
-
-/// Who organized the event, by name where a guest row gives one,
-/// otherwise the bare organizer address the event carries.
-fn organizer_name(event: &Event) -> Option<String> {
-    if let Some(guest) = event.guests.iter().find(|guest| guest.organizer) {
-        return Some(guest.name.clone().unwrap_or_else(|| guest.email.clone()));
-    }
-    event.organizer.clone()
-}
-
-/// Up to `limit` of `guests`, and how many more there are past it, for
-/// the popover's own list: the first few show, and a "Show all" button
-/// covers the rest.
-fn guests_shown(guests: &[Guest], limit: usize) -> (&[Guest], usize) {
-    if guests.len() > limit {
-        (&guests[..limit], guests.len() - limit)
-    } else {
-        (guests, 0)
-    }
-}
 
 type OnAnswer = dyn Fn(Answer, Option<String>);
 type OnEdit = dyn Fn();
@@ -722,70 +696,52 @@ impl EventPopover {
             .replace(Some((o.account_id, event.uid.clone())));
         self.mail_row.set_visible(false);
         self.on_mail.replace(None);
-        let colour = event.color.as_deref().unwrap_or(calendar.color.as_str());
+        let facts = Facts {
+            buttons: (on_edit.is_some() || on_delete.is_some()).then(|| draft::Popover {
+                edit: on_edit.is_some(),
+                removal: on_delete
+                    .as_ref()
+                    .map_or(draft::Removal::Event, |(removal, _)| *removal),
+            }),
+            organizer_hears,
+            proposable: on_propose.is_some(),
+        };
+        let d = details::details(o, calendar, &facts, draft::local_zone());
         self.bar
-            .set_css_classes(&["popover-bar", &tint::css_class(colour)]);
-        self.title.set_label(&event.title);
-        let zone: chrono_tz::Tz = event.zone.parse().unwrap_or_else(|_| draft::local_zone());
-        let mut when = words::when_words(o, &chrono::Local);
-        // Names the event's own zone beside the desktop's when they
-        // differ ("15:00–16:00, 09:00 New York"), so a meeting in
-        // another zone does not read as if it ran in this one.
-        if !event.all_day
-            && let Some(own_zone) = words::own_zone_words(o.start, zone, draft::local_zone())
-        {
-            when = fill(
-                &gettext("{when}, {zone}"),
-                &[("when", &when), ("zone", &own_zone)],
-            );
-        }
-        self.when.set_label(&when);
-        let repeats = words::series_words(&event.rules, o.start, zone);
-        self.repeat_label.set_visible(repeats.is_some());
+            .set_css_classes(&["popover-bar", &tint::css_class(&d.color)]);
+        self.title.set_label(&d.title);
+        self.when.set_label(&d.when);
+        self.repeat_label.set_visible(d.repeats.is_some());
         self.repeat_label
-            .set_label(repeats.as_deref().unwrap_or_default());
-        self.calendar_label.set_label(&calendar.name);
-        let kind = if event.calendar == mailrs_sync::calendar_copy::birthdays::ID {
-            Some(gettext(
-                "Birthday from your contacts. Edit the contact to change it.",
-            ))
-        } else {
-            kinds::popover_words(&event.kind)
-        };
-        self.kind_label.set_visible(kind.is_some());
+            .set_label(d.repeats.as_deref().unwrap_or_default());
+        self.calendar_label.set_label(&d.calendar);
+        self.kind_label.set_visible(d.kind.is_some());
         self.kind_label
-            .set_label(kind.as_deref().unwrap_or_default());
+            .set_label(d.kind.as_deref().unwrap_or_default());
 
-        self.edit_button.set_visible(on_edit.is_some());
-        self.delete_button.set_visible(on_delete.is_some());
-        let removal = on_delete
-            .as_ref()
-            .map_or(draft::Removal::Event, |(removal, _)| *removal);
-        let delete_words = match removal {
-            draft::Removal::Event => gettext("Delete"),
-            draft::Removal::OwnCopy => gettext("Remove from My Calendar"),
-        };
+        self.edit_button.set_visible(d.edit);
+        self.delete_button.set_visible(d.delete.is_some());
+        let delete_words = d.delete.clone().unwrap_or_default();
         self.delete_button.set_tooltip_text(Some(&delete_words));
         crate::ui::name(&self.delete_button, &delete_words);
         self.on_edit.replace(on_edit);
         self.on_delete.replace(on_delete.map(|(_, run)| run));
 
-        let place_visible = !event.place.is_empty();
-        self.place_row.set_visible(place_visible);
-        if place_visible {
-            self.place_label.set_label(&event.place);
-            self.place_url.replace(words::maps_url(&event.place));
-            crate::ui::name(&self.place_row, &words::open_place_words(&event.place));
+        self.place_row.set_visible(d.place.is_some());
+        if let Some(place) = &d.place {
+            self.place_label.set_label(&place.title);
+            self.place_url.replace(place.url.clone());
+            crate::ui::name(&self.place_row, &place.spoken);
         }
 
-        let notes = mailrs_mime::notes::text(&event.description);
+        let notes: String = d.notes.iter().map(|run| run.text.as_str()).collect();
         let notes_visible = !notes.is_empty();
         self.notes_scroll.set_visible(notes_visible);
         self.notes_scroll.vadjustment().set_value(0.0);
         // Only "Show more" makes the notes a stop for the Tab key.
         self.notes_scroll.set_focusable(false);
         self.guests_box.set_focusable(false);
-        let overflows = notes_visible && words::notes_need_more(&notes);
+        let overflows = d.notes_short.is_some();
         if notes_visible {
             self.notes_label
                 .set_markup(&words::notes_markup(&words::notes_collapsed(&notes)));
@@ -793,52 +749,51 @@ impl EventPopover {
         self.notes.replace(notes);
         self.notes_more.set_visible(overflows);
 
-        let organizer = organizer_name(event);
-        let people = words::people_words(organizer.as_deref(), &event.guests);
-        self.people_row.set_visible(!people.is_empty());
-        self.people_label.set_label(&people);
-        let conference = words::meeting_link(
-            event.conference.as_deref(),
-            &event.place,
-            &event.description,
-        );
-        self.join.set_visible(conference.is_some());
-        if let Some(link) = &conference {
-            self.join.set_label(&words::join_words(link));
-            crate::ui::name(&self.join, &words::join_words(link));
+        self.people_row.set_visible(d.people.is_some());
+        self.people_label
+            .set_label(d.people.as_deref().unwrap_or_default());
+        self.join.set_visible(d.join.is_some());
+        if let Some(join) = &d.join {
+            self.join.set_label(&join.title);
+            crate::ui::name(&self.join, &join.spoken);
         }
-        self.conference_url.replace(conference);
+        self.conference_url
+            .replace(d.join.as_ref().map(|join| join.url.clone()));
 
         self.guests.replace(event.guests.clone());
         self.rebuild_guests(MOST_GUESTS_SHOWN);
         self.rebuild_files(event.attachments.as_deref().unwrap_or_default());
 
-        let guest = draft::limited(event);
-        self.answer_box.set_visible(guest);
-        self.unheard.set_visible(guest && !organizer_hears);
-        self.note.set_visible(guest && organizer_hears);
+        let answers = d.answers.as_ref();
+        self.answer_box.set_visible(answers.is_some());
+        self.unheard
+            .set_visible(answers.is_some_and(|a| a.unheard.is_some()));
+        self.note.set_visible(answers.is_some_and(|a| a.takes_note));
         self.note.set_text("");
-        self.propose_row.set_visible(guest && on_propose.is_some());
+        self.propose_row
+            .set_visible(answers.is_some_and(|a| a.propose));
         self.on_propose.replace(on_propose);
         // Only the answer given is filled; before one, the three look
         // alike. A screen reader hears which one is the answer, or that
         // there is none yet.
-        let answered = event.my_answer.is_some();
-        let waiting = match answered {
-            true => String::new(),
-            false => gettext("Not answered yet"),
-        };
-        crate::ui::describe(&self.answer_box, &gettext("Answer"), &waiting);
+        crate::ui::describe(
+            &self.answer_box,
+            &gettext("Answer"),
+            answers.map_or("", |a| a.hint.as_str()),
+        );
         let mut first = None;
         for (answer, button) in &self.answer_buttons {
             button.remove_css_class("suggested-action");
-            let current = guest && words::answer_filled(*answer, event.my_answer);
+            let given = answers.and_then(|a| a.buttons.iter().find(|b| b.answer == *answer));
+            let current = given.is_some_and(|b| b.filled);
             if current {
                 button.add_css_class("suggested-action");
             }
             // Focus starts on the answer given, or on Yes, the first,
             // while there is none.
-            if guest && (current || (!answered && first.is_none())) {
+            if d.focus == Focus::Answer
+                && (current || (event.my_answer.is_none() && first.is_none()))
+            {
                 first = Some(button.clone().upcast::<gtk::Widget>());
             }
             let said = match current {
@@ -873,16 +828,12 @@ impl EventPopover {
             return;
         }
         // A guest opens the popover to answer, so the focus starts on the
-        // current answer; anyone else starts on the first row they can
-        // press.
-        let first = first.or_else(|| {
-            [
-                self.place_row.clone().upcast::<gtk::Widget>(),
-                self.join.clone().upcast(),
-                self.edit_button.clone().upcast(),
-            ]
-            .into_iter()
-            .find(|w| w.is_visible())
+        // current answer; anyone else starts where Rust's rule says.
+        let first = first.or_else(|| match d.focus {
+            Focus::Place => Some(self.place_row.clone().upcast::<gtk::Widget>()),
+            Focus::Join => Some(self.join.clone().upcast()),
+            Focus::Edit => Some(self.edit_button.clone().upcast()),
+            Focus::Answer | Focus::Nothing => None,
         });
         if let Some(first) = first {
             first.grab_focus();
@@ -1072,7 +1023,7 @@ fn row_with_icon(icon: &str, label: &gtk::Label, dim: bool) -> gtk::Box {
 pub(crate) mod checks {
     use std::sync::Arc;
 
-    use mailrs_domain::calendar::Calendar;
+    use mailrs_domain::calendar::{Calendar, Event};
 
     use super::*;
 
@@ -1477,46 +1428,5 @@ mod tests {
             email: email.to_string(),
             ..Guest::default()
         }
-    }
-
-    #[test]
-    fn guests_shown_gives_every_guest_under_the_cap() {
-        let guests = vec![guest("a@example.com"), guest("b@example.com")];
-        let (shown, more) = guests_shown(&guests, 5);
-        assert_eq!(shown.len(), 2);
-        assert_eq!(more, 0);
-    }
-
-    #[test]
-    fn guests_shown_caps_the_list_and_counts_the_rest() {
-        let guests: Vec<Guest> = (0..7).map(|n| guest(&format!("{n}@example.com"))).collect();
-        let (shown, more) = guests_shown(&guests, 5);
-        assert_eq!(shown.len(), 5);
-        assert_eq!(shown[0].email, "0@example.com");
-        assert_eq!(shown[4].email, "4@example.com");
-        assert_eq!(more, 2);
-    }
-
-    #[test]
-    fn organizer_name_prefers_the_marked_guest_over_the_bare_organizer_field() {
-        let event = Event {
-            organizer: Some("bare@example.com".to_string()),
-            guests: vec![Guest {
-                name: Some("Rita Lopes".to_string()),
-                organizer: true,
-                ..Guest::default()
-            }],
-            ..Event::default()
-        };
-        assert_eq!(organizer_name(&event), Some("Rita Lopes".to_string()));
-    }
-
-    #[test]
-    fn organizer_name_falls_back_to_the_bare_field_with_no_guest_marked() {
-        let event = Event {
-            organizer: Some("bare@example.com".to_string()),
-            ..Event::default()
-        };
-        assert_eq!(organizer_name(&event), Some("bare@example.com".to_string()));
     }
 }

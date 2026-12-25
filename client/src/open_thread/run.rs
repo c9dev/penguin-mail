@@ -43,6 +43,7 @@ use crate::inline::InlineImage;
 use crate::invitation::strip::Strip;
 use crate::invitation::{AddTo, Showing};
 use crate::protection::Read;
+use crate::settings::{MarkRead, ReadReceipts, Settings};
 pub use crate::wanted::Answer;
 use crate::wanted::{Screen, Wanted};
 
@@ -96,6 +97,24 @@ pub struct Preferences {
     pub offers_receipts: bool,
     /// Whether booking and account cards show.
     pub show_cards: bool,
+}
+
+impl Preferences {
+    /// What `settings` say about the thread on screen.
+    pub fn of(settings: &Settings) -> Preferences {
+        Preferences {
+            mark_read_delay: match settings.mark_read {
+                MarkRead::Immediately => Some(0),
+                MarkRead::AfterDelay => Some(2),
+                MarkRead::Manually => None,
+            },
+            translation_language: Some(crate::assistant::language::selected(&settings.ai.language)),
+            translation_revision: Some(settings.ai.language_revision),
+            never_translate: settings.never_translate.clone(),
+            offers_receipts: settings.read_receipts == ReadReceipts::Ask,
+            show_cards: settings.show_booking_cards,
+        }
+    }
 }
 
 /// What the run reads from the window. Every method answers from what the

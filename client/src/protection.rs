@@ -69,6 +69,19 @@ pub enum Tone {
     Unchecked,
 }
 
+impl Tone {
+    /// What the card's icon stands for, in words, since its colour and shape
+    /// are what tell a good signature from a failed one and neither says
+    /// anything out loud.
+    pub fn name(self) -> String {
+        match self {
+            Tone::Good => gettext("Checked"),
+            Tone::Bad => gettext("Warning"),
+            Tone::Unchecked => gettext("Not checked"),
+        }
+    }
+}
+
 /// Which engine a message needs, and which of its calls.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Engine {
@@ -1051,6 +1064,13 @@ mod tests {
     use mailrs_smime::Certificate;
 
     use super::*;
+
+    #[test]
+    fn each_tone_has_its_words() {
+        assert_eq!(Tone::Good.name(), "Checked");
+        assert_eq!(Tone::Bad.name(), "Warning");
+        assert_eq!(Tone::Unchecked.name(), "Not checked");
+    }
 
     #[test]
     fn a_plain_message_shows_no_shield() {

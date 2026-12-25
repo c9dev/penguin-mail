@@ -40,7 +40,7 @@ pub async fn check_macos(url: &str) {
     copy_selected_text("с").await;
     resize_with_a_cover().await;
 
-    let hidden = crate::unsubscribe_page::PageBrowser::new();
+    let hidden = crate::unsubscribe_page::page_browser();
     let form = hidden.load(url).await.expect("the hidden fixture loads");
     assert!(
         form.text.contains("Pictures blocked"),

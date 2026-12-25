@@ -11,9 +11,9 @@ use std::time::Duration;
 
 use adw::prelude::*;
 use gtk::glib;
-use mailrs_client::rules::{describe_action, describe_criteria, why_not_run};
-use mailrs_domain::translate::{fill, fill_plural, gettext, with_reason};
-use mailrs_domain::{Filter, MailSet, Role};
+use mailrs_client::rules::{describe_criteria, now, why_not_run};
+use mailrs_domain::translate::{fill, gettext};
+use mailrs_domain::{Filter, MailSet};
 use mailrs_sync::rules::run_now::{Progress, RunPlan};
 
 use super::Rules;
@@ -33,20 +33,14 @@ impl Rules {
     /// The folders a run can look in: the Inbox, then the account's own
     /// labels or folders.
     fn places(&self) -> Vec<(String, MailSet)> {
-        let mut places = vec![(gettext("Inbox"), MailSet::Role(Role::Inbox))];
-        places.extend(
-            self.labels
-                .iter()
-                .map(|l| (l.name.replace('/', " › "), MailSet::Mailbox(l.id.clone()))),
-        );
-        places
+        now::places(&self.labels)
     }
 
     /// The row menu's button, with Run Rule Now in it. When the rule
     /// cannot run, the item is off and the words say why.
     pub(super) fn run_menu(self: &Rc<Self>, filter: &Filter, gmail: bool) -> gtk::MenuButton {
         let item = gtk::Button::builder()
-            .label(gettext("Run Rule Now"))
+            .label(now::run_title(false))
             .css_classes(["flat"])
             .build();
         let body = gtk::Box::builder()
@@ -89,7 +83,7 @@ impl Rules {
         item.connect_clicked(move |_| {
             popover.popdown();
             if let Some(rules) = weak.upgrade() {
-                rules.show_run(vec![rule.clone()], gettext("Run Rule Now"));
+                rules.show_run(vec![rule.clone()], now::run_title(false));
             }
         });
         menu
@@ -108,7 +102,7 @@ impl Rules {
         let chooser = adw::PreferencesGroup::new();
         chooser.add(&folder);
         let preview = adw::PreferencesGroup::builder()
-            .title(gettext("What Would Change"))
+            .title(now::plan_title())
             .build();
         let bar = gtk::ProgressBar::builder().visible(false).build();
         crate::ui::name(&bar, &title);
@@ -205,7 +199,7 @@ impl Rules {
                             *run.plan.borrow_mut() = Some(plan);
                         }
                         Err(err) => {
-                            this.failed(&gettext("Could not check the mail: {reason}"), &err);
+                            this.toast(&now::check_failed(&err));
                             this.nav.pop();
                         }
                     }
@@ -274,26 +268,14 @@ impl Rules {
     fn ran(self: &Rc<Self>, done: anyhow::Result<mailrs_sync::rules::run_now::RunDone>) {
         let done = match done {
             Ok(done) => done,
-            Err(err) => return self.failed(&gettext("Could not run the rules: {reason}"), &err),
+            Err(err) => return self.toast(&now::run_failed(&err)),
         };
-        if done.failed > 0 {
-            let reason = done.first_error.as_deref().unwrap_or_default();
-            self.toast(&with_reason(
-                &gettext("Could not run the rules: {reason}"),
-                &reason,
-                &[],
-            ));
+        let said = now::ran(&done);
+        if let Some(failed) = said.failed {
+            self.toast(&failed);
         }
-        if done.recorded.is_empty() {
-            return;
-        }
-        let said = fill_plural(
-            "{count} message changed",
-            "{count} messages changed",
-            done.changed,
-            &[("count", &done.changed.to_string())],
-        );
-        let toast = crate::ui::toast(&said);
+        let Some(changed) = said.changed else { return };
+        let toast = crate::ui::toast(&changed);
         toast.set_button_label(Some(&gettext("Undo")));
         toast.set_timeout(15);
         let (weak, recorded) = (Rc::downgrade(self), done.recorded);
@@ -301,18 +283,9 @@ impl Rules {
             let Some(rules) = weak.upgrade() else { return };
             let recorded = recorded.clone();
             glib::spawn_future_local(async move {
-                let undone = rules.core.undo_rules(recorded).await;
-                match undone {
-                    Ok(undone) if undone.missing > 0 => {
-                        rules.toast(&gettext("Part of this run is too old to undo."));
-                    }
-                    Ok(undone) => rules.toast(&fill_plural(
-                        "{count} message restored",
-                        "{count} messages restored",
-                        undone.restored,
-                        &[("count", &undone.restored.to_string())],
-                    )),
-                    Err(err) => rules.failed(&gettext("Could not run the rules: {reason}"), &err),
+                match rules.core.undo_rules(recorded).await {
+                    Ok(undone) => rules.toast(&now::undone(&undone)),
+                    Err(err) => rules.toast(&now::run_failed(&err)),
                 }
             });
         });
@@ -338,54 +311,23 @@ fn show_plan(
         group.add(&row);
         rows.borrow_mut().push(row.upcast());
     };
-    for planned in plan.rules.iter().filter(|p| !p.targets.is_empty()) {
+    let view = now::plan_view(plan, |id| rules.label_name(id));
+    for planned in view.rows {
         let row = adw::ActionRow::builder()
-            .title(glib::markup_escape_text(&describe_criteria(
-                &planned.rule.criteria,
-            )))
-            .subtitle(glib::markup_escape_text(&describe_action(
-                &planned.rule.action,
-                |id| rules.label_name(id),
-            )))
+            .title(glib::markup_escape_text(&planned.criteria))
+            .subtitle(glib::markup_escape_text(&planned.action))
             .build();
-        let count = planned.targets.len();
         row.add_suffix(
             &gtk::Label::builder()
-                .label(fill_plural(
-                    "{count} message",
-                    "{count} messages",
-                    count,
-                    &[("count", &count.to_string())],
-                ))
+                .label(planned.count)
                 .css_classes(["dim-label", "numeric"])
                 .build(),
         );
         add(row);
     }
-    if plan.changes() == 0 {
+    for note in view.notes {
         add(adw::ActionRow::builder()
-            .title(gettext("Nothing in this folder matches."))
+            .title(glib::markup_escape_text(&note))
             .build());
-    }
-    let note = |text: String| {
-        adw::ActionRow::builder()
-            .title(glib::markup_escape_text(&text))
-            .build()
-    };
-    if plan.left_out > 0 {
-        add(note(fill_plural(
-            "{count} rule cannot run on stored mail and was left out.",
-            "{count} rules cannot run on stored mail and were left out.",
-            plan.left_out,
-            &[("count", &plan.left_out.to_string())],
-        )));
-    }
-    if plan.unchecked > 0 {
-        add(note(fill_plural(
-            "{count} message has no stored text, so rules that read words skipped it.",
-            "{count} messages have no stored text, so rules that read words skipped them.",
-            plan.unchecked,
-            &[("count", &plan.unchecked.to_string())],
-        )));
     }
 }

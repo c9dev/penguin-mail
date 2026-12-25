@@ -6,6 +6,10 @@ use mailrs_sync::RulesPlace;
 
 use crate::offered::Filing;
 
+pub mod from;
+pub mod now;
+pub mod tick;
+
 /// The line under the rules list saying where they run.
 pub fn place_line(place: RulesPlace, provider: &str) -> String {
     match place {

@@ -9,21 +9,67 @@
 //! the process owns again after the idle restart, so a reminder left in
 //! the message tray still works after it.
 
-use std::collections::HashMap;
 use std::rc::Rc;
 
 use adw::prelude::*;
+use futures::future::LocalBoxFuture;
 use gtk::{gio, glib};
-use mailrs_domain::calendar::Calendar;
-use mailrs_domain::{AccountId, EpochMillis};
-use mailrs_store::accounts;
-use mailrs_store::calendar::{self, CalendarScope};
-use mailrs_store::event_reminders::{self as shown_log, Key};
-use mailrs_sync::now_millis;
+use mailrs_client::event_reminders::notice::{self, Notice};
+use mailrs_client::event_reminders::plan;
+use mailrs_client::event_reminders::run::{CoreSource, Poster, Reminders, Reminding};
+use mailrs_store::event_reminders::Key;
+use std::time::Duration;
 
 use super::App;
-use mailrs_client::event_reminders::notice;
-use mailrs_client::event_reminders::plan::{self, Due, LOOK_AHEAD, LOOK_BACK, SNOOZE};
+
+/// The desktop's notification service, as the reminder run posts to it.
+/// It holds the app weakly, since the app owns the run.
+pub(super) struct GtkPoster(pub(super) std::rc::Weak<App>);
+
+impl Poster for GtkPoster {
+    fn post(&self, notice: Notice) -> LocalBoxFuture<'_, bool> {
+        Box::pin(async move {
+            let Some(app) = self.0.upgrade() else {
+                return false;
+            };
+            app.notifications.reminder(&notice).await
+        })
+    }
+
+    fn withdraw(&self, id: &str) {
+        if let Some(app) = self.0.upgrade() {
+            app.notifications.withdraw(id);
+        }
+    }
+}
+
+/// The reminder run of this app: the core's copy, the settings, and the
+/// desktop's notifications.
+pub(super) type GtkReminders = Reminders<GtkPoster, CoreSource>;
+
+impl App {
+    /// The run of reminder checks, for the app to hold.
+    pub(super) fn new_reminders(
+        core: &Rc<mailrs_client::core::Core>,
+        weak: &std::rc::Weak<App>,
+    ) -> Rc<GtkReminders> {
+        let settings = weak.clone();
+        Rc::new(Reminders::new(
+            GtkPoster(weak.clone()),
+            CoreSource::new(Rc::clone(core), move || {
+                settings.upgrade().map(|app| reminding(&app)).unwrap_or_default()
+            }),
+        ))
+    }
+}
+
+/// What the settings say of reminders.
+pub(super) fn reminding(app: &App) -> Reminding {
+    app.settings_with(|s| Reminding {
+        enabled: s.event_reminders,
+        muted: s.muted_calendars.iter().cloned().collect(),
+    })
+}
 
 impl App {
     /// Registers the reminder actions and runs the first check. Each
@@ -37,99 +83,36 @@ impl App {
     /// A call while a check runs is dropped: the running one sets the
     /// timer when it ends, at most a minute away.
     pub(crate) fn check_event_reminders(self: &Rc<Self>) {
-        if self.reminders_running.replace(true) {
-            return;
-        }
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let now = now_millis();
-            let read = this
-                .core
-                .read(move |c| {
-                    let ids: Vec<AccountId> = accounts::list_accounts(c)?
-                        .into_iter()
-                        .map(|a| a.id)
-                        .collect();
-                    let occurrences = calendar::occurrences(
-                        c,
-                        &ids,
-                        now - LOOK_BACK,
-                        now + LOOK_AHEAD,
-                        CalendarScope::Shown,
-                    )?;
-                    let mut calendars: HashMap<(AccountId, String), Calendar> = HashMap::new();
-                    for &id in &ids {
-                        for held in calendar::calendars(c, id)? {
-                            calendars.insert((id, held.id.clone()), held);
-                        }
-                    }
-                    Ok((occurrences, calendars, shown_log::log(c)?))
-                })
-                .await;
-            let next = match read {
-                Ok((occurrences, calendars, log)) => {
-                    let (enabled, muted) =
-                        this.settings_with(|s| (s.event_reminders, s.muted_calendars.clone()));
-                    let plan = plan::plan(&occurrences, &calendars, &log, now, enabled, |a, c| {
-                        muted.contains(&mailrs_client::settings::muted_key(a, c))
-                    });
-                    let mut accepted = Vec::with_capacity(plan.post.len());
-                    for due in &plan.post {
-                        accepted.push(this.post_reminder(due, now).await);
-                    }
-                    // A reminder the desktop refused stays unrecorded, so
-                    // the next check or a restart posts it again.
-                    let done: Vec<(Key, EpochMillis)> = plan::recorded(&plan, &accepted);
-                    // Pruning runs on every check, whether or not
-                    // anything is newly due, so a row past its keep time
-                    // never lingers through a quiet stretch.
-                    if let Err(err) = this
-                        .core
-                        .write(move |c| shown_log::mark_shown(c, &done, now))
-                        .await
-                    {
-                        tracing::warn!(error = %err, "could not record the event reminders shown");
-                    }
-                    plan.next
-                }
-                Err(err) => {
-                    tracing::warn!(error = %err, "could not read the calendar for reminders");
-                    None
-                }
-            };
-            // Task reminders share the timer: the next wake is the earlier
-            // of the next event's and the next task's, or midnight.
-            let tasks = this.post_task_reminders().await;
-            let next = match (next, tasks) {
-                (Some(a), Some(b)) => Some(a.min(b)),
-                (a, b) => a.or(b),
-            };
-            this.reminders_running.set(false);
-            this.wake_reminders_at(next, now);
+            let reminders = Rc::clone(&this.reminders);
+            if let Some(wait) = reminders.check().await {
+                this.wake_reminders_after(wait).await;
+            }
         });
     }
 
-    fn wake_reminders_at(self: &Rc<Self>, next: Option<EpochMillis>, now: EpochMillis) {
+    /// Posts the task reminders and sets the timer. Task reminders share
+    /// it: the next wake is the earlier of the next event's, in `wait`, and
+    /// the next task's, or midnight.
+    async fn wake_reminders_after(self: &Rc<Self>, wait: Duration) {
+        let tasks = self.post_task_reminders().await;
+        let wait = wait.min(plan::wait(tasks, mailrs_sync::now_millis()));
+        self.wake_reminders_in(wait);
+    }
+
+    fn wake_reminders_in(self: &Rc<Self>, wait: Duration) {
         if let Some(pending) = self.reminder_wake.take() {
             pending.remove();
         }
         let weak = Rc::downgrade(self);
-        let source = glib::timeout_add_local_once(plan::wait(next, now), move || {
+        let source = glib::timeout_add_local_once(wait, move || {
             let Some(app) = weak.upgrade() else { return };
             // This source has run, so there is nothing left to remove.
             app.reminder_wake.take();
             app.check_event_reminders();
         });
         self.reminder_wake.replace(Some(source));
-    }
-
-    async fn post_reminder(&self, due: &Due, now: EpochMillis) -> bool {
-        let shown = notice::notice(due, now, &chrono::Local);
-        let accepted = self.notifications.reminder(&shown).await;
-        if accepted {
-            tracing::info!(event = %due.key.event, minutes = due.key.minutes, "posted an event reminder");
-        }
-        accepted
     }
 
     fn install_reminder_actions(self: &Rc<Self>) {
@@ -154,21 +137,12 @@ impl App {
         add(notice::SNOOZE_REMINDER, |app, key| app.snooze_reminder(key));
     }
 
-    /// Opens the event's call. The link comes from the stored event, not
-    /// from the notification, so nothing else on the session bus can use
-    /// this action to open an address of its choosing.
+    /// Opens the event's call.
     fn join_event(self: &Rc<Self>, key: Key) {
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let found = this
-                .core
-                .read(move |c| calendar::event(c, key.account_id, &key.calendar, &key.event))
-                .await;
-            let Some(link) = found
-                .ok()
-                .flatten()
-                .and_then(|event| notice::join_link(&event))
-            else {
+            let reminders = Rc::clone(&this.reminders);
+            let Some(link) = reminders.join(key).await else {
                 return;
             };
             if let Err(err) =
@@ -180,20 +154,12 @@ impl App {
     }
 
     fn snooze_reminder(self: &Rc<Self>, key: Key) {
-        // Some notification servers keep a notification after a button
-        // is pressed; this one comes back in five minutes instead.
-        self.notifications.withdraw(&plan::notification_id(&key));
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let now = now_millis();
-            if let Err(err) = this
-                .core
-                .write(move |c| shown_log::snooze(c, &key, now, now + SNOOZE))
-                .await
-            {
-                tracing::warn!(error = %err, "could not snooze the reminder");
+            let reminders = Rc::clone(&this.reminders);
+            if let Some(wait) = reminders.snooze(key).await {
+                this.wake_reminders_after(wait).await;
             }
-            this.check_event_reminders();
         });
     }
 }

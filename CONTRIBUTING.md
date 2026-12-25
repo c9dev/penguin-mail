@@ -157,16 +157,21 @@ sync/     one sync loop per account: bootstrap, history replay, backfill,
 pgp/      OpenPGP mail through the person's own gpg
 smime/    S/MIME mail through their gpgsm
 ai/       model providers, tool calls, the Claude Code bridge
-client/   GTK-free client logic shared by frontends: HTML cleaning, quoted
-          history, inline picture addresses, rich text, late answers,
-          dates and clocks, the calendar's words, the conversation page,
-          drafts and the messages built from them, what gpg and gpgsm
-          said about a message, translating one, the thread on
-          screen with the two runs that change it, the settings,
-          account setup, what an account offers, rules, contacts,
-          search words, notifications and event reminders, the
-          assistant and its tools, reading an unsubscribe page, the
-          demo, and the core each frontend starts the engine through
+client/   GTK-free client logic shared by frontends: HTML cleaning,
+          quoted history, inline picture addresses, rich text, late
+          answers, dates and clocks, the calendar's words, keeper, page
+          and changes, contacts (the keeper, the lists, the page, the
+          form and the card), the conversation page, drafts and the
+          messages built from them, what gpg and gpgsm said about a
+          message, what they hold and the import of a key or certificate
+          file, translating one, the thread on screen with the two runs
+          that change it, the settings, account setup and the
+          certificate review, what an account offers, rules, the model
+          that reads bookings, search words, notifications and event
+          reminders, the assistant and its tools, the AI settings,
+          reading an unsubscribe page, loose message and calendar files,
+          the storage bands over a list, the wake burst, the demo, and
+          the core each frontend starts the engine through
 cli/      penguin-mail-cli
 app/      the GTK 4 and libadwaita app, with the calendar view in
           app/src/ui/calendar/

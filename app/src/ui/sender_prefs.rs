@@ -2,37 +2,21 @@
 
 mod signature;
 
+use mailrs_client::preferences::account::{
+    is_editable, is_gmail_over_imap, send_as_line,
+};
+
 use std::cell::RefCell;
 use std::rc::{Rc, Weak};
 
 use adw::prelude::*;
 use gtk::glib;
-use mailrs_domain::translate::{fill, gettext};
-use mailrs_domain::{Account, MailRoute, Provider};
+use mailrs_domain::translate::gettext;
+use mailrs_domain::{Account, MailRoute};
 
 use crate::app::App;
 use mailrs_client::compose::{SendAsAddress, Suffixes};
 use mailrs_client::settings::Change;
-
-/// Whether the account's addresses can be edited here. A Gmail account
-/// that reads its mail over IMAP can: Gmail sends only from the ones the
-/// person added in its own settings, which the line under the row says.
-pub fn is_editable(provider: Provider, route: Option<MailRoute>) -> bool {
-    matches!(provider, Provider::Imap | Provider::Pop3) || is_gmail_over_imap(provider, route)
-}
-
-/// Whether `provider`'s account on `route` is a Gmail account that reads
-/// its mail over IMAP.
-pub fn is_gmail_over_imap(provider: Provider, route: Option<MailRoute>) -> bool {
-    provider == Provider::Gmail && route == Some(MailRoute::Imap)
-}
-
-/// The line under the addresses of a Gmail account on the IMAP route.
-fn send_as_line() -> String {
-    // Translators: Gmail is a name; use the words Gmail's own settings show in your language for
-    // Send mail as.
-    gettext("Gmail sends only from addresses you added in Gmail's Send mail as setting.")
-}
 
 pub fn account_row(app: &Rc<App>, account: &Account, route: Option<MailRoute>) -> adw::ExpanderRow {
     let row = crate::ui::disclosure::row(
@@ -45,6 +29,8 @@ pub fn account_row(app: &Rc<App>, account: &Account, route: Option<MailRoute>) -
     let list = Rc::new(List {
         app: Rc::downgrade(app),
         group: row.downgrade(),
+        owner: account.clone(),
+        route,
         account: account.email.clone(),
         editable,
         rows: RefCell::new(Vec::new()),
@@ -84,6 +70,8 @@ pub fn account_row(app: &Rc<App>, account: &Account, route: Option<MailRoute>) -
 struct List {
     app: Weak<App>,
     group: glib::WeakRef<adw::ExpanderRow>,
+    owner: Account,
+    route: Option<MailRoute>,
     account: String,
     editable: bool,
     rows: RefCell<Vec<adw::ActionRow>>,
@@ -97,37 +85,26 @@ impl List {
         for row in self.rows.take() {
             group.remove(&row);
         }
-        let senders = app.settings().senders(&self.account);
-        group.set_subtitle(
-            &senders
-                .iter()
-                .map(|sender| sender.email.as_str())
-                .collect::<Vec<_>>()
-                .join(", "),
+        let found = mailrs_client::preferences::account::senders(
+            &app.settings(),
+            &self.owner,
+            self.route,
         );
-        for sender in senders {
+        group.set_subtitle(&found.summary);
+        let saved = app.settings().senders(&self.account);
+        for (sender, shown) in saved.into_iter().zip(found.rows) {
             let row = adw::ActionRow::builder()
                 .title(&sender.email)
-                .subtitle(if sender.default {
-                    gettext("Default sender")
-                } else {
-                    sender.name.clone().unwrap_or_default()
-                })
+                .subtitle(&shown.subtitle)
                 .use_markup(false)
                 .activatable(self.editable)
                 .build();
-            if !sender.email.eq_ignore_ascii_case(&self.account) {
+            if !shown.own {
                 let button = gtk::Button::builder()
                     .label(gettext("Signature…"))
                     .valign(gtk::Align::Center)
                     .build();
-                crate::ui::name(
-                    &button,
-                    &fill(
-                        &gettext("Signature for {account}"),
-                        &[("account", &sender.email)],
-                    ),
-                );
+                crate::ui::name(&button, &shown.signature_name);
                 let (app, account, email) = (
                     Rc::downgrade(&app),
                     self.account.clone(),
@@ -301,31 +278,5 @@ impl List {
             list.fill();
         });
         dialog.present(Some(&parent));
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use mailrs_domain::{MailRoute, Provider};
-
-    use super::{is_editable, is_gmail_over_imap};
-
-    #[test]
-    fn the_send_as_line_shows_only_on_the_imap_route() {
-        assert!(is_gmail_over_imap(Provider::Gmail, Some(MailRoute::Imap)));
-        assert!(!is_gmail_over_imap(
-            Provider::Gmail,
-            Some(MailRoute::GmailApi)
-        ));
-        assert!(!is_gmail_over_imap(Provider::Imap, Some(MailRoute::Imap)));
-        assert!(!is_gmail_over_imap(Provider::Gmail, None));
-    }
-
-    #[test]
-    fn a_gmail_account_is_editable_on_the_imap_route_alone() {
-        assert!(is_editable(Provider::Gmail, Some(MailRoute::Imap)));
-        assert!(!is_editable(Provider::Gmail, Some(MailRoute::GmailApi)));
-        assert!(is_editable(Provider::Pop3, None));
-        assert!(!is_editable(Provider::Microsoft, None));
     }
 }

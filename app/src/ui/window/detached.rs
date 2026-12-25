@@ -239,11 +239,8 @@ impl MainWindow {
         message_id: Option<String>,
     ) {
         let found = view.find(|o| {
-            let message = match message_id.as_ref().or(o.only_message.as_ref()) {
-                Some(id) => o.messages.iter().find(|m| &m.id == id),
-                None => o.messages.last(),
-            }?;
-            Some((o.account_id, message.id.clone(), message.subject.clone()))
+            let chosen = mailrs_client::open_thread::source::chosen(o, message_id.as_deref())?;
+            Some((chosen.account_id, chosen.message_id, chosen.subject))
         });
         let Some((account_id, message_id, subject)) = found else {
             return;
@@ -278,7 +275,7 @@ impl MainWindow {
 }
 
 fn show_source(parent: &adw::Window, subject: &str, raw: std::sync::Arc<Vec<u8>>) {
-    let text = String::from_utf8_lossy(&raw).replace("\r\n", "\n");
+    let text = mailrs_client::open_thread::source::text_of(&raw);
     let view = gtk::TextView::builder()
         .editable(false)
         .monospace(true)
@@ -314,19 +311,7 @@ fn show_source(parent: &adw::Window, subject: &str, raw: std::sync::Arc<Vec<u8>>
         .content(&toolbar)
         .build();
     super::track_dark_class(&window);
-    let name: String = subject
-        .chars()
-        .map(|c| {
-            if c.is_alphanumeric() || c == ' ' {
-                c
-            } else {
-                '_'
-            }
-        })
-        .collect::<String>()
-        .trim()
-        .to_string();
-    let file_name = format!("{}.eml", if name.is_empty() { "message" } else { &name });
+    let file_name = mailrs_client::open_thread::source::eml_name(subject);
     let owner = window.clone();
     save.connect_clicked(move |_| {
         let dialog = gtk::FileDialog::builder()

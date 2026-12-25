@@ -8,6 +8,7 @@ use std::sync::Arc;
 
 use adw::prelude::*;
 use gtk::gio;
+use mailrs_client::assistant::words;
 use mailrs_domain::translate::{fill, gettext};
 
 pub(super) struct Files {
@@ -100,61 +101,14 @@ impl Files {
         let paths = self.paths.take();
         self.row.remove_all();
         self.row.set_visible(false);
-        let shown = if paths.is_empty() {
-            question.to_string()
-        } else {
-            let names: Vec<_> = paths
-                .iter()
-                .map(|p| p.file_name().unwrap_or(p.as_os_str()).to_string_lossy())
-                .collect();
-            format!(
-                "{question}\n\n{}",
-                fill(
-                    &gettext("Attached: {files}"),
-                    &[("files", &names.join(", "))]
-                )
-            )
-        };
-        // Resolve only the files the chooser returned. This grants no access
-        // to siblings, and metadata does not read their contents.
-        let picked = paths
-            .iter()
-            .filter_map(|p| std::fs::canonicalize(p).ok())
-            .collect();
-        (with_paths(question, &paths), shown, picked)
+        let attached = words::attach(question, &paths);
+        (attached.sent, attached.shown, attached.grants)
     }
 
     pub fn clear(&self) {
         self.paths.borrow_mut().clear();
         self.row.remove_all();
         self.row.set_visible(false);
-    }
-}
-
-fn with_paths(question: &str, paths: &[PathBuf]) -> String {
-    if paths.is_empty() {
-        return question.to_string();
-    }
-    // JSON escapes quotes and newlines in names, so a filename cannot
-    // alter the structure of this list. No file contents are read here.
-    let paths: Vec<_> = paths.iter().map(|p| p.to_string_lossy()).collect();
-    format!(
-        "{question}\n\nFiles selected by the user for this request (local paths, not file contents):\n{}",
-        serde_json::json!(paths)
-    )
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn selected_paths_are_escaped_without_reading_files() {
-        let path = PathBuf::from("/missing/lease\"\n.pdf");
-        let question = with_paths("Send the lease", std::slice::from_ref(&path));
-        let paths: Vec<String> = serde_json::from_str(question.lines().last().unwrap()).unwrap();
-        assert_eq!(paths, [path.to_string_lossy()]);
-        assert!(question.starts_with("Send the lease\n\n"));
-        assert_eq!(with_paths("Plain question", &[]), "Plain question");
     }
 }
 

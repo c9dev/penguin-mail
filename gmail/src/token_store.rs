@@ -90,6 +90,9 @@ impl TokenStore for KeyringTokenStore {
 
 #[cfg(all(not(windows), not(feature = "packaging-flatpak")))]
 fn keyring_error(err: keyring::Error) -> GmailError {
+    if crate::keychain::refused(&err) {
+        return GmailError::KeyringRefused;
+    }
     GmailError::Keyring(err.to_string())
 }
 

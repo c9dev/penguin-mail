@@ -1013,7 +1013,7 @@ pub fn write(
                 // for a copy would tell that host this person has read the
                 // message it arrived in, so only the writer's own lines
                 // are asked.
-                } else if !block.is_quote() && web_picture::drawable(src) {
+                } else if !block.is_quote() && web_picture::is_drawable(src) {
                     insert_web_picture(view, &mut at, src, &span.text, anchors);
                 } else {
                     // With no bytes to draw and no address to ask, the words
@@ -1561,7 +1561,7 @@ mod tests {
     /// to the script that stops matching them shows up here rather than
     /// on somebody's newsletter.
     fn an_unsubscribe_page_reads_back_as_its_fixture() {
-        use crate::unsubscribe_page::{PageBrowser, Waits};
+        use crate::unsubscribe_page::Waits;
         use mailrs_client::unsubscribe_page::{
             Browser, Outcome, PageForm, Pick, finish, pick, prepare, says_done,
         };
@@ -1612,7 +1612,7 @@ mod tests {
         // second look) would only make the check slow. late_answer.html
         // answers between the first look and the second, as with the
         // real ones.
-        let browser = PageBrowser::with_waits(Waits {
+        let browser = crate::unsubscribe_page::page_browser_with(Waits {
             settle: Duration::from_millis(100),
             again: Duration::from_millis(400),
         });

@@ -3,10 +3,12 @@
 //! holds, and the hours around the event for the card's strip. The card
 //! that draws them belongs to the frontend.
 
+pub mod answers;
+pub mod card;
 pub mod strip;
 
-use mailrs_domain::invitation::{Answer, Invitation, Method};
-use mailrs_domain::{AccountId, Address};
+use mailrs_domain::invitation::{Answer, Invitation, Method, Scope};
+use mailrs_domain::{AccountId, Address, EpochMillis};
 use mailrs_sync::{Change, Spot};
 
 /// A calendar the card offers to add a file's events to.
@@ -20,6 +22,38 @@ pub struct AddTo {
     pub label: String,
     /// The account's own calendar, which the picker starts on.
     pub primary: bool,
+}
+
+/// What the card asks the window to do.
+pub enum Action {
+    /// Send this answer to the organizer, for the one occurrence the
+    /// invitation names or for the whole series, with the note the user
+    /// wrote under the buttons.
+    Answer(Answer, Scope, Option<String>),
+    /// Ask the organizer for another time.
+    Propose(Proposal),
+    /// Hand the `.ics` to the desktop, which files it in GNOME Calendar.
+    /// The card asks this only where it knows no calendar of the
+    /// account's to add to.
+    AddToCalendar,
+    /// Add these events of the file to a calendar of the account.
+    Import(Vec<Invitation>, AddTo),
+    /// Switch the main window to the calendar, on the event's day, with
+    /// its popover open.
+    ShowInCalendar,
+    /// Ask for the calendar permission the account withheld, so the event
+    /// can show in Calendar.
+    GrantAccess,
+}
+
+/// Which time to propose to the organizer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Proposal {
+    /// One of the times the card offered, worked out from the one the
+    /// organizer asked for.
+    At(EpochMillis),
+    /// Whatever the user picks from a calendar.
+    Pick,
 }
 
 /// One invitation as the card shows it.

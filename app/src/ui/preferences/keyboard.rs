@@ -9,7 +9,7 @@ use gtk::{gdk, glib};
 use mailrs_domain::translate::{fill, gettext};
 
 use crate::app::App;
-use crate::ui::window::shortcuts::edit::{self, Chord, Keymap, Plan, Row, Slot};
+use crate::ui::window::shortcuts::edit::{self, Keymap, Plan, Row, Slot};
 use mailrs_client::settings::{Change, Settings};
 
 pub(super) fn page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
@@ -209,7 +209,7 @@ fn record(app: &Rc<App>, pages: &Rc<Pages>, over: &adw::ActionRow, title: &str, 
             dialog.force_close();
             return glib::Propagation::Stop;
         }
-        let Some(chord) = Chord::from_press(key, state) else {
+        let Some(chord) = edit::chord_from_press(key, state) else {
             return glib::Propagation::Stop;
         };
         match edit::plan(

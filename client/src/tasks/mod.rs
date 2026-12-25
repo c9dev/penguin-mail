@@ -3,12 +3,20 @@
 //! Tasks page, the reading pane and the calendar all call these.
 
 pub mod calendar;
+pub mod change;
 pub mod entry;
+pub mod from_mail;
 pub mod group;
+pub mod keys;
+pub mod page;
 pub mod reminders;
+pub mod reminding;
 pub mod repeat;
 pub mod suggest;
 pub mod words;
+
+/// How long a done task is kept.
+pub const KEEP_DONE_DAYS: i64 = 30;
 
 use chrono::NaiveDate;
 use mailrs_domain::calendar::EVENT_COLORS;

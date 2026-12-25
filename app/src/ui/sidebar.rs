@@ -2,8 +2,7 @@
 
 mod diff;
 mod keys;
-pub(crate) mod sections;
-pub(crate) mod tree;
+pub(crate) use mailrs_client::sidebar::{sections, tree};
 
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
@@ -2225,69 +2224,7 @@ fn mailbox_row_name(mailbox: &str, count: i64, unread: bool) -> String {
     }
 }
 
-/// The counts the Mail, Calendar and Tasks toggles carry. Each counts only
-/// while the other space shows, since the space on screen already shows
-/// its own numbers.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct SpaceBadges {
-    /// Unread mail in the unified inbox.
-    pub mail: i64,
-    /// Invitations waiting for the person's answer.
-    pub calendar: i64,
-    /// Open tasks due today or before.
-    pub tasks: i64,
-}
-
-pub fn space_badges(on_screen: Space, unread: i64, waiting: i64, due: i64) -> SpaceBadges {
-    SpaceBadges {
-        tasks: if on_screen != Space::Tasks { due } else { 0 },
-        mail: if on_screen != Space::Mail { unread } else { 0 },
-        calendar: if on_screen != Space::Calendar {
-            waiting
-        } else {
-            0
-        },
-    }
-}
-
-/// A toggle's badge: its count, "99+" past 99, and none at zero.
-pub fn badge_text(count: i64) -> Option<String> {
-    match count {
-        ..=0 => None,
-        1..=99 => Some(count.to_string()),
-        _ => Some(gettext("99+")),
-    }
-}
-
-/// What a toggle says out loud, with the count its badge shows.
-pub fn toggle_name(space: Space, count: i64) -> String {
-    let number = count.to_string();
-    let values = [("count", number.as_str())];
-    match (space, count > 0) {
-        (Space::Mail, false) => gettext("Mail"),
-        (Space::Calendar, false) => gettext("Calendar"),
-        (Space::Contacts, _) => gettext("Contacts"),
-        (Space::Tasks, false) => gettext("Tasks"),
-        (Space::Tasks, true) => fill_plural(
-            "Tasks, {count} due",
-            "Tasks, {count} due",
-            count as usize,
-            &values,
-        ),
-        (Space::Mail, true) => fill_plural(
-            "Mail, {count} unread",
-            "Mail, {count} unread",
-            count as usize,
-            &values,
-        ),
-        (Space::Calendar, true) => fill_plural(
-            "Calendar, {count} waiting for your answer",
-            "Calendar, {count} waiting for your answer",
-            count as usize,
-            &values,
-        ),
-    }
-}
+pub use mailrs_client::calendar::spaces::{badge_text, space_badges, toggle_name};
 
 /// What an account heading says out loud: the account, and the unread
 /// mail behind it while the section is closed.
@@ -3074,49 +3011,16 @@ fn heading(
 /// The icon and the words beside an account's name for its state, or
 /// nothing while it syncs as it should.
 fn status_of(account: &Account) -> Option<(&'static str, String)> {
-    match account.state {
-        AccountState::NeedsReauth => Some((
-            "dialog-warning-symbolic",
-            gettext("Sign in again to keep syncing"),
-        )),
-        AccountState::NeedsCertificate => Some((
-            "dialog-warning-symbolic",
-            crate::certificate::waiting_line(),
-        )),
-        AccountState::Offline => Some(("network-offline-symbolic", gettext("Offline"))),
-        AccountState::BackingOff => Some((
-            "network-offline-symbolic",
-            fill(
-                &gettext("{provider} is not responding; retrying"),
-                &[(
-                    "provider",
-                    &mailrs_discover::resolved_provider_name(account.provider_name()),
-                )],
-            ),
-        )),
-        // A keyring read that never answers, often an unlock prompt
-        // nobody can see, is no fault of the provider's.
-        AccountState::WaitingForKeyring => Some((
-            "dialog-password-symbolic",
-            gettext("The keyring is not responding; retrying"),
-        )),
-        AccountState::Bootstrapping => {
-            Some(("mail-send-receive-symbolic", gettext("Downloading mail")))
-        }
-        AccountState::Stopped => Some((
-            "dialog-warning-symbolic",
-            gettext("Syncing stopped after an error; restart Penguin Mail to try again"),
-        )),
-        AccountState::DownloadLimit => Some((
-            "network-offline-symbolic",
-            // Translators: the line beside a Gmail account when Gmail
-            // stopped handing out mail for the day.
-            gettext(
-                "Gmail limits how much mail an app can download each day. Penguin Mail tries again later.",
-            ),
-        )),
-        AccountState::Ok => None,
-    }
+    use mailrs_client::account_status::{StatusKind, status};
+    status(account).map(|status| {
+        let icon = match status.kind {
+            StatusKind::Warning => "dialog-warning-symbolic",
+            StatusKind::Offline => "network-offline-symbolic",
+            StatusKind::Keyring => "dialog-password-symbolic",
+            StatusKind::Downloading => "mail-send-receive-symbolic",
+        };
+        (icon, status.line)
+    })
 }
 
 #[cfg(test)]
@@ -3125,7 +3029,6 @@ mod tests {
     use gtk::prelude::*;
     use mailrs_domain::{Account, AccountState, Folder, MailSet, Provider, Role};
 
-    use super::status_of;
     use super::{Mailbox, Standard, heading_row_name, label_icon, mailbox_row_name, takes_mail};
 
     use super::{Offers, account_settings};
@@ -3402,73 +3305,6 @@ mod tests {
         );
     }
 
-    #[test]
-    fn an_account_that_backs_off_names_who_is_not_answering() {
-        let gmail = Account {
-            mail_off: false,
-            id: 1,
-            email: "me@gmail.com".into(),
-            state: AccountState::BackingOff,
-            provider: Provider::Gmail,
-            provider_name: None,
-        };
-        let fastmail = Account {
-            provider: Provider::Imap,
-            provider_name: Some("Fastmail".into()),
-            ..gmail.clone()
-        };
-        let by_domain = Account {
-            provider_name: Some("fastmail.com".into()),
-            ..fastmail.clone()
-        };
-        let said = |account: &Account| status_of(account).map(|(_, said)| said);
-        assert_eq!(
-            said(&gmail).as_deref(),
-            Some("Gmail is not responding; retrying")
-        );
-        assert_eq!(
-            said(&fastmail).as_deref(),
-            Some("Fastmail is not responding; retrying")
-        );
-        assert_eq!(
-            said(&by_domain).as_deref(),
-            Some("Fastmail is not responding; retrying"),
-            "an account saved under its domain still shows its real provider"
-        );
-    }
-
-    #[test]
-    fn an_account_waiting_for_the_keyring_names_the_keyring() {
-        let waiting = Account {
-            mail_off: false,
-            id: 1,
-            email: "dana@reyes-home.example".into(),
-            state: AccountState::WaitingForKeyring,
-            provider: Provider::Pop3,
-            provider_name: Some("reyes-home.example".into()),
-        };
-        assert_eq!(
-            status_of(&waiting),
-            Some((
-                "dialog-password-symbolic",
-                "The keyring is not responding; retrying".to_string()
-            ))
-        );
-    }
-
-    #[test]
-    fn an_account_that_syncs_shows_no_state() {
-        let fine = Account {
-            mail_off: false,
-            id: 1,
-            email: "me@gmail.com".into(),
-            state: AccountState::Ok,
-            provider: Provider::Gmail,
-            provider_name: None,
-        };
-        assert_eq!(status_of(&fine), None);
-    }
-
     fn actions(offers: Offers) -> Vec<&'static str> {
         account_settings(offers)
             .into_iter()
@@ -3637,52 +3473,6 @@ mod hold_tests {
         });
         rest_for(&context, 100);
         assert_eq!(opened.borrow().as_slice(), &[2]);
-    }
-}
-
-#[cfg(test)]
-mod badge_tests {
-    use super::{badge_text, space_badges, toggle_name};
-    use mailrs_client::settings::Space;
-
-    #[test]
-    fn no_badge_shows_at_zero() {
-        assert_eq!(badge_text(0), None);
-    }
-
-    #[test]
-    fn a_count_shows_as_its_number() {
-        assert_eq!(badge_text(12).as_deref(), Some("12"));
-    }
-
-    #[test]
-    fn a_count_past_ninety_nine_shows_as_99_plus() {
-        assert_eq!(badge_text(99).as_deref(), Some("99"));
-        assert_eq!(badge_text(100).as_deref(), Some("99+"));
-    }
-
-    #[test]
-    fn mail_shows_its_unread_only_while_the_calendar_shows() {
-        let badges = space_badges(Space::Calendar, 12, 3, 4);
-        assert_eq!(badges.mail, 12);
-        assert_eq!(badges.calendar, 0);
-    }
-
-    #[test]
-    fn the_calendar_shows_what_waits_only_while_mail_shows() {
-        let badges = space_badges(Space::Mail, 12, 3, 4);
-        assert_eq!(badges.mail, 0);
-        assert_eq!(badges.calendar, 3);
-    }
-
-    #[test]
-    fn a_toggle_says_its_count_out_loud() {
-        assert_eq!(toggle_name(Space::Mail, 12), "Mail, 12 unread");
-        assert_eq!(
-            toggle_name(Space::Calendar, 1),
-            "Calendar, 1 waiting for your answer"
-        );
-        assert_eq!(toggle_name(Space::Mail, 0), "Mail");
     }
 }
 

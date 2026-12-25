@@ -133,7 +133,7 @@ fn space_presses_buttons() {
         !tasks.key(Key::space, ModifierType::empty()),
         "Space on Move to Today went to the row"
     );
-    assert!(tasks.state.borrow().tasks.iter().all(|t| !t.is_done()));
+    assert!(tasks.state.borrow().page.tasks.iter().all(|t| !t.is_done()));
     let row = tasks.state.borrow().shown[&3]
         .upgrade()
         .and_then(|h| h.parent());

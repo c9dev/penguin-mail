@@ -5,6 +5,11 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ## Unreleased
 
+### Improved
+
+- Choosing Other under AI Language starts with an empty name instead of the language you had.
+- On a Mac, the AI skills list says that scripts cannot run there, instead of asking you to install a Linux package.
+
 ### Fixed
 
 - Deleting or typing over a selection that runs from one item of a numbered list into the next no longer freezes the app, which lost the words you had not saved. In any list it no longer leaves a bullet or number in the middle of a line, and Undo brings everything back.
@@ -12,6 +17,25 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - On a Mac, Command+Delete in the message you are writing deletes to the start of the line. It did nothing before.
 - Ctrl+Backspace at the start of a list item takes the item out of the list, as Backspace does. It deleted a word of the item above. On a Mac, Control+H does the same, and no longer leaves a bullet or number in the middle of a line.
 - When a newsletter's page needs you to finish leaving the list, Open Page opens the page Penguin Mail loaded. The page could name another address before.
+- A message no longer fails to open with "The server asked Penguin Mail to wait" when the server only asks for a second or two. Penguin Mail waits and asks again.
+- Add to Calendar for a file with several events adds all of them on an Outlook account, not only the first.
+- On a Mac, denying Penguin Mail a keychain item asks you to sign in again instead of retrying every few minutes.
+- On a Mac, signing and encryption find gpg from Homebrew, MacPorts or GPG Suite when Penguin Mail was opened from the Finder.
+- The calendar's list of days goes on when you scroll to its end while the calendar is syncing, instead of now and then stopping there or skipping a month.
+- The dates of the seasonal holidays in Preferences are written in the language Penguin Mail runs in.
+- Checking for updates yourself always answers, even when the daily check is already under way.
+- Stop ends what the assistant was doing at once. It no longer asks a question after that, or labels part of the mail.
+- Renaming an AI tool server keeps its access token when the keyring could not be read as the dialog opened.
+- Writing a message no longer fetches a picture from an address inside your own network, which a link that opens a message could ask for. Behind a proxy, a signature's web picture is left out while you write; it still goes out with the message.
+- Import from Gmail refuses a signature whose picture is a file on this computer, and says so.
+- A message you open or mark as read in Junk, Trash, a search or another list the server keeps shows as read at once.
+- After Undo, a booking card offers Remove from Calendar only when its events are back on the calendar.
+- On a Mac, a message action finds programs from Homebrew and MacPorts when Penguin Mail was opened from the Finder.
+- Deleting a contact takes the birthday off the calendar at once.
+- Forwarding a message with files from an account that is not connected opens the message and names the files it could not include, instead of doing nothing.
+- A Send Later message whose draft could not be opened still goes out at its hour.
+- Edit Draft brings the open message forward after it was saved, instead of opening a second window on the same draft.
+- Quitting waits for a message that is on its way, also when you log out during its Undo time, and a message that cannot be sent then is kept in Drafts.
 
 ## 1.1.4 (2026-12-24)
 
