@@ -427,6 +427,11 @@ impl From<selected::Many> for SelectionData {
 /// out what changed.
 #[uniffi::export(with_foreign)]
 pub trait ListSink: Send + Sync {
+    /// The list takes up the mailbox a `show` named: what comes after this
+    /// is that mailbox's. It comes once for every `show`, in their order,
+    /// so a window that counts both drops what an earlier mailbox still had
+    /// on its way.
+    fn opening(&self);
     /// The first page of the mailbox, in place of every row, with the
     /// list's title. `more` says a next page follows.
     fn set_rows(&self, rows: Vec<ThreadRow>, title: String, more: bool);
@@ -1059,6 +1064,7 @@ impl OpenList {
         }
         match asked {
             Asked::Show(key) => {
+                self.shared.sink.opening();
                 let mailbox = key.mailbox(
                     &self.shared.accounts.borrow(),
                     &self.shared.settings.settings(),

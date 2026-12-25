@@ -382,6 +382,9 @@ public final class MainModel {
     /// Gmail's wish for the settings permission, while the question shows.
     public internal(set) var permission: PermissionAsk?
     private var listTask: Task<Void, Never>?
+    /// The mailboxes asked of the list that it has not taken up. While one
+    /// is out, what the list says is still about a mailbox left behind.
+    @ObservationIgnored private var mailboxesAsked = 0
 
     public init(mail: PenguinMail) {
         self.mail = mail
@@ -576,6 +579,7 @@ public final class MainModel {
         if list == nil {
             let (events, sink) = ListBridge.make()
             list = mail.openList(sink: sink)
+            mailboxesAsked = 0
             listTask = Task { [weak self] in
                 for await event in events {
                     guard let self else { return }
@@ -585,7 +589,7 @@ public final class MainModel {
             // A thread revealed before the start chose the mailbox and the
             // conversation; the new list hears both.
             if let mailbox {
-                list?.show(mailbox: mailbox)
+                ask(for: mailbox)
                 if let selection {
                     list?.selected(key: selection, byReader: false)
                     // A window opened again keeps its selection, and clicking
@@ -923,13 +927,19 @@ public final class MainModel {
         // it before it shows the mailbox, and the field empties without
         // telling Rust again, which would put the old mailbox back.
         if mailbox?.isSearch == true || !searchText.isEmpty { list?.endSearch() }
-        list?.show(mailbox: key)
+        ask(for: key)
         Task { await refreshCategoryBar() }
         Task { await refreshStorageBands() }
         Task { await refreshFollowUpBanner() }
         endingSearch = true
         searchText = ""
         endingSearch = false
+    }
+
+    private func ask(for key: MailboxKey) {
+        guard let list else { return }
+        mailboxesAsked += 1
+        list.show(mailbox: key)
     }
 
     /// Asks Rust what to offer under `searchText`. An answer for words
@@ -967,8 +977,15 @@ public final class MainModel {
         list?.reload()
     }
 
-    private func apply(_ event: ListEvent) {
+    func apply(_ event: ListEvent) {
+        if case .opening = event {
+            mailboxesAsked -= 1
+            return
+        }
+        guard mailboxesAsked == 0 else { return }
         switch event {
+        case .opening:
+            break
         case .setRows(let new, let title, let more):
             rows = new
             selected = selected.intersection(new.map(\.key))
@@ -1569,6 +1586,7 @@ public func fill(_ text: String, _ values: [String: String]) -> String {
 
 /// What the list sink heard, in the order the core said it.
 enum ListEvent: Sendable {
+    case opening
     case setRows([ThreadRow], title: String, more: Bool)
     case append([ThreadRow], more: Bool)
     case replace([ThreadRow])
@@ -1594,6 +1612,7 @@ final class ListBridge: ListSink {
         return (stream, ListBridge(continuation))
     }
 
+    func opening() { events.yield(.opening) }
     func setRows(rows: [ThreadRow], title: String, more: Bool) {
         events.yield(.setRows(rows, title: title, more: more))
     }

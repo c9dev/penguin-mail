@@ -357,6 +357,37 @@ fn a_page_for_a_mailbox_left_behind_is_never_shown() {
 }
 
 #[test]
+fn every_mailbox_asked_for_is_taken_up_before_its_rows() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = Shown::open(&running);
+        // The first two wait for the accounts, and the third comes once
+        // the first has its rows.
+        shown.list.show(unified(StandardBox::Inbox));
+        shown.list.show(unified(StandardBox::Inbox));
+        shown.until(&mut running, "the inbox", |s| s.set_rows() > 0);
+        shown.list.show(unified(StandardBox::Sent));
+        let sent = Mailbox::Unified(Standard::Sent).title();
+        shown.until(
+            &mut running,
+            "Sent",
+            |s| matches!(s.log.last(), Some(Heard::SetRows { title, .. }) if *title == sent),
+        );
+        let opened = |heard: &Heard| matches!(heard, Heard::Opening);
+        assert!(opened(&shown.log[0]), "{mode:?}: nothing comes before it");
+        let count = shown.log.iter().filter(|heard| opened(heard)).count();
+        assert_eq!(count, 3, "{mode:?}: one for each show");
+        let last = shown.log.iter().rposition(opened).unwrap();
+        for heard in &shown.log[last..] {
+            if let Heard::SetRows { title, .. } = heard {
+                assert_eq!(*title, sent, "{mode:?}: only Sent's rows follow");
+            }
+        }
+    }
+}
+
+#[test]
 fn the_sidebar_lists_unified_mailboxes_then_each_account_in_order() {
     let _demo = demo_lock();
     for mode in BOTH {

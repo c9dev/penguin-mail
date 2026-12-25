@@ -42,6 +42,30 @@ struct MainModelTests {
         #expect(model.listState == .loaded)
     }
 
+    @Test func rowsOfTheMailboxLeftBehindNeverFillTheNextOne() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        model.select(mailbox: .unified(standard: .inbox))
+        try await until("the inbox rows") { !model.rows.isEmpty }
+        let inbox = model.rows
+        model.select(mailbox: .unified(standard: .sent))
+        // Calls the core made before it heard of the click.
+        model.apply(.replace(inbox))
+        #expect(model.rows.isEmpty)
+        model.apply(.setRows(inbox, title: "Inbox", more: true))
+        #expect(model.rows.isEmpty && !model.hasMore)
+        model.apply(.append(inbox, more: true))
+        #expect(model.rows.isEmpty && !model.hasMore)
+        try await until("the sent rows") { !model.rows.isEmpty }
+        #expect(model.listTitle != "Inbox")
+        #expect(model.listState == .loaded)
+        // And a mailbox passed on the way to another one.
+        model.select(mailbox: .unified(standard: .drafts))
+        model.select(mailbox: .unified(standard: .inbox))
+        try await until("the inbox again") { !model.rows.isEmpty }
+        #expect(model.rows.map(\.key) == inbox.map(\.key))
+    }
+
     @Test func archivingTheSelectedThreadSelectsTheNext() async throws {
         let (model, mail) = try await opened()
         defer { model.stop(); mail.close() }
