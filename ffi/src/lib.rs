@@ -367,13 +367,20 @@ impl PenguinMail {
     /// rather than at the end of its backoff. Every answer after the first
     /// also resets every account's connections once its burst has settled,
     /// as the GTK app does on GIO's `network-changed`; the first only says
-    /// where things stand.
+    /// where things stand. A network that returned also has a mailbox
+    /// listed from the server asked for again, and the outbox tried now
+    /// rather than after the wait a failed send left it.
     pub fn network_changed(&self, available: bool) {
         self.post(move |owned| {
-            if owned.network_heard.replace(Some(available)).is_some() {
+            let change = owned.network_heard.replace(Some(available)).is_some();
+            if change {
                 owned.stir();
             }
             owned.core.set_network(available);
+            if change && available {
+                owned.core.forget_remote();
+                owned.sending.wake_outbox();
+            }
             owned.calendars_bar();
             if available {
                 owned.calendars_now();
@@ -406,6 +413,10 @@ impl PenguinMail {
 
     /// Lets the core go. Every call still waiting, and every call after,
     /// ends with Closed. Dropping the last handle does the same.
+    ///
+    /// It sends nothing that still waits out its Undo: a held calendar
+    /// change or a deleted contact is dropped. An app about to quit awaits
+    /// `prepare_to_quit` first, which sends them.
     pub fn close(&self) {
         let Some(closing) = owner::lock(&self.closing).take() else {
             return;

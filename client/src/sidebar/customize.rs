@@ -1,6 +1,7 @@
 //! Customize Mailboxes: which rows the sidebar shows, in what order, and
-//! which mailboxes are favorites. The GTK dialog and the Mac sheet both
-//! show what [`sheet`] says and send what [`apply`] turns into a change.
+//! which mailboxes are favorites. The Mac sheet shows what [`sheet`] says
+//! and sends what [`apply`] turns into a change. The GTK dialog still
+//! decides both for itself.
 
 use mailrs_domain::translate::gettext;
 use mailrs_domain::{Account, Folder, Label, LabelKind, SmartMailbox};
