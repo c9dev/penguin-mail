@@ -64,6 +64,18 @@ pub enum Step {
     Browser(String),
 }
 
+/// Where the view stands, as the view itself says, or `asked` when that is
+/// not a page on the web. The address a page's reading carries comes from a
+/// script that runs among the page's own, which can change what it answers.
+/// This one names the site in the question, and the system opens it.
+fn stands_at(browser: &dyn Browser, asked: &str) -> String {
+    let at = browser.at();
+    match at.starts_with("https://") || at.starts_with("http://") {
+        true => at,
+        false => asked.to_string(),
+    }
+}
+
 /// Reads the page at `url` and decides what would be pressed. Nothing is
 /// submitted here, and `adviser` is asked only where the rules give up
 /// on a page that has no captcha and no login.
@@ -74,7 +86,10 @@ pub async fn prepare(
     address: &str,
 ) -> Prepared {
     let page = match browser.load(url).await {
-        Ok(page) => page,
+        Ok(page) => PageForm {
+            url: stands_at(browser, url),
+            ..page
+        },
         Err(err) => {
             tracing::info!(error = %err, url, "the unsubscribe page could not be read");
             return Prepared {
@@ -132,21 +147,16 @@ pub async fn finish(browser: &dyn Browser, prepared: &Prepared) -> Outcome {
             if let Err(why) = standing_on(browser, prepared, plan).await {
                 return why;
             }
-            let page = match browser.submit(plan, &prepared.address).await {
+            match browser.submit(plan, &prepared.address).await {
                 Ok(page) if rules::says_done(&page) => return Outcome::Done,
-                Ok(page) => page,
+                Ok(_) => {}
                 Err(err) => return Outcome::Failed(err.to_string()),
-            };
+            }
             // The form went in whatever this read says, so a page that
             // will not be read again is unclear rather than failed.
-            let page = match browser.reread().await {
-                Ok(again) if rules::says_done(&again) => return Outcome::Done,
-                Ok(again) if !again.url.is_empty() => again,
-                _ => page,
-            };
-            match page.url.is_empty() {
-                true => Outcome::Unclear(prepared.url.clone()),
-                false => Outcome::Unclear(page.url),
+            match browser.reread().await {
+                Ok(again) if rules::says_done(&again) => Outcome::Done,
+                _ => Outcome::Unclear(stands_at(browser, &prepared.url)),
             }
         }
     }
