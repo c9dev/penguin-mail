@@ -16,6 +16,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- On Windows, a right-click on selected words in a message opens a menu with Copy. Nothing opened before.
 - Deleting or typing over a selection that runs from one item of a numbered list into the next no longer freezes the app, which lost the words you had not saved. In any list it no longer leaves a bullet or number in the middle of a line, and Undo brings everything back.
 - Words pasted or typed between two bullets or numbers of a list are part of the message you send. They showed on screen but were left out of it.
 - On a Mac, Command+Delete in the message you are writing deletes to the start of the line. It did nothing before.

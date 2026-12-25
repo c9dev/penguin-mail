@@ -45,9 +45,30 @@ pub(super) fn rechecks(mapped: bool, whole: bool) -> bool {
     mapped && !whole
 }
 
+/// Whether the page's own right-click menu keeps the item WebView2 calls
+/// `name`: the copying ones only, as on Linux. The names are the English
+/// labels in lower camel case, whatever language Windows speaks.
+pub(super) fn keeps_menu_item(name: &str) -> bool {
+    matches!(name, "copy" | "copyLink" | "copyImage" | "selectAll")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_right_click_only_offers_to_copy() {
+        assert!(keeps_menu_item("copy"));
+        for name in [
+            "saveAs",
+            "print",
+            "openLinkInNewWindow",
+            "inspectElement",
+            "",
+        ] {
+            assert!(!keeps_menu_item(name), "{name}");
+        }
+    }
 
     #[test]
     fn only_a_browser_or_render_exit_touches_the_page() {
