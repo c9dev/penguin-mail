@@ -3237,6 +3237,9 @@ fn a_reply_to_an_open_thread_out_of_view_is_announced() {
     let _demo = demo_lock();
     for mode in BOTH {
         let mut running = Running::open(mode);
+        // Opening reads the mail at once, and read mail gets no notice.
+        crate::common::change_settings(&mut running, |s| s.mark_read = MarkRead::Manually);
+        running.mail.accounts_changed();
         let center = Arc::new(crate::notify::Center::default());
         let mail = Arc::clone(&running.mail);
         let notifier: Arc<dyn mailrs_ffi::Notifier> = Arc::clone(&center) as _;
