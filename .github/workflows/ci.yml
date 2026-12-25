@@ -144,7 +144,9 @@ jobs:
       # Hosted runners have failed to resolve Ubuntu mirrors through their DNS.
       # Keep package bootstrap independent of the runner's upstream resolver.
       options: --dns 1.1.1.1 --dns 8.8.8.8
-    timeout-minutes: 60
+    # About 50 minutes with a warm cache: the Mac layer's tests take 13 and the
+    # walk for accessible names up to 25.
+    timeout-minutes: 90
     env:
       CARGO_TERM_COLOR: always
       # A build machine must not pass the crypto tests by skipping them.
