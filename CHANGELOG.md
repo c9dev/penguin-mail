@@ -10,12 +10,14 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- The list of folders or labels in a rule, and in Run Rule Now, has a search. It finds words anywhere in a name, and Enter takes the first match. The calendar's list of time zones searches the same way, so "lisbon" finds Europe/Lisbon.
 - Choosing Other under AI Language starts with an empty name instead of the language you had.
 - On a Mac, the AI skills list says that scripts cannot run there, instead of asking you to install a Linux package.
 
 ### Fixed
 
 - Folders in the sidebar have the same height as the other rows again. Each was 10 pixels taller, with or without subfolders.
+- Typing in the Move to or Labels menu and pressing Enter at once takes the folder or label you typed. The menu took the one at the top of the list if Enter came before it had caught up, so mail could end up in the wrong folder.
 - On Windows, a right-click on selected words in a message opens a menu with Copy. Nothing opened before.
 - A reply that arrives in an open conversation while you are in another app or window stays unread until you come back to it, and its notification stays up. It could be marked as read before you saw it.
 - Deleting or typing over a selection that runs from one item of a numbered list into the next no longer freezes the app, which lost the words you had not saved. In any list it no longer leaves a bullet or number in the middle of a line, and Undo brings everything back.

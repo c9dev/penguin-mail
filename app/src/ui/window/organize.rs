@@ -488,6 +488,12 @@ pub(super) fn picker_search(
         move || {
             let rows = rows();
             let any = rows.iter().any(|r| r.is_child_visible());
+            if !any && !message.get_visible() {
+                list.announce(
+                    &message.label(),
+                    gtk::AccessibleAnnouncementPriority::Medium,
+                );
+            }
             message.set_visible(!any);
             scroller.set_visible(any);
             match step_row(&usable(&rows), None, true) {
@@ -497,14 +503,22 @@ pub(super) fn picker_search(
         }
     };
     settle();
+    let filtered = Rc::new(RefCell::new(String::new()));
+    let last = Rc::clone(&filtered);
     search.connect_search_changed(move |search| {
+        last.replace(search.text().into());
         refilter(&search.text());
         settle();
     });
     let pop = popover.clone();
     search.connect_stop_search(move |_| pop.popdown());
     let chosen = list.clone();
-    search.connect_activate(move |_| {
+    search.connect_activate(move |search| {
+        // The entry reports typing after a pause, which Enter can beat. Only
+        // new text is worth it: filtering again takes the highlight back up.
+        if *filtered.borrow() != search.text().as_str() {
+            search.emit_by_name::<()>("search-changed", &[]);
+        }
         if let Some(row) = chosen.selected_row() {
             row.emit_activate();
         }
@@ -552,5 +566,59 @@ mod tests {
         assert_eq!(step_row(&usable, Some(3), false), Some(1));
         assert_eq!(step_row(&usable, Some(1), false), None);
         assert_eq!(step_row(&[false], None, true), None);
+    }
+}
+
+#[cfg(test)]
+pub(crate) mod checks {
+    use super::*;
+
+    pub fn run() {
+        enter_in_a_picker_takes_what_was_typed_or_the_arrows_chose();
+    }
+
+    fn enter_in_a_picker_takes_what_was_typed_or_the_arrows_chose() {
+        let names = ["Personal", "Work", "Work › Bills"];
+        let list = gtk::ListBox::new();
+        for name in names {
+            list.append(&gtk::Label::new(Some(name)));
+        }
+        let taken = Rc::new(RefCell::new(Vec::new()));
+        let log = Rc::clone(&taken);
+        list.connect_row_activated(move |_, row| log.borrow_mut().push(row.index()));
+        let scroller = gtk::ScrolledWindow::builder().child(&list).build();
+        let rows = list.clone();
+        let (search, message) = picker_search(
+            "Find",
+            "None",
+            &gtk::Popover::new(),
+            &list,
+            &scroller,
+            move |typed| {
+                for (n, name) in names.iter().enumerate() {
+                    let shown = name.to_lowercase().contains(typed);
+                    rows.row_at_index(n as i32)
+                        .unwrap()
+                        .set_child_visible(shown);
+                }
+            },
+        );
+        let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        content.append(&search);
+        content.append(&message);
+        content.append(&scroller);
+        let window = adw::Window::builder().content(&content).build();
+        window.present();
+        let enter = || search.emit_by_name::<()>("activate", &[]);
+
+        // Enter before the entry reports the typing.
+        search.set_text("work");
+        enter();
+        assert_eq!(*taken.borrow(), [1]);
+        // The arrows' choice stays through a second Enter.
+        list.select_row(list.row_at_index(2).as_ref());
+        enter();
+        assert_eq!(*taken.borrow(), [1, 2]);
+        window.destroy();
     }
 }

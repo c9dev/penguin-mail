@@ -99,6 +99,7 @@ impl Rules {
             ))
             .build();
         crate::ui::combo_value::widen_value(&folder);
+        crate::ui::combo_value::searchable(&folder, &self.filing.no_match(), false);
         let chooser = adw::PreferencesGroup::new();
         chooser.add(&folder);
         let preview = adw::PreferencesGroup::builder()
