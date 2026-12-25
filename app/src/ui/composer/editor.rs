@@ -1183,6 +1183,36 @@ impl Editor {
         true
     }
 
+    /// Answers every key that deletes backwards with [`Editor::backspace`]
+    /// first, while `may` allows it: Backspace, and the ones that take a
+    /// word or a line, which would reach past the marker into the item
+    /// above. `took` runs when the item became a plain line.
+    pub fn answer_backspace(
+        self: &Rc<Self>,
+        may: impl Fn() -> bool + 'static,
+        took: impl Fn() + 'static,
+    ) {
+        let weak = Rc::downgrade(self);
+        let answered = Rc::new(move || {
+            let answered = may() && weak.upgrade().is_some_and(|editor| editor.backspace());
+            if answered {
+                took();
+            }
+            answered
+        });
+        let answer = Rc::clone(&answered);
+        self.view.connect_backspace(move |view| {
+            if answer() {
+                view.stop_signal_emission_by_name("backspace");
+            }
+        });
+        self.view.connect_delete_from_cursor(move |view, _, count| {
+            if count < 0 && answered() {
+                view.stop_signal_emission_by_name("delete-from-cursor");
+            }
+        });
+    }
+
     /// Moves the body to the other way of writing. Rich text reads the
     /// buffer's text as Markdown and styles it, which is also how Format
     /// Markdown works while already in rich text. Markdown writes the
@@ -2324,6 +2354,10 @@ pub(super) mod checks {
                 words_put_between_two_markers_stay_words,
             ),
             (
+                "keys that delete backwards take an item out of its list",
+                keys_that_delete_backwards_take_an_item_out_of_its_list,
+            ),
+            (
                 "backspace after a marker takes the item out of its list",
                 backspace_after_a_marker_takes_the_item_out_of_its_list,
             ),
@@ -2456,6 +2490,50 @@ pub(super) mod checks {
             editor.buffer.text(&start, &end, true),
             "\u{2022} soup\n\u{2022} xsalad"
         );
+    }
+
+    /// Every key that deletes backwards leaves a list whole: its markers
+    /// are no text to delete, and once stayed behind in the middle of a line.
+    fn keys_that_delete_backwards_take_an_item_out_of_its_list() {
+        use gtk::gdk::{Key, ModifierType as M};
+        let keys: [fn(&gtk::TextView); 4] = [
+            |view| view.emit_backspace(),
+            // Ctrl+Backspace, and Option+Delete on a Mac.
+            |view| view.emit_delete_from_cursor(gtk::DeleteType::WordEnds, -1),
+            |view| crate::ui::press_mac_text_key(view, Key::BackSpace, M::META_MASK),
+            |view| crate::ui::press_mac_text_key(view, Key::h, M::CONTROL_MASK),
+        ];
+        for (source, second) in [("- soup\n- salad", "salad"), ("1. soup\n2. salad", "salad")] {
+            for press in keys {
+                for before_marker in [false, true] {
+                    let (view, editor) = opened(source);
+                    editor.answer_backspace(|| true, || {});
+                    let start = match before_marker {
+                        true => editor.buffer.iter_at_line(1).unwrap(),
+                        false => richbuffer::text_start(&editor.buffer, 1),
+                    };
+                    editor.buffer.place_cursor(&start);
+                    press(&view);
+                    let blocks = editor.rich().blocks;
+                    let last = blocks.last().unwrap();
+                    assert_eq!(
+                        (last.kind, last.text().as_str()),
+                        (BlockKind::Paragraph, second),
+                        "{source}"
+                    );
+                    assert_ne!(blocks[0].kind, BlockKind::Paragraph, "the first item stays");
+                }
+            }
+            // From the middle of the words, only the words before it go.
+            let (view, editor) = opened(source);
+            let mut at = richbuffer::text_start(&editor.buffer, 1);
+            at.forward_chars(3);
+            editor.buffer.place_cursor(&at);
+            crate::ui::press_mac_text_key(&view, Key::BackSpace, M::META_MASK);
+            let blocks = editor.rich().blocks;
+            assert_eq!(blocks.last().unwrap().text(), "ad");
+            assert_ne!(blocks.last().unwrap().kind, BlockKind::Paragraph);
+        }
     }
 
     fn enter_in_a_list_replaces_the_selection() {

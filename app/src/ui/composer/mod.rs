@@ -1369,8 +1369,19 @@ impl Composer {
         }
         self.body.add_controller(formatting);
 
+        // Backspace right after a list marker takes the marker away. An
+        // input method that is composing has the key first.
+        let (composing, weak) = (Rc::clone(&self.composing), Rc::downgrade(self));
+        self.editor.answer_backspace(
+            move || !composing.get(),
+            move || {
+                if let Some(c) = weak.upgrade() {
+                    c.touch();
+                    c.refresh_toggles();
+                }
+            },
+        );
         // Enter carries a list on, and leaves it when the line is empty.
-        // Backspace right after a list marker takes the marker away.
         let keys = gtk::EventControllerKey::new();
         keys.set_propagation_phase(gtk::PropagationPhase::Capture);
         let weak = Rc::downgrade(self);
@@ -1378,13 +1389,12 @@ impl Composer {
             let Some(c) = weak.upgrade() else {
                 return glib::Propagation::Proceed;
             };
-            // Both keys belong to an input method while it is composing.
+            // The key belongs to an input method while it is composing.
             if c.composing.get() || modifiers.contains(crate::ui::PRIMARY) {
                 return glib::Propagation::Proceed;
             }
             let handled = match key {
                 gdk::Key::Return | gdk::Key::KP_Enter => c.editor.enter(),
-                gdk::Key::BackSpace => c.editor.backspace(),
                 _ => false,
             };
             if !handled {
