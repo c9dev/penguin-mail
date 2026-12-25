@@ -4,6 +4,7 @@
 //! engine run read and change it, and their tests build one without a
 //! widget.
 
+use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
@@ -242,6 +243,9 @@ pub struct OpenThread {
     pub asked: HashSet<String>,
     /// The flag colour chosen here, when the thread is flagged.
     pub flag_color: Option<FlagColor>,
+    /// Read marks for mail that went on the page while the person was not
+    /// looking at it.
+    pub unseen: RefCell<Vec<Target>>,
     /// Messages translated in this window, by message id. They go no
     /// further than this: a translation is text a model derived, and
     /// tomorrow's model would write it differently.
@@ -330,6 +334,7 @@ impl OpenThread {
             marks: HashMap::new(),
             asked: HashSet::new(),
             flag_color: None,
+            unseen: RefCell::default(),
             translations: HashMap::new(),
             queued: None,
             loose: None,
@@ -865,6 +870,7 @@ pub(crate) fn test_meta(id: &str) -> MessageMeta {
 
 #[cfg(test)]
 mod tests {
+    use std::cell::RefCell;
     use super::{Answering, OpenThread};
     use mailrs_domain::{Memberships, MessageBody, MessageMeta};
     use std::collections::{HashMap, HashSet};
@@ -934,6 +940,7 @@ mod tests {
             marks: HashMap::new(),
             asked: HashSet::new(),
             flag_color: None,
+            unseen: RefCell::default(),
             translations: HashMap::new(),
             queued: None,
             loose: None,

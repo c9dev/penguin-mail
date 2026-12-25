@@ -78,6 +78,7 @@ impl MainWindow {
             .content(&toasts)
             .build();
         super::track_dark_class(&window);
+        self.watch_seen(&view, window.upcast_ref());
         let actions = self.install_window_actions(&window, &view, &mailbox, summary.account_id);
         self.detached.borrow_mut().push(Detached {
             view: Rc::downgrade(&view),
