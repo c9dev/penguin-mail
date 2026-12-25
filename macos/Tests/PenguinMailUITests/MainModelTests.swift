@@ -325,6 +325,9 @@ struct MainModelTests {
         model.select(mailbox: .folder(account: 1, folder: .allMail))
         try await until("the rows") { model.rows.contains { $0.unread } }
         let key = try #require(model.rows.first { $0.unread }).key
+        // There is no window here to say so, and only mail somebody is
+        // looking at is marked read.
+        model.conversation.isViewed = true
         model.select(thread: key)
         try await until("the row to turn read") { model.rows.first { $0.key == key }?.unread == false }
         try await until("the sidebar's count") { model.unread(inbox) < before }
