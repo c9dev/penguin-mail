@@ -1,0 +1,754 @@
+# What only the GTK app says, and why the Mac app does without it.
+#
+# scripts/mac-parity.py lists every string the GTK app (app/) shows that no
+# code the Mac app runs holds and this file does not cover. It only reports.
+# Each GTK file gets one entry:
+#
+#   linux_only  Linux or GTK only on purpose, or a difference the owner
+#               ruled on in docs/macos-native.md. The Mac does without it.
+#   mac_has     The Mac app does the same thing in words or a shape of its
+#               own. Name where in `why`.
+#   missing     A feature the Mac app still lacks. Each is a follow-up in
+#               docs/macos-native.md; port it and delete the line.
+#
+# "*" covers every string of the file. The script names a line that no
+# longer applies too, so this file can list only what is true today.
+
+[files."app/data/io.github.c9dev.PenguinMail.desktop"]
+why = "linux_only: desktop file comment and keywords."
+linux_only = [
+    "Mail and calendar for Linux",
+    "mail;email;gmail;imap;inbox;calendar;contacts;",
+]
+
+[files."app/data/io.github.c9dev.PenguinMail.metainfo.xml"]
+why = "linux_only: AppStream metainfo text for Linux software centers."
+linux_only = [
+    "A calendar with Google Calendar, Outlook and any CalDAV server: Day, Week, Month and Agenda views, invitations answered in the mail, and reminders",
+    "A composer that shows formatting as you write, with Undo Send and Send Later",
+    "Adding a Gmail or Microsoft account takes one sign-in in your browser. Penguin Mail is built with GTK and libadwaita and fits best on GNOME, but it runs on any Linux desktop.",
+    "All your accounts in one inbox, with a reply open",
+    "An assistant that runs on a local model or on Claude, off until you pick one",
+    "An invitation in a message, with the hours around the meeting",
+    "Contacts from Google, Outlook and any CardDAV server",
+    "Every control named for screen readers and reachable from the keyboard, in American English, British English, French, German, Greek, Indonesian, Italian, Japanese, Korean, Polish, Romanian, Russian, Spanish, European Portuguese, Simplified Chinese, Traditional Chinese (Taiwan), Turkish, Ukrainian and Vietnamese",
+    "Flags in seven colors, VIPs, smart mailboxes and reminders",
+    "Gmail through the Google account your computer's Online Accounts already holds, on Linux",
+    "One inbox for every account, with Gmail's categories, Outlook's Focused and Other tabs, labels and search",
+    "OpenPGP and S/MIME signing and encryption through your own GnuPG",
+    "Penguin Mail reads Gmail, Outlook.com and Microsoft 365 accounts, and any IMAP or POP3 account with SMTP, such as Fastmail, iCloud and Yahoo, and finds the server settings for you. It syncs from the system tray, shows your accounts in one inbox or one at a time, and keeps your mail on your own computer.",
+    "Plus addresses to give out instead of your own",
+    "Remote images blocked until you ask for them",
+    "Replying, with the quoted history folded away",
+    "Rules and automatic replies for every account, kept on Gmail, Outlook or a Sieve server, or run by the app on its own",
+    "The assistant beside your mail",
+    "The calendar's week, with working hours and where you work",
+    "The same inbox in dark mode",
+]
+
+[files."app/src/app/mail_file.rs"]
+why = "mac_has: a file that is not a message says so in the Mac's own .eml window (client::mail_file)."
+mac_has = [
+    "This file could not be read.",
+]
+
+[files."app/src/keyring_plug.rs"]
+why = "linux_only: the snap keyring notice; the keychain replaces it (docs/macos-native.md)."
+linux_only = [
+    "Penguin Mail cannot save sign-ins until the snap can reach your keyring. Run {command} in a terminal, then restart Penguin Mail.",
+]
+
+[files."app/src/main.rs"]
+why = "mac_has: StartFailure in Windows.swift shows why the app could not start; linux_only: the GTK command-line usage text."
+linux_only = [
+    "Usage: penguin-mail [--background] [--demo] [--compose [mailto:ADDRESS]] [FILE.ics]\n\n  --version      print the version and quit\n  --background   start in the tray without opening a window\n  --demo         open sample mail in a throwaway store; nothing syncs\n  --compose      open a new message, addressed to ADDRESS when given\n  mailto:...     the same as --compose mailto:...\n  FILE.ics       open a calendar file, to add its events to a calendar",
+    "penguin-mail: unknown option {option}",
+]
+mac_has = [
+    "Penguin Mail Could Not Start",
+]
+
+[files."app/src/theme/import.rs"]
+why = "linux_only: importing a theme file (VS Code or terminal theme) belongs to the color themes, which the owner ruled out on the Mac (docs/macos-native.md, Differences the owner decides on)."
+linux_only = [
+    "A color is not written like #1a2b3c",
+    "Imported Theme",
+    "This is not a theme file",
+]
+
+[files."app/src/theme/mod.rs"]
+why = "linux_only: the GTK app's own color themes and theme file import; the Mac follows the system appearance (Effects.swift: 'The app restyles itself')."
+linux_only = [
+    "The file is too large",
+]
+
+[files."app/src/ui/about.rs"]
+why = "mac_has: About Penguin Mail is a window (About/AboutView.swift); linux_only: the Credits dialog for GTK icon sets, which the Mac does not draw."
+linux_only = [
+    "Credits",
+    "Icon Sets",
+    "Icon sets and their licenses",
+    "Penguin Mail can draw its icons in these sets, each used under its own license.",
+]
+
+[files."app/src/ui/add_account.rs"]
+why = "mac_has: the Mac Add Account sheet (macos/Sources/PenguinMailUI/Accounts/*.swift, AccountSetup.swift) has the address lookup, password page, Server Settings with POP3 removal, Exchange and calendar-only pages, the Google/Microsoft browser wait, the own-project steps, the JMAP page with Sign In With Browser, the token and Use IMAP Instead, the POP3 offer and the Added page, some help lines worded differently or left out."
+mac_has = [
+    "A CalDAV server, such as Nextcloud. Where it uses two-step sign-in, make an app password for Penguin Mail.",
+    "Account Added",
+    "Add a Calendar",
+    "Calendar Server",
+    "Command copied",
+    "Copy Command",
+    "Days",
+    "Incoming Mail",
+    "Incoming User Name",
+    "Leave it empty to use the incoming user name.",
+    "Leave it empty to use the password you sign in with.",
+    "Leave the user name empty to sign in with your address.",
+    "Leave the user names empty to sign in with your address.",
+    "Looking Up",
+    "No Other Mail Apps",
+    "Outgoing Mail",
+    "Outgoing Password",
+    "Outgoing User Name",
+    "Penguin Mail keeps every message it downloads on this computer.",
+    "Servers",
+    "Sign In in Your Browser",
+    "Sign-In",
+    "Your Email Address",
+    "Your company's Exchange server. The server address looks like https://mail.example.com/EWS/Exchange.asmx. Type the user name as DOMAIN\\user if your company signs in that way; leave it empty to use your email address.",
+    "{account} is added",
+]
+
+[files."app/src/ui/assistant.rs"]
+why = "mac_has: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift, ApprovalCard.swift and TurnView.swift; a tool step shows its input and result there without the Input and Result headings."
+mac_has = [
+    "Input",
+    "Result",
+]
+
+[files."app/src/ui/assistant/controls.rs"]
+why = "mac_has: the model menu marks the chosen model and has Manage in Settings, and the tools popover exists (macos/Sources/PenguinMailUI/Assistant/ModelMenu.swift, ToolsPopover.swift)."
+mac_has = [
+    "Current model",
+    "Manage in Preferences",
+]
+
+[files."app/src/ui/assistant_mcp_prefs.rs"]
+why = "mac_has: Settings > AI > MCP Servers lists, adds, edits, tests and removes servers with words from client::preferences::ai::mcp (Settings/McpGroup.swift, McpServerSheet.swift); removal asks first instead of a Removed toast."
+mac_has = [
+    "Removed {server}",
+]
+
+[files."app/src/ui/assistant_prefs.rs"]
+why = "linux_only: the snap package sets up Claude Code its own way."
+linux_only = [
+    "Open Guide",
+    "Set Up Claude Code in the Snap",
+    "Start a local model server or open Claude Subscription for snap setup.",
+]
+
+[files."app/src/ui/autocomplete.rs"]
+why = "mac_has: RecipientField.swift suggestions name the person, the address and the source."
+mac_has = [
+    "{person}, {source}",
+]
+
+[files."app/src/ui/calendar/editor.rs"]
+why = "mac_has: the event editor sheet draws every row from client::calendar::editor and files.rs, Meet and Teams, out of office, attachments with upload progress, Grant Access and sharing, repeat and reminders included (Calendar/EventEditorSheet.swift, EditorFiles.swift, EditorGuests.swift, EditorReminders.swift, RepeatSheet.swift); linux_only: the refusal of a non-local GIO file has no case behind an NSOpenPanel, which hands only local files."
+mac_has = [
+    "Attach File",
+    "Uploading {file}",
+]
+
+[files."app/src/ui/calendar/manage.rs"]
+why = "mac_has: CalendarSheets.swift and CalendarSidebarModel.swift make, rename, recolor, delete, list, subscribe by address or by link, refresh a link and add holidays."
+mac_has = [
+    "Added",
+]
+
+[files."app/src/ui/calendar/mod.rs"]
+why = "linux_only: Show Calendars toggles the sidebar in GTK's narrow mode, which the owner ruled out for the Mac; mac_has: views, all-day strip, search, Go to Date, New Event, Add Calendar, Today, Undo, older-events spinner, the assistant and the empty page with no calendar (CalendarEmptyPage, words from client::calendar::list::empty_page) are in macos/Sources/PenguinMailUI/Calendar, and the New Event menu of Focus Time and Out of Office (CalendarToolbar.swift), with the split button's words as its VoiceOver hint."
+linux_only = [
+    "Show Calendars",
+]
+mac_has = [
+    "All-day",
+    "All-day events",
+    "Assistant (Ctrl+J)",
+    "Search the Calendar (Ctrl+F)",
+]
+
+[files."app/src/ui/calendar/popover.rs"]
+why = "mac_has: the event popover has guests, notes with Show more, the place in Maps, the answer with a note, Propose New Time, Edit, Delete and Open the invitation in Mail (Calendar/EventPopover.swift)."
+mac_has = [
+    "Open in Maps",
+    "The organizer reads it with your answer",
+]
+
+[files."app/src/ui/calendar/sidebar.rs"]
+why = "mac_has: the calendar sidebar, its account and row menus (a context menu in place of the options button), hidden calendars, mute, colors, fixes, the subscriptions by link with Refresh and the mini month come from client::calendar::list (Calendar/CalendarSidebar.swift, CalendarSidebarModel.swift); Contacts Server is in Settings > Accounts > Servers (TypedServersSheet.swift)."
+mac_has = [
+    "Calendar options",
+    "Contacts Server…",
+    "Options for {calendar}",
+    "{count} hidden calendar",
+]
+
+[files."app/src/ui/color_picker.rs"]
+why = "linux_only: the color picker serves only the GTK theme gallery's Customize editor (app/src/ui/theme_gallery.rs); GTK themes have no Mac counterpart."
+linux_only = [
+    "Hex color",
+    "Hue",
+    "Hue {degrees}°",
+    "Opacity",
+    "Opacity {percent} %",
+    "Pick a color from the screen",
+    "Saturation and brightness",
+    "Saturation {saturation} %, brightness {brightness} %",
+]
+
+[files."app/src/ui/composer/clipboard.rs"]
+why = "mac_has: pasting a picture into the body works in BodyEditor.swift and ComposeModel.swift."
+mac_has = [
+    "Could not paste the image",
+]
+
+[files."app/src/ui/composer/mod.rs"]
+why = "mac_has: fields, Format menu, Markdown, templates, Send Later, masked/suffix From, Security menu and drafts are in macos/Sources/PenguinMailUI/Compose (ComposeView, FormatMenu, SecurityMenu, TemplateMenu), the reply quote in the body with Format > Remove Quoted Text and the forwarded original under the editor (ForwardedOriginal), the Format menu's Font, Size, Text Color, Highlight Color, Underline and Alignment (FormatMenu.swift, ffi text_picks and BodySpan), and the files line, with GTK tooltip/key wording differing ('{file}, preview' for Open {file})."
+mac_has = [
+    "Add a Link",
+    "Add a recipient this computer can encrypt to.",
+    "Attach Files",
+    "Attach Files (Ctrl+Shift+A)",
+    "Blind carbon copy",
+    "Bold (Ctrl+B)",
+    "Bulleted List (Ctrl+Shift+8)",
+    "Carbon copy",
+    "Cc/Bcc",
+    "Code (Ctrl+E)",
+    "Formatting",
+    "Hide Cc and Bcc",
+    "Images",
+    "Insert Image (Ctrl+Shift+P)",
+    "Italic (Ctrl+I)",
+    "Link (Ctrl+K)",
+    "More Formatting",
+    "Numbered List (Ctrl+Shift+7)",
+    "Open {file}",
+    "Penguin Mail sends it at this time while it runs, even in the tray.",
+    "Quote (Ctrl+Shift+9)",
+    "Recipients",
+    "Send (Ctrl+Enter)",
+    "Sending from {address}",
+    "Show Cc and Bcc",
+    "Strikethrough (Ctrl+Shift+X)",
+    "Underline (Ctrl+U)",
+]
+
+[files."app/src/ui/composer/richbuffer.rs"]
+why = "mac_has: inline pictures in the composer are named for a screen reader (Compose/PictureAttachment.swift)."
+mac_has = [
+    "Picture",
+]
+
+[files."app/src/ui/composer/spell.rs"]
+why = "mac_has: the system spell checker's own menu (Learn Spelling, Ignore Spelling) in BodyEditor.swift."
+mac_has = [
+    "Add to Dictionary",
+    "Ignore",
+    "No Suggestions",
+]
+
+[files."app/src/ui/contacts/editor.rs"]
+why = "mac_has: macos/Sources/PenguinMailUI/Contacts/ContactForm.swift and FormRows.swift, with client/src/contacts/form.rs; the name@example.com placeholder is GTK wording."
+mac_has = [
+    "name@example.com",
+]
+
+[files."app/src/ui/contacts/mod.rs"]
+why = "linux_only: Select mode and the narrow-mode Show Lists button are owner-decided differences (Command-click to pick several, three fixed columns); mac_has: Turn Off Contacts, Turn On, discard question, Undo and loading errors are in ContactsSpace.swift, ContactsSidebar.swift and ContactForm.swift, with client/src/contacts words."
+linux_only = [
+    "Select several contacts",
+    "Selected",
+    "Show Lists",
+    "{count} selected",
+]
+mac_has = [
+    "Turn Off Contacts",
+]
+
+[files."app/src/ui/contacts/person.rs"]
+why = "mac_has: PersonPage.swift has All Their Mail, New Message, Edit, View Photo, and the C key."
+mac_has = [
+    "Every conversation with this person",
+    "New Message (C)",
+]
+
+[files."app/src/ui/contacts/photo.rs"]
+why = "mac_has: a contact photo is chosen, cropped with zoom and position, and viewed (Contacts/PhotoCropSheet.swift, ViewPhotoSheet.swift, ContactForm.swift)."
+mac_has = [
+    "Choose Contact Photo",
+    "Contact Photo",
+]
+
+[files."app/src/ui/contacts/side.rs"]
+why = "mac_has: the Contacts sidebar with lists, groups, accounts and Turn Off Contacts in macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift."
+mac_has = [
+    "Turn Off Contacts",
+]
+
+[files."app/src/ui/contacts_prefs.rs"]
+why = "linux_only: the GNOME Online Accounts group and its Added/Not added rows; mac_has: Settings > Accounts (macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift) shows the calendar and contacts rows with Connect, Grant Access, the found servers with Use It, Find Again and Edit…."
+linux_only = [
+    "Add an account to GNOME Online Accounts to see its meetings in GNOME Calendar and the clock too.",
+    "Add to Online Accounts…",
+    "Add {account} to GNOME Online Accounts",
+    "Added",
+    "GNOME Online Accounts",
+    "Not added",
+]
+mac_has = [
+    "Penguin Mail shows each account's meetings and reminds you before they start.",
+]
+
+[files."app/src/ui/conversation.rs"]
+why = "mac_has: toolbar, menu bar (ffi/src/commands.rs via MenuBar.swift), row menu (Commands.swift), ManySelected.swift, SenderPopover.swift (VIP), UnsubscribeSheet.swift, ConversationView.swift (images), QueuedCard.swift and Queued.swift (Outbox), RemindSheet.swift, the Tags picker for accounts with tags (TagsButton in LabelPicker.swift), Summarize and Explain in the toolbar (AnalysisButton in Commands.swift), Message > Flag Color with Rust's keys (MenuBar.swift); linux_only: Customize Toolbar is an owner-decided difference. The Message menu's Flag Color carries Option-Command-1 to 7 from Rust's table (flag_color_commands, MenuBar.swift) in place of the GTK tooltips."
+linux_only = [
+    "Customize Toolbar…",
+]
+mac_has = [
+    "Actions and shortcuts apply to all of them. Esc clears the selection.",
+    "Add Sender to VIPs",
+    "Archive (E or Ctrl+Alt+A)",
+    "Assistant (Ctrl+J)",
+    "Choose Flag Color",
+    "Delete Forever (Delete)",
+    "Edit Draft",
+    "Flag (Ctrl+Shift+L)",
+    "Flag or Unflag",
+    "Flags it in the color you chose last, or takes the flag off",
+    "Forward (Ctrl+Shift+F)",
+    "Junk (Ctrl+Shift+J)",
+    "Mark Read or Unread",
+    "Mark as Read (U)",
+    "Mark as Unread (Ctrl+Shift+U)",
+    "Mark as Unread (U)",
+    "Move to Trash (Delete)",
+    "Not Junk (Ctrl+Shift+J)",
+    "Remove Sender from VIPs",
+    "Reply (Ctrl+R)",
+    "Reply All (Ctrl+Shift+R)",
+    "Several Conversations Selected",
+    "Unflag (Ctrl+Shift+L)",
+    "{color} (Ctrl+Alt+{number})",
+]
+
+[files."app/src/ui/goa_page.rs"]
+why = "linux_only: GNOME Online Accounts sign-in, listed as Linux only in docs/macos-native.md."
+linux_only = [
+    "Install Online Accounts from your software center, add your Google account there, and come back.",
+    "Open <b>Online Accounts</b> from your applications menu, add your Google account, and come back.",
+    "Penguin Mail needs permission to use Online Accounts.",
+    "Penguin Mail reads Gmail through your computer's Online Accounts. Add <b>{address}</b> there, then come back.",
+    "This computer is already signed in to <b>{address}</b>. Penguin Mail can read your mail through it.",
+    "Use This Account",
+    "Use {address} instead",
+    "Wait for {address}",
+    "Waiting for {address}…",
+    "You added {address}. Use it instead?",
+]
+
+[files."app/src/ui/icon_style_prefs.rs"]
+why = "linux_only: GTK icon styles and the desktop icon theme."
+linux_only = [
+    "Icon Style",
+    "Your desktop's icon theme",
+    "{style}, {license}",
+]
+
+[files."app/src/ui/ics_file.rs"]
+why = "mac_has: macos/Sources/PenguinMailUI/Files/CalendarFileView.swift; the Mac offers no answer buttons for a file, so it needs no 'nobody to answer to' line."
+mac_has = [
+    "A file has nobody to answer to",
+    "Calendar File",
+]
+
+[files."app/src/ui/invitation.rs"]
+why = "mac_has: answer, note, scope, Propose New Time, Add to Calendar with calendar choice, multi-event adds and Grant Access are in EventCard.swift, InvitationActions.swift and CalendarFileModel.swift, with words from client/src/invitation."
+mac_has = [
+    "Events to add",
+    "Penguin Mail needs permission to show this event in Calendar.",
+    "The calendar the events go on",
+    "The organizer reads it with your answer",
+]
+
+[files."app/src/ui/key_import.rs"]
+why = "linux_only: 'All Files' is the GTK file chooser's filter name; mac_has: key and certificate import in macos/Sources/PenguinMailUI/Settings/KeyImportSheet.swift."
+linux_only = [
+    "All Files",
+]
+
+[files."app/src/ui/notices.rs"]
+why = "linux_only: the Secret portal/snap keyring notice and GNOME Online Accounts; mac_has: the Mac shows each notice in place rather than in a bell popover: Sign In Again and Review Certificate in the sidebar account menu (Main/Sidebar.swift), storage in StorageBandView.swift, the permission question as an alert in MainView.swift."
+linux_only = [
+    "Copy Command",
+    "Keyring Not Connected",
+]
+mac_has = [
+    "Certificate Needs Review",
+    "Hide",
+    "Hide {notice}",
+    "Mailbox Almost Full",
+    "Mailbox Full",
+    "Notices",
+    "Permission Needed",
+    "{count} notice",
+]
+
+[files."app/src/ui/own_project.rs"]
+why = "mac_has: OwnProjectPages.swift has every step, the key file, the API links and the app password switch; linux_only: the switch to GNOME Online Accounts."
+linux_only = [
+    "Use Online Accounts instead",
+]
+mac_has = [
+    "Turn them on one at a time instead",
+]
+
+[files."app/src/ui/preferences.rs"]
+why = "linux_only: the words of the tray's switches (the Mac has Menu Bar Icon and Start at Login in StartupSection.swift), the GPU switch (Rust offers it on Linux only), and Hunspell dictionary hints (the Mac uses the system speller); mac_has: the general pane rows come from client/src/preferences/pane.rs and keyboard/protection/account rows from client and ffi, drawn by macos/Sources/PenguinMailUI/Settings/*.swift (working hours in CalendarPane.swift, spelling in SpellingGroup.swift, image senders in ReadingPane.swift, signing in ProtectionGroup.swift with Rust's own description and no loading line); Default Text Style is a group of the Writing pane from client::richtext::choices."
+linux_only = [
+    "Hidden removes the icon; Penguin Mail keeps syncing",
+    "No dictionaries are installed, so Penguin Mail is not checking spelling. Install a Hunspell dictionary, such as hunspell-en-us or hunspell-pt-pt, and reopen the composer.",
+    "No dictionaries are installed, so Penguin Mail is not checking spelling. Put a dictionary's .aff and .dic files in {folder} and reopen the composer.",
+    "Start in the Tray at Login",
+    "Top Bar Icon",
+]
+mac_has = [
+    "Asking gpgsm…",
+    "Asking gpg…",
+    "Days",
+    "Hours",
+    "Penguin Mail signs and encrypts through GnuPG, which holds your keys and asks for your passphrase itself.",
+    "–",
+]
+
+[files."app/src/ui/preferences/accounts.rs"]
+why = "mac_has: defaults, defaults by task and account order in macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift from ffi/src/settings/accounts.rs; accounts reorder with Move Up/Down rather than dragging, as docs/macos-native.md notes."
+mac_has = [
+    "Drag to Reorder Accounts",
+]
+
+[files."app/src/ui/preferences/dialog.rs"]
+why = "mac_has: Settings has a search field and results list in macos/Sources/PenguinMailUI/Settings/SettingsWindow.swift ('No Results' in its own words)."
+mac_has = [
+    "No Results Found",
+    "Search preferences",
+    "Try a different search",
+]
+
+[files."app/src/ui/preferences/google_route.rs"]
+why = "mac_has: Gmail features, own-project line with Open Google Cloud and calendar/contacts Connect rows come from ffi/src/settings/accounts.rs and show in AccountsSettings.swift; the gmail.com gaps go to the Rules and Automatic Reply rows."
+mac_has = [
+    "Calendar and contacts",
+    "Connect the contacts for {account}",
+    "Connected",
+    "On gmail.com",
+]
+
+[files."app/src/ui/preferences/shared_mailbox.rs"]
+why = "mac_has: macos/Sources/PenguinMailUI/Accounts/SharedMailboxSheet.swift, from the account menu."
+mac_has = [
+    "Open a shared mailbox using this account's sign-in.",
+]
+
+[files."app/src/ui/sandbox_setup.rs"]
+why = "linux_only: bwrap and Flatpak/Snap sandbox setup, listed Linux only in docs/macos-native.md."
+linux_only = [
+    "Allow Penguin Mail's Sandbox",
+    "Check Again",
+    "Command copied",
+    "Copy Command",
+    "Install the Sandbox Tools",
+    "Or install the Flatpak from the <a href=\"https://github.com/c9dev/penguin-mail#install\">Penguin Mail install page</a> or the app from the <a href=\"https://snapcraft.io/penguin-mail\">Snap Store</a>, which need no setup.",
+    "Penguin Mail opens every message in a sandbox made with Bubblewrap. Install the bubblewrap and xdg-dbus-proxy packages, then choose Check Again.",
+    "Penguin Mail opens every message in a sandbox, and this system lets an app start one only when it is allowed. Run this in a terminal once to allow this copy, then choose Check Again.",
+    "The sandbox still cannot start",
+]
+
+[files."app/src/ui/sidebar.rs"]
+why = "mac_has: Sidebar.swift and SidebarMenus.swift draw client::sidebar rows and menus (counts, account and mailbox menus, VIPs, Outbox, group rows unselectable), SendingPanel.swift has Undo Send, NextEventCard.swift has Show in Calendar, SpaceSwitch.swift has Mail/Calendar/Contacts."
+mac_has = [
+    "Calendars",
+    "Holds folders, not mail",
+    "Stop the message from going out",
+]
+
+[files."app/src/ui/signature_format.rs"]
+why = "mac_has: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift has Bold, Italic and Link with Command-B/I/K over both signature boxes, the marks from client::compose::signature_marks; its buttons say Bold, Italic and Link, as the Mac composer's do."
+mac_has = [
+    "Bold (Ctrl+B)",
+    "Italic (Ctrl+I)",
+    "Link (Ctrl+K)",
+]
+
+[files."app/src/ui/smart_editor.rs"]
+why = "mac_has: macos/Sources/PenguinMailUI/Main/SmartMailboxSheet.swift with words from ffi/src/smart.rs and client/src/smart.rs; Condition and Matches are GTK accessible names, the Mac names its pickers from Rust's choices."
+mac_has = [
+    "Condition",
+    "Matches",
+]
+
+[files."app/src/ui/tasks/menus.rs"]
+why = "mac_has: Pick a time is the system's own time field (Tasks/TaskPane.swift), which names its parts."
+mac_has = [
+    "Hour",
+    "Minute",
+]
+
+
+[files."app/src/ui/tasks/mod.rs"]
+why = "mac_has: the toolbar's search field says Search tasks and people, and the system's sidebar button shows and hides the lists (Tasks/TasksSpace.swift)."
+mac_has = [
+    "Search tasks",
+    "Show Lists",
+]
+
+
+[files."app/src/ui/tasks/pane.rs"]
+why = "mac_has: the button is named Delete Task (Tasks/TaskPane.swift)."
+mac_has = [
+    "Delete task",
+]
+
+
+[files."app/src/ui/templates.rs"]
+why = "mac_has: a template that cannot be saved stays open with the reason (SettingsModel.swift)."
+mac_has = [
+    "Could not save the template: {reason}",
+]
+
+[files."app/src/ui/theme_gallery.rs"]
+why = "linux_only: the color theme gallery (pick, search, customize, import, export, delete and contrast-adjusted themes); the owner ruled color themes out on the Mac, which follows the system's appearance and accent (docs/macos-native.md, Differences the owner decides on)."
+linux_only = [
+    "A theme with that file name was saved since, so it was not brought back",
+    "Accent",
+    "Adjusted",
+    "Adjusted from {ratio}:1",
+    "Cards",
+    "Change the colors of the chosen theme",
+    "Cool",
+    "Could not bring the theme back: {reason}",
+    "Could not delete the theme: {reason}",
+    "Could not export the theme: {reason}",
+    "Could not import {file}: {reason}",
+    "Could not save the theme: {reason}",
+    "Customize",
+    "Customize {name}",
+    "Dark Theme",
+    "Delete this theme",
+    "Deleted {name}",
+    "Every text color reads clearly",
+    "Export",
+    "Export Theme",
+    "High contrast",
+    "Import",
+    "Import Theme",
+    "Import a theme from a file",
+    "Imported {name}",
+    "Imported {name}. Find it under {slot}.",
+    "Light Theme",
+    "Links and accent text",
+    "Minimal",
+    "Nature",
+    "Page",
+    "Pastel",
+    "Penguin Mail changed a color so the text stays easy to read",
+    "Popular",
+    "Reset",
+    "Save as New Theme",
+    "Search themes",
+    "Secondary Text",
+    "Secondary text",
+    "Sidebar",
+    "Skipped theme files: {files}",
+    "Text on buttons",
+    "Text on cards",
+    "Text on the page",
+    "Text on the sidebar",
+    "Text on the window",
+    "The file is too large",
+    "Theme exported",
+    "Theme saved",
+    "This is not a theme file",
+    "Vivid",
+    "Warm",
+    "Window",
+    "{name} Copy",
+    "{shown} of {total}",
+]
+
+[files."app/src/ui/themes.rs"]
+why = "linux_only: color themes (a light and a dark theme from 175, Use the Theme's Accent); the owner ruled them out on the Mac, which follows the system's appearance and accent and keeps the Style choice."
+linux_only = [
+    "Colors",
+    "Dark Theme",
+    "Light Theme",
+    "Off keeps your desktop's accent color, or the season's",
+    "Use the Theme's Accent",
+]
+
+[files."app/src/ui/thread_list.rs"]
+why = "mac_has: ThreadList.swift and MainView.swift (search field, New Message, empty states from sync, loadMore on the last row, the split view's sidebar button)."
+mac_has = [
+    "New Message (C)",
+    "Search (/)",
+    "Search mail, e.g. from:ann has:attachment",
+    "Show Mailboxes",
+]
+
+[files."app/src/ui/toolbar/customize.rs"]
+why = "linux_only: no Customize Toolbar dialog on the Mac is an owner-decided difference in docs/macos-native.md."
+linux_only = [
+    "Choose buttons, then drag them or use the arrows to change their order.",
+    "Customize Toolbar",
+    "Drag to Reorder Buttons",
+    "Edit Draft",
+    "Labels or Move to Folder",
+    "Mark Read or Unread",
+]
+
+[files."app/src/ui/window.rs"]
+why = "linux_only: the GTK header-bar menu button and Customize Toolbar are owner-decided differences in docs/macos-native.md, the demo title is window chrome, and Copy Command is the snap keyring banner of the first-account page (a Linux-only notice per docs/macos-native.md); mac_has: account adding, sign-in toasts, removal with held-back mail (ffi/src/account_menu.rs), Messages That Will Not Download (SidebarMenus.swift), API-off and calendar consent, Move to, VIPs, Detach/Dock and the rest exist in Swift or come from ffi words, and the Tags picker for Outlook tags (TagsButton in LabelPicker.swift, rows from client::filing::picker::tags). Reply on a task goes through ffi's respond, which loads the message and says when it cannot (MainModel.showMessage)."
+linux_only = [
+    "Copy Command",
+    "Customize Toolbar…",
+    "Main Menu",
+    "Penguin Mail (Demo)",
+]
+mac_has = [
+    "Add a mail account first",
+    "Add an account to reply or forward",
+    "Added {account}. Downloading mail…",
+    "Continue in your browser",
+    "Could not delete the mail: {reason}",
+    "Could not read accounts: {reason}",
+    "Get a Release",
+    "Open a message from the person first",
+    "The calendar and contacts of {account} are connected.",
+    "The message did not load, so there is nothing to reply to yet",
+    "This copy of Penguin Mail was built without Google sign-in.",
+    "Turn On the {service}",
+]
+
+[files."app/src/ui/window/attachments.rs"]
+why = "mac_has: attachments open in Quick Look (which offers Open With and drag out), save singly or Save Attachments, through AttachmentFiles.swift and QuickLook.swift."
+mac_has = [
+    "Open in Another Program",
+]
+
+[files."app/src/ui/window/attention.rs"]
+why = "linux_only: Command copied follows copying the snap keyring plug command, a Linux-only notice per docs/macos-native.md."
+linux_only = [
+    "Command copied",
+]
+
+[files."app/src/ui/window/cards.rs"]
+why = "mac_has: booking cards add to the calendar, show the boarding pass and hand an .ics to Calendar through Rust's Open answer (Model/InvitationActions.swift, Main/EventCard.swift, Main/PassSheet.swift); the two save/open errors are GTK's wording for that handoff."
+mac_has = [
+    "Could not save the invitation: {reason}",
+    "No app on this desktop opens invitations: {reason}",
+]
+
+[files."app/src/ui/window/column_width.rs"]
+why = "mac_has: the system split view resizes the columns (MainView.swift)."
+mac_has = [
+    "Drag to resize, or use Left and Right. Home and End choose the smallest and largest widths.",
+    "Mailbox sidebar width",
+    "Message list width",
+]
+
+[files."app/src/ui/window/customize_mailboxes.rs"]
+why = "mac_has: Customize Mailboxes shows, hides, orders and names favorites, mailboxes and smart mailboxes (Main/CustomizeMailboxesSheet.swift)."
+mac_has = [
+    "Show {mailbox}",
+]
+
+[files."app/src/ui/window/detached.rs"]
+why = "mac_has: View Source and Save as .eml in macos/Sources/PenguinMailUI/Main/SourceWindow.swift, words from client/src/open_thread/source.rs."
+mac_has = [
+    "Save Message",
+]
+
+[files."app/src/ui/window/export.rs"]
+why = "mac_has: Export uses client/src/export_words.rs and ffi export, shown by Model/Conversation.swift and ExportSelection.swift."
+mac_has = [
+    "Export Mail",
+    "the write was interrupted",
+]
+
+[files."app/src/ui/window/in_flight.rs"]
+why = "mac_has: undo of an action still running goes through ffi/src/actions.rs's InFlight and press_undo, so the Mac's Undo waits for it too."
+mac_has = [
+    "Undo will run when this finishes",
+]
+
+[files."app/src/ui/window/invitation.rs"]
+why = "mac_has: replies and Propose New Time with the organizer line are in EventCard.swift and InvitationActions.swift, errors in Rust words."
+mac_has = [
+    "Nobody",
+    "The organizer decides. {organizer} hears what you suggest.",
+]
+
+[files."app/src/ui/window/message_menu.rs"]
+why = "mac_has: PageMenus.swift has Clear Flag and Copy Address (copied with no toast)."
+mac_has = [
+    "Copied {address}",
+]
+
+[files."app/src/ui/window/read_folder.rs"]
+why = "mac_has: Mark All as Read on a mailbox is in SidebarMenus.swift and the Dock menu, with toasts from ffi/src/menus.rs."
+mac_has = [
+    "Marking as read…",
+]
+
+[files."app/src/ui/window/reminders.rs"]
+why = "mac_has: Remind Me with a custom time (Main/RemindSheet.swift); the Mac picker lacks only the one explanatory line."
+mac_has = [
+    "The conversation leaves the inbox now and comes back at this time, marked unread.",
+]
+
+[files."app/src/ui/window/reveal.rs"]
+why = "mac_has: a notification's Reply opens the thread and replies (Notifier.swift)."
+mac_has = [
+    "Could not open the conversation to reply to it",
+]
+
+[files."app/src/ui/window/rule_from.rs"]
+why = "mac_has: Create Rule from a message, Model/CreateRule.swift."
+mac_has = [
+    "Could not load the message: {reason}",
+]
+
+[files."app/src/ui/window/shortcuts.rs"]
+why = "mac_has: Check for Mail, Help > Keyboard Shortcuts (opens Settings > Keyboard, an owner-decided difference) and the link menu with Copy Link, Copy Link Without Trackers and Copy Address (PenguinMailModel/PageMenus.swift, client::open_thread::links)."
+mac_has = [
+    "Copied {address}",
+    "Link copied without trackers",
+]
+
+[files."app/src/update/mod.rs"]
+why = "linux_only: the update banner above the panes and the words about the tray; the Mac's About window has the steps (docs/macos-native.md)."
+linux_only = [
+    "Install",
+    "Install it now, or later from the tray.",
+    "Installing Penguin Mail {version}",
+]
+
+[files."app/src/update/signature.rs"]
+why = "linux_only: what gpgv and gpg can go wrong with; the Mac checks the signature itself (client/src/update/signature.rs)."
+linux_only = [
+    "Checking the release's signature needs gpgv or gpg, and neither is installed.",
+    "Penguin Mail could not check the release's signature: {reason}",
+]
