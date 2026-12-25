@@ -496,7 +496,7 @@ msgid "Open Penguin Mail"
 msgstr "Άνοιγμα του Penguin Mail"
 
 #: app/src/tray.rs:301 app/src/ui/composer/mod.rs:460
-#: app/src/ui/composer/mod.rs:821 app/src/ui/composer/mod.rs:1866
+#: app/src/ui/composer/mod.rs:821 app/src/ui/composer/mod.rs:1876
 #: app/src/ui/contact_card.rs:170 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
 #: app/src/ui/thread_list.rs:666
@@ -749,9 +749,9 @@ msgstr "Δοκιμή ξανά"
 #: app/src/ui/calendar/editor.rs:201 app/src/ui/calendar/manage.rs:311
 #: app/src/ui/calendar/manage.rs:465 app/src/ui/calendar/manage.rs:519
 #: app/src/ui/calendar/manage.rs:579 app/src/ui/calendar/scope.rs:113
-#: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:2428
-#: app/src/ui/composer/mod.rs:2695 app/src/ui/composer/mod.rs:3202
-#: app/src/ui/composer/mod.rs:3714 app/src/ui/confirm.rs:29
+#: app/src/ui/composer/editor.rs:428 app/src/ui/composer/mod.rs:2438
+#: app/src/ui/composer/mod.rs:2705 app/src/ui/composer/mod.rs:3212
+#: app/src/ui/composer/mod.rs:3724 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:598 app/src/ui/contacts/mod.rs:1235
 #: app/src/ui/contacts/mod.rs:1362 app/src/ui/contacts/person.rs:789
 #: app/src/ui/contacts/person.rs:988 app/src/ui/message_actions.rs:559
@@ -1220,7 +1220,7 @@ msgstr ""
 
 #: app/src/ui/assistant.rs:186 app/src/ui/assistant.rs:191
 #: app/src/ui/assistant.rs:615 app/src/ui/calendar/scope.rs:152
-#: app/src/ui/composer/mod.rs:475 app/src/ui/composer/mod.rs:2343
+#: app/src/ui/composer/mod.rs:475 app/src/ui/composer/mod.rs:2353
 #: app/src/ui/window/shortcuts.rs:592
 msgid "Send"
 msgstr "Αποστολή"
@@ -1391,7 +1391,7 @@ msgid "No models found."
 msgstr "Δεν βρέθηκαν μοντέλα."
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1840
-#: app/src/ui/composer/mod.rs:2851
+#: app/src/ui/composer/mod.rs:2861
 msgid "Remove {file}"
 msgstr "Αφαίρεση του {file}"
 
@@ -1438,7 +1438,7 @@ msgid "Edit {server}"
 msgstr "Επεξεργασία του {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1835
-#: app/src/ui/composer/mod.rs:2847 app/src/ui/composer/recipients.rs:609
+#: app/src/ui/composer/mod.rs:2857 app/src/ui/composer/recipients.rs:609
 #: app/src/ui/contacts/editor.rs:781 app/src/ui/message_actions.rs:235
 #: app/src/ui/sender_prefs.rs:215 app/src/ui/window.rs:4048
 msgid "Remove"
@@ -1488,7 +1488,7 @@ msgstr ""
 "συνδέεται σε διακομιστή μέσω HTTP."
 
 #: app/src/ui/assistant_mcp_prefs.rs:276 app/src/ui/calendar/manage.rs:432
-#: app/src/ui/composer/mod.rs:3709 app/src/ui/contacts/editor.rs:302
+#: app/src/ui/composer/mod.rs:3719 app/src/ui/contacts/editor.rs:302
 #: app/src/ui/message_actions.rs:445 app/src/ui/smart_editor.rs:41
 #: app/src/ui/tasks/menus.rs:154 app/src/ui/templates.rs:191
 #: app/src/ui/theme_gallery.rs:927
@@ -1526,7 +1526,7 @@ msgstr "Δοκιμή"
 
 #: app/src/ui/assistant_mcp_prefs.rs:345 app/src/ui/calendar/editor.rs:197
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:3714
+#: app/src/ui/composer/editor.rs:428 app/src/ui/composer/mod.rs:3724
 #: app/src/ui/contacts/editor.rs:543 app/src/ui/contacts/editor.rs:620
 #: app/src/ui/dav_edit.rs:91 app/src/ui/message_actions.rs:553
 #: app/src/ui/rules.rs:693 app/src/ui/sender_prefs.rs:210
@@ -3097,7 +3097,7 @@ msgid_plural "Removed {count} events from your calendar"
 msgstr[0] "Αφαιρέθηκε {count} συμβάν από το ημερολόγιό σας"
 msgstr[1] "Αφαιρέθηκαν {count} συμβάντα από το ημερολόγιό σας"
 
-#: app/src/ui/calendar/mod.rs:2488 app/src/ui/composer/mod.rs:1687
+#: app/src/ui/calendar/mod.rs:2488 app/src/ui/composer/mod.rs:1697
 #: app/src/ui/rules/run.rs:297 app/src/ui/theme_gallery.rs:465
 #: app/src/ui/undo_lane.rs:31 app/src/ui/undo_lane.rs:69
 #: app/src/ui/window.rs:4874 app/src/ui/window/cards.rs:151
@@ -3629,17 +3629,17 @@ msgstr "Αδιαφάνεια"
 msgid "Hex color"
 msgstr "Χρώμα hex"
 
-#: app/src/ui/color_picker.rs:408 app/src/ui/composer/mod.rs:3962
+#: app/src/ui/color_picker.rs:408 app/src/ui/composer/mod.rs:3972
 msgid "Red"
 msgstr "Κόκκινο"
 
-#: app/src/ui/color_picker.rs:409 app/src/ui/composer/mod.rs:3950
-#: app/src/ui/composer/mod.rs:3965
+#: app/src/ui/color_picker.rs:409 app/src/ui/composer/mod.rs:3960
+#: app/src/ui/composer/mod.rs:3975
 msgid "Green"
 msgstr "Πράσινο"
 
-#: app/src/ui/color_picker.rs:410 app/src/ui/composer/mod.rs:3952
-#: app/src/ui/composer/mod.rs:3966
+#: app/src/ui/color_picker.rs:410 app/src/ui/composer/mod.rs:3962
+#: app/src/ui/composer/mod.rs:3976
 msgid "Blue"
 msgstr "Μπλε"
 
@@ -3743,8 +3743,8 @@ msgstr "Δεν ήταν δυνατή η δημιουργία πρότασης: {
 msgid "No suggestion was applied."
 msgstr "Δεν εφαρμόστηκε καμία πρόταση."
 
-#: app/src/ui/composer/ai.rs:315 app/src/ui/composer/mod.rs:2653
-#: app/src/ui/composer/mod.rs:2656
+#: app/src/ui/composer/ai.rs:315 app/src/ui/composer/mod.rs:2663
+#: app/src/ui/composer/mod.rs:2666
 msgid "That account is not connected."
 msgstr "Αυτός ο λογαριασμός δεν είναι συνδεδεμένος."
 
@@ -3756,15 +3756,15 @@ msgstr "Η αρχική συνομιλία δεν είναι πλέον διαθ
 msgid "Could not paste the image"
 msgstr "Δεν ήταν δυνατή η επικόλληση της εικόνας"
 
-#: app/src/ui/composer/editor.rs:359
+#: app/src/ui/composer/editor.rs:385
 msgid "Describe Picture…"
 msgstr "Περιγραφή εικόνας…"
 
-#: app/src/ui/composer/editor.rs:390
+#: app/src/ui/composer/editor.rs:416
 msgid "Describe Picture"
 msgstr "Περιγραφή εικόνας"
 
-#: app/src/ui/composer/editor.rs:392
+#: app/src/ui/composer/editor.rs:418
 msgid ""
 "Screen readers read these words in place of the picture, and they show where "
 "the picture does not load."
@@ -3772,16 +3772,16 @@ msgstr ""
 "Οι αναγνώστες οθόνης διαβάζουν αυτές τις λέξεις στη θέση της εικόνας, και "
 "εμφανίζονται όπου η εικόνα δεν φορτώνει."
 
-#: app/src/ui/composer/editor.rs:396 app/src/ui/composer/editor.rs:400
+#: app/src/ui/composer/editor.rs:422 app/src/ui/composer/editor.rs:426
 msgid "Description"
 msgstr "Περιγραφή"
 
-#: app/src/ui/composer/editor.rs:915
+#: app/src/ui/composer/editor.rs:941
 msgid "The signature has changed. Select the text you want AI to edit."
 msgstr ""
 "Η υπογραφή άλλαξε. Επιλέξτε το κείμενο που θέλετε να επεξεργαστεί η ΤΝ."
 
-#: app/src/ui/composer/editor.rs:967
+#: app/src/ui/composer/editor.rs:993
 msgid "Select text without inline images to edit with AI."
 msgstr "Επιλέξτε κείμενο χωρίς ενσωματωμένες εικόνες για επεξεργασία με ΤΝ."
 
@@ -3834,12 +3834,12 @@ msgstr "Αίτηση απόδειξης ανάγνωσης"
 msgid "Choose a Time…"
 msgstr "Επιλογή ώρας…"
 
-#: app/src/ui/composer/mod.rs:480 app/src/ui/composer/mod.rs:2444
+#: app/src/ui/composer/mod.rs:480 app/src/ui/composer/mod.rs:2454
 #: app/src/ui/sidebar.rs:1802 app/src/ui/sidebar.rs:2381
 msgid "Send Later"
 msgstr "Αποστολή αργότερα"
 
-#: app/src/ui/composer/mod.rs:482 app/src/ui/composer/mod.rs:1910
+#: app/src/ui/composer/mod.rs:482 app/src/ui/composer/mod.rs:1920
 msgid "Send (Ctrl+Enter)"
 msgstr "Αποστολή (Ctrl+Enter)"
 
@@ -3873,7 +3873,7 @@ msgstr "Κρυφή κοινοποίηση"
 msgid "Cc/Bcc"
 msgstr "Κοιν./Κρυφή κοιν."
 
-#: app/src/ui/composer/mod.rs:578 app/src/ui/composer/mod.rs:1460
+#: app/src/ui/composer/mod.rs:578 app/src/ui/composer/mod.rs:1470
 msgid "Show Cc and Bcc"
 msgstr "Εμφάνιση κοινοποίησης και κρυφής κοινοποίησης"
 
@@ -3924,7 +3924,7 @@ msgstr "Εμφάνιση περικομμένου περιεχομένου"
 msgid "Formatting"
 msgstr "Μορφοποίηση"
 
-#: app/src/ui/composer/mod.rs:792 app/src/ui/composer/mod.rs:1653
+#: app/src/ui/composer/mod.rs:792 app/src/ui/composer/mod.rs:1663
 msgid "Forwarded Message"
 msgstr "Προωθημένο μήνυμα"
 
@@ -3932,407 +3932,407 @@ msgstr "Προωθημένο μήνυμα"
 msgid "Choose a time in the future"
 msgstr "Επιλέξτε μια μελλοντική ώρα"
 
-#: app/src/ui/composer/mod.rs:1458
+#: app/src/ui/composer/mod.rs:1468
 msgid "Hide Cc and Bcc"
 msgstr "Απόκρυψη κοινοποίησης και κρυφής κοινοποίησης"
 
-#: app/src/ui/composer/mod.rs:1567
+#: app/src/ui/composer/mod.rs:1577
 msgid "Remove Quoted Text"
 msgstr "Αφαίρεση κειμένου παράθεσης"
 
-#: app/src/ui/composer/mod.rs:1568
+#: app/src/ui/composer/mod.rs:1578
 msgid "Do Not Forward the Original"
 msgstr "Χωρίς προώθηση του αρχικού"
 
-#: app/src/ui/composer/mod.rs:1682
+#: app/src/ui/composer/mod.rs:1692
 msgid "Quoted text removed"
 msgstr "Το κείμενο παράθεσης αφαιρέθηκε"
 
-#: app/src/ui/composer/mod.rs:1683
+#: app/src/ui/composer/mod.rs:1693
 msgid "Forwarded message removed"
 msgstr "Το προωθημένο μήνυμα αφαιρέθηκε"
 
-#: app/src/ui/composer/mod.rs:1799
+#: app/src/ui/composer/mod.rs:1809
 msgid "Sending from {address}"
 msgstr "Αποστολή από {address}"
 
-#: app/src/ui/composer/mod.rs:1805
+#: app/src/ui/composer/mod.rs:1815
 msgid "Could not make a masked address: {reason}"
 msgstr "Δεν ήταν δυνατή η δημιουργία καλυμμένης διεύθυνσης: {reason}"
 
-#: app/src/ui/composer/mod.rs:1874
+#: app/src/ui/composer/mod.rs:1884
 msgid "Scheduled to send {when}"
 msgstr "Προγραμματισμένη αποστολή {when}"
 
-#: app/src/ui/composer/mod.rs:1898 app/src/ui/composer/mod.rs:2466
+#: app/src/ui/composer/mod.rs:1908 app/src/ui/composer/mod.rs:2476
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr ""
 "Επιλέξτε αποστολέα και εισαγάγετε μια επιτρεπόμενη κατάληξη διεύθυνσης."
 
-#: app/src/ui/composer/mod.rs:2036
+#: app/src/ui/composer/mod.rs:2046
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr ""
 "Οι απαντήσεις σε αυτό το μήνυμα θα σταλούν στο {address}, όχι στο {sender}."
 
-#: app/src/ui/composer/mod.rs:2093 app/src/ui/queued.rs:65
+#: app/src/ui/composer/mod.rs:2103 app/src/ui/queued.rs:65
 #: app/src/ui/window/press.rs:496
 msgid "Cancel Send"
 msgstr "Ακύρωση αποστολής"
 
-#: app/src/ui/composer/mod.rs:2163
+#: app/src/ui/composer/mod.rs:2173
 msgid "Its time has passed. Send it now or pick a new time."
 msgstr "Η ώρα έχει περάσει. Στείλτε το τώρα ή επιλέξτε νέα ώρα."
 
-#: app/src/ui/composer/mod.rs:2329 app/src/ui/window/scheduled.rs:97
+#: app/src/ui/composer/mod.rs:2339 app/src/ui/window/scheduled.rs:97
 msgid "Sending…"
 msgstr "Αποστολή…"
 
-#: app/src/ui/composer/mod.rs:2391
+#: app/src/ui/composer/mod.rs:2401
 msgid "Attachment Missing?"
 msgstr "Λείπει συνημμένο;"
 
-#: app/src/ui/composer/mod.rs:2393
+#: app/src/ui/composer/mod.rs:2403
 msgid "The message says “{sentence}” and carries no file."
 msgstr "Το μήνυμα λέει «{sentence}» αλλά δεν έχει κανένα αρχείο."
 
-#: app/src/ui/composer/mod.rs:2398
+#: app/src/ui/composer/mod.rs:2408
 msgid "Add Attachment"
 msgstr "Προσθήκη συνημμένου"
 
-#: app/src/ui/composer/mod.rs:2399
+#: app/src/ui/composer/mod.rs:2409
 msgid "Send Anyway"
 msgstr "Αποστολή παρ’ όλα αυτά"
 
-#: app/src/ui/composer/mod.rs:2421
+#: app/src/ui/composer/mod.rs:2431
 msgid "Send Without Encryption?"
 msgstr "Αποστολή χωρίς κρυπτογράφηση;"
 
-#: app/src/ui/composer/mod.rs:2423
+#: app/src/ui/composer/mod.rs:2433
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "Αυτό το μήνυμα επρόκειτο να σταλεί κρυπτογραφημένο, αλλά αυτό δεν είναι "
 "δυνατό. {reason}"
 
-#: app/src/ui/composer/mod.rs:2429
+#: app/src/ui/composer/mod.rs:2439
 msgid "Send Readable"
 msgstr "Αποστολή χωρίς κρυπτογράφηση"
 
-#: app/src/ui/composer/mod.rs:2445
+#: app/src/ui/composer/mod.rs:2455
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr ""
 "Το Penguin Mail το στέλνει αυτήν την ώρα όσο εκτελείται, ακόμη και στην "
 "περιοχή ειδοποιήσεων."
 
-#: app/src/ui/composer/mod.rs:2446
+#: app/src/ui/composer/mod.rs:2456
 msgid "Schedule"
 msgstr "Προγραμματισμός"
 
-#: app/src/ui/composer/mod.rs:2561
+#: app/src/ui/composer/mod.rs:2571
 msgid ""
 "Saved as a draft. Choose Send Later again to send it signed or encrypted."
 msgstr ""
 "Αποθηκεύτηκε ως πρόχειρο. Επιλέξτε ξανά «Αποστολή αργότερα» για να σταλεί "
 "υπογεγραμμένο ή κρυπτογραφημένο."
 
-#: app/src/ui/composer/mod.rs:2566
+#: app/src/ui/composer/mod.rs:2576
 msgid "Draft saved, encrypted to your own key"
 msgstr "Το πρόχειρο αποθηκεύτηκε, κρυπτογραφημένο με το δικό σας κλειδί"
 
-#: app/src/ui/composer/mod.rs:2568
+#: app/src/ui/composer/mod.rs:2578
 msgid "Draft saved"
 msgstr "Το πρόχειρο αποθηκεύτηκε"
 
-#: app/src/ui/composer/mod.rs:2690
+#: app/src/ui/composer/mod.rs:2700
 msgid "Save as Draft?"
 msgstr "Αποθήκευση ως πρόχειρο;"
 
-#: app/src/ui/composer/mod.rs:2694 app/src/ui/contacts/mod.rs:1695
-#: app/src/ui/mod.rs:338
+#: app/src/ui/composer/mod.rs:2704 app/src/ui/contacts/mod.rs:1695
+#: app/src/ui/mod.rs:342
 msgid "Discard"
 msgstr "Απόρριψη"
 
-#: app/src/ui/composer/mod.rs:2696
+#: app/src/ui/composer/mod.rs:2706
 msgid "Save Draft"
 msgstr "Αποθήκευση πρόχειρου"
 
-#: app/src/ui/composer/mod.rs:2738
+#: app/src/ui/composer/mod.rs:2748
 msgid "Attach Files"
 msgstr "Επισύναψη αρχείων"
 
-#: app/src/ui/composer/mod.rs:2789
+#: app/src/ui/composer/mod.rs:2799
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2794
+#: app/src/ui/composer/mod.rs:2804
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} συνημμένο"
 msgstr[1] "{count} συνημμένα"
 
-#: app/src/ui/composer/mod.rs:2835
+#: app/src/ui/composer/mod.rs:2845
 msgid "Open {file}"
 msgstr "Άνοιγμα του {file}"
 
-#: app/src/ui/composer/mod.rs:2888
+#: app/src/ui/composer/mod.rs:2898
 msgid "Reading {file}"
 msgstr "Ανάγνωση του {file}"
 
-#: app/src/ui/composer/mod.rs:2913
+#: app/src/ui/composer/mod.rs:2923
 msgid "Default Font"
 msgstr "Προεπιλεγμένη γραμματοσειρά"
 
-#: app/src/ui/composer/mod.rs:2920 app/src/ui/preferences.rs:1010
+#: app/src/ui/composer/mod.rs:2930 app/src/ui/preferences.rs:1010
 msgid "Font"
 msgstr "Γραμματοσειρά"
 
-#: app/src/ui/composer/mod.rs:2932
+#: app/src/ui/composer/mod.rs:2942
 msgid "Default Size"
 msgstr "Προεπιλεγμένο μέγεθος"
 
-#: app/src/ui/composer/mod.rs:2935 app/src/ui/preferences.rs:987
+#: app/src/ui/composer/mod.rs:2945 app/src/ui/preferences.rs:987
 msgid "{size} pt"
 msgstr "{size} pt"
 
-#: app/src/ui/composer/mod.rs:2943 app/src/ui/preferences.rs:1027
+#: app/src/ui/composer/mod.rs:2953 app/src/ui/preferences.rs:1027
 msgid "Size"
 msgstr "Μέγεθος"
 
-#: app/src/ui/composer/mod.rs:2959 app/src/ui/signature_format.rs:38
+#: app/src/ui/composer/mod.rs:2969 app/src/ui/signature_format.rs:38
 msgid "Bold (Ctrl+B)"
 msgstr "Έντονα (Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2960 app/src/ui/signature_format.rs:44
+#: app/src/ui/composer/mod.rs:2970 app/src/ui/signature_format.rs:44
 msgid "Italic (Ctrl+I)"
 msgstr "Πλάγια (Ctrl+I)"
 
-#: app/src/ui/composer/mod.rs:2961
+#: app/src/ui/composer/mod.rs:2971
 msgid "Underline (Ctrl+U)"
 msgstr "Υπογράμμιση (Ctrl+U)"
 
-#: app/src/ui/composer/mod.rs:2964
+#: app/src/ui/composer/mod.rs:2974
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "Διακριτή διαγραφή (Ctrl+Shift+X)"
 
-#: app/src/ui/composer/mod.rs:2967
+#: app/src/ui/composer/mod.rs:2977
 msgid "Code (Ctrl+E)"
 msgstr "Κώδικας (Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2988 app/src/ui/preferences.rs:1044
+#: app/src/ui/composer/mod.rs:2998 app/src/ui/preferences.rs:1044
 msgid "Text Color"
 msgstr "Χρώμα κειμένου"
 
-#: app/src/ui/composer/mod.rs:2989
+#: app/src/ui/composer/mod.rs:2999
 msgid "Highlight Color"
 msgstr "Χρώμα επισήμανσης"
 
-#: app/src/ui/composer/mod.rs:3013 app/src/ui/signature_format.rs:47
+#: app/src/ui/composer/mod.rs:3023 app/src/ui/signature_format.rs:47
 msgid "Link (Ctrl+K)"
 msgstr "Σύνδεσμος (Ctrl+K)"
 
-#: app/src/ui/composer/mod.rs:3023
+#: app/src/ui/composer/mod.rs:3033
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "Λίστα με κουκκίδες (Ctrl+Shift+8)"
 
-#: app/src/ui/composer/mod.rs:3028
+#: app/src/ui/composer/mod.rs:3038
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "Αριθμημένη λίστα (Ctrl+Shift+7)"
 
-#: app/src/ui/composer/mod.rs:3033
+#: app/src/ui/composer/mod.rs:3043
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "Παράθεση (Ctrl+Shift+9)"
 
-#: app/src/ui/composer/mod.rs:3049
+#: app/src/ui/composer/mod.rs:3059
 msgid "Align Left"
 msgstr "Αριστερή στοίχιση"
 
-#: app/src/ui/composer/mod.rs:3050
+#: app/src/ui/composer/mod.rs:3060
 msgid "Align Center"
 msgstr "Κεντράρισμα"
 
-#: app/src/ui/composer/mod.rs:3051
+#: app/src/ui/composer/mod.rs:3061
 msgid "Align Right"
 msgstr "Δεξιά στοίχιση"
 
-#: app/src/ui/composer/mod.rs:3052
+#: app/src/ui/composer/mod.rs:3062
 msgid "Justify"
 msgstr "Πλήρης στοίχιση"
 
-#: app/src/ui/composer/mod.rs:3063 app/src/ui/composer/mod.rs:3067
+#: app/src/ui/composer/mod.rs:3073 app/src/ui/composer/mod.rs:3077
 msgid "Alignment"
 msgstr "Στοίχιση"
 
-#: app/src/ui/composer/mod.rs:3078
+#: app/src/ui/composer/mod.rs:3088
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "Εισαγωγή εικόνας (Ctrl+Shift+P)"
 
-#: app/src/ui/composer/mod.rs:3088
+#: app/src/ui/composer/mod.rs:3098
 msgid "Paragraph"
 msgstr "Παράγραφος"
 
-#: app/src/ui/composer/mod.rs:3089
+#: app/src/ui/composer/mod.rs:3099
 msgid "Heading 1"
 msgstr "Επικεφαλίδα 1"
 
-#: app/src/ui/composer/mod.rs:3090
+#: app/src/ui/composer/mod.rs:3100
 msgid "Heading 2"
 msgstr "Επικεφαλίδα 2"
 
-#: app/src/ui/composer/mod.rs:3091
+#: app/src/ui/composer/mod.rs:3101
 msgid "Heading 3"
 msgstr "Επικεφαλίδα 3"
 
-#: app/src/ui/composer/mod.rs:3092
+#: app/src/ui/composer/mod.rs:3102
 msgid "Code Block"
 msgstr "Μπλοκ κώδικα"
 
-#: app/src/ui/composer/mod.rs:3106
+#: app/src/ui/composer/mod.rs:3116
 msgid "Turn Markdown into Formatting"
 msgstr "Μετατροπή Markdown σε μορφοποίηση"
 
-#: app/src/ui/composer/mod.rs:3110
+#: app/src/ui/composer/mod.rs:3120
 msgid "Clear Formatting"
 msgstr "Εκκαθάριση μορφοποίησης"
 
-#: app/src/ui/composer/mod.rs:3116
+#: app/src/ui/composer/mod.rs:3126
 msgid "Write in Markdown"
 msgstr "Γραφή σε Markdown"
 
-#: app/src/ui/composer/mod.rs:3123 app/src/ui/composer/mod.rs:3127
+#: app/src/ui/composer/mod.rs:3133 app/src/ui/composer/mod.rs:3137
 msgid "More Formatting"
 msgstr "Περισσότερη μορφοποίηση"
 
-#: app/src/ui/composer/mod.rs:3185
+#: app/src/ui/composer/mod.rs:3195
 msgid "Add a Link"
 msgstr "Προσθήκη συνδέσμου"
 
-#: app/src/ui/composer/mod.rs:3191 app/src/ui/theme_gallery.rs:733
+#: app/src/ui/composer/mod.rs:3201 app/src/ui/theme_gallery.rs:733
 msgid "Text"
 msgstr "Κείμενο"
 
-#: app/src/ui/composer/mod.rs:3203
+#: app/src/ui/composer/mod.rs:3213
 msgid "Add Link"
 msgstr "Προσθήκη συνδέσμου"
 
-#: app/src/ui/composer/mod.rs:3239
+#: app/src/ui/composer/mod.rs:3249
 msgid "Markdown formatted"
 msgstr "Το Markdown μορφοποιήθηκε"
 
-#: app/src/ui/composer/mod.rs:3378
+#: app/src/ui/composer/mod.rs:3388
 msgid "Pasted as rich text"
 msgstr "Επικολλήθηκε ως εμπλουτισμένο κείμενο"
 
-#: app/src/ui/composer/mod.rs:3379
+#: app/src/ui/composer/mod.rs:3389
 msgid "Paste as Plain Text"
 msgstr "Επικόλληση ως απλό κείμενο"
 
-#: app/src/ui/composer/mod.rs:3413
+#: app/src/ui/composer/mod.rs:3423
 msgid "Editing as Markdown"
 msgstr "Επεξεργασία ως Markdown"
 
-#: app/src/ui/composer/mod.rs:3469
+#: app/src/ui/composer/mod.rs:3479
 msgid "Images"
 msgstr "Εικόνες"
 
-#: app/src/ui/composer/mod.rs:3474
+#: app/src/ui/composer/mod.rs:3484
 msgid "Insert Image"
 msgstr "Εισαγωγή εικόνας"
 
-#: app/src/ui/composer/mod.rs:3545 app/src/ui/key_import.rs:388
+#: app/src/ui/composer/mod.rs:3555 app/src/ui/key_import.rs:388
 msgid "Could not read {file}: {reason}"
 msgstr "Δεν ήταν δυνατή η ανάγνωση του {file}: {reason}"
 
-#: app/src/ui/composer/mod.rs:3647
+#: app/src/ui/composer/mod.rs:3657
 msgid "No Templates Yet"
 msgstr "Κανένα πρότυπο ακόμη"
 
-#: app/src/ui/composer/mod.rs:3703
+#: app/src/ui/composer/mod.rs:3713
 msgid "Save as Template"
 msgstr "Αποθήκευση ως πρότυπο"
 
-#: app/src/ui/composer/mod.rs:3705
+#: app/src/ui/composer/mod.rs:3715
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr ""
 "Σύμβολα κράτησης θέσης όπως το {{first_name}} συμπληρώνονται κάθε φορά που "
 "το χρησιμοποιείτε."
 
-#: app/src/ui/composer/mod.rs:3733 app/src/ui/templates.rs:297
+#: app/src/ui/composer/mod.rs:3743 app/src/ui/templates.rs:297
 msgid "Give the template a name"
 msgstr "Δώστε ένα όνομα στο πρότυπο"
 
-#: app/src/ui/composer/mod.rs:3742
+#: app/src/ui/composer/mod.rs:3752
 msgid "Template saved without its pictures"
 msgstr "Το πρότυπο αποθηκεύτηκε χωρίς τις εικόνες του"
 
-#: app/src/ui/composer/mod.rs:3743
+#: app/src/ui/composer/mod.rs:3753
 msgid "Template saved"
 msgstr "Το πρότυπο αποθηκεύτηκε"
 
-#: app/src/ui/composer/mod.rs:3747
+#: app/src/ui/composer/mod.rs:3757
 msgid "Template not saved: {reason}"
 msgstr "Το πρότυπο δεν αποθηκεύτηκε: {reason}"
 
-#: app/src/ui/composer/mod.rs:3870
+#: app/src/ui/composer/mod.rs:3880
 msgid "This looks like Markdown"
 msgstr "Αυτό μοιάζει με Markdown"
 
-#: app/src/ui/composer/mod.rs:3876
+#: app/src/ui/composer/mod.rs:3886
 msgid "Format"
 msgstr "Μορφοποίηση"
 
-#: app/src/ui/composer/mod.rs:3877
+#: app/src/ui/composer/mod.rs:3887
 msgid "Turn the Markdown into rich text"
 msgstr "Μετατροπή του Markdown σε εμπλουτισμένο κείμενο"
 
-#: app/src/ui/composer/mod.rs:3883 app/src/ui/composer/mod.rs:3887
+#: app/src/ui/composer/mod.rs:3893 app/src/ui/composer/mod.rs:3897
 msgid "Dismiss"
 msgstr "Απόρριψη"
 
-#: app/src/ui/composer/mod.rs:3949 app/src/ui/composer/mod.rs:3964
+#: app/src/ui/composer/mod.rs:3959 app/src/ui/composer/mod.rs:3974
 msgid "Yellow"
 msgstr "Κίτρινο"
 
-#: app/src/ui/composer/mod.rs:3951
+#: app/src/ui/composer/mod.rs:3961
 msgid "Teal"
 msgstr "Γαλαζοπράσινο"
 
-#: app/src/ui/composer/mod.rs:3953
+#: app/src/ui/composer/mod.rs:3963
 msgid "Pink"
 msgstr "Ροζ"
 
-#: app/src/ui/composer/mod.rs:3954 app/src/ui/composer/mod.rs:3967
+#: app/src/ui/composer/mod.rs:3964 app/src/ui/composer/mod.rs:3977
 msgid "Purple"
 msgstr "Μωβ"
 
-#: app/src/ui/composer/mod.rs:3955 app/src/ui/composer/mod.rs:3963
+#: app/src/ui/composer/mod.rs:3965 app/src/ui/composer/mod.rs:3973
 msgid "Orange"
 msgstr "Πορτοκαλί"
 
-#: app/src/ui/composer/mod.rs:3956 app/src/ui/composer/mod.rs:3961
+#: app/src/ui/composer/mod.rs:3966 app/src/ui/composer/mod.rs:3971
 msgid "Gray"
 msgstr "Γκρι"
 
-#: app/src/ui/composer/mod.rs:3960
+#: app/src/ui/composer/mod.rs:3970
 msgid "Black"
 msgstr "Μαύρο"
 
-#: app/src/ui/composer/mod.rs:4059 app/src/ui/composer/mod.rs:4062
+#: app/src/ui/composer/mod.rs:4069 app/src/ui/composer/mod.rs:4072
 msgid "No Color"
 msgstr "Χωρίς χρώμα"
 
-#: app/src/ui/composer/mod.rs:4191
+#: app/src/ui/composer/mod.rs:4201
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr ""
 "Το πρόχειρο φυλάσσεται σε αυτόν τον υπολογιστή, ώστε να το ολοκληρώσετε "
 "αργότερα εδώ."
 
-#: app/src/ui/composer/mod.rs:4195
+#: app/src/ui/composer/mod.rs:4205
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr ""
 "Το πρόχειρο φυλάσσεται στο {provider}, ώστε να το ολοκληρώσετε αργότερα σε "
 "οποιαδήποτε συσκευή."
 
-#: app/src/ui/composer/mod.rs:4199
+#: app/src/ui/composer/mod.rs:4209
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr ""
@@ -4903,7 +4903,7 @@ msgstr "Απόρριψη των αλλαγών στην επαφή;"
 msgid "Your changes have not been saved to the account."
 msgstr "Οι αλλαγές σας δεν αποθηκεύτηκαν στον λογαριασμό."
 
-#: app/src/ui/contacts/mod.rs:1694 app/src/ui/mod.rs:337
+#: app/src/ui/contacts/mod.rs:1694 app/src/ui/mod.rs:341
 msgid "Keep Editing"
 msgstr "Συνέχεια επεξεργασίας"
 
@@ -6766,11 +6766,11 @@ msgstr "Υπάρχει ήδη άλλη ενέργεια με αυτό το όν�
 msgid "Turn on Message Menus or New Mail"
 msgstr "Ενεργοποιήστε τα Μενού μηνυμάτων ή τη Νέα αλληλογραφία"
 
-#: app/src/ui/mod.rs:333
+#: app/src/ui/mod.rs:337
 msgid "Discard Changes?"
 msgstr "Απόρριψη αλλαγών;"
 
-#: app/src/ui/mod.rs:334
+#: app/src/ui/mod.rs:338
 msgid "What you wrote has not been saved."
 msgstr "Όσα γράψατε δεν έχουν αποθηκευτεί."
 
