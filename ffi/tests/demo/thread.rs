@@ -97,6 +97,7 @@ impl Shown {
         let (sink, seen) = async_channel::unbounded();
         let thread =
             Arc::clone(&running.mail).open_thread(Arc::new(Recorder(sink)), ThemeKind::Light);
+        thread.set_viewed(true);
         Shown::new(thread, seen)
     }
 
@@ -1759,6 +1760,7 @@ fn the_thread_is_marked_read_after_the_settings_delay() {
             ThemeKind::Dark,
             hold,
         );
+        thread.set_viewed(true);
         let open = Shown::new(thread, seen);
         open.thread.show(thesis.key.clone());
         let seconds = running.wait(30, asking.recv()).unwrap();
@@ -3237,9 +3239,6 @@ fn a_reply_to_an_open_thread_out_of_view_is_announced() {
     let _demo = demo_lock();
     for mode in BOTH {
         let mut running = Running::open(mode);
-        // Opening reads the mail at once, and read mail gets no notice.
-        crate::common::change_settings(&mut running, |s| s.mark_read = MarkRead::Manually);
-        running.mail.accounts_changed();
         let center = Arc::new(crate::notify::Center::default());
         let mail = Arc::clone(&running.mail);
         let notifier: Arc<dyn mailrs_ffi::Notifier> = Arc::clone(&center) as _;
@@ -3247,15 +3246,15 @@ fn a_reply_to_an_open_thread_out_of_view_is_announced() {
             .wait(30, async move { mail.set_notifier(notifier).await })
             .unwrap();
         let mut open = Shown::open(&running);
-        open.thread.show(ThreadKey {
+        // Another app came to the front before the page was up.
+        open.thread.set_viewed(false);
+        let key = ThreadKey {
             account: 1,
             thread_id: "t-stay".into(),
             message_id: None,
-        });
+        };
+        open.thread.show(key.clone());
         open.until(&mut running, "the page", |o| !o.wholes().is_empty());
-        // The window was looked at, and then another app came to the front.
-        open.thread.set_viewed(true);
-        open.thread.set_viewed(false);
         let (mail, event) = (
             Arc::clone(&running.mail),
             crate::notify::new_mail(1, "stay-1"),
@@ -3265,6 +3264,14 @@ fn a_reply_to_an_open_thread_out_of_view_is_announced() {
             .unwrap();
         crate::notify::until(&mut running, "the notice", &center, |c| {
             !c.posted.lock().unwrap().is_empty()
+        });
+        // Coming back to it is what reads it.
+        let mail = Arc::clone(&running.mail);
+        let waiting = running.wait(30, mail.on_owner(unread(key.clone())));
+        assert!(waiting.unwrap(), "{mode:?}");
+        open.thread.set_viewed(true);
+        crate::notify::until(&mut running, "the notice to go", &center, |c| {
+            !c.withdrawn.lock().unwrap().is_empty()
         });
     }
 }

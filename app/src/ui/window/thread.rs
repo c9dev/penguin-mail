@@ -10,6 +10,7 @@ use std::collections::{HashMap, HashSet};
 use std::rc::{Rc, Weak};
 use std::sync::Arc;
 
+use adw::prelude::*;
 use gtk::glib;
 use mailrs_domain::invitation::Invitation;
 use mailrs_domain::{
@@ -84,6 +85,31 @@ impl MainWindow {
             let run = self.thread_run(&view);
             glib::spawn_future_local(async move { run.refresh().await });
         }
+    }
+
+    /// Sends the read marks `view` kept while the person was elsewhere,
+    /// each time it comes back in front of them.
+    pub(super) fn watch_seen(self: &Rc<Self>, view: &Rc<ConversationView>, window: &gtk::Window) {
+        let (this, weak) = (Rc::downgrade(self), Rc::downgrade(view));
+        let look = Rc::new(move || {
+            let (Some(this), Some(view)) = (this.upgrade(), weak.upgrade()) else {
+                return;
+            };
+            if view.is_viewed() {
+                let run = this.thread_run(&view);
+                glib::spawn_future_local(async move { run.seen().await });
+            }
+        });
+        let (mapped, active) = (Rc::clone(&look), Rc::clone(&look));
+        view.page.connect_map(move |_| mapped());
+        window.connect_is_active_notify(move |_| active());
+        // A window that comes back in front with the message's native view
+        // holding the keyboard may only lose its backdrop.
+        window.connect_state_flags_changed(move |_, before| {
+            if before.contains(gtk::StateFlags::BACKDROP) {
+                look();
+            }
+        });
     }
 
     /// Reads the flag colour of every conversation on screen again, the
@@ -245,6 +271,10 @@ impl Desk for Ports {
             return Preferences::default();
         };
         window.settings_with(Preferences::of)
+    }
+
+    fn viewed(&self) -> bool {
+        self.view.is_viewed()
     }
 }
 

@@ -1056,6 +1056,21 @@ impl ConversationView {
         self.page.root().and_downcast::<gtk::Window>()
     }
 
+    /// Whether the person is looking at this conversation: its window is
+    /// in front and shows its page. A conversation kept behind the Calendar
+    /// space or a narrow window's list has its page unmapped.
+    ///
+    /// `is-active` alone would not do: Windows drops it once the message's
+    /// own native view takes the keyboard, with the window still in front.
+    pub fn is_viewed(&self) -> bool {
+        let in_front = |window: gtk::Window| {
+            let toplevel = window.surface().and_downcast::<gdk::Toplevel>();
+            window.is_active()
+                || toplevel.is_some_and(|t| t.state().contains(gdk::ToplevelState::FOCUSED))
+        };
+        self.page.is_mapped() && self.window().is_some_and(in_front)
+    }
+
     /// Closes the window a detached conversation lives in. The main
     /// window's conversation stays where it is.
     pub fn close_detached(&self) {

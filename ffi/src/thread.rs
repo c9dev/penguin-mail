@@ -288,9 +288,15 @@ impl ThreadHandle {
     /// Says whether the person is looking at this conversation: it is on
     /// screen in a window that has the keyboard, not behind the calendar or
     /// another app. New mail in a conversation being looked at posts no
-    /// notification. Until this is said, nobody is looking.
+    /// notification, and only mail being looked at is marked read. Until
+    /// this is said, nobody is looking.
     pub fn set_viewed(&self, viewed: bool) {
-        self.on_thread(move |open| open.viewed.set(viewed));
+        self.on_thread(move |open| {
+            if !open.ports.viewed.replace(viewed) && viewed {
+                let run = open.run();
+                open.ports.spawn(Box::pin(async move { run.seen().await }));
+            }
+        });
     }
 
     /// Lets the conversation on screen load its remote pictures, which
@@ -529,8 +535,6 @@ pub(crate) struct OpenConversation {
     /// Set when Swift let go of the handle, so a call still running for
     /// it writes nothing that outlives it.
     closed: Cell<bool>,
-    /// Whether the person is looking at it, as Swift last said.
-    viewed: Cell<bool>,
     /// Reports that can still be taken back, by the token their toast holds.
     reported: RefCell<booking::Reports>,
     report_tokens: Cell<u64>,
@@ -597,7 +601,7 @@ impl OpenConversation {
 
     /// Whether the person is looking at this conversation.
     pub(crate) fn is_viewed(&self) -> bool {
-        self.viewed.get()
+        self.ports.viewed.get()
     }
 
     fn new(
@@ -613,7 +617,6 @@ impl OpenConversation {
             view,
             ports,
             closed: Cell::new(false),
-            viewed: Cell::new(false),
             reported: RefCell::default(),
             report_tokens: Cell::new(0),
             leaving: RefCell::default(),
