@@ -710,7 +710,7 @@ msgstr "重試"
 #: app/src/ui/calendar/editor.rs:201 app/src/ui/calendar/manage.rs:311
 #: app/src/ui/calendar/manage.rs:465 app/src/ui/calendar/manage.rs:519
 #: app/src/ui/calendar/manage.rs:579 app/src/ui/calendar/scope.rs:113
-#: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:2428
+#: app/src/ui/composer/editor.rs:428 app/src/ui/composer/mod.rs:2428
 #: app/src/ui/composer/mod.rs:2695 app/src/ui/composer/mod.rs:3202
 #: app/src/ui/composer/mod.rs:3714 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:598 app/src/ui/contacts/mod.rs:1235
@@ -1463,7 +1463,7 @@ msgstr "測試"
 
 #: app/src/ui/assistant_mcp_prefs.rs:345 app/src/ui/calendar/editor.rs:197
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:402 app/src/ui/composer/mod.rs:3714
+#: app/src/ui/composer/editor.rs:428 app/src/ui/composer/mod.rs:3714
 #: app/src/ui/contacts/editor.rs:543 app/src/ui/contacts/editor.rs:620
 #: app/src/ui/dav_edit.rs:91 app/src/ui/message_actions.rs:553
 #: app/src/ui/rules.rs:693 app/src/ui/sender_prefs.rs:210
@@ -3603,29 +3603,29 @@ msgstr "原始對話已無法使用。"
 msgid "Could not paste the image"
 msgstr "無法貼上圖片"
 
-#: app/src/ui/composer/editor.rs:359
+#: app/src/ui/composer/editor.rs:385
 msgid "Describe Picture…"
 msgstr "描述圖片…"
 
-#: app/src/ui/composer/editor.rs:390
+#: app/src/ui/composer/editor.rs:416
 msgid "Describe Picture"
 msgstr "描述圖片"
 
-#: app/src/ui/composer/editor.rs:392
+#: app/src/ui/composer/editor.rs:418
 msgid ""
 "Screen readers read these words in place of the picture, and they show where "
 "the picture does not load."
 msgstr "螢幕閱讀器會讀出這些文字以代替圖片；圖片未載入時，也會顯示這些文字。"
 
-#: app/src/ui/composer/editor.rs:396 app/src/ui/composer/editor.rs:400
+#: app/src/ui/composer/editor.rs:422 app/src/ui/composer/editor.rs:426
 msgid "Description"
 msgstr "說明"
 
-#: app/src/ui/composer/editor.rs:915
+#: app/src/ui/composer/editor.rs:941
 msgid "The signature has changed. Select the text you want AI to edit."
 msgstr "簽名已變更。請選取希望 AI 編輯的文字。"
 
-#: app/src/ui/composer/editor.rs:967
+#: app/src/ui/composer/editor.rs:993
 msgid "Select text without inline images to edit with AI."
 msgstr "請選取不含內嵌圖片的文字以使用 AI 編輯。"
 
