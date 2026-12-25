@@ -1,5 +1,3 @@
-use std::path::Path;
-
 use super::*;
 use crate::assistant::sources::skills::Origin;
 
@@ -157,5 +155,4 @@ fn a_linked_skill_folder_is_listed() {
     assert_eq!(group.rows[0].id, "claude-code/pdf-tools");
     assert_eq!(group.rows[0].name, "PDF Tools");
     assert_eq!(group.rows[0].line, "Claude Code: Reads PDFs");
-    let _: &Path = root.path();
 }
