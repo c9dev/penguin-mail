@@ -33,7 +33,14 @@ struct PreviewPane: NSViewRepresentable {
             _ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
             decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void
         ) {
-            decisionHandler(action.navigationType == .other ? .allow : .cancel)
+            decisionHandler(Self.allows(action.navigationType, action.request.url) ? .allow : .cancel)
+        }
+
+        /// Only the page this view hands WebKit loads, which has no address.
+        /// A refresh in a quoted message goes somewhere with no click, and
+        /// WebKit calls it the same kind of navigation.
+        static func allows(_ kind: WKNavigationType, _ url: URL?) -> Bool {
+            kind == .other && url?.absoluteString == "about:blank"
         }
     }
 }
