@@ -8,8 +8,9 @@ use mailrs_domain::translate::{fill, fill_plural, gettext};
 use mailrs_gmail::ContactFields;
 use mailrs_store::address_book::{Contact, Link};
 
+use super::book::Data;
 use super::lists::List;
-use super::people::Person;
+use super::people::{self, Person};
 use crate::format::account_label;
 
 /// What the form holds, as the person typed it.
@@ -294,6 +295,27 @@ pub struct Section {
     pub at_least: usize,
 }
 
+/// A form, opened.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Open {
+    /// The contact being edited, none for a new one.
+    pub original: Option<Contact>,
+    pub new: bool,
+    pub title: String,
+    /// The accounts a contact can be saved to.
+    pub targets: Vec<AccountId>,
+    /// The account chosen at first, an index into `targets`.
+    pub chosen: usize,
+    /// The contacts of the person that can be edited, one per account.
+    pub others: Vec<Contact>,
+    pub hint: String,
+    pub values: Values,
+    pub sections: Vec<Section>,
+    pub has_photo: bool,
+    /// What a new contact says when there is no account to save to.
+    pub no_targets: Option<String>,
+}
+
 fn section(
     kind: SectionKind,
     title: Option<String>,
@@ -404,11 +426,79 @@ pub fn sections(values: &Values, new: bool) -> Vec<Section> {
     ]
 }
 
+/// The line that deletes the contact a form edits, none when the account
+/// keeps the contact read only.
+pub fn delete_line(contact: &Contact) -> Option<String> {
+    (!contact.details.read_only).then(|| {
+        fill(
+            &gettext("Delete {name} from {account}"),
+            &[
+                ("name", contact.display()),
+                ("account", &account_label(contact.account_id).short),
+            ],
+        )
+    })
+}
+
 /// The words above a new contact's form.
 pub fn new_hint() -> String {
     gettext(
         "A new contact is saved into one account. The other accounts do not get a copy. Add a name or an email. Save stays off until one of those is filled in.",
     )
+}
+
+/// Opens the form for `contact`, or a new contact with none. `list` is
+/// the list on screen and `targets` the accounts that keep contacts.
+pub fn open(data: &Data, contact: Option<&Contact>, list: &List, targets: &[AccountId]) -> Open {
+    let contacts = &data.contacts;
+    let new = contact.is_none();
+    let original = contact.cloned().unwrap_or_default();
+    let key = (original.account_id, original.resource.clone());
+    let person = contact.and_then(|_| {
+        data.grouped.iter().find(|p| {
+            p.members
+                .iter()
+                .any(|&i| (contacts[i].account_id, contacts[i].resource.clone()) == key)
+        })
+    });
+    let others: Vec<Contact> = person
+        .map(|p| {
+            people::editable_members(p, contacts, &data.links)
+                .into_iter()
+                .map(|i| contacts[i].clone())
+                .collect()
+        })
+        .unwrap_or_default();
+    let chosen = targets
+        .iter()
+        .position(|a| *a == original.account_id)
+        .unwrap_or_else(|| match list {
+            List::Account(id) => targets.iter().position(|a| a == id).unwrap_or(0),
+            _ => 0,
+        });
+    let values = Values::of(&original);
+    let hint = match contact {
+        Some(c) => edit_hint(c, contacts, &data.links, person, list),
+        None => new_hint(),
+    };
+    Open {
+        sections: sections(&values, new),
+        values,
+        new,
+        title: if new {
+            gettext("New contact")
+        } else {
+            gettext("Edit contact")
+        },
+        targets: targets.to_vec(),
+        chosen,
+        others,
+        hint,
+        has_photo: original.photo_file.is_some(),
+        no_targets: (new && targets.is_empty())
+            .then(|| gettext("Turn contacts on for an account first.")),
+        original: contact.cloned(),
+    }
 }
 
 /// The words above the form of a saved contact, naming the account it
@@ -489,8 +579,15 @@ pub fn edit_hint(
 
 #[cfg(test)]
 mod tests {
+    use std::collections::HashMap;
+
+    use mailrs_domain::{Account, AccountState};
+    use mailrs_store::address_book::Link as Joined;
 
     use super::*;
+    use crate::contacts::book::{Stored, Switches, build};
+    use crate::format::{AccountName, set_account_labels};
+    use crate::settings::Settings;
 
     fn contact(account: AccountId, resource: &str, name: &str, emails: &[&str]) -> Contact {
         Contact {
@@ -502,6 +599,55 @@ mod tests {
         }
     }
 
+    fn data_of(contacts: Vec<Contact>, links: Vec<Joined>) -> Data {
+        set_account_labels(HashMap::from([
+            (
+                1,
+                AccountName {
+                    short: "Work".into(),
+                    full: "a".into(),
+                },
+            ),
+            (
+                2,
+                AccountName {
+                    short: "Fernwood".into(),
+                    full: "b".into(),
+                },
+            ),
+        ]));
+        let accounts: Vec<Account> = [(1, "a@x.example"), (2, "b@x.example")]
+            .iter()
+            .map(|(id, email)| Account {
+                mail_off: false,
+                id: *id,
+                email: email.to_string(),
+                state: AccountState::Ok,
+                provider: Default::default(),
+                provider_name: None,
+            })
+            .collect();
+        let settings = Settings {
+            contact_accounts: vec!["a@x.example".into(), "b@x.example".into()],
+            ..Settings::default()
+        };
+        build(
+            Stored {
+                contacts,
+                links,
+                correspondents: Vec::new(),
+                images: Vec::new(),
+                seen: HashMap::new(),
+            },
+            &accounts,
+            false,
+            &settings,
+            &Switches::default(),
+            |_| false,
+        )
+        .data
+    }
+
     fn mara() -> Contact {
         let mut c = contact(1, "a", "Mara Voss", &["mara@x.example"]);
         c.organization = Some("Fernwood".into());
@@ -509,6 +655,18 @@ mod tests {
         c.details.groups = vec!["Family".into()];
         c.details.revision = "r1".into();
         c
+    }
+
+    #[test]
+    fn the_delete_line_names_the_contact_and_its_account_and_a_read_only_one_has_none() {
+        data_of(vec![], vec![]);
+        let mut ours = contact(1, "r1", "Ada Lovelace", &["ada@x.example"]);
+        assert_eq!(
+            delete_line(&ours).as_deref(),
+            Some("Delete Ada Lovelace from Work")
+        );
+        ours.details.read_only = true;
+        assert_eq!(delete_line(&ours), None);
     }
 
     #[test]
@@ -664,6 +822,100 @@ mod tests {
         assert_eq!(values.emails, ["n@x.example"]);
         assert!(values.addresses.is_empty() && values.dates.is_empty());
         assert_eq!(values.notes, " keep my spaces ");
+    }
+
+    #[test]
+    fn the_new_contact_goes_to_the_open_accounts_list() {
+        let data = data_of(vec![mara()], Vec::new());
+        let opened = open(&data, None, &List::Account(2), &[1, 2]);
+        assert!(opened.new);
+        assert_eq!(opened.chosen, 1);
+        assert_eq!(opened.title, "New contact");
+        assert_eq!(opened.hint, new_hint());
+        assert_eq!(open(&data, None, &List::All, &[1, 2]).chosen, 0);
+        assert_eq!(open(&data, None, &List::Account(9), &[1, 2]).chosen, 0);
+        // A new contact opens with an empty email and phone to type into.
+        assert_eq!(opened.sections[0].at_least, 1);
+        let none = open(&data, None, &List::All, &[]);
+        assert_eq!(
+            none.no_targets.as_deref(),
+            Some("Turn contacts on for an account first.")
+        );
+    }
+
+    #[test]
+    fn an_edited_contact_opens_in_its_own_account() {
+        let data = data_of(vec![mara()], Vec::new());
+        let opened = open(&data, Some(&data.contacts[0]), &List::All, &[2, 1]);
+        assert!(!opened.new);
+        assert_eq!(opened.title, "Edit contact");
+        assert_eq!(opened.chosen, 1);
+        assert_eq!(
+            opened.sections[0].rows,
+            [vec!["mara@x.example".to_string()]]
+        );
+        assert_eq!(opened.sections[0].first.as_deref(), Some("Email"));
+        assert_eq!(opened.sections[1].rows, [vec!["+1 555 0100".to_string()]]);
+        assert_eq!(opened.sections[2].labels.len(), 7);
+        assert_eq!(opened.sections[5].shape, Shape::Labeled);
+        assert!(!opened.has_photo);
+        assert_eq!(
+            opened.hint,
+            "Editing the Work contact. Nothing is written until you press Save."
+        );
+    }
+
+    fn owen() -> Data {
+        data_of(
+            vec![
+                contact(1, "a", "Owen Mercer", &["owen.mercer@x.example"]),
+                contact(2, "b", "Owen M.", &["owen@m.example"]),
+            ],
+            vec![Joined {
+                a: (1, "a".into()),
+                b: (2, "b".into()),
+                shown_a: true,
+            }],
+        )
+    }
+
+    #[test]
+    fn a_linked_contact_says_the_all_contacts_row_uses_this_name() {
+        let data = owen();
+        let opened = open(&data, Some(&data.contacts[0]), &List::All, &[1, 2]);
+        assert!(opened.hint.contains("The All contacts row uses this name."));
+        assert!(opened.hint.contains("Fernwood still has Owen M."));
+        // Only the contact the row shows can be edited.
+        assert_eq!(opened.others.len(), 1);
+        let in_account = open(&data, Some(&data.contacts[0]), &List::Account(1), &[1, 2]);
+        assert!(
+            in_account
+                .hint
+                .starts_with("Editing the Work contact for Owen Mercer.")
+        );
+        let other = open(&data, Some(&data.contacts[1]), &List::All, &[1, 2]);
+        assert!(
+            other
+                .hint
+                .starts_with("Editing the Fernwood contact for Owen M.. Work keeps")
+        );
+    }
+
+    #[test]
+    fn the_hint_names_the_accounts_that_keep_their_own() {
+        let data = data_of(
+            vec![
+                contact(1, "a", "Priya Raman", &["priya@fern.example"]),
+                contact(2, "b", "Priya Raman", &["priya@fern.example"]),
+            ],
+            Vec::new(),
+        );
+        let opened = open(&data, Some(&data.contacts[0]), &List::All, &[1, 2]);
+        assert_eq!(
+            opened.hint,
+            "Editing the Work contact. Fernwood keeps its own. Nothing is written until you press Save."
+        );
+        assert_eq!(opened.others.len(), 2);
     }
 
     #[test]

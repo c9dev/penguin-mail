@@ -24,6 +24,41 @@ pub enum List {
 }
 
 impl List {
+    /// The list as a string a host can hand back, such as `group:Family`.
+    pub fn id(&self) -> String {
+        match self {
+            List::All => "all".into(),
+            List::Vips => "vips".into(),
+            List::FromMail => "mail".into(),
+            List::SameAddress => "same-address".into(),
+            List::SamePerson => "same-person".into(),
+            List::Group(name) => format!("group:{name}"),
+            List::Account(id) => format!("account:{id}"),
+        }
+    }
+
+    pub fn from_id(id: &str) -> Option<List> {
+        Some(match id {
+            "all" => List::All,
+            "vips" => List::Vips,
+            "mail" => List::FromMail,
+            "same-address" => List::SameAddress,
+            "same-person" => List::SamePerson,
+            other => match other.split_once(':')? {
+                ("group", name) => List::Group(name.to_string()),
+                ("account", id) => List::Account(id.parse().ok()?),
+                _ => return None,
+            },
+        })
+    }
+
+    /// Whether the list shows people one can pick and delete.
+    pub fn picks(&self) -> bool {
+        matches!(
+            self,
+            List::All | List::Vips | List::Group(_) | List::Account(_)
+        )
+    }
 }
 
 /// A row of the list, ready to draw.
@@ -597,6 +632,27 @@ pub fn turned_off_words(account: &str) -> String {
     )
 }
 
+/// What the page column says while several rows are selected.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ManyWords {
+    pub title: String,
+    pub delete: String,
+}
+
+/// The words for `count` selected rows.
+pub fn many_words(count: usize) -> ManyWords {
+    let n = count.to_string();
+    ManyWords {
+        title: fill_plural(
+            "{count} contact selected",
+            "{count} contacts selected",
+            count,
+            &[("count", &n)],
+        ),
+        delete: fill(&gettext("Delete {count}"), &[("count", &n)]),
+    }
+}
+
 /// A question with two answers.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Asking {
@@ -646,6 +702,14 @@ pub fn banner_words() -> BannerWords {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn several_selected_rows_are_counted_and_can_all_be_deleted() {
+        let words = many_words(3);
+        assert_eq!(words.title, "3 contacts selected");
+        assert_eq!(words.delete, "Delete 3");
+        assert_eq!(many_words(1).title, "1 contact selected");
+    }
+
     use std::collections::HashMap;
 
     use mailrs_domain::AccountState as MailState;
@@ -755,6 +819,23 @@ mod tests {
 
     fn names(rows: &[Row]) -> Vec<&str> {
         rows.iter().map(|r| r.name.as_str()).collect()
+    }
+
+    #[test]
+    fn a_list_goes_to_a_string_and_back() {
+        for list in [
+            List::All,
+            List::Vips,
+            List::FromMail,
+            List::SameAddress,
+            List::SamePerson,
+            List::Group("Close: family".into()),
+            List::Account(7),
+        ] {
+            assert_eq!(List::from_id(&list.id()), Some(list));
+        }
+        assert_eq!(List::from_id("account:x"), None);
+        assert_eq!(List::from_id("elsewhere"), None);
     }
 
     #[test]

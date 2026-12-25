@@ -6,10 +6,14 @@
 //! own way.
 
 use std::cell::RefCell;
+use std::time::Duration;
 
 use mailrs_domain::AccountId;
 
 use crate::settings::carry::Books;
+
+/// How often the owner reads the books on its own.
+pub const HOUR: Duration = Duration::from_secs(60 * 60);
 
 /// Who hears what a read found.
 pub trait Ears {
@@ -123,6 +127,10 @@ mod tests {
                 needs_permission: self.refused.clone(),
             })
         }
+
+        async fn forget(&self, _account: AccountId) -> anyhow::Result<()> {
+            Ok(())
+        }
     }
 
     #[derive(Default)]
@@ -215,6 +223,9 @@ mod tests {
         impl crate::settings::carry::Books for Broken {
             async fn refresh_stale(&self, _: &[AccountId]) -> anyhow::Result<Refreshed> {
                 Err(anyhow::anyhow!("offline"))
+            }
+            async fn forget(&self, _: AccountId) -> anyhow::Result<()> {
+                Ok(())
             }
         }
         let heard: &'static Heard = Box::leak(Box::default());
