@@ -244,6 +244,8 @@ pub(crate) struct Owned {
     /// How many resets have run, for this crate's tests.
     #[cfg_attr(not(feature = "fake"), allow(dead_code))]
     resets: std::cell::Cell<u32>,
+    /// The calendar files Swift has open, by their handle's key.
+    pub(crate) calendar_files: RefCell<HashMap<u64, Rc<crate::calendar_file::OpenFile>>>,
     /// The mail files and attached messages read and not yet shown.
     pub(crate) loose: crate::loose::Stash,
     /// Swift's picture shrinker, once it has handed it over.
@@ -367,6 +369,7 @@ impl Owned {
             wake: Rc::default(),
             settle: std::cell::Cell::new(mailrs_client::wake::SETTLE),
             resets: std::cell::Cell::new(0),
+            calendar_files: RefCell::default(),
             loose: Default::default(),
             scaler: RefCell::new(None),
             thumbnails: mailrs_client::attachments::thumbnail_cache(),
