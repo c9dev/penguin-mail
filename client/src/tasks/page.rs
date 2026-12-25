@@ -280,6 +280,16 @@ impl Page {
         }
     }
 
+    /// Forgets ticked tasks no row shows, such as one ticked in the pane
+    /// during a search that leaves it out: no row fades to say it went.
+    pub fn let_hidden_go(&mut self) {
+        if self.leaving.is_empty() {
+            return;
+        }
+        let shown: HashSet<i64> = self.visible().into_iter().map(|(_, t)| t.id).collect();
+        self.leaving.retain(|id| shown.contains(id));
+    }
+
     pub fn task(&self, id: i64) -> Option<&Task> {
         self.tasks.iter().find(|t| t.id == id)
     }

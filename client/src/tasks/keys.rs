@@ -1,15 +1,7 @@
 //! The Tasks page's own keys. The rows answer Space and Delete themselves,
 //! since only the row that has the keyboard may be ticked or deleted.
 
-/// A key press, less what Tasks ignores.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Press<'a> {
-    /// What the key types with no modifier but Shift applied.
-    pub characters: &'a str,
-    pub command: bool,
-    pub option: bool,
-    pub control: bool,
-}
+pub use crate::contacts::commands::Press;
 
 /// What a key press on the Tasks page asks for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

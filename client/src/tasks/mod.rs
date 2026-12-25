@@ -12,6 +12,7 @@ pub mod page;
 pub mod reminders;
 pub mod reminding;
 pub mod repeat;
+pub mod run;
 pub mod suggest;
 pub mod words;
 
