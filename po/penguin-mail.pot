@@ -16011,7 +16011,15 @@ msgid ""
 "its page instead."
 msgstr ""
 
-#: client/src/update/mac_install.rs:336
+#: client/src/update/mac_install.rs:299 client/src/update/mac_install.rs:829
+msgid "Could not reach GitHub. Check your connection and try again."
+msgstr ""
+
+#: client/src/update/mac_install.rs:305
+msgid "Could not save the update. Check that your disk has room and try again."
+msgstr ""
+
+#: client/src/update/mac_install.rs:364
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
 msgstr ""
 
@@ -16041,10 +16049,6 @@ msgstr ""
 
 #: client/src/update/mod.rs:202
 msgid "Penguin Mail is up to date"
-msgstr ""
-
-#: client/src/update/mod.rs:204
-msgid "Could not reach GitHub. Check your connection and try again."
 msgstr ""
 
 #: client/src/update/mod.rs:207
@@ -16093,6 +16097,18 @@ msgstr ""
 msgid ""
 "This release is not signed with Penguin Mail's key, so Penguin Mail will not "
 "install it."
+msgstr ""
+
+#: client/src/update/signature.rs:43
+msgid "This release has no checksum for {file}."
+msgstr ""
+
+#: client/src/update/signature.rs:49
+msgid "Could not read the download: {reason}"
+msgstr ""
+
+#: client/src/update/signature.rs:61
+msgid "{file} does not match its checksum."
 msgstr ""
 
 #: domain/src/booking/calendar.rs:52
@@ -16414,15 +16430,15 @@ msgstr ""
 msgid "The new version could not take over, so this one stays."
 msgstr ""
 
-#: ffi/src/update.rs:293
+#: ffi/src/update.rs:305
 msgid "Penguin Mail restarts once your mail is sent"
 msgstr ""
 
-#: ffi/src/update.rs:296
+#: ffi/src/update.rs:308
 msgid "Finish or close the open form first, then restart"
 msgstr ""
 
-#: ffi/src/update.rs:355
+#: ffi/src/update.rs:367
 msgid "Click to see it and install it."
 msgstr ""
 

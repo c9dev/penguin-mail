@@ -15408,7 +15408,15 @@ msgstr "This release has no app for this Mac."
 msgid "Penguin Mail cannot change the folder it is in. Download the release from its page instead."
 msgstr "Penguin Mail cannot change the folder it is in. Download the release from its page instead."
 
-#: client/src/update/mac_install.rs:336
+#: client/src/update/mac_install.rs:299 client/src/update/mac_install.rs:829
+msgid "Could not reach GitHub. Check your connection and try again."
+msgstr "Could not reach GitHub. Check your connection and try again."
+
+#: client/src/update/mac_install.rs:305
+msgid "Could not save the update. Check that your disk has room and try again."
+msgstr "Could not save the update. Check that your disk has room and try again."
+
+#: client/src/update/mac_install.rs:364
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
 msgstr "The download does not hold a Penguin Mail that runs on this Mac."
 
@@ -15439,10 +15447,6 @@ msgstr "Checking for Updates…"
 #: client/src/update/mod.rs:202
 msgid "Penguin Mail is up to date"
 msgstr "Penguin Mail is up to date"
-
-#: client/src/update/mod.rs:204
-msgid "Could not reach GitHub. Check your connection and try again."
-msgstr "Could not reach GitHub. Check your connection and try again."
 
 #: client/src/update/mod.rs:207
 msgid "Install {version}"
@@ -15487,6 +15491,18 @@ msgstr "This release has no signature, so Penguin Mail will not install it."
 #: client/src/update/signature.rs:25
 msgid "This release is not signed with Penguin Mail's key, so Penguin Mail will not install it."
 msgstr "This release is not signed with Penguin Mail's key, so Penguin Mail will not install it."
+
+#: client/src/update/signature.rs:43
+msgid "This release has no checksum for {file}."
+msgstr "This release has no checksum for {file}."
+
+#: client/src/update/signature.rs:49
+msgid "Could not read the download: {reason}"
+msgstr "Could not read the download: {reason}"
+
+#: client/src/update/signature.rs:61
+msgid "{file} does not match its checksum."
+msgstr "{file} does not match its checksum."
 
 #: domain/src/booking/calendar.rs:52
 msgid "Reference {code}"
@@ -15804,15 +15820,15 @@ msgstr "Homebrew updates this copy"
 msgid "The new version could not take over, so this one stays."
 msgstr "The new version could not take over, so this one stays."
 
-#: ffi/src/update.rs:293
+#: ffi/src/update.rs:305
 msgid "Penguin Mail restarts once your mail is sent"
 msgstr "Penguin Mail restarts once your mail is sent"
 
-#: ffi/src/update.rs:296
+#: ffi/src/update.rs:308
 msgid "Finish or close the open form first, then restart"
 msgstr "Finish or close the open form first, then restart"
 
-#: ffi/src/update.rs:355
+#: ffi/src/update.rs:367
 msgid "Click to see it and install it."
 msgstr "Click to see it and install it."
 

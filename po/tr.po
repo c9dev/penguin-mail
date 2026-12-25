@@ -16873,7 +16873,17 @@ msgid ""
 "its page instead."
 msgstr "Penguin Mail, JMAP sunucusunun takvim listesini değiştiremez."
 
-#: client/src/update/mac_install.rs:336
+#: client/src/update/mac_install.rs:299 client/src/update/mac_install.rs:829
+msgid "Could not reach GitHub. Check your connection and try again."
+msgstr "GitHub'a erişilemedi. Bağlantınızı kontrol edip tekrar deneyin."
+
+#: client/src/update/mac_install.rs:305
+#, fuzzy
+#| msgid "Could not reach GitHub. Check your connection and try again."
+msgid "Could not save the update. Check that your disk has room and try again."
+msgstr "GitHub'a erişilemedi. Bağlantınızı kontrol edip tekrar deneyin."
+
+#: client/src/update/mac_install.rs:364
 #, fuzzy
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
 msgstr "Kuruluşunuz, Penguin Mail'in bu takvimi kullanmasına izin vermiyor."
@@ -16905,10 +16915,6 @@ msgstr "Güncellemeler Kontrol Ediliyor…"
 #: client/src/update/mod.rs:202
 msgid "Penguin Mail is up to date"
 msgstr "Penguin Mail güncel"
-
-#: client/src/update/mod.rs:204
-msgid "Could not reach GitHub. Check your connection and try again."
-msgstr "GitHub'a erişilemedi. Bağlantınızı kontrol edip tekrar deneyin."
 
 #: client/src/update/mod.rs:207
 msgid "Install {version}"
@@ -16960,6 +16966,21 @@ msgid ""
 msgstr ""
 "Bu sürüm Penguin Mail'in anahtarıyla imzalanmamış, bu yüzden Penguin Mail "
 "onu kurmayacak."
+
+#: client/src/update/signature.rs:43
+#, fuzzy
+msgid "This release has no checksum for {file}."
+msgstr "Sunucuda bunun için posta kutusu yok."
+
+#: client/src/update/signature.rs:49
+#, fuzzy
+#| msgid "Could not read the file: {reason}"
+msgid "Could not read the download: {reason}"
+msgstr "Dosya okunamadı: {reason}"
+
+#: client/src/update/signature.rs:61
+msgid "{file} does not match its checksum."
+msgstr ""
 
 #: domain/src/booking/calendar.rs:52
 msgid "Reference {code}"
@@ -17292,16 +17313,16 @@ msgstr ""
 msgid "The new version could not take over, so this one stays."
 msgstr "Sunucu kuralları kabul etmedi."
 
-#: ffi/src/update.rs:293
+#: ffi/src/update.rs:305
 #, fuzzy
 msgid "Penguin Mail restarts once your mail is sent"
 msgstr "Penguin Mail'in kendi listesi"
 
-#: ffi/src/update.rs:296
+#: ffi/src/update.rs:308
 msgid "Finish or close the open form first, then restart"
 msgstr ""
 
-#: ffi/src/update.rs:355
+#: ffi/src/update.rs:367
 msgid "Click to see it and install it."
 msgstr ""
 
@@ -18637,9 +18658,6 @@ msgstr "{folder} klasörüne taşı"
 #~ "taşımasına ve silmesine, takvim etkinliklerinizi ve kişilerinizi "
 #~ "değiştirmesine izin verir. Önceden hiçbir şey sormaz. Yalnızca sizin "
 #~ "çalıştırdığınız programlar erişebilir ve yalnızca Penguin Mail açıkken."
-
-#~ msgid "Could not read the file: {reason}"
-#~ msgstr "Dosya okunamadı: {reason}"
 
 #~ msgid "Contrast"
 #~ msgstr "Karşıtlık"

@@ -109,26 +109,25 @@ impl Site {
         // The sums count only once the project's key has signed them, and
         // the zip only once it matches them, so both checks come before
         // anything is unpacked.
-        let words = |err: anyhow::Error| err.to_string();
-        let sums = github::text(client, files.sums).await.map_err(words)?;
+        let sums = github::text(client, files.sums).await.map_err(fetch_words)?;
         let by = files.signature.ok_or_else(signature::unsigned_words)?;
-        let by = github::text(client, by).await.map_err(words)?;
+        let by = github::text(client, by).await.map_err(fetch_words)?;
         if !signature::signed(sums.as_bytes(), &by, key) {
             return Err(signature::not_ours_words());
         }
         let zip = stage.join("download.zip");
         github::download(client, files.package, &zip)
             .await
-            .map_err(words)?;
+            .map_err(fetch_words)?;
         let (name, version) = (files.package.name.clone(), release.version);
         let checked = tokio::task::spawn_blocking(move || {
             signature::verify(&zip, &sums, &name)?;
-            unpack(&zip, &stage)?;
-            std::fs::remove_file(&zip).map_err(|err| err.to_string())?;
+            unpack(&zip, &stage).map_err(disk_words)?;
+            std::fs::remove_file(&zip).map_err(disk_words)?;
             check_app(&stage.join(APP), version)?;
-            std::fs::write(stage.join(HOLDS), version.to_string()).map_err(|err| err.to_string())
+            std::fs::write(stage.join(HOLDS), version.to_string()).map_err(disk_words)
         });
-        checked.await.map_err(|err| err.to_string())?
+        checked.await.map_err(disk_words)?
     }
 
     /// The version that did not go in, when the last update failed.
@@ -138,11 +137,14 @@ impl Site {
     }
 
     /// The version the last update replaced, while it waits beside this app
-    /// to be put back. None once this one has settled and cleared it, and
-    /// after an update that failed.
+    /// to be put back. None once this one has settled and cleared it, after
+    /// an update that failed, and for one that was prepared and never went
+    /// in: what waits then is newer than this app.
     pub fn previous(&self) -> Option<Version> {
         let stage = self.stage();
-        if !stage.join(HOLDS).is_file() {
+        let holds = std::fs::read_to_string(stage.join(HOLDS)).ok()?;
+        let here = plist(&self.app, "CFBundleShortVersionString").ok()?;
+        if Version::parse(holds.trim())? != Version::parse(&here)? {
             return None;
         }
         let old = stage.join(APP);
@@ -178,6 +180,16 @@ impl Site {
     pub fn clear(&self) {
         if let Err(err) = discard(&self.stage()) {
             tracing::info!(error = %err, "could not remove an old update");
+        }
+    }
+
+    /// The app is quitting the way the person asked. One that quits before
+    /// it cleared the old app looks like a crash to the script in
+    /// [`Site::reopen`], so the old app goes now. An update that waits to go
+    /// in stays.
+    pub fn quits(&self) {
+        if self.previous().is_some() {
+            self.clear();
         }
     }
 
@@ -276,6 +288,22 @@ else
 fi
 "$opener" "$app" --args "$@"
 "#;
+
+/// Why a file of the release did not come. The log has the error itself,
+/// which names addresses and says nothing a person can act on.
+fn fetch_words(err: anyhow::Error) -> String {
+    if !err.chain().any(|cause| cause.is::<reqwest::Error>()) {
+        return disk_words(format!("{err:#}"));
+    }
+    tracing::warn!(error = %format!("{err:#}"), "could not download the update");
+    gettext("Could not reach GitHub. Check your connection and try again.")
+}
+
+/// Why a download that came could not be kept or unpacked.
+fn disk_words(err: impl std::fmt::Display) -> String {
+    tracing::warn!(error = %err, "could not store the update");
+    gettext("Could not save the update. Check that your disk has room and try again.")
+}
 
 /// An empty stage only this person can read.
 fn make_stage(stage: &Path) -> io::Result<()> {
@@ -761,6 +789,46 @@ mod tests {
         assert_eq!(site.previous(), None, "nothing to go back to now");
         assert!(Site::named(&site.app).is_some());
         assert!(Site::named(&site.stage()).is_none(), "only an app of ours");
+    }
+
+    #[tokio::test]
+    async fn an_update_that_never_went_in_is_nothing_to_go_back_to() {
+        let (_dir, site) = applications();
+        let (_server, release) = release(NEW, OURS, |_, _| {}).await;
+        prepare(&site, &release).await.unwrap();
+        assert_eq!(site.previous(), None, "what waits is the newer one");
+        site.quits();
+        site.swap().expect("a quit leaves it to go in");
+        assert_eq!(site.previous(), Version::parse("1.0.0"));
+    }
+
+    #[tokio::test]
+    async fn a_quit_soon_after_the_update_keeps_the_new_version() {
+        let (_dir, site) = applications();
+        let (_server, release) = release(NEW, OURS, |_, _| {}).await;
+        prepare(&site, &release).await.unwrap();
+        site.swap().unwrap();
+        // The script is watching a new version that has not settled yet.
+        let mut app = Command::new("/bin/sleep").arg("1").spawn().unwrap();
+        site.quits();
+        let mut script = site.script(app.id(), "/usr/bin/true", &[]).spawn().unwrap();
+        app.wait().unwrap();
+        script.wait().unwrap();
+        assert_eq!(version_at(&site.app), NEW);
+        assert_eq!(site.failed(), None);
+    }
+
+    #[tokio::test]
+    async fn a_download_that_does_not_come_says_so_in_plain_words() {
+        let (_dir, site) = applications();
+        let (server, release) = release(NEW, OURS, |_, _| {}).await;
+        server.reset().await;
+        let why = prepare(&site, &release).await.unwrap_err();
+        assert_eq!(
+            why,
+            gettext("Could not reach GitHub. Check your connection and try again.")
+        );
+        assert!(!why.contains("http"), "{why}");
     }
 
     #[test]

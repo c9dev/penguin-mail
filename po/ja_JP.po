@@ -16639,7 +16639,17 @@ msgid ""
 "its page instead."
 msgstr "Penguin MailはJMAPサーバーのカレンダー一覧を変更できません。"
 
-#: client/src/update/mac_install.rs:336
+#: client/src/update/mac_install.rs:299 client/src/update/mac_install.rs:829
+msgid "Could not reach GitHub. Check your connection and try again."
+msgstr "GitHub に接続できませんでした。接続を確認して再試行してください。"
+
+#: client/src/update/mac_install.rs:305
+#, fuzzy
+#| msgid "Could not reach GitHub. Check your connection and try again."
+msgid "Could not save the update. Check that your disk has room and try again."
+msgstr "GitHub に接続できませんでした。接続を確認して再試行してください。"
+
+#: client/src/update/mac_install.rs:364
 #, fuzzy
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
 msgstr "組織が Penguin Mail にこのカレンダーの使用を許可していません。"
@@ -16671,10 +16681,6 @@ msgstr "更新を確認中…"
 #: client/src/update/mod.rs:202
 msgid "Penguin Mail is up to date"
 msgstr "Penguin Mail は最新です"
-
-#: client/src/update/mod.rs:204
-msgid "Could not reach GitHub. Check your connection and try again."
-msgstr "GitHub に接続できませんでした。接続を確認して再試行してください。"
 
 #: client/src/update/mod.rs:207
 msgid "Install {version}"
@@ -16725,6 +16731,21 @@ msgid ""
 "install it."
 msgstr ""
 "このリリースはPenguin Mailの鍵で署名されていないため、インストールしません。"
+
+#: client/src/update/signature.rs:43
+#, fuzzy
+msgid "This release has no checksum for {file}."
+msgstr "サーバーに対象のメールボックスがありません。"
+
+#: client/src/update/signature.rs:49
+#, fuzzy
+#| msgid "Could not read the file: {reason}"
+msgid "Could not read the download: {reason}"
+msgstr "ファイルを読み取れませんでした: {reason}"
+
+#: client/src/update/signature.rs:61
+msgid "{file} does not match its checksum."
+msgstr ""
 
 #: domain/src/booking/calendar.rs:52
 msgid "Reference {code}"
@@ -17049,16 +17070,16 @@ msgstr ""
 msgid "The new version could not take over, so this one stays."
 msgstr "サーバーがルールを受け付けませんでした。"
 
-#: ffi/src/update.rs:293
+#: ffi/src/update.rs:305
 #, fuzzy
 msgid "Penguin Mail restarts once your mail is sent"
 msgstr "Penguin Mail 内の一覧"
 
-#: ffi/src/update.rs:296
+#: ffi/src/update.rs:308
 msgid "Finish or close the open form first, then restart"
 msgstr ""
 
-#: ffi/src/update.rs:355
+#: ffi/src/update.rs:367
 msgid "Click to see it and install it."
 msgstr ""
 
@@ -18395,9 +18416,6 @@ msgstr "{folder}に移動"
 #~ "ルの閲覧・検索・送信・移動・削除や、カレンダーの予定と連絡先の変更を行える"
 #~ "ようにします。事前の確認はありません。あなたが起動したプログラムだけが接続"
 #~ "でき、Penguin Mail が開いている間に限ります。"
-
-#~ msgid "Could not read the file: {reason}"
-#~ msgstr "ファイルを読み取れませんでした: {reason}"
 
 #~ msgid "Contrast"
 #~ msgstr "コントラスト"

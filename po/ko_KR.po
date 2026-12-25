@@ -16523,7 +16523,17 @@ msgid ""
 "its page instead."
 msgstr "Penguin Mail은 JMAP 서버의 캘린더 목록을 변경할 수 없습니다."
 
-#: client/src/update/mac_install.rs:336
+#: client/src/update/mac_install.rs:299 client/src/update/mac_install.rs:829
+msgid "Could not reach GitHub. Check your connection and try again."
+msgstr "GitHub에 연결할 수 없습니다. 연결 상태를 확인하고 다시 시도하세요."
+
+#: client/src/update/mac_install.rs:305
+#, fuzzy
+#| msgid "Could not reach GitHub. Check your connection and try again."
+msgid "Could not save the update. Check that your disk has room and try again."
+msgstr "GitHub에 연결할 수 없습니다. 연결 상태를 확인하고 다시 시도하세요."
+
+#: client/src/update/mac_install.rs:364
 #, fuzzy
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
 msgstr "조직에서 Penguin Mail의 이 캘린더 사용을 허용하지 않습니다."
@@ -16555,10 +16565,6 @@ msgstr "업데이트 확인 중…"
 #: client/src/update/mod.rs:202
 msgid "Penguin Mail is up to date"
 msgstr "Penguin Mail은 최신 버전입니다"
-
-#: client/src/update/mod.rs:204
-msgid "Could not reach GitHub. Check your connection and try again."
-msgstr "GitHub에 연결할 수 없습니다. 연결 상태를 확인하고 다시 시도하세요."
 
 #: client/src/update/mod.rs:207
 msgid "Install {version}"
@@ -16608,6 +16614,21 @@ msgid ""
 "This release is not signed with Penguin Mail's key, so Penguin Mail will not "
 "install it."
 msgstr "이 버전은 Penguin Mail의 키로 서명하지 않아 설치하지 않습니다."
+
+#: client/src/update/signature.rs:43
+#, fuzzy
+msgid "This release has no checksum for {file}."
+msgstr "서버에 이 작업을 위한 메일함이 없습니다."
+
+#: client/src/update/signature.rs:49
+#, fuzzy
+#| msgid "Could not read the file: {reason}"
+msgid "Could not read the download: {reason}"
+msgstr "파일을 읽을 수 없습니다: {reason}"
+
+#: client/src/update/signature.rs:61
+msgid "{file} does not match its checksum."
+msgstr ""
 
 #: domain/src/booking/calendar.rs:52
 msgid "Reference {code}"
@@ -16931,16 +16952,16 @@ msgstr ""
 msgid "The new version could not take over, so this one stays."
 msgstr "서버가 규칙을 받지 않았습니다."
 
-#: ffi/src/update.rs:293
+#: ffi/src/update.rs:305
 #, fuzzy
 msgid "Penguin Mail restarts once your mail is sent"
 msgstr "Penguin Mail의 제공업체 목록"
 
-#: ffi/src/update.rs:296
+#: ffi/src/update.rs:308
 msgid "Finish or close the open form first, then restart"
 msgstr ""
 
-#: ffi/src/update.rs:355
+#: ffi/src/update.rs:367
 msgid "Click to see it and install it."
 msgstr ""
 
@@ -18256,9 +18277,6 @@ msgstr "{folder}(으)로 이동"
 #~ "하고, 보내고, 이동하고, 삭제하며, 캘린더 일정과 연락처를 변경할 수 있게 합"
 #~ "니다. 사전에 묻지 않습니다. 직접 실행한 프로그램만 접근할 수 있으며, "
 #~ "Penguin Mail이 열려 있는 동안에만 가능합니다."
-
-#~ msgid "Could not read the file: {reason}"
-#~ msgstr "파일을 읽을 수 없습니다: {reason}"
 
 #~ msgid "Contrast"
 #~ msgstr "대비"

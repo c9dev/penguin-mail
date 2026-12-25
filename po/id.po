@@ -16939,7 +16939,17 @@ msgid ""
 "its page instead."
 msgstr "Penguin Mail tidak dapat mengubah daftar kalender server JMAP."
 
-#: client/src/update/mac_install.rs:336
+#: client/src/update/mac_install.rs:299 client/src/update/mac_install.rs:829
+msgid "Could not reach GitHub. Check your connection and try again."
+msgstr "Tidak dapat menghubungi GitHub. Periksa koneksi dan coba lagi."
+
+#: client/src/update/mac_install.rs:305
+#, fuzzy
+#| msgid "Could not reach GitHub. Check your connection and try again."
+msgid "Could not save the update. Check that your disk has room and try again."
+msgstr "Tidak dapat menghubungi GitHub. Periksa koneksi dan coba lagi."
+
+#: client/src/update/mac_install.rs:364
 #, fuzzy
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
 msgstr ""
@@ -16972,10 +16982,6 @@ msgstr "Memeriksa Pembaruan…"
 #: client/src/update/mod.rs:202
 msgid "Penguin Mail is up to date"
 msgstr "Penguin Mail sudah versi terbaru"
-
-#: client/src/update/mod.rs:204
-msgid "Could not reach GitHub. Check your connection and try again."
-msgstr "Tidak dapat menghubungi GitHub. Periksa koneksi dan coba lagi."
 
 #: client/src/update/mod.rs:207
 msgid "Install {version}"
@@ -17029,6 +17035,21 @@ msgid ""
 msgstr ""
 "Rilis ini tidak ditandatangani dengan kunci Penguin Mail, sehingga Penguin "
 "Mail tidak akan memasangnya."
+
+#: client/src/update/signature.rs:43
+#, fuzzy
+msgid "This release has no checksum for {file}."
+msgstr "Server tidak memiliki kotak surat untuk tindakan ini."
+
+#: client/src/update/signature.rs:49
+#, fuzzy
+#| msgid "Could not read the file: {reason}"
+msgid "Could not read the download: {reason}"
+msgstr "Tidak dapat membaca berkas: {reason}"
+
+#: client/src/update/signature.rs:61
+msgid "{file} does not match its checksum."
+msgstr ""
 
 #: domain/src/booking/calendar.rs:52
 msgid "Reference {code}"
@@ -17362,16 +17383,16 @@ msgstr ""
 msgid "The new version could not take over, so this one stays."
 msgstr "Server menolak aturan."
 
-#: ffi/src/update.rs:293
+#: ffi/src/update.rs:305
 #, fuzzy
 msgid "Penguin Mail restarts once your mail is sent"
 msgstr "Daftar Penguin Mail sendiri"
 
-#: ffi/src/update.rs:296
+#: ffi/src/update.rs:308
 msgid "Finish or close the open form first, then restart"
 msgstr ""
 
-#: ffi/src/update.rs:355
+#: ffi/src/update.rs:367
 msgid "Click to see it and install it."
 msgstr ""
 
@@ -18711,9 +18732,6 @@ msgstr "Pindahkan ke {folder}"
 #~ "email Anda, serta mengubah acara kalender dan kontak Anda. Tidak ada yang "
 #~ "bertanya lebih dulu. Hanya program yang Anda jalankan yang dapat "
 #~ "menjangkaunya, dan hanya saat Penguin Mail terbuka."
-
-#~ msgid "Could not read the file: {reason}"
-#~ msgstr "Tidak dapat membaca berkas: {reason}"
 
 #~ msgid "Contrast"
 #~ msgstr "Kontras"

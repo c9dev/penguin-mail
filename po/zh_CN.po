@@ -16218,7 +16218,17 @@ msgid ""
 "its page instead."
 msgstr "Penguin Mail 无法更改 JMAP 服务器的日历列表。"
 
-#: client/src/update/mac_install.rs:336
+#: client/src/update/mac_install.rs:299 client/src/update/mac_install.rs:829
+msgid "Could not reach GitHub. Check your connection and try again."
+msgstr "无法连接至 GitHub。请检查网络连接后重试。"
+
+#: client/src/update/mac_install.rs:305
+#, fuzzy
+#| msgid "Could not reach GitHub. Check your connection and try again."
+msgid "Could not save the update. Check that your disk has room and try again."
+msgstr "无法连接至 GitHub。请检查网络连接后重试。"
+
+#: client/src/update/mac_install.rs:364
 #, fuzzy
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
 msgstr "所属组织不允许 Penguin Mail 使用此日历。"
@@ -16250,10 +16260,6 @@ msgstr "正在检查更新…"
 #: client/src/update/mod.rs:202
 msgid "Penguin Mail is up to date"
 msgstr "Penguin Mail 已是最新版本"
-
-#: client/src/update/mod.rs:204
-msgid "Could not reach GitHub. Check your connection and try again."
-msgstr "无法连接至 GitHub。请检查网络连接后重试。"
 
 #: client/src/update/mod.rs:207
 msgid "Install {version}"
@@ -16303,6 +16309,21 @@ msgid ""
 "This release is not signed with Penguin Mail's key, so Penguin Mail will not "
 "install it."
 msgstr "此发行版本未以 Penguin Mail 的密钥签名，因此 Penguin Mail 不会安装。"
+
+#: client/src/update/signature.rs:43
+#, fuzzy
+msgid "This release has no checksum for {file}."
+msgstr "服务器没有可用于此操作的邮箱。"
+
+#: client/src/update/signature.rs:49
+#, fuzzy
+#| msgid "Could not read the file: {reason}"
+msgid "Could not read the download: {reason}"
+msgstr "无法读取文件：{reason}"
+
+#: client/src/update/signature.rs:61
+msgid "{file} does not match its checksum."
+msgstr ""
 
 #: domain/src/booking/calendar.rs:52
 msgid "Reference {code}"
@@ -16624,16 +16645,16 @@ msgstr ""
 msgid "The new version could not take over, so this one stays."
 msgstr "服务器未接受这些规则。"
 
-#: ffi/src/update.rs:293
+#: ffi/src/update.rs:305
 #, fuzzy
 msgid "Penguin Mail restarts once your mail is sent"
 msgstr "Penguin Mail 内置列表"
 
-#: ffi/src/update.rs:296
+#: ffi/src/update.rs:308
 msgid "Finish or close the open form first, then restart"
 msgstr ""
 
-#: ffi/src/update.rs:355
+#: ffi/src/update.rs:367
 msgid "Click to see it and install it."
 msgstr ""
 
@@ -17886,9 +17907,6 @@ msgstr "移至 {folder}"
 #~ "允许此电脑上的 Claude Desktop、Claude Code 和其他 MCP 应用读取、搜索、发"
 #~ "送、移动和删除你的邮件，并更改日历事件和联系人。事前不会询问。只有你运行的"
 #~ "程序才能访问，且仅在 Penguin Mail 打开时有效。"
-
-#~ msgid "Could not read the file: {reason}"
-#~ msgstr "无法读取文件：{reason}"
 
 #~ msgid "Contrast"
 #~ msgstr "对比度"

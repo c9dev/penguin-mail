@@ -17179,7 +17179,21 @@ msgid ""
 "its page instead."
 msgstr "Penguin Mail kann die Kalenderliste eines JMAP-Servers nicht ändern."
 
-#: client/src/update/mac_install.rs:336
+#: client/src/update/mac_install.rs:299 client/src/update/mac_install.rs:829
+msgid "Could not reach GitHub. Check your connection and try again."
+msgstr ""
+"GitHub ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es "
+"erneut."
+
+#: client/src/update/mac_install.rs:305
+#, fuzzy
+#| msgid "Could not reach GitHub. Check your connection and try again."
+msgid "Could not save the update. Check that your disk has room and try again."
+msgstr ""
+"GitHub ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es "
+"erneut."
+
+#: client/src/update/mac_install.rs:364
 #, fuzzy
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
 msgstr ""
@@ -17212,12 +17226,6 @@ msgstr "Suche nach Aktualisierungen …"
 #: client/src/update/mod.rs:202
 msgid "Penguin Mail is up to date"
 msgstr "Penguin Mail ist aktuell"
-
-#: client/src/update/mod.rs:204
-msgid "Could not reach GitHub. Check your connection and try again."
-msgstr ""
-"GitHub ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es "
-"erneut."
 
 #: client/src/update/mod.rs:207
 msgid "Install {version}"
@@ -17270,6 +17278,21 @@ msgid ""
 msgstr ""
 "Diese Version ist nicht mit dem Schlüssel von Penguin Mail signiert, daher "
 "installiert Penguin Mail sie nicht."
+
+#: client/src/update/signature.rs:43
+#, fuzzy
+msgid "This release has no checksum for {file}."
+msgstr "Der Server hat dafür kein Postfach."
+
+#: client/src/update/signature.rs:49
+#, fuzzy
+#| msgid "Could not read the file: {reason}"
+msgid "Could not read the download: {reason}"
+msgstr "Die Datei konnte nicht gelesen werden: {reason}"
+
+#: client/src/update/signature.rs:61
+msgid "{file} does not match its checksum."
+msgstr ""
 
 #: domain/src/booking/calendar.rs:52
 msgid "Reference {code}"
@@ -17604,16 +17627,16 @@ msgstr ""
 msgid "The new version could not take over, so this one stays."
 msgstr "Der Server hat die Regeln nicht angenommen."
 
-#: ffi/src/update.rs:293
+#: ffi/src/update.rs:305
 #, fuzzy
 msgid "Penguin Mail restarts once your mail is sent"
 msgstr "Penguin Mails eigene Liste"
 
-#: ffi/src/update.rs:296
+#: ffi/src/update.rs:308
 msgid "Finish or close the open form first, then restart"
 msgstr ""
 
-#: ffi/src/update.rs:355
+#: ffi/src/update.rs:367
 msgid "Click to see it and install it."
 msgstr ""
 
@@ -19002,9 +19025,6 @@ msgstr "Nach {folder} verschieben"
 #~ "verschieben und zu löschen sowie Ihre Kalendertermine und Kontakte zu "
 #~ "ändern. Es fragt nichts vorher nach. Nur Programme, die Sie selbst "
 #~ "ausführen, erreichen es, und nur solange Penguin Mail geöffnet ist."
-
-#~ msgid "Could not read the file: {reason}"
-#~ msgstr "Die Datei konnte nicht gelesen werden: {reason}"
 
 #~ msgid "Contrast"
 #~ msgstr "Kontrast"

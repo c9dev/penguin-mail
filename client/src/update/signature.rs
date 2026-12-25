@@ -6,7 +6,7 @@
 use std::path::Path;
 
 use base64::Engine;
-use mailrs_domain::translate::gettext;
+use mailrs_domain::translate::{fill, gettext};
 use sha2::{Digest, Sha256, Sha512};
 
 /// The key that signs each release's `SHA256SUMS`, which also signs the apt
@@ -38,8 +38,18 @@ pub fn expected_sum(sums: &str, file: &str) -> Option<String> {
 /// and gives back the hash it matched, which the root side checks again.
 pub fn verify(path: &Path, sums: &str, file: &str) -> Result<String, String> {
     let expected =
-        expected_sum(sums, file).ok_or_else(|| format!("SHA256SUMS does not list {file}"))?;
-    let bytes = std::fs::read(path).map_err(|e| e.to_string())?;
+        expected_sum(sums, file).ok_or_else(|| {
+            fill(
+                &gettext("This release has no checksum for {file}."),
+                &[("file", file)],
+            )
+        })?;
+    let bytes = std::fs::read(path).map_err(|err| {
+        fill(
+            &gettext("Could not read the download: {reason}"),
+            &[("reason", &err.to_string())],
+        )
+    })?;
     let actual: String = Sha256::digest(&bytes)
         .iter()
         .map(|b| format!("{b:02x}"))
@@ -47,7 +57,10 @@ pub fn verify(path: &Path, sums: &str, file: &str) -> Result<String, String> {
     if actual == expected {
         Ok(actual)
     } else {
-        Err(format!("{file} does not match its checksum"))
+        Err(fill(
+            &gettext("{file} does not match its checksum."),
+            &[("file", file)],
+        ))
     }
 }
 
