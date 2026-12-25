@@ -10,6 +10,9 @@
 //! opaque PNG, and only that PNG is kept, on disk, one file per domain with
 //! an expiry. A domain with no usable logo leaves an empty marker file, so
 //! it is not asked again for a day.
+//!
+//! The GTK app keeps a PNG it draws itself; the Mac app keeps the screened SVG
+//! and draws it with the system.
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -240,8 +243,11 @@ async fn download(
 /// What the cache knows about one domain.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Entry {
-    /// The logo's PNG.
+    /// The logo's PNG, which the GTK app draws and keeps.
     Logo(PathBuf),
+    /// The logo's screened SVG, which the Mac app keeps and draws with the
+    /// system.
+    Svg(PathBuf),
     /// Looked up lately, and there is none.
     None,
     /// Never looked up, or the answer has expired.
@@ -272,24 +278,44 @@ impl Cache {
         if fresh(&logo, FOUND_FOR) {
             return Entry::Logo(logo);
         }
+        let svg = self.dir.join(format!("{domain}.svg"));
+        if fresh(&svg, FOUND_FOR) {
+            return Entry::Svg(svg);
+        }
         if fresh(&self.dir.join(format!("{domain}.none")), NONE_FOR) {
             return Entry::None;
         }
         Entry::Unknown
     }
 
-    /// Keeps the answer for `domain`: its logo, or that there is none. The
-    /// other kind of file goes, so one answer stands at a time.
+    /// Keeps the answer for `domain`: its logo as a PNG, or that there is
+    /// none. The other kinds of file go, so one answer stands at a time.
     pub fn put(&self, domain: &str, png: Option<&[u8]>) -> std::io::Result<Option<PathBuf>> {
+        self.keep(domain, png, "png")
+    }
+
+    /// Keeps the answer for `domain`: its screened SVG, or that there is
+    /// none.
+    pub fn put_svg(&self, domain: &str, svg: Option<&[u8]>) -> std::io::Result<Option<PathBuf>> {
+        self.keep(domain, svg, "svg")
+    }
+
+    fn keep(
+        &self,
+        domain: &str,
+        picture: Option<&[u8]>,
+        kind: &str,
+    ) -> std::io::Result<Option<PathBuf>> {
         std::fs::create_dir_all(&self.dir)?;
-        let (keep, drop) = match png {
-            Some(_) => ("png", "none"),
-            None => ("none", "png"),
-        };
+        let keep = if picture.is_some() { kind } else { "none" };
         let path = self.dir.join(format!("{domain}.{keep}"));
-        std::fs::write(&path, png.unwrap_or_default())?;
-        let _ = std::fs::remove_file(self.dir.join(format!("{domain}.{drop}")));
-        Ok(png.map(|_| path))
+        std::fs::write(&path, picture.unwrap_or_default())?;
+        for other in ["png", "svg", "none"] {
+            if other != keep {
+                let _ = std::fs::remove_file(self.dir.join(format!("{domain}.{other}")));
+            }
+        }
+        Ok(picture.map(|_| path))
     }
 }
 
@@ -644,5 +670,32 @@ mod tests {
             .unwrap();
         assert!(from.path().ends_with("logo.svg"));
         assert_eq!(body, TINY.as_bytes());
+    }
+
+    #[test]
+    fn a_screened_svg_is_kept_and_a_png_replaces_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let cache = Cache::new(dir.path().to_path_buf());
+        let kept = cache.put_svg("example.com", Some(TINY.as_bytes())).unwrap();
+        assert_eq!(
+            cache.entry("example.com", SystemTime::now()),
+            Entry::Svg(kept.unwrap())
+        );
+        cache.put("example.com", Some(b"png")).unwrap();
+        assert!(matches!(
+            cache.entry("example.com", SystemTime::now()),
+            Entry::Logo(_)
+        ));
+        assert!(!dir.path().join("example.com.svg").exists());
+    }
+
+    #[test]
+    fn no_logo_replaces_a_kept_svg_with_the_marker() {
+        let dir = tempfile::tempdir().unwrap();
+        let cache = Cache::new(dir.path().to_path_buf());
+        cache.put_svg("example.com", Some(TINY.as_bytes())).unwrap();
+        assert_eq!(cache.put_svg("example.com", None).unwrap(), None);
+        assert_eq!(cache.entry("example.com", SystemTime::now()), Entry::None);
+        assert!(!dir.path().join("example.com.svg").exists());
     }
 }
