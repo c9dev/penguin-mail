@@ -84,6 +84,8 @@ url.workspace = true
 libc.workspace = true
 
 [target."cfg(windows)".dependencies]
+# The C runtime's own copy of the environment, which gettext reads.
+libc.workspace = true
 # The locale's week start and clock, as Windows names them, and the
 # skill sandbox on Windows: an AppContainer under a job object.
 windows = { version = "0.62", features = [

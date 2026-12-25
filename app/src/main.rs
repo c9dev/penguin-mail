@@ -74,20 +74,6 @@ fn usage() -> String {
     )
 }
 
-/// A setenv the C runtime itself sees: Rust's env API writes only the
-/// Win32 environment block, while libraries reading plain getenv — pango
-/// for its backend choice, fontconfig for its config — snapshot the C
-/// runtime's own table before main runs. `_wputenv_s` updates that table;
-/// `set_var` still runs so children see the variable too.
-#[cfg(target_os = "windows")]
-pub(crate) fn putenv(name: &str, value: impl AsRef<std::ffi::OsStr>) {
-    use std::os::windows::ffi::OsStrExt;
-    unsafe { std::env::set_var(name, &value) };
-    let name: Vec<u16> = name.encode_utf16().chain([0]).collect();
-    let value: Vec<u16> = value.as_ref().encode_wide().chain([0]).collect();
-    unsafe { libc::wputenv_s(name.as_ptr(), value.as_ptr()) };
-}
-
 /// Release builds link without a console, so a copy launched from the
 /// Start Menu or Explorer owns none. One launched from a terminal
 /// should still show `--version`, usage and the logs, so when a std
@@ -162,7 +148,7 @@ fn main() -> glib::ExitCode {
     if std::env::var_os("XDG_CACHE_HOME").is_none()
         && let Some(local) = mailrs_client::exe::local_data()
     {
-        putenv("XDG_CACHE_HOME", local.join("cache"));
+        mailrs_client::exe::putenv("XDG_CACHE_HOME", local.join("cache"));
     }
     // The installer's AppMutex names this; the handle lives until exit.
     #[cfg(target_os = "windows")]
@@ -185,7 +171,7 @@ fn main() -> glib::ExitCode {
     // so the C runtime's own _wputenv_s writes it.
     #[cfg(target_os = "windows")]
     if std::env::var_os("PANGOCAIRO_BACKEND").is_none() {
-        putenv("PANGOCAIRO_BACKEND", "fc");
+        mailrs_client::exe::putenv("PANGOCAIRO_BACKEND", "fc");
     }
     // Packaged builds ship fontconfig's etc/fonts beside bin/; builds with
     // a compiled-in config path look only there unless FONTCONFIG_PATH
@@ -198,7 +184,7 @@ fn main() -> glib::ExitCode {
             .and_then(|exe| exe.parent().map(|bin| bin.join("../etc/fonts")))
             .filter(|dir| dir.join("fonts.conf").is_file())
     {
-        putenv("FONTCONFIG_PATH", fonts.as_os_str());
+        mailrs_client::exe::putenv("FONTCONFIG_PATH", fonts.as_os_str());
     }
     #[cfg(all(target_os = "macos", debug_assertions))]
     drive::from_env();
@@ -656,17 +642,6 @@ mod tests {
             tracing::info!(target: "mailrs_ai::other", "left out");
         });
         assert_eq!(lines.load(std::sync::atomic::Ordering::SeqCst), 1);
-    }
-
-    /// The C runtime's getenv, which libintl reads, hears `putenv`; the
-    /// language choice reaches gettext through it.
-    #[cfg(windows)]
-    #[test]
-    fn putenv_reaches_the_c_runtimes_getenv() {
-        super::putenv("PENGUIN_MAIL_TEST_PUTENV", "yes");
-        let found = unsafe { libc::getenv(c"PENGUIN_MAIL_TEST_PUTENV".as_ptr()) };
-        assert!(!found.is_null());
-        assert_eq!(unsafe { std::ffi::CStr::from_ptr(found) }, c"yes");
     }
 
     fn args(list: &[&str]) -> Vec<OsString> {

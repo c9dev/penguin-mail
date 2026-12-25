@@ -439,8 +439,9 @@ impl Sending {
     /// restart, and every other one whose hour has come. Each has its row in
     /// the outbox already, so what is not out after [`QUIT_PATIENCE`] goes at
     /// the next start, which looks in Sent before it sends. A message still
-    /// being built or written is waited for past that, since that is local
-    /// and losing the message is worse than a slow quit.
+    /// being built or written is waited for past that, and one that cannot be
+    /// built is saved to Drafts, which may wait on the server: losing the
+    /// message is worse than a slow quit.
     pub fn flush_for_quit(self: &Rc<Self>) -> LocalBoxFuture<'static, ()> {
         self.quitting.set(true);
         let (this, patience) = (Rc::clone(self), self.clock.sleep(QUIT_PATIENCE));
