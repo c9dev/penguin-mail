@@ -19,6 +19,9 @@ struct ConversationView: View {
     /// A `mailto:` link in a message, for the window to answer.
     let mailto: @MainActor (String) -> Void
     @Environment(\.openURL) private var openURL
+    /// `.key` while this window has the keyboard, and never while another
+    /// app is in front.
+    @Environment(\.controlActiveState) private var active
 
     var body: some View {
         Group {
@@ -159,6 +162,11 @@ struct ConversationView: View {
         }
         // Rust says whether the thread shown is a queued message, and its
         // card follows each page and patch: the line ages as the hour nears.
+        // Behind the calendar, in a window without the keyboard or under
+        // another app, nobody is looking: a reply is announced then.
+        .onAppear { conversation.isViewed = active == .key }
+        .onChange(of: active) { conversation.isViewed = active == .key }
+        .onDisappear { conversation.isViewed = false }
         .task(id: [conversation.page?.id ?? 0, conversation.patch?.id ?? 0]) {
             await conversation.refreshQueued()
         }

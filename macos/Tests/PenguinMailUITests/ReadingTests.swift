@@ -165,6 +165,26 @@ struct ReadingTests {
         }
     }
 
+    @Test func rustHearsWhichConversationIsLookedAt() async throws {
+        let (model, mail) = try await shown("Your September statement is ready")
+        defer { model.stop(); mail.close() }
+        let conversation = model.conversation
+        var told: [Bool] = []
+        conversation.tellViewed = { _, viewed in told.append(viewed) }
+        conversation.isViewed = false
+        #expect(told.isEmpty, "nobody is looking until the window says so")
+        conversation.isViewed = true
+        #expect(told == [true])
+        // Rust makes the next conversation anew, so it hears it again.
+        let other = try #require(model.rows.first { $0.key != conversation.key })
+        model.select(thread: other.key)
+        try await until("the next conversation") { conversation.key == other.key }
+        #expect(told == [true, true])
+        // Another app came to the front.
+        conversation.isViewed = false
+        #expect(told == [true, true, false])
+    }
+
     @Test func saveAsOffersANameEveryDiskTakes() async throws {
         let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
         defer { mail.close() }

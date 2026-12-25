@@ -215,6 +215,21 @@ public final class Conversation {
         find = FindModel(mail: mail)
     }
 
+    /// Whether the person is looking at this conversation: it is on screen
+    /// in the window that has the keyboard. Rust posts no notification for
+    /// mail in one being looked at.
+    public var isViewed = false {
+        didSet {
+            guard isViewed != oldValue, let handle = session?.handle else { return }
+            tellViewed(handle, isViewed)
+        }
+    }
+
+    /// How Rust is told; tests put their own here to hear it.
+    @ObservationIgnored var tellViewed: @MainActor (ThreadHandle, Bool) -> Void = {
+        $0.setViewed(viewed: $1)
+    }
+
     /// Shows the thread `key` names, in place of whatever was there.
     var currentHandle: ThreadHandle? { session?.handle }
 
@@ -291,6 +306,7 @@ public final class Conversation {
         serial += 1
         let id = serial
         let handle = mail.openThread(sink: sink, theme: theme)
+        if isViewed { tellViewed(handle, true) }
         let opened = ThreadSession(id: id, key: key, handle: handle)
         opened.task = Task { [weak self] in
             for await event in events {
