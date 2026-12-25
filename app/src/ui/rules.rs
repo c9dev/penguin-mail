@@ -614,6 +614,7 @@ impl Rules {
             .model(&gtk::StringList::new(&refs))
             .build();
         crate::ui::combo_value::widen_value(&label);
+        crate::ui::combo_value::searchable(&label, &self.filing.no_match(), true);
         let then = adw::PreferencesGroup::builder()
             .title(gettext("Do This"))
             .build();

@@ -35,6 +35,7 @@ fn opened(thread: &str) -> OpenThread {
 }
 
 pub(crate) async fn run() {
+    super::organize::checks::run();
     let app = crate::app::checks::app();
     app.reload_accounts().await.expect("the demo accounts load");
     let win = MainWindow::new(&app);

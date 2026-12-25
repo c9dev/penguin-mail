@@ -22,12 +22,12 @@ use adw::prelude::*;
 use chrono::{Datelike, NaiveDate, NaiveTime};
 use chrono_tz::{TZ_VARIANTS, Tz};
 use gtk::glib;
+use mailrs_domain::AccountId;
 use mailrs_domain::calendar::repeat::{Custom, Ends, Frequency, Repeat};
 use mailrs_domain::calendar::{
     self, Attachment, Calendar, Declines, EVENT_COLORS, Reminder, ReminderMethod,
 };
 use mailrs_domain::translate::{fill, gettext, ngettext};
-use mailrs_domain::AccountId;
 use mailrs_sync::Offers;
 
 use super::attachments::{self, Uploaded};
@@ -2057,20 +2057,13 @@ impl Editor {
     /// until the person picks another, which then sticks through
     /// calendar changes. Its list is built when the editor opens.
     fn zone_row(self: &Rc<Self>) -> adw::ComboRow {
-        let row = adw::ComboRow::builder()
-            .title(gettext("Time zone"))
-            .enable_search(true)
-            .build();
+        let row = adw::ComboRow::builder().title(gettext("Time zone")).build();
         crate::ui::name_combo_row_items(&row);
         row.set_visible(!self.draft.borrow().all_day);
         row.set_sensitive(self.may(Part::Zone));
         let names: Vec<&str> = TZ_VARIANTS.iter().map(|tz| tz.name()).collect();
         row.set_model(Some(&gtk::StringList::new(&names)));
-        row.set_expression(Some(&gtk::PropertyExpression::new(
-            gtk::StringObject::static_type(),
-            None::<gtk::Expression>,
-            "string",
-        )));
+        crate::ui::combo_value::searchable(&row, &gettext("No time zone matches that."), false);
         let current = self.draft.borrow().shown_zone();
         if let Some(i) = TZ_VARIANTS.iter().position(|tz| *tz == current) {
             row.set_selected(i as u32);
