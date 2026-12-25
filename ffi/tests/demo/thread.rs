@@ -3184,6 +3184,10 @@ fn answering_a_receipt_sends_it_once() {
 fn a_notice_for_the_thread_on_screen_is_not_posted() {
     let _demo = demo_lock();
     let mut running = Running::open(crate::common::Mode::Thread);
+    // Opening reads the mail at once, and read mail gets no notice whoever
+    // is looking.
+    crate::common::change_settings(&mut running, |s| s.mark_read = MarkRead::Manually);
+    running.mail.accounts_changed();
     let center = Arc::new(crate::notify::Center::default());
     let mail = Arc::clone(&running.mail);
     let notifier: Arc<dyn mailrs_ffi::Notifier> = Arc::clone(&center) as _;
