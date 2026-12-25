@@ -2143,6 +2143,7 @@ impl PenguinMail {
             Box::pin(async move {
                 // A delete or a move whose Undo is still up goes out first.
                 crate::calendar::commit_all(&owned).await;
+                owned.let_all_deletes_go();
                 let mut unkept = owned.sending.flush_for_quit().await.into_iter();
                 let Some(first) = unkept.next() else {
                     return Ok(QuitOutcome::Ready);

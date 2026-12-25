@@ -21,6 +21,7 @@ mod calendar;
 mod categories;
 mod commands;
 mod compose;
+mod contacts;
 mod customize;
 mod drafts;
 mod error;
@@ -47,6 +48,7 @@ mod seasonal;
 mod settings;
 mod setup;
 mod signature;
+mod smart;
 mod spelling;
 mod storage_bands;
 mod tasks;
@@ -118,6 +120,20 @@ pub use compose::{
 pub use compose::{
     WritingItem, WritingMenu, WritingReview, WritingStop, writing_apply_problem,
     writing_held_problem,
+};
+#[cfg(feature = "fake")]
+pub use contacts::ContactsHold;
+pub use contacts::{
+    AccountChipData, ContactAccountLineData, ContactAccountState, ContactActionsData,
+    ContactAskData, ContactCardData, ContactChoiceData, ContactFaceData, ContactFieldData,
+    ContactFormData, ContactGroupLineData, ContactIconKind, ContactKeyData, ContactLaneData,
+    ContactLineData, ContactLinkData, ContactListData, ContactListLineData, ContactLocalData,
+    ContactManyData, ContactPageData, ContactRowData, ContactRowKind, ContactSectionData,
+    ContactStatusData, ContactSwitchData, ContactValuesData, ContactVipData, ContactsBannerData,
+    ContactsCommandData, ContactsCommandKind, ContactsHandle, ContactsKeyKind,
+    ContactsQuestionData, ContactsSidebarData, ContactsSink, FormSectionData, FormSectionKind,
+    FormShapeKind, FromPageData, LinkPageData, MergePageData, PersonPageData, PhotoChangeData,
+    PhotoRefusalData, SaveOutcome, SenderAddressData, SenderContactData, SquareData, TextSpan,
 };
 pub use customize::{
     CustomizeChange, CustomizeChoiceData, CustomizeData, CustomizeFavoriteData, CustomizeGroupData,
@@ -199,6 +215,12 @@ pub use setup::{
     TileData, TileKind, browser_wait_seconds, time_left,
 };
 pub use signature::{MarkedSignature, SignatureMark, mark_signature, signature_preview_page};
+#[cfg(feature = "fake")]
+pub use smart::SmartEditorHold;
+pub use smart::{
+    SenderCardData, SmartChoicesData, SmartConditionData, SmartEditorData, SmartEditorHandle,
+    SmartFieldData, SmartFormData, SmartPickData, SmartSaved, UnreadModeData,
+};
 pub use spelling::{SpellingAccountData, SpellingData, SpellingForData};
 pub use storage_bands::StorageBandData;
 pub use tasks::{

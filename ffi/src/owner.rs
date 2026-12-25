@@ -154,6 +154,9 @@ pub(crate) struct Owned {
     pub(crate) settings_open: RefCell<HashMap<u64, Rc<crate::settings::OpenSettings>>>,
     /// The label pickers Swift has open, by their handle's key.
     pub(crate) pickers: RefCell<HashMap<u64, Rc<crate::filing::OpenPicker>>>,
+    /// The label sheets Swift has open, by their handle's key.
+    /// The smart mailbox editors Swift has open, by their handle's key.
+    pub(crate) smarts: RefCell<HashMap<u64, Rc<crate::smart::OpenSmart>>>,
     /// The inline pictures the conversations fetched, kept for the next
     /// opening, as one GTK window keeps them for its views.
     pub(crate) pictures: Rc<Inline>,
@@ -195,6 +198,8 @@ pub(crate) struct Owned {
     pub(crate) calendar_last_synced: std::cell::Cell<Option<chrono::NaiveTime>>,
     /// The switch has gone back to the space shown last, once.
     pub(crate) space_restored: std::cell::Cell<bool>,
+    /// The Contacts spaces Swift has open, by their handle's key.
+    pub(crate) contacts_open: RefCell<HashMap<u64, Rc<crate::contacts::OpenContacts>>>,
     /// The Tasks pages Swift has open.
     pub(crate) tasks_open: RefCell<HashMap<u64, Rc<crate::tasks::Run>>>,
     /// What the newest offers to take back a change of tasks hold.
@@ -217,6 +222,10 @@ pub(crate) struct Owned {
     pub(crate) calendar_changes: crate::calendar::OwnedChanges,
     /// Keeps the calendar copy fresh, once the owner started it.
     pub(crate) keeper: RefCell<Option<Rc<mailrs_client::calendar::keeper::Keeper>>>,
+    /// Reads the address books, once the owner started it.
+    pub(crate) contacts_keeper: RefCell<
+        Option<Rc<mailrs_client::contacts::keeper::Keeper<crate::contacts::keep::OwnerEars>>>,
+    >,
     /// What faces remember: the contact photo index and the logo lookups.
     pub(crate) faces: crate::faces::Faces,
     /// The web view Swift gave to read unsubscribe pages with.
@@ -316,6 +325,7 @@ impl Owned {
             setups: RefCell::default(),
             settings_open: RefCell::default(),
             pickers: RefCell::default(),
+            smarts: RefCell::default(),
             pictures: Rc::new(Inline::new(Rc::clone(&core))),
             undos: Undos::default(),
             in_flight: Default::default(),
@@ -332,6 +342,8 @@ impl Owned {
                 Rc::clone(&core),
             )),
             keeper: RefCell::new(None),
+            contacts_keeper: RefCell::new(None),
+            contacts_open: RefCell::default(),
             tasks_open: RefCell::default(),
             task_undos: RefCell::default(),
             calendars_open: RefCell::default(),
@@ -390,6 +402,7 @@ impl Owned {
         for list in self.open_lists() {
             list.accounts_changed();
         }
+        self.reload_contacts();
         for thread in self.open_threads() {
             thread.accounts_changed();
         }
@@ -566,6 +579,12 @@ impl Owned {
             self.reload_calendars();
             self.refresh_next_event();
         }
+        // An account's contacts turned on or off, or a birthday or photo
+        // setting moved: an open Contacts reads the book and draws its
+        // sidebar again.
+        if effects.has(Effect::Contacts) {
+            self.reload_contacts();
+        }
         if effects.has(Effect::Accounts) {
             self.accounts_changed();
             self.listener.changed(EngineEvent::AccountsChanged);
@@ -587,6 +606,22 @@ impl Owned {
             self.listener.changed(EngineEvent::SettingsChanged {
                 effects: effects.iter().map(EffectKind::from).collect(),
             });
+        }
+        if books.read || !books.forget.is_empty() {
+            let (core, keeper) = (Rc::clone(&self.core), self.contacts_keeper());
+            self.tasks.spawner().spawn(Box::pin(async move {
+                let Ok(accounts) = core.read(mailrs_store::accounts::list_accounts).await else {
+                    return;
+                };
+                let port = mailrs_client::settings::carry::CoreBooks(&core);
+                mailrs_client::settings::carry::forgetting(&port, &accounts, &books).await;
+                if books.read
+                    && let Some(keeper) = keeper
+                {
+                    let on = mailrs_client::settings::carry::reading(&settings, &accounts);
+                    keeper.read(&port, &on, true).await;
+                }
+            }));
         }
         effects
     }
@@ -716,6 +751,7 @@ impl Owner {
                 owned.start_storage_checks();
                 owned.start_rules_tick();
                 owned.start_calendars();
+                owned.start_contacts();
                 owned.start_unread();
                 owned.start_update_checks();
                 owned.carry_saved_settings();
