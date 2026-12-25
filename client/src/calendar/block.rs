@@ -146,6 +146,33 @@ where
     (full, start)
 }
 
+/// Whether the block covers whole days, so it shows no clock: an all-day
+/// event, or a timed entry from midnight to midnight such as a whole-day
+/// out of office.
+pub fn is_whole_days<Z: TimeZone>(o: &Occurrence, zone: &Z) -> bool {
+    o.event.all_day || crate::calendar_layout::whole_days(o.start, o.end, zone).is_some()
+}
+
+/// What a screen reader adds after the block's name: its state, and for a
+/// block the person may move, the keys that move it.
+pub fn drag_hint(event: &Event, movable: bool) -> String {
+    let base = description(event);
+    if !movable {
+        return base;
+    }
+    let hint = gettext(
+        "Shift+Up or Shift+Down moves it; Shift+Alt+Up or Shift+Alt+Down changes when it ends.",
+    );
+    if base.is_empty() {
+        hint
+    } else {
+        fill(
+            &gettext("{base} {hint}"),
+            &[("base", &base), ("hint", &hint)],
+        )
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -379,5 +406,49 @@ mod tests {
             accessible_name(&o, "Family", None, &Utc),
             "Quarterly review, all day, Family"
         );
+    }
+
+    #[test]
+    fn a_movable_block_adds_the_keys_to_its_description() {
+        let pending = Event {
+            pending: true,
+            ..Event::default()
+        };
+        let hint = drag_hint(&pending, true);
+        assert!(hint.starts_with("Waiting to be sent Shift+Up"));
+        assert_eq!(drag_hint(&Event::default(), true), "Shift+Up or Shift+Down moves it; Shift+Alt+Up or Shift+Alt+Down changes when it ends.");
+    }
+
+    #[test]
+    fn a_block_that_stays_put_says_only_its_state() {
+        let pending = Event {
+            pending: true,
+            ..Event::default()
+        };
+        assert_eq!(drag_hint(&pending, false), "Waiting to be sent");
+        assert_eq!(drag_hint(&Event::default(), false), "");
+    }
+
+    #[test]
+    fn a_whole_day_entry_has_no_time_line() {
+        let all_day = Occurrence {
+            account_id: 1,
+            event: std::sync::Arc::new(Event {
+                all_day: true,
+                ..Event::default()
+            }),
+            start: 0,
+            end: 86_400_000,
+        };
+        assert!(is_whole_days(&all_day, &chrono::Utc));
+        let meeting = Occurrence {
+            end: 3_600_000,
+            ..all_day.clone()
+        };
+        let timed = Occurrence {
+            event: std::sync::Arc::new(Event::default()),
+            ..meeting
+        };
+        assert!(!is_whole_days(&timed, &chrono::Utc));
     }
 }

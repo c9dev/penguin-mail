@@ -182,6 +182,14 @@ impl<P: Poster, C: Source> Reminders<P, C> {
         }
     }
 
+    pub fn poster(&self) -> &P {
+        &self.poster
+    }
+
+    pub fn source(&self) -> &C {
+        &self.source
+    }
+
     /// Reads the copy, posts what is due, records it, and answers how long
     /// to wait for the next check. None while another check runs: that one
     /// answers, at most a minute away.

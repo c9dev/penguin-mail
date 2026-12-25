@@ -396,6 +396,29 @@ pub enum GridKey {
     Days(i64),
 }
 
+/// What the table's time grid key `trigger` does to the focused event:
+/// Shift with Up or Down moves it a quarter hour, with Alt it moves the
+/// end, with Primary the start, and Shift with Left or Right moves it a day.
+pub fn grid_key_of(trigger: &str) -> Option<GridKey> {
+    let (alt, primary) = (trigger.contains("<Alt>"), trigger.contains("<Primary>"));
+    if !trigger.contains("<Shift>") {
+        return None;
+    }
+    let steps = match trigger.rsplit('>').next()? {
+        "Up" => -1,
+        "Down" => 1,
+        "Left" if !alt && !primary => return Some(GridKey::Days(-1)),
+        "Right" if !alt && !primary => return Some(GridKey::Days(1)),
+        _ => return None,
+    };
+    match (alt, primary) {
+        (false, false) => Some(GridKey::Move(steps)),
+        (true, false) => Some(GridKey::End(steps)),
+        (false, true) => Some(GridKey::Start(steps)),
+        (true, true) => None,
+    }
+}
+
 /// The event's span moved `days` calendar days in `zone`, keeping its
 /// wall-clock time: the keyboard path Shift+Left and Shift+Right offer,
 /// for a move between days the grid has no drag gesture for. Moving the
@@ -1125,5 +1148,15 @@ mod tests {
             end: H,
         };
         assert!(!can_move(&o, Access::Owner, true, false));
+    }
+
+    #[test]
+    fn shift_up_moves_the_focused_event_a_quarter_hour_earlier() {
+        assert_eq!(grid_key_of("<Shift>Up"), Some(GridKey::Move(-1)));
+        assert_eq!(grid_key_of("<Shift>Down"), Some(GridKey::Move(1)));
+        assert_eq!(grid_key_of("<Shift><Alt>Down"), Some(GridKey::End(1)));
+        assert_eq!(grid_key_of("<Primary><Shift>Up"), Some(GridKey::Start(-1)));
+        assert_eq!(grid_key_of("<Shift>Left"), Some(GridKey::Days(-1)));
+        assert_eq!(grid_key_of("Up"), None);
     }
 }
