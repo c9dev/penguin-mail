@@ -5,6 +5,8 @@
 
 use std::time::{Duration, Instant};
 
+use super::edit::{Chord, Keymap};
+use super::mac::{self, Press};
 use super::{Key, Place, lines_for};
 use crate::settings::{ShortcutPreset, Space};
 
@@ -56,6 +58,57 @@ pub fn sequence_step(
     match sequences().any(|k| pressed(k, halves(k).0)) {
         true => (Step::Wait, Some(now)),
         false => (Step::Pass, None),
+    }
+}
+
+/// The chord a Mac press types, for matching against the table.
+pub fn chord_of(press: &Press) -> Option<Chord> {
+    mac::chord_of(press)
+}
+
+/// The letter key `chord` is under `map`: a single key that gives way to
+/// typing, as the keys the person recorded or the preset gives.
+pub fn letter_in(map: &Keymap, chord: &Chord) -> Option<&'static Key> {
+    lines_for(map.preset())
+        .flat_map(|line| line.keys)
+        .find(|key| key.letter && key.place == Place::Main && map.chord_of(key) == *chord)
+}
+
+/// What a Mac key press does in the main window.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Letter {
+    /// Run this key's action.
+    Run(&'static Key),
+    /// The first key of a sequence: wait for the second.
+    Wait,
+    /// Nothing the table knows.
+    None,
+}
+
+/// What `press` does under `map`, after `pending`: a sequence fires or
+/// waits, or the press is a letter key. Nothing happens while `typing`,
+/// whatever the key.
+pub fn press_in(
+    map: &Keymap,
+    pending: Option<Instant>,
+    now: Instant,
+    press: &Press,
+    typing: bool,
+) -> (Letter, Option<Instant>) {
+    let Some(chord) = chord_of(press) else {
+        return (Letter::None, None);
+    };
+    let (step, pending) = sequence_step(map.preset(), pending, now, typing, |_, half| {
+        Chord::parse(half) == chord
+    });
+    match step {
+        Step::Fire(key) => (Letter::Run(key), pending),
+        Step::Wait => (Letter::Wait, pending),
+        Step::Pass if typing => (Letter::None, pending),
+        Step::Pass => match letter_in(map, &chord) {
+            Some(key) => (Letter::Run(key), pending),
+            None => (Letter::None, pending),
+        },
     }
 }
 
@@ -171,6 +224,75 @@ pub fn route(space: Space, name: &str) -> Route {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::settings::ShortcutPreset;
+
+    fn press(key_code: u16, characters: &str) -> Press {
+        Press {
+            key_code,
+            characters: characters.into(),
+            command: false,
+            shift: false,
+            option: false,
+            control: false,
+        }
+    }
+
+    fn action(letter: Letter) -> Option<(&'static str, Option<super::super::Argument>)> {
+        match letter {
+            Letter::Run(key) => Some((key.action, key.argument)),
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn a_letter_gives_way_while_typing() {
+        let map = Keymap::of(ShortcutPreset::Gmail, &[]);
+        let now = Instant::now();
+        let (typed, _) = press_in(&map, None, now, &press(14, "e"), true);
+        assert_eq!(typed, Letter::None);
+        let (asked, _) = press_in(&map, None, now, &press(14, "e"), false);
+        assert_eq!(action(asked).map(|(name, _)| name), Some("win.archive"));
+    }
+
+    #[test]
+    fn g_then_i_goes_to_the_inbox() {
+        let map = Keymap::of(ShortcutPreset::Gmail, &[]);
+        let now = Instant::now();
+        let (first, pending) = press_in(&map, None, now, &press(5, "g"), false);
+        assert_eq!(first, Letter::Wait);
+        let (second, pending) = press_in(
+            &map,
+            pending,
+            now + Duration::from_millis(300),
+            &press(34, "i"),
+            false,
+        );
+        let (name, argument) = action(second).expect("the sequence fires");
+        assert_eq!(name, "win.go-to");
+        assert_eq!(argument, Some(super::super::Argument::Text("inbox")));
+        assert_eq!(pending, None);
+    }
+
+    #[test]
+    fn a_late_second_key_is_a_letter_of_its_own() {
+        let map = Keymap::of(ShortcutPreset::Gmail, &[]);
+        let now = Instant::now();
+        let (_, pending) = press_in(&map, None, now, &press(5, "g"), false);
+        let late = now + SEQUENCE_TIMEOUT + Duration::from_millis(1);
+        let (second, _) = press_in(&map, pending, late, &press(34, "i"), false);
+        assert_ne!(action(second).map(|(name, _)| name), Some("win.go-to"));
+    }
+
+    #[test]
+    fn a_shifted_symbol_is_its_own_key() {
+        let map = Keymap::of(ShortcutPreset::Gmail, &[]);
+        let found = Press {
+            shift: true,
+            ..press(20, "#")
+        };
+        let (trash, _) = press_in(&map, None, Instant::now(), &found, false);
+        assert_eq!(action(trash).map(|(name, _)| name), Some("win.trash"));
+    }
 
     #[test]
     fn the_calendar_hides_what_acts_on_mail() {
