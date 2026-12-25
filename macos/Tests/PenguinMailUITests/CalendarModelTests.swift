@@ -179,7 +179,14 @@ struct CalendarModelTests {
     @Test func aBlockReadsRustsSpokenName() async throws {
         let (model, mail) = try await opened()
         defer { model.close(); mail.close() }
-        let block = try #require(model.page?.timed.first { $0.block.title == "Design review" }?.block)
+        // The first sync can store the events before the page has read the
+        // calendar they are on, and until then nothing says they may move.
+        var found: EventBlockData?
+        try await until("the review that can move") {
+            found = model.page?.timed.first { $0.block.title == "Design review" }?.block
+            return found?.movable == true
+        }
+        let block = try #require(found)
         let speech = BlockSpeech(block)
         #expect(speech.label == block.spoken)
         #expect(speech.label.hasPrefix("Design review, "))
