@@ -1,6 +1,6 @@
 //! Starting a message: which account it comes from, the addresses it may
 //! go out as, the signature it carries, and the draft a reply or a
-//! forward starts from. The GTK app and the Mac app both start messages through
+//! forward starts from. The GTK app and `ffi` both start messages through
 //! here, each from what it keeps of the accounts, so the rules live in
 //! one place.
 
@@ -150,6 +150,13 @@ impl Outgoing<'_> {
         );
         draft.html_signature = expand_html_signature(template, &draft.from.email);
         draft
+    }
+
+    /// The plain signature mail from `email` of the account carries, as
+    /// [`Outgoing::signed`] puts it in the body.
+    pub fn signature(&self, account_id: AccountId, email: &str) -> String {
+        let account = self.account_email(account_id);
+        expand_signature(self.settings.signature_for(&account, email), email)
     }
 
     /// Every address the account sends as, so a reply to `original` comes

@@ -31,6 +31,26 @@ pub fn new_cid() -> String {
     format!("{}@mailrs", mailrs_gmail::random_token(9))
 }
 
+/// The picture type the first bytes of a file say it has, for the formats
+/// a mail client shows. `None` for any other file.
+pub fn type_of_bytes(bytes: &[u8]) -> Option<&'static str> {
+    const SIGNATURES: [(&[u8], &str); 5] = [
+        (b"\x89PNG\r\n\x1a\n", "image/png"),
+        (b"\xff\xd8\xff", "image/jpeg"),
+        (b"GIF87a", "image/gif"),
+        (b"GIF89a", "image/gif"),
+        (b"II*\0", "image/tiff"),
+    ];
+    if let Some((_, kind)) = SIGNATURES.iter().find(|(start, _)| bytes.starts_with(start)) {
+        return Some(kind);
+    }
+    if bytes.starts_with(b"MM\0*") {
+        return Some("image/tiff");
+    }
+    // WebP is a RIFF container with its name at byte 8.
+    (bytes.len() > 12 && &bytes[..4] == b"RIFF" && &bytes[8..12] == b"WEBP").then_some("image/webp")
+}
+
 /// The alt text a picture inserted from `file_name` starts with: the name
 /// without its extension, and without square brackets, which would end a
 /// Markdown picture's alt text early.
@@ -95,6 +115,15 @@ pub fn converted(
     found
 }
 
+/// Puts each conversion's lines in place of the lines it replaces.
+pub fn apply(body: &mut RichBody, found: Vec<Conversion>) {
+    // From the bottom up, so the line numbers above stay true.
+    for conversion in found.into_iter().rev() {
+        body.blocks
+            .splice(conversion.lines.clone(), conversion.body.blocks);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -156,6 +185,17 @@ mod tests {
     }
 
     #[test]
+    fn a_picture_is_known_by_its_first_bytes() {
+        assert_eq!(type_of_bytes(b"\x89PNG\r\n\x1a\nrest"), Some("image/png"));
+        assert_eq!(type_of_bytes(b"\xff\xd8\xff\xe0rest"), Some("image/jpeg"));
+        assert_eq!(type_of_bytes(b"GIF89a.."), Some("image/gif"));
+        assert_eq!(type_of_bytes(b"RIFF\0\0\0\0WEBPVP8 "), Some("image/webp"));
+        assert_eq!(type_of_bytes(b"MM\0*\0\0"), Some("image/tiff"));
+        assert_eq!(type_of_bytes(b"%PDF-1.7"), None);
+        assert_eq!(type_of_bytes(b""), None);
+    }
+
+    #[test]
     fn content_ids_differ_and_name_the_app() {
         let (a, b) = (new_cid(), new_cid());
         assert_ne!(a, b);
@@ -180,5 +220,29 @@ mod tests {
         restore(&mut body, &[picture("a")]);
         assert_eq!(body.blocks[0].spans[1], picture("a"));
         assert_eq!(body.blocks[0].text(), "one image two");
+    }
+
+    #[test]
+    fn converted_lines_take_their_pictures_with_them_and_apply_in_place() {
+        let line = |spans: Vec<Span>| Block::new(BlockKind::Paragraph, spans);
+        let mut body = RichBody {
+            blocks: vec![
+                line(vec![Span::plain("Hello")]),
+                line(vec![Span::plain("## Title"), picture("a")]),
+                line(vec![Span::plain("bye")]),
+            ],
+        };
+        let found = converted(&body, crate::stray_markdown::every_conversion);
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert_eq!(found[0].lines, 0..3);
+        apply(&mut body, found);
+        let heading = body
+            .blocks
+            .iter()
+            .find(|b| b.kind == BlockKind::Heading(2))
+            .expect("the line is a heading now");
+        assert_eq!(heading.spans.last(), Some(&picture("a")));
+        let words: Vec<String> = body.blocks.iter().map(Block::text).collect();
+        assert!(words.iter().any(|w| w == "Hello") && words.iter().any(|w| w == "bye"));
     }
 }

@@ -31,6 +31,17 @@ fn wait_after(fails: u32) -> Duration {
     CAP.saturating_mul(1 << fails.min(4)).min(MAX_RETRY)
 }
 
+/// How long the writer's last edit rests before a save, in seconds: the quiet
+/// time while saves work, and the backoff once they fail. `quiet` says the
+/// writer has rested that long already, which asks for no wait at all.
+pub fn wait(fails: u32, quiet: bool) -> Duration {
+    match (fails, quiet) {
+        (0, true) => Duration::ZERO,
+        (0, false) => QUIET,
+        (fails, _) => wait_after(fails),
+    }
+}
+
 /// What a composer is doing, as far as saving is concerned.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct State {
@@ -119,6 +130,15 @@ mod tests {
         assert!(due(9, false, secs(300)));
         // A pause does not hurry a failing save: the backoff stands.
         assert!(!due(1, true, secs(30)));
+    }
+
+    #[test]
+    fn the_wait_is_the_quiet_time_until_saves_fail_and_the_backoff_after() {
+        assert_eq!(wait(0, true), Duration::ZERO);
+        assert_eq!(wait(0, false), QUIET);
+        assert_eq!(wait(1, false), secs(60));
+        assert_eq!(wait(3, true), secs(240), "a pause does not hurry a failing save");
+        assert_eq!(wait(9, false), MAX_RETRY);
     }
 
     fn ready() -> State {

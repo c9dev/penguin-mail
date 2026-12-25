@@ -10,6 +10,7 @@ use mailrs_domain::AccountId;
 use mailrs_domain::translate::{gettext, with_reason};
 
 use crate::assistant::reading::Reader;
+use crate::compose::{RichBody, rich_signature_span, signature_change};
 use crate::core::Core;
 use crate::settings::{AiSettings, Feature};
 
@@ -48,6 +49,18 @@ impl Action {
             Action::Translate => "translate",
             Action::Reply => "reply",
         }
+    }
+
+    pub fn from_key(key: &str) -> Option<Action> {
+        [
+            Action::Write,
+            Action::Improve,
+            Action::Correct,
+            Action::Translate,
+            Action::Reply,
+        ]
+        .into_iter()
+        .find(|action| action.key() == key)
     }
 
     pub fn label(self) -> String {
@@ -146,6 +159,42 @@ pub fn apply_problem(text: &str, unchanged: bool) -> Option<String> {
     }
 }
 
+/// Why the held words cannot go to the model: they hold an inline picture.
+pub fn held_problem(text: &str) -> Option<String> {
+    text.contains('\u{fffc}')
+        .then(|| gettext("Select text without inline images to edit with AI."))
+}
+
+/// How many leading lines of a body a suggestion replaces when nothing is
+/// selected: the writer's words, above the signature and above a quoted
+/// original. `lines` are the body's lines in a Markdown or plain text
+/// draft; a rich draft passes its blocks through [`rich_writing_lines`].
+/// An error when the signature can no longer be found, so the person
+/// selects what to edit instead.
+pub fn writing_lines(lines: &[String], signature: &str, separator: bool) -> Result<usize, String> {
+    if !signature.trim().is_empty() {
+        return signature_change(lines, signature, "", separator)
+            .map(|change| change.first)
+            .ok_or_else(signature_moved);
+    }
+    let text = lines.join("\n");
+    Ok(match crate::compose::quote_starts_at(&text) {
+        Some(at) => text[..at].matches('\n').count(),
+        None => lines.len(),
+    })
+}
+
+/// [`writing_lines`] for a rich body, counted in its blocks.
+pub fn rich_writing_lines(body: &RichBody, signature: &str, separator: bool) -> Result<usize, String> {
+    rich_signature_span(body.blocks.iter().cloned(), signature, separator)
+        .map(|span| span.first)
+        .ok_or_else(signature_moved)
+}
+
+fn signature_moved() -> String {
+    gettext("The signature has changed. Select the text you want AI to edit.")
+}
+
 /// The conversation a reply answers, for Suggest a Reply to read: its
 /// messages, and their attachments as far as the settings allow. `None`
 /// when the draft answers nothing.
@@ -180,6 +229,19 @@ pub async fn reply_reader(
 mod tests {
     use super::*;
 
+    fn lines(text: &str) -> Vec<String> {
+        text.split('\n').map(str::to_owned).collect()
+    }
+
+    #[test]
+    fn suggest_a_reply_shows_only_on_a_reply() {
+        assert!(!Action::menu(false).contains(&Action::Reply));
+        assert_eq!(Action::menu(true).last(), Some(&Action::Reply));
+        for action in Action::menu(true) {
+            assert_eq!(Action::from_key(action.key()), Some(action));
+        }
+    }
+
     #[test]
     fn only_a_reply_reads_the_conversation_and_translating_has_its_model() {
         for action in [Action::Write, Action::Improve, Action::Correct, Action::Translate] {
@@ -198,5 +260,35 @@ mod tests {
         assert!(apply_problem(" \n", true).is_some());
         assert!(apply_problem("Suggested text", false).is_some());
         assert!(apply_problem("Suggested text", true).is_none());
+        assert!(held_problem("a \u{fffc} picture").is_some());
+        assert!(held_problem("words").is_none());
+    }
+
+    #[test]
+    fn the_words_above_the_signature_are_held() {
+        let body = lines("Hi Ann,\n\nSee you there.\n\n-- \nDana\nhttps://dana.example");
+        assert_eq!(writing_lines(&body, "Dana\nhttps://dana.example", true), Ok(3));
+    }
+
+    #[test]
+    fn with_no_signature_the_words_above_the_quote_are_held() {
+        let body = lines("Thanks!\n\nOn Monday, Ann wrote:\n> Lunch?");
+        assert_eq!(writing_lines(&body, "", true), Ok(2));
+        assert_eq!(writing_lines(&lines("Just words"), "", true), Ok(1));
+    }
+
+    #[test]
+    fn a_signature_that_moved_asks_for_a_selection() {
+        let body = lines("Hi\n\n-- \nSomeone else");
+        assert!(writing_lines(&body, "Dana", true).is_err());
+    }
+
+    #[test]
+    fn a_rich_body_holds_its_blocks_above_the_signature() {
+        let body = RichBody::from_markdown("Hi Ann,\n\nSee you.\n\n-- \nDana");
+        let held = rich_writing_lines(&body, "Dana", true).unwrap();
+        assert!(held > 0 && held < body.blocks.len(), "{held} of {}", body.blocks.len());
+        let all = rich_writing_lines(&RichBody::from_markdown("Hi Ann,\n\nSee you."), "", true);
+        assert_eq!(all, Ok(RichBody::from_markdown("Hi Ann,\n\nSee you.").blocks.len()));
     }
 }
