@@ -53,10 +53,12 @@ mod rules;
 mod seasonal;
 mod settings;
 mod setup;
+mod shared;
 mod signature;
 mod smart;
 mod spelling;
 mod storage_bands;
+mod switch;
 mod tasks;
 mod templates;
 mod thread;
@@ -248,6 +250,9 @@ pub use setup::{
     ServerForm, ServerRow, SetupHandle, SetupSink, SignInForm, SignedIn, StampData, TextRun,
     TileData, TileKind, browser_wait_seconds, time_left,
 };
+#[cfg(feature = "fake")]
+pub use shared::SharedHold;
+pub use shared::{SharedHandle, SharedResult, SharedSink};
 pub use signature::{MarkedSignature, SignatureMark, mark_signature, signature_preview_page};
 #[cfg(feature = "fake")]
 pub use smart::SmartEditorHold;
@@ -257,6 +262,9 @@ pub use smart::{
 };
 pub use spelling::{SpellingAccountData, SpellingData, SpellingForData};
 pub use storage_bands::StorageBandData;
+#[cfg(feature = "fake")]
+pub use switch::SwitchHold;
+pub use switch::{SwitchHandle, SwitchHelp, SwitchOffer, SwitchResult, SwitchRowData, SwitchSink};
 pub use tasks::{
     NewTaskData, TaskChoiceData, TaskColorData, TaskDayData, TaskEditData, TaskFilterKind,
     TaskHeadingData, TaskListChoiceData, TaskListQuestionData, TaskMarkData, TaskMarkKind, TaskMessageData, TaskNavData, TaskPaneData,

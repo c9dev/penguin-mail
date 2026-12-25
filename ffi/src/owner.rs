@@ -154,6 +154,10 @@ pub(crate) struct Owned {
     pub(crate) me: RefCell<std::rc::Weak<Owned>>,
     /// The Add Account sheets Swift has open, by their handle's key.
     pub(crate) setups: RefCell<HashMap<u64, Rc<crate::setup::OpenSetup>>>,
+    /// The Switch to JMAP sheets Swift has open, by their handle's key.
+    pub(crate) switches: RefCell<HashMap<u64, Rc<crate::switch::OpenSwitch>>>,
+    /// The Add Shared Mailbox sheets Swift has open, by their handle's key.
+    pub(crate) shared: RefCell<HashMap<u64, Rc<crate::shared::OpenShared>>>,
     /// The Settings windows Swift has open, by their handle's key.
     pub(crate) settings_open: RefCell<HashMap<u64, Rc<crate::settings::OpenSettings>>>,
     /// The Automatic Reply sheets Swift has open, by their handle's key.
@@ -338,6 +342,8 @@ impl Owned {
             outside: crate::relay::Outside::new(),
             me: RefCell::default(),
             setups: RefCell::default(),
+            switches: RefCell::default(),
+            shared: RefCell::default(),
             settings_open: RefCell::default(),
             auto_replies: RefCell::default(),
             pickers: RefCell::default(),
