@@ -143,6 +143,11 @@ impl Registry {
         status
     }
 
+    /// How many servers the registry holds, started or waiting.
+    pub fn held(&self) -> usize {
+        self.servers().len()
+    }
+
     /// Stops every server. The app calls this as it quits, since a static
     /// is never dropped and a stdio server would otherwise outlive it.
     pub fn stop_all(&self) {

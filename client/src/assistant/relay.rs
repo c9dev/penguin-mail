@@ -25,6 +25,16 @@ pub fn standing_socket() -> Option<PathBuf> {
     mailrs_ai::bridge::mcp_socket()
 }
 
+/// Opens the standing socket and serves `host` on it until the returned
+/// [`Bridge`] is dropped, which closes the socket and removes its file.
+/// It listens through the runtime it is called on.
+pub async fn serve(
+    socket: &std::path::Path,
+    host: std::sync::Arc<dyn mailrs_ai::ToolHost>,
+) -> std::io::Result<Bridge> {
+    mailrs_ai::bridge::serve_standing(socket, host).await
+}
+
 /// What an MCP client's configuration file holds to start this app, or
 /// `None` when no command a client on the host could run is known.
 pub fn client_settings() -> Option<String> {

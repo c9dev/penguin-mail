@@ -4,8 +4,10 @@
 pub mod chat;
 pub mod external;
 mod host;
+pub mod pane;
 pub mod language;
 pub mod links;
+pub mod markdown;
 pub mod models;
 mod prompt;
 pub mod reading;
@@ -24,6 +26,7 @@ use mailrs_ai::{ApiProvider, ProviderConfig};
 use mailrs_gmail::{KeyringTokenStore, TokenStore};
 
 pub use host::{Host, ToolRequest};
+pub use mailrs_ai::ToolOutcome;
 pub use prompt::SYSTEM_PROMPT;
 
 use crate::settings::{AiProvider, AiSettings, Feature};
