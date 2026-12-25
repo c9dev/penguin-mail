@@ -434,14 +434,6 @@ impl Editor {
         &self.draft
     }
 
-    pub fn draft_mut(&mut self) -> &mut Draft {
-        &mut self.draft
-    }
-
-    pub fn into_draft(self) -> Draft {
-        self.draft
-    }
-
     fn may(&self, part: Part) -> bool {
         draft::may_change(self.draft.base.as_ref(), part)
     }

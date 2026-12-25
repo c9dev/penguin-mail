@@ -1,6 +1,6 @@
 //! Finding a newer release: where an update stands, when a check runs and
-//! what it came to. GTK also installs one (`app/src/update/`); the Mac app
-//! points at the release's page.
+//! what it came to. The GTK app installs one in `app/src/update/`, the Mac
+//! app in [`mac_install`].
 
 pub mod github;
 pub mod mac;

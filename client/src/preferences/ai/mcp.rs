@@ -16,10 +16,6 @@ use crate::assistant::sources::mcp::{
 };
 use crate::settings::{Change, Settings};
 
-/// How often a page showing the rows reads each server's status again,
-/// since a server starts in the background when a turn needs it.
-pub const REFRESH_SECONDS: u64 = 2;
-
 /// The group.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Mcp {

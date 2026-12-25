@@ -126,7 +126,8 @@ pub enum PageData {
     From(Box<FromPage>),
     Form(Box<Open>),
     /// Nothing is selected. With `list_only` the page column goes and
-    /// the list takes the width, as a search that matches nobody does.
+    /// the list takes the width. A search that matches nobody keeps the
+    /// column, so the field being typed in stays where it is.
     Empty {
         list_only: bool,
     },
