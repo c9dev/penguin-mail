@@ -30,6 +30,16 @@ pub fn set_file_away(on: bool) {
     FILE_AWAY.store(on, std::sync::atomic::Ordering::Relaxed);
 }
 
+/// What the preferences last said about reading arriving mail for bookings.
+pub fn reading() -> bool {
+    READING.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// What the preferences last said about filing sign-in alerts away.
+pub fn file_away() -> bool {
+    FILE_AWAY.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// How far back arrival reading looks.
 const REACH: i64 = 60 * 24 * 60 * 60 * 1000;
 /// The newest messages one tick looks over.
