@@ -145,6 +145,8 @@ pub struct Screen {
     pub translation: Result<Vec<Option<String>>, String>,
     /// The Mark as Read setting.
     pub delay: Option<u32>,
+    /// Whether the person is looking at the conversation.
+    pub viewed: bool,
     pub language: Option<String>,
     pub requested_languages: Vec<String>,
     pub languages_during_translation: Vec<String>,
@@ -483,6 +485,7 @@ impl FakeWindow {
             queued: HashMap::new(),
             translation: Ok(vec![Some("Hello Ana".to_string())]),
             delay: Some(2),
+            viewed: true,
             language: Some("English".into()),
             requested_languages: Vec::new(),
             languages_during_translation: Vec::new(),
@@ -686,6 +689,10 @@ impl Desk for FakeWindow {
             offers_receipts: screen.offers_receipts,
             show_cards: false,
         })
+    }
+
+    fn viewed(&self) -> bool {
+        self.with(|screen| screen.viewed)
     }
 }
 

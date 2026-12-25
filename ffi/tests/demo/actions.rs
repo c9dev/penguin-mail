@@ -495,6 +495,7 @@ fn the_open_conversation_shows_its_flag_after_a_flag_and_its_undo() {
             .cloned()
             .expect("an unflagged row");
         let thread = Arc::clone(&running.mail).open_thread(Arc::new(Unseen), ThemeKind::Light);
+        thread.set_viewed(true);
         thread.show(key(&row));
         flag_becomes(&mut running, &thread, None, "the thread opens");
         let mail = Arc::clone(&running.mail);
@@ -595,6 +596,7 @@ fn open_unread(
         .map(key)
         .expect("an unread row");
     let thread = Arc::clone(&running.mail).open_thread(Arc::new(Unseen), ThemeKind::Light);
+    thread.set_viewed(true);
     // Swift tells the list which row the reader chose as it opens it.
     shown.list.selected(Some(row.clone()), true);
     thread.show(row.clone());
