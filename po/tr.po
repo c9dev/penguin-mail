@@ -10443,18 +10443,16 @@ msgstr[0] "{count} kişi, {account} hesabının kişilerine kaydedilemedi"
 msgstr[1] "{count} kişi, {account} hesabının kişilerine kaydedilemedi"
 
 #: client/src/contacts/commands.rs:104
-#, fuzzy
 msgid "New Contact"
-msgstr "Yeni kişi"
+msgstr "Yeni Kişi"
 
 #: client/src/contacts/commands.rs:111
-#, fuzzy
 msgid "Edit Card"
-msgstr "Taslağı Düzenle"
+msgstr "Kartı Düzenle"
 
 #: client/src/contacts/commands.rs:155
 msgid "Find"
-msgstr ""
+msgstr "Bul"
 
 #: client/src/contacts/form.rs:170
 msgid "Enter a name or an email address."
@@ -10774,11 +10772,10 @@ msgid "Contacts are off for {account}."
 msgstr "{account} için kişiler kapalı."
 
 #: client/src/contacts/lists.rs:647
-#, fuzzy
 msgid "{count} contact selected"
 msgid_plural "{count} contacts selected"
-msgstr[0] "{count} seçili"
-msgstr[1] "{count} seçili"
+msgstr[0] "{count} kişi seçili"
+msgstr[1] "{count} kişi seçili"
 
 #: client/src/contacts/lists.rs:668
 msgid "Turn Off Contacts?"
@@ -11254,9 +11251,8 @@ msgid "{label}, on this mail"
 msgstr "{label}, bu postada"
 
 #: client/src/filing/picker.rs:66
-#, fuzzy
 msgid "{label}, on some of this mail"
-msgstr "{label}, bu postada"
+msgstr "{label}, bu postaların bir kısmında"
 
 #: client/src/filing/picker.rs:362
 msgid "Select mail from one account to tag it."
@@ -11590,9 +11586,8 @@ msgid "Proposed a new time"
 msgstr "Yeni zaman önerildi"
 
 #: client/src/invitation/answers.rs:202
-#, fuzzy
 msgid "This event has no time to move"
-msgstr "Bu iletinin hatırlanacak bir göndereni yok."
+msgstr "Bu etkinliğin taşınacak bir saati yok"
 
 #: client/src/invitation/answers.rs:243
 msgid "Nothing in this file can be added, since its events have no start time"
@@ -11728,9 +11723,8 @@ msgid "{name} proposed this time"
 msgstr "{name} bu saati önerdi"
 
 #: client/src/invitation/card.rs:580
-#, fuzzy
 msgid "{name}: {said}"
-msgstr "{name}, {address}"
+msgstr "{name}: {said}"
 
 #: client/src/invitation/strip.rs:63
 msgid "Your morning"
@@ -13603,6 +13597,7 @@ msgstr ""
 msgid ""
 "Could not keep the key in the keychain ({reason}). It works until you quit."
 msgstr ""
+"Anahtar, anahtar zincirinde saklanamadı ({reason}). Siz çıkana kadar çalışır."
 
 #: client/src/preferences/ai/mcp.rs:49
 msgid "Starts when the assistant needs it"
@@ -13759,13 +13754,12 @@ msgid "{time}, {days}"
 msgstr "{time}, {days}"
 
 #: client/src/preferences/pane.rs:648
-#, fuzzy
 msgid "Menu Bar Icon"
-msgstr "Üst Çubuk Simgesi"
+msgstr "Menü Çubuğu Simgesi"
 
 #: client/src/preferences/pane.rs:649
 msgid "Shows unread mail and the next event"
-msgstr ""
+msgstr "Okunmamış postaları ve sıradaki etkinliği gösterir"
 
 #: client/src/preferences/protection.rs:45
 msgid ""
@@ -13794,9 +13788,8 @@ msgid "Holidays"
 msgstr "Bayramlar"
 
 #: client/src/preferences/search.rs:101
-#, fuzzy
 msgid "Start at Login"
-msgstr "Oturum Açıldığında Sistem Tepsisinde Başlat"
+msgstr "Oturum Açıldığında Başlat"
 
 #: client/src/preferences/search.rs:114
 msgid "Rules"
@@ -16862,16 +16855,16 @@ msgid "the plan would type something other than the address"
 msgstr "plan, adres dışında bir şey yazacaktı"
 
 #: client/src/update/mac_install.rs:101
-#, fuzzy
 msgid "This release has no app for this Mac."
-msgstr "Sunucuda bunun için posta kutusu yok."
+msgstr "Bu sürümde bu Mac için bir uygulama yok."
 
 #: client/src/update/mac_install.rs:106
-#, fuzzy
 msgid ""
 "Penguin Mail cannot change the folder it is in. Download the release from "
 "its page instead."
-msgstr "Penguin Mail, JMAP sunucusunun takvim listesini değiştiremez."
+msgstr ""
+"Penguin Mail, içinde bulunduğu klasörü değiştiremiyor. Bunun yerine sürümü "
+"kendi sayfasından indirin."
 
 #: client/src/update/mac_install.rs:299 client/src/update/mac_install.rs:829
 msgid "Could not reach GitHub. Check your connection and try again."
@@ -16884,9 +16877,8 @@ msgid "Could not save the update. Check that your disk has room and try again."
 msgstr "GitHub'a erişilemedi. Bağlantınızı kontrol edip tekrar deneyin."
 
 #: client/src/update/mac_install.rs:364
-#, fuzzy
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
-msgstr "Kuruluşunuz, Penguin Mail'in bu takvimi kullanmasına izin vermiyor."
+msgstr "İndirilen dosyada bu Mac'te çalışan bir Penguin Mail yok."
 
 #: client/src/update/mod.rs:138
 msgid "Penguin Mail {version} is up to date"
@@ -16945,11 +16937,13 @@ msgid ""
 "The update to {version} failed after it had changed how your mail is stored. "
 "Some of what it saved may not show until {version} is installed again."
 msgstr ""
+"{version} güncellemesi, postanızın saklanma biçimini değiştirdikten sonra "
+"başarısız oldu. {version} yeniden kurulana kadar kaydettiklerinin bir kısmı "
+"görünmeyebilir."
 
 #: client/src/update/mod.rs:270
-#, fuzzy
 msgid "Go Back to {version}"
-msgstr "{version} güncellemesi başarısız oldu"
+msgstr "{version} Sürümüne Geri Dön"
 
 #: client/src/update/mod.rs:275
 msgid "Penguin Mail {version} is available"
@@ -17262,69 +17256,60 @@ msgid "Is flagged"
 msgstr "Bayraklı"
 
 #: ffi/src/calendar/spaces.rs:338
-#, fuzzy
 msgid "Go to Date…"
-msgstr "Tarihe git"
+msgstr "Tarihe Git…"
 
 #: ffi/src/categories.rs:169
-#, fuzzy
 msgid "Allow Categorize Sender"
-msgstr "Göndereni Kategorilendir"
+msgstr "Göndereni Kategorilendirmeye İzin Ver"
 
 #: ffi/src/commands.rs:200
 msgid "Make Text Bigger"
-msgstr ""
+msgstr "Metni Büyüt"
 
 #: ffi/src/commands.rs:201
 msgid "Make Text Smaller"
-msgstr ""
+msgstr "Metni Küçült"
 
 #: ffi/src/commands.rs:202
-#, fuzzy
 msgid "Normal Text Size"
-msgstr "Normal metin boyutu"
+msgstr "Normal Metin Boyutu"
 
 #: ffi/src/drafts.rs:57
-#, fuzzy
 msgid "This conversation has no draft."
-msgstr "Bu yazışma"
+msgstr "Bu yazışmada taslak yok."
 
 #: ffi/src/settings/servers.rs:110
-#, fuzzy
 msgid "That account is gone."
-msgstr "Bu hesap bağlı değil."
+msgstr "Bu hesap artık yok."
 
 #: ffi/src/setup.rs:602
-#, fuzzy
 msgid "Session"
-msgstr "Oturum URL'si"
+msgstr "Oturum"
 
 #: ffi/src/templates.rs:152
-#, fuzzy
 msgid "That template is gone."
-msgstr "Şablon kaydedildi"
+msgstr "Bu şablon artık yok."
 
 #: ffi/src/update.rs:156
 msgid "Homebrew updates this copy"
-msgstr ""
+msgstr "Bu kopyayı Homebrew günceller"
 
 #: ffi/src/update.rs:213
-#, fuzzy
 msgid "The new version could not take over, so this one stays."
-msgstr "Sunucu kuralları kabul etmedi."
+msgstr "Yeni sürüm devralamadı, bu yüzden bu sürüm kalıyor."
 
 #: ffi/src/update.rs:305
-#, fuzzy
 msgid "Penguin Mail restarts once your mail is sent"
-msgstr "Penguin Mail'in kendi listesi"
+msgstr "Postanız gönderilince Penguin Mail yeniden başlayacak"
 
 #: ffi/src/update.rs:308
 msgid "Finish or close the open form first, then restart"
-msgstr ""
+msgstr "Önce açık formu bitirin veya kapatın, sonra yeniden başlatın"
 
 #: ffi/src/update.rs:367
 msgid "Click to see it and install it."
-msgstr ""
+msgstr "Görmek ve kurmak için tıklayın."
 
 #: macos/Sources/PenguinMailApp/MenuBar.swift:53
 msgid "Redo"
@@ -18658,6 +18643,9 @@ msgstr "{folder} klasörüne taşı"
 #~ "taşımasına ve silmesine, takvim etkinliklerinizi ve kişilerinizi "
 #~ "değiştirmesine izin verir. Önceden hiçbir şey sormaz. Yalnızca sizin "
 #~ "çalıştırdığınız programlar erişebilir ve yalnızca Penguin Mail açıkken."
+
+#~ msgid "Could not read the file: {reason}"
+#~ msgstr "Dosya okunamadı: {reason}"
 
 #~ msgid "Contrast"
 #~ msgstr "Karşıtlık"

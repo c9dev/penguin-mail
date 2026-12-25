@@ -10639,18 +10639,16 @@ msgstr[1] ""
 "{account}"
 
 #: client/src/contacts/commands.rs:104
-#, fuzzy
 msgid "New Contact"
 msgstr "Νέα επαφή"
 
 #: client/src/contacts/commands.rs:111
-#, fuzzy
 msgid "Edit Card"
-msgstr "Επεξεργασία πρόχειρου"
+msgstr "Επεξεργασία κάρτας"
 
 #: client/src/contacts/commands.rs:155
 msgid "Find"
-msgstr ""
+msgstr "Εύρεση"
 
 #: client/src/contacts/form.rs:170
 msgid "Enter a name or an email address."
@@ -10982,11 +10980,10 @@ msgid "Contacts are off for {account}."
 msgstr "Οι επαφές του {account} είναι απενεργοποιημένες."
 
 #: client/src/contacts/lists.rs:647
-#, fuzzy
 msgid "{count} contact selected"
 msgid_plural "{count} contacts selected"
-msgstr[0] "{count} επιλεγμένο"
-msgstr[1] "{count} επιλεγμένα"
+msgstr[0] "{count} επαφή επιλεγμένη"
+msgstr[1] "{count} επαφές επιλεγμένες"
 
 #: client/src/contacts/lists.rs:668
 msgid "Turn Off Contacts?"
@@ -11473,9 +11470,8 @@ msgid "{label}, on this mail"
 msgstr "{label}, σε αυτή την αλληλογραφία"
 
 #: client/src/filing/picker.rs:66
-#, fuzzy
 msgid "{label}, on some of this mail"
-msgstr "{label}, σε αυτή την αλληλογραφία"
+msgstr "{label}, σε μέρος αυτής της αλληλογραφίας"
 
 #: client/src/filing/picker.rs:362
 msgid "Select mail from one account to tag it."
@@ -11825,9 +11821,8 @@ msgid "Proposed a new time"
 msgstr "Προτάθηκε νέα ώρα"
 
 #: client/src/invitation/answers.rs:202
-#, fuzzy
 msgid "This event has no time to move"
-msgstr "Αυτό το μήνυμα δεν έχει αποστολέα για απομνημόνευση."
+msgstr "Αυτό το συμβάν δεν έχει ώρα για μετακίνηση"
 
 #: client/src/invitation/answers.rs:243
 msgid "Nothing in this file can be added, since its events have no start time"
@@ -11964,9 +11959,8 @@ msgid "{name} proposed this time"
 msgstr "Ο/Η {name} πρότεινε αυτή την ώρα"
 
 #: client/src/invitation/card.rs:580
-#, fuzzy
 msgid "{name}: {said}"
-msgstr "{name}, {address}"
+msgstr "{name}: {said}"
 
 #: client/src/invitation/strip.rs:63
 msgid "Your morning"
@@ -13927,6 +13921,8 @@ msgstr ""
 msgid ""
 "Could not keep the key in the keychain ({reason}). It works until you quit."
 msgstr ""
+"Δεν ήταν δυνατή η φύλαξη του κλειδιού στην κλειδοθήκη ({reason}). Λειτουργεί "
+"μέχρι την έξοδό σας."
 
 #: client/src/preferences/ai/mcp.rs:49
 msgid "Starts when the assistant needs it"
@@ -14084,13 +14080,12 @@ msgid "{time}, {days}"
 msgstr "{time}, {days}"
 
 #: client/src/preferences/pane.rs:648
-#, fuzzy
 msgid "Menu Bar Icon"
-msgstr "Εικονίδιο στην επάνω γραμμή"
+msgstr "Εικονίδιο στη γραμμή μενού"
 
 #: client/src/preferences/pane.rs:649
 msgid "Shows unread mail and the next event"
-msgstr ""
+msgstr "Εμφανίζει τη μη αναγνωσμένη αλληλογραφία και το επόμενο συμβάν"
 
 #: client/src/preferences/protection.rs:45
 msgid ""
@@ -14119,9 +14114,8 @@ msgid "Holidays"
 msgstr "Γιορτές"
 
 #: client/src/preferences/search.rs:101
-#, fuzzy
 msgid "Start at Login"
-msgstr "Εκκίνηση στην περιοχή ειδοποιήσεων κατά τη σύνδεση"
+msgstr "Εκκίνηση κατά τη σύνδεση"
 
 #: client/src/preferences/search.rs:114
 msgid "Rules"
@@ -17239,18 +17233,16 @@ msgid "the plan would type something other than the address"
 msgstr "το σχέδιο θα πληκτρολογούσε κάτι διαφορετικό από τη διεύθυνση"
 
 #: client/src/update/mac_install.rs:101
-#, fuzzy
 msgid "This release has no app for this Mac."
-msgstr "Ο διακομιστής δεν έχει γραμματοκιβώτιο για αυτό."
+msgstr "Αυτή η έκδοση δεν έχει εφαρμογή για αυτό το Mac."
 
 #: client/src/update/mac_install.rs:106
-#, fuzzy
 msgid ""
 "Penguin Mail cannot change the folder it is in. Download the release from "
 "its page instead."
 msgstr ""
-"Το Penguin Mail δεν μπορεί να αλλάξει τη λίστα ημερολογίων ενός διακομιστή "
-"JMAP."
+"Το Penguin Mail δεν μπορεί να αλλάξει τον φάκελο στον οποίο βρίσκεται. "
+"Κατεβάστε την έκδοση από τη σελίδα της."
 
 #: client/src/update/mac_install.rs:299 client/src/update/mac_install.rs:829
 msgid "Could not reach GitHub. Check your connection and try again."
@@ -17267,11 +17259,8 @@ msgstr ""
 "ξανά."
 
 #: client/src/update/mac_install.rs:364
-#, fuzzy
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
-msgstr ""
-"Ο οργανισμός σας δεν επιτρέπει στο Penguin Mail να χρησιμοποιεί αυτό το "
-"ημερολόγιο."
+msgstr "Η λήψη δεν περιέχει Penguin Mail που να εκτελείται σε αυτό το Mac."
 
 #: client/src/update/mod.rs:138
 msgid "Penguin Mail {version} is up to date"
@@ -17330,11 +17319,13 @@ msgid ""
 "The update to {version} failed after it had changed how your mail is stored. "
 "Some of what it saved may not show until {version} is installed again."
 msgstr ""
+"Η ενημέρωση στην έκδοση {version} απέτυχε αφού είχε αλλάξει τον τρόπο "
+"αποθήκευσης της αλληλογραφίας σας. Κάποια από όσα αποθήκευσε ίσως να μην "
+"εμφανίζονται μέχρι να εγκατασταθεί ξανά η έκδοση {version}."
 
 #: client/src/update/mod.rs:270
-#, fuzzy
 msgid "Go Back to {version}"
-msgstr "Η ενημέρωση στην έκδοση {version} απέτυχε"
+msgstr "Επιστροφή στην έκδοση {version}"
 
 #: client/src/update/mod.rs:275
 msgid "Penguin Mail {version} is available"
@@ -17652,69 +17643,61 @@ msgid "Is flagged"
 msgstr "Έχει σημαία"
 
 #: ffi/src/calendar/spaces.rs:338
-#, fuzzy
 msgid "Go to Date…"
-msgstr "Μετάβαση σε ημερομηνία"
+msgstr "Μετάβαση σε ημερομηνία…"
 
 #: ffi/src/categories.rs:169
-#, fuzzy
 msgid "Allow Categorize Sender"
-msgstr "Κατηγοριοποίηση αποστολέα"
+msgstr "Να επιτρέπεται η κατηγοριοποίηση αποστολέα"
 
 #: ffi/src/commands.rs:200
 msgid "Make Text Bigger"
-msgstr ""
+msgstr "Μεγέθυνση κειμένου"
 
 #: ffi/src/commands.rs:201
 msgid "Make Text Smaller"
-msgstr ""
+msgstr "Σμίκρυνση κειμένου"
 
 #: ffi/src/commands.rs:202
-#, fuzzy
 msgid "Normal Text Size"
 msgstr "Κανονικό μέγεθος κειμένου"
 
 #: ffi/src/drafts.rs:57
-#, fuzzy
 msgid "This conversation has no draft."
-msgstr "Αυτή η συζήτηση"
+msgstr "Αυτή η συζήτηση δεν έχει πρόχειρο."
 
 #: ffi/src/settings/servers.rs:110
-#, fuzzy
 msgid "That account is gone."
-msgstr "Αυτός ο λογαριασμός δεν είναι συνδεδεμένος."
+msgstr "Αυτός ο λογαριασμός δεν υπάρχει πια."
 
 #: ffi/src/setup.rs:602
-#, fuzzy
 msgid "Session"
-msgstr "URL συνεδρίας"
+msgstr "Συνεδρία"
 
 #: ffi/src/templates.rs:152
-#, fuzzy
 msgid "That template is gone."
-msgstr "Το πρότυπο αποθηκεύτηκε"
+msgstr "Αυτό το πρότυπο δεν υπάρχει πια."
 
 #: ffi/src/update.rs:156
 msgid "Homebrew updates this copy"
-msgstr ""
+msgstr "Το Homebrew ενημερώνει αυτό το αντίγραφο"
 
 #: ffi/src/update.rs:213
-#, fuzzy
 msgid "The new version could not take over, so this one stays."
-msgstr "Ο διακομιστής δεν δέχτηκε τους κανόνες."
+msgstr "Η νέα έκδοση δεν μπόρεσε να αναλάβει, οπότε παραμένει αυτή."
 
 #: ffi/src/update.rs:305
-#, fuzzy
 msgid "Penguin Mail restarts once your mail is sent"
-msgstr "Η λίστα του Penguin Mail"
+msgstr "Το Penguin Mail θα επανεκκινηθεί μόλις σταλεί η αλληλογραφία σας"
 
 #: ffi/src/update.rs:308
 msgid "Finish or close the open form first, then restart"
 msgstr ""
+"Ολοκληρώστε ή κλείστε πρώτα την ανοιχτή φόρμα και μετά κάντε επανεκκίνηση"
 
 #: ffi/src/update.rs:367
 msgid "Click to see it and install it."
-msgstr ""
+msgstr "Κάντε κλικ για να τη δείτε και να την εγκαταστήσετε."
 
 #: macos/Sources/PenguinMailApp/MenuBar.swift:53
 msgid "Redo"
@@ -19123,6 +19106,9 @@ msgstr "Μετακίνηση σε {folder}"
 #~ "συμβάντα του ημερολογίου και τις επαφές σας. Δεν ρωτά τίποτα εκ των "
 #~ "προτέρων. Το φτάνουν μόνο προγράμματα που εκτελείτε εσείς και μόνο όσο το "
 #~ "Penguin Mail είναι ανοιχτό."
+
+#~ msgid "Could not read the file: {reason}"
+#~ msgstr "Δεν ήταν δυνατή η ανάγνωση του αρχείου: {reason}"
 
 #~ msgid "Contrast"
 #~ msgstr "Αντίθεση"

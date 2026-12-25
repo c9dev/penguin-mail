@@ -10076,18 +10076,16 @@ msgid_plural "Could not save {count} people to contacts in {account}"
 msgstr[0] "無法將 {count} 位聯絡人儲存至 {account} 的聯絡人"
 
 #: client/src/contacts/commands.rs:104
-#, fuzzy
 msgid "New Contact"
 msgstr "新增聯絡人"
 
 #: client/src/contacts/commands.rs:111
-#, fuzzy
 msgid "Edit Card"
-msgstr "編輯草稿"
+msgstr "編輯名片"
 
 #: client/src/contacts/commands.rs:155
 msgid "Find"
-msgstr ""
+msgstr "尋找"
 
 #: client/src/contacts/form.rs:170
 msgid "Enter a name or an email address."
@@ -10394,10 +10392,9 @@ msgid "Contacts are off for {account}."
 msgstr "已關閉 {account} 的聯絡人。"
 
 #: client/src/contacts/lists.rs:647
-#, fuzzy
 msgid "{count} contact selected"
 msgid_plural "{count} contacts selected"
-msgstr[0] "已選取 {count} 個"
+msgstr[0] "已選取 {count} 位聯絡人"
 
 #: client/src/contacts/lists.rs:668
 msgid "Turn Off Contacts?"
@@ -10841,9 +10838,8 @@ msgid "{label}, on this mail"
 msgstr "{label}，此郵件已套用"
 
 #: client/src/filing/picker.rs:66
-#, fuzzy
 msgid "{label}, on some of this mail"
-msgstr "{label}，此郵件已套用"
+msgstr "{label}，部分郵件已套用"
 
 #: client/src/filing/picker.rs:362
 msgid "Select mail from one account to tag it."
@@ -11165,9 +11161,8 @@ msgid "Proposed a new time"
 msgstr "已提議新時間"
 
 #: client/src/invitation/answers.rs:202
-#, fuzzy
 msgid "This event has no time to move"
-msgstr "此郵件沒有可記住的寄件者。"
+msgstr "此活動沒有可移動的時間"
 
 #: client/src/invitation/answers.rs:243
 msgid "Nothing in this file can be added, since its events have no start time"
@@ -11296,9 +11291,8 @@ msgid "{name} proposed this time"
 msgstr "{name} 提議了這個時間"
 
 #: client/src/invitation/card.rs:580
-#, fuzzy
 msgid "{name}: {said}"
-msgstr "{name}，{address}"
+msgstr "{name}：{said}"
 
 #: client/src/invitation/strip.rs:63
 msgid "Your morning"
@@ -13081,7 +13075,7 @@ msgstr "請輸入最多 80 個字元的語言名稱，可使用字母、空格�
 #: client/src/preferences/ai/connections.rs:193
 msgid ""
 "Could not keep the key in the keychain ({reason}). It works until you quit."
-msgstr ""
+msgstr "無法將金鑰儲存到鑰匙圈（{reason}）。在你結束之前仍可使用。"
 
 #: client/src/preferences/ai/mcp.rs:49
 msgid "Starts when the assistant needs it"
@@ -13235,13 +13229,12 @@ msgid "{time}, {days}"
 msgstr "{time}，{days}"
 
 #: client/src/preferences/pane.rs:648
-#, fuzzy
 msgid "Menu Bar Icon"
-msgstr "頂端列圖示"
+msgstr "選單列圖示"
 
 #: client/src/preferences/pane.rs:649
 msgid "Shows unread mail and the next event"
-msgstr ""
+msgstr "顯示未讀郵件和下一個活動"
 
 #: client/src/preferences/protection.rs:45
 msgid ""
@@ -13267,9 +13260,8 @@ msgid "Holidays"
 msgstr "節日"
 
 #: client/src/preferences/search.rs:101
-#, fuzzy
 msgid "Start at Login"
-msgstr "登入時在系統匣中啟動"
+msgstr "登入時啟動"
 
 #: client/src/preferences/search.rs:114
 msgid "Rules"
@@ -16215,16 +16207,14 @@ msgid "the plan would type something other than the address"
 msgstr "此計畫會輸入地址以外的內容"
 
 #: client/src/update/mac_install.rs:101
-#, fuzzy
 msgid "This release has no app for this Mac."
-msgstr "伺服器沒有可用於此操作的信箱。"
+msgstr "此發行版本沒有適用於這部 Mac 的應用程式。"
 
 #: client/src/update/mac_install.rs:106
-#, fuzzy
 msgid ""
 "Penguin Mail cannot change the folder it is in. Download the release from "
 "its page instead."
-msgstr "Penguin Mail 無法變更 JMAP 伺服器的行事曆清單。"
+msgstr "Penguin Mail 無法變更它所在的資料夾。請改從發行版本頁面下載。"
 
 #: client/src/update/mac_install.rs:299 client/src/update/mac_install.rs:829
 msgid "Could not reach GitHub. Check your connection and try again."
@@ -16237,9 +16227,8 @@ msgid "Could not save the update. Check that your disk has room and try again."
 msgstr "無法連線至 GitHub。請檢查網路連線後重試。"
 
 #: client/src/update/mac_install.rs:364
-#, fuzzy
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
-msgstr "所屬組織不允許 Penguin Mail 使用此行事曆。"
+msgstr "下載內容中沒有可在這部 Mac 上執行的 Penguin Mail。"
 
 #: client/src/update/mod.rs:138
 msgid "Penguin Mail {version} is up to date"
@@ -16298,11 +16287,12 @@ msgid ""
 "The update to {version} failed after it had changed how your mail is stored. "
 "Some of what it saved may not show until {version} is installed again."
 msgstr ""
+"更新至 {version} 失敗，在此之前它已變更郵件的儲存方式。在重新安裝 {version} "
+"之前，它儲存的部分內容可能不會顯示。"
 
 #: client/src/update/mod.rs:270
-#, fuzzy
 msgid "Go Back to {version}"
-msgstr "更新至 {version} 失敗"
+msgstr "退回至 {version}"
 
 #: client/src/update/mod.rs:275
 msgid "Penguin Mail {version} is available"
@@ -16602,69 +16592,60 @@ msgid "Is flagged"
 msgstr "有旗標"
 
 #: ffi/src/calendar/spaces.rs:338
-#, fuzzy
 msgid "Go to Date…"
-msgstr "跳至日期"
+msgstr "跳至日期…"
 
 #: ffi/src/categories.rs:169
-#, fuzzy
 msgid "Allow Categorize Sender"
-msgstr "將寄件者分類"
+msgstr "允許將寄件者分類"
 
 #: ffi/src/commands.rs:200
 msgid "Make Text Bigger"
-msgstr ""
+msgstr "放大文字"
 
 #: ffi/src/commands.rs:201
 msgid "Make Text Smaller"
-msgstr ""
+msgstr "縮小文字"
 
 #: ffi/src/commands.rs:202
-#, fuzzy
 msgid "Normal Text Size"
 msgstr "一般文字大小"
 
 #: ffi/src/drafts.rs:57
-#, fuzzy
 msgid "This conversation has no draft."
-msgstr "這個對話"
+msgstr "此對話沒有草稿。"
 
 #: ffi/src/settings/servers.rs:110
-#, fuzzy
 msgid "That account is gone."
-msgstr "此帳號尚未連線。"
+msgstr "該帳號已不存在。"
 
 #: ffi/src/setup.rs:602
-#, fuzzy
 msgid "Session"
-msgstr "工作階段網址"
+msgstr "工作階段"
 
 #: ffi/src/templates.rs:152
-#, fuzzy
 msgid "That template is gone."
-msgstr "已儲存範本"
+msgstr "該範本已不存在。"
 
 #: ffi/src/update.rs:156
 msgid "Homebrew updates this copy"
-msgstr ""
+msgstr "此副本由 Homebrew 更新"
 
 #: ffi/src/update.rs:213
-#, fuzzy
 msgid "The new version could not take over, so this one stays."
-msgstr "伺服器未接受這些規則。"
+msgstr "新版本無法接手，因此保留目前版本。"
 
 #: ffi/src/update.rs:305
-#, fuzzy
 msgid "Penguin Mail restarts once your mail is sent"
-msgstr "Penguin Mail 內建清單"
+msgstr "郵件傳送完畢後，Penguin Mail 將重新啟動"
 
 #: ffi/src/update.rs:308
 msgid "Finish or close the open form first, then restart"
-msgstr ""
+msgstr "請先完成或關閉開啟中的表單，然後重新啟動"
 
 #: ffi/src/update.rs:367
 msgid "Click to see it and install it."
-msgstr ""
+msgstr "點選即可查看並安裝。"
 
 #: macos/Sources/PenguinMailApp/MenuBar.swift:53
 msgid "Redo"
@@ -17916,6 +17897,9 @@ msgstr "移至 {folder}"
 #~ "允許此電腦上的 Claude Desktop、Claude Code 和其他 MCP 應用程式讀取、搜尋、"
 #~ "傳送、移動和刪除你的郵件，並變更行事曆事件和聯絡人。事前不會詢問。只有你執"
 #~ "行的程式才能存取，且僅在 Penguin Mail 開啟時有效。"
+
+#~ msgid "Could not read the file: {reason}"
+#~ msgstr "無法讀取檔案：{reason}"
 
 #~ msgid "Contrast"
 #~ msgstr "對比度"
