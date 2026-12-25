@@ -1060,13 +1060,15 @@ impl ConversationView {
     /// in front and shows its page. A conversation kept behind the Calendar
     /// space or a narrow window's list has its page unmapped.
     ///
-    /// The backdrop flag says so rather than `is-active`, which Windows
-    /// drops once the message's own native view takes the keyboard.
+    /// `is-active` alone would not do: Windows drops it once the message's
+    /// own native view takes the keyboard, with the window still in front.
     pub fn is_viewed(&self) -> bool {
-        self.page.is_mapped()
-            && self
-                .window()
-                .is_some_and(|window| !window.state_flags().contains(gtk::StateFlags::BACKDROP))
+        let in_front = |window: gtk::Window| {
+            let toplevel = window.surface().and_downcast::<gdk::Toplevel>();
+            window.is_active()
+                || toplevel.is_some_and(|t| t.state().contains(gdk::ToplevelState::FOCUSED))
+        };
+        self.page.is_mapped() && self.window().is_some_and(in_front)
     }
 
     /// Closes the window a detached conversation lives in. The main

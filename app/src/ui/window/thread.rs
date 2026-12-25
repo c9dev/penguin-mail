@@ -100,8 +100,11 @@ impl MainWindow {
                 glib::spawn_future_local(async move { run.seen().await });
             }
         });
-        let mapped = Rc::clone(&look);
+        let (mapped, active) = (Rc::clone(&look), Rc::clone(&look));
         view.page.connect_map(move |_| mapped());
+        window.connect_is_active_notify(move |_| active());
+        // A window that comes back in front with the message's native view
+        // holding the keyboard may only lose its backdrop.
         window.connect_state_flags_changed(move |_, before| {
             if before.contains(gtk::StateFlags::BACKDROP) {
                 look();

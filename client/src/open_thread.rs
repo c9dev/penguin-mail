@@ -677,6 +677,13 @@ impl OpenThread {
         self.open_arrivals(&fresh);
         self.restrict_images(&fresh);
         self.messages = fresh;
+        // Read elsewhere meanwhile: a mark kept past that would undo a
+        // later Mark as Unread.
+        let messages = &self.messages;
+        self.unseen.get_mut().retain(|target| {
+            let named = |m: &&MessageMeta| target.message_id.as_ref().is_none_or(|id| &m.id == id);
+            messages.iter().filter(named).any(MessageMeta::is_unread)
+        });
         !same || was_allowed != self.images_allowed
     }
 
@@ -870,9 +877,9 @@ pub(crate) fn test_meta(id: &str) -> MessageMeta {
 
 #[cfg(test)]
 mod tests {
-    use std::cell::RefCell;
     use super::{Answering, OpenThread};
-    use mailrs_domain::{Memberships, MessageBody, MessageMeta};
+    use mailrs_domain::{Memberships, MessageBody, MessageMeta, Target};
+    use std::cell::RefCell;
     use std::collections::{HashMap, HashSet};
 
     /// One message of a thread, read unless `unread`.
@@ -953,6 +960,23 @@ mod tests {
             drawn: super::page::Drawn::default(),
             unsubscribe_offered: Default::default(),
         }
+    }
+
+    #[test]
+    fn a_held_read_mark_goes_once_the_mail_is_read_elsewhere() {
+        let mut open = thread(vec![message("m1", true), message("m2", true)]);
+        let (whole, one) = (
+            Target::thread(1, "t1"),
+            Target {
+                message_id: Some("m1".into()),
+                ..Target::thread(1, "t1")
+            },
+        );
+        open.unseen = RefCell::new(vec![whole.clone(), one]);
+        open.replace_messages(vec![message("m1", false), message("m2", true)]);
+        assert_eq!(*open.unseen.borrow(), [whole]);
+        open.replace_messages(vec![message("m1", false), message("m2", false)]);
+        assert!(open.unseen.borrow().is_empty());
     }
 
     #[test]
