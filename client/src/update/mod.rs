@@ -2,6 +2,7 @@
 //! what it came to. Installing one is the app's own (`app/src/update/`).
 
 pub mod github;
+pub mod signature;
 pub mod version;
 
 use std::path::PathBuf;
