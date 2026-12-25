@@ -268,6 +268,7 @@ impl Effects for FakeEffects {
             pages: self.pages.borrow().clone(),
             after: self.after.borrow().clone(),
             later: None,
+            lands: None,
             submitted: RefCell::new(Vec::new()),
             typed: RefCell::new(Vec::new()),
             fail: None,
