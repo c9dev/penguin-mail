@@ -16,6 +16,7 @@ mod account_menu;
 mod accounts;
 mod actions;
 mod assistant;
+mod auto_reply;
 mod autosave;
 mod body;
 mod calendar;
@@ -47,6 +48,7 @@ mod pull;
 mod queued;
 mod recipients;
 mod relay;
+mod rules;
 mod seasonal;
 mod settings;
 mod setup;
@@ -81,6 +83,11 @@ pub use assistant::{
     AssistantState, AssistantWords, AttachmentChipData, BlockData, CardData, ItemData,
     ModelMenuData, ModelRowData, OnScreenData, OpenConversationData, RowData, SpanData,
     StarterData, StarterKind, ToolStateData, ToolSwitchData, TurnData, TurnMarkData, VerdictData,
+};
+#[cfg(feature = "fake")]
+pub use auto_reply::AutoReplyHold;
+pub use auto_reply::{
+    AutoReplyFields, AutoReplyHandle, AutoReplyInput, AutoReplyLoad, AutoReplySaved,
 };
 pub use autosave::{AutosaveState, CloseQuestionData};
 pub use body::{
@@ -192,6 +199,12 @@ pub use recipients::{
     SaveOfferData, SavedData,
 };
 pub use relay::{is_mcp_relay, run_mcp_relay};
+#[cfg(feature = "fake")]
+pub use rules::RulesHold;
+pub use rules::{
+    BannerData, RuleFormData, RuleFormInput, RuleFromData, RuleLabelData, RuleRowData, RuleSaved,
+    RuleSourceData, RulesHandle, RulesLoad, RulesPageData, RunCheck, RunOutcome, RunRowData,
+};
 pub use seasonal::{
     HolidayKind, HolidayTileData, HolidaysData, SeasonAccentData, SeasonClip, SeasonCornerData,
     SeasonData, SeasonFrame, SeasonGreetingData, SeasonMatrix, SeasonRect, SeasonScene,

@@ -156,6 +156,10 @@ pub(crate) struct Owned {
     pub(crate) setups: RefCell<HashMap<u64, Rc<crate::setup::OpenSetup>>>,
     /// The Settings windows Swift has open, by their handle's key.
     pub(crate) settings_open: RefCell<HashMap<u64, Rc<crate::settings::OpenSettings>>>,
+    /// The Automatic Reply sheets Swift has open, by their handle's key.
+    pub(crate) rules_open: RefCell<HashMap<u64, Rc<crate::rules::OpenRules>>>,
+    /// The Automatic Reply sheets Swift has open, by their handle's key.
+    pub(crate) auto_replies: RefCell<HashMap<u64, Rc<crate::auto_reply::OpenReply>>>,
     /// The label pickers Swift has open, by their handle's key.
     pub(crate) pickers: RefCell<HashMap<u64, Rc<crate::filing::OpenPicker>>>,
     /// The label sheets Swift has open, by their handle's key.
@@ -332,8 +336,10 @@ impl Owned {
             me: RefCell::default(),
             setups: RefCell::default(),
             settings_open: RefCell::default(),
+            auto_replies: RefCell::default(),
             pickers: RefCell::default(),
             smarts: RefCell::default(),
+            rules_open: RefCell::default(),
             pictures: Rc::new(Inline::new(Rc::clone(&core))),
             undos: Undos::default(),
             in_flight: Default::default(),
