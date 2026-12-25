@@ -41,6 +41,7 @@ mod menus;
 mod message_actions;
 mod message_menus;
 mod notify;
+mod organize;
 mod owner;
 mod protection;
 mod protection_settings;
@@ -188,6 +189,12 @@ pub use message_menus::{
     MessageMenuData, PageRequestData, PageScriptsData,
 };
 pub use notify::{NoticeButtonData, NoticeButtonKind, NoticeData, NoticeOutcome, Notifier};
+pub use organize::{
+    DropZone, FolderCheckKind, FolderLineData, FoldersPageData, ManageFoldersHandle, NameFormData,
+    OrganizeAnswer, OrganizeHandle, SubscriptionAnswer,
+};
+#[cfg(feature = "fake")]
+pub use organize::{ManageFoldersHold, OrganizeHold};
 #[cfg(feature = "fake")]
 pub use protection::KeysHold;
 pub use protection::{ProtectionData, ProtectionShield};

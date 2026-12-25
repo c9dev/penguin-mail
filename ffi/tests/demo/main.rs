@@ -43,6 +43,7 @@ mod message_actions;
 mod notices;
 mod notify;
 mod offline;
+mod organize;
 mod owners;
 mod protection;
 mod queued;
