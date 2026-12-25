@@ -731,7 +731,9 @@ pub fn set_kind(buffer: &gtk::TextBuffer, line: i32, kind: BlockKind) {
         let (mut from, mut to) = (start, text_at);
         buffer.delete(&mut from, &mut to);
     }
-    if let Some((start, end)) = line_bounds(buffer, line) {
+    if let Some((start, mut end)) = line_bounds(buffer, line) {
+        // Its line break too, which says what the line is once it is empty.
+        end.forward_char();
         for tag in BLOCKS {
             buffer.remove_tag_by_name(tag, &start, &end);
         }

@@ -2429,6 +2429,22 @@ pub(super) mod checks {
             }
             editor.let_go(pasted);
         }
+        // A line the writer took out of the list stays out once emptied.
+        let (_view, editor) = opened("- soup\n- salad\n- cake");
+        cursor_at(
+            &editor,
+            richbuffer::text_start(&editor.buffer, 1).offset() + 3,
+        );
+        assert!(editor.enter());
+        let from = richbuffer::text_start(&editor.buffer, 1).offset();
+        cursor_at(&editor, from);
+        assert!(editor.backspace());
+        let start = editor.buffer.iter_at_line(1).unwrap().offset();
+        select(&editor, start, start + 3);
+        editor.buffer.delete_selection(true, true);
+        editor.buffer.insert_interactive_at_cursor("y", true);
+        assert_eq!(richbuffer::kind_at(&editor.buffer, 1), BlockKind::Paragraph);
+        assert_eq!(richbuffer::text_start(&editor.buffer, 1).offset(), start);
         // Typed at the very start of an item, ahead of its bullet.
         let (_view, editor) = opened("- soup\n- salad");
         editor
