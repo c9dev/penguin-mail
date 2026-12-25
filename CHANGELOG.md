@@ -12,6 +12,10 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- Deleting or typing over a selection that runs from one item of a numbered list into the next no longer freezes the app, which lost the words you had not saved. In any list it no longer leaves a bullet or number in the middle of a line, and Undo brings everything back.
+- Words pasted or typed between two bullets or numbers of a list are part of the message you send. They showed on screen but were left out of it.
+- On a Mac, Command+Delete in the message you are writing deletes to the start of the line. It did nothing before.
+- Ctrl+Backspace at the start of a list item takes the item out of the list, as Backspace does. It deleted a word of the item above. On a Mac, Control+H does the same, and no longer leaves a bullet or number in the middle of a line.
 - A message no longer fails to open with "The server asked Penguin Mail to wait" when the server only asks for a second or two. Penguin Mail waits and asks again.
 - Add to Calendar for a file with several events adds all of them on an Outlook account, not only the first.
 - On a Mac, denying Penguin Mail a keychain item asks you to sign in again instead of retrying every few minutes.
