@@ -211,20 +211,20 @@ msgstr ""
 "  mailto:...     --compose mailto:...와 같음\n"
 "  FILE.ics       캘린더 파일을 열어 일정을 캘린더에 추가"
 
-#: app/src/main.rs:299
+#: app/src/main.rs:285
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: 알 수 없는 옵션 {option}"
 
-#: app/src/main.rs:327 app/src/main.rs:598 app/src/ui/about.rs:125
+#: app/src/main.rs:313 app/src/main.rs:584 app/src/ui/about.rs:125
 #: app/src/ui/window.rs:913
 msgid "Penguin Mail"
 msgstr "Penguin Mail"
 
-#: app/src/main.rs:583
+#: app/src/main.rs:569
 msgid "Penguin Mail Could Not Start"
 msgstr "Penguin Mail을 시작할 수 없습니다"
 
-#: app/src/main.rs:588
+#: app/src/main.rs:574
 msgid "Report a Problem"
 msgstr "문제 보고"
 
@@ -11630,9 +11630,8 @@ msgid "Certificates"
 msgstr "인증서"
 
 #: client/src/key_import.rs:245
-#, fuzzy
 msgid "Importing keys is turned off in the demo."
-msgstr "프로젝트에서 Drive가 꺼져 있습니다."
+msgstr "데모에서는 키 가져오기가 꺼져 있습니다."
 
 #: client/src/language_names.rs:48
 msgid "{language} ({country})"
@@ -13370,11 +13369,12 @@ msgid ""
 "Skill scripts run in a sandbox, which Penguin Mail cannot make on a Mac yet. "
 "A skill's instructions still work."
 msgstr ""
+"스킬 스크립트는 샌드박스에서 실행되는데, Penguin Mail은 아직 Mac에서 샌드박스"
+"를 만들 수 없습니다. 스킬의 지침은 그대로 작동합니다."
 
 #: client/src/preferences/ai/skills.rs:216
-#, fuzzy
 msgid "Could not make the skills folder: {reason}"
-msgstr "폴더를 만들 수 없습니다: {reason}"
+msgstr "스킬 폴더를 만들 수 없습니다: {reason}"
 
 #: client/src/preferences/ai/web.rs:77
 msgid "Brave Search API Key (Saved)"
@@ -13453,6 +13453,7 @@ msgid ""
 "Gmail's signature shows a picture from a file on this computer, so it was "
 "not imported"
 msgstr ""
+"Gmail 서명에 이 컴퓨터에 있는 파일의 그림이 들어 있어 가져오지 않았습니다"
 
 #: client/src/preferences/gmail_signature.rs:44
 msgid "Imported the signature from Gmail"
@@ -14999,9 +15000,8 @@ msgid "No Color"
 msgstr "색 없음"
 
 #: client/src/richtext/choices.rs:71
-#, fuzzy
 msgid "Underline"
-msgstr "밑줄(Ctrl+U)"
+msgstr "밑줄"
 
 #: client/src/richtext/choices.rs:72
 msgid "Alignment"
@@ -15457,35 +15457,35 @@ msgstr "실행 취소하기에는 늦었습니다. 이미 보내는 중입니다
 msgid "Could not undo: {reason}"
 msgstr "실행 취소할 수 없습니다: {reason}"
 
-#: client/src/sending.rs:620 client/src/sending.rs:672
+#: client/src/sending.rs:621 client/src/sending.rs:673
 msgid "Not encrypted, so not sent: {reason}"
 msgstr "암호화하지 못해 보내지 않았습니다: {reason}"
 
-#: client/src/sending.rs:673
+#: client/src/sending.rs:674
 msgid "Not signed, so not sent: {reason}"
 msgstr "서명하지 못해 보내지 않았습니다: {reason}"
 
-#: client/src/sending.rs:700
+#: client/src/sending.rs:701
 msgid "Waiting in the Outbox. It goes out as soon as it can."
 msgstr "보낼편지함에서 대기 중입니다. 보낼 수 있게 되면 발송합니다."
 
-#: client/src/sending.rs:787
+#: client/src/sending.rs:788
 msgid "Sent {message}"
 msgstr "{message} 보냄"
 
-#: client/src/sending.rs:800
+#: client/src/sending.rs:801
 msgid "Still in the Outbox: {message}"
 msgstr "아직 보낼편지함에 있음: {message}"
 
-#: client/src/sending.rs:846
+#: client/src/sending.rs:847
 msgid "Will send {when}"
 msgstr "{when}에 발송 예정"
 
-#: client/src/sending.rs:852
+#: client/src/sending.rs:853
 msgid "Not scheduled: {reason}"
 msgstr "예약하지 못했습니다: {reason}"
 
-#: client/src/sending.rs:994
+#: client/src/sending.rs:995
 msgid "your message"
 msgstr "내 메시지"
 
@@ -17560,7 +17560,7 @@ msgstr "서버에 메시지 보관 해제를 요청할 수 없습니다."
 #. ask the same question, so only a new sign-in helps.
 #: sync/src/passwords.rs:23
 msgid "The keychain would not give Penguin Mail this account’s password."
-msgstr ""
+msgstr "키체인이 Penguin Mail에 이 계정의 비밀번호를 제공하지 않았습니다."
 
 #: sync/src/passwords.rs:29
 msgid "The keyring refused: {reason}"
@@ -18546,3 +18546,11 @@ msgstr "{folder}(으)로 이동"
 
 #~ msgid "{date} ({year})"
 #~ msgstr "{date} ({year})"
+
+#, fuzzy
+#~ msgid "{calendar} in {account}"
+#~ msgstr "{calendar} ({account})"
+
+#, fuzzy
+#~ msgid "Looking…"
+#~ msgstr "조회 중…"

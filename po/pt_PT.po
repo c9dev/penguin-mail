@@ -221,20 +221,20 @@ msgstr ""
 "  FICHEIRO.ics   abre um ficheiro de calendário, para adicionar os seus "
 "eventos a um calendário"
 
-#: app/src/main.rs:299
+#: app/src/main.rs:285
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: opção desconhecida {option}"
 
-#: app/src/main.rs:327 app/src/main.rs:598 app/src/ui/about.rs:125
+#: app/src/main.rs:313 app/src/main.rs:584 app/src/ui/about.rs:125
 #: app/src/ui/window.rs:913
 msgid "Penguin Mail"
 msgstr "Penguin Mail"
 
-#: app/src/main.rs:583
+#: app/src/main.rs:569
 msgid "Penguin Mail Could Not Start"
 msgstr "O Penguin Mail não conseguiu arrancar"
 
-#: app/src/main.rs:588
+#: app/src/main.rs:574
 msgid "Report a Problem"
 msgstr "Comunicar um problema"
 
@@ -15895,35 +15895,35 @@ msgstr "Tarde de mais para anular. Já está a ser enviada."
 msgid "Could not undo: {reason}"
 msgstr "Não foi possível anular: {reason}"
 
-#: client/src/sending.rs:620 client/src/sending.rs:672
+#: client/src/sending.rs:621 client/src/sending.rs:673
 msgid "Not encrypted, so not sent: {reason}"
 msgstr "Não foi encriptada, por isso não foi enviada: {reason}"
 
-#: client/src/sending.rs:673
+#: client/src/sending.rs:674
 msgid "Not signed, so not sent: {reason}"
 msgstr "Não foi assinada, por isso não foi enviada: {reason}"
 
-#: client/src/sending.rs:700
+#: client/src/sending.rs:701
 msgid "Waiting in the Outbox. It goes out as soon as it can."
 msgstr "À espera na caixa de saída. Sai assim que for possível."
 
-#: client/src/sending.rs:787
+#: client/src/sending.rs:788
 msgid "Sent {message}"
 msgstr "{message} enviada"
 
-#: client/src/sending.rs:800
+#: client/src/sending.rs:801
 msgid "Still in the Outbox: {message}"
 msgstr "Continua na caixa de saída: {message}"
 
-#: client/src/sending.rs:846
+#: client/src/sending.rs:847
 msgid "Will send {when}"
 msgstr "Envia {when}"
 
-#: client/src/sending.rs:852
+#: client/src/sending.rs:853
 msgid "Not scheduled: {reason}"
 msgstr "Não agendada: {reason}"
 
-#: client/src/sending.rs:994
+#: client/src/sending.rs:995
 msgid "your message"
 msgstr "a sua mensagem"
 
@@ -18977,6 +18977,9 @@ msgstr "Mover para {folder}"
 #~ msgid "Dictionaries found: {languages}."
 #~ msgstr "Dicionários encontrados: {languages}."
 
+#~ msgid "Edit as Markdown"
+#~ msgstr "Editar como Markdown"
+
 #~ msgid ""
 #~ "Every control named for screen readers and reachable from the keyboard, "
 #~ "in American English, British English, French, German, Indonesian, "
@@ -19679,5 +19682,17 @@ msgstr "Mover para {folder}"
 #~ msgid "The certificate does not match"
 #~ msgstr "O certificado não corresponde"
 
+#, fuzzy
+#~ msgid "en"
+#~ msgstr "Abrir"
+
 #~ msgid "{date} ({year})"
 #~ msgstr "{date} ({year})"
+
+#, fuzzy
+#~ msgid "{calendar} in {account}"
+#~ msgstr "{calendar} ({account})"
+
+#, fuzzy
+#~ msgid "Looking…"
+#~ msgstr "A procurar…"

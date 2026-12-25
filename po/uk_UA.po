@@ -225,20 +225,20 @@ msgstr ""
 "  mailto:...     те саме, що --compose mailto:...\n"
 "  ФАЙЛ.ics       відкрити файл календаря, щоб додати його події до календаря"
 
-#: app/src/main.rs:299
+#: app/src/main.rs:285
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: невідомий параметр {option}"
 
-#: app/src/main.rs:327 app/src/main.rs:598 app/src/ui/about.rs:125
+#: app/src/main.rs:313 app/src/main.rs:584 app/src/ui/about.rs:125
 #: app/src/ui/window.rs:913
 msgid "Penguin Mail"
 msgstr "Penguin Mail"
 
-#: app/src/main.rs:583
+#: app/src/main.rs:569
 msgid "Penguin Mail Could Not Start"
 msgstr "Не вдалося запустити Penguin Mail"
 
-#: app/src/main.rs:588
+#: app/src/main.rs:574
 msgid "Report a Problem"
 msgstr "Повідомити про проблему"
 
@@ -12003,9 +12003,8 @@ msgid "Certificates"
 msgstr "Сертифікати"
 
 #: client/src/key_import.rs:245
-#, fuzzy
 msgid "Importing keys is turned off in the demo."
-msgstr "Drive вимкнено у вашому проєкті."
+msgstr "Імпорт ключів вимкнено в демонстраційному режимі."
 
 #: client/src/language_names.rs:48
 msgid "{language} ({country})"
@@ -13817,11 +13816,12 @@ msgid ""
 "Skill scripts run in a sandbox, which Penguin Mail cannot make on a Mac yet. "
 "A skill's instructions still work."
 msgstr ""
+"Скрипти навичок виконуються в пісочниці, яку Penguin Mail поки не може "
+"створити на Mac. Інструкції навички однаково працюють."
 
 #: client/src/preferences/ai/skills.rs:216
-#, fuzzy
 msgid "Could not make the skills folder: {reason}"
-msgstr "Не вдалося створити теку: {reason}"
+msgstr "Не вдалося створити теку навичок: {reason}"
 
 #: client/src/preferences/ai/web.rs:77
 msgid "Brave Search API Key (Saved)"
@@ -13900,6 +13900,8 @@ msgid ""
 "Gmail's signature shows a picture from a file on this computer, so it was "
 "not imported"
 msgstr ""
+"Підпис Gmail містить зображення з файлу на цьому комп'ютері, тому його не "
+"імпортовано"
 
 #: client/src/preferences/gmail_signature.rs:44
 msgid "Imported the signature from Gmail"
@@ -15548,9 +15550,8 @@ msgid "No Color"
 msgstr "Без кольору"
 
 #: client/src/richtext/choices.rs:71
-#, fuzzy
 msgid "Underline"
-msgstr "Підкреслений (Ctrl+U)"
+msgstr "Підкреслений"
 
 #: client/src/richtext/choices.rs:72
 msgid "Alignment"
@@ -16030,35 +16031,35 @@ msgstr "Скасувати вже пізно. Повідомлення вже н
 msgid "Could not undo: {reason}"
 msgstr "Не вдалося скасувати: {reason}"
 
-#: client/src/sending.rs:620 client/src/sending.rs:672
+#: client/src/sending.rs:621 client/src/sending.rs:673
 msgid "Not encrypted, so not sent: {reason}"
 msgstr "Не зашифровано, тому не надіслано: {reason}"
 
-#: client/src/sending.rs:673
+#: client/src/sending.rs:674
 msgid "Not signed, so not sent: {reason}"
 msgstr "Не підписано, тому не надіслано: {reason}"
 
-#: client/src/sending.rs:700
+#: client/src/sending.rs:701
 msgid "Waiting in the Outbox. It goes out as soon as it can."
 msgstr "Очікує у «Вихідних». Буде надіслано, щойно це стане можливим."
 
-#: client/src/sending.rs:787
+#: client/src/sending.rs:788
 msgid "Sent {message}"
 msgstr "Надіслано {message}"
 
-#: client/src/sending.rs:800
+#: client/src/sending.rs:801
 msgid "Still in the Outbox: {message}"
 msgstr "Досі у «Вихідних»: {message}"
 
-#: client/src/sending.rs:846
+#: client/src/sending.rs:847
 msgid "Will send {when}"
 msgstr "Буде надіслано {when}"
 
-#: client/src/sending.rs:852
+#: client/src/sending.rs:853
 msgid "Not scheduled: {reason}"
 msgstr "Не заплановано: {reason}"
 
-#: client/src/sending.rs:994
+#: client/src/sending.rs:995
 msgid "your message"
 msgstr "ваше повідомлення"
 
@@ -18213,7 +18214,7 @@ msgstr "Не вдалося попросити сервер відпустити
 #. ask the same question, so only a new sign-in helps.
 #: sync/src/passwords.rs:23
 msgid "The keychain would not give Penguin Mail this account’s password."
-msgstr ""
+msgstr "В'язка ключів не надала Penguin Mail пароль цього облікового запису."
 
 #: sync/src/passwords.rs:29
 msgid "The keyring refused: {reason}"
@@ -19224,3 +19225,11 @@ msgstr "Перемістити до {folder}"
 
 #~ msgid "{date} ({year})"
 #~ msgstr "{date} ({year})"
+
+#, fuzzy
+#~ msgid "{calendar} in {account}"
+#~ msgstr "{calendar} ({account})"
+
+#, fuzzy
+#~ msgid "Looking…"
+#~ msgstr "Пошук…"

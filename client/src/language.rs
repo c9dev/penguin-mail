@@ -152,8 +152,8 @@ pub fn bind(chosen: &str) {
         // two go in there as well.
         #[cfg(windows)]
         {
-            crate::putenv(DESKTOP_LANGUAGE, &settled.desktop);
-            crate::putenv("LANGUAGE", settled.language.as_deref().unwrap_or_default());
+            crate::exe::putenv(DESKTOP_LANGUAGE, &settled.desktop);
+            crate::exe::putenv("LANGUAGE", settled.language.as_deref().unwrap_or_default());
         }
         // Windows has no LC_MESSAGES and its setlocale numbers differ
         // from glibc's, so the calls below stay on Unix; libintl reads
