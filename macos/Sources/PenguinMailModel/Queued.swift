@@ -50,9 +50,20 @@ extension MainModel {
         }
     }
 
-    /// Delete: nothing goes out and nothing is kept.
-    public func dropQueued() async {
-        let (keys, shown) = (queuedKeys, conversation.key)
+    /// Delete in a list of messages still to go out: `keys` are called off as
+    /// the card's own buttons would.
+    func callOff(_ kind: CallOffKind, _ keys: [ThreadKey]) async {
+        switch kind {
+        case .queued: await dropQueued(keys)
+        case .scheduled: await cancelScheduled(keys)
+        }
+    }
+
+    /// Delete: nothing goes out and nothing is kept. `named` is the mail to
+    /// delete, or none for what the card's button acts on.
+    public func dropQueued(_ named: [ThreadKey]? = nil) async {
+        let keys = named ?? queuedKeys
+        let shown = conversation.key.flatMap { keys.contains($0) ? $0 : nil }
         guard !keys.isEmpty else { return }
         do {
             let line = try await mail.dropQueued(keys: keys)
@@ -66,9 +77,11 @@ extension MainModel {
     }
 
     /// Cancel Send: each message ends up in the server's Drafts; one the
-    /// server could not take opens in a composer.
-    public func cancelScheduled() async {
-        let (keys, shown) = (queuedKeys, conversation.key)
+    /// server could not take opens in a composer. `named` is as for
+    /// `dropQueued`.
+    public func cancelScheduled(_ named: [ThreadKey]? = nil) async {
+        let keys = named ?? queuedKeys
+        let shown = conversation.key.flatMap { keys.contains($0) ? $0 : nil }
         guard !keys.isEmpty else { return }
         do {
             let done = try await mail.cancelScheduled(keys: keys)
@@ -89,6 +102,6 @@ extension MainModel {
     private func queuedChanged(_ shown: ThreadKey?) async {
         reload()
         await refreshSidebar()
-        conversation.queuedLeft(shown)
+        if let shown { conversation.queuedLeft(shown) }
     }
 }

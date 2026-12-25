@@ -374,7 +374,7 @@ struct CardsTests {
         let conversation = model.conversation
         let outcome = ActOutcome(
             toast: "Reminder set for Wednesday 9:00", undo: 5, moveOn: true, next: nil,
-            question: nil, grant: nil)
+            question: nil, grant: nil, callOff: nil)
         conversation.carder = { _, _ in .acted(outcome: outcome) }
         var acted: [ActOutcome] = []
         conversation.acted = { acted.append($0) }

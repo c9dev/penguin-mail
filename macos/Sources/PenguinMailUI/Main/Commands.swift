@@ -140,6 +140,8 @@ enum RowMenu: Hashable {
             case .trash:
                 // In a Trash Delete is Delete Forever, which has its own entry.
                 if !model.commands.states.isEmpty && !model.commands.isOn(.trash) { return nil }
+                // In Follow Up Delete is Dismiss Follow-Up, which has one too.
+                if model.commands.isOn(.dismissFollowUp) { return nil }
                 return model.commands.title(.trash, or: fallback)
             case .junk:
                 return model.commands.title(.junk, or: fallback)

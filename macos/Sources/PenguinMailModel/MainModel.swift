@@ -1134,6 +1134,7 @@ public final class MainModel {
         // The closure itself, not this model: a message window outlives
         // the main window, and its replies still need somewhere to go.
         window.compose = compose
+        window.reopen = reopen
         window.current = { [weak self] in self?.rows.first { $0.key == key } }
         // Summarize and Explain ask about this window's conversation, in
         // the chat the person has, which comes forward.
@@ -1282,6 +1283,7 @@ public final class MainModel {
             // The window closed while Rust worked: the action stands, and
             // there is no screen left to tell.
             guard !closed else { return }
+            if let kind = outcome.callOff { return await callOff(kind, targets) }
             if let text = outcome.toast { toast = text }
             undoToken = outcome.undo
             rememberAnswer = false

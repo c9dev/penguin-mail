@@ -104,6 +104,58 @@ struct QueuedTests {
         #expect(model.toast?.isEmpty == false, "Rust's line is said")
     }
 
+    /// The Delete key and the trash button, as a person presses them.
+    static let backspace = KeyPressData(
+        keyCode: 51, characters: "\u{7f}", command: false, shift: false, option: false, control: false)
+
+    @Test func backspaceInTheOutboxDeletesTheMessage() async throws {
+        let (model, mail) = try await opened(.outbox)
+        defer { model.stop(); mail.close() }
+        try await showFirst(model)
+        let gone = try #require(model.rows.first?.key)
+        try await until("the words") { model.menuTitle(.trash, or: "") == tr("Delete from Outbox") }
+        #expect(model.letter(Self.backspace, typing: false))
+        try await until("Rust's line") { model.toast == tr("Deleted. It will not be sent.") }
+        #expect(model.question == nil, "the GTK app does not ask here")
+        try await until("the row to go") { !model.rows.contains { $0.key == gone } }
+        try await until("the card to go") { model.conversation.queued == nil }
+    }
+
+    @Test func backspaceInSendLaterCancelsTheSend() async throws {
+        let (model, mail) = try await opened(.scheduled)
+        defer { model.stop(); mail.close() }
+        try await showFirst(model)
+        let gone = try #require(model.rows.first?.key)
+        try await until("the words") { model.menuTitle(.trash, or: "") == tr("Cancel Send") }
+        #expect(model.letter(Self.backspace, typing: false))
+        try await until("Rust's line") { model.toast?.isEmpty == false }
+        try await until("the row to go") { !model.rows.contains { $0.key == gone } }
+    }
+
+    /// The row menu acts on the row clicked, not on the one shown.
+    @Test func deleteFromARowsMenuTakesThatRow() async throws {
+        let (model, mail) = try await opened(.outbox)
+        defer { model.stop(); mail.close() }
+        let clicked = try #require(model.rows.first?.key)
+        #expect(model.selection == nil)
+        await MainAction.trash.run(model, on: clicked)
+        #expect(model.toast == tr("Deleted. It will not be sent."), "\(model.toast ?? "")")
+        try await until("the row to go") { !model.rows.contains { $0.key == clicked } }
+    }
+
+    @Test func deleteInAMessageWindowCallsTheMessageOffAndCloses() async throws {
+        let (model, mail) = try await opened(.outbox)
+        defer { model.stop(); mail.close() }
+        let key = try #require(model.rows.first?.key)
+        let window = model.messageModel(for: key)
+        var closed = false
+        window.closeWindow = { closed = true }
+        await window.perform(.trash)
+        #expect(closed)
+        #expect(model.toast == tr("Deleted. It will not be sent."), "\(model.toast ?? "")")
+        try await until("the row to go") { !model.rows.contains { $0.key == key } }
+    }
+
     @Test func aMessageThatLeftTakesOnlyItsOwnCard() async throws {
         let (model, mail) = try await opened(.outbox)
         defer { model.stop(); mail.close() }

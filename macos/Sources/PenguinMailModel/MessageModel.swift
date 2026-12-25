@@ -29,6 +29,9 @@ public final class MessageModel {
 
     /// Where a draft goes once Rust has made one.
     public var compose: (DraftData) -> Void = { _ in }
+    /// Opens a draft that is the only copy of its message, with changes to
+    /// save, as the main window's `reopen` does.
+    @ObservationIgnored var reopen: (DraftData) -> Void = { _ in }
     /// The words of Summarize and Explain, which the assistant knows, and
     /// the way to ask it about this window's conversation.
     @ObservationIgnored public var analysisTitle: (AnalysisKind) -> String? = { _ in nil }
@@ -117,6 +120,7 @@ public final class MessageModel {
                 question = asked
                 return
             }
+            if let kind = outcome.callOff { return try await callOff(kind) }
             settle(outcome)
             // One conversation's flag only turns over.
             if command == .toggleFlag { flaggedHere = !wasFlagged }
@@ -125,6 +129,22 @@ public final class MessageModel {
         } catch {
             toast = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription
         }
+    }
+
+    /// Delete on a message still to go out: it is called off, and the window
+    /// closes on it.
+    private func callOff(_ kind: CallOffKind) async throws {
+        let line: String?
+        switch kind {
+        case .queued: line = try await mail.dropQueued(keys: [key])
+        case .scheduled:
+            let done = try await mail.cancelScheduled(keys: [key])
+            // One the server could not take is in `reopen` and nowhere else.
+            for draft in done.reopen { reopen(draft) }
+            line = done.lines.last
+        }
+        handOff(line, nil)
+        closeWindow()
     }
 
     /// What an action came to: the window closes after one that took the

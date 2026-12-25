@@ -155,6 +155,19 @@ pub struct ActOutcome {
     /// The account has not granted what the command needs: what Grant
     /// Access does for it.
     pub grant: Option<GrantData>,
+    /// Delete was pressed where the list holds messages still to go out:
+    /// nothing has happened yet, and Swift calls them off with
+    /// `drop_queued` or `cancel_scheduled`, as the card's buttons do.
+    pub call_off: Option<CallOffKind>,
+}
+
+/// What Delete calls off in a list of messages still to go out.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum CallOffKind {
+    /// A Send Later message, which goes back to Drafts.
+    Scheduled,
+    /// A message waiting in the Outbox, which is deleted.
+    Queued,
 }
 
 /// A question before a step nothing brings back.
@@ -314,7 +327,7 @@ async fn commands(
         state(
             Trash,
             any && gate("trash") && !in_trash,
-            words.trash.clone(),
+            press::trash_words(&mailbox).map_or(words.trash, |(word, _)| word),
         ),
         state(Junk, any, words.junk),
         state(ToggleFlag, any, words.flag),
@@ -944,11 +957,18 @@ impl PressEffects for Acting {
         }));
     }
 
-    // Neither runs for the commands Swift can give: `act` refuses Delete
-    // Forever, and no mailbox Swift can name holds queued mail.
+    // Never runs for the commands Swift can give: `act` refuses Delete
+    // Forever.
     fn erase(&self, _targets: Vec<Target>) {}
 
-    fn cancel(&self, _cancel: Cancel, _targets: Vec<Target>) {}
+    fn cancel(&self, cancel: Cancel, _targets: Vec<Target>) {
+        self.outcome.borrow_mut().call_off = match cancel {
+            Cancel::Scheduled => Some(CallOffKind::Scheduled),
+            Cancel::Queued => Some(CallOffKind::Queued),
+            // The plan runs these two as mail actions.
+            Cancel::Reminder | Cancel::FollowUp => None,
+        };
+    }
 
     fn toast(&self, text: String) {
         self.outcome.borrow_mut().toast = Some(text);

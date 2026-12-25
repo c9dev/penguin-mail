@@ -55,6 +55,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - In the Mac app, a banner over All Inboxes says how many sent messages have had no reply, with Review to see them and a button that hides it until the next launch.
 - The Mac app now says what the Linux app says on its own: that archiving made an Archive folder on the server, that Gmail is holding an action up, that a server refused a rule that waited (and asks before such a rule replaces your own server rules), and that your preferences could not be read. Changing the language offers a Restart button.
 - In the Mac app's Settings > AI, a model that is only another name for a model, such as a "latest" name, carries an "alias" mark, as in the Linux app.
+- In the Mac app, Backspace and the trash button work in Outbox and Send Later: they delete the waiting message or cancel its send, as in the Linux app.
 - In the Mac app, picking a conversation in a long mailbox no longer stalls the window, and a long conversation shows sooner.
 - In the Mac app, each account in the sidebar has a dot in its color, and its mail in All Inboxes carries a short bar in the same color before the sender, as in the Linux app, instead of a second round dot that looked like an unread mark. Point at the bar to see whose account it is.
 

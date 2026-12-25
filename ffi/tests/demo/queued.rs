@@ -6,8 +6,8 @@ use std::sync::Arc;
 use crate::common::list::Shown;
 use crate::common::{BOTH, Running, demo_lock};
 use mailrs_ffi::{
-    ArticlePatch, AttachmentRow, ImageOffer, MailboxKey, QueuedButtonKind, ThemeKind, ThreadHandle,
-    ThreadKey, ThreadSink,
+    ArticlePatch, AttachmentRow, CallOffKind, CommandId, ImageOffer, MailCommand, MailboxKey,
+    QueuedButtonKind, ThemeKind, ThreadHandle, ThreadKey, ThreadSink,
 };
 
 struct Quiet;
@@ -121,6 +121,38 @@ fn deleting_a_queued_message_says_it_will_not_be_sent() {
             .wait(30, async move { mail.drop_queued(keys).await })
             .expect("a line");
         assert_eq!(line, "Deleted. It will not be sent.", "{mode:?}");
+    }
+}
+
+/// Delete in these two lists takes nothing to the Trash. Rust names what it
+/// calls off and leaves the message alone until Swift asks for it, since a
+/// message the server cannot take back has to open in a composer.
+#[test]
+fn delete_in_the_outbox_and_send_later_calls_the_message_off() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        for (from, kind, title) in [
+            (MailboxKey::Outbox, CallOffKind::Queued, "Delete from Outbox"),
+            (MailboxKey::Scheduled, CallOffKind::Scheduled, "Cancel Send"),
+        ] {
+            let waiting = rows(&mut running, from.clone());
+            let keys = vec![waiting[0].clone()];
+            let (mail, picked, at) = (Arc::clone(&running.mail), keys.clone(), from.clone());
+            let states = running
+                .wait(30, async move { mail.commands(picked, at).await })
+                .unwrap();
+            let trash = states.iter().find(|s| s.id == CommandId::Trash).unwrap();
+            assert!(trash.on, "{mode:?}: {from:?}");
+            assert_eq!(trash.title, title, "{mode:?}");
+            let (mail, at) = (Arc::clone(&running.mail), from.clone());
+            let outcome = running
+                .wait(30, async move { mail.act(MailCommand::Trash, keys, at).await })
+                .unwrap();
+            assert_eq!(outcome.call_off, Some(kind), "{mode:?}");
+            assert_eq!(outcome.question, None, "{mode:?}: GTK asks nothing here");
+            assert_eq!(rows(&mut running, from), waiting, "{mode:?}: still waiting");
+        }
     }
 }
 
