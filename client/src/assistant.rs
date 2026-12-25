@@ -45,6 +45,36 @@ fn keys() -> KeyringTokenStore {
 /// Keys read from the keyring, so the GTK thread never waits on it.
 static CACHE: Mutex<Option<HashMap<String, String>>> = Mutex::new(None);
 
+/// Set by a test that saves keys, so nothing reaches the person's own
+/// keyring: a save then changes the cache and no more.
+#[cfg(any(test, feature = "fake"))]
+static MEMORY_ONLY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Set by a test that wants the keyring to refuse a write.
+#[cfg(any(test, feature = "fake"))]
+static REFUSE_WRITES: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Makes every key write fail (or work again), for tests of the line that
+/// says a key was not kept.
+#[cfg(any(test, feature = "fake"))]
+pub fn refuse_key_writes(refuse: bool) {
+    REFUSE_WRITES.store(refuse, std::sync::atomic::Ordering::SeqCst);
+}
+
+/// Keeps every key this process saves in memory from now on, for tests.
+#[cfg(any(test, feature = "fake"))]
+pub fn keep_keys_in_memory() {
+    MEMORY_ONLY.store(true, std::sync::atomic::Ordering::SeqCst);
+}
+
+/// Forgets every key the cache holds, for tests that save some.
+#[cfg(any(test, feature = "fake"))]
+pub fn forget_keys() {
+    *CACHE
+        .lock()
+        .expect("the key cache lock is never poisoned") = Some(HashMap::new());
+}
+
 /// Reads every key from the keyring on a background thread. Call once at
 /// startup; until it finishes, no key is known.
 pub fn preload_keys() {
@@ -77,17 +107,6 @@ pub fn load_key(name: &str) -> Option<String> {
         .and_then(|keys| keys.get(name).cloned())
 }
 
-/// Set by a test that saves keys, so nothing reaches the person's own
-/// keyring: a save then changes the cache and no more.
-#[cfg(test)]
-static MEMORY_ONLY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-
-/// Keeps every key this process saves in memory from now on.
-#[cfg(test)]
-pub(crate) fn keep_keys_in_memory() {
-    MEMORY_ONLY.store(true, std::sync::atomic::Ordering::SeqCst);
-}
-
 /// A stored key, read from the keyring itself when the startup preload did
 /// not cover it, as for an MCP server's token. It can wait on the keyring,
 /// so it belongs off the GTK thread.
@@ -95,7 +114,8 @@ pub fn read_key(name: &str) -> Option<String> {
     if let Some(key) = load_key(name) {
         return Some(key);
     }
-    #[cfg(test)]
+    // A test that keeps its keys in memory has no keyring to ask.
+    #[cfg(any(test, feature = "fake"))]
     if MEMORY_ONLY.load(std::sync::atomic::Ordering::SeqCst) {
         return None;
     }
@@ -126,7 +146,7 @@ pub fn move_key(from: &str, to: &str) {
         if newer {
             return save_key(&from, "");
         }
-        #[cfg(test)]
+        #[cfg(any(test, feature = "fake"))]
         if MEMORY_ONLY.load(std::sync::atomic::Ordering::SeqCst) {
             return save_key(&from, "");
         }
@@ -135,41 +155,65 @@ pub fn move_key(from: &str, to: &str) {
             Err(err) => tracing::warn!(error = %err, "could not move the assistant's API key"),
         }
     };
-    #[cfg(test)]
+    #[cfg(any(test, feature = "fake"))]
     if MEMORY_ONLY.load(std::sync::atomic::Ordering::SeqCst) {
         return carry();
     }
     std::thread::spawn(carry);
 }
 
+/// Puts a key in the cache, or takes it out when empty.
+fn remember_key(name: &str, key: &str) {
+    let mut cache = CACHE.lock().expect("the key cache lock is never poisoned");
+    let keys = cache.get_or_insert_with(HashMap::new);
+    if key.is_empty() {
+        keys.remove(name);
+    } else {
+        keys.insert(name.to_string(), key.to_string());
+    }
+}
+
+/// Writes a key to the keyring, or deletes it when empty, and says why a
+/// refusal was one. A test that keeps keys in memory never reaches it.
+fn write_keyring(name: &str, key: &str) -> Result<(), String> {
+    #[cfg(any(test, feature = "fake"))]
+    {
+        if REFUSE_WRITES.load(std::sync::atomic::Ordering::SeqCst) {
+            return Err("the keychain refused".to_string());
+        }
+        if MEMORY_ONLY.load(std::sync::atomic::Ordering::SeqCst) {
+            return Ok(());
+        }
+    }
+    let store = keys();
+    let result = if key.is_empty() {
+        store.delete(name)
+    } else {
+        store.save(name, key)
+    };
+    result.map_err(|err| err.to_string())
+}
+
 /// Stores an API key, or removes it when empty. The keyring write happens
 /// in the background.
 pub fn save_key(name: &str, key: &str) {
     let (name, key) = (name.to_string(), key.trim().to_string());
-    {
-        let mut cache = CACHE.lock().expect("the key cache lock is never poisoned");
-        let keys = cache.get_or_insert_with(HashMap::new);
-        if key.is_empty() {
-            keys.remove(&name);
-        } else {
-            keys.insert(name.clone(), key.clone());
-        }
-    }
-    #[cfg(test)]
-    if MEMORY_ONLY.load(std::sync::atomic::Ordering::SeqCst) {
-        return;
-    }
+    remember_key(&name, &key);
     std::thread::spawn(move || {
-        let store = keys();
-        let result = if key.is_empty() {
-            store.delete(&name)
-        } else {
-            store.save(&name, &key)
-        };
-        if let Err(err) = result {
+        if let Err(err) = write_keyring(&name, &key) {
             tracing::warn!(error = %err, "could not store the assistant's API key");
         }
     });
+}
+
+/// Stores an API key as `save_key` does, but waits for the keyring and
+/// says when it refused. The key still works until the app quits, since the
+/// cache holds it. It can wait on the keyring, so it belongs off the thread
+/// that draws.
+pub fn store_key(name: &str, key: &str) -> Result<(), String> {
+    let key = key.trim();
+    remember_key(name, key);
+    write_keyring(name, key)
 }
 
 /// The model a feature runs on, with keys from the keyring. This is the one

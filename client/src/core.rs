@@ -148,6 +148,10 @@ pub struct Core {
     /// The person's own gpg, found once at startup. With none, every
     /// OpenPGP control stays out of the window rather than failing later.
     pgp: Option<Pgp>,
+    /// What a test says the engines hold, in place of the person's own gpg
+    /// and gpgsm. While it is set it is the whole truth about both.
+    #[cfg(any(test, feature = "fake"))]
+    fake_keys: RefCell<Option<crate::protection::FakeKeys>>,
     /// Their gpgsm, found the same way, for the S/MIME half of the same
     /// controls.
     smime: Option<Smime>,
@@ -217,20 +221,24 @@ impl Drop for InFlight {
 }
 
 impl Core {
-    /// The in-memory Gmail behind a demo Gmail account, for tests that
-    /// check what went out.
-    #[cfg(test)]
-    pub(crate) fn demo_gmail(
-        &self,
-        account_id: AccountId,
-    ) -> Option<Arc<mailrs_sync::fake::FakeGmail>> {
-        self.demo_mail.as_ref()?.gmail(account_id)
-    }
-
     /// The demo's own folder, where its settings belong too. None outside
     /// the demo.
     pub fn demo_folder(&self) -> Option<&Path> {
         self.demo_folder.as_ref().map(|folder| folder.path())
+    }
+
+    /// The in-memory Gmail behind a demo Gmail account, for tests that
+    /// check what went out, this crate's and other crates'.
+    #[cfg(any(test, feature = "fake"))]
+    pub fn demo_gmail(&self, account_id: AccountId) -> Option<Arc<mailrs_sync::fake::FakeGmail>> {
+        self.demo_mail.as_ref()?.gmail(account_id)
+    }
+
+    /// The in-memory IMAP server behind a demo IMAP account, for tests
+    /// that deliver mail to it.
+    #[cfg(any(test, feature = "fake"))]
+    pub fn demo_imap(&self, account_id: AccountId) -> Option<Arc<mailrs_sync::fake::FakeImap>> {
+        self.demo_mail.as_ref()?.imap(account_id)
     }
 
     /// Opens the store and starts syncing every account.
@@ -366,6 +374,8 @@ impl Core {
             rules,
             config: RefCell::new(config),
             pgp: found(|| Pgp::find().ok()),
+            #[cfg(any(test, feature = "fake"))]
+            fake_keys: RefCell::default(),
             smime: found(|| Smime::find().ok()),
             verdicts: RefCell::default(),
             misses: RefCell::new(misses),
@@ -384,7 +394,11 @@ impl Core {
             started_tx,
             started,
             in_flight: Arc::new(AtomicUsize::new(0)),
-            network: Cell::new(true),
+            network: Cell::new(
+                !demo
+                    || demo_network_start(std::env::var("MAILRS_DEMO_NETWORK").ok().as_deref())
+                        .unwrap_or(true),
+            ),
             window_open: Cell::new(false),
             _sync_lock: sync_lock,
             demo_folder,
@@ -711,7 +725,25 @@ impl Core {
     /// Whether this computer has a gpg to run. Without one the window
     /// offers nothing about OpenPGP.
     pub fn has_gpg(&self) -> bool {
+        #[cfg(any(test, feature = "fake"))]
+        if let Some(fake) = self.fake_keys.borrow().as_ref() {
+            return fake.pgp.is_some();
+        }
         self.pgp.is_some()
+    }
+
+    /// Has this core answer for the engines from `keys` instead of running
+    /// gpg and gpgsm, so a test reads nobody's own keyring. None goes back
+    /// to the real ones.
+    #[cfg(any(test, feature = "fake"))]
+    pub fn fake_the_engines(&self, keys: Option<crate::protection::FakeKeys>) {
+        *self.fake_keys.borrow_mut() = keys;
+    }
+
+    /// What a test says the engines hold, if it said.
+    #[cfg(any(test, feature = "fake"))]
+    pub fn faked_keys(&self) -> Option<crate::protection::FakeKeys> {
+        self.fake_keys.borrow().clone()
     }
 
     /// Runs one call against the person's gpg and waits for it from the
@@ -751,6 +783,10 @@ impl Core {
     /// Whether this computer has a gpgsm to run. Without one the window
     /// offers nothing about S/MIME.
     pub fn has_gpgsm(&self) -> bool {
+        #[cfg(any(test, feature = "fake"))]
+        if let Some(fake) = self.fake_keys.borrow().as_ref() {
+            return fake.smime.is_some();
+        }
         self.smime.is_some()
     }
 
@@ -877,6 +913,13 @@ impl Core {
     /// threads a change event named. See `mailrs_sync::Mailboxes`.
     pub fn lists(&self) -> Arc<Lists> {
         Arc::clone(&self.lists)
+    }
+
+    /// Puts `event` on the engine's channel as sync would, for other
+    /// crates' tests of what a window makes of it.
+    #[cfg(feature = "fake")]
+    pub fn tell_for_tests(&self, event: ChangeEvent) {
+        let _ = self.events_tx.try_send(event);
     }
 
     /// The Gmail settings of every account: automatic replies, rules,
@@ -1077,9 +1120,12 @@ impl Core {
 
     /// Tells sync whether the computer has a network, so the accounts wait
     /// while it is gone and check for mail as soon as it returns. The
-    /// demo's accounts read a sample mailbox and ignore the network.
+    /// demo's accounts read a sample mailbox and ignore the network, unless
+    /// `MAILRS_DEMO_NETWORK` says to follow it.
     pub fn set_network(&self, available: bool) {
-        if self.demo {
+        if self.demo
+            && demo_network_start(std::env::var("MAILRS_DEMO_NETWORK").ok().as_deref()).is_none()
+        {
             return;
         }
         self.network.set(available);
@@ -1827,8 +1873,34 @@ impl Core {
             Arc::clone(&self.engine),
         );
         let connector = self.connector();
+        let demo = self.demo;
         self.call(async move {
-            let Some((_, user, password)) = dav_login(&db, &secrets, &account).await? else {
+            // The demo's accounts keep no password a server could take, and
+            // its typed servers answer from a stand-in, never the network.
+            let own = match demo {
+                true => dav_login(&db, &secrets, &account).await.ok().flatten(),
+                false => dav_login(&db, &secrets, &account).await?,
+            };
+            if demo {
+                let (user, password) = own
+                    .map(|(_, user, password)| (user, password))
+                    .unwrap_or_else(|| ("demo".into(), "demo".into()));
+                finding::use_typed_login(
+                    &mailrs_sync::fake::probe::DemoProbe,
+                    &db,
+                    Arc::clone(&secrets.passwords),
+                    account.id,
+                    kind,
+                    &url,
+                    (user.as_str(), password.as_str()),
+                    (login.0.as_str(), login.1.as_str()),
+                )
+                .await?;
+                // The demo's sync runs on fakes that no typed address
+                // changes, so there is nothing to start again.
+                return Ok(());
+            }
+            let Some((_, user, password)) = own else {
                 bail!(gettext(
                     "This account keeps no password a calendar or contacts server takes."
                 ));
@@ -1854,9 +1926,15 @@ impl Core {
     pub async fn drop_server(&self, account: Account, kind: ServiceKind) -> Result<()> {
         let (db, engine) = (self.db.clone(), Arc::clone(&self.engine));
         let connector = self.connector();
+        let demo = self.demo;
         self.call(async move {
             db.write(move |c| mailrs_store::services::remove(c, account.id, kind))
                 .await?;
+            // The demo's sync runs on fakes, so there is nothing to start
+            // again, and its accounts keep no password to start with.
+            if demo {
+                return Ok(());
+            }
             restart_services(&connector, engine, &account).await
         })
         .await
@@ -2538,6 +2616,14 @@ pub fn logo_dir(demo_folder: Option<&std::path::Path>) -> PathBuf {
     }
 }
 
+/// Whether a demo follows the network, and whether it starts with one.
+/// `MAILRS_DEMO_NETWORK=off` starts the demo offline, `on` online, and
+/// either makes it follow `Core::set_network` as a real core does, to see
+/// an offline start. Without it the demo ignores the network.
+fn demo_network_start(variable: Option<&str>) -> Option<bool> {
+    variable.map(|value| value != "off")
+}
+
 /// What connecting an account at startup needs: the store, the settings,
 /// the build's clients and the secrets, or the demo's sample servers.
 struct Reach {
@@ -2738,10 +2824,17 @@ fn found<T>(find: impl FnOnce() -> Option<T>) -> Option<T> {
 pub(crate) mod tests {
     use std::sync::{Arc, Mutex, PoisonError};
 
-    use super::Core;
+    use super::{Core, demo_network_start};
     use mailrs_domain::{GmailSignIn, Provider};
     use mailrs_store::accounts;
     use mailrs_sync::sign_in::ClientSource;
+
+    #[test]
+    fn a_demo_told_to_start_offline_follows_the_network() {
+        assert_eq!(demo_network_start(None), None, "the demo ignores it");
+        assert_eq!(demo_network_start(Some("off")), Some(false));
+        assert_eq!(demo_network_start(Some("on")), Some(true));
+    }
     use mailrs_sync::sign_in::own_client::OwnClient;
 
     /// Each `Core::open(true)` makes a demo folder of its own
