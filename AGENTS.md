@@ -108,6 +108,37 @@ key it imports lands in your keyring.
 Render SVGs with `rsvg-convert`: ImageMagick mangles gradients and makes
 a good icon look broken.
 
+## Two front ends
+
+Penguin Mail has two front ends over the same Rust: the GTK app in `app/`
+(Linux, Windows and macOS) and the SwiftUI app in `macos/` (macOS 26 and
+later), which reaches Rust through `ffi/`. A change to the GTK app never has
+to touch the Mac side: the Mac app has a maintainer who brings GTK features
+over.
+
+- **Build it once.** What a window decides goes into `client` or `sync`,
+  and both front ends call it; only the drawing is per front end. When
+  the Mac app needs logic that still sits in `app/`, moving it out is part
+  of that port, not a refactor for later. `docs/macos-native.md` has the
+  Mac app's rules.
+- **The Mac app follows on its own.** A pull request for the GTK app needs
+  no ffi call, no Swift view and no line in `macos/parity.toml`.
+  `scripts/mac-parity.py` lists every string only the GTK app shows that
+  `macos/parity.toml` does not cover, and every entry that no longer
+  applies. It only reports and always exits 0. The Mac app's maintainer
+  works through the list: port the feature, or record it as `missing`
+  (with a follow-up in `docs/macos-native.md`), `linux_only`, or `mac_has`
+  when the Mac does it its own way.
+- **Bringing `main` into a Mac branch.** After a rebase or a merge, run
+  `scripts/update-po.sh` and `scripts/mac-parity.py`. A new line is a GTK
+  feature `main` added: port it, or list it as `missing`. Where both sides
+  changed the same GTK code, keep `main`'s behavior and move it into the
+  shared code the branch made, so the Mac gets it too.
+- **The Mac app's name** comes from `macos/App/edition`, which makes it the
+  preview or the main app. Ask for it rather than spelling it out: scripts
+  and workflows through `scripts/mac-edition.sh`, Rust through
+  `client/src/update/edition.rs`.
+
 ## How the code is shaped
 
 - **Mail actions live in `sync`**, not in windows. Archive, flag,

@@ -17236,12 +17236,12 @@ msgstr "η προβολή έκλεισε"
 msgid "the plan would type something other than the address"
 msgstr "το σχέδιο θα πληκτρολογούσε κάτι διαφορετικό από τη διεύθυνση"
 
-#: client/src/update/mac_install.rs:100
+#: client/src/update/mac_install.rs:101
 #, fuzzy
 msgid "This release has no app for this Mac."
 msgstr "Ο διακομιστής δεν έχει γραμματοκιβώτιο για αυτό."
 
-#: client/src/update/mac_install.rs:105
+#: client/src/update/mac_install.rs:106
 #, fuzzy
 msgid ""
 "Penguin Mail cannot change the folder it is in. Download the release from "
@@ -17250,83 +17250,83 @@ msgstr ""
 "Το Penguin Mail δεν μπορεί να αλλάξει τη λίστα ημερολογίων ενός διακομιστή "
 "JMAP."
 
-#: client/src/update/mac_install.rs:335
+#: client/src/update/mac_install.rs:336
 #, fuzzy
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
 msgstr ""
 "Ο οργανισμός σας δεν επιτρέπει στο Penguin Mail να χρησιμοποιεί αυτό το "
 "ημερολόγιο."
 
-#: client/src/update/mod.rs:137
+#: client/src/update/mod.rs:138
 msgid "Penguin Mail {version} is up to date"
 msgstr "Το Penguin Mail {version} είναι ενημερωμένο"
 
-#: client/src/update/mod.rs:149
+#: client/src/update/mod.rs:150
 msgid "Could not reach GitHub to check for updates"
 msgstr "Αδύνατη η σύνδεση με το GitHub για έλεγχο ενημερώσεων"
 
-#: client/src/update/mod.rs:173
+#: client/src/update/mod.rs:174
 msgid "Installing Update…"
 msgstr "Εγκατάσταση ενημέρωσης…"
 
-#: client/src/update/mod.rs:174 client/src/update/mod.rs:222
+#: client/src/update/mod.rs:175 client/src/update/mod.rs:223
 msgid "Restart to Update"
 msgstr "Επανεκκίνηση για ενημέρωση"
 
-#: client/src/update/mod.rs:175
+#: client/src/update/mod.rs:176
 msgid "Show Update Log"
 msgstr "Εμφάνιση αρχείου καταγραφής ενημέρωσης"
 
-#: client/src/update/mod.rs:176
+#: client/src/update/mod.rs:177
 msgid "Checking for Updates…"
 msgstr "Έλεγχος για ενημερώσεις…"
 
-#: client/src/update/mod.rs:201
+#: client/src/update/mod.rs:202
 msgid "Penguin Mail is up to date"
 msgstr "Το Penguin Mail είναι ενημερωμένο"
 
-#: client/src/update/mod.rs:203
+#: client/src/update/mod.rs:204
 msgid "Could not reach GitHub. Check your connection and try again."
 msgstr ""
 "Δεν ήταν δυνατή η πρόσβαση στο GitHub. Ελέγξτε τη σύνδεσή σας και δοκιμάστε "
 "ξανά."
 
-#: client/src/update/mod.rs:206
+#: client/src/update/mod.rs:207
 msgid "Install {version}"
 msgstr "Εγκατάσταση {version}"
 
-#: client/src/update/mod.rs:209
+#: client/src/update/mod.rs:210
 msgid "Version {version} is available"
 msgstr "Η έκδοση {version} είναι διαθέσιμη"
 
-#: client/src/update/mod.rs:214
+#: client/src/update/mod.rs:215
 msgid "Installing…"
 msgstr "Εγκατάσταση…"
 
-#: client/src/update/mod.rs:217
+#: client/src/update/mod.rs:218
 msgid "Installing version {version}"
 msgstr "Εγκατάσταση της έκδοσης {version}"
 
-#: client/src/update/mod.rs:225
+#: client/src/update/mod.rs:226
 msgid "Version {version} is installed"
 msgstr "Η έκδοση {version} εγκαταστάθηκε"
 
-#: client/src/update/mod.rs:250
+#: client/src/update/mod.rs:251
 msgid "The update to {version} failed"
 msgstr "Η ενημέρωση στην έκδοση {version} απέτυχε"
 
-#: client/src/update/mod.rs:259
+#: client/src/update/mod.rs:260
 msgid ""
 "The update to {version} failed after it had changed how your mail is stored. "
 "Some of what it saved may not show until {version} is installed again."
 msgstr ""
 
-#: client/src/update/mod.rs:269
+#: client/src/update/mod.rs:270
 #, fuzzy
 msgid "Go Back to {version}"
 msgstr "Η ενημέρωση στην έκδοση {version} απέτυχε"
 
-#: client/src/update/mod.rs:274
+#: client/src/update/mod.rs:275
 msgid "Penguin Mail {version} is available"
 msgstr "Το Penguin Mail {version} είναι διαθέσιμο"
 
@@ -17705,7 +17705,7 @@ msgstr "Επεξεργασία πρόχειρου"
 msgid "Mailbox"
 msgstr "Αλληλογραφία"
 
-#: macos/Sources/PenguinMailUI/About/AboutView.swift:109
+#: macos/Sources/PenguinMailUI/About/AboutView.swift:114
 #, fuzzy
 msgid "Open Release Page"
 msgstr "Άνοιγμα σελίδας"

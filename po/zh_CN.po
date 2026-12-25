@@ -16207,91 +16207,91 @@ msgstr "视图已关闭"
 msgid "the plan would type something other than the address"
 msgstr "此计划会输入地址以外的内容"
 
-#: client/src/update/mac_install.rs:100
+#: client/src/update/mac_install.rs:101
 #, fuzzy
 msgid "This release has no app for this Mac."
 msgstr "服务器没有可用于此操作的邮箱。"
 
-#: client/src/update/mac_install.rs:105
+#: client/src/update/mac_install.rs:106
 #, fuzzy
 msgid ""
 "Penguin Mail cannot change the folder it is in. Download the release from "
 "its page instead."
 msgstr "Penguin Mail 无法更改 JMAP 服务器的日历列表。"
 
-#: client/src/update/mac_install.rs:335
+#: client/src/update/mac_install.rs:336
 #, fuzzy
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
 msgstr "所属组织不允许 Penguin Mail 使用此日历。"
 
-#: client/src/update/mod.rs:137
+#: client/src/update/mod.rs:138
 msgid "Penguin Mail {version} is up to date"
 msgstr "Penguin Mail {version} 已是最新版本"
 
-#: client/src/update/mod.rs:149
+#: client/src/update/mod.rs:150
 msgid "Could not reach GitHub to check for updates"
 msgstr "无法连接至 GitHub 检查更新"
 
-#: client/src/update/mod.rs:173
+#: client/src/update/mod.rs:174
 msgid "Installing Update…"
 msgstr "正在安装更新…"
 
-#: client/src/update/mod.rs:174 client/src/update/mod.rs:222
+#: client/src/update/mod.rs:175 client/src/update/mod.rs:223
 msgid "Restart to Update"
 msgstr "重新启动以更新"
 
-#: client/src/update/mod.rs:175
+#: client/src/update/mod.rs:176
 msgid "Show Update Log"
 msgstr "显示更新日志"
 
-#: client/src/update/mod.rs:176
+#: client/src/update/mod.rs:177
 msgid "Checking for Updates…"
 msgstr "正在检查更新…"
 
-#: client/src/update/mod.rs:201
+#: client/src/update/mod.rs:202
 msgid "Penguin Mail is up to date"
 msgstr "Penguin Mail 已是最新版本"
 
-#: client/src/update/mod.rs:203
+#: client/src/update/mod.rs:204
 msgid "Could not reach GitHub. Check your connection and try again."
 msgstr "无法连接至 GitHub。请检查网络连接后重试。"
 
-#: client/src/update/mod.rs:206
+#: client/src/update/mod.rs:207
 msgid "Install {version}"
 msgstr "安装 {version}"
 
-#: client/src/update/mod.rs:209
+#: client/src/update/mod.rs:210
 msgid "Version {version} is available"
 msgstr "已有 {version} 版本可用"
 
-#: client/src/update/mod.rs:214
+#: client/src/update/mod.rs:215
 msgid "Installing…"
 msgstr "正在安装…"
 
-#: client/src/update/mod.rs:217
+#: client/src/update/mod.rs:218
 msgid "Installing version {version}"
 msgstr "正在安装 {version} 版本"
 
-#: client/src/update/mod.rs:225
+#: client/src/update/mod.rs:226
 msgid "Version {version} is installed"
 msgstr "已安装 {version} 版本"
 
-#: client/src/update/mod.rs:250
+#: client/src/update/mod.rs:251
 msgid "The update to {version} failed"
 msgstr "更新至 {version} 失败"
 
-#: client/src/update/mod.rs:259
+#: client/src/update/mod.rs:260
 msgid ""
 "The update to {version} failed after it had changed how your mail is stored. "
 "Some of what it saved may not show until {version} is installed again."
 msgstr ""
 
-#: client/src/update/mod.rs:269
+#: client/src/update/mod.rs:270
 #, fuzzy
 msgid "Go Back to {version}"
 msgstr "更新至 {version} 失败"
 
-#: client/src/update/mod.rs:274
+#: client/src/update/mod.rs:275
 msgid "Penguin Mail {version} is available"
 msgstr "已有 Penguin Mail {version} 可用"
 
@@ -16652,7 +16652,7 @@ msgstr "编辑草稿"
 msgid "Mailbox"
 msgstr "邮箱"
 
-#: macos/Sources/PenguinMailUI/About/AboutView.swift:109
+#: macos/Sources/PenguinMailUI/About/AboutView.swift:114
 #, fuzzy
 msgid "Open Release Page"
 msgstr "打开页面"

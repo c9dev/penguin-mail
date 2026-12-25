@@ -16551,91 +16551,91 @@ msgstr "chế độ xem đã đóng"
 msgid "the plan would type something other than the address"
 msgstr "kế hoạch sẽ nhập nội dung khác ngoài địa chỉ"
 
-#: client/src/update/mac_install.rs:100
+#: client/src/update/mac_install.rs:101
 #, fuzzy
 msgid "This release has no app for this Mac."
 msgstr "Máy chủ không có hộp thư cho thao tác này."
 
-#: client/src/update/mac_install.rs:105
+#: client/src/update/mac_install.rs:106
 #, fuzzy
 msgid ""
 "Penguin Mail cannot change the folder it is in. Download the release from "
 "its page instead."
 msgstr "Penguin Mail không thể đổi danh sách lịch của máy chủ JMAP."
 
-#: client/src/update/mac_install.rs:335
+#: client/src/update/mac_install.rs:336
 #, fuzzy
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
 msgstr "Tổ chức của bạn không cho phép Penguin Mail dùng lịch này."
 
-#: client/src/update/mod.rs:137
+#: client/src/update/mod.rs:138
 msgid "Penguin Mail {version} is up to date"
 msgstr "Penguin Mail {version} là phiên bản mới nhất"
 
-#: client/src/update/mod.rs:149
+#: client/src/update/mod.rs:150
 msgid "Could not reach GitHub to check for updates"
 msgstr "Không thể kết nối GitHub để kiểm tra bản cập nhật"
 
-#: client/src/update/mod.rs:173
+#: client/src/update/mod.rs:174
 msgid "Installing Update…"
 msgstr "Đang cài bản cập nhật…"
 
-#: client/src/update/mod.rs:174 client/src/update/mod.rs:222
+#: client/src/update/mod.rs:175 client/src/update/mod.rs:223
 msgid "Restart to Update"
 msgstr "Khởi động lại để cập nhật"
 
-#: client/src/update/mod.rs:175
+#: client/src/update/mod.rs:176
 msgid "Show Update Log"
 msgstr "Hiện nhật ký cập nhật"
 
-#: client/src/update/mod.rs:176
+#: client/src/update/mod.rs:177
 msgid "Checking for Updates…"
 msgstr "Đang kiểm tra bản cập nhật…"
 
-#: client/src/update/mod.rs:201
+#: client/src/update/mod.rs:202
 msgid "Penguin Mail is up to date"
 msgstr "Penguin Mail là phiên bản mới nhất"
 
-#: client/src/update/mod.rs:203
+#: client/src/update/mod.rs:204
 msgid "Could not reach GitHub. Check your connection and try again."
 msgstr "Không thể kết nối GitHub. Kiểm tra kết nối rồi thử lại."
 
-#: client/src/update/mod.rs:206
+#: client/src/update/mod.rs:207
 msgid "Install {version}"
 msgstr "Cài {version}"
 
-#: client/src/update/mod.rs:209
+#: client/src/update/mod.rs:210
 msgid "Version {version} is available"
 msgstr "Đã có phiên bản {version}"
 
-#: client/src/update/mod.rs:214
+#: client/src/update/mod.rs:215
 msgid "Installing…"
 msgstr "Đang cài đặt…"
 
-#: client/src/update/mod.rs:217
+#: client/src/update/mod.rs:218
 msgid "Installing version {version}"
 msgstr "Đang cài phiên bản {version}"
 
-#: client/src/update/mod.rs:225
+#: client/src/update/mod.rs:226
 msgid "Version {version} is installed"
 msgstr "Đã cài phiên bản {version}"
 
-#: client/src/update/mod.rs:250
+#: client/src/update/mod.rs:251
 msgid "The update to {version} failed"
 msgstr "Cập nhật lên {version} thất bại"
 
-#: client/src/update/mod.rs:259
+#: client/src/update/mod.rs:260
 msgid ""
 "The update to {version} failed after it had changed how your mail is stored. "
 "Some of what it saved may not show until {version} is installed again."
 msgstr ""
 
-#: client/src/update/mod.rs:269
+#: client/src/update/mod.rs:270
 #, fuzzy
 msgid "Go Back to {version}"
 msgstr "Cập nhật lên {version} thất bại"
 
-#: client/src/update/mod.rs:274
+#: client/src/update/mod.rs:275
 msgid "Penguin Mail {version} is available"
 msgstr "Đã có Penguin Mail {version}"
 
@@ -16999,7 +16999,7 @@ msgstr "Sửa thư nháp"
 msgid "Mailbox"
 msgstr "Hộp thư"
 
-#: macos/Sources/PenguinMailUI/About/AboutView.swift:109
+#: macos/Sources/PenguinMailUI/About/AboutView.swift:114
 #, fuzzy
 msgid "Open Release Page"
 msgstr "Mở trang"

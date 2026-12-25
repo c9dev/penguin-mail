@@ -15400,83 +15400,83 @@ msgstr "the view went away"
 msgid "the plan would type something other than the address"
 msgstr "the plan would type something other than the address"
 
-#: client/src/update/mac_install.rs:100
+#: client/src/update/mac_install.rs:101
 msgid "This release has no app for this Mac."
 msgstr "This release has no app for this Mac."
 
-#: client/src/update/mac_install.rs:105
+#: client/src/update/mac_install.rs:106
 msgid "Penguin Mail cannot change the folder it is in. Download the release from its page instead."
 msgstr "Penguin Mail cannot change the folder it is in. Download the release from its page instead."
 
-#: client/src/update/mac_install.rs:335
+#: client/src/update/mac_install.rs:336
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
 msgstr "The download does not hold a Penguin Mail that runs on this Mac."
 
-#: client/src/update/mod.rs:137
+#: client/src/update/mod.rs:138
 msgid "Penguin Mail {version} is up to date"
 msgstr "Penguin Mail {version} is up to date"
 
-#: client/src/update/mod.rs:149
+#: client/src/update/mod.rs:150
 msgid "Could not reach GitHub to check for updates"
 msgstr "Could not reach GitHub to check for updates"
 
-#: client/src/update/mod.rs:173
+#: client/src/update/mod.rs:174
 msgid "Installing Update…"
 msgstr "Installing Update…"
 
-#: client/src/update/mod.rs:174 client/src/update/mod.rs:222
+#: client/src/update/mod.rs:175 client/src/update/mod.rs:223
 msgid "Restart to Update"
 msgstr "Restart to Update"
 
-#: client/src/update/mod.rs:175
+#: client/src/update/mod.rs:176
 msgid "Show Update Log"
 msgstr "Show Update Log"
 
-#: client/src/update/mod.rs:176
+#: client/src/update/mod.rs:177
 msgid "Checking for Updates…"
 msgstr "Checking for Updates…"
 
-#: client/src/update/mod.rs:201
+#: client/src/update/mod.rs:202
 msgid "Penguin Mail is up to date"
 msgstr "Penguin Mail is up to date"
 
-#: client/src/update/mod.rs:203
+#: client/src/update/mod.rs:204
 msgid "Could not reach GitHub. Check your connection and try again."
 msgstr "Could not reach GitHub. Check your connection and try again."
 
-#: client/src/update/mod.rs:206
+#: client/src/update/mod.rs:207
 msgid "Install {version}"
 msgstr "Install {version}"
 
-#: client/src/update/mod.rs:209
+#: client/src/update/mod.rs:210
 msgid "Version {version} is available"
 msgstr "Version {version} is available"
 
-#: client/src/update/mod.rs:214
+#: client/src/update/mod.rs:215
 msgid "Installing…"
 msgstr "Installing…"
 
-#: client/src/update/mod.rs:217
+#: client/src/update/mod.rs:218
 msgid "Installing version {version}"
 msgstr "Installing version {version}"
 
-#: client/src/update/mod.rs:225
+#: client/src/update/mod.rs:226
 msgid "Version {version} is installed"
 msgstr "Version {version} is installed"
 
-#: client/src/update/mod.rs:250
+#: client/src/update/mod.rs:251
 msgid "The update to {version} failed"
 msgstr "The update to {version} failed"
 
-#: client/src/update/mod.rs:259
+#: client/src/update/mod.rs:260
 msgid "The update to {version} failed after it had changed how your mail is stored. Some of what it saved may not show until {version} is installed again."
 msgstr "The update to {version} failed after it had changed how your mail is stored. Some of what it saved may not show until {version} is installed again."
 
-#: client/src/update/mod.rs:269
+#: client/src/update/mod.rs:270
 msgid "Go Back to {version}"
 msgstr "Go Back to {version}"
 
-#: client/src/update/mod.rs:274
+#: client/src/update/mod.rs:275
 msgid "Penguin Mail {version} is available"
 msgstr "Penguin Mail {version} is available"
 
@@ -15828,7 +15828,7 @@ msgstr "Card"
 msgid "Mailbox"
 msgstr "Mailbox"
 
-#: macos/Sources/PenguinMailUI/About/AboutView.swift:109
+#: macos/Sources/PenguinMailUI/About/AboutView.swift:114
 msgid "Open Release Page"
 msgstr "Open Release Page"
 

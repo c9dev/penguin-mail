@@ -17204,94 +17204,94 @@ msgstr "vizualizarea a dispărut"
 msgid "the plan would type something other than the address"
 msgstr "planul ar fi tastat altceva decât adresa"
 
-#: client/src/update/mac_install.rs:100
+#: client/src/update/mac_install.rs:101
 #, fuzzy
 msgid "This release has no app for this Mac."
 msgstr "Serverul nu are o căsuță poștală pentru aceasta."
 
-#: client/src/update/mac_install.rs:105
+#: client/src/update/mac_install.rs:106
 #, fuzzy
 msgid ""
 "Penguin Mail cannot change the folder it is in. Download the release from "
 "its page instead."
 msgstr "Penguin Mail nu poate modifica lista de calendare a unui server JMAP."
 
-#: client/src/update/mac_install.rs:335
+#: client/src/update/mac_install.rs:336
 #, fuzzy
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
 msgstr ""
 "Organizația dumneavoastră nu permite ca Penguin Mail să folosească acest "
 "calendar."
 
-#: client/src/update/mod.rs:137
+#: client/src/update/mod.rs:138
 msgid "Penguin Mail {version} is up to date"
 msgstr "Penguin Mail {version} este la zi"
 
-#: client/src/update/mod.rs:149
+#: client/src/update/mod.rs:150
 msgid "Could not reach GitHub to check for updates"
 msgstr "GitHub nu a putut fi accesat pentru verificarea actualizărilor"
 
-#: client/src/update/mod.rs:173
+#: client/src/update/mod.rs:174
 msgid "Installing Update…"
 msgstr "Se instalează actualizarea…"
 
-#: client/src/update/mod.rs:174 client/src/update/mod.rs:222
+#: client/src/update/mod.rs:175 client/src/update/mod.rs:223
 msgid "Restart to Update"
 msgstr "Repornește pentru actualizare"
 
-#: client/src/update/mod.rs:175
+#: client/src/update/mod.rs:176
 msgid "Show Update Log"
 msgstr "Afișează jurnalul actualizării"
 
-#: client/src/update/mod.rs:176
+#: client/src/update/mod.rs:177
 msgid "Checking for Updates…"
 msgstr "Se caută actualizări…"
 
-#: client/src/update/mod.rs:201
+#: client/src/update/mod.rs:202
 msgid "Penguin Mail is up to date"
 msgstr "Penguin Mail este actualizat"
 
-#: client/src/update/mod.rs:203
+#: client/src/update/mod.rs:204
 msgid "Could not reach GitHub. Check your connection and try again."
 msgstr ""
 "GitHub nu a putut fi accesat. Verificați conexiunea și încercați din nou."
 
-#: client/src/update/mod.rs:206
+#: client/src/update/mod.rs:207
 msgid "Install {version}"
 msgstr "Instalează {version}"
 
-#: client/src/update/mod.rs:209
+#: client/src/update/mod.rs:210
 msgid "Version {version} is available"
 msgstr "Versiunea {version} este disponibilă"
 
-#: client/src/update/mod.rs:214
+#: client/src/update/mod.rs:215
 msgid "Installing…"
 msgstr "Se instalează…"
 
-#: client/src/update/mod.rs:217
+#: client/src/update/mod.rs:218
 msgid "Installing version {version}"
 msgstr "Se instalează versiunea {version}"
 
-#: client/src/update/mod.rs:225
+#: client/src/update/mod.rs:226
 msgid "Version {version} is installed"
 msgstr "Versiunea {version} este instalată"
 
-#: client/src/update/mod.rs:250
+#: client/src/update/mod.rs:251
 msgid "The update to {version} failed"
 msgstr "Actualizarea la {version} a eșuat"
 
-#: client/src/update/mod.rs:259
+#: client/src/update/mod.rs:260
 msgid ""
 "The update to {version} failed after it had changed how your mail is stored. "
 "Some of what it saved may not show until {version} is installed again."
 msgstr ""
 
-#: client/src/update/mod.rs:269
+#: client/src/update/mod.rs:270
 #, fuzzy
 msgid "Go Back to {version}"
 msgstr "Actualizarea la {version} a eșuat"
 
-#: client/src/update/mod.rs:274
+#: client/src/update/mod.rs:275
 msgid "Penguin Mail {version} is available"
 msgstr "Penguin Mail {version} este disponibil"
 
@@ -17675,7 +17675,7 @@ msgstr "Editează ciorna"
 msgid "Mailbox"
 msgstr "Poșta"
 
-#: macos/Sources/PenguinMailUI/About/AboutView.swift:109
+#: macos/Sources/PenguinMailUI/About/AboutView.swift:114
 #, fuzzy
 msgid "Open Release Page"
 msgstr "Deschide pagina"

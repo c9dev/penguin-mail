@@ -16860,91 +16860,91 @@ msgstr "görünüm kapandı"
 msgid "the plan would type something other than the address"
 msgstr "plan, adres dışında bir şey yazacaktı"
 
-#: client/src/update/mac_install.rs:100
+#: client/src/update/mac_install.rs:101
 #, fuzzy
 msgid "This release has no app for this Mac."
 msgstr "Sunucuda bunun için posta kutusu yok."
 
-#: client/src/update/mac_install.rs:105
+#: client/src/update/mac_install.rs:106
 #, fuzzy
 msgid ""
 "Penguin Mail cannot change the folder it is in. Download the release from "
 "its page instead."
 msgstr "Penguin Mail, JMAP sunucusunun takvim listesini değiştiremez."
 
-#: client/src/update/mac_install.rs:335
+#: client/src/update/mac_install.rs:336
 #, fuzzy
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
 msgstr "Kuruluşunuz, Penguin Mail'in bu takvimi kullanmasına izin vermiyor."
 
-#: client/src/update/mod.rs:137
+#: client/src/update/mod.rs:138
 msgid "Penguin Mail {version} is up to date"
 msgstr "Penguin Mail {version} güncel"
 
-#: client/src/update/mod.rs:149
+#: client/src/update/mod.rs:150
 msgid "Could not reach GitHub to check for updates"
 msgstr "Güncellemeleri kontrol etmek için GitHub'a erişilemedi"
 
-#: client/src/update/mod.rs:173
+#: client/src/update/mod.rs:174
 msgid "Installing Update…"
 msgstr "Güncelleme Kuruluyor…"
 
-#: client/src/update/mod.rs:174 client/src/update/mod.rs:222
+#: client/src/update/mod.rs:175 client/src/update/mod.rs:223
 msgid "Restart to Update"
 msgstr "Güncellemek İçin Yeniden Başlat"
 
-#: client/src/update/mod.rs:175
+#: client/src/update/mod.rs:176
 msgid "Show Update Log"
 msgstr "Güncelleme Günlüğünü Göster"
 
-#: client/src/update/mod.rs:176
+#: client/src/update/mod.rs:177
 msgid "Checking for Updates…"
 msgstr "Güncellemeler Kontrol Ediliyor…"
 
-#: client/src/update/mod.rs:201
+#: client/src/update/mod.rs:202
 msgid "Penguin Mail is up to date"
 msgstr "Penguin Mail güncel"
 
-#: client/src/update/mod.rs:203
+#: client/src/update/mod.rs:204
 msgid "Could not reach GitHub. Check your connection and try again."
 msgstr "GitHub'a erişilemedi. Bağlantınızı kontrol edip tekrar deneyin."
 
-#: client/src/update/mod.rs:206
+#: client/src/update/mod.rs:207
 msgid "Install {version}"
 msgstr "{version} Kur"
 
-#: client/src/update/mod.rs:209
+#: client/src/update/mod.rs:210
 msgid "Version {version} is available"
 msgstr "{version} sürümü mevcut"
 
-#: client/src/update/mod.rs:214
+#: client/src/update/mod.rs:215
 msgid "Installing…"
 msgstr "Kuruluyor…"
 
-#: client/src/update/mod.rs:217
+#: client/src/update/mod.rs:218
 msgid "Installing version {version}"
 msgstr "{version} sürümü kuruluyor"
 
-#: client/src/update/mod.rs:225
+#: client/src/update/mod.rs:226
 msgid "Version {version} is installed"
 msgstr "{version} sürümü kuruldu"
 
-#: client/src/update/mod.rs:250
+#: client/src/update/mod.rs:251
 msgid "The update to {version} failed"
 msgstr "{version} güncellemesi başarısız oldu"
 
-#: client/src/update/mod.rs:259
+#: client/src/update/mod.rs:260
 msgid ""
 "The update to {version} failed after it had changed how your mail is stored. "
 "Some of what it saved may not show until {version} is installed again."
 msgstr ""
 
-#: client/src/update/mod.rs:269
+#: client/src/update/mod.rs:270
 #, fuzzy
 msgid "Go Back to {version}"
 msgstr "{version} güncellemesi başarısız oldu"
 
-#: client/src/update/mod.rs:274
+#: client/src/update/mod.rs:275
 msgid "Penguin Mail {version} is available"
 msgstr "Penguin Mail {version} mevcut"
 
@@ -17318,7 +17318,7 @@ msgstr "Taslağı Düzenle"
 msgid "Mailbox"
 msgstr "Posta Kutuları"
 
-#: macos/Sources/PenguinMailUI/About/AboutView.swift:109
+#: macos/Sources/PenguinMailUI/About/AboutView.swift:114
 #, fuzzy
 msgid "Open Release Page"
 msgstr "Sayfayı Aç"
