@@ -11,6 +11,10 @@ use gtk::{DeleteType, MovementStep, glib};
 pub enum Act {
     Move(MovementStep, i32),
     Delete(DeleteType, i32),
+    /// Delete to the start of the line as it is shown, or what Backspace
+    /// deletes when the cursor is there already.
+    ToLineStart,
+    Backspace,
     /// Delete to the end of the line and keep the text for [`Act::Yank`].
     Kill,
     Yank,
@@ -33,7 +37,7 @@ pub fn action(key: Key, mods: M, multiline: bool) -> Option<Act> {
             Key::n if multiline => line(1),
             Key::p if multiline => line(-1),
             Key::d => Delete(DeleteType::Chars, 1),
-            Key::h => Delete(DeleteType::Chars, -1),
+            Key::h => Backspace,
             Key::k => Kill,
             Key::y => Yank,
             Key::t => Transpose,
@@ -41,7 +45,7 @@ pub fn action(key: Key, mods: M, multiline: bool) -> Option<Act> {
             _ => return None,
         }
     } else if mods == M::META_MASK && key == Key::BackSpace {
-        Delete(DeleteType::DisplayLineEnds, -1)
+        ToLineStart
     } else if mods == M::ALT_MASK {
         match key {
             Key::Delete => Delete(DeleteType::WordEnds, 1),
@@ -162,6 +166,30 @@ impl Field {
         match act {
             Act::Move(step, n) => self.emit("move-cursor", &[&step, &n, &false]),
             Act::Delete(kind, n) => self.emit("delete-from-cursor", &[&kind, &n]),
+            Act::ToLineStart => match self {
+                // GTK's text view does nothing when asked for this by its
+                // own signal, `delete-from-cursor` with `DisplayLineEnds`.
+                Self::View(v) => {
+                    let b = v.buffer();
+                    let mut end = b.iter_at_offset(cursor as i32);
+                    let mut start = end;
+                    v.backward_display_line_start(&mut start);
+                    // Backspace has the rest: a selection, the start of a
+                    // line, and a list's marker, which is no text to delete.
+                    if b.has_selection()
+                        || start == end
+                        || !b.delete_interactive(&mut start, &mut end, true)
+                    {
+                        self.emit("backspace", &[]);
+                    }
+                    v.reset_im_context();
+                    v.scroll_mark_onscreen(&b.get_insert());
+                }
+                Self::Entry(_) => {
+                    self.emit("delete-from-cursor", &[&DeleteType::DisplayLineEnds, &-1])
+                }
+            },
+            Act::Backspace => self.emit("backspace", &[]),
             Act::Kill => {
                 let Some((a, b)) = kill_range(&text, cursor) else {
                     return true;
@@ -211,6 +239,45 @@ pub fn install(window: &gtk::Window) {
 }
 
 #[cfg(test)]
+pub(crate) fn press(view: &gtk::TextView, key: Key, mods: M) {
+    let act = action(key, mods, true).expect("the key is bound");
+    assert!(Field::View(view.clone()).run(act));
+}
+
+/// Presses Cmd+Delete in a real field of each kind, on the one GTK test
+/// thread: what the key asks GTK for says nothing of what GTK does.
+#[cfg(test)]
+pub(crate) fn check_command_delete() {
+    let press = |field: &Field| {
+        let act = action(
+            Key::BackSpace,
+            M::META_MASK,
+            matches!(field, Field::View(_)),
+        );
+        assert!(field.run(act.expect("Cmd+Delete is bound")));
+        field.text().0
+    };
+    let view = gtk::TextView::new();
+    let buffer = view.buffer();
+    buffer.set_text("first line\nsecond line");
+    buffer.place_cursor(&buffer.iter_at_offset(17));
+    let body = Field::View(view.clone());
+    assert_eq!(press(&body), "first line\n line");
+    assert_eq!(press(&body), "first line line", "at the start of a line");
+    buffer.select_range(&buffer.iter_at_offset(0), &buffer.iter_at_offset(6));
+    assert_eq!(press(&body), "line line", "a selection goes instead");
+    buffer.place_cursor(&buffer.start_iter());
+    assert_eq!(press(&body), "line line", "nothing before the cursor");
+    view.set_editable(false);
+    buffer.place_cursor(&buffer.end_iter());
+    assert!(!body.run(Act::ToLineStart));
+    let entry = gtk::Text::new();
+    entry.set_text("subject words");
+    entry.set_position(8);
+    assert_eq!(press(&Field::Entry(entry)), "words");
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -226,10 +293,7 @@ mod tests {
             action(Key::E, CTRL | M::LOCK_MASK, false),
             Some(Act::Move(MovementStep::DisplayLineEnds, 1))
         );
-        assert_eq!(
-            action(Key::h, CTRL, false),
-            Some(Act::Delete(DeleteType::Chars, -1))
-        );
+        assert_eq!(action(Key::h, CTRL, false), Some(Act::Backspace));
         assert_eq!(action(Key::k, CTRL, false), Some(Act::Kill));
     }
 
@@ -253,7 +317,7 @@ mod tests {
     fn command_and_option_delete() {
         assert_eq!(
             action(Key::BackSpace, M::META_MASK, false),
-            Some(Act::Delete(DeleteType::DisplayLineEnds, -1))
+            Some(Act::ToLineStart)
         );
         assert_eq!(
             action(Key::Delete, M::ALT_MASK, false),
