@@ -1183,12 +1183,10 @@ impl Sidebar {
         let Some(content) = row.child().and_downcast::<gtk::Box>() else {
             return;
         };
-        // The 20 px arrow and the 10 px spacing take the 30 px the indent gave the icon.
+        // The 20 px arrow (`.fold-arrow`) and the 10 px spacing take the 30 px the indent gave the icon.
         content.set_margin_start(content.margin_start() - 30);
         let arrow = gtk::Image::builder()
             .icon_name("penguin-mail-chevron-down-symbolic")
-            .width_request(20)
-            .height_request(28)
             .css_classes(["fold-arrow"])
             .can_target(false)
             .opacity(0.0)
