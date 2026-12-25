@@ -403,12 +403,14 @@ mod tests {
     #[test]
     fn a_megabyte_of_unclosed_things_finishes_fast() {
         let html =
-            "<i itemscope itemtype=\"http://schema.org/Order\"><b itemprop=\"x\">".repeat(40_000);
+            "<i itemscope itemtype=\"http://schema.org/Order\"><b itemprop=\"x\">".repeat(80_000);
         assert!(html.len() > 1_000_000);
         let started = std::time::Instant::now();
         let found = things(&html);
+        // Two seconds here in a debug build, and 33 without the cap on open
+        // elements in `things`.
         assert!(
-            started.elapsed() < std::time::Duration::from_secs(2),
+            started.elapsed() < std::time::Duration::from_secs(20),
             "{:?}",
             started.elapsed()
         );

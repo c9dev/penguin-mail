@@ -505,7 +505,7 @@ pub fn forward_removed_line() -> String {
 pub fn preview_page(title: &str, body: &str, dark: bool) -> String {
     format!(
         "<!doctype html><html><head><meta charset=\"utf-8\">\
-         <meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'none'; \
+         <meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'none'; form-action 'none'; \
          style-src 'unsafe-inline'; img-src data:; font-src data:\">\
          <title>{}</title><style>body{{margin:24px;{}}}</style></head><body>{}</body></html>",
         richtext::escape(title),

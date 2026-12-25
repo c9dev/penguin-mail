@@ -375,9 +375,9 @@ msgstr "Повторить"
 #: app/src/ui/add_account.rs:4416 app/src/ui/assistant_mcp_prefs.rs:326
 #: app/src/ui/calendar/editor.rs:206 app/src/ui/calendar/manage.rs:228
 #: app/src/ui/calendar/manage.rs:360 app/src/ui/calendar/manage.rs:408
-#: app/src/ui/calendar/manage.rs:462 app/src/ui/composer/editor.rs:378
-#: app/src/ui/composer/mod.rs:2664 app/src/ui/composer/mod.rs:3157
-#: app/src/ui/composer/mod.rs:3656 app/src/ui/confirm.rs:29
+#: app/src/ui/calendar/manage.rs:462 app/src/ui/composer/editor.rs:404
+#: app/src/ui/composer/mod.rs:2674 app/src/ui/composer/mod.rs:3167
+#: app/src/ui/composer/mod.rs:3666 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1024
 #: app/src/ui/contacts/person.rs:552 app/src/ui/contacts/person.rs:723
 #: app/src/ui/message_actions.rs:366 app/src/ui/preferences/keyboard.rs:166
@@ -737,7 +737,7 @@ msgstr "Новый чат"
 
 #: app/src/ui/assistant.rs:170 app/src/ui/assistant.rs:175
 #: app/src/ui/assistant.rs:593 app/src/ui/composer/mod.rs:470
-#: app/src/ui/composer/mod.rs:2343
+#: app/src/ui/composer/mod.rs:2353
 msgid "Send"
 msgstr "Отправить"
 
@@ -809,7 +809,7 @@ msgid "Current model"
 msgstr "Текущая модель"
 
 #: app/src/ui/assistant/files.rs:70 app/src/ui/calendar/editor.rs:1845
-#: app/src/ui/composer/mod.rs:2805
+#: app/src/ui/composer/mod.rs:2815
 msgid "Remove {file}"
 msgstr "Убрать {file}"
 
@@ -857,7 +857,7 @@ msgid "Edit {server}"
 msgstr "Изменить {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:138 app/src/ui/calendar/editor.rs:1840
-#: app/src/ui/composer/mod.rs:2801 app/src/ui/composer/recipients.rs:562
+#: app/src/ui/composer/mod.rs:2811 app/src/ui/composer/recipients.rs:562
 #: app/src/ui/contacts/editor.rs:704 app/src/ui/message_actions.rs:175
 #: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3571
 msgid "Remove"
@@ -887,7 +887,7 @@ msgstr ""
 "серверу по HTTP."
 
 #: app/src/ui/assistant_mcp_prefs.rs:251 app/src/ui/calendar/manage.rs:327
-#: app/src/ui/composer/mod.rs:3651 app/src/ui/contacts/editor.rs:271
+#: app/src/ui/composer/mod.rs:3661 app/src/ui/contacts/editor.rs:271
 #: app/src/ui/message_actions.rs:277 app/src/ui/smart_editor.rs:31
 #: app/src/ui/tasks/menus.rs:156 app/src/ui/templates.rs:177
 #: app/src/ui/theme_gallery.rs:927
@@ -924,8 +924,8 @@ msgid "Test"
 msgstr "Проверить"
 
 #: app/src/ui/assistant_mcp_prefs.rs:320 app/src/ui/calendar/editor.rs:202
-#: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:378
-#: app/src/ui/composer/mod.rs:3656 app/src/ui/contacts/editor.rs:468
+#: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:404
+#: app/src/ui/composer/mod.rs:3666 app/src/ui/contacts/editor.rs:468
 #: app/src/ui/contacts/editor.rs:545 app/src/ui/dav_edit.rs:77
 #: app/src/ui/message_actions.rs:360 app/src/ui/rules.rs:693
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
@@ -1841,7 +1841,7 @@ msgstr "Весь день"
 msgid "%a"
 msgstr "%a"
 
-#: app/src/ui/calendar/mod.rs:2405 app/src/ui/composer/mod.rs:1688
+#: app/src/ui/calendar/mod.rs:2405 app/src/ui/composer/mod.rs:1698
 #: app/src/ui/rules/run.rs:279 app/src/ui/theme_gallery.rs:465
 #: app/src/ui/undo_lane.rs:31 app/src/ui/undo_lane.rs:69
 #: app/src/ui/window.rs:4373 app/src/ui/window/cards.rs:132
@@ -2183,15 +2183,15 @@ msgstr "Черновик изменился. Закройте это окно и
 msgid "Could not paste the image"
 msgstr "Не удалось вставить изображение"
 
-#: app/src/ui/composer/editor.rs:335
+#: app/src/ui/composer/editor.rs:361
 msgid "Describe Picture…"
 msgstr "Описать изображение…"
 
-#: app/src/ui/composer/editor.rs:366
+#: app/src/ui/composer/editor.rs:392
 msgid "Describe Picture"
 msgstr "Описание изображения"
 
-#: app/src/ui/composer/editor.rs:368
+#: app/src/ui/composer/editor.rs:394
 msgid ""
 "Screen readers read these words in place of the picture, and they show where "
 "the picture does not load."
@@ -2199,15 +2199,15 @@ msgstr ""
 "Программы чтения с экрана зачитывают этот текст вместо изображения, и он "
 "показывается, если изображение не загрузилось."
 
-#: app/src/ui/composer/editor.rs:372 app/src/ui/composer/editor.rs:376
+#: app/src/ui/composer/editor.rs:398 app/src/ui/composer/editor.rs:402
 msgid "Description"
 msgstr "Описание"
 
-#: app/src/ui/composer/editor.rs:891
+#: app/src/ui/composer/editor.rs:917
 msgid "The signature has changed. Select the text you want AI to edit."
 msgstr "Подпись изменилась. Выделите текст, который должен отредактировать ИИ."
 
-#: app/src/ui/composer/editor.rs:935
+#: app/src/ui/composer/editor.rs:961
 msgid "Select text without inline images to edit with AI."
 msgstr "Выделите текст без встроенных изображений для редактирования с ИИ."
 
@@ -2257,7 +2257,7 @@ msgid "Request Read Receipt"
 msgstr "Запросить уведомление о прочтении"
 
 #: app/src/ui/composer/mod.rs:455 app/src/ui/composer/mod.rs:816
-#: app/src/ui/composer/mod.rs:1867 app/src/ui/contact_card.rs:170
+#: app/src/ui/composer/mod.rs:1877 app/src/ui/contact_card.rs:170
 #: app/src/ui/contacts/person.rs:300 app/src/ui/contacts/person.rs:305
 #: app/src/ui/contacts/person.rs:308 app/src/ui/thread_list.rs:667
 msgid "New Message"
@@ -2267,12 +2267,12 @@ msgstr "Новое сообщение"
 msgid "Choose a Time…"
 msgstr "Выбрать время…"
 
-#: app/src/ui/composer/mod.rs:475 app/src/ui/composer/mod.rs:2429
+#: app/src/ui/composer/mod.rs:475 app/src/ui/composer/mod.rs:2439
 #: app/src/ui/sidebar.rs:1801 app/src/ui/sidebar.rs:2318
 msgid "Send Later"
 msgstr "Отправить позже"
 
-#: app/src/ui/composer/mod.rs:477 app/src/ui/composer/mod.rs:1911
+#: app/src/ui/composer/mod.rs:477 app/src/ui/composer/mod.rs:1921
 msgid "Send (Ctrl+Enter)"
 msgstr "Отправить (Ctrl+Enter)"
 
@@ -2306,7 +2306,7 @@ msgstr "Скрытая копия"
 msgid "Cc/Bcc"
 msgstr "Копия/скрытая"
 
-#: app/src/ui/composer/mod.rs:573 app/src/ui/composer/mod.rs:1456
+#: app/src/ui/composer/mod.rs:573 app/src/ui/composer/mod.rs:1466
 msgid "Show Cc and Bcc"
 msgstr "Показать копию и скрытую копию"
 
@@ -2364,246 +2364,246 @@ msgstr "Пересланное сообщение"
 msgid "Choose a time in the future"
 msgstr "Выберите время в будущем"
 
-#: app/src/ui/composer/mod.rs:1454
+#: app/src/ui/composer/mod.rs:1464
 msgid "Hide Cc and Bcc"
 msgstr "Скрыть копию и скрытую копию"
 
-#: app/src/ui/composer/mod.rs:1563
+#: app/src/ui/composer/mod.rs:1573
 msgid "Remove Quoted Text"
 msgstr "Убрать цитату"
 
-#: app/src/ui/composer/mod.rs:1564
+#: app/src/ui/composer/mod.rs:1574
 msgid "Do Not Forward the Original"
 msgstr "Не пересылать оригинал"
 
-#: app/src/ui/composer/mod.rs:1800
+#: app/src/ui/composer/mod.rs:1810
 msgid "Sending from {address}"
 msgstr "Отправка с адреса {address}"
 
-#: app/src/ui/composer/mod.rs:1806
+#: app/src/ui/composer/mod.rs:1816
 msgid "Could not make a masked address: {reason}"
 msgstr "Не удалось создать маскированный адрес: {reason}"
 
-#: app/src/ui/composer/mod.rs:1875
+#: app/src/ui/composer/mod.rs:1885
 msgid "Scheduled to send {when}"
 msgstr "Отправка запланирована на {when}"
 
-#: app/src/ui/composer/mod.rs:1899 app/src/ui/composer/mod.rs:2451
+#: app/src/ui/composer/mod.rs:1909 app/src/ui/composer/mod.rs:2461
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr "Выберите отправителя и введите допустимый суффикс адреса."
 
 #. Delete in Send Later stops the message and leaves its draft in
 #. Drafts, which is what this button says it does.
-#: app/src/ui/composer/mod.rs:2089 app/src/ui/queued.rs:65
+#: app/src/ui/composer/mod.rs:2099 app/src/ui/queued.rs:65
 msgid "Cancel Send"
 msgstr "Отменить отправку"
 
-#: app/src/ui/composer/mod.rs:2318
+#: app/src/ui/composer/mod.rs:2328
 msgid "Could not build the message: {reason}"
 msgstr "Не удалось составить сообщение: {reason}"
 
-#: app/src/ui/composer/mod.rs:2329 app/src/ui/window/scheduled.rs:98
+#: app/src/ui/composer/mod.rs:2339 app/src/ui/window/scheduled.rs:98
 msgid "Sending…"
 msgstr "Отправка…"
 
-#: app/src/ui/composer/mod.rs:2430
+#: app/src/ui/composer/mod.rs:2440
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr ""
 "Penguin Mail отправит его в это время, если будет запущен, даже в системном "
 "лотке."
 
-#: app/src/ui/composer/mod.rs:2431
+#: app/src/ui/composer/mod.rs:2441
 msgid "Schedule"
 msgstr "Запланировать"
 
-#: app/src/ui/composer/mod.rs:2552
+#: app/src/ui/composer/mod.rs:2562
 msgid "Draft saved, encrypted to your own key"
 msgstr "Черновик сохранён и зашифрован вашим ключом"
 
-#: app/src/ui/composer/mod.rs:2554
+#: app/src/ui/composer/mod.rs:2564
 msgid "Draft saved"
 msgstr "Черновик сохранён"
 
-#: app/src/ui/composer/mod.rs:2622 app/src/ui/composer/mod.rs:2625
+#: app/src/ui/composer/mod.rs:2632 app/src/ui/composer/mod.rs:2635
 msgid "That account is not connected."
 msgstr "Эта учётная запись не подключена."
 
-#: app/src/ui/composer/mod.rs:2659
+#: app/src/ui/composer/mod.rs:2669
 msgid "Save as Draft?"
 msgstr "Сохранить как черновик?"
 
-#: app/src/ui/composer/mod.rs:2663 app/src/ui/contacts/mod.rs:1272
-#: app/src/ui/mod.rs:336
+#: app/src/ui/composer/mod.rs:2673 app/src/ui/contacts/mod.rs:1272
+#: app/src/ui/mod.rs:340
 msgid "Discard"
 msgstr "Не сохранять"
 
-#: app/src/ui/composer/mod.rs:2665
+#: app/src/ui/composer/mod.rs:2675
 msgid "Save Draft"
 msgstr "Сохранить черновик"
 
-#: app/src/ui/composer/mod.rs:2707
+#: app/src/ui/composer/mod.rs:2717
 msgid "Attach Files"
 msgstr "Прикрепить файлы"
 
-#: app/src/ui/composer/mod.rs:2789
+#: app/src/ui/composer/mod.rs:2799
 msgid "Open {file}"
 msgstr "Открыть {file}"
 
-#: app/src/ui/composer/mod.rs:2842
+#: app/src/ui/composer/mod.rs:2852
 msgid "Reading {file}"
 msgstr "Чтение: {file}"
 
-#: app/src/ui/composer/mod.rs:2914 app/src/ui/signature_format.rs:29
+#: app/src/ui/composer/mod.rs:2924 app/src/ui/signature_format.rs:29
 msgid "Bold (Ctrl+B)"
 msgstr "Полужирный (Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2915 app/src/ui/signature_format.rs:35
+#: app/src/ui/composer/mod.rs:2925 app/src/ui/signature_format.rs:35
 msgid "Italic (Ctrl+I)"
 msgstr "Курсив (Ctrl+I)"
 
-#: app/src/ui/composer/mod.rs:2916
+#: app/src/ui/composer/mod.rs:2926
 msgid "Underline (Ctrl+U)"
 msgstr "Подчёркнутый (Ctrl+U)"
 
-#: app/src/ui/composer/mod.rs:2919
+#: app/src/ui/composer/mod.rs:2929
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "Зачёркнутый (Ctrl+Shift+X)"
 
-#: app/src/ui/composer/mod.rs:2922
+#: app/src/ui/composer/mod.rs:2932
 msgid "Code (Ctrl+E)"
 msgstr "Код (Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2968 app/src/ui/signature_format.rs:38
+#: app/src/ui/composer/mod.rs:2978 app/src/ui/signature_format.rs:38
 msgid "Link (Ctrl+K)"
 msgstr "Ссылка (Ctrl+K)"
 
-#: app/src/ui/composer/mod.rs:2978
+#: app/src/ui/composer/mod.rs:2988
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "Маркированный список (Ctrl+Shift+8)"
 
-#: app/src/ui/composer/mod.rs:2983
+#: app/src/ui/composer/mod.rs:2993
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "Нумерованный список (Ctrl+Shift+7)"
 
-#: app/src/ui/composer/mod.rs:2988
+#: app/src/ui/composer/mod.rs:2998
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "Цитата (Ctrl+Shift+9)"
 
-#: app/src/ui/composer/mod.rs:3033
+#: app/src/ui/composer/mod.rs:3043
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "Вставить изображение (Ctrl+Shift+P)"
 
-#: app/src/ui/composer/mod.rs:3043
+#: app/src/ui/composer/mod.rs:3053
 msgid "Paragraph"
 msgstr "Абзац"
 
-#: app/src/ui/composer/mod.rs:3044
+#: app/src/ui/composer/mod.rs:3054
 msgid "Heading 1"
 msgstr "Заголовок 1"
 
-#: app/src/ui/composer/mod.rs:3045
+#: app/src/ui/composer/mod.rs:3055
 msgid "Heading 2"
 msgstr "Заголовок 2"
 
-#: app/src/ui/composer/mod.rs:3046
+#: app/src/ui/composer/mod.rs:3056
 msgid "Heading 3"
 msgstr "Заголовок 3"
 
-#: app/src/ui/composer/mod.rs:3047
+#: app/src/ui/composer/mod.rs:3057
 msgid "Code Block"
 msgstr "Блок кода"
 
-#: app/src/ui/composer/mod.rs:3061
+#: app/src/ui/composer/mod.rs:3071
 msgid "Turn Markdown into Formatting"
 msgstr "Преобразовать Markdown в форматирование"
 
-#: app/src/ui/composer/mod.rs:3065
+#: app/src/ui/composer/mod.rs:3075
 msgid "Clear Formatting"
 msgstr "Очистить форматирование"
 
-#: app/src/ui/composer/mod.rs:3071
+#: app/src/ui/composer/mod.rs:3081
 msgid "Write in Markdown"
 msgstr "Писать в Markdown"
 
-#: app/src/ui/composer/mod.rs:3078 app/src/ui/composer/mod.rs:3082
+#: app/src/ui/composer/mod.rs:3088 app/src/ui/composer/mod.rs:3092
 msgid "More Formatting"
 msgstr "Другое форматирование"
 
-#: app/src/ui/composer/mod.rs:3140
+#: app/src/ui/composer/mod.rs:3150
 msgid "Add a Link"
 msgstr "Добавить ссылку"
 
-#: app/src/ui/composer/mod.rs:3146 app/src/ui/theme_gallery.rs:733
+#: app/src/ui/composer/mod.rs:3156 app/src/ui/theme_gallery.rs:733
 msgid "Text"
 msgstr "Текст"
 
-#: app/src/ui/composer/mod.rs:3158
+#: app/src/ui/composer/mod.rs:3168
 msgid "Add Link"
 msgstr "Добавить ссылку"
 
-#: app/src/ui/composer/mod.rs:3183
+#: app/src/ui/composer/mod.rs:3193
 msgid "Markdown formatted"
 msgstr "Markdown отформатирован"
 
-#: app/src/ui/composer/mod.rs:3322
+#: app/src/ui/composer/mod.rs:3332
 msgid "Pasted as rich text"
 msgstr "Вставлено с форматированием"
 
-#: app/src/ui/composer/mod.rs:3323
+#: app/src/ui/composer/mod.rs:3333
 msgid "Paste as Plain Text"
 msgstr "Вставить как простой текст"
 
-#: app/src/ui/composer/mod.rs:3357
+#: app/src/ui/composer/mod.rs:3367
 msgid "Editing as Markdown"
 msgstr "Редактирование в Markdown"
 
-#: app/src/ui/composer/mod.rs:3413
+#: app/src/ui/composer/mod.rs:3423
 msgid "Images"
 msgstr "Изображения"
 
-#: app/src/ui/composer/mod.rs:3418
+#: app/src/ui/composer/mod.rs:3428
 msgid "Insert Image"
 msgstr "Вставить изображение"
 
-#: app/src/ui/composer/mod.rs:3489
+#: app/src/ui/composer/mod.rs:3499
 msgid "Could not read {file}: {reason}"
 msgstr "Не удалось прочитать {file}: {reason}"
 
-#: app/src/ui/composer/mod.rs:3591
+#: app/src/ui/composer/mod.rs:3601
 msgid "No Templates Yet"
 msgstr "Шаблонов пока нет"
 
-#: app/src/ui/composer/mod.rs:3645
+#: app/src/ui/composer/mod.rs:3655
 msgid "Save as Template"
 msgstr "Сохранить как шаблон"
 
-#: app/src/ui/composer/mod.rs:3647
+#: app/src/ui/composer/mod.rs:3657
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr ""
 "Заполнители, например {{first_name}}, подставляются при каждом использовании "
 "шаблона."
 
-#: app/src/ui/composer/mod.rs:3675
+#: app/src/ui/composer/mod.rs:3685
 msgid "Give the template a name"
 msgstr "Дайте шаблону название"
 
-#: app/src/ui/composer/mod.rs:3686
+#: app/src/ui/composer/mod.rs:3696
 msgid "Template not saved: {reason}"
 msgstr "Шаблон не сохранён: {reason}"
 
-#: app/src/ui/composer/mod.rs:3809
+#: app/src/ui/composer/mod.rs:3819
 msgid "This looks like Markdown"
 msgstr "Похоже на Markdown"
 
-#: app/src/ui/composer/mod.rs:3815
+#: app/src/ui/composer/mod.rs:3825
 msgid "Format"
 msgstr "Форматировать"
 
-#: app/src/ui/composer/mod.rs:3816
+#: app/src/ui/composer/mod.rs:3826
 msgid "Turn the Markdown into rich text"
 msgstr "Преобразовать Markdown в форматированный текст"
 
-#: app/src/ui/composer/mod.rs:3822 app/src/ui/composer/mod.rs:3826
+#: app/src/ui/composer/mod.rs:3832 app/src/ui/composer/mod.rs:3836
 msgid "Dismiss"
 msgstr "Скрыть"
 
@@ -2794,7 +2794,7 @@ msgstr "Отменить изменения контакта?"
 msgid "Your changes have not been saved to the account."
 msgstr "Ваши изменения не сохранены в учётной записи."
 
-#: app/src/ui/contacts/mod.rs:1271 app/src/ui/mod.rs:335
+#: app/src/ui/contacts/mod.rs:1271 app/src/ui/mod.rs:339
 msgid "Keep Editing"
 msgstr "Продолжить"
 
@@ -3740,11 +3740,11 @@ msgstr "Результат проверки"
 msgid "Edit Action"
 msgstr "Изменить действие"
 
-#: app/src/ui/mod.rs:331
+#: app/src/ui/mod.rs:335
 msgid "Discard Changes?"
 msgstr "Отменить изменения?"
 
-#: app/src/ui/mod.rs:332
+#: app/src/ui/mod.rs:336
 msgid "What you wrote has not been saved."
 msgstr "Написанное не сохранено."
 
@@ -17299,23 +17299,23 @@ msgstr[0] "{date} · {age} год"
 msgstr[1] "{date} · {age} года"
 msgstr[2] "{date} · {age} лет"
 
-#: domain/src/invitation.rs:88
+#: domain/src/invitation.rs:89
 msgid "Yes"
 msgstr "Да"
 
-#: domain/src/invitation.rs:89
+#: domain/src/invitation.rs:90
 msgid "No"
 msgstr "Нет"
 
-#: domain/src/invitation.rs:90 domain/src/invitation.rs:99
+#: domain/src/invitation.rs:91 domain/src/invitation.rs:100
 msgid "Maybe"
 msgstr "Возможно"
 
-#: domain/src/invitation.rs:97
+#: domain/src/invitation.rs:98
 msgid "Going"
 msgstr "Пойду"
 
-#: domain/src/invitation.rs:98
+#: domain/src/invitation.rs:99
 msgid "Not going"
 msgstr "Не пойду"
 

@@ -40,6 +40,10 @@ pub mod link_preview;
 mod mac_text_keys;
 #[cfg(target_os = "macos")]
 pub use mac_text_keys::install as mac_text_keys_install;
+#[cfg(test)]
+pub(crate) use mac_text_keys::{
+    check_command_delete as check_mac_command_delete, press as press_mac_text_key,
+};
 pub mod manage_folders;
 pub mod message_actions;
 pub mod narrow_header;

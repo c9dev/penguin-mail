@@ -16,7 +16,6 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - On macOS 26 and later, Penguin Mail is a native Mac app. Macs on macOS 14 and 15 keep the GTK app, now named Penguin Mail (Legacy).
 - In the Mac app, Write with AI in the composer writes, improves, corrects or translates your draft, or suggests a reply, and lets you review and edit the suggestion before it goes in.
 - The Mac app's Settings > AI has the Allow Image Attachments and Allow Any Attachment switches, so the assistant can read attachments there too.
-- Let a message action run by itself on new mail, for every account or one, such as a script or an AI agent that labels and flags each message as it arrives. Turn on New Mail in the action's dialog in Preferences, under Reading. It is off until you do, runs one program at a time, and never runs on mail an account already had.
 - The Mac app has Tasks too, with Option-4: the same lists, entry, repeats and steps, Add Task on a message, tasks in the calendar, and reminders with Mark Done and Snooze.
 - The Mac app has message actions too, in Settings > Reading, the Message menu and the menus of a message and a row. It also has Reply, Reply All, Forward and Tags in the menu of one message.
 - In the Mac app, a message action can run by itself on new mail too: turn on New Mail in its editor in Settings > Reading, for every account or one.
@@ -61,6 +60,10 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- Deleting or typing over a selection that runs from one item of a numbered list into the next no longer freezes the app, which lost the words you had not saved. In any list it no longer leaves a bullet or number in the middle of a line, and Undo brings everything back.
+- Words pasted or typed between two bullets or numbers of a list are part of the message you send. They showed on screen but were left out of it.
+- On a Mac, Command+Delete in the message you are writing deletes to the start of the line. It did nothing before.
+- Ctrl+Backspace at the start of a list item takes the item out of the list, as Backspace does. It deleted a word of the item above. On a Mac, Control+H does the same, and no longer leaves a bullet or number in the middle of a line.
 - The Mac app no longer crashes now and then after it reads an unsubscribe page.
 - In the Mac app's Tasks, a task ticked during a search can be opened again in its pane, Undo takes back only the change it names, and an Undo that fails says so.
 - In the Mac app, the line that says a message went, with its Undo, stays in Penguin Mail's window instead of floating over other apps.
@@ -90,12 +93,29 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - A message no longer fails to open with "The server asked Penguin Mail to wait" when the server only asks for a second or two. Penguin Mail waits and asks again.
 - Denying Penguin Mail a keychain item on a Mac asks you to sign in again instead of retrying every few minutes.
 - Add to Calendar for a file with several events adds all of them on an Outlook account, not only the first.
-- Drag the window by the top of Tasks and Contacts, as you can in Mail and Calendar. The window's buttons now stay in one place when you switch between the four.
-- The Add Task button above a message has room around its label.
-- In a narrow window, the buttons above a message no longer push the window's close button out of sight. The ones that do not fit move into the More menu.
 - In the Mac app, a reminder set while another one is going up no longer comes up to a minute late.
 - In the Mac app, switching to Calendar, Contacts or Tasks no longer lands back on Mail when something changes at the same moment, such as new mail arriving.
 - In the Mac app, Undo no longer stays beside a later line at the bottom of the window, where it took back an earlier action.
+
+## 1.1.4 (2026-12-24)
+
+### New
+
+- Let a message action run by itself on new mail, for every account or one, such as a script or an AI agent that labels and flags each message as it arrives. Turn on New Mail in the action's dialog in Preferences, under Reading. It is off until you do, runs one program at a time, and never runs on mail an account already had.
+
+### Fixed
+
+- This version closes security holes, listed first below. Please update soon.
+- A crafted message can no longer open a web page by itself or cover the app's own buttons.
+- A crafted invitation or plain text message no longer closes the app or stops the calendar from loading.
+- Sender logos are looked up for the sender's main domain only, so the lookup no longer tells a sender who read a message.
+- Sender checks are read more strictly, so a sender has less room to make a message look checked.
+- A small message can no longer grow into a page of hundreds of megabytes. Penguin Mail shows its text instead.
+- A message built from endless attributes or special characters no longer takes half a minute to open.
+- POP3 and Sieve connections stop when anything arrives before encryption starts, as IMAP and SMTP already did.
+- Drag the window by the top of Tasks and Contacts, as you can in Mail and Calendar. The window's buttons now stay in one place when you switch between the four.
+- The Add Task button above a message has room around its label.
+- In a narrow window, the buttons above a message no longer push the window's close button out of sight. The ones that do not fit move into the More menu.
 - Changing or deleting a calendar event through the assistant, or through an AI tool connected to Penguin Mail, no longer closes the app.
 
 ## 1.1.3 (2026-12-23)
