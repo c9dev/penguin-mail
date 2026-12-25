@@ -225,20 +225,20 @@ msgstr ""
 "  FILE.ics       άνοιγμα αρχείου ημερολογίου, για προσθήκη των συμβάντων του "
 "σε ημερολόγιο"
 
-#: app/src/main.rs:299
+#: app/src/main.rs:285
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: άγνωστη επιλογή {option}"
 
-#: app/src/main.rs:327 app/src/main.rs:598 app/src/ui/about.rs:125
+#: app/src/main.rs:313 app/src/main.rs:584 app/src/ui/about.rs:125
 #: app/src/ui/window.rs:913
 msgid "Penguin Mail"
 msgstr "Penguin Mail"
 
-#: app/src/main.rs:583
+#: app/src/main.rs:569
 msgid "Penguin Mail Could Not Start"
 msgstr "Δεν ήταν δυνατή η εκκίνηση του Penguin Mail"
 
-#: app/src/main.rs:588
+#: app/src/main.rs:574
 msgid "Report a Problem"
 msgstr "Αναφορά προβλήματος"
 
@@ -12076,10 +12076,8 @@ msgid "Certificates"
 msgstr "Πιστοποιητικά"
 
 #: client/src/key_import.rs:245
-#, fuzzy
-#| msgid "Drive is turned off in your project."
 msgid "Importing keys is turned off in the demo."
-msgstr "Το Drive είναι απενεργοποιημένο στο έργο σας."
+msgstr "Η εισαγωγή κλειδιών είναι απενεργοποιημένη στην επίδειξη."
 
 #: client/src/language_names.rs:48
 msgid "{language} ({country})"
@@ -13938,12 +13936,13 @@ msgid ""
 "Skill scripts run in a sandbox, which Penguin Mail cannot make on a Mac yet. "
 "A skill's instructions still work."
 msgstr ""
+"Τα σενάρια των δεξιοτήτων εκτελούνται σε περιβάλλον απομόνωσης, το οποίο το "
+"Penguin Mail δεν μπορεί ακόμη να δημιουργήσει σε Mac. Οι οδηγίες μιας "
+"δεξιότητας λειτουργούν κανονικά."
 
 #: client/src/preferences/ai/skills.rs:47
-#, fuzzy
-#| msgid "Could not create the folder: {reason}"
 msgid "Could not make the skills folder: {reason}"
-msgstr "Δεν ήταν δυνατή η δημιουργία του φακέλου: {reason}"
+msgstr "Δεν ήταν δυνατή η δημιουργία του φακέλου δεξιοτήτων: {reason}"
 
 #: client/src/preferences/ai/web.rs:35
 msgid "Brave Search API Key (Saved)"
@@ -14022,6 +14021,8 @@ msgid ""
 "Gmail's signature shows a picture from a file on this computer, so it was "
 "not imported"
 msgstr ""
+"Η υπογραφή του Gmail δείχνει μια εικόνα από αρχείο σε αυτόν τον υπολογιστή, "
+"γι' αυτό δεν εισήχθη"
 
 #: client/src/preferences/gmail_signature.rs:44
 msgid "Imported the signature from Gmail"
@@ -15619,10 +15620,8 @@ msgid "No Color"
 msgstr "Χωρίς χρώμα"
 
 #: client/src/richtext/choices.rs:71
-#, fuzzy
-#| msgid "Underline (Ctrl+U)"
 msgid "Underline"
-msgstr "Υπογράμμιση (Ctrl+U)"
+msgstr "Υπογράμμιση"
 
 #: client/src/richtext/choices.rs:72
 msgid "Alignment"
@@ -16105,35 +16104,35 @@ msgstr "Πολύ αργά για αναίρεση. Το μήνυμα αποστ�
 msgid "Could not undo: {reason}"
 msgstr "Δεν ήταν δυνατή η αναίρεση: {reason}"
 
-#: client/src/sending.rs:569 client/src/sending.rs:621
+#: client/src/sending.rs:570 client/src/sending.rs:622
 msgid "Not encrypted, so not sent: {reason}"
 msgstr "Δεν κρυπτογραφήθηκε, οπότε δεν στάλθηκε: {reason}"
 
-#: client/src/sending.rs:622
+#: client/src/sending.rs:623
 msgid "Not signed, so not sent: {reason}"
 msgstr "Δεν υπογράφηκε, οπότε δεν στάλθηκε: {reason}"
 
-#: client/src/sending.rs:649
+#: client/src/sending.rs:650
 msgid "Waiting in the Outbox. It goes out as soon as it can."
 msgstr "Σε αναμονή στα Εξερχόμενα. Θα σταλεί μόλις γίνει δυνατό."
 
-#: client/src/sending.rs:736
+#: client/src/sending.rs:737
 msgid "Sent {message}"
 msgstr "Στάλθηκε: {message}"
 
-#: client/src/sending.rs:749
+#: client/src/sending.rs:750
 msgid "Still in the Outbox: {message}"
 msgstr "Ακόμη στα Εξερχόμενα: {message}"
 
-#: client/src/sending.rs:795
+#: client/src/sending.rs:796
 msgid "Will send {when}"
 msgstr "Θα σταλεί {when}"
 
-#: client/src/sending.rs:801
+#: client/src/sending.rs:802
 msgid "Not scheduled: {reason}"
 msgstr "Δεν προγραμματίστηκε: {reason}"
 
-#: client/src/sending.rs:943
+#: client/src/sending.rs:944
 msgid "your message"
 msgstr "το μήνυμά σας"
 
@@ -17993,6 +17992,8 @@ msgstr ""
 #: sync/src/passwords.rs:23
 msgid "The keychain would not give Penguin Mail this account’s password."
 msgstr ""
+"Η κλειδοθήκη δεν έδωσε στο Penguin Mail τον κωδικό πρόσβασης αυτού του "
+"λογαριασμού."
 
 #: sync/src/passwords.rs:29
 msgid "The keyring refused: {reason}"

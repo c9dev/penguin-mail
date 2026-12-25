@@ -175,20 +175,20 @@ msgid ""
 "  FILE.ics       open a calendar file, to add its events to a calendar"
 msgstr ""
 
-#: app/src/main.rs:299
+#: app/src/main.rs:285
 msgid "penguin-mail: unknown option {option}"
 msgstr ""
 
-#: app/src/main.rs:327 app/src/main.rs:598 app/src/ui/about.rs:125
+#: app/src/main.rs:313 app/src/main.rs:584 app/src/ui/about.rs:125
 #: app/src/ui/window.rs:913
 msgid "Penguin Mail"
 msgstr ""
 
-#: app/src/main.rs:583
+#: app/src/main.rs:569
 msgid "Penguin Mail Could Not Start"
 msgstr ""
 
-#: app/src/main.rs:588
+#: app/src/main.rs:574
 msgid "Report a Problem"
 msgstr ""
 
@@ -14910,35 +14910,35 @@ msgstr ""
 msgid "Could not undo: {reason}"
 msgstr ""
 
-#: client/src/sending.rs:569 client/src/sending.rs:621
+#: client/src/sending.rs:570 client/src/sending.rs:622
 msgid "Not encrypted, so not sent: {reason}"
 msgstr ""
 
-#: client/src/sending.rs:622
+#: client/src/sending.rs:623
 msgid "Not signed, so not sent: {reason}"
 msgstr ""
 
-#: client/src/sending.rs:649
+#: client/src/sending.rs:650
 msgid "Waiting in the Outbox. It goes out as soon as it can."
 msgstr ""
 
-#: client/src/sending.rs:736
+#: client/src/sending.rs:737
 msgid "Sent {message}"
 msgstr ""
 
-#: client/src/sending.rs:749
+#: client/src/sending.rs:750
 msgid "Still in the Outbox: {message}"
 msgstr ""
 
-#: client/src/sending.rs:795
+#: client/src/sending.rs:796
 msgid "Will send {when}"
 msgstr ""
 
-#: client/src/sending.rs:801
+#: client/src/sending.rs:802
 msgid "Not scheduled: {reason}"
 msgstr ""
 
-#: client/src/sending.rs:943
+#: client/src/sending.rs:944
 msgid "your message"
 msgstr ""
 

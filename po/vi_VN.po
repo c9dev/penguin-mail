@@ -215,20 +215,20 @@ msgstr ""
 "  mailto:...     giống --compose mailto:...\n"
 "  FILE.ics       mở tệp lịch để thêm các sự kiện vào lịch"
 
-#: app/src/main.rs:299
+#: app/src/main.rs:285
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: tùy chọn không xác định {option}"
 
-#: app/src/main.rs:327 app/src/main.rs:598 app/src/ui/about.rs:125
+#: app/src/main.rs:313 app/src/main.rs:584 app/src/ui/about.rs:125
 #: app/src/ui/window.rs:913
 msgid "Penguin Mail"
 msgstr "Penguin Mail"
 
-#: app/src/main.rs:583
+#: app/src/main.rs:569
 msgid "Penguin Mail Could Not Start"
 msgstr "Penguin Mail không thể khởi động"
 
-#: app/src/main.rs:588
+#: app/src/main.rs:574
 msgid "Report a Problem"
 msgstr "Báo cáo sự cố"
 
@@ -11638,10 +11638,8 @@ msgid "Certificates"
 msgstr "Chứng chỉ"
 
 #: client/src/key_import.rs:245
-#, fuzzy
-#| msgid "Drive is turned off in your project."
 msgid "Importing keys is turned off in the demo."
-msgstr "Drive đang tắt trong dự án của bạn."
+msgstr "Tính năng nhập khóa đang tắt trong bản minh họa."
 
 #: client/src/language_names.rs:48
 msgid "{language} ({country})"
@@ -13381,12 +13379,12 @@ msgid ""
 "Skill scripts run in a sandbox, which Penguin Mail cannot make on a Mac yet. "
 "A skill's instructions still work."
 msgstr ""
+"Tập lệnh của kỹ năng chạy trong môi trường cách ly mà Penguin Mail chưa thể "
+"tạo trên máy Mac. Hướng dẫn của kỹ năng vẫn hoạt động."
 
 #: client/src/preferences/ai/skills.rs:47
-#, fuzzy
-#| msgid "Could not create the folder: {reason}"
 msgid "Could not make the skills folder: {reason}"
-msgstr "Không thể tạo thư mục: {reason}"
+msgstr "Không thể tạo thư mục kỹ năng: {reason}"
 
 #: client/src/preferences/ai/web.rs:35
 msgid "Brave Search API Key (Saved)"
@@ -13465,6 +13463,7 @@ msgid ""
 "Gmail's signature shows a picture from a file on this computer, so it was "
 "not imported"
 msgstr ""
+"Chữ ký Gmail có hình ảnh từ một tệp trên máy tính này nên chưa được nhập"
 
 #: client/src/preferences/gmail_signature.rs:44
 msgid "Imported the signature from Gmail"
@@ -14991,10 +14990,8 @@ msgid "No Color"
 msgstr "Không màu"
 
 #: client/src/richtext/choices.rs:71
-#, fuzzy
-#| msgid "Underline (Ctrl+U)"
 msgid "Underline"
-msgstr "Gạch chân (Ctrl+U)"
+msgstr "Gạch chân"
 
 #: client/src/richtext/choices.rs:72
 msgid "Alignment"
@@ -15455,35 +15452,35 @@ msgstr "Đã quá muộn để hoàn tác. Thư đang được gửi."
 msgid "Could not undo: {reason}"
 msgstr "Không thể hoàn tác: {reason}"
 
-#: client/src/sending.rs:569 client/src/sending.rs:621
+#: client/src/sending.rs:570 client/src/sending.rs:622
 msgid "Not encrypted, so not sent: {reason}"
 msgstr "Không gửi vì chưa mã hóa: {reason}"
 
-#: client/src/sending.rs:622
+#: client/src/sending.rs:623
 msgid "Not signed, so not sent: {reason}"
 msgstr "Không gửi vì chưa ký: {reason}"
 
-#: client/src/sending.rs:649
+#: client/src/sending.rs:650
 msgid "Waiting in the Outbox. It goes out as soon as it can."
 msgstr "Đang chờ trong Hộp thư đi. Thư sẽ được gửi ngay khi có thể."
 
-#: client/src/sending.rs:736
+#: client/src/sending.rs:737
 msgid "Sent {message}"
 msgstr "Đã gửi {message}"
 
-#: client/src/sending.rs:749
+#: client/src/sending.rs:750
 msgid "Still in the Outbox: {message}"
 msgstr "Vẫn trong Hộp thư đi: {message}"
 
-#: client/src/sending.rs:795
+#: client/src/sending.rs:796
 msgid "Will send {when}"
 msgstr "Sẽ gửi {when}"
 
-#: client/src/sending.rs:801
+#: client/src/sending.rs:802
 msgid "Not scheduled: {reason}"
 msgstr "Chưa lên lịch: {reason}"
 
-#: client/src/sending.rs:943
+#: client/src/sending.rs:944
 msgid "your message"
 msgstr "thư của bạn"
 
@@ -17255,7 +17252,7 @@ msgstr "Không thể yêu cầu máy chủ gửi thư ngay."
 #. ask the same question, so only a new sign-in helps.
 #: sync/src/passwords.rs:23
 msgid "The keychain would not give Penguin Mail this account’s password."
-msgstr ""
+msgstr "Chuỗi khóa không cung cấp mật khẩu của tài khoản này cho Penguin Mail."
 
 #: sync/src/passwords.rs:29
 msgid "The keyring refused: {reason}"

@@ -228,20 +228,20 @@ msgstr ""
 "  FIȘIER.ics     deschide un fișier de calendar, pentru a-i adăuga "
 "evenimentele într-un calendar"
 
-#: app/src/main.rs:299
+#: app/src/main.rs:285
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: opțiune necunoscută {option}"
 
-#: app/src/main.rs:327 app/src/main.rs:598 app/src/ui/about.rs:125
+#: app/src/main.rs:313 app/src/main.rs:584 app/src/ui/about.rs:125
 #: app/src/ui/window.rs:913
 msgid "Penguin Mail"
 msgstr "Penguin Mail"
 
-#: app/src/main.rs:583
+#: app/src/main.rs:569
 msgid "Penguin Mail Could Not Start"
 msgstr "Penguin Mail nu a putut porni"
 
-#: app/src/main.rs:588
+#: app/src/main.rs:574
 msgid "Report a Problem"
 msgstr "Raportează o problemă"
 
@@ -12036,10 +12036,8 @@ msgid "Certificates"
 msgstr "Certificate"
 
 #: client/src/key_import.rs:245
-#, fuzzy
-#| msgid "Drive is turned off in your project."
 msgid "Importing keys is turned off in the demo."
-msgstr "Drive este dezactivat în proiectul dvs."
+msgstr "Importul cheilor este dezactivat în demonstrație."
 
 #: client/src/language_names.rs:48
 msgid "{language} ({country})"
@@ -13868,12 +13866,13 @@ msgid ""
 "Skill scripts run in a sandbox, which Penguin Mail cannot make on a Mac yet. "
 "A skill's instructions still work."
 msgstr ""
+"Scripturile abilităților rulează într-un mediu izolat, pe care Penguin Mail "
+"nu îl poate crea încă pe un Mac. Instrucțiunile unei abilități funcționează "
+"în continuare."
 
 #: client/src/preferences/ai/skills.rs:47
-#, fuzzy
-#| msgid "Could not create the folder: {reason}"
 msgid "Could not make the skills folder: {reason}"
-msgstr "Nu s-a putut crea dosarul: {reason}"
+msgstr "Nu s-a putut crea dosarul de abilități: {reason}"
 
 #: client/src/preferences/ai/web.rs:35
 msgid "Brave Search API Key (Saved)"
@@ -13952,6 +13951,8 @@ msgid ""
 "Gmail's signature shows a picture from a file on this computer, so it was "
 "not imported"
 msgstr ""
+"Semnătura Gmail afișează o imagine dintr-un fișier de pe acest calculator, "
+"așa că nu a fost importată"
 
 #: client/src/preferences/gmail_signature.rs:44
 msgid "Imported the signature from Gmail"
@@ -15580,10 +15581,8 @@ msgid "No Color"
 msgstr "Fără culoare"
 
 #: client/src/richtext/choices.rs:71
-#, fuzzy
-#| msgid "Underline (Ctrl+U)"
 msgid "Underline"
-msgstr "Subliniat (Ctrl+U)"
+msgstr "Subliniat"
 
 #: client/src/richtext/choices.rs:72
 msgid "Alignment"
@@ -16065,35 +16064,35 @@ msgstr "Prea târziu pentru anulare. Mesajul se trimite deja."
 msgid "Could not undo: {reason}"
 msgstr "Nu s-a putut anula: {reason}"
 
-#: client/src/sending.rs:569 client/src/sending.rs:621
+#: client/src/sending.rs:570 client/src/sending.rs:622
 msgid "Not encrypted, so not sent: {reason}"
 msgstr "Necriptat, deci netrimis: {reason}"
 
-#: client/src/sending.rs:622
+#: client/src/sending.rs:623
 msgid "Not signed, so not sent: {reason}"
 msgstr "Nesemnat, deci netrimis: {reason}"
 
-#: client/src/sending.rs:649
+#: client/src/sending.rs:650
 msgid "Waiting in the Outbox. It goes out as soon as it can."
 msgstr "Așteaptă în „De trimis”. Va pleca imediat ce se poate."
 
-#: client/src/sending.rs:736
+#: client/src/sending.rs:737
 msgid "Sent {message}"
 msgstr "S-a trimis {message}"
 
-#: client/src/sending.rs:749
+#: client/src/sending.rs:750
 msgid "Still in the Outbox: {message}"
 msgstr "Încă în „De trimis”: {message}"
 
-#: client/src/sending.rs:795
+#: client/src/sending.rs:796
 msgid "Will send {when}"
 msgstr "Se va trimite {when}"
 
-#: client/src/sending.rs:801
+#: client/src/sending.rs:802
 msgid "Not scheduled: {reason}"
 msgstr "Neprogramat: {reason}"
 
-#: client/src/sending.rs:943
+#: client/src/sending.rs:944
 msgid "your message"
 msgstr "mesajul dumneavoastră"
 
@@ -17956,7 +17955,7 @@ msgstr "Serverului nu i s-a putut cere să elibereze mesajul."
 #. ask the same question, so only a new sign-in helps.
 #: sync/src/passwords.rs:23
 msgid "The keychain would not give Penguin Mail this account’s password."
-msgstr ""
+msgstr "Portcheiul nu a oferit aplicației Penguin Mail parola acestui cont."
 
 #: sync/src/passwords.rs:29
 msgid "The keyring refused: {reason}"

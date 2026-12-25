@@ -219,20 +219,20 @@ msgstr ""
 "  mailto:...     --compose mailto:... ile aynı\n"
 "  FILE.ics       etkinliklerini takvime eklemek için takvim dosyası aç"
 
-#: app/src/main.rs:299
+#: app/src/main.rs:285
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: bilinmeyen seçenek {option}"
 
-#: app/src/main.rs:327 app/src/main.rs:598 app/src/ui/about.rs:125
+#: app/src/main.rs:313 app/src/main.rs:584 app/src/ui/about.rs:125
 #: app/src/ui/window.rs:913
 msgid "Penguin Mail"
 msgstr "Penguin Mail"
 
-#: app/src/main.rs:583
+#: app/src/main.rs:569
 msgid "Penguin Mail Could Not Start"
 msgstr "Penguin Mail Başlatılamadı"
 
-#: app/src/main.rs:588
+#: app/src/main.rs:574
 msgid "Report a Problem"
 msgstr "Sorun Bildir"
 
@@ -11832,10 +11832,8 @@ msgid "Certificates"
 msgstr "Sertifikalar"
 
 #: client/src/key_import.rs:245
-#, fuzzy
-#| msgid "Drive is turned off in your project."
 msgid "Importing keys is turned off in the demo."
-msgstr "Drive projenizde kapalı."
+msgstr "Demoda anahtar içe aktarma kapalı."
 
 #: client/src/language_names.rs:48
 msgid "{language} ({country})"
@@ -13612,12 +13610,12 @@ msgid ""
 "Skill scripts run in a sandbox, which Penguin Mail cannot make on a Mac yet. "
 "A skill's instructions still work."
 msgstr ""
+"Beceri betikleri bir korumalı alanda çalışır. Penguin Mail, Mac'te bunu "
+"henüz oluşturamıyor. Becerinin yönergeleri yine de çalışır."
 
 #: client/src/preferences/ai/skills.rs:47
-#, fuzzy
-#| msgid "Could not create the folder: {reason}"
 msgid "Could not make the skills folder: {reason}"
-msgstr "Klasör oluşturulamadı: {reason}"
+msgstr "Beceriler klasörü oluşturulamadı: {reason}"
 
 #: client/src/preferences/ai/web.rs:35
 msgid "Brave Search API Key (Saved)"
@@ -13696,6 +13694,8 @@ msgid ""
 "Gmail's signature shows a picture from a file on this computer, so it was "
 "not imported"
 msgstr ""
+"Gmail imzası bu bilgisayardaki bir dosyadan resim gösterdiği için içe "
+"aktarılmadı"
 
 #: client/src/preferences/gmail_signature.rs:44
 msgid "Imported the signature from Gmail"
@@ -15269,10 +15269,8 @@ msgid "No Color"
 msgstr "Renk Yok"
 
 #: client/src/richtext/choices.rs:71
-#, fuzzy
-#| msgid "Underline (Ctrl+U)"
 msgid "Underline"
-msgstr "Altı Çizili (Ctrl+U)"
+msgstr "Altı Çizili"
 
 #: client/src/richtext/choices.rs:72
 msgid "Alignment"
@@ -15742,35 +15740,35 @@ msgstr "Geri almak için çok geç. İleti zaten gönderiliyor."
 msgid "Could not undo: {reason}"
 msgstr "Geri alınamadı: {reason}"
 
-#: client/src/sending.rs:569 client/src/sending.rs:621
+#: client/src/sending.rs:570 client/src/sending.rs:622
 msgid "Not encrypted, so not sent: {reason}"
 msgstr "Şifrelenemediği için gönderilmedi: {reason}"
 
-#: client/src/sending.rs:622
+#: client/src/sending.rs:623
 msgid "Not signed, so not sent: {reason}"
 msgstr "İmzalanamadığı için gönderilmedi: {reason}"
 
-#: client/src/sending.rs:649
+#: client/src/sending.rs:650
 msgid "Waiting in the Outbox. It goes out as soon as it can."
 msgstr "Giden Kutusu'nda bekliyor. Mümkün olur olmaz gönderilecek."
 
-#: client/src/sending.rs:736
+#: client/src/sending.rs:737
 msgid "Sent {message}"
 msgstr "Gönderildi: {message}"
 
-#: client/src/sending.rs:749
+#: client/src/sending.rs:750
 msgid "Still in the Outbox: {message}"
 msgstr "Hâlâ Giden Kutusu'nda: {message}"
 
-#: client/src/sending.rs:795
+#: client/src/sending.rs:796
 msgid "Will send {when}"
 msgstr "Gönderileceği zaman: {when}"
 
-#: client/src/sending.rs:801
+#: client/src/sending.rs:802
 msgid "Not scheduled: {reason}"
 msgstr "Zamanlanamadı: {reason}"
 
-#: client/src/sending.rs:943
+#: client/src/sending.rs:944
 msgid "your message"
 msgstr "iletiniz"
 
@@ -17587,7 +17585,7 @@ msgstr "Sunucudan iletiyi bırakması istenemedi."
 #. ask the same question, so only a new sign-in helps.
 #: sync/src/passwords.rs:23
 msgid "The keychain would not give Penguin Mail this account’s password."
-msgstr ""
+msgstr "Anahtar zinciri bu hesabın parolasını Penguin Mail'e vermedi."
 
 #: sync/src/passwords.rs:29
 msgid "The keyring refused: {reason}"
