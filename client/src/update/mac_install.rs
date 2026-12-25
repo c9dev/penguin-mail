@@ -21,21 +21,22 @@ use std::process::{Command, Stdio};
 
 use mailrs_domain::translate::gettext;
 
+use super::edition::Edition;
 use super::version::{self, Method, Release, Version};
 use super::{github, signature};
 
-const APP: &str = "Penguin Mail.app";
+const APP: &str = Edition::THIS.app();
 const PROGRAM: &str = "Contents/MacOS/PenguinMailApp";
 
 /// The folder beside the app that holds the update, hidden in the Finder.
 /// It is on the app's own disk, so the exchange moves no bytes, and making
 /// it shows that this person may change the app at all.
-const STAGE: &str = ".Penguin Mail update";
+const STAGE: &str = Edition::THIS.stage();
 
 /// What a stage is called while it is being deleted. A rename takes it from
 /// the script in one step, where a delete that stops halfway would leave it
 /// half an app to put back.
-const LEAVING: &str = ".Penguin Mail update leaving";
+const LEAVING: &str = Edition::THIS.leaving();
 
 /// In the stage: the version it holds, and the same file renamed once that
 /// version did not go in.
@@ -61,7 +62,7 @@ impl Site {
     }
 
     /// The site of the app at `app`, which the rollback script hands an
-    /// older copy's program. Only an app called Penguin Mail.app has one.
+    /// older copy's program. Only an app of this edition's name has one.
     pub fn named(app: &Path) -> Option<Site> {
         (app.file_name()? == APP).then(|| Site::at(app))
     }
@@ -96,7 +97,7 @@ impl Site {
         release: &Release,
         key: &[u8],
     ) -> Result<(), String> {
-        let files = version::pick(release, &Method::MacApp)
+        let files = version::pick(release, &Method::MacApp(Edition::THIS))
             .ok_or_else(|| gettext("This release has no app for this Mac."))?;
         let stage = self.stage();
         make_stage(&stage).map_err(|err| {
@@ -220,6 +221,7 @@ impl Site {
             .arg(pid.to_string())
             .arg(&self.app)
             .arg(self.stage())
+            .arg(APP)
             .arg(opener)
             .args(arguments)
             .stdin(Stdio::null())
@@ -232,9 +234,9 @@ impl Site {
     }
 }
 
-/// `$1` is the process to wait for, `$2` the app, `$3` the stage and `$4`
-/// what opens an app; the rest goes to the app. Paths are only ever quoted
-/// arguments. The new app clears the stage as it starts, which takes the
+/// `$1` is the process to wait for, `$2` the app, `$3` the stage, `$4` the
+/// old app's name in it and `$5` what opens an app; the rest goes to the
+/// app. Paths are only ever quoted arguments. The new app clears the stage as it starts, which takes the
 /// old app away and ends the watch, and going back from its start failure
 /// page marks the update failed, which ends it too. A new app that ran and
 /// ended before that, or did not run within a minute, has failed.
@@ -243,10 +245,9 @@ impl Site {
 /// script came with: `--put-back` exchanges the two in one step, so no
 /// moment has no app. Should it not run, two renames do it.
 const REOPEN: &str = r#"
-pid=$1 app=$2 stage=$3 opener=$4
-shift 4
+pid=$1 app=$2 stage=$3 old=$3/$4 opener=$5
+shift 5
 PATH=/usr/bin:/bin:/usr/sbin:/sbin
-old="$stage/Penguin Mail.app"
 while kill -0 "$pid" 2>/dev/null; do sleep 0.2; done
 "$opener" "$app" --args "$@"
 [ -e "$stage/failed" ] && exit 0
@@ -341,7 +342,7 @@ fn check_app(app: &Path, version: Version) -> Result<(), String> {
     let read = |key: &str| plist(app, key).map_err(refuse);
     let wanted = version.to_string();
     for (key, value) in [
-        ("CFBundleIdentifier", "io.github.c9dev.PenguinMail"),
+        ("CFBundleIdentifier", Edition::THIS.identifier()),
         ("CFBundleExecutable", "PenguinMailApp"),
         ("CFBundleShortVersionString", &wanted),
     ] {
@@ -433,7 +434,7 @@ mod tests {
         assert!(out.status.success(), "{program}: {said}");
     }
 
-    const OURS: &str = "io.github.c9dev.PenguinMail";
+    const OURS: &str = Edition::THIS.identifier();
     const ENDS: &str = "int main(void) { return 1; }";
 
     /// Applications, with version 1.0.0 in it.
@@ -504,7 +505,7 @@ mod tests {
             page: String::new(),
             assets: Vec::new(),
         };
-        let name = version::mac_zip_name(&wanted.version);
+        let name = Edition::THIS.zip(&wanted.version);
         let sum: String = {
             use sha2::Digest;
             let sum = sha2::Sha256::digest(&bytes);
@@ -598,8 +599,17 @@ mod tests {
         let (_c, mut unsigned) = release(NEW, OURS, |_, _| {}).await;
         unsigned.assets.pop();
         assert_eq!(refused(&unsigned).await, signature::unsigned_words());
-        // The GTK app, and an older version under the new name.
-        for (inside, identifier) in [(NEW, "io.github.c9dev.PenguinMail.Legacy"), ("1.0.0", OURS)] {
+        // The GTK app, the other edition, and an older version under the
+        // new name.
+        let other = match Edition::THIS {
+            Edition::Preview => Edition::Main,
+            Edition::Main => Edition::Preview,
+        };
+        for (inside, identifier) in [
+            (NEW, "io.github.c9dev.PenguinMail.Legacy"),
+            (NEW, other.identifier()),
+            ("1.0.0", OURS),
+        ] {
             let (_d, wrong) = release(inside, identifier, |_, _| {}).await;
             assert!(refused(&wrong).await.contains("does not hold"));
         }
@@ -688,21 +698,25 @@ mod tests {
     /// An old app's program that answers `--put-back` as the real one does,
     /// by exchanging itself with the app the script names, and leaves a
     /// mark that it did.
-    const PUTS_BACK: &str = r#"#include <stdio.h>
+    fn puts_back() -> String {
+        r#"#include <stdio.h>
         #include <string.h>
         #include <unistd.h>
         int main(int c, char **v) {
           if (c != 3 || strcmp(v[1], "--put-back")) return 1;
           char old[4096], mark[4096]; char *app = v[2]; char dir[4096];
           snprintf(dir, sizeof dir, "%s", app); *strrchr(dir, '/') = 0;
-          snprintf(old, sizeof old, "%s/.Penguin Mail update/Penguin Mail.app", dir);
+          snprintf(old, sizeof old, "%s/STAGE/APP", dir);
           snprintf(mark, sizeof mark, "%s/put back", dir);
           if (renamex_np(old, app, RENAME_SWAP)) return 1;
-          fclose(fopen(mark, "w")); return 0; }"#;
+          fclose(fopen(mark, "w")); return 0; }"#
+            .replace("STAGE", STAGE)
+            .replace("APP", APP)
+    }
 
     #[test]
     fn the_old_app_puts_itself_back_in_one_step() {
-        let (dir, site) = restart_from(PUTS_BACK, "int main(void) { return 1; }");
+        let (dir, site) = restart_from(&puts_back(), "int main(void) { return 1; }");
         assert_eq!(version_at(&site.app), "1.0.0");
         assert!(dir.path().join("put back").exists(), "the old program did it");
         assert!(!site.stage().join("new").exists(), "no renames");
@@ -714,18 +728,17 @@ mod tests {
     fn going_back_from_the_new_app_ends_the_watch() {
         // The new app runs and goes back as its start failure page does,
         // then stays up a moment: the script must not put it in again.
-        let (dir, site) = restart(
-            r#"#include <stdio.h>
+        let source = r#"#include <stdio.h>
             #include <unistd.h>
             int main(int c, char **v) { char a[4096], o[4096], h[4096], f[4096];
               sleep(1);
-              snprintf(o, sizeof o, "%s/Penguin Mail.app", v[1]);
-              snprintf(a, sizeof a, "%s/../Penguin Mail.app", v[1]);
+              snprintf(o, sizeof o, "%s/APP", v[1]);
+              snprintf(a, sizeof a, "%s/../APP", v[1]);
               snprintf(h, sizeof h, "%s/version", v[1]);
               snprintf(f, sizeof f, "%s/failed", v[1]);
               if (renamex_np(o, a, RENAME_SWAP) || rename(h, f)) return 2;
-              sleep(2); return 0; }"#,
-        );
+              sleep(2); return 0; }"#;
+        let (dir, site) = restart(&source.replace("APP", APP));
         assert_eq!(version_at(&site.app), "1.0.0");
         let opened = std::fs::read_to_string(dir.path().join("opened")).unwrap();
         assert_eq!(opened.lines().count(), 1, "nothing opened it again");

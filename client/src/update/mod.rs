@@ -2,6 +2,7 @@
 //! what it came to. GTK also installs one (`app/src/update/`); the Mac app
 //! points at the release's page.
 
+pub mod edition;
 pub mod github;
 pub mod mac;
 pub mod mac_install;

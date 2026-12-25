@@ -2,9 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>Penguin Mail</string>
-  <key>CFBundleDisplayName</key><string>Penguin Mail</string>
-  <key>CFBundleIdentifier</key><string>io.github.c9dev.PenguinMail</string>
+  <key>CFBundleName</key><string>@NAME@</string>
+  <key>CFBundleDisplayName</key><string>@NAME@</string>
+  <key>CFBundleIdentifier</key><string>@IDENTIFIER@</string>
   <key>CFBundleExecutable</key><string>PenguinMailApp</string>
   <key>CFBundleIconFile</key><string>PenguinMail</string>
   <key>CFBundlePackageType</key><string>APPL</string>

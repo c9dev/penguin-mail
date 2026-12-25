@@ -1,8 +1,9 @@
 #!/bin/sh
 # Builds the SwiftUI Penguin Mail for macOS 26 and later into
-# target/macos-app/Penguin Mail.app: the Rust core as a static library, the
-# Swift package's PenguinMailApp, and the bundle around them. Nothing from
-# Homebrew goes in. It signs with the identity scripts/sign-local-macos.sh
+# target/macos-app: the Rust core as a static library, the Swift package's
+# PenguinMailApp, and the bundle around them. Nothing from Homebrew goes in.
+# The bundle is Penguin Mail Preview.app or Penguin Mail.app, as
+# macos/App/edition says (scripts/mac-edition.sh). It signs with the identity scripts/sign-local-macos.sh
 # finds, or ad hoc; scripts/sign-macos.sh does the release signing.
 #
 #   scripts/build-macos-app.sh [--release] [--arch arm64|x86_64] [--demo-check]
@@ -48,11 +49,13 @@ xcrun swift build --package-path macos --configuration "$config" --arch "$arch" 
 binary=$(xcrun swift build --package-path macos --configuration "$config" --arch "$arch" --show-bin-path)/PenguinMailApp
 
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-bundle=$repo/target/macos-app/Penguin\ Mail.app
+name=$(scripts/mac-edition.sh app-name)
+identifier=$(scripts/mac-edition.sh app-id)
+bundle=$repo/target/macos-app/$name.app
 rm -rf "$bundle"
 mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources"
 cp "$binary" "$bundle/Contents/MacOS/PenguinMailApp"
-sed "s/@VERSION@/$version/g" macos/App/Info.plist.in > "$bundle/Contents/Info.plist"
+sed "s/@VERSION@/$version/g; s/@NAME@/$name/g; s/@IDENTIFIER@/$identifier/g" macos/App/Info.plist.in > "$bundle/Contents/Info.plist"
 plutil -lint "$bundle/Contents/Info.plist" >/dev/null
 
 # The icon, from the same drawings as scripts/install-macos.sh: the 16 px

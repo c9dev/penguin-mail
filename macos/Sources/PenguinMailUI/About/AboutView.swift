@@ -15,6 +15,11 @@ public struct AboutView: View {
         self.update = update
     }
 
+    /// What the bundle calls itself, so a preview says that it is one.
+    private var name: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? tr("Penguin Mail")
+    }
+
     public var body: some View {
         ScrollView {
             if let about = model.about {
@@ -27,7 +32,7 @@ public struct AboutView: View {
                             .frame(width: 128, height: 128)
                             .accessibilityHidden(true)
                     }
-                    Text(tr("Penguin Mail")).font(.largeTitle.weight(.semibold))
+                    Text(name).font(.largeTitle.weight(.semibold))
                     if let url = URL(string: about.developerUrl) {
                         Link(about.developer, destination: url)
                     }

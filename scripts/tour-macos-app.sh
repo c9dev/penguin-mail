@@ -1,5 +1,5 @@
 #!/bin/sh
-# Walks the built SwiftUI Penguin Mail.app through its windows and spaces on
+# Walks the built SwiftUI Penguin Mail through its windows and spaces on
 # the demo's sample accounts and records each window: a picture the app draws
 # from its own views, and a text file with the toolbar's items, which of them
 # fit, and the view tree. A window that opens empty or a toolbar that does not
@@ -30,7 +30,7 @@ set -eu
 
 cd "$(dirname "$0")/.."
 out=${1:-target/macos-tour}
-app=${2:-target/macos-app/Penguin Mail.app}
+app=${2:-target/macos-app/$(scripts/mac-edition.sh app-name).app}
 binary=$app/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")
 rm -rf "$out"
 mkdir -p "$out"
