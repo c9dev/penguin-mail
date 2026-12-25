@@ -1304,13 +1304,9 @@ impl MainWindow {
         self.window.is_active() && self.window.is_visible()
     }
 
-    /// The conversation the person is looking at: the one on screen while
-    /// the window has focus. `None` while the window is unfocused or
-    /// hidden, shows no conversation, or keeps one open behind the
-    /// Calendar space or a narrow window's list, where its page is not
-    /// mapped.
+    /// The conversation the person is looking at in this window, if any.
     pub fn viewed(&self) -> Option<Target> {
-        if !self.is_active() || !self.conversation.page.is_mapped() {
+        if !self.conversation.is_viewed() {
             return None;
         }
         self.conversation.read(OpenThread::target)
@@ -3798,6 +3794,7 @@ impl MainWindow {
 
         shortcuts::apply(&self.settings());
         self.window.add_controller(shortcuts::main_chords());
+        self.watch_seen(&self.conversation, self.window.upcast_ref());
 
         let weak = Rc::downgrade(self);
         self.window.connect_close_request(move |_| {

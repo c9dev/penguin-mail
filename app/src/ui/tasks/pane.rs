@@ -570,7 +570,7 @@ impl Tasks {
         let items = page::due_choices(&task, today)
             .into_iter()
             .map(|c| {
-                let run = c.sets.map_or_else(|| pick.clone(), &set);
+                let run = c.sets.map_or_else(|| pick.clone(), set);
                 Item::choice(&c.label, c.hint, c.checked, run)
             })
             .collect();
@@ -614,7 +614,7 @@ impl Tasks {
         let items = page::remind_choices(&before)
             .into_iter()
             .map(|c| {
-                let run = c.sets.map_or_else(|| pick.clone(), &set);
+                let run = c.sets.map_or_else(|| pick.clone(), set);
                 Item::choice(&c.label, c.hint, c.checked, run)
             })
             .collect();

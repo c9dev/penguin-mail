@@ -67,6 +67,12 @@ fn a_rename_moves_the_token_key() {
             }
         ]
     );
+    // A token stays behind when the new name is for another server.
+    let mut elsewhere = renamed.clone();
+    elsewhere.transport = McpTransport::Http {
+        url: "https://other.example.net/mcp".into(),
+    };
+    assert!(plan_save(Some(&old), &elsewhere, &Token::Keep).is_empty());
     // The same name with the token left alone does nothing to the keyring.
     assert!(plan_save(Some(&old), &old, &Token::Keep).is_empty());
 }

@@ -120,10 +120,10 @@ a good icon look broken.
 ## Two front ends
 
 Penguin Mail has two front ends over the same Rust: the GTK app in `app/`
-(Linux, Windows, and macOS 14 and 15) and the SwiftUI app in `macos/`
-(macOS 26 and later), which reaches Rust through `ffi/`. A change to the
-GTK app never has to touch the Mac side: the Mac app has a maintainer who
-brings GTK features over.
+(Linux, Windows and macOS) and the SwiftUI app in `macos/` (macOS 26 and
+later), which reaches Rust through `ffi/`. A change to the GTK app never has
+to touch the Mac side: the Mac app has a maintainer who brings GTK features
+over.
 
 - **Build it once.** What a window decides goes into `client` or `sync`,
   and both front ends call it; only the drawing is per front end. When
@@ -143,6 +143,10 @@ brings GTK features over.
   feature `main` added: port it, or list it as `missing`. Where both sides
   changed the same GTK code, keep `main`'s behavior and move it into the
   shared code the branch made, so the Mac gets it too.
+- **The Mac app's name** comes from `macos/App/edition`, which makes it the
+  preview or the main app. Ask for it rather than spelling it out: scripts
+  and workflows through `scripts/mac-edition.sh`, Rust through
+  `client/src/update/edition.rs`.
 
 ## How the code is shaped
 

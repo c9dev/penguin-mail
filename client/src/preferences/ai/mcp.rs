@@ -16,10 +16,6 @@ use crate::assistant::sources::mcp::{
 };
 use crate::settings::{Change, Settings};
 
-/// How often a page showing the rows reads each server's status again,
-/// since a server starts in the background when a turn needs it.
-pub const REFRESH_SECONDS: u64 = 2;
-
 /// The group.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Mcp {
@@ -298,7 +294,9 @@ pub fn plan_save(was: Option<&McpServer>, server: &McpServer, token: &Token) -> 
             }
         }
         (McpTransport::Http { .. }, Token::Keep) => {
-            if let Some(old) = renamed {
+            // A token belongs to the server it was given for, so it does not
+            // follow the name to another address. It stays under the old one.
+            if let Some(old) = renamed.filter(|old| same_origin(old, server)) {
                 ops.push(KeyOp::Move {
                     from: old.token_key(),
                     to: key,
@@ -317,6 +315,17 @@ pub fn plan_save(was: Option<&McpServer>, server: &McpServer, token: &Token) -> 
         }
     }
     ops
+}
+
+/// Whether both are URL servers at the same scheme, host and port.
+fn same_origin(one: &McpServer, other: &McpServer) -> bool {
+    let origin = |server: &McpServer| match &server.transport {
+        McpTransport::Http { url, .. } => {
+            reqwest::Url::parse(url).ok().map(|url| url.origin())
+        }
+        _ => None,
+    };
+    matches!((origin(one), origin(other)), (Some(a), Some(b)) if a == b)
 }
 
 /// What removing `server` does to the keyring and to the settings.
@@ -345,20 +354,14 @@ pub fn enable_change(name: &str, on: bool) -> Change {
     }
 }
 
-/// Carries out a keyring plan. A keyring read can wait, so this belongs
-/// off the thread that draws.
+/// Carries out a keyring plan. The keyring is asked in the background.
 pub fn apply_keys(ops: &[KeyOp]) {
     for op in ops {
         match op {
             KeyOp::Save { key, text } => assistant::save_key(key, text),
             KeyOp::Remove { key } => assistant::save_key(key, ""),
             KeyOp::Move { from, to } => {
-                // The old key goes only once the token is read, so a keychain
-                // that refuses the read does not cost the person the token.
-                if let Some(token) = assistant::read_key(from) {
-                    assistant::save_key(to, &token);
-                    assistant::save_key(from, "");
-                }
+                assistant::move_key(from, to);
             }
         }
     }

@@ -19,6 +19,8 @@ pub struct FakeBrowser {
     /// What that page says when it is read again a moment later, for a
     /// page that answers after the press. Unset, it says the same.
     pub later: Option<PageForm>,
+    /// Where a submission takes the view. Unset, it stays where it stands.
+    pub lands: Option<String>,
     /// Every plan submitted, oldest first.
     pub submitted: RefCell<Vec<Plan>>,
     /// The address each submission was told to type.
@@ -40,6 +42,7 @@ impl FakeBrowser {
                 ..PageForm::default()
             },
             later: None,
+            lands: None,
             submitted: RefCell::new(Vec::new()),
             typed: RefCell::new(Vec::new()),
             fail: None,
@@ -79,6 +82,9 @@ impl Browser for FakeBrowser {
     fn submit(&self, plan: &Plan, address: &str) -> Answer<'_, Result<PageForm, PageError>> {
         self.submitted.borrow_mut().push(plan.clone());
         self.typed.borrow_mut().push(address.to_string());
+        if let Some(url) = &self.lands {
+            *self.standing.borrow_mut() = url.clone();
+        }
         let answer = match &self.fail {
             Some(err) => Err(err.clone()),
             None => Ok(self.after.clone()),

@@ -1,8 +1,8 @@
 name: macOS SwiftUI app
 
 # The SwiftUI Penguin Mail, for macOS 26 and later: no GTK in the bundle, so
-# no Homebrew library either. The GTK app that stays for macOS 14 and 15 is
-# built by macos.yml.
+# no Homebrew library either. macos/App/edition says whether it goes out as
+# Penguin Mail Preview or as Penguin Mail. The GTK app is built by macos.yml.
 
 on:
   workflow_call:
@@ -91,6 +91,14 @@ jobs:
         run: |
           scripts/build-native-mac.sh
           swift test --package-path macos
+      - name: Test the installing of an update
+        # These tests build on a Mac alone: they sign apps, exchange them and
+        # run the script that opens the new one.
+        if: matrix.arch == 'arm64'
+        run: |
+          cargo test --locked -p mailrs-client --lib update::
+      - name: Read the app's name
+        run: echo "APP=$(scripts/mac-edition.sh app-name).app" >> "$GITHUB_ENV"
       - name: Build the app
         env:
           PENGUIN_MAIL_GOOGLE_CLIENT_ID: ${{ secrets.PENGUIN_MAIL_GOOGLE_CLIENT_ID }}
@@ -99,7 +107,7 @@ jobs:
           PENGUIN_MAIL_ARCH: ${{ matrix.arch }}
         run: scripts/build-macos-app.sh --release --arch "$PENGUIN_MAIL_ARCH"
       - name: Check the bundle loads no Homebrew or GTK library
-        run: scripts/check-macos-app.sh "target/macos-app/Penguin Mail.app"
+        run: scripts/check-macos-app.sh "target/macos-app/$APP"
       - name: Sign and pack the app
         env:
           PENGUIN_MAIL_ARCH: ${{ matrix.arch }}
@@ -110,21 +118,21 @@ jobs:
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
         run: |
           mkdir -p dist
-          scripts/sign-macos.sh "target/macos-app/Penguin Mail.app" dist
+          scripts/sign-macos.sh "target/macos-app/$APP" dist
       - name: Start the archived app on the demo
         # The Intel app cannot run on this Apple silicon runner.
         if: matrix.arch == 'arm64'
         run: |
           mkdir unpacked
           ditto -x -k dist/*.zip unpacked
-          scripts/check-macos-app.sh --start "unpacked/Penguin Mail.app"
+          scripts/check-macos-app.sh --start "unpacked/$APP"
       - name: Tour the archived app's windows
         # The app draws each of its windows into a picture and writes the
         # toolbar and view tree beside it, on the demo. The tour fails when
         # the app crashes or does not finish, and the files are there to look
         # at: a window that opens empty or a toolbar that does not fit.
         if: matrix.arch == 'arm64'
-        run: scripts/tour-macos-app.sh target/macos-tour "unpacked/Penguin Mail.app"
+        run: scripts/tour-macos-app.sh target/macos-tour "unpacked/$APP"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && matrix.arch == 'arm64'
         with:
@@ -139,6 +147,7 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: penguin-mail-${{ steps.version.outputs.version }}-macos-${{ matrix.arch }}
+          # Apart from the GTK app's artifact, whichever name each app has.
+          name: penguin-mail-${{ steps.version.outputs.version }}-macos-swiftui-${{ matrix.arch }}
           path: dist/*.zip
           if-no-files-found: error

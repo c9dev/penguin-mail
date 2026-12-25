@@ -497,10 +497,13 @@ jobs:
           path: ${{ steps.snapcraft.outputs.snap }}
           if-no-files-found: error
 
-  macos-app:
-    name: Build the macOS SwiftUI app
+  macos:
+    name: Build the macOS apps
     needs: version
-    uses: ./.github/workflows/macos-app.yml # zizmor: ignore[self-repository]
+    # zizmor suggests the $/ form for a workflow in this repository. It
+    # needs a runner from 2.336.0 on and has not been tried here, and a
+    # call that fails would stop a release, so ./ stays.
+    uses: ./.github/workflows/macos.yml # zizmor: ignore[self-repository]
     with:
       source_ref: ${{ needs.version.outputs.source_sha }}
       use_cache: false
@@ -514,13 +517,10 @@ jobs:
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
 
-  macos:
-    name: Build the legacy macOS app
+  macos-app:
+    name: Build the macOS SwiftUI app
     needs: version
-    # zizmor suggests the $/ form for a workflow in this repository. It
-    # needs a runner from 2.336.0 on and has not been tried here, and a
-    # call that fails would stop a release, so ./ stays.
-    uses: ./.github/workflows/macos.yml # zizmor: ignore[self-repository]
+    uses: ./.github/workflows/macos-app.yml # zizmor: ignore[self-repository]
     with:
       source_ref: ${{ needs.version.outputs.source_sha }}
       use_cache: false

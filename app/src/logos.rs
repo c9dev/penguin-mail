@@ -30,6 +30,7 @@ use mailrs_client::assistant::sources::web::{Guard, page_client};
 use mailrs_client::core::Core;
 pub use mailrs_client::logos::{checked_senders, column, passed, wanted};
 use mailrs_client::logos::{Cache, EDGE, Entry, Fetched, fetch};
+
 /// `svg` drawn by the sandboxed loader and kept as a small PNG on white,
 /// since a logo is drawn for a light page and the avatar behind it has a
 /// colour of its own.

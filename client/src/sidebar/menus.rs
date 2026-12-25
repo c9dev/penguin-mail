@@ -1,9 +1,9 @@
 //! The menus of the sidebar's rows and account headings, as data: which
 //! items, in which order, in which sections, and whether each is on.
 //!
-//! The GTK sidebar builds `gio::Menu`s from this and the Mac app builds
-//! its own, so the two cannot disagree about what a mailbox row or an
-//! account offers.
+//! The Mac app builds its menus from this. The GTK sidebar still decides
+//! its own in `app/src/ui/sidebar/`, so a change to one belongs in both
+//! until it reads this too.
 
 use mailrs_domain::translate::gettext;
 use mailrs_domain::{Account, Folder, Provider};

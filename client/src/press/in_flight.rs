@@ -10,8 +10,8 @@
 //! toast, "Moved 3 conversations to Trash", whose Undo takes all of them
 //! back.
 //!
-//! This holds what is the same in every window: the GTK window and `ffi`
-//! each keep their own toast widget and ask this what it says.
+//! This holds what is the same in every window: the GTK window and
+//! the Mac app each keep their own toast widget and ask this what it says.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;

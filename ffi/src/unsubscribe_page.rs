@@ -27,7 +27,9 @@ use crate::{FfiError, PenguinMail};
 /// `WKWebView` that is never put in a window and keeps nothing: a
 /// non-persistent data store, no pop-ups, no downloads, no permission
 /// requests, and no navigation the page starts for itself unless
-/// [`UnsubscribePage::may_navigate`] says yes. Every call comes on the
+/// [`UnsubscribePage::may_navigate`] says yes. It fetches no pictures, and
+/// loads no page before they are blocked: the page is read as text, and a
+/// tracking picture would tell the sender it was opened. Every call comes on the
 /// owner's thread, so an implementation hops to its own actor.
 #[uniffi::export(with_foreign)]
 pub trait UnsubscribeHost: Send + Sync {

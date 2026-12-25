@@ -20,7 +20,6 @@ mailrs-gmail.workspace = true
 mailrs-graph.workspace = true
 mailrs-imap.workspace = true
 mailrs-jmap.workspace = true
-mailrs-mime.workspace = true
 mailrs-store.workspace = true
 mailrs-tls.workspace = true
 # Its fakes come with `mailrs-client`, whose demo runs on them; the
@@ -28,14 +27,13 @@ mailrs-tls.workspace = true
 mailrs-sync = { workspace = true, features = ["fake"] }
 mailrs-ai.workspace = true
 mailrs-pgp.workspace = true
-mailrs-smime.workspace = true
 # Debian 13 ships libadwaita 1.7 and GTK 4.18; the `adwaita-1-8` and
 # `gtk-4-20` features below turn on what newer ones add.
 adw = { workspace = true, features = ["v1_7"] }
 anyhow.workspace = true
-roxmltree.workspace = true
 thiserror.workspace = true
 reqwest.workspace = true
+roxmltree.workspace = true
 sha2.workspace = true
 async-channel.workspace = true
 base64.workspace = true
@@ -44,9 +42,6 @@ chrono.workspace = true
 # under tests.
 chrono-tz.workspace = true
 futures.workspace = true
-# Startup binds the text domain; the words themselves go through
-# `mailrs_domain::translate`.
-gettext-rs.workspace = true
 # Notification categories need GIO even when WebKitGTK is not linked.
 gtk = { workspace = true, features = ["gio_v2_80", "v4_18"] }
 ksni.workspace = true
@@ -55,7 +50,6 @@ mail-builder.workspace = true
 mail-parser.workspace = true
 notify-rust.workspace = true
 pulldown-cmark.workspace = true
-rand.workspace = true
 rusqlite.workspace = true
 serde.workspace = true
 spellbook.workspace = true
@@ -85,7 +79,6 @@ objc2-web-kit.workspace = true
 
 [target."cfg(windows)".dependencies]
 gdk4-win32 = "0.11.5"
-libc.workspace = true
 regex = "1.13.2"
 tray-icon = { version = "0.28.0", default-features = false }
 webview2-com = "0.39.1"

@@ -4,6 +4,7 @@
 use std::sync::Arc;
 
 use crate::common::{BOTH, DemoVar, Running, demo_lock};
+use mailrs_client::clock_format;
 
 #[test]
 fn a_tick_with_a_network_reads_the_copy() {
@@ -286,6 +287,13 @@ fn a_block_says_its_title_its_time_and_its_calendar() {
     let _demo = demo_lock();
     for mode in BOTH {
         let mut running = Running::open(mode);
+        // Automatic would follow the clock of the machine the test runs on.
+        let mail = Arc::clone(&running.mail);
+        let set = mail.on_owner(|_| {
+            clock_format::set_preference(Some(mailrs_domain::calendar::clock::ClockFormat::Hour24));
+            Box::pin(async {})
+        });
+        running.wait(30, set).unwrap();
         let heard = Arc::new(Heard::default());
         let _calendar = open(&mut running, &heard);
         until("the week", &heard, week_with_blocks);

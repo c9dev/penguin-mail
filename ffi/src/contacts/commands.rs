@@ -100,7 +100,7 @@ pub enum ContactsKeyKind {
 impl PenguinMail {
     /// The words of the banner that says the People API is off.
     pub fn contacts_banner_words(&self) -> ContactsBannerData {
-        let words = mailrs_client::contacts::run::banner_words();
+        let words = mailrs_client::contacts::lists::banner_words();
         ContactsBannerData {
             title: words.title,
             open: words.open,

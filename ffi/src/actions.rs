@@ -1313,8 +1313,8 @@ impl Undos {
         self.runs.borrow().get(&token).cloned()
     }
 
-    /// The assistant changed mail, with `outcome`: what it recorded is on
-    /// top of the engine's stack now.
+    /// The assistant or a notification's button changed mail, with
+    /// `outcome`: what it recorded is on top of the engine's stack now.
     pub(crate) fn passed_by(&self, outcome: &Outcome) {
         if outcome.recorded.is_some() {
             self.newest.set(None);

@@ -1,7 +1,8 @@
-name: macOS legacy package
+name: macOS package
 
-# The GTK app, kept for macOS 14 and 15 as Penguin Mail (Legacy). Its zips are
-# named penguin-mail-legacy-VERSION-macos-ARCH. The SwiftUI app is macos-app.yml.
+# The GTK app. Its zips carry the plain name while the SwiftUI app
+# (macos-app.yml) is a preview, and penguin-mail-legacy after that:
+# macos/App/edition decides.
 
 on:
   workflow_call:
@@ -45,7 +46,7 @@ permissions:
 
 jobs:
   package:
-    name: macOS legacy ${{ matrix.arch }}
+    name: macOS ${{ matrix.arch }}
     strategy:
       fail-fast: false
       matrix:
@@ -116,6 +117,6 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: penguin-mail-legacy-${{ steps.version.outputs.version }}-macos-${{ matrix.arch }}
+          name: penguin-mail-${{ steps.version.outputs.version }}-macos-${{ matrix.arch }}
           path: dist/*.zip
           if-no-files-found: error

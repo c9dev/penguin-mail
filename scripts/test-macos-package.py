@@ -2,6 +2,7 @@
 """Exercise missing signing settings and dependency resolution without Apple credentials."""
 
 import importlib.util
+import json
 import os
 from pathlib import Path
 import plistlib
@@ -17,7 +18,40 @@ bundle = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bundle)
 
 
+APP_ID = "io.github.c9dev.PenguinMail"
+# What each word in macos/App/edition names the two apps.
+EDITIONS = {
+    "preview": {"app-name": "Penguin Mail Preview", "app-id": APP_ID + ".Preview",
+                "gtk-name": "Penguin Mail", "gtk-id": APP_ID},
+    "main": {"app-name": "Penguin Mail", "app-id": APP_ID,
+             "gtk-name": "Penguin Mail (Legacy)", "gtk-id": APP_ID + ".Legacy"},
+}
+
+
+def set_edition(root, edition):
+    """Gives the tree at `root` the script that names the apps, set to `edition`."""
+    (root / "scripts").mkdir(exist_ok=True)
+    shutil.copy2(scripts / "mac-edition.sh", root / "scripts")
+    (root / "macos/App").mkdir(parents=True, exist_ok=True)
+    (root / "macos/App/edition").write_text(edition + "\n")
+
+
 class Packaging(unittest.TestCase):
+    def test_one_word_names_both_apps(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            ask = lambda what: subprocess.run([str(root / "scripts/mac-edition.sh"), what],
+                                              capture_output=True, text=True)
+            for edition, names in EDITIONS.items():
+                set_edition(root, edition)
+                for what, name in names.items():
+                    self.assertEqual(ask(what).stdout, name + "\n")
+                self.assertNotEqual(ask("name").returncode, 0)
+            set_edition(root, "beta")
+            answer = ask("app-name")
+            self.assertNotEqual(answer.returncode, 0)
+            self.assertIn("beta", answer.stderr)
+
     def test_the_bundle_asks_macos_to_mark_the_files_it_saves(self):
         # Without the key a saved attachment opens with no downloaded-file warning.
         script = (scripts / "install-macos.sh").read_text()
@@ -25,9 +59,14 @@ class Packaging(unittest.TestCase):
 
     @unittest.skipUnless(os.uname().sysname == "Darwin", "NSBundle is a macOS API")
     def test_local_install_keeps_the_executable_in_its_app_bundle(self):
+        for edition, names in EDITIONS.items():
+            with self.subTest(edition):
+                self.install_locally(edition, names)
+
+    def install_locally(self, edition, names):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder).resolve()
-            (root / "scripts").mkdir()
+            set_edition(root, edition)
             shutil.copy2(scripts / "install-macos.sh", root / "scripts")
             (root / "Cargo.toml").write_text('version = "1.2.3"\n')
             binary = root / "target/release/penguin-mail"
@@ -37,7 +76,7 @@ class Packaging(unittest.TestCase):
 int main(void) {
     @autoreleasepool {
         NSBundle *bundle = NSBundle.mainBundle;
-        if (![bundle.bundleIdentifier isEqualToString:@"io.github.c9dev.PenguinMail.Legacy"])
+        if (![bundle.bundleIdentifier isEqualToString:@"IDENTIFIER"])
             return 1;
         NSString *actual = [NSProcessInfo.processInfo.arguments[0] stringByResolvingSymlinksInPath];
         if (![bundle.executablePath.stringByResolvingSymlinksInPath isEqualToString:actual])
@@ -45,7 +84,7 @@ int main(void) {
     }
     return 0;
 }
-''')
+'''.replace("IDENTIFIER", names["gtk-id"]))
             subprocess.run(["clang", "-framework", "Foundation", str(source), "-o", str(binary)], check=True)
             commands = root / "bin"
             commands.mkdir()
@@ -63,9 +102,9 @@ int main(void) {
             app = root / "Penguin Mail.app"
             info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
             self.assertEqual(info["LSEnvironment"]["XDG_DATA_DIRS"], "/test/Homebrew prefix/share:/usr/local/share:/usr/share")
-            # The GTK build is the legacy Mac app, apart from the SwiftUI one.
-            self.assertEqual(info["CFBundleIdentifier"], "io.github.c9dev.PenguinMail.Legacy")
-            self.assertEqual(info["CFBundleDisplayName"], "Penguin Mail (Legacy)")
+            self.assertEqual(info["CFBundleIdentifier"], names["gtk-id"])
+            self.assertEqual(info["CFBundleName"], names["gtk-name"])
+            self.assertEqual(info["CFBundleDisplayName"], names["gtk-name"])
             self.assertEqual(info["LSMinimumSystemVersion"], "14.0")
             self.assertIs(info["LSFileQuarantineEnabled"], True)
             subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
@@ -92,7 +131,8 @@ int main(void) {
             app = root / "Penguin Mail.app"
             (app / "Contents/Frameworks").mkdir(parents=True)
             (app / "Contents/Frameworks/example.dylib").touch()
-            (app / "Contents/Info.plist").write_bytes(plistlib.dumps({"CFBundleShortVersionString": "1.2.3"}))
+            (app / "Contents/Info.plist").write_bytes(plistlib.dumps(
+                {"CFBundleShortVersionString": "1.2.3", "CFBundleIdentifier": APP_ID}))
             for name, body in {
                 "codesign": '#!/bin/sh\nexit "${SIGN_EXIT:-0}"\n',
                 "ditto": '#!/bin/bash\ntouch "${@: -1}"\n',
@@ -116,54 +156,77 @@ int main(void) {
                                     env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 42)
 
-    def sign_unsigned(self, root, identifier, frameworks, arch=None):
-        """Runs sign-macos.sh on a fake app with no Apple settings, and gives
-        back the names of the archives it wrote."""
-        commands = root / "bin"
-        commands.mkdir()
-        app = root / "Penguin Mail.app"
-        (app / "Contents").mkdir(parents=True)
-        if frameworks:
-            (app / "Contents/Frameworks").mkdir()
-            (app / "Contents/Frameworks/example.dylib").touch()
-        (app / "Contents/Info.plist").write_bytes(plistlib.dumps(
-            {"CFBundleShortVersionString": "1.2.3", "CFBundleIdentifier": identifier}))
-        for name, body in {
-            "codesign": "#!/bin/sh\nexit 0\n",
-            "ditto": '#!/bin/bash\ntouch "${@: -1}"\n',
-        }.items():
-            script = commands / name
-            script.write_text(body)
-            script.chmod(0o755)
-        env = {k: v for k, v in os.environ.items() if not k.startswith(("APPLE_", "MACOS_CERTIFICATE"))}
-        env["PATH"] = str(commands) + ":" + env["PATH"]
-        if arch:
-            env["PENGUIN_MAIL_ARCH"] = arch
-        result = subprocess.run([str(scripts / "sign-macos.sh"), str(app), str(root)],
-                                env=env, capture_output=True, text=True)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        return sorted(archive.name for archive in root.glob("*.zip"))
-
     @unittest.skipUnless(os.uname().sysname == "Darwin", "PlistBuddy is a macOS tool")
-    def test_the_legacy_app_is_named_legacy_in_its_zip(self):
-        with tempfile.TemporaryDirectory() as folder:
-            arch = os.uname().machine
-            names = self.sign_unsigned(Path(folder).resolve(), "io.github.c9dev.PenguinMail.Legacy", True)
-            self.assertEqual(names, [f"penguin-mail-legacy-1.2.3-macos-{arch}-unsigned.zip"])
+    def test_the_zip_is_named_for_the_app_and_the_arch_in_it(self):
+        here = os.uname().machine
+        # The SwiftUI app has no Frameworks folder, and its Intel build comes
+        # from an Apple silicon runner.
+        for identifier, frameworks, arch, name in [
+            (APP_ID, True, None, f"penguin-mail-1.2.3-macos-{here}-unsigned.zip"),
+            (APP_ID + ".Legacy", True, None, f"penguin-mail-legacy-1.2.3-macos-{here}-unsigned.zip"),
+            (APP_ID + ".Preview", False, "x86_64", "penguin-mail-preview-1.2.3-macos-x86_64-unsigned.zip"),
+        ]:
+            with self.subTest(identifier), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder).resolve()
+                commands = root / "bin"
+                commands.mkdir()
+                app = root / "Some.app"
+                (app / "Contents").mkdir(parents=True)
+                if frameworks:
+                    (app / "Contents/Frameworks").mkdir()
+                (app / "Contents/Info.plist").write_bytes(plistlib.dumps(
+                    {"CFBundleShortVersionString": "1.2.3", "CFBundleIdentifier": identifier}))
+                for command, body in {
+                    "codesign": "#!/bin/sh\nexit 0\n",
+                    "ditto": '#!/bin/bash\ntouch "${@: -1}"\n',
+                }.items():
+                    script = commands / command
+                    script.write_text(body)
+                    script.chmod(0o755)
+                env = {k: v for k, v in os.environ.items()
+                       if not k.startswith(("APPLE_", "MACOS_CERTIFICATE", "PENGUIN_MAIL_ARCH"))}
+                env["PATH"] = str(commands) + ":" + env["PATH"]
+                if arch:
+                    env["PENGUIN_MAIL_ARCH"] = arch
+                result = subprocess.run([str(scripts / "sign-macos.sh"), str(app), str(root)],
+                                        env=env, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual([archive.name for archive in root.glob("*.zip")], [name])
 
-    @unittest.skipUnless(os.uname().sysname == "Darwin", "PlistBuddy is a macOS tool")
-    def test_a_cross_built_app_is_named_for_the_arch_it_was_built_for(self):
-        # The Intel SwiftUI app is built on an Apple silicon runner.
+    def cask(self, *names):
+        """The cask brew-cask.sh writes for a release of version 1.2.3 with these files."""
         with tempfile.TemporaryDirectory() as folder:
-            names = self.sign_unsigned(Path(folder).resolve(), "io.github.c9dev.PenguinMail", False, "x86_64")
-            self.assertEqual(names, ["penguin-mail-1.2.3-macos-x86_64-unsigned.zip"])
+            root = Path(folder).resolve()
+            (root / "scripts").mkdir()
+            shutil.copy2(scripts / "brew-cask.sh", root / "scripts")
+            answer = root / "repos/c9dev/penguin-mail/releases/tags/v1.2.3"
+            answer.parent.mkdir(parents=True)
+            answer.write_text(json.dumps({"tag_name": "v1.2.3", "assets": [
+                {"name": name, "digest": f"sha256:{at}"} for at, name in enumerate(names)]}))
+            env = {k: v for k, v in os.environ.items() if k != "GITHUB_TOKEN"}
+            env["GITHUB_API_URL"] = f"file://{root}"
+            subprocess.run([str(root / "scripts/brew-cask.sh"), "1.2.3"], env=env, check=True, capture_output=True)
+            return (root / "Casks/penguin-mail.rb").read_text()
 
-    @unittest.skipUnless(os.uname().sysname == "Darwin", "PlistBuddy is a macOS tool")
-    def test_the_swiftui_app_keeps_the_plain_name_and_needs_no_frameworks(self):
-        with tempfile.TemporaryDirectory() as folder:
-            arch = os.uname().machine
-            names = self.sign_unsigned(Path(folder).resolve(), "io.github.c9dev.PenguinMail", False)
-            self.assertEqual(names, [f"penguin-mail-1.2.3-macos-{arch}-unsigned.zip"])
+    def test_the_cask_leaves_the_preview_out(self):
+        cask = self.cask("penguin-mail-preview-1.2.3-macos-arm64-unsigned.zip",
+                         "penguin-mail-1.2.3-macos-arm64-unsigned.zip")
+        self.assertNotIn("preview", cask)
+        self.assertIn('sha256 arm:  "1"', cask)
+        self.assertIn("/penguin-mail-1.2.3-macos-#{arch}-unsigned.zip", cask)
+        self.assertIn('binary "#{appdir}/Penguin Mail.app/Contents/MacOS/penguin-mail"', cask)
+        self.assertNotIn("on_sequoia", cask)
+
+    def test_the_cask_keeps_older_systems_on_the_legacy_app(self):
+        cask = self.cask("penguin-mail-1.2.3-macos-arm64.zip",
+                         "penguin-mail-legacy-1.2.3-macos-arm64.zip")
+        older, newer = cask.split("on_sequoia :or_older do")[1].split("on_tahoe :or_newer do")
+        self.assertIn("/penguin-mail-legacy-1.2.3-macos-#{arch}.zip", older)
+        self.assertIn('sha256 arm: "1"', older)
+        self.assertIn("binary", older)
+        self.assertIn("/penguin-mail-1.2.3-macos-#{arch}.zip", newer)
+        self.assertIn('sha256 arm: "0"', newer)
+        self.assertNotIn("binary", newer)
 
     @unittest.skipUnless(os.uname().sysname == "Darwin", "PlistBuddy is a macOS tool")
     def test_a_notary_rejection_never_produces_a_release_archive(self):
@@ -173,7 +236,8 @@ int main(void) {
             commands.mkdir()
             app = root / "Penguin Mail.app"
             (app / "Contents/Frameworks").mkdir(parents=True)
-            (app / "Contents/Info.plist").write_bytes(plistlib.dumps({"CFBundleShortVersionString": "1.2.3"}))
+            (app / "Contents/Info.plist").write_bytes(plistlib.dumps(
+                {"CFBundleShortVersionString": "1.2.3", "CFBundleIdentifier": APP_ID}))
             for name, body in {
                 "codesign": '#!/bin/sh\nexit 0\n',
                 "ditto": '#!/bin/bash\ntouch "${@: -1}"\n',

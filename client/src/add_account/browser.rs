@@ -169,7 +169,7 @@ pub async fn run(
             return match core.connect_calendar(account, urls, cancel).await {
                 Ok(account) => BrowserEnded::Connected(account),
                 Err(_) if !still() => BrowserEnded::Left,
-                Err(err) => failed(&err, browser, chosen, expected, core).await,
+                Err(err) => failed(&err, browser, chosen, expected, core, &still).await,
             };
         }
         Flow::SignIn { .. } => {
@@ -201,7 +201,7 @@ pub async fn run(
             }
         }
         Err(_) if !still() => BrowserEnded::Left,
-        Err(err) => failed(&err, browser, chosen, expected, core).await,
+        Err(err) => failed(&err, browser, chosen, expected, core, &still).await,
     }
 }
 
@@ -212,11 +212,17 @@ async fn failed(
     chosen: Option<OwnClient>,
     expected: Option<String>,
     core: &Core,
+    still: &impl Fn() -> bool,
 ) -> BrowserEnded {
-    if browser == Browser::Google
-        && let Some(problem) = own_failure(core, err, chosen, expected).await
-    {
-        return problem;
+    if browser == Browser::Google {
+        let problem = own_failure(core, err, chosen, expected).await;
+        // The dialog may have moved on while it looked.
+        if !still() {
+            return BrowserEnded::Left;
+        }
+        if let Some(problem) = problem {
+            return problem;
+        }
     }
     BrowserEnded::Failed(
         keyring_unplugged(err, crate::keyring_plug::current())

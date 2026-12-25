@@ -53,11 +53,6 @@ pub fn message_file(
     ))
 }
 
-/// Said while the file is written.
-pub fn exporting_line() -> String {
-    gettext("Exporting…")
-}
-
 /// Said once the file is written.
 pub fn saved_line(file: &str) -> String {
     fill(&gettext("Saved {file}"), &[("file", file)])

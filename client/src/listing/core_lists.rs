@@ -1,5 +1,5 @@
 //! The listing run's store, servers and main loop: the [`Lists`] port over
-//! the core, which the GTK window and `ffi` share. Each hands it its own
+//! the core, which the GTK window and the Mac app share. Each hands it its own
 //! main loop as a [`Clock`].
 
 use std::cell::RefCell;

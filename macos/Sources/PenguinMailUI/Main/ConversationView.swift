@@ -19,8 +19,66 @@ struct ConversationView: View {
     /// A `mailto:` link in a message, for the window to answer.
     let mailto: @MainActor (String) -> Void
     @Environment(\.openURL) private var openURL
+    /// `.key` while this window has the keyboard, and never while another
+    /// app is in front.
+    @Environment(\.controlActiveState) private var active
 
+    // Three steps rather than one: the compiler gives up on an expression
+    // this long on a slower machine.
     var body: some View {
+        asking
+            .popover(
+                item: Binding(get: { conversation.card }, set: { if $0 == nil { conversation.closeCard() } }),
+                arrowEdge: .top
+            ) { card in
+                SenderPopover(
+                    card: card,
+                    palette: palette,
+                    unsubscribe: conversation.listBand
+                        ? {
+                            conversation.closeCard()
+                            Task { await conversation.unsubscribe() }
+                        } : nil,
+                    block: {
+                        conversation.closeCard()
+                        Task { await conversation.blockSender() }
+                    })
+            }
+            // New Task hangs under the toolbar's button rather than off it: a
+            // narrow window keeps that button behind the double arrow, and the
+            // Message menu opens the same popover.
+            .overlay(alignment: .topTrailing) {
+                Color.clear.frame(width: 1, height: 1).padding(.trailing, 90)
+                    .popover(item: Bindable(conversation).newTask, arrowEdge: .bottom) { form in
+                        NewTaskView(
+                            form: form, add: { Task { await conversation.addTask() } },
+                            cancel: { conversation.newTask = nil })
+                    }
+            }
+            .alert(
+                tr("Load Images from Multiple Senders?"),
+                isPresented: Binding(
+                    get: { conversation.imageQuestion != nil },
+                    set: { if !$0 { conversation.answerImages(false) } }),
+                presenting: conversation.imageQuestion
+            ) { _ in
+                Button(tr("Cancel"), role: .cancel) { conversation.answerImages(false) }
+                Button(tr("Load Images")) { conversation.answerImages(true) }
+            } message: { senders in
+                Text(
+                    fill(
+                        tr("This loads remote images from more than one email address in this conversation. Each sender may learn when you opened their mail.\n\n{senders}"),
+                        ["senders": senders.map { $0.isEmpty ? tr("Unknown Sender") : $0 }.joined(separator: "\n")]))
+            }
+            // Behind the calendar, in a window without the keyboard or under
+            // another app, nobody is looking: a reply is announced then.
+            .onAppear { conversation.isViewed = active == .key }
+            .onChange(of: active) { conversation.isViewed = active == .key }
+            .onDisappear { conversation.isViewed = false }
+    }
+
+    /// The mail and the bands above it.
+    private var content: some View {
         Group {
             if conversation.key == nil {
                 if let season {
@@ -157,95 +215,57 @@ struct ConversationView: View {
                 }
             }
         }
-        // Rust says whether the thread shown is a queued message, and its
-        // card follows each page and patch: the line ages as the hour nears.
-        .task(id: [conversation.page?.id ?? 0, conversation.patch?.id ?? 0]) {
-            await conversation.refreshQueued()
-        }
-        .sheet(
-            item: Binding(get: { conversation.unsubscribing }, set: { _ in })
-        ) { question in
-            UnsubscribeSheet(question: question, working: conversation.unsubscribeWorking) { yes in
-                Task { await conversation.answerUnsubscribe(yes) }
+    }
+
+    /// The content, with the questions its cards and bands ask.
+    private var asking: some View {
+        content
+            // Rust says whether the thread shown is a queued message, and its
+            // card follows each page and patch: the line ages as the hour nears.
+            .task(id: [conversation.page?.id ?? 0, conversation.patch?.id ?? 0]) {
+                await conversation.refreshQueued()
             }
-        }
-        .alert(
-            conversation.declining?.line ?? "",
-            isPresented: Binding(
-                get: { conversation.declining != nil }, set: { if !$0 { conversation.declining = nil } }),
-            presenting: conversation.declining
-        ) { _ in
-            Button(tr("Decline"), role: .destructive) { Task { await conversation.answerDecline(true) } }
-            Button(tr("Cancel"), role: .cancel) { Task { await conversation.answerDecline(false) } }
-        }
-        .alert(
-            conversation.blocking?.heading ?? "",
-            isPresented: Binding(
-                get: { conversation.blocking != nil }, set: { if !$0 { conversation.dropBlock() } }),
-            presenting: conversation.blocking
-        ) { question in
-            Button(question.verb, role: .destructive) { Task { await conversation.answerBlock(true) } }
-            Button(tr("Cancel"), role: .cancel) { Task { await conversation.answerBlock(false) } }
-        } message: { question in
-            Text(question.body)
-        }
-        .sheet(
-            item: Binding(get: { conversation.pass }, set: { conversation.pass = $0 })
-        ) { pass in
-            PassSheet(pass: pass) { conversation.pass = nil }
-        }
-        .sheet(
-            item: Binding(get: { conversation.calendarChoice }, set: { conversation.calendarChoice = $0 })
-        ) { choice in
-            CalendarChoiceSheet(choice: choice) { target in
-                Task { await conversation.addBooking(choice.booking, to: target) }
-            } cancel: {
-                conversation.calendarChoice = nil
-            }
-        }
-        .popover(
-            item: Binding(get: { conversation.card }, set: { if $0 == nil { conversation.closeCard() } }),
-            arrowEdge: .top
-        ) { card in
-            SenderPopover(
-                card: card,
-                palette: palette,
-                unsubscribe: conversation.listBand
-                    ? {
-                        conversation.closeCard()
-                        Task { await conversation.unsubscribe() }
-                    } : nil,
-                block: {
-                    conversation.closeCard()
-                    Task { await conversation.blockSender() }
-                })
-        }
-        // New Task hangs under the toolbar's button rather than off it: a
-        // narrow window keeps that button behind the double arrow, and the
-        // Message menu opens the same popover.
-        .overlay(alignment: .topTrailing) {
-            Color.clear.frame(width: 1, height: 1).padding(.trailing, 90)
-                .popover(item: Bindable(conversation).newTask, arrowEdge: .bottom) { form in
-                    NewTaskView(
-                        form: form, add: { Task { await conversation.addTask() } },
-                        cancel: { conversation.newTask = nil })
+            .sheet(
+                item: Binding(get: { conversation.unsubscribing }, set: { _ in })
+            ) { question in
+                UnsubscribeSheet(question: question, working: conversation.unsubscribeWorking) { yes in
+                    Task { await conversation.answerUnsubscribe(yes) }
                 }
-        }
-        .alert(
-            tr("Load Images from Multiple Senders?"),
-            isPresented: Binding(
-                get: { conversation.imageQuestion != nil },
-                set: { if !$0 { conversation.answerImages(false) } }),
-            presenting: conversation.imageQuestion
-        ) { _ in
-            Button(tr("Cancel"), role: .cancel) { conversation.answerImages(false) }
-            Button(tr("Load Images")) { conversation.answerImages(true) }
-        } message: { senders in
-            Text(
-                fill(
-                    tr("This loads remote images from more than one email address in this conversation. Each sender may learn when you opened their mail.\n\n{senders}"),
-                    ["senders": senders.map { $0.isEmpty ? tr("Unknown Sender") : $0 }.joined(separator: "\n")]))
-        }
+            }
+            .alert(
+                conversation.declining?.line ?? "",
+                isPresented: Binding(
+                    get: { conversation.declining != nil }, set: { if !$0 { conversation.declining = nil } }),
+                presenting: conversation.declining
+            ) { _ in
+                Button(tr("Decline"), role: .destructive) { Task { await conversation.answerDecline(true) } }
+                Button(tr("Cancel"), role: .cancel) { Task { await conversation.answerDecline(false) } }
+            }
+            .alert(
+                conversation.blocking?.heading ?? "",
+                isPresented: Binding(
+                    get: { conversation.blocking != nil }, set: { if !$0 { conversation.dropBlock() } }),
+                presenting: conversation.blocking
+            ) { question in
+                Button(question.verb, role: .destructive) { Task { await conversation.answerBlock(true) } }
+                Button(tr("Cancel"), role: .cancel) { Task { await conversation.answerBlock(false) } }
+            } message: { question in
+                Text(question.body)
+            }
+            .sheet(
+                item: Binding(get: { conversation.pass }, set: { conversation.pass = $0 })
+            ) { pass in
+                PassSheet(pass: pass) { conversation.pass = nil }
+            }
+            .sheet(
+                item: Binding(get: { conversation.calendarChoice }, set: { conversation.calendarChoice = $0 })
+            ) { choice in
+                CalendarChoiceSheet(choice: choice) { target in
+                    Task { await conversation.addBooking(choice.booking, to: target) }
+                } cancel: {
+                    conversation.calendarChoice = nil
+                }
+            }
     }
 }
 

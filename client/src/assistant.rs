@@ -131,6 +131,40 @@ pub fn read_key(name: &str) -> Option<String> {
     Some(key)
 }
 
+/// Carries a stored key to another name. The keyring is asked in the
+/// background, and the old key goes only once the new one is kept, so a
+/// keyring that refuses either step does not cost the person the key.
+pub fn move_key(from: &str, to: &str) {
+    let (from, to) = (from.to_string(), to.to_string());
+    let carry = move || {
+        let Some(key) = read_key(&from) else { return };
+        let newer = {
+            let mut cache = CACHE.lock().expect("the key cache lock is never poisoned");
+            let keys = cache.get_or_insert_with(HashMap::new);
+            let newer = keys.contains_key(&to);
+            keys.entry(to.clone()).or_insert_with(|| key.clone());
+            newer
+        };
+        // A key saved under the new name meanwhile is the one to keep.
+        if newer {
+            return save_key(&from, "");
+        }
+        #[cfg(any(test, feature = "fake"))]
+        if MEMORY_ONLY.load(std::sync::atomic::Ordering::SeqCst) {
+            return save_key(&from, "");
+        }
+        match keys().save(&to, &key) {
+            Ok(()) => save_key(&from, ""),
+            Err(err) => tracing::warn!(error = %err, "could not move the assistant's API key"),
+        }
+    };
+    #[cfg(any(test, feature = "fake"))]
+    if MEMORY_ONLY.load(std::sync::atomic::Ordering::SeqCst) {
+        return carry();
+    }
+    std::thread::spawn(carry);
+}
+
 /// Puts a key in the cache, or takes it out when empty.
 fn remember_key(name: &str, key: &str) {
     let mut cache = CACHE.lock().expect("the key cache lock is never poisoned");

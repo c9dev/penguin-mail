@@ -169,8 +169,9 @@ pub async fn fetch(url: &str) -> Option<Vec<u8>> {
         .no_proxy()
         .user_agent(format!("penguin-mail/{}", env!("CARGO_PKG_VERSION")))
         .redirect(reqwest::redirect::Policy::custom(|attempt| {
-            // Three hops at most, none of them into a private address.
-            if attempt.previous().len() >= 3 || (!private_allowed() && !public(attempt.url())) {
+            // Three hops at most, none of them into a private address. The
+            // address asked for first counts among the previous ones.
+            if attempt.previous().len() > 3 || (!private_allowed() && !public(attempt.url())) {
                 attempt.stop()
             } else {
                 attempt.follow()

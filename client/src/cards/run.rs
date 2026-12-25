@@ -241,11 +241,12 @@ pub async fn targets(core: &Core, account_id: AccountId) -> Permitted<Vec<AddTo>
 pub enum Filing {
     /// Nothing in the booking has a start time.
     Nothing(String),
-    /// The events went on the calendar, and the link is kept from version
-    /// `at` of the booking.
+    /// The events went on the calendar. The link to them is kept from
+    /// version `at` of the booking, or not at all when the account left
+    /// meanwhile.
     Done {
         line: String,
-        at: i64,
+        at: Option<i64>,
     },
     NeedsPermission,
 }
@@ -311,7 +312,7 @@ pub async fn file(
         })
         .collect();
     let at = booking.version_at;
-    refile(core, account_id, id, at, filed).await;
+    let kept = refile(core, account_id, id, at, filed).await;
     let calendar = if added.calendar.is_empty() {
         name
     } else {
@@ -319,7 +320,7 @@ pub async fn file(
     };
     Ok(Filing::Done {
         line: filed_line(update, added.spots.len(), &calendar),
-        at,
+        at: kept.then_some(at),
     })
 }
 

@@ -2,7 +2,7 @@
 
 // Penguin Mail on macOS. `PenguinMailModel` holds what the windows show and
 // ask, `PenguinMailUI` the views, and `PenguinMailApp` the SwiftUI app that
-// scripts/build-macos-app.sh makes into Penguin Mail.app.
+// scripts/build-macos-app.sh makes into a bundle.
 //
 // The two `PenguinMailFFI` targets are UniFFI's bindings to `mailrs-ffi`,
 // written into Generated/ by scripts/build-native-mac.sh. Run it before

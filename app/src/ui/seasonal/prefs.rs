@@ -5,7 +5,8 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
-use mailrs_client::preferences::pane::{self, Row};
+use mailrs_client::preferences::pane::Row;
+use mailrs_client::settings::Change;
 use mailrs_client::seasonal::{Seasonal, look};
 
 use super::canvas::{Canvas, Part};
@@ -80,8 +81,8 @@ pub fn groups(app: &Rc<App>, seasonal: &Seasonal) -> [adw::PreferencesGroup; 2] 
 
 /// Applies what a switch's key says it changes.
 fn change(app: &std::rc::Weak<App>, key: &str, on: bool) {
-    if let (Some(app), Some(change)) = (app.upgrade(), pane::switch_change(key, on)) {
-        app.change_settings(change);
+    if let (Some(app), Some(change)) = (app.upgrade(), look::switched(key, on)) {
+        app.change_settings(Change::Seasonal(change));
     }
 }
 

@@ -381,7 +381,7 @@ async fn a_page_that_answers_a_moment_after_the_press_is_read_again() {
 #[tokio::test]
 async fn an_unclear_page_is_named_by_where_the_press_took_it() {
     let mut browser = browser(ONE_BUTTON);
-    browser.after.url = "https://news.shop.example/unsubscribe/sent".to_string();
+    browser.lands = Some("https://news.shop.example/unsubscribe/sent".to_string());
     let prepared = prepare(&browser, None, URL, ME).await;
     assert_eq!(
         finish(&browser, &prepared).await,
@@ -399,6 +399,46 @@ async fn a_page_the_rules_give_up_on_goes_to_the_browser() {
         Outcome::OpenInBrowser(URL.to_string())
     );
     assert!(browser.submissions().is_empty());
+}
+
+/// The script that reads a page runs among the page's own, which can change
+/// what it answers. The address it names is not where the page is.
+#[tokio::test]
+async fn a_page_cannot_name_the_address_the_app_opens() {
+    for lie in ["https://bank.example/pay", "file:///etc/passwd", "app:do"] {
+        let mut lying = page(TOPICS);
+        lying.url = lie.to_string();
+        let browser = FakeBrowser::holding(URL, lying);
+        let prepared = prepare(&browser, None, URL, ME).await;
+        assert_eq!(prepared.url, URL, "the question names the page's own site");
+        assert_eq!(
+            finish(&browser, &prepared).await,
+            Outcome::OpenInBrowser(URL.to_string())
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_page_cannot_name_the_address_opened_after_the_press() {
+    let mut browser = browser(ONE_BUTTON);
+    browser.after.url = "app:do".to_string();
+    let prepared = prepare(&browser, None, URL, ME).await;
+    assert_eq!(
+        finish(&browser, &prepared).await,
+        Outcome::Unclear(URL.to_string())
+    );
+}
+
+#[tokio::test]
+async fn an_address_that_is_not_on_the_web_is_never_opened() {
+    let mut browser = browser(ONE_BUTTON);
+    browser.lands = Some("app:do".to_string());
+    let prepared = prepare(&browser, None, URL, ME).await;
+    assert_eq!(
+        finish(&browser, &prepared).await,
+        Outcome::Unclear(URL.to_string()),
+        "the page that was pressed is opened in its place"
+    );
 }
 
 #[tokio::test]

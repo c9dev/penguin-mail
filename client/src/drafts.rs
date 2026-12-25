@@ -134,6 +134,15 @@ fn called_back(
     Ok(())
 }
 
+/// `refusal` as it stands once the server gave the held copy back: the
+/// Send Later list changed, though no composer opens.
+fn after(found: &Found, refusal: Refusal) -> Refusal {
+    Refusal {
+        scheduled_changed: refusal.scheduled_changed || found.scheduled_changed,
+        ..refusal
+    }
+}
+
 /// The draft `message` of the conversation `thread_id`, as a composer can
 /// take it. `blank` is a new message from the draft's account, which the
 /// draft fills in; `in_thread` says whether the conversation holds other
@@ -203,14 +212,14 @@ pub async fn reopen(
             let (s, source) = (sync.clone(), found.source.clone());
             match core.call(async move { s.raw_message(&source).await }).await {
                 Ok(raw) => raw.as_ref().clone(),
-                Err(err) => return Err(could_not(&err)),
+                Err(err) => return Err(after(&found, could_not(&err))),
             }
         }
     };
     let mut draft = blank;
     crate::protection::saving::reopened(core, raw, &mut draft)
         .await
-        .map_err(refused)?;
+        .map_err(|words| after(&found, refused(words)))?;
     draft.thread_id = in_thread.then(|| thread_id.to_string());
     draft.send_at = send_at;
     draft.draft_id = found.draft_id;
@@ -226,6 +235,18 @@ pub async fn reopen(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_draft_that_fails_after_it_was_called_back_still_changes_the_list() {
+        let refusal = || Refusal {
+            words: "Could not open the draft".into(),
+            scheduled_changed: false,
+        };
+        let mut found = Found::default();
+        assert!(!after(&found, refusal()).scheduled_changed);
+        found.scheduled_changed = true;
+        assert!(after(&found, refusal()).scheduled_changed);
+    }
 
     fn row() -> Queued {
         Queued {

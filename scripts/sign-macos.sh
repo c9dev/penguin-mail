@@ -1,7 +1,9 @@
 #!/bin/bash
-# Signs, notarizes and zips either Mac app: the SwiftUI Penguin Mail, or the
-# GTK app that is Penguin Mail (Legacy), told apart by their bundle
-# identifier. The legacy zip is named penguin-mail-legacy-<version>-...
+# Signs, notarizes and zips either Mac app, the SwiftUI one or the GTK one.
+# The bundle identifier names the zip: .Preview goes into
+# penguin-mail-preview-VERSION-macos-ARCH, .Legacy into
+# penguin-mail-legacy-VERSION-macos-ARCH, and the plain one into
+# penguin-mail-VERSION-macos-ARCH.
 # Missing Apple settings produce an ad hoc signed archive, never a failed release.
 # Once configured, signing or notarization failures stop publication.
 set -euo pipefail
@@ -49,7 +51,7 @@ fi
 codesign --force --sign "$identity" "${options[@]}" "$app"
 codesign --verify --deep --strict "$app"
 version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Contents/Info.plist")
-# The Intel SwiftUI app is built on an Apple silicon runner, which names its arch.
+# The Intel SwiftUI app is built on an Apple silicon runner, which says so.
 arch=${PENGUIN_MAIL_ARCH:-$(uname -m)}
 suffix=-unsigned
 if [ "$configured" = 1 ]; then
@@ -68,9 +70,10 @@ PY
     spctl --assess --type execute --verbose "$app"
     suffix=
 fi
-bundle_id=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Contents/Info.plist" 2>/dev/null || true)
 name=penguin-mail
-case $bundle_id in
+identifier=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Contents/Info.plist")
+case $identifier in
+    *.Preview) name=penguin-mail-preview ;;
     *.Legacy) name=penguin-mail-legacy ;;
 esac
 archive="$out/$name-$version-macos-$arch$suffix.zip"

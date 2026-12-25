@@ -254,7 +254,7 @@ impl Composer {
                         apply.set_sensitive(true);
                         status.set_label(&writing::ready());
                     }
-                    Err(error) => status.set_label(&writing::failed(&format!("{error:#}"))),
+                    Err(error) => status.set_label(&writing::failed(&error)),
                     _ => status.set_label(&writing::nothing()),
                 }
             });

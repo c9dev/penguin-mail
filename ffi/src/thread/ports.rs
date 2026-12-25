@@ -9,7 +9,7 @@
 //! on the attachment rows. The pictures a body names by `cid:` come
 //! through `client`'s inline cache, which the GTK window shares.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::rc::{Rc, Weak};
 use std::sync::Arc;
@@ -66,6 +66,9 @@ pub(super) struct Ports {
     /// Itself, for the runs that start others over the same ports.
     me: RefCell<Weak<Ports>>,
     clock: OwnerClock,
+    /// Whether the person is looking at the conversation, as Swift last
+    /// said.
+    pub(super) viewed: Cell<bool>,
     pictures: Rc<Inline>,
     known: RefCell<Known>,
     #[cfg_attr(not(feature = "fake"), allow(dead_code))]
@@ -142,6 +145,7 @@ impl Ports {
                 core: Rc::clone(&owned.core),
                 tasks: owned.tasks.spawner(),
             },
+            viewed: Cell::new(false),
             pictures: Rc::clone(&owned.pictures),
             known: RefCell::default(),
             hold,
@@ -320,6 +324,10 @@ impl Desk for Ports {
 
     fn preferences(&self) -> run::Preferences {
         run::Preferences::of(&self.settings.settings())
+    }
+
+    fn viewed(&self) -> bool {
+        self.viewed.get()
     }
 }
 

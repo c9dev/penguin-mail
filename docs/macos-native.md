@@ -1,11 +1,15 @@
 # Penguin Mail for macOS
 
-Penguin Mail on macOS is two apps. **Penguin Mail** is written in SwiftUI
-for macOS 26 and later, with no GTK in it. **Penguin Mail (Legacy)** is the
-GTK app, kept for macOS 14 and 15, with the bundle identifier
-`io.github.c9dev.PenguinMail.Legacy`. Both read the same data folder,
-settings and store, so a person can switch between them. Keychain items are
-not shared: the app that did not store an item asks once for each.
+Penguin Mail on macOS is two apps: one written in SwiftUI for macOS 26 and
+later, with no GTK in it, and the GTK app, for macOS 14 and later. The
+SwiftUI app goes out as **Penguin Mail Preview** beside the GTK app until it
+takes over the name Penguin Mail, and the GTK app then becomes **Penguin
+Mail (Legacy)**. The word in `macos/App/edition` decides which;
+[macos-release.md](macos-release.md#two-mac-apps) has the names of each. Both
+read the same data folder, settings and store, so a person can switch
+between them. Keychain items are not shared: the app that did not store an
+item asks once for each. Below, the legacy app is the GTK one under either
+name.
 
 This page says how the SwiftUI app is built, the rules that keep its Swift
 code thin, what it does, where it differs from the GTK app, what is Linux
@@ -31,7 +35,8 @@ these targets:
 
 `scripts/build-macos-app.sh [--release] [--demo-check]` builds the Rust
 static library and the Swift package and writes
-`target/macos-app/Penguin Mail.app`, signed ad hoc. `--demo-check` starts it
+`target/macos-app/Penguin Mail Preview.app`, or `Penguin Mail.app` once that
+is its name. `--demo-check` starts it
 on the demo and waits for its first line of log. `scripts/check-macos-app.sh`
 fails when the bundle's binary links a Homebrew, GTK or GLib library or its
 identifier or minimum system differ from what the app promises. Run
@@ -39,7 +44,7 @@ identifier or minimum system differ from what the app promises. Run
 
 ```sh
 scripts/build-macos-app.sh --demo-check
-open -n "target/macos-app/Penguin Mail.app" --args --demo
+open -n "target/macos-app/Penguin Mail Preview.app" --args --demo
 ```
 
 The legacy app is built by `scripts/install-macos.sh`, which needs
@@ -344,17 +349,18 @@ in the demo; `scripts/check-macos-app.sh --start` uses both.
 **Looking for a newer release.** `client/src/update/` holds the rules both
 apps follow: a check a day while the switch is on, one word about each
 release, and an answer to a check the person asks for. A Mac needs more
-(`update/mac.rs`): releases up to 1.1.3 carry the GTK app under the zip name
-the SwiftUI app has now, so the check reads the list of files at the zip's
-end and offers only a release with `Contents/MacOS/PenguinMailApp` in it.
+(`update/mac.rs`): a preview takes only the preview's zip
+(`update/edition.rs`), and the zip with the plain name has held the GTK app,
+so the check also reads the list of files at the zip's end and offers only a
+release with this edition's `Contents/MacOS/PenguinMailApp` in it.
 Check for Updates in the app menu opens the About window, which has the
 button for each next step: check, install, restart. A copy Homebrew
 installed leaves updates to `brew upgrade`, and the demo and a build tree
 never check.
 
 **Installing a release** (`client/src/update/mac_install.rs`). Install
-downloads the zip into `.Penguin Mail update`, a hidden folder beside the
-app. It goes no further unless the project's key signed `SHA256SUMS`, the
+downloads the zip into a hidden folder beside the app, `.Penguin Mail Preview
+update` or `.Penguin Mail update`. It goes no further unless the project's key signed `SHA256SUMS`, the
 zip matches it, and the app inside is the SwiftUI app of that version with a
 whole signature. A Mac has no gpgv, so `update/signature.rs` reads the
 signature itself and checks it with the crypto library TLS already uses. The

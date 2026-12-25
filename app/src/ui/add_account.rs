@@ -3255,7 +3255,7 @@ impl Dialog {
         name: Option<String>,
         ticket: add_account::Ticket,
     ) {
-        let provider = proposal.provider_name.clone();
+        let first = proposal.provider_name.clone();
         let ended = add_account::run::servers(
             &*self.core,
             &Asks(Rc::clone(self)),
@@ -3277,6 +3277,11 @@ impl Dialog {
                     name,
                 });
                 if self.asking.wants(ticket) {
+                    // The run may have moved on to another candidate.
+                    let provider = match self.proposal.borrow().as_ref() {
+                        Some(signed_in) => signed_in.provider_name.clone(),
+                        None => first,
+                    };
                     let stamp = post::stamp_for(&provider);
                     self.show_added(&account, Some(stamp), None);
                 }

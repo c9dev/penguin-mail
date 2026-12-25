@@ -12,7 +12,7 @@ use gtk::{gio, glib};
 use mailrs_client::tasks::change::{self, Said};
 use mailrs_client::tasks::keys;
 use mailrs_client::tasks::page::{self, Filter, Page, Row, hue_of};
-use mailrs_client::tasks::run::KEEP_DONE_DAYS;
+use mailrs_client::tasks::KEEP_DONE_DAYS;
 use mailrs_client::tasks::words;
 use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{AccountId, EpochMillis};

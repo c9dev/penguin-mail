@@ -37,9 +37,6 @@ messages by itself, and is off until you turn it on.
 The switch on an action's row turns the action off without removing it:
 it leaves the menus, and new mail no longer reaches it.
 
-On a Mac the program is also looked for in the folders of Homebrew and
-MacPorts, which an app started from the Finder does not see by itself.
-
 ## Testing one
 
 Press **Send Test Message** in the action's dialog to run the command
@@ -51,9 +48,8 @@ labels, flags or archives anything.
 ## Running one from a menu
 
 Right-click a message in an open conversation, or press the Menu key,
-and pick the action below the message's own items. The More menu (the
-Message menu on a Mac), and the menu of a row in the list, list the actions
-too. From there an
+and pick the action below the message's own items. The More menu, and
+the menu of a row in the list, list the actions too. From there an
 action runs once for each selected conversation, or for the open one
 when nothing is selected, and a conversation hands over its newest
 message that is not an unsent draft. A loose message, opened from an
@@ -84,9 +80,9 @@ limits:
   when the message has left the inbox.
 
 New mail counts while Penguin Mail runs, with its window open or in the
-tray (the menu bar on a Mac). Mail that came while it was closed counts
-when the account catches up after the next start. Closing the window
-leaves these runs going, and quitting stops them.
+tray. Mail that came while it was closed counts when the account catches
+up after the next start. Closing the window leaves these runs going, and
+quitting stops them.
 
 A toast shows the program's own words, or what went wrong. A run that
 worked and said nothing shows none.

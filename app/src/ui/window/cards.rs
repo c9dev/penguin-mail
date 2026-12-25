@@ -313,7 +313,9 @@ impl MainWindow {
         match run::file(&self.core, id, booking, events, target, update).await {
             Ok(run::Filing::Nothing(line)) => self.toast(&line),
             Ok(run::Filing::Done { line, at }) => {
-                view.card_synced(id, Some(at));
+                if at.is_some() {
+                    view.card_synced(id, at);
+                }
                 self.toast(&line);
                 self.calendar.reload();
             }

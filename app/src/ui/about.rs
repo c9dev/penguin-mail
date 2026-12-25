@@ -12,7 +12,6 @@ use mailrs_domain::translate::gettext;
 
 use crate::update::State;
 
-
 /// The icon sets the app draws with, each under its licence. Font Awesome's
 /// licence asks for its credit text to appear, so every row shows its set's
 /// credit line.

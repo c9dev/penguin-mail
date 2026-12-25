@@ -239,7 +239,7 @@ impl Contacts {
             .css_classes(["cts-page"])
             .build();
         bin.set_vexpand(true);
-        let words = mailrs_client::contacts::run::banner_words();
+        let words = mailrs_client::contacts::lists::banner_words();
         let banner = adw::Banner::builder()
             .title(&words.title)
             .button_label(&words.open)
@@ -528,7 +528,7 @@ impl Contacts {
                 // The second press asks Google again.
                 banner.set_revealed(false);
                 opened.set(false);
-                banner.set_button_label(Some(&mailrs_client::contacts::run::banner_words().open));
+                banner.set_button_label(Some(&mailrs_client::contacts::lists::banner_words().open));
                 app.refresh_contacts(true);
                 return;
             }
@@ -539,7 +539,7 @@ impl Contacts {
                     |_| {},
                 );
             }
-            banner.set_button_label(Some(&mailrs_client::contacts::run::banner_words().again));
+            banner.set_button_label(Some(&mailrs_client::contacts::lists::banner_words().again));
         });
         // Keys: / and Ctrl+F search, C goes to New Message. Typing in a
         // field keeps its own keys.

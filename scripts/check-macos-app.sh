@@ -1,7 +1,7 @@
 #!/bin/sh
-# Checks a built SwiftUI Penguin Mail.app against what it promises: no
-# Homebrew, GTK or GLib library behind its binary, the bundle identifier
-# io.github.c9dev.PenguinMail, a minimum system of 26.0 and the compiled
+# Checks a built SwiftUI Penguin Mail against what it promises: no
+# Homebrew, GTK or GLib library behind its binary, the name and bundle
+# identifier of this tree's edition (scripts/mac-edition.sh), a minimum system of 26.0 and the compiled
 # translations the app reads from Contents/share/locale. With --start it
 # also runs the app on the demo's sample accounts and waits for its first
 # line of log, so a bundle that cannot start fails here. It then opens a
@@ -11,7 +11,7 @@
 # menu bar, which must open no window. That needs this Mac's architecture,
 # and a window server.
 #
-#   scripts/check-macos-app.sh [--start] "target/macos-app/Penguin Mail.app"
+#   scripts/check-macos-app.sh [--start] "target/macos-app/Penguin Mail Preview.app"
 set -eu
 
 start=
@@ -38,8 +38,15 @@ for file in "$binary" $(find "$app/Contents" -name '*.dylib' -o -name '*.framewo
 done
 
 identifier=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")
-if [ "$identifier" != io.github.c9dev.PenguinMail ]; then
-    echo "The bundle identifier is $identifier, not io.github.c9dev.PenguinMail" >&2
+wanted=$("$(dirname "$0")/mac-edition.sh" app-id)
+if [ "$identifier" != "$wanted" ]; then
+    echo "The bundle identifier is $identifier, not $wanted" >&2
+    bad=1
+fi
+# The updater looks for the new app under this name.
+wanted=$("$(dirname "$0")/mac-edition.sh" app-name).app
+if [ "$(basename "$app")" != "$wanted" ]; then
+    echo "The bundle is called $(basename "$app"), not $wanted" >&2
     bad=1
 fi
 minimum=$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$plist")

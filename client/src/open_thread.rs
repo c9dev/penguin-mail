@@ -4,6 +4,7 @@
 //! engine run read and change it, and their tests build one without a
 //! widget.
 
+use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
@@ -242,6 +243,9 @@ pub struct OpenThread {
     pub asked: HashSet<String>,
     /// The flag colour chosen here, when the thread is flagged.
     pub flag_color: Option<FlagColor>,
+    /// Read marks for mail that went on the page while the person was not
+    /// looking at it.
+    pub unseen: RefCell<Vec<Target>>,
     /// Messages translated in this window, by message id. They go no
     /// further than this: a translation is text a model derived, and
     /// tomorrow's model would write it differently.
@@ -330,6 +334,7 @@ impl OpenThread {
             marks: HashMap::new(),
             asked: HashSet::new(),
             flag_color: None,
+            unseen: RefCell::default(),
             translations: HashMap::new(),
             queued: None,
             loose: None,
@@ -672,6 +677,13 @@ impl OpenThread {
         self.open_arrivals(&fresh);
         self.restrict_images(&fresh);
         self.messages = fresh;
+        // Read elsewhere meanwhile: a mark kept past that would undo a
+        // later Mark as Unread.
+        let messages = &self.messages;
+        self.unseen.get_mut().retain(|target| {
+            let named = |m: &&MessageMeta| target.message_id.as_ref().is_none_or(|id| &m.id == id);
+            messages.iter().filter(named).any(MessageMeta::is_unread)
+        });
         !same || was_allowed != self.images_allowed
     }
 
@@ -866,7 +878,8 @@ pub(crate) fn test_meta(id: &str) -> MessageMeta {
 #[cfg(test)]
 mod tests {
     use super::{Answering, OpenThread};
-    use mailrs_domain::{Memberships, MessageBody, MessageMeta};
+    use mailrs_domain::{Memberships, MessageBody, MessageMeta, Target};
+    use std::cell::RefCell;
     use std::collections::{HashMap, HashSet};
 
     /// One message of a thread, read unless `unread`.
@@ -934,6 +947,7 @@ mod tests {
             marks: HashMap::new(),
             asked: HashSet::new(),
             flag_color: None,
+            unseen: RefCell::default(),
             translations: HashMap::new(),
             queued: None,
             loose: None,
@@ -946,6 +960,23 @@ mod tests {
             drawn: super::page::Drawn::default(),
             unsubscribe_offered: Default::default(),
         }
+    }
+
+    #[test]
+    fn a_held_read_mark_goes_once_the_mail_is_read_elsewhere() {
+        let mut open = thread(vec![message("m1", true), message("m2", true)]);
+        let (whole, one) = (
+            Target::thread(1, "t1"),
+            Target {
+                message_id: Some("m1".into()),
+                ..Target::thread(1, "t1")
+            },
+        );
+        open.unseen = RefCell::new(vec![whole.clone(), one]);
+        open.replace_messages(vec![message("m1", false), message("m2", true)]);
+        assert_eq!(*open.unseen.borrow(), [whole]);
+        open.replace_messages(vec![message("m1", false), message("m2", false)]);
+        assert!(open.unseen.borrow().is_empty());
     }
 
     #[test]

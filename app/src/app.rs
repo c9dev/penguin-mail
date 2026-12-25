@@ -1512,8 +1512,8 @@ impl App {
     /// is on its way goes now, as `Sending::flush_for_quit` bounds the wait.
     /// `next` starts the copy that replaces this one, so it runs only once
     /// this one has let go of the work, and answers whether to leave; the
-    /// windows come back when it says no. A second call leaves at once, unless a message is still
-    /// being stored.
+    /// windows come back when it says no. A second call leaves at once,
+    /// unless a message is still being stored.
     pub fn quit_with(self: &Rc<Self>, next: impl FnOnce(&Rc<Self>) -> bool + 'static) {
         // An open message or contact form is asked about first, as its
         // window would when closed. A second request while the question

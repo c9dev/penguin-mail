@@ -7,95 +7,42 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
-- The Mac app looks for a new release once a day and says when one is out. Install in the About window downloads and checks it, and Restart to Update puts it in. The switch for the daily check is under Settings > Sync.
-- The Mac app can show an icon in the menu bar with your unread mail and the next event. Turn on Menu Bar Icon under Settings > Sync.
-- The Mac app can start at login, and with the icon in the menu bar it opens no window then. Turn on Start at Login under Settings > Sync.
-- In the Mac app, pull slowly past the top of the message list with a touchpad to check for mail. Turn on Pull to Check for Mail under Settings > Reading, as in the Linux app.
-- The Mac app has a Mailbox menu: Command-1 to 9 open the first nine mailboxes of the sidebar.
-- The Mac app has Seasonal Touches: for a few days around Christmas, New Year, Lunar New Year, Valentine's Day, Easter and Halloween, a dressed-up penguin sits on the next event in the sidebar, the empty reading pane and an empty inbox show a holiday scene, the accent takes the season's color, and a greeting appears on the first day. Settings > Appearance turns it off, keeps your own accent, stops the movement, or switches off single holidays.
-- On macOS 26 and later, Penguin Mail is a native Mac app. Macs on macOS 14 and 15 keep the GTK app, now named Penguin Mail (Legacy).
-- In the Mac app, Write with AI in the composer writes, improves, corrects or translates your draft, or suggests a reply, and lets you review and edit the suggestion before it goes in.
-- The Mac app's Settings > AI has the Allow Image Attachments and Allow Any Attachment switches, so the assistant can read attachments there too.
-- The Mac app has Tasks too, with Option-4: the same lists, entry, repeats and steps, Add Task on a message, tasks in the calendar, and reminders with Mark Done and Snooze.
-- The Mac app has message actions too, in Settings > Reading, the Message menu and the menus of a message and a row. It also has Reply, Reply All, Forward and Tags in the menu of one message.
-- In the Mac app, a message action can run by itself on new mail too: turn on New Mail in its editor in Settings > Reading, for every account or one.
-- In the Mac app, point at a message in the list to flag it or move it to the Trash with one click, without opening it.
+- Penguin Mail Preview is a new Mac app for macOS 26 and later, made for the Mac with its own windows, menus and toolbar. Install it beside Penguin Mail: it uses the same accounts, mail and settings, and you can go back at any time.
 
 ### Improved
 
-- In the Mac app, Summarize and Explain are buttons beside the assistant's in the toolbar, which leaves the row they took to your mail.
-- In the Mac app, Send waits for a file that is still being read and for a masked address that is still being made, and stays put when one of them fails, naming the file.
-- In the Mac app, Return in To, Cc, Bcc and a meeting's guests keeps the full address you typed instead of a longer one that starts the same.
-- The Mac app's composer says when a reply goes to another address than the sender's, when a Send Later message passed its hour while you had it open, and when signing or encrypting it took it out of Send Later.
-- In the Mac app, Edit Draft and Forward pressed twice open one window, and a forward names a file it could not fetch. Forwarding a message opened from a file keeps its attachments.
-- In the Mac app, quitting or closing the window with an unsaved contact asks first, and Escape in a template, an address's signature or an automatic reply asks before your words go.
-- In the Mac app, Save as Template keeps your words and leaves out the signature, the quote and the pictures.
-- In the Mac app's composer, the Format menu sets a font, a size, a text and a highlight color, underline and alignment, and Settings > Writing has Default Text Style for what you type. The files a message carries show how many there are and their size.
-- In the Mac app, Add Account on Fastmail and other JMAP servers signs in through the server's own page in the browser, takes an API token with an optional calendar app password, or uses IMAP instead. A provider that also offers POP3 says so, and picking it opens Server Settings with POP3 chosen.
-- In the Mac app, an Outlook account's mail has a Tags button over the conversation and Tags in a message's menu, to put a tag on or take it off.
-- The Mac app's Rules settings have Run Rule Now and Run All Rules Now: pick a folder, see what would change, run, and Undo.
-- The Mac app's Format menu has Remove Quoted Text, which takes a reply's quote out of the message, with Undo to put it back.
-- In the Mac app's composer, a forward shows the original message under your words, as it will go out, and Do Not Forward the Original takes it out, with Undo to bring it back.
-- In the Mac app, when no account reaches a calendar, the calendar shows a page with Connect for a Gmail account whose calendar waits, Subscribe to Calendar Link and Add Calendar, in place of an empty week. Removing an account while the calendar is open now takes its calendars off the list at once.
-- In the Mac app, Add Calendar has Subscribe to Calendar Link, for a public calendar that needs no account, and such a calendar's menu has Refresh. A calendar whose last read failed carries a mark that says why.
-- In the Mac app, a Send Later message the server holds and sends carries an "On the server" chip in its row, as in the Linux app.
-- When a server does not answer while you add an account in the Mac app, the page names the server it could not reach and says when your password was not sent.
-- In the Mac app's composer, Add Link has a Text field for the words the link shows, and an address typed without https:// or mailto: gets it, as in the Linux app.
-- In the Mac app's composer, clicking a file attached to the message opens it in Quick Look, as it will go out.
-- In the Mac app's composer, Describe Picture, in a picture's menu and in the Format menu, sets the words screen readers read in place of the picture.
-- The Mac app's Format menu has Send as Plain Text, which sends the message as text alone, with no formatting.
-- In the Mac app, signing in to Gmail with an app password explains why Google's App passwords page may say the setting isn't available, and signing in again says that changing your Google password removes app passwords.
-- In the Mac app's Settings > Accounts, a Gmail account's signature has Import from Gmail, which brings in the signature Gmail holds for it.
-- In the Mac app's Settings > Accounts, the signature boxes have Bold, Italic and Link buttons, with Command-B, Command-I and Command-K, that write the Markdown or HTML marks around the selected words, and Preview shows the signature as messages carry it.
-- The Mac app's Settings > Writing has the Signature Separator switch, which puts a "-- " line above your signature.
-- In the Mac app's Settings > Accounts, each account can choose the calendar for invitations you accept and where new contacts are saved, and Find Again looks for its calendar, contacts and rules servers once more.
-- Trashing a conversation from a smart mailbox in the Mac app asks whether its matching sent messages go to the Trash too, so it leaves the smart mailbox, with Don't Ask Again for that smart mailbox.
-- The Mac app's Message menu has Flag Color, with Option-Command-1 to 7 for the seven colors, as in Mail.
-- In the Mac app, a banner over All Inboxes says how many sent messages have had no reply, with Review to see them and a button that hides it until the next launch.
-- The Mac app now says what the Linux app says on its own: that archiving made an Archive folder on the server, that Gmail is holding an action up, that a server refused a rule that waited (and asks before such a rule replaces your own server rules), and that your preferences could not be read. Changing the language offers a Restart button.
-- In the Mac app's Settings > AI, a model that is only another name for a model, such as a "latest" name, carries an "alias" mark, as in the Linux app.
-- In the Mac app, Backspace and the trash button work in Outbox and Send Later: they delete the waiting message or cancel its send, as in the Linux app.
-- In the Mac app, picking a conversation in a long mailbox no longer stalls the window, and a long conversation shows sooner.
-- In the Mac app, each account in the sidebar has a dot in its color, and its mail in All Inboxes carries a short bar in the same color before the sender, as in the Linux app, instead of a second round dot that looked like an unread mark. Point at the bar to see whose account it is.
+- Choosing Other under AI Language starts with an empty name instead of the language you had.
+- On a Mac, the AI skills list says that scripts cannot run there, instead of asking you to install a Linux package.
 
 ### Fixed
 
+- Folders in the sidebar have the same height as the other rows again. Each was 10 pixels taller, with or without subfolders.
+- On Windows, a right-click on selected words in a message opens a menu with Copy. Nothing opened before.
+- A reply that arrives in an open conversation while you are in another app or window stays unread until you come back to it, and its notification stays up. It could be marked as read before you saw it.
 - Deleting or typing over a selection that runs from one item of a numbered list into the next no longer freezes the app, which lost the words you had not saved. In any list it no longer leaves a bullet or number in the middle of a line, and Undo brings everything back.
 - Words pasted or typed between two bullets or numbers of a list are part of the message you send. They showed on screen but were left out of it.
 - On a Mac, Command+Delete in the message you are writing deletes to the start of the line. It did nothing before.
 - Ctrl+Backspace at the start of a list item takes the item out of the list, as Backspace does. It deleted a word of the item above. On a Mac, Control+H does the same, and no longer leaves a bullet or number in the middle of a line.
-- The Mac app no longer crashes now and then after it reads an unsubscribe page.
-- In the Mac app's Tasks, a task ticked during a search can be opened again in its pane, Undo takes back only the change it names, and an Undo that fails says so.
-- In the Mac app, the line that says a message went, with its Undo, stays in Penguin Mail's window instead of floating over other apps.
-- In the Mac app, New Task links the message it was opened on, even when a reply arrives while it is open.
-- The calendar's list of days goes on when you scroll to its end while the calendar is syncing, instead of now and then stopping there or skipping a month.
-- In the Mac app's calendar, the list of days goes on each time you scroll to its end or its top, and a sync leaves you where you were in it.
-- In the Mac app, the calendar's hours line up with the days when scroll bars always show.
-- In the Mac app, No to every meeting of a series asks first and says how many it declines, and the choice between one meeting and all no longer carries over to the next invitation.
-- In the Mac app, a click on a new-mail notification shows the message when Calendar or Contacts is open.
-- In the Mac app, Settings shows the signature Gmail keeps for an account that has none of its own.
-- In the Mac app, Save As shortens a file name too long to save, and a message that crashes the page no longer reloads without end.
-- In the Mac app, Return over selected words in a list gives the new line its bullet, an event just dropped waits until it is saved before it moves again, and letter keys leave the mail alone while a popover is open.
-- In the Mac app, arrows, Tab and Backspace in a recipient field go to the input method while it composes, as when typing Japanese.
-- In the Mac app, Undo takes back what the assistant did, and pressed again it goes on to the change before. Stop calls off a question the assistant has not asked yet.
-- In the Mac app, a link in the assistant's answer says which site it goes to, and one that poses as another site no longer opens. Hidden characters in its questions are marked.
-- In the Mac app, Command-Z over the calendar, contacts or tasks no longer brings back mail you archived earlier, once the line that offered Undo has gone.
-- Import from Gmail no longer brings in a signature that would send a picture file from your computer with every message.
-- In the Mac app, the unread count over the message list goes down when you read a conversation, instead of staying until the list reloads.
-- In the Mac app, Add an Account, Write with AI and a small composer window show all of their buttons, instead of cutting them off at the edge.
-- In the Mac app, a long Unsubscribe question, several boarding passes, a busy day's hidden events and a long guest list scroll, instead of growing past the screen.
-- In the Mac app, when an unsubscribe page says nothing clear, or a list's server turns the one-click request down, the message offers Open Page so you can finish on the list's own page.
-- The Mac app's sidebar names each account by the name you gave it, instead of showing your own name on every account.
-- In the Mac app, the sidebar comes back when you click Show Sidebar after hiding it.
-- In the Mac app, the calendar's day and week open at the day's first events instead of at midnight.
-- In the Mac app, the storage warning above the list keeps the account's address whole and puts Review Storage under it when the list is narrow.
-- In the Mac app's week view, every day's date sits on the same line, whether or not a working place shows under it.
+- When a newsletter's page needs you to finish leaving the list, Open Page opens the page Penguin Mail loaded. The page could name another address before.
 - A message no longer fails to open with "The server asked Penguin Mail to wait" when the server only asks for a second or two. Penguin Mail waits and asks again.
-- Denying Penguin Mail a keychain item on a Mac asks you to sign in again instead of retrying every few minutes.
 - Add to Calendar for a file with several events adds all of them on an Outlook account, not only the first.
-- In the Mac app, a reminder set while another one is going up no longer comes up to a minute late.
-- In the Mac app, switching to Calendar, Contacts or Tasks no longer lands back on Mail when something changes at the same moment, such as new mail arriving.
-- In the Mac app, Undo no longer stays beside a later line at the bottom of the window, where it took back an earlier action.
+- On a Mac, denying Penguin Mail a keychain item asks you to sign in again instead of retrying every few minutes.
+- On a Mac, signing and encryption find gpg from Homebrew, MacPorts or GPG Suite when Penguin Mail was opened from the Finder.
+- The calendar's list of days goes on when you scroll to its end while the calendar is syncing, instead of now and then stopping there or skipping a month.
+- The dates of the seasonal holidays in Preferences are written in the language Penguin Mail runs in.
+- Checking for updates yourself always answers, even when the daily check is already under way.
+- Stop ends what the assistant was doing at once. It no longer asks a question after that, or labels part of the mail.
+- Renaming an AI tool server keeps its access token when the keyring could not be read as the dialog opened.
+- Writing a message no longer fetches a picture from an address inside your own network, which a link that opens a message could ask for. Behind a proxy, a signature's web picture is left out while you write; it still goes out with the message.
+- Import from Gmail refuses a signature whose picture is a file on this computer, and says so.
+- A message you open or mark as read in Junk, Trash, a search or another list the server keeps shows as read at once.
+- After Undo, a booking card offers Remove from Calendar only when its events are back on the calendar.
+- On a Mac, a message action finds programs from Homebrew and MacPorts when Penguin Mail was opened from the Finder.
+- Deleting a contact takes the birthday off the calendar at once.
+- Forwarding a message with files from an account that is not connected opens the message and names the files it could not include, instead of doing nothing.
+- A Send Later message whose draft could not be opened still goes out at its hour.
+- Edit Draft brings the open message forward after it was saved, instead of opening a second window on the same draft.
+- Quitting waits for a message that is on its way, also when you log out during its Undo time, and a message that cannot be sent then is kept in Drafts.
 
 ## 1.1.4 (2026-12-24)
 

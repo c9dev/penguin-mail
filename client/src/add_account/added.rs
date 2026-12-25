@@ -11,8 +11,8 @@ use crate::compose::SendAsAddress;
 use crate::core::Core;
 use crate::settings::{Change, Settings};
 
-/// Where the settings live. The GTK app's `App` is one adapter, the ffi
-/// owner another, and the tests' memory a third.
+/// Where the settings live. The GTK app's `App` is one adapter and the
+/// tests' memory another.
 pub trait AccountSettings {
     fn settings(&self) -> Settings;
     fn change(&self, change: Change);

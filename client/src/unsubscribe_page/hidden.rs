@@ -1,6 +1,6 @@
 //! The hidden page that loads a real unsubscribe page, whatever engine
-//! stands behind it: WebKitGTK on Linux, WKWebView on macOS (in the GTK
-//! build, and in the SwiftUI app through ffi) and WebView2 on Windows. The
+//! stands behind it: WebKitGTK on Linux, WKWebView on macOS and
+//! WebView2 on Windows. The
 //! engine loads an address and runs a script; everything else here is the
 //! same for all of them.
 //!

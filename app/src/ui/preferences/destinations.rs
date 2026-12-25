@@ -29,12 +29,14 @@ pub fn add_rows(
         &gettext(
             "Where events you accept here are saved. Your reply still goes out through this account.",
         ),
+        &gettext("Default"),
     );
     let contacts = combo(
         &gettext("Save New Contacts To"),
         &gettext(
             "Where the people you write to are offered for saving when you send from this account.",
         ),
+        &gettext("This Account"),
     );
     row.add_row(&invitations);
     row.add_row(&contacts);
@@ -88,11 +90,11 @@ pub fn add_rows(
 
 /// A row with a title, a line under it and, until the store answers, only
 /// the account's own choice.
-fn combo(title: &str, subtitle: &str) -> adw::ComboRow {
+fn combo(title: &str, subtitle: &str, own: &str) -> adw::ComboRow {
     let row = adw::ComboRow::builder()
         .title(title)
         .subtitle(subtitle)
-        .model(&gtk::StringList::new(&[]))
+        .model(&gtk::StringList::new(&[own]))
         .build();
     crate::ui::combo_value::widen_value(&row);
     row

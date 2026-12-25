@@ -1,7 +1,7 @@
 //! What the toast says after a mail action and after its Undo.
 //!
 //! The words depend on the action and how much it changed, never on the
-//! window, so the GTK window and `ffi` word their toasts from here.
+//! window, so the GTK window and the Mac app word their toasts from here.
 
 use mailrs_domain::FlagColor;
 use mailrs_domain::translate::{fill, fill_plural, gettext};

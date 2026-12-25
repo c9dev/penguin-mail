@@ -97,6 +97,7 @@ impl Shown {
         let (sink, seen) = async_channel::unbounded();
         let thread =
             Arc::clone(&running.mail).open_thread(Arc::new(Recorder(sink)), ThemeKind::Light);
+        thread.set_viewed(true);
         Shown::new(thread, seen)
     }
 
@@ -982,6 +983,35 @@ fn give_the_host(running: &mut Running, host: &Arc<FakeHost>) {
 }
 
 #[test]
+fn closing_the_conversation_throws_the_page_it_read_away() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let host = FakeHost::new(true);
+        give_the_host(&mut running, &host);
+        let sale = demo_thread(&mut running, SALE);
+        let mut open = Shown::open(&running);
+        open.thread.show(sale.key.clone());
+        open.until(&mut running, "the list band", |o| band(o) == Some(true));
+        let thread = Arc::clone(&open.thread);
+        running
+            .wait(30, async move { thread.unsubscribe().await })
+            .expect("the first question");
+        let thread = Arc::clone(&open.thread);
+        running
+            .wait(60, async move { thread.confirm_unsubscribe(true).await })
+            .expect("the second question");
+        assert!(!host.at.lock().unwrap().is_empty(), "{mode:?}: a page is loaded");
+        drop(open);
+        // The owner has heard the close once it answers something else.
+        let mail = Arc::clone(&running.mail);
+        running.wait(30, mail.accounts()).unwrap();
+        assert_eq!(host.calls.lock().unwrap().last(), Some(&"reset"), "{mode:?}");
+        assert!(host.at.lock().unwrap().is_empty(), "{mode:?}");
+    }
+}
+
+#[test]
 fn a_page_is_read_out_of_sight_and_its_button_pressed_after_two_yeses() {
     let _demo = demo_lock();
     for mode in BOTH {
@@ -1730,6 +1760,7 @@ fn the_thread_is_marked_read_after_the_settings_delay() {
             ThemeKind::Dark,
             hold,
         );
+        thread.set_viewed(true);
         let open = Shown::new(thread, seen);
         open.thread.show(thesis.key.clone());
         let seconds = running.wait(30, asking.recv()).unwrap();
@@ -3155,6 +3186,10 @@ fn answering_a_receipt_sends_it_once() {
 fn a_notice_for_the_thread_on_screen_is_not_posted() {
     let _demo = demo_lock();
     let mut running = Running::open(crate::common::Mode::Thread);
+    // Opening reads the mail at once, and read mail gets no notice whoever
+    // is looking.
+    crate::common::change_settings(&mut running, |s| s.mark_read = MarkRead::Manually);
+    running.mail.accounts_changed();
     let center = Arc::new(crate::notify::Center::default());
     let mail = Arc::clone(&running.mail);
     let notifier: Arc<dyn mailrs_ffi::Notifier> = Arc::clone(&center) as _;
@@ -3168,6 +3203,7 @@ fn a_notice_for_the_thread_on_screen_is_not_posted() {
         message_id: None,
     });
     open.until(&mut running, "the page", |o| !o.wholes().is_empty());
+    open.thread.set_viewed(true);
     // Mail in the thread on screen.
     let (mail, event) = (
         Arc::clone(&running.mail),
@@ -3198,6 +3234,50 @@ fn a_notice_for_the_thread_on_screen_is_not_posted() {
                 .is_some_and(|s| s.contains("London")),
         "{posted:?}"
     );
+}
+
+/// An open conversation nobody is looking at, as while another app has the
+/// screen, gets its notice.
+#[test]
+fn a_reply_to_an_open_thread_out_of_view_is_announced() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let center = Arc::new(crate::notify::Center::default());
+        let mail = Arc::clone(&running.mail);
+        let notifier: Arc<dyn mailrs_ffi::Notifier> = Arc::clone(&center) as _;
+        running
+            .wait(30, async move { mail.set_notifier(notifier).await })
+            .unwrap();
+        let mut open = Shown::open(&running);
+        // Another app came to the front before the page was up.
+        open.thread.set_viewed(false);
+        let key = ThreadKey {
+            account: 1,
+            thread_id: "t-stay".into(),
+            message_id: None,
+        };
+        open.thread.show(key.clone());
+        open.until(&mut running, "the page", |o| !o.wholes().is_empty());
+        let (mail, event) = (
+            Arc::clone(&running.mail),
+            crate::notify::new_mail(1, "stay-1"),
+        );
+        running
+            .wait(30, async move { mail.hear_for_tests(event).await })
+            .unwrap();
+        crate::notify::until(&mut running, "the notice", &center, |c| {
+            !c.posted.lock().unwrap().is_empty()
+        });
+        // Coming back to it is what reads it.
+        let mail = Arc::clone(&running.mail);
+        let waiting = running.wait(30, mail.on_owner(unread(key.clone())));
+        assert!(waiting.unwrap(), "{mode:?}");
+        open.thread.set_viewed(true);
+        crate::notify::until(&mut running, "the notice to go", &center, |c| {
+            !c.withdrawn.lock().unwrap().is_empty()
+        });
+    }
 }
 
 /// A sender's band hidden in one window goes from every window that shows

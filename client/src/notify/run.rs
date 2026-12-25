@@ -1,6 +1,6 @@
 //! The new-mail notification flow: which new mail deserves one, the
 //! previews and sign-in codes it waits for, the tokens its clicks come back
-//! with, and what each click does. A host (the GTK app, the Mac app's ffi)
+//! with, and what each click does. A host (the GTK app, the Mac app)
 //! posts and withdraws through the `Desk` port and carries out what a click
 //! asks, so both announce the same mail the same way.
 

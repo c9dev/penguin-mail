@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use anyhow::Result;
 use mailrs_domain::AccountId;
-use mailrs_domain::translate::{fill, gettext};
+use mailrs_domain::translate::{gettext, with_reason};
 
 use crate::assistant::reading::Reader;
 use crate::compose::{RichBody, rich_signature_span, signature_change};
@@ -137,10 +137,11 @@ pub fn nothing() -> String {
 }
 
 /// What the review says when the model could not answer.
-pub fn failed(reason: &str) -> String {
-    fill(
+pub fn failed(reason: &impl std::fmt::Display) -> String {
+    with_reason(
         &gettext("Could not generate a suggestion: {reason}"),
-        &[("reason", reason)],
+        reason,
+        &[],
     )
 }
 

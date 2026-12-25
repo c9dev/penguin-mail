@@ -36,7 +36,10 @@ impl FromMail {
         let Some(message) = found else {
             return Ok(None);
         };
-        let booking = mailrs_store::bookings::for_message(conn, account_id, &message.id)?
+        // The booking only improves the suggestion, so one that cannot be
+        // read leaves the task as the message alone gives it.
+        let booking = mailrs_store::bookings::for_message(conn, account_id, &message.id)
+            .unwrap_or_default()
             .into_iter()
             .next()
             .map(|row| row.booking);

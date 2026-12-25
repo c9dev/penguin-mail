@@ -304,8 +304,8 @@ pub fn matches(person: &Person, contacts: &[Contact], query: &str) -> bool {
 }
 
 /// The runs of `text` that match a word of `query`, as character offsets
-/// and lengths, longest runs joined. Swift draws these as marks; GTK's
-/// [`highlight`] turns the same runs into markup, so both mark the same
+/// and lengths, longest runs joined. The Mac app draws these as marks;
+/// GTK's [`highlight`] turns the same runs into markup, so both mark the same
 /// letters. Text whose lower case changes its byte length is not marked.
 pub fn spans(text: &str, query: &str) -> Vec<(usize, usize)> {
     let haystack = text.to_lowercase();

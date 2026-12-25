@@ -234,6 +234,18 @@ impl Owned {
         }));
     }
 
+    /// The app is about to quit the way the person asked, which is no sign
+    /// that a new version failed.
+    pub(crate) async fn update_quits(&self) {
+        if !self.updates.can_check() {
+            return;
+        }
+        if let Some(site) = Site::of_this_copy() {
+            let quits = self.core.runtime().spawn_blocking(move || site.quits());
+            let _ = quits.await;
+        }
+    }
+
     fn update_failed(&self, version: Version, why: String) {
         self.updates.problem.replace(Some(why));
         self.set_update(State::Failed {

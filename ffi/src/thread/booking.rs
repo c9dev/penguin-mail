@@ -470,7 +470,9 @@ impl OpenConversation {
         match run::file(&self.ports.core, id, booking, events, target, update).await {
             Ok(run::Filing::Nothing(line)) => Ok(CardAnswer::Said { line, undo: None }),
             Ok(run::Filing::Done { line, at }) => {
-                self.view.card_synced(id, Some(at));
+                if at.is_some() {
+                    self.view.card_synced(id, at);
+                }
                 Ok(CardAnswer::Said { line, undo: None })
             }
             Ok(run::Filing::NeedsPermission) => Ok(CardAnswer::NeedsPermission),

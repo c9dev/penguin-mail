@@ -1,6 +1,6 @@
 //! The pictures a conversation shows out of its attachments, as the
 //! window keeps them: the inline images through `client`'s
-//! [`Inline`], which `ffi` shares, and the small pictures on the
+//! [`Inline`], which the Mac app shares, and the small pictures on the
 //! attachment rows, which this shrinks with GDK.
 //!
 //! A row's picture is kept as a small PNG `data:` URI. It is shrunk on a

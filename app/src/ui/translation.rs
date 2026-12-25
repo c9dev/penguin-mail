@@ -118,15 +118,22 @@ impl TranslationCard {
             self.title.set_text(title);
         }
         self.say(&words.line, words.problem);
-        self.from
-            .set(words.never.as_ref().map(|never| never.language));
-        if let Some(never) = &words.never {
-            self.never.set_label(&never.title);
+        // A problem leaves Never Translate as it was: pressing Translate
+        // with no model set up is no reason to take it away.
+        if !matches!(card, Card::Problem(_)) {
+            self.from
+                .set(words.never.as_ref().map(|never| never.language));
+            if let Some(never) = &words.never {
+                self.never.set_label(&never.title);
+            }
+            self.never.set_visible(words.never.is_some());
         }
-        self.never.set_visible(words.never.is_some());
         self.button.set_label(&words.button);
         self.button.set_sensitive(words.enabled);
-        self.widget.set_visible(true);
+        // A card hidden while the model worked stays hidden.
+        if matches!(card, Card::Offered { .. } | Card::Done { .. }) {
+            self.widget.set_visible(true);
+        }
     }
 
     pub fn hide(&self) {
@@ -158,4 +165,10 @@ pub(crate) fn check_height_follows_width() {
     let inside = card.widget.child().expect("the clamp holds the card");
     assert!(height(400) > height(1000), "the strip kept one line's height");
     assert!(height(400) >= inside.measure(gtk::Orientation::Vertical, 400).0);
+
+    card.show(&Card::Problem("Translation has no model.".into()));
+    assert!(card.never.get_visible(), "a problem took Never Translate away");
+    card.hide();
+    card.show(&Card::Problem("The model did not answer.".into()));
+    assert!(!card.widget.get_visible(), "a problem brought a hidden card back");
 }

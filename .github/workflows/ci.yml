@@ -85,7 +85,7 @@ jobs:
           appimage=$(any '^(app|client|packaging/appimage)/|^scripts/(appimage|test-appimage|stage)\.sh$|^(Cargo\.lock|Cargo\.toml)$|^\.github/workflows/(appimage|ci)\.yml$')
           # What the SwiftUI Mac app builds from: its package, the core it
           # links and the scripts that build and check it.
-          macos_app=$(any '^(macos|ffi|client|sync|store|domain)/|^(Cargo\.lock|Cargo\.toml)$|^scripts/(build-native-mac|build-macos-app|check-macos-app|sign-macos|test-macos-package)\.sh$|^scripts/test-macos-package\.py$|^\.github/workflows/(macos-app|ci)\.yml$')
+          macos_app=$(any '^(macos|ffi|client|sync|store|domain)/|^(Cargo\.lock|Cargo\.toml)$|^scripts/(build-native-mac|build-macos-app|check-macos-app|tour-macos-app|mac-edition|sign-macos)\.sh$|^scripts/test-macos-package\.py$|^\.github/workflows/(macos-app|ci)\.yml$')
           # macOS-only sources: files under macos paths, and Rust files that
           # name target_os = "macos" (find them with a grep over *.rs). The
           # modules main.rs gates on macOS never name it, so they're listed.
@@ -115,7 +115,7 @@ jobs:
           cat "$GITHUB_OUTPUT"
 
   macos:
-    name: macOS legacy app builds and starts
+    name: macOS apps build and start
     needs: changes
     if: needs.changes.outputs.macos == 'true' || needs.changes.outputs.full == 'true'
     # Kept as ./ rather than zizmor's $/ form, as in release.yml.
@@ -128,8 +128,8 @@ jobs:
     if: needs.changes.outputs.macos_app == 'true' || needs.changes.outputs.full == 'true'
     uses: ./.github/workflows/macos-app.yml # zizmor: ignore[self-repository]
     with:
-      # As the legacy app: scheduled and manual runs build both, everyday
-      # changes the Apple silicon app only.
+      # Scheduled and manual runs build both, everyday changes the Apple
+      # silicon app only.
       arches: ${{ needs.changes.outputs.full == 'true' && '["arm64","x86_64"]' || '["arm64"]' }}
 
   nix:
@@ -188,10 +188,9 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Translation template is current
         run: scripts/update-po.sh --check
-      # A report for the Mac app's maintainer. It never fails a pull request:
-      # a change to the GTK app does not have to touch the Mac side.
+      # For the Mac app's maintainer. It never fails a pull request: a change
+      # to the GTK app does not have to touch the Mac side.
       - name: What the Mac app lacks (report only)
-        continue-on-error: true
         run: scripts/mac-parity.py | tee -a "$GITHUB_STEP_SUMMARY"
       # --no-net skips fetching the screenshots, which live on main: a
       # branch that adds one would fail here until it merged.

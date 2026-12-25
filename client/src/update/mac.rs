@@ -1,21 +1,24 @@
 //! What a Mac's update check needs beyond the shared rules: which copy this
 //! is, and whether a release's archive holds the same app.
 //!
-//! Two apps share the project's releases. Up to 1.1.3 the zip named
-//! `penguin-mail-VERSION-macos-ARCH` holds the GTK app, and later ones hold
-//! the SwiftUI app, so the name cannot say. The archive's own list of files
-//! can, and it sits at the end of the zip, so a range of bytes answers
-//! without the whole download.
+//! Two apps share the project's releases. The zip named
+//! `penguin-mail-VERSION-macos-ARCH` holds the GTK app until the SwiftUI
+//! app takes that name over ([`Edition`]), so the name cannot say. The
+//! archive's own list of files can, and it sits at the end of the zip, so a
+//! range of bytes answers without the whole download.
 
 use std::path::Path;
 
 use anyhow::{Context, bail};
 
+use super::edition::Edition;
 use super::version::{Asset, Method, Release};
 use super::{github, version};
 
 /// The program only the SwiftUI app's bundle has.
-const PROGRAM: &str = "Penguin Mail.app/Contents/MacOS/PenguinMailApp";
+const PROGRAM: &str = "/Contents/MacOS/PenguinMailApp";
+
+const METHOD: Method = Method::MacApp(Edition::THIS);
 
 /// How much of the archive's end is read. The GTK app's list of its 1844
 /// files takes 260 KB, and the SwiftUI app has far fewer.
@@ -33,8 +36,9 @@ pub enum Copy {
 }
 
 /// Which copy the program at `exe` is. `caskroom` says whether Homebrew
-/// keeps a penguin-mail cask, whose app sits in Applications.
-pub fn copy_at(exe: &Path, caskroom: bool) -> Copy {
+/// keeps a penguin-mail cask, whose app sits in Applications. Beside a
+/// preview that cask is the GTK app's.
+pub fn copy_at(exe: &Path, caskroom: bool, edition: Edition) -> Copy {
     let Some(app) = exe
         .parent()
         .filter(|folder| folder.ends_with("Contents/MacOS"))
@@ -45,7 +49,8 @@ pub fn copy_at(exe: &Path, caskroom: bool) -> Copy {
     if app.components().any(|c| c.as_os_str() == "target") {
         return Copy::Build;
     }
-    match caskroom && app == Path::new("/Applications/Penguin Mail.app") {
+    let cask = Path::new("/Applications").join(edition.app());
+    match caskroom && edition.has_cask() && app == cask {
         true => Copy::Homebrew,
         false => Copy::Zip,
     }
@@ -56,7 +61,9 @@ pub fn this_copy() -> Copy {
     let caskroom = ["/opt/homebrew", "/usr/local"]
         .iter()
         .any(|prefix| Path::new(prefix).join("Caskroom/penguin-mail").is_dir());
-    crate::exe::path().map_or(Copy::Build, |exe| copy_at(&exe, caskroom))
+    crate::exe::path().map_or(Copy::Build, |exe| {
+        copy_at(&exe, caskroom, Edition::THIS)
+    })
 }
 
 /// The newest release that holds the SwiftUI app for this computer and is
@@ -68,10 +75,10 @@ pub async fn newer(
     let Some(release) = github::latest(client).await? else {
         return Ok(None);
     };
-    if !super::worth_offering(&release, running, &Method::MacApp) {
+    if !super::worth_offering(&release, running, &METHOD) {
         return Ok(None);
     }
-    let Some(files) = version::pick(&release, &Method::MacApp) else {
+    let Some(files) = version::pick(&release, &METHOD) else {
         return Ok(None);
     };
     Ok(holds_this_app(client, files.package)
@@ -84,7 +91,13 @@ async fn holds_this_app(client: &reqwest::Client, asset: &Asset) -> anyhow::Resu
     let size = asset.size.context("the release does not say how big the zip is")?;
     let from = size.saturating_sub(TAIL);
     let tail = github::range(client, asset, from, size).await?;
-    Ok(names(&tail)?.iter().any(|name| name == PROGRAM))
+    Ok(holds(&names(&tail)?, Edition::THIS))
+}
+
+fn holds(names: &[String], edition: Edition) -> bool {
+    names
+        .iter()
+        .any(|name| name.strip_prefix(edition.app()) == Some(PROGRAM))
 }
 
 /// The names in a zip's central directory, read from the archive's last
@@ -151,22 +164,36 @@ mod tests {
         out
     }
 
+    fn program() -> String {
+        format!("{}{PROGRAM}", Edition::THIS.app())
+    }
+
     #[test]
     fn the_zips_own_list_says_which_app_it_holds() {
-        let swift = zip_end(&["Penguin Mail.app/", PROGRAM]);
-        assert_eq!(names(&swift).unwrap(), ["Penguin Mail.app/", PROGRAM]);
-        let gtk = names(&zip_end(&["Penguin Mail.app/Contents/MacOS/penguin-mail"])).unwrap();
-        assert!(!gtk.iter().any(|name| name == PROGRAM));
+        let main = "Penguin Mail.app/Contents/MacOS/PenguinMailApp";
+        let preview = "Penguin Mail Preview.app/Contents/MacOS/PenguinMailApp";
+        let gtk = "Penguin Mail.app/Contents/MacOS/penguin-mail";
+        for (program, edition) in [
+            (main, Some(Edition::Main)),
+            (preview, Some(Edition::Preview)),
+            (gtk, None),
+        ] {
+            let read = names(&zip_end(&["Penguin Mail.app/", program])).unwrap();
+            assert_eq!(read, ["Penguin Mail.app/", program]);
+            for asks in [Edition::Main, Edition::Preview] {
+                assert_eq!(holds(&read, asks), edition == Some(asks), "{program}");
+            }
+        }
     }
 
     #[test]
     fn a_damaged_list_is_an_error_and_never_a_yes() {
-        let whole = zip_end(&["Penguin Mail.app/", PROGRAM]);
+        let whole = zip_end(&["Penguin Mail.app/", &program()]);
         for cut in 0..whole.len() {
             assert!(names(&whole[cut..]).is_ok_and(|n| n.len() == 2) || names(&whole[cut..]).is_err());
             let _ = names(&whole[..cut]);
         }
-        let mut long = zip_end(&[PROGRAM]);
+        let mut long = zip_end(&[&program()]);
         let end = long.len() - 10;
         long[end..end + 4].copy_from_slice(&[255; 4]);
         assert!(names(&long).is_err());
@@ -175,13 +202,18 @@ mod tests {
     #[test]
     fn a_copy_in_applications_follows_homebrew_only_when_it_has_the_cask() {
         let exe = Path::new("/Applications/Penguin Mail.app/Contents/MacOS/PenguinMailApp");
-        assert_eq!(copy_at(exe, false), Copy::Zip);
-        assert_eq!(copy_at(exe, true), Copy::Homebrew);
+        let main = |exe: &Path, caskroom| copy_at(exe, caskroom, Edition::Main);
+        assert_eq!(main(exe, false), Copy::Zip);
+        assert_eq!(main(exe, true), Copy::Homebrew);
         let elsewhere = Path::new("/Users/a/Penguin Mail.app/Contents/MacOS/PenguinMailApp");
-        assert_eq!(copy_at(elsewhere, true), Copy::Zip);
+        assert_eq!(main(elsewhere, true), Copy::Zip);
         let built = "/code/target/macos-app/Penguin Mail.app/Contents/MacOS/PenguinMailApp";
-        assert_eq!(copy_at(Path::new(built), false), Copy::Build);
-        assert_eq!(copy_at(Path::new("/code/.build/debug/x"), false), Copy::Build);
+        assert_eq!(main(Path::new(built), false), Copy::Build);
+        assert_eq!(main(Path::new("/code/.build/debug/x"), false), Copy::Build);
+        // Beside a preview the cask is the GTK app's, so the preview looks
+        // for its own releases.
+        let preview = "/Applications/Penguin Mail Preview.app/Contents/MacOS/PenguinMailApp";
+        assert_eq!(copy_at(Path::new(preview), true, Edition::Preview), Copy::Zip);
     }
 
     /// Serves one release, with `end` as the last bytes of its zip.
@@ -221,7 +253,7 @@ mod tests {
 
     #[tokio::test]
     async fn the_app_inside_is_read_from_a_range_of_the_zip() {
-        let (client, release) = server("2.0.0", zip_end(&[PROGRAM]));
+        let (client, release) = server("2.0.0", zip_end(&[&program()]));
         assert!(holds_this_app(&client, &release.assets[0]).await.unwrap());
         let gtk = zip_end(&["Penguin Mail.app/Contents/MacOS/penguin-mail"]);
         let (client, release) = server("2.0.0", gtk);

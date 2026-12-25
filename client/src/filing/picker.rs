@@ -1,6 +1,7 @@
 //! The label and folder picker: which rows it lists for the mail it acts
 //! on, how each is marked, what choosing one does and how typing narrows
-//! the list. The GTK popover and the Mac app draw what this decides.
+//! the list. The Mac app draws all of it. The GTK popover takes its tags
+//! from here and still lists labels and folders itself.
 
 use std::collections::{BTreeSet, HashMap};
 

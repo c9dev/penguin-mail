@@ -14,12 +14,12 @@ fn tr_returns_the_portuguese_text_when_bound() {
         );
         return;
     };
-    if !has_a_locale() {
-        eprintln!("skipped: glibc ignores LANGUAGE in the C locale, which this process runs in");
-        return;
-    }
     // One binary, one test that binds: nothing else here reads the
     // environment while it changes.
+    if !has_a_locale() && !borrow_a_locale() {
+        eprintln!("skipped: glibc ignores LANGUAGE in the C locale, and there is no other here");
+        return;
+    }
     unsafe { std::env::set_var("PENGUIN_MAIL_LOCALE_DIR", &dir) };
     mailrs_client::language::bind("pt_PT");
     assert_eq!(tr("Contacts".into()), "Contactos");
@@ -62,8 +62,6 @@ fn fill_names_placeholders() {
     );
 }
 
-/// The folder holding `pt_PT/LC_MESSAGES/penguin-mail.mo`: the one
-/// `scripts/update-po.sh` fills, or one built here from `po/pt_PT.po`.
 /// Whether the environment names a locale other than C. gettext follows
 /// `LANGUAGE` only then, and a bare container names none.
 fn has_a_locale() -> bool {
@@ -73,6 +71,28 @@ fn has_a_locale() -> bool {
     named.is_some_and(|name| name != "POSIX" && name != "C" && !name.starts_with("C."))
 }
 
+/// Gives this process a locale gettext takes `LANGUAGE` under, for a bare
+/// container as CI runs in: glibc's own C.UTF-8 files under an English
+/// name, since glibc goes by the name.
+fn borrow_a_locale() -> bool {
+    let files = std::path::Path::new("/usr/lib/locale/C.utf8");
+    let dir = std::env::temp_dir().join(format!("penguin-mail-locale-{}", std::process::id()));
+    if !files.is_dir() || std::fs::create_dir_all(&dir).is_err() {
+        return false;
+    }
+    #[cfg(unix)]
+    if std::os::unix::fs::symlink(files, dir.join("en_US.UTF-8")).is_err() {
+        return false;
+    }
+    unsafe {
+        std::env::set_var("LOCPATH", &dir);
+        std::env::set_var("LC_ALL", "en_US.UTF-8");
+    }
+    true
+}
+
+/// The folder holding `pt_PT/LC_MESSAGES/penguin-mail.mo`: the one
+/// `scripts/update-po.sh` fills, or one built here from `po/pt_PT.po`.
 fn catalogues() -> Option<std::path::PathBuf> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     let built = root.join("target/locale");

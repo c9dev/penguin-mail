@@ -285,6 +285,20 @@ impl ThreadHandle {
         self.on_thread(move |open| open.show(key));
     }
 
+    /// Says whether the person is looking at this conversation: it is on
+    /// screen in a window that has the keyboard, not behind the calendar or
+    /// another app. New mail in a conversation being looked at posts no
+    /// notification, and only mail being looked at is marked read. Until
+    /// this is said, nobody is looking.
+    pub fn set_viewed(&self, viewed: bool) {
+        self.on_thread(move |open| {
+            if !open.ports.viewed.replace(viewed) && viewed {
+                let run = open.run();
+                open.ports.spawn(Box::pin(async move { run.seen().await }));
+            }
+        });
+    }
+
     /// Lets the conversation on screen load its remote pictures, which
     /// the page blocks until asked unless the settings say always. `offer`
     /// is the one the person answered; nothing loads unless it still
@@ -506,6 +520,7 @@ impl Drop for ThreadHandle {
             let gone = owned.threads.borrow_mut().remove(&key);
             if let Some(gone) = gone {
                 gone.closed.set(true);
+                gone.let_page_go();
                 gone.ports.scratch.forget_all();
             }
         });
@@ -582,6 +597,11 @@ impl OpenConversation {
     /// The thread this conversation shows, once it has opened.
     pub(crate) fn target(&self) -> Option<Target> {
         self.view.read(|open| open.target())
+    }
+
+    /// Whether the person is looking at this conversation.
+    pub(crate) fn is_viewed(&self) -> bool {
+        self.ports.viewed.get()
     }
 
     fn new(

@@ -9,7 +9,6 @@ use gtk::gio::prelude::SettingsExt;
 use mailrs_client::clock_format;
 use mailrs_domain::calendar::clock::ClockFormat;
 
-
 const SCHEMA_ID: &str = "org.gnome.desktop.interface";
 const KEY: &str = "clock-format";
 

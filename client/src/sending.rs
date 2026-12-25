@@ -343,9 +343,12 @@ impl Sending {
                 },
             );
             drop(storing);
-            // The quit waited for the row, and sends it with the others.
+            // The quit waited for the row, and sends it with the others. One
+            // stored too late for that goes here, if the app stays after
+            // all, as when a restart fails.
             if this.quitting.get() {
-                return;
+                this.clock.sleep(QUIT_PATIENCE).await;
+                return this.send_held(held).await;
             }
             if delay.is_zero() || !offering.undo_offered(held, delay) {
                 return this.send_held(held).await;
@@ -464,20 +467,18 @@ impl Sending {
     }
 
     /// Sends every message still inside its Undo delay now, for a quit or a
-    /// restart. Each has its row in the outbox already, so what is not out
-    /// after [`QUIT_PATIENCE`] goes at the next start, which looks in Sent
-    /// before it sends. A message still being built or written is waited
-    /// for past that, since that is local and losing the message is worse
-    /// than a slow quit.
+    /// restart, and every other one whose hour has come. Each has its row in
+    /// the outbox already, so what is not out after [`QUIT_PATIENCE`] goes at
+    /// the next start, which looks in Sent before it sends. A message still
+    /// being built or written is waited for past that, and one that cannot be
+    /// built is saved to Drafts, which may wait on the server: losing the
+    /// message is worse than a slow quit.
     ///
     /// The answer holds the messages that could be neither sent, nor kept
     /// in the outbox, nor saved to Drafts. An app that goes anyway, as the
     /// GTK app does, lets them go; one that stays open hands them back to
     /// their composers with [`Unkept::hand_back`].
     pub fn flush_for_quit(self: &Rc<Self>) -> LocalBoxFuture<'static, Vec<Unkept>> {
-        if self.holding() == 0 && self.posting.running.get() == 0 {
-            return async { Vec::new() }.boxed_local();
-        }
         self.quitting.set(true);
         let (this, patience) = (Rc::clone(self), self.clock.sleep(QUIT_PATIENCE));
         async move {

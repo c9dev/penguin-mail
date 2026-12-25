@@ -115,6 +115,12 @@ jobs:
                   "Build and test the AppImage / Test on Debian 13 (arm64)",
                   "Build and test the AppImage / Ubuntu 24.04's sandbox rules (arm64)",
               }
+          # Releases before the SwiftUI Mac app have none of its jobs.
+          if any(job["name"].startswith("Build the macOS SwiftUI app / ") for job in jobs):
+              required |= {
+                  "Build the macOS SwiftUI app / SwiftUI app arm64",
+                  "Build the macOS SwiftUI app / SwiftUI app x86_64",
+              }
           # Releases before the Windows installer was added have no such jobs.
           if any(job["name"].startswith("Build the Windows installer / ") for job in jobs):
               required |= {

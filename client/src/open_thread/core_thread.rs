@@ -1,5 +1,5 @@
 //! The thread run's store and server calls over the core, which the GTK
-//! window and `ffi` share: the half of [`Effects`](super::run::Effects)
+//! window and the Mac app share: the half of [`Effects`](super::run::Effects)
 //! that reads and fetches the thread, with nothing of either window in
 //! it. Each frontend answers the rest of the port, the changes to what it
 //! shows, itself.

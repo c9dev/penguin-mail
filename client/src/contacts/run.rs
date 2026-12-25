@@ -58,23 +58,6 @@ pub struct ApiOff {
     pub enable_url: String,
 }
 
-/// What the People API banner says and its two buttons: the first opens the
-/// page that turns the API on, the second, once it was pressed, asks again.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct BannerWords {
-    pub title: String,
-    pub open: String,
-    pub again: String,
-}
-
-pub fn banner_words() -> BannerWords {
-    BannerWords {
-        title: gettext("Turn on Contacts for your Google project"),
-        open: gettext("Open Google Cloud"),
-        again: gettext("Try Again"),
-    }
-}
-
 /// The copy on this computer, the mailbox and the key ring, and the
 /// writes of [`ops::Port`].
 pub trait Port: ops::Port {
@@ -143,7 +126,8 @@ pub enum PageData {
     From(Box<FromPage>),
     Form(Box<Open>),
     /// Nothing is selected. With `list_only` the page column goes and
-    /// the list takes the width, as a search that matches nobody does.
+    /// the list takes the width. A search that matches nobody keeps the
+    /// column, so the field being typed in stays where it is.
     Empty {
         list_only: bool,
     },

@@ -261,5 +261,4 @@ mod tests {
             Some(("Show Log".to_string(), "app.update-log"))
         );
     }
-
 }

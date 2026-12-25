@@ -1,6 +1,6 @@
 # Contributing
 
-Penguin Mail is a mail client for Linux, macOS and Windows. It takes pull requests:
+Penguin Mail is a mail client for Linux and macOS. It takes pull requests:
 bug fixes, translations, packaging and features have all come in from
 outside. This file covers reporting a problem, sending a change, building
 the app, and how it works.
@@ -85,22 +85,8 @@ account sign-in, and checks.
 
 ### macOS
 
-On a Mac with macOS 26, Xcode 27 and `librsvg` (it draws the app icon),
-install Rust 1.98 and build the SwiftUI app. Nothing from Homebrew goes
-into the app itself:
-
-```sh
-scripts/build-macos-app.sh --demo-check
-open -n "target/macos-app/Penguin Mail.app" --args --demo
-```
-
-It writes `target/macos-app/Penguin Mail.app`, signed ad hoc, and
-`--demo-check` starts it on the sample accounts to prove the bundle runs.
-`swift test --package-path macos` runs its tests, after
-`scripts/build-native-mac.sh`. [docs/macos-native.md](docs/macos-native.md)
-explains how the app is built and the rules it follows.
-
-The legacy GTK app, for macOS 14 and 15, needs Homebrew's libraries:
+On a Mac, install Rust 1.98 and the Homebrew build dependencies, then build
+a portable app:
 
 ```sh
 brew install gtk4 libadwaita adwaita-icon-theme gettext librsvg pkgconf
@@ -109,8 +95,10 @@ scripts/package-macos.sh dist
 
 The zip in `dist` includes the GTK libraries. `scripts/install-macos.sh`
 instead installs a copy linked to your local Homebrew libraries, for
-development on that app. The [macOS release guide](docs/macos-release.md)
-covers signing and notarization. Without the OAuth variables described in
+development on that Mac. The [macOS release guide](docs/macos-release.md)
+covers signing and notarization, and how to build the SwiftUI app, which goes
+out as a preview for macOS 26 and later. [docs/macos-native.md](docs/macos-native.md)
+explains how that app is made and the rules it follows. Without the OAuth variables described in
 [setup](docs/setup.md#building-your-own-copy), the app builds but cannot
 add a Google or Microsoft account; use `--demo` to explore it.
 
@@ -171,38 +159,29 @@ sync/     one sync loop per account: bootstrap, history replay, backfill,
 pgp/      OpenPGP mail through the person's own gpg
 smime/    S/MIME mail through their gpgsm
 ai/       model providers, tool calls, the Claude Code bridge
-client/   GTK-free client logic shared by frontends: HTML cleaning, quoted
-          history, inline picture addresses, rich text, late answers,
-          dates and clocks, the calendar's words, keeper, page and
-          changes, contacts (the keeper, the lists, the page, the form,
-          the card and the commands), the conversation page,
-          drafts and the messages built from them, what gpg and gpgsm
-          said about a message, what they hold and the import of a key
-          or certificate file (key_import, preferences::protection),
-          translating one, the thread on
-          screen with the two runs that change it, the settings,
-          account setup and the certificate review, what an account
-          offers, rules, contacts, the model that reads bookings,
-          search words, notifications and event reminders, the
-          assistant and its tools (client::assistant::{words, markdown,
-          pane, models, relay}, the AI settings in client::preferences::ai),
-          reading an unsubscribe page (client::unsubscribe_page,
-          with its hidden web view's script and state machine),
-          loose message and calendar files (mail_file, calendar_file),
-          the storage bands over a list, the wake burst (wake), the
-          About page (about), the demo, and the core each frontend
-          starts the engine through
+client/   GTK-free client logic shared by frontends: HTML cleaning,
+          quoted history, inline picture addresses, rich text, late
+          answers, dates and clocks, the calendar's words, keeper, page
+          and changes, contacts (the keeper, the lists, the page, the
+          form and the card), the conversation page, drafts and the
+          messages built from them, what gpg and gpgsm said about a
+          message, what they hold and the import of a key or certificate
+          file, translating one, the thread on screen with the two runs
+          that change it, the settings, account setup and the
+          certificate review, what an account offers, rules, the model
+          that reads bookings, search words, notifications and event
+          reminders, the assistant and its tools, the AI settings,
+          reading an unsubscribe page, loose message and calendar files,
+          the storage bands over a list, the wake burst, the demo, and
+          the core each frontend starts the engine through
 ffi/      the core as Swift reaches it, through UniFFI: async calls,
           plain records and one listener for engine events, with the
-          core on a thread of its own; the assistant is ffi::assistant,
-          the outside-apps socket and relay ffi::relay, and the AI
-          settings ffi::settings::ai;
-          ffi/bindgen/ is UniFFI's Swift generator at the same version
-macos/    the Swift package of the SwiftUI Mac app, built into
-          Penguin Mail.app by scripts/build-macos-app.sh: PenguinMailModel
-          (the observable models), PenguinMailUI (the views),
-          PenguinMailApp (windows, menus, Dock, notifications, the
-          network watch and the unsubscribe web view)
+          core on a thread of its own; ffi/bindgen/ is UniFFI's Swift
+          generator at the same version
+macos/    the Swift package of the SwiftUI Mac app, built into a bundle by
+          scripts/build-macos-app.sh: PenguinMailModel (the observable
+          models), PenguinMailUI (the views) and PenguinMailApp (windows,
+          menus, Dock, notifications)
 cli/      penguin-mail-cli
 app/      the GTK 4 and libadwaita app, with the calendar view in
           app/src/ui/calendar/
@@ -231,7 +210,8 @@ scripts/a11y-names.sh                                 # every control has a name
 
 CI runs those four on every push, in an Ubuntu 26.04 container set up by
 `scripts/ci-deps.sh`, validates the AppStream metainfo and the desktop
-entry, builds and starts the Flatpak, and checks both Mac apps on macOS runners. The OpenPGP and S/MIME tests
+entry, builds and starts the Flatpak, and builds and starts both Mac apps on
+macOS runners. The OpenPGP and S/MIME tests
 build a throwaway GnuPG keyring and skip when `gpg` or `gpgsm` is missing.
 `PENGUIN_MAIL_REQUIRE_CRYPTO=1`, which CI sets, turns that skip into a
 failure. The IMAP and SMTP tests start Dovecot and Mailpit in Docker and
@@ -297,7 +277,7 @@ Both run on the demo's sample accounts, and nothing talks to Google.
 
 ## Releasing
 
-The [macOS release guide](docs/macos-release.md) covers the portable apps,
+The [macOS release guide](docs/macos-release.md) covers the portable app,
 optional Developer ID signing and notarization, and the GitHub secrets.
 
 `scripts/release.sh` bumps the version, opens the changelog draft in your
@@ -328,8 +308,8 @@ The tag starts the release workflow:
   `APT_SIGNING_KEY` secret that also signs the repositories.
 - It builds the snap and sends it to the Snap Store's edge channel once the
   `SNAPCRAFT_STORE_CREDENTIALS` secret exists.
-- It builds the SwiftUI Mac app and the legacy GTK app as portable zips for
-  Apple Silicon and Intel (the legacy Intel build is paused). With Apple
+- It builds the GTK Mac app for Apple Silicon and the SwiftUI one for Apple
+  Silicon and Intel. With Apple
   signing credentials, it signs and notarizes them before publication;
   otherwise it marks their zips `-unsigned` for testing.
 - Every package gets the Google client from the

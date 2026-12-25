@@ -16,6 +16,9 @@ pub mod run;
 pub mod suggest;
 pub mod words;
 
+/// How long a done task is kept.
+pub const KEEP_DONE_DAYS: i64 = 30;
+
 use chrono::NaiveDate;
 use mailrs_domain::calendar::EVENT_COLORS;
 use mailrs_domain::{AccountId, Address, EpochMillis, MessageMeta, Role};

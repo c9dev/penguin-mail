@@ -231,9 +231,6 @@ mod tests {
             crate::locale_time::week_start_weekday(),
             chrono::Weekday::Sun
         );
-        assert_eq!(
-            crate::clock_format::current(),
-            ClockFormat::Hour24
-        );
+        assert_eq!(crate::clock_format::current(), ClockFormat::Hour24);
     }
 }

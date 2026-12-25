@@ -12,12 +12,10 @@ use mailrs_domain::{AccountId, EpochMillis};
 use mailrs_store::tasks::{self as store, Repeat, Step, Task};
 pub use rusqlite::Connection;
 
-use super::Undo;
+use super::{KEEP_DONE_DAYS, Undo};
 use super::change::{self, Said};
 use super::page::{Filter, Page};
 
-/// How long a done task is kept.
-pub const KEEP_DONE_DAYS: i64 = 30;
 /// How long the Undo lane stays.
 const LANE_SECONDS: u64 = 10;
 
