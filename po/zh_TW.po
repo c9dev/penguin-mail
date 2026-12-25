@@ -16646,6 +16646,201 @@ msgstr ""
 msgid "Click to see it and install it."
 msgstr ""
 
+#: macos/Sources/PenguinMailApp/MenuBar.swift:53
+msgid "Redo"
+msgstr ""
+
+#: macos/Sources/PenguinMailApp/MenuBar.swift:114
+#, fuzzy
+msgid "Card"
+msgstr "編輯草稿"
+
+#: macos/Sources/PenguinMailApp/MenuBar.swift:121
+#, fuzzy
+msgid "Mailbox"
+msgstr "信箱"
+
+#: macos/Sources/PenguinMailUI/About/AboutView.swift:109
+#, fuzzy
+msgid "Open Release Page"
+msgstr "開啟頁面"
+
+#: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
+msgid "Open this link?"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Assistant/ModelMenu.swift:52
+#, fuzzy
+msgid "Manage in Settings"
+msgstr "變更 Gmail 設定"
+
+#: macos/Sources/PenguinMailUI/Calendar/GoToDateSheet.swift:21
+msgid "Go"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:174
+#, fuzzy
+msgid "Bcc Address Field"
+msgstr "已複製地址"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:177
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:179
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:180
+#, fuzzy
+msgid "Header Fields"
+msgstr "移除欄位"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:185
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
+#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
+msgid "Bold"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:186
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:22
+#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
+#, fuzzy
+msgid "Italic"
+msgstr "義大利文"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:217
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:219
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:220
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:37
+#, fuzzy
+msgid "Bulleted List"
+msgstr "已刪除{list}。"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:224
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:226
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:227
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:38
+#, fuzzy
+msgid "Numbered List"
+msgstr "次數"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:235
+#, fuzzy
+msgid "To:"
+msgstr "收件者"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:248
+#, fuzzy
+msgid "Cc:"
+msgstr "副本"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:252
+msgid "Bcc:"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:256
+#, fuzzy
+msgid "Subject:"
+msgstr "主旨"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:261
+#, fuzzy
+msgid "From:"
+msgstr "寄件者"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:342
+#, fuzzy
+msgid "Remove Link"
+msgstr "移除"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:28
+#, fuzzy
+msgid "Strikethrough"
+msgstr "刪除線（Ctrl+Shift+X）"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:29
+#, fuzzy
+msgid "Code"
+msgstr "複製驗證碼"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:39
+msgid "Increase Quote Level"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:40
+msgid "Decrease Quote Level"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:221
+#, fuzzy
+msgid "Paragraph Style"
+msgstr "段落"
+
+#: macos/Sources/PenguinMailUI/Compose/SendLaterSheet.swift:13
+#, fuzzy
+msgid "Penguin Mail sends it at this time while it is running."
+msgstr "Penguin Mail 執行時會在此時間傳送，即使只在系統匣中執行也一樣。"
+
+#: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:63
+#, fuzzy
+msgid "Turn On Contacts"
+msgstr "關閉聯絡人"
+
+#: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:67
+#, fuzzy
+msgid "Turn Off Contacts…"
+msgstr "關閉聯絡人"
+
+#: macos/Sources/PenguinMailUI/Contacts/PersonPage.swift:91
+#, fuzzy
+msgid "Reading the key"
+msgstr "正在讀取頁面…"
+
+#: macos/Sources/PenguinMailUI/Main/CategoryBar.swift:26
+#, fuzzy
+msgid "Categories"
+msgstr "將寄件者分類"
+
+#: macos/Sources/PenguinMailUI/Main/LabelPicker.swift:171
+#, fuzzy
+msgid "Create “{name}”"
+msgstr "已建立「{name}」"
+
+#: macos/Sources/PenguinMailUI/Main/SenderPopover.swift:50
+#, fuzzy
+msgid "Show in Contacts"
+msgstr "顯示聯絡人"
+
+#: macos/Sources/PenguinMailUI/Main/Sidebar.swift:81
+#, fuzzy
+msgid "Add Shared Mailbox…"
+msgstr "新增共用信箱"
+
+#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:34
+#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:35
+msgid "Hide Storage Warning Until Next Launch"
+msgstr "隱藏空間警告至下次啟動"
+
+#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:336
+#, fuzzy
+msgid "Edit Servers for {account}"
+msgstr "{account} 的簽名"
+
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:55
+msgid "Words You Added"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:67
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:68
+msgid "Forget {word}"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Settings/StartupSection.swift:32
+#, fuzzy
+msgid "Open System Settings"
+msgstr "開啟 Gmail 設定"
+
+#: macos/Sources/PenguinMailUI/Settings/StartupSection.swift:55
+msgid ""
+"macOS waits for you to allow Penguin Mail under Login Items in System "
+"Settings"
+msgstr ""
+
 #: sync/src/account/outbox.rs:111
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."
 msgstr "郵件已寄出，但 Penguin Mail 無法在寄件備份中保留副本。"
@@ -17704,9 +17899,6 @@ msgstr "移至 {folder}"
 
 #~ msgid "Could not read the file: {reason}"
 #~ msgstr "無法讀取檔案：{reason}"
-
-#~ msgid "Hide Storage Warning Until Next Launch"
-#~ msgstr "隱藏空間警告至下次啟動"
 
 #~ msgid "Contrast"
 #~ msgstr "對比度"

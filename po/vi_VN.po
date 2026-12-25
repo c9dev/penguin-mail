@@ -16985,6 +16985,203 @@ msgstr ""
 msgid "Click to see it and install it."
 msgstr ""
 
+#: macos/Sources/PenguinMailApp/MenuBar.swift:53
+msgid "Redo"
+msgstr ""
+
+#: macos/Sources/PenguinMailApp/MenuBar.swift:114
+#, fuzzy
+msgid "Card"
+msgstr "Sửa thư nháp"
+
+#: macos/Sources/PenguinMailApp/MenuBar.swift:121
+#, fuzzy
+msgid "Mailbox"
+msgstr "Hộp thư"
+
+#: macos/Sources/PenguinMailUI/About/AboutView.swift:109
+#, fuzzy
+msgid "Open Release Page"
+msgstr "Mở trang"
+
+#: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
+msgid "Open this link?"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Assistant/ModelMenu.swift:52
+#, fuzzy
+msgid "Manage in Settings"
+msgstr "Đổi cài đặt Gmail"
+
+#: macos/Sources/PenguinMailUI/Calendar/GoToDateSheet.swift:21
+msgid "Go"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:174
+#, fuzzy
+msgid "Bcc Address Field"
+msgstr "Đã sao chép địa chỉ"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:177
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:179
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:180
+#, fuzzy
+msgid "Header Fields"
+msgstr "Bỏ trường"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:185
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
+#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
+msgid "Bold"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:186
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:22
+#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
+#, fuzzy
+msgid "Italic"
+msgstr "Tiếng Ý"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:217
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:219
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:220
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:37
+#, fuzzy
+msgid "Bulleted List"
+msgstr "Đã xóa {list}."
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:224
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:226
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:227
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:38
+#, fuzzy
+msgid "Numbered List"
+msgstr "Số lần"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:235
+#, fuzzy
+msgid "To:"
+msgstr "Đến"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:248
+#, fuzzy
+msgid "Cc:"
+msgstr "Cc"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:252
+msgid "Bcc:"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:256
+#, fuzzy
+msgid "Subject:"
+msgstr "Tiêu đề"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:261
+#, fuzzy
+msgid "From:"
+msgstr "Từ"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:342
+#, fuzzy
+msgid "Remove Link"
+msgstr "Xóa"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:28
+#, fuzzy
+msgid "Strikethrough"
+msgstr "Gạch ngang (Ctrl+Shift+X)"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:29
+#, fuzzy
+msgid "Code"
+msgstr "Sao chép mã"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:39
+msgid "Increase Quote Level"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:40
+msgid "Decrease Quote Level"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:221
+#, fuzzy
+msgid "Paragraph Style"
+msgstr "Đoạn văn"
+
+#: macos/Sources/PenguinMailUI/Compose/SendLaterSheet.swift:13
+#, fuzzy
+msgid "Penguin Mail sends it at this time while it is running."
+msgstr ""
+"Penguin Mail gửi vào thời gian này khi ứng dụng chạy, kể cả trong khay hệ "
+"thống."
+
+#: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:63
+#, fuzzy
+msgid "Turn On Contacts"
+msgstr "Tắt danh bạ"
+
+#: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:67
+#, fuzzy
+msgid "Turn Off Contacts…"
+msgstr "Tắt danh bạ"
+
+#: macos/Sources/PenguinMailUI/Contacts/PersonPage.swift:91
+#, fuzzy
+msgid "Reading the key"
+msgstr "Đang đọc trang…"
+
+#: macos/Sources/PenguinMailUI/Main/CategoryBar.swift:26
+#, fuzzy
+msgid "Categories"
+msgstr "Phân loại người gửi"
+
+#: macos/Sources/PenguinMailUI/Main/LabelPicker.swift:171
+#, fuzzy
+msgid "Create “{name}”"
+msgstr "Đã tạo “{name}”"
+
+#: macos/Sources/PenguinMailUI/Main/SenderPopover.swift:50
+#, fuzzy
+msgid "Show in Contacts"
+msgstr "Hiện danh bạ"
+
+#: macos/Sources/PenguinMailUI/Main/Sidebar.swift:81
+#, fuzzy
+msgid "Add Shared Mailbox…"
+msgstr "Thêm hộp thư dùng chung"
+
+#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:34
+#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:35
+msgid "Hide Storage Warning Until Next Launch"
+msgstr "Ẩn cảnh báo dung lượng đến lần khởi động sau"
+
+#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:336
+#, fuzzy
+msgid "Edit Servers for {account}"
+msgstr "Chữ ký cho {account}"
+
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:55
+msgid "Words You Added"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:67
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:68
+msgid "Forget {word}"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Settings/StartupSection.swift:32
+#, fuzzy
+msgid "Open System Settings"
+msgstr "Mở cài đặt Gmail"
+
+#: macos/Sources/PenguinMailUI/Settings/StartupSection.swift:55
+msgid ""
+"macOS waits for you to allow Penguin Mail under Login Items in System "
+"Settings"
+msgstr ""
+
 #: sync/src/account/outbox.rs:111
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."
 msgstr ""
@@ -18100,9 +18297,6 @@ msgstr "Chuyển vào {folder}"
 
 #~ msgid "Could not read the file: {reason}"
 #~ msgstr "Không thể đọc tệp: {reason}"
-
-#~ msgid "Hide Storage Warning Until Next Launch"
-#~ msgstr "Ẩn cảnh báo dung lượng đến lần khởi động sau"
 
 #~ msgid "Contrast"
 #~ msgstr "Độ tương phản"

@@ -17413,6 +17413,176 @@ msgstr "Termine ou feche primeiro o formulário aberto e depois reinicie"
 msgid "Click to see it and install it."
 msgstr "Clique para a ver e instalar."
 
+#: macos/Sources/PenguinMailApp/MenuBar.swift:53
+msgid "Redo"
+msgstr "Refazer"
+
+#: macos/Sources/PenguinMailApp/MenuBar.swift:114
+msgid "Card"
+msgstr "Cartão"
+
+#: macos/Sources/PenguinMailApp/MenuBar.swift:121
+msgid "Mailbox"
+msgstr "Caixa de correio"
+
+#: macos/Sources/PenguinMailUI/About/AboutView.swift:109
+msgid "Open Release Page"
+msgstr "Abrir Página da Versão"
+
+#: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
+msgid "Open this link?"
+msgstr "Abrir esta ligação?"
+
+#: macos/Sources/PenguinMailUI/Assistant/ModelMenu.swift:52
+msgid "Manage in Settings"
+msgstr "Gerir nas Definições"
+
+#: macos/Sources/PenguinMailUI/Calendar/GoToDateSheet.swift:21
+msgid "Go"
+msgstr "Ir"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:174
+msgid "Bcc Address Field"
+msgstr "Campo de endereço Bcc"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:177
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:179
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:180
+msgid "Header Fields"
+msgstr "Campos do cabeçalho"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:185
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
+#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
+msgid "Bold"
+msgstr "Negrito"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:186
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:22
+#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
+msgid "Italic"
+msgstr "Itálico"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:217
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:219
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:220
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:37
+msgid "Bulleted List"
+msgstr "Lista com marcas"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:224
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:226
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:227
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:38
+msgid "Numbered List"
+msgstr "Lista numerada"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:235
+msgid "To:"
+msgstr "Para:"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:248
+msgid "Cc:"
+msgstr "Cc:"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:252
+msgid "Bcc:"
+msgstr "Bcc:"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:256
+msgid "Subject:"
+msgstr "Assunto:"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:261
+msgid "From:"
+msgstr "De:"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:342
+msgid "Remove Link"
+msgstr "Remover ligação"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:28
+msgid "Strikethrough"
+msgstr "Rasurado"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:29
+msgid "Code"
+msgstr "Código"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:39
+msgid "Increase Quote Level"
+msgstr "Aumentar o nível de citação"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:40
+msgid "Decrease Quote Level"
+msgstr "Diminuir o nível de citação"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:221
+msgid "Paragraph Style"
+msgstr "Estilo de parágrafo"
+
+#: macos/Sources/PenguinMailUI/Compose/SendLaterSheet.swift:13
+msgid "Penguin Mail sends it at this time while it is running."
+msgstr "O Penguin Mail envia-a a esta hora enquanto estiver a correr."
+
+#: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:63
+msgid "Turn On Contacts"
+msgstr "Ativar contactos"
+
+#: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:67
+msgid "Turn Off Contacts…"
+msgstr "Desativar contactos…"
+
+#: macos/Sources/PenguinMailUI/Contacts/PersonPage.swift:91
+msgid "Reading the key"
+msgstr "A ler a chave"
+
+#: macos/Sources/PenguinMailUI/Main/CategoryBar.swift:26
+msgid "Categories"
+msgstr "Categorias"
+
+#: macos/Sources/PenguinMailUI/Main/LabelPicker.swift:171
+msgid "Create “{name}”"
+msgstr "Criar “{name}”"
+
+#: macos/Sources/PenguinMailUI/Main/SenderPopover.swift:50
+msgid "Show in Contacts"
+msgstr "Mostrar nos Contactos"
+
+#: macos/Sources/PenguinMailUI/Main/Sidebar.swift:81
+msgid "Add Shared Mailbox…"
+msgstr "Adicionar caixa de correio partilhada…"
+
+#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:34
+#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:35
+msgid "Hide Storage Warning Until Next Launch"
+msgstr "Ocultar o aviso de espaço até ao próximo arranque"
+
+#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:336
+msgid "Edit Servers for {account}"
+msgstr "Editar servidores de {account}"
+
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:55
+msgid "Words You Added"
+msgstr "Palavras que adicionou"
+
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:67
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:68
+msgid "Forget {word}"
+msgstr "Esquecer {word}"
+
+#: macos/Sources/PenguinMailUI/Settings/StartupSection.swift:32
+msgid "Open System Settings"
+msgstr "Abrir as Definições do Sistema"
+
+#: macos/Sources/PenguinMailUI/Settings/StartupSection.swift:55
+msgid ""
+"macOS waits for you to allow Penguin Mail under Login Items in System "
+"Settings"
+msgstr ""
+"O macOS aguarda que autorize o Penguin Mail em Itens de início de sessão, "
+"nas Definições do Sistema"
+
 #: sync/src/account/outbox.rs:111
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."
 msgstr ""
@@ -18577,9 +18747,6 @@ msgstr "Mover para {folder}"
 #~ msgid "Could not read the file: {reason}"
 #~ msgstr "Não foi possível ler o ficheiro: {reason}"
 
-#~ msgid "Hide Storage Warning Until Next Launch"
-#~ msgstr "Ocultar o aviso de espaço até ao próximo arranque"
-
 #~ msgid "Contrast"
 #~ msgstr "Contraste"
 
@@ -19505,9 +19672,6 @@ msgstr "Mover para {folder}"
 #~ msgstr ""
 #~ "Alguns eventos ficaram de fora, porque não têm identificador nem hora de "
 #~ "início"
-
-#~ msgid "Open Settings"
-#~ msgstr "Abrir as Definições"
 
 #~ msgid "Sender Addresses"
 #~ msgstr "Endereços de remetente"

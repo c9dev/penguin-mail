@@ -17304,6 +17304,202 @@ msgstr ""
 msgid "Click to see it and install it."
 msgstr ""
 
+#: macos/Sources/PenguinMailApp/MenuBar.swift:53
+msgid "Redo"
+msgstr ""
+
+#: macos/Sources/PenguinMailApp/MenuBar.swift:114
+#, fuzzy
+msgid "Card"
+msgstr "Taslağı Düzenle"
+
+#: macos/Sources/PenguinMailApp/MenuBar.swift:121
+#, fuzzy
+msgid "Mailbox"
+msgstr "Posta Kutuları"
+
+#: macos/Sources/PenguinMailUI/About/AboutView.swift:109
+#, fuzzy
+msgid "Open Release Page"
+msgstr "Sayfayı Aç"
+
+#: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
+msgid "Open this link?"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Assistant/ModelMenu.swift:52
+#, fuzzy
+msgid "Manage in Settings"
+msgstr "Gmail ayarlarını değiştir"
+
+#: macos/Sources/PenguinMailUI/Calendar/GoToDateSheet.swift:21
+msgid "Go"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:174
+#, fuzzy
+msgid "Bcc Address Field"
+msgstr "Adres kopyalandı"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:177
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:179
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:180
+#, fuzzy
+msgid "Header Fields"
+msgstr "Alanı Kaldır"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:185
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
+#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
+msgid "Bold"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:186
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:22
+#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
+#, fuzzy
+msgid "Italic"
+msgstr "İtalyanca"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:217
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:219
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:220
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:37
+#, fuzzy
+msgid "Bulleted List"
+msgstr "Silindi: {list}."
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:224
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:226
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:227
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:38
+#, fuzzy
+msgid "Numbered List"
+msgstr "Yineleme sayısı"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:235
+#, fuzzy
+msgid "To:"
+msgstr "Kime"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:248
+#, fuzzy
+msgid "Cc:"
+msgstr "Bilgi"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:252
+msgid "Bcc:"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:256
+#, fuzzy
+msgid "Subject:"
+msgstr "Konu"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:261
+#, fuzzy
+msgid "From:"
+msgstr "Gönderen"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:342
+#, fuzzy
+msgid "Remove Link"
+msgstr "Kaldır"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:28
+#, fuzzy
+msgid "Strikethrough"
+msgstr "Üstü Çizili (Ctrl+Shift+X)"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:29
+#, fuzzy
+msgid "Code"
+msgstr "Kodu Kopyala"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:39
+msgid "Increase Quote Level"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:40
+msgid "Decrease Quote Level"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:221
+#, fuzzy
+msgid "Paragraph Style"
+msgstr "Paragraf"
+
+#: macos/Sources/PenguinMailUI/Compose/SendLaterSheet.swift:13
+#, fuzzy
+msgid "Penguin Mail sends it at this time while it is running."
+msgstr ""
+"Penguin Mail, sistem tepsisinde olsa bile çalışırken bu saatte gönderir."
+
+#: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:63
+#, fuzzy
+msgid "Turn On Contacts"
+msgstr "Kişileri kapat"
+
+#: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:67
+#, fuzzy
+msgid "Turn Off Contacts…"
+msgstr "Kişileri kapat"
+
+#: macos/Sources/PenguinMailUI/Contacts/PersonPage.swift:91
+#, fuzzy
+msgid "Reading the key"
+msgstr "Sayfa okunuyor…"
+
+#: macos/Sources/PenguinMailUI/Main/CategoryBar.swift:26
+#, fuzzy
+msgid "Categories"
+msgstr "Göndereni Kategorilendir"
+
+#: macos/Sources/PenguinMailUI/Main/LabelPicker.swift:171
+#, fuzzy
+msgid "Create “{name}”"
+msgstr "“{name}” oluşturuldu"
+
+#: macos/Sources/PenguinMailUI/Main/SenderPopover.swift:50
+#, fuzzy
+msgid "Show in Contacts"
+msgstr "Kişileri göster"
+
+#: macos/Sources/PenguinMailUI/Main/Sidebar.swift:81
+#, fuzzy
+msgid "Add Shared Mailbox…"
+msgstr "Paylaşılan Posta Kutusu Ekle"
+
+#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:34
+#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:35
+msgid "Hide Storage Warning Until Next Launch"
+msgstr "Depolama Uyarısını Sonraki Başlatmaya Kadar Gizle"
+
+#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:336
+#, fuzzy
+msgid "Edit Servers for {account}"
+msgstr "{account} için imza"
+
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:55
+msgid "Words You Added"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:67
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:68
+msgid "Forget {word}"
+msgstr ""
+
+#: macos/Sources/PenguinMailUI/Settings/StartupSection.swift:32
+#, fuzzy
+msgid "Open System Settings"
+msgstr "Gmail Ayarlarını Aç"
+
+#: macos/Sources/PenguinMailUI/Settings/StartupSection.swift:55
+msgid ""
+"macOS waits for you to allow Penguin Mail under Login Items in System "
+"Settings"
+msgstr ""
+
 #: sync/src/account/outbox.rs:111
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."
 msgstr ""
@@ -18443,9 +18639,6 @@ msgstr "{folder} klasörüne taşı"
 
 #~ msgid "Could not read the file: {reason}"
 #~ msgstr "Dosya okunamadı: {reason}"
-
-#~ msgid "Hide Storage Warning Until Next Launch"
-#~ msgstr "Depolama Uyarısını Sonraki Başlatmaya Kadar Gizle"
 
 #~ msgid "Contrast"
 #~ msgstr "Karşıtlık"
