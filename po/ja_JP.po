@@ -215,20 +215,20 @@ msgstr ""
 "  mailto:...     --compose mailto:... と同じ\n"
 "  FILE.ics       カレンダーファイルを開いて予定をカレンダーに追加"
 
-#: app/src/main.rs:299
+#: app/src/main.rs:285
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: 不明なオプション {option}"
 
-#: app/src/main.rs:327 app/src/main.rs:598 app/src/ui/about.rs:125
+#: app/src/main.rs:313 app/src/main.rs:584 app/src/ui/about.rs:125
 #: app/src/ui/window.rs:913
 msgid "Penguin Mail"
 msgstr "Penguin Mail"
 
-#: app/src/main.rs:583
+#: app/src/main.rs:569
 msgid "Penguin Mail Could Not Start"
 msgstr "Penguin Mail を起動できませんでした"
 
-#: app/src/main.rs:588
+#: app/src/main.rs:574
 msgid "Report a Problem"
 msgstr "問題を報告"
 
@@ -11702,9 +11702,8 @@ msgid "Certificates"
 msgstr "証明書"
 
 #: client/src/key_import.rs:245
-#, fuzzy
 msgid "Importing keys is turned off in the demo."
-msgstr "プロジェクトでドライブがオフになっています。"
+msgstr "デモでは鍵のインポートはオフになっています。"
 
 #: client/src/language_names.rs:48
 msgid "{language} ({country})"
@@ -13459,11 +13458,12 @@ msgid ""
 "Skill scripts run in a sandbox, which Penguin Mail cannot make on a Mac yet. "
 "A skill's instructions still work."
 msgstr ""
+"スキルのスクリプトはサンドボックス内で実行されますが、Penguin MailはMacではま"
+"だサンドボックスを作成できません。スキルの指示は引き続き使えます。"
 
 #: client/src/preferences/ai/skills.rs:216
-#, fuzzy
 msgid "Could not make the skills folder: {reason}"
-msgstr "フォルダーを作成できませんでした: {reason}"
+msgstr "スキルのフォルダーを作成できませんでした: {reason}"
 
 #: client/src/preferences/ai/web.rs:77
 msgid "Brave Search API Key (Saved)"
@@ -13542,6 +13542,8 @@ msgid ""
 "Gmail's signature shows a picture from a file on this computer, so it was "
 "not imported"
 msgstr ""
+"Gmailの署名がこのコンピューター上のファイルの画像を使っているため、インポート"
+"しませんでした"
 
 #: client/src/preferences/gmail_signature.rs:44
 msgid "Imported the signature from Gmail"
@@ -15096,9 +15098,8 @@ msgid "No Color"
 msgstr "色なし"
 
 #: client/src/richtext/choices.rs:71
-#, fuzzy
 msgid "Underline"
-msgstr "下線（Ctrl+U）"
+msgstr "下線"
 
 #: client/src/richtext/choices.rs:72
 msgid "Alignment"
@@ -15559,35 +15560,35 @@ msgstr "元に戻すには遅すぎます。すでに送信中です。"
 msgid "Could not undo: {reason}"
 msgstr "元に戻せませんでした: {reason}"
 
-#: client/src/sending.rs:620 client/src/sending.rs:672
+#: client/src/sending.rs:621 client/src/sending.rs:673
 msgid "Not encrypted, so not sent: {reason}"
 msgstr "暗号化できなかったため、送信しませんでした: {reason}"
 
-#: client/src/sending.rs:673
+#: client/src/sending.rs:674
 msgid "Not signed, so not sent: {reason}"
 msgstr "署名できなかったため、送信しませんでした: {reason}"
 
-#: client/src/sending.rs:700
+#: client/src/sending.rs:701
 msgid "Waiting in the Outbox. It goes out as soon as it can."
 msgstr "送信トレイで待機中です。送信可能になり次第送信します。"
 
-#: client/src/sending.rs:787
+#: client/src/sending.rs:788
 msgid "Sent {message}"
 msgstr "{message} を送信しました"
 
-#: client/src/sending.rs:800
+#: client/src/sending.rs:801
 msgid "Still in the Outbox: {message}"
 msgstr "送信トレイに残っています: {message}"
 
-#: client/src/sending.rs:846
+#: client/src/sending.rs:847
 msgid "Will send {when}"
 msgstr "{when} に送信します"
 
-#: client/src/sending.rs:852
+#: client/src/sending.rs:853
 msgid "Not scheduled: {reason}"
 msgstr "送信を予約できませんでした: {reason}"
 
-#: client/src/sending.rs:994
+#: client/src/sending.rs:995
 msgid "your message"
 msgstr "メッセージ"
 
@@ -17481,6 +17482,8 @@ msgstr "サーバーにメッセージの解放を依頼できませんでした
 #: sync/src/passwords.rs:23
 msgid "The keychain would not give Penguin Mail this account’s password."
 msgstr ""
+"キーチェーンからPenguin Mailにこのアカウントのパスワードが渡されませんでし"
+"た。"
 
 #: sync/src/passwords.rs:29
 msgid "The keyring refused: {reason}"
@@ -18497,3 +18500,11 @@ msgstr "{folder}に移動"
 
 #~ msgid "{date} ({year})"
 #~ msgstr "{date} ({year})"
+
+#, fuzzy
+#~ msgid "{calendar} in {account}"
+#~ msgstr "{calendar}（{account}）"
+
+#, fuzzy
+#~ msgid "Looking…"
+#~ msgstr "検索中…"

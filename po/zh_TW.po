@@ -208,20 +208,20 @@ msgstr ""
 "  mailto:...     等同於 --compose mailto:...\n"
 "  FILE.ics       開啟行事曆檔案，將其中活動加入行事曆"
 
-#: app/src/main.rs:299
+#: app/src/main.rs:285
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail：未知選項 {option}"
 
-#: app/src/main.rs:327 app/src/main.rs:598 app/src/ui/about.rs:125
+#: app/src/main.rs:313 app/src/main.rs:584 app/src/ui/about.rs:125
 #: app/src/ui/window.rs:913
 msgid "Penguin Mail"
 msgstr "Penguin Mail"
 
-#: app/src/main.rs:583
+#: app/src/main.rs:569
 msgid "Penguin Mail Could Not Start"
 msgstr "Penguin Mail 無法啟動"
 
-#: app/src/main.rs:588
+#: app/src/main.rs:574
 msgid "Report a Problem"
 msgstr "回報問題"
 
@@ -11413,9 +11413,8 @@ msgid "Certificates"
 msgstr "憑證"
 
 #: client/src/key_import.rs:245
-#, fuzzy
 msgid "Importing keys is turned off in the demo."
-msgstr "你的專案中已關閉雲端硬碟。"
+msgstr "示範模式中已關閉金鑰匯入。"
 
 #: client/src/language_names.rs:48
 msgid "{language} ({country})"
@@ -13118,11 +13117,12 @@ msgid ""
 "Skill scripts run in a sandbox, which Penguin Mail cannot make on a Mac yet. "
 "A skill's instructions still work."
 msgstr ""
+"技能指令碼在沙箱中執行，而 Penguin Mail 目前還無法在 Mac 上建立沙箱。技能的說"
+"明仍然有效。"
 
 #: client/src/preferences/ai/skills.rs:216
-#, fuzzy
 msgid "Could not make the skills folder: {reason}"
-msgstr "無法建立資料夾：{reason}"
+msgstr "無法建立技能資料夾：{reason}"
 
 #: client/src/preferences/ai/web.rs:77
 msgid "Brave Search API Key (Saved)"
@@ -13200,7 +13200,7 @@ msgstr "{account}（無法使用）"
 msgid ""
 "Gmail's signature shows a picture from a file on this computer, so it was "
 "not imported"
-msgstr ""
+msgstr "Gmail 簽名中的圖片來自此電腦上的檔案，因此未匯入"
 
 #: client/src/preferences/gmail_signature.rs:44
 msgid "Imported the signature from Gmail"
@@ -14723,9 +14723,8 @@ msgid "No Color"
 msgstr "無顏色"
 
 #: client/src/richtext/choices.rs:71
-#, fuzzy
 msgid "Underline"
-msgstr "底線（Ctrl+U）"
+msgstr "底線"
 
 #: client/src/richtext/choices.rs:72
 msgid "Alignment"
@@ -15170,35 +15169,35 @@ msgstr "已來不及復原，郵件正在傳送。"
 msgid "Could not undo: {reason}"
 msgstr "無法復原：{reason}"
 
-#: client/src/sending.rs:620 client/src/sending.rs:672
+#: client/src/sending.rs:621 client/src/sending.rs:673
 msgid "Not encrypted, so not sent: {reason}"
 msgstr "尚未加密，因此未傳送：{reason}"
 
-#: client/src/sending.rs:673
+#: client/src/sending.rs:674
 msgid "Not signed, so not sent: {reason}"
 msgstr "尚未簽署，因此未傳送：{reason}"
 
-#: client/src/sending.rs:700
+#: client/src/sending.rs:701
 msgid "Waiting in the Outbox. It goes out as soon as it can."
 msgstr "正在 [寄件匣] 中等候，能傳送時就會送出。"
 
-#: client/src/sending.rs:787
+#: client/src/sending.rs:788
 msgid "Sent {message}"
 msgstr "已傳送 {message}"
 
-#: client/src/sending.rs:800
+#: client/src/sending.rs:801
 msgid "Still in the Outbox: {message}"
 msgstr "仍在 [寄件匣] 中：{message}"
 
-#: client/src/sending.rs:846
+#: client/src/sending.rs:847
 msgid "Will send {when}"
 msgstr "將於 {when} 傳送"
 
-#: client/src/sending.rs:852
+#: client/src/sending.rs:853
 msgid "Not scheduled: {reason}"
 msgstr "未排程：{reason}"
 
-#: client/src/sending.rs:994
+#: client/src/sending.rs:995
 msgid "your message"
 msgstr "郵件"
 
@@ -17047,7 +17046,7 @@ msgstr "無法要求伺服器釋出這封郵件。"
 #. ask the same question, so only a new sign-in helps.
 #: sync/src/passwords.rs:23
 msgid "The keychain would not give Penguin Mail this account’s password."
-msgstr ""
+msgstr "鑰匙圈未向 Penguin Mail 提供此帳號的密碼。"
 
 #: sync/src/passwords.rs:29
 msgid "The keyring refused: {reason}"
@@ -18023,3 +18022,11 @@ msgstr "移至 {folder}"
 
 #~ msgid "{date} ({year})"
 #~ msgstr "{date}（{year}）"
+
+#, fuzzy
+#~ msgid "{calendar} in {account}"
+#~ msgstr "{calendar}（{account}）"
+
+#, fuzzy
+#~ msgid "Looking…"
+#~ msgstr "正在查詢…"
