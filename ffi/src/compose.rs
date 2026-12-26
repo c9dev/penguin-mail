@@ -1531,11 +1531,7 @@ impl PenguinMail {
                     |outgoing| {
                         let account = outgoing.account_for(AccountUse::NewMessages, account)?;
                         let mut draft = outgoing.blank(account);
-                        draft.to = compose::parse_recipients(&mailto.to);
-                        draft.cc = compose::parse_recipients(&mailto.cc);
-                        draft.bcc = compose::parse_recipients(&mailto.bcc);
-                        draft.subject = mailto.subject;
-                        draft.markdown = mailto.body;
+                        draft.take_mailto(mailto);
                         open_from(outgoing, &settings.last_sender, &mut draft, true);
                         Some(outgoing.signed(draft))
                     },

@@ -381,7 +381,7 @@ msgstr "Повторить"
 #: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1024
 #: app/src/ui/contacts/person.rs:552 app/src/ui/contacts/person.rs:723
 #: app/src/ui/message_actions.rs:366 app/src/ui/preferences/keyboard.rs:166
-#: app/src/ui/rules.rs:700 app/src/ui/rules.rs:908 app/src/ui/rules/run.rs:117
+#: app/src/ui/rules.rs:701 app/src/ui/rules.rs:909 app/src/ui/rules/run.rs:118
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:316 app/src/ui/switch_jmap.rs:174
 #: app/src/ui/switch_jmap.rs:225 app/src/ui/tasks/make.rs:100
@@ -927,7 +927,7 @@ msgstr "Проверить"
 #: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:404
 #: app/src/ui/composer/mod.rs:3666 app/src/ui/contacts/editor.rs:468
 #: app/src/ui/contacts/editor.rs:545 app/src/ui/dav_edit.rs:77
-#: app/src/ui/message_actions.rs:360 app/src/ui/rules.rs:693
+#: app/src/ui/message_actions.rs:360 app/src/ui/rules.rs:694
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:310 app/src/ui/templates.rs:220
 #: app/src/ui/vacation.rs:42 app/src/ui/window/arrange.rs:166
@@ -1413,7 +1413,7 @@ msgstr "Выполняет один поиск и показывает перв�
 msgid "Searching…"
 msgstr "Поиск…"
 
-#: app/src/ui/autocomplete.rs:307 app/src/ui/calendar/editor.rs:2341
+#: app/src/ui/autocomplete.rs:307 app/src/ui/calendar/editor.rs:2334
 msgid "{name}, {address}"
 msgstr "{name}, {address}"
 
@@ -1676,37 +1676,41 @@ msgstr "Загрузка {file}"
 msgid "Could not attach {file}: {reason}"
 msgstr "Не удалось прикрепить {file}: {reason}"
 
-#: app/src/ui/calendar/editor.rs:2061
+#: app/src/ui/calendar/editor.rs:2060
 msgid "Time zone"
 msgstr "Часовой пояс"
 
-#: app/src/ui/calendar/editor.rs:2100 app/src/ui/composer/mod.rs:500
+#: app/src/ui/calendar/editor.rs:2066
+msgid "No time zone matches that."
+msgstr "Подходящих часовых поясов нет."
+
+#: app/src/ui/calendar/editor.rs:2093 app/src/ui/composer/mod.rs:500
 #: app/src/ui/rules/run.rs:70 app/src/ui/tasks/mod.rs:160
 #: app/src/ui/tasks/mod.rs:164 app/src/ui/thread_list.rs:501
 #: app/src/ui/thread_list.rs:507 app/src/ui/thread_list.rs:1585
 msgid "More"
 msgstr "Ещё"
 
-#: app/src/ui/calendar/editor.rs:2102
+#: app/src/ui/calendar/editor.rs:2095
 msgid "Show as busy"
 msgstr "Показывать как «Занят»"
 
-#: app/src/ui/calendar/editor.rs:2116
+#: app/src/ui/calendar/editor.rs:2109
 msgid "Private"
 msgstr "Личное"
 
-#: app/src/ui/calendar/editor.rs:2118
+#: app/src/ui/calendar/editor.rs:2111
 msgid "Only people who can change this calendar see the details"
 msgstr "Подробности видят только те, кто может изменять этот календарь"
 
-#: app/src/ui/calendar/editor.rs:2132 app/src/ui/calendar/manage.rs:335
+#: app/src/ui/calendar/editor.rs:2125 app/src/ui/calendar/manage.rs:335
 #: app/src/ui/calendar/sidebar.rs:1246 app/src/ui/sidebar.rs:2556
 #: app/src/ui/sidebar.rs:2932 app/src/ui/tasks/menus.rs:201
 #: app/src/ui/tasks/side.rs:175
 msgid "Color"
 msgstr "Цвет"
 
-#: app/src/ui/calendar/editor.rs:2136
+#: app/src/ui/calendar/editor.rs:2129
 msgid "Calendar color"
 msgstr "Цвет календаря"
 
@@ -1741,7 +1745,7 @@ msgid "Could not unsubscribe: {reason}"
 msgstr "Не удалось отписаться: {reason}"
 
 #: app/src/ui/calendar/manage.rs:361 app/src/ui/hide_my_email.rs:641
-#: app/src/ui/rules.rs:694 app/src/ui/smart_editor.rs:312
+#: app/src/ui/rules.rs:695 app/src/ui/smart_editor.rs:312
 #: app/src/ui/tasks/side.rs:200 app/src/ui/templates.rs:222
 #: app/src/ui/window/organize.rs:80 app/src/ui/window/organize.rs:388
 msgid "Create"
@@ -1842,7 +1846,7 @@ msgid "%a"
 msgstr "%a"
 
 #: app/src/ui/calendar/mod.rs:2405 app/src/ui/composer/mod.rs:1698
-#: app/src/ui/rules/run.rs:279 app/src/ui/theme_gallery.rs:465
+#: app/src/ui/rules/run.rs:280 app/src/ui/theme_gallery.rs:465
 #: app/src/ui/undo_lane.rs:31 app/src/ui/undo_lane.rs:69
 #: app/src/ui/window.rs:4370 app/src/ui/window/cards.rs:132
 #: app/src/ui/window/in_flight.rs:80 app/src/ui/window/scheduled.rs:99
@@ -4808,7 +4812,7 @@ msgid "Recommended"
 msgstr "Рекомендуется"
 
 #: app/src/ui/rules.rs:93 app/src/ui/rules.rs:106 app/src/ui/rules.rs:108
-#: app/src/ui/rules.rs:694
+#: app/src/ui/rules.rs:695
 msgid "New Rule"
 msgstr "Новое правило"
 
@@ -4970,55 +4974,55 @@ msgstr "Не перемещать"
 msgid "Move to Folder"
 msgstr "Переместить в папку"
 
-#: app/src/ui/rules.rs:618
+#: app/src/ui/rules.rs:619
 msgid "Do This"
 msgstr "Выполнить"
 
-#: app/src/ui/rules.rs:633
+#: app/src/ui/rules.rs:634
 msgid "Based on This Message"
 msgstr "На основе этого сообщения"
 
-#: app/src/ui/rules.rs:682
+#: app/src/ui/rules.rs:683
 msgid "This rule also does things this form can't show. Saving keeps them."
 msgstr ""
 "Это правило делает и то, что эта форма не может показать. При сохранении это "
 "останется."
 
-#: app/src/ui/rules.rs:693
+#: app/src/ui/rules.rs:694
 msgid "Edit Rule"
 msgstr "Изменить правило"
 
-#: app/src/ui/rules.rs:761
+#: app/src/ui/rules.rs:762
 msgid "Enter a domain such as example.com, without @ or wildcards"
 msgstr "Введите домен вроде example.com, без @ и подстановочных знаков"
 
-#: app/src/ui/rules.rs:789
+#: app/src/ui/rules.rs:790
 msgid "Rule added"
 msgstr "Правило добавлено"
 
-#: app/src/ui/rules.rs:804 app/src/ui/rules.rs:880
+#: app/src/ui/rules.rs:805 app/src/ui/rules.rs:881
 msgid "Could not add the rule: {reason}"
 msgstr "Не удалось добавить правило: {reason}"
 
-#: app/src/ui/rules.rs:822
+#: app/src/ui/rules.rs:823
 msgid "Rule saved"
 msgstr "Правило сохранено"
 
-#: app/src/ui/rules.rs:827
+#: app/src/ui/rules.rs:828
 msgid "Saved, but Gmail kept the old rule too, so both run now: {reason}"
 msgstr ""
 "Сохранено, но Gmail оставил и старое правило, поэтому теперь работают оба: "
 "{reason}"
 
-#: app/src/ui/rules.rs:851
+#: app/src/ui/rules.rs:852
 msgid "Could not save the rule: {reason}"
 msgstr "Не удалось сохранить правило: {reason}"
 
-#: app/src/ui/rules.rs:901
+#: app/src/ui/rules.rs:902
 msgid "Replace “{script}”?"
 msgstr "Заменить «{script}»?"
 
-#: app/src/ui/rules.rs:903
+#: app/src/ui/rules.rs:904
 msgid ""
 "{provider} runs one set of rules at a time, and it runs “{script}” now. "
 "Penguin Mail's rules would take its place; “{script}” stays on the server, "
@@ -5028,7 +5032,7 @@ msgstr ""
 "Правила Penguin Mail займут его место; «{script}» останется на сервере "
 "выключенным."
 
-#: app/src/ui/rules.rs:909
+#: app/src/ui/rules.rs:910
 msgid "Replace"
 msgstr "Заменить"
 
@@ -5040,11 +5044,11 @@ msgstr "Параметры правила для {mail}"
 msgid "Folder"
 msgstr "Папка"
 
-#: app/src/ui/rules/run.rs:113
+#: app/src/ui/rules/run.rs:114
 msgid "Run"
 msgstr "Выполнить"
 
-#: app/src/ui/rules/run.rs:171
+#: app/src/ui/rules/run.rs:172
 msgid "Checking…"
 msgstr "Проверка…"
 
@@ -6487,7 +6491,7 @@ msgstr ""
 msgid "Always"
 msgstr "Всегда"
 
-#: app/src/ui/window/images.rs:176
+#: app/src/ui/window/images.rs:178
 msgid "Could not remember that sender: {reason}"
 msgstr "Не удалось запомнить отправителя: {reason}"
 
@@ -8992,21 +8996,21 @@ msgstr ""
 msgid "Changes apply to your next question."
 msgstr "Изменения вступят в силу со следующего вопроса."
 
-#: client/src/attachments.rs:244
+#: client/src/attachments.rs:250
 msgid "Saving {count} attachment…"
 msgid_plural "Saving {count} attachments…"
 msgstr[0] "Сохранение {count} вложения…"
 msgstr[1] "Сохранение {count} вложений…"
 msgstr[2] "Сохранение {count} вложений…"
 
-#: client/src/attachments.rs:260
+#: client/src/attachments.rs:266
 msgid "Saved {count} attachment to {folder}"
 msgid_plural "Saved {count} attachments to {folder}"
 msgstr[0] "{count} вложение сохранено в {folder}"
 msgstr[1] "{count} вложения сохранены в {folder}"
 msgstr[2] "{count} вложений сохранено в {folder}"
 
-#: client/src/attachments.rs:267
+#: client/src/attachments.rs:273
 msgid "Saved {count} to {folder}. Could not save {files}"
 msgstr "Сохранено в {folder}: {count}. Не удалось сохранить: {files}"
 
@@ -10354,7 +10358,7 @@ msgstr "Пересланное сообщение убрано"
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "Ответы на это сообщение уйдут на {address}, а не на {sender}."
 
-#: client/src/compose.rs:844 client/src/compose.rs:4897
+#: client/src/compose.rs:844 client/src/compose.rs:4939
 msgid "Add at least one recipient."
 msgstr "Добавьте хотя бы одного получателя."
 
@@ -10362,49 +10366,49 @@ msgstr "Добавьте хотя бы одного получателя."
 msgid "“{address}” is not an email address."
 msgstr "«{address}» не является адресом электронной почты."
 
-#: client/src/compose.rs:1132
+#: client/src/compose.rs:1141
 msgid "Attachment Missing?"
 msgstr "Забыли вложение?"
 
-#: client/src/compose.rs:1134
+#: client/src/compose.rs:1143
 msgid "The message says “{sentence}” and carries no file."
 msgstr "В письме сказано «{sentence}», но файл не прикреплён."
 
-#: client/src/compose.rs:1137
+#: client/src/compose.rs:1146
 msgid "Add Attachment"
 msgstr "Добавить вложение"
 
-#: client/src/compose.rs:1138
+#: client/src/compose.rs:1147
 msgid "Send Anyway"
 msgstr "Всё равно отправить"
 
-#: client/src/compose.rs:1146
+#: client/src/compose.rs:1155
 msgid "Send Without Encryption?"
 msgstr "Отправить без шифрования?"
 
-#: client/src/compose.rs:1148
+#: client/src/compose.rs:1157
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "Это сообщение должно было уйти зашифрованным, но зашифровать его нельзя. "
 "{reason}"
 
-#: client/src/compose.rs:1152
+#: client/src/compose.rs:1161
 msgid "Send Readable"
 msgstr "Отправить незашифрованным"
 
-#: client/src/compose.rs:1661
+#: client/src/compose.rs:1670
 msgid "On {date}, {sender} wrote:"
 msgstr "{date}, {sender} пишет:"
 
-#: client/src/compose.rs:1667
+#: client/src/compose.rs:1676
 msgid "{sender} wrote:"
 msgstr "{sender} пишет:"
 
-#: client/src/compose.rs:2081
+#: client/src/compose.rs:2099
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail не удалось собрать сообщение."
 
-#: client/src/compose.rs:2105
+#: client/src/compose.rs:2123
 msgid "The list did not give one address to write to."
 msgstr "Список рассылки не указал единственного адреса для писем."
 

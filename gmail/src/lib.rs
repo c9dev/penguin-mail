@@ -13,6 +13,7 @@ pub mod labels;
 pub mod limiter;
 pub mod model;
 mod oauth;
+mod one_click;
 pub mod people;
 pub mod query;
 #[cfg(feature = "packaging-flatpak")]
@@ -26,7 +27,7 @@ pub use calendar::{
 };
 pub use client::{
     AccessSource, Authorized, BATCH_LIMIT, GMAIL_API_BASE, GmailClient, api_http_client, authorize,
-    authorize_hinted, cost, one_click_unsubscribe,
+    authorize_hinted, cost,
 };
 pub use convert::{HistoryChange, HistoryPage};
 pub use drive::DRIVE_UPLOAD_BASE;
@@ -42,6 +43,7 @@ pub use oauth::{
     Granted, IdToken, LoopbackListener, OAuthClient, Pkce, SETTINGS_SCOPE, ScopeList, Tokens,
     built_in_client, client_from, parse_redirect, random_token,
 };
+pub use one_click::one_click_unsubscribe;
 pub use people::{CONTACTS_SCOPE, CONTACTS_WRITE_SCOPE, ConnectionsPage, ContactFields, Person};
 pub use token_store::{KeyringTokenStore, MemoryTokenStore, TokenStore};
 
