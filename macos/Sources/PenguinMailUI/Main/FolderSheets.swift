@@ -69,11 +69,27 @@ struct FolderAlerts: ViewModifier {
 }
 
 /// A label dragged from one sidebar row to another, to nest it.
-struct DraggedLabel: Codable, Transferable {
+struct DraggedLabel: Codable {
     let account: Int64
     let id: String
+}
+
+/// What a sidebar row takes, which says itself what it is. A row has one drop
+/// area for both: two would lie over each other, and a drag may reach only
+/// the one on top.
+enum SidebarDrop: Codable, Transferable {
+    case threads(DraggedThreads)
+    case label(DraggedLabel)
 
     static var transferRepresentation: some TransferRepresentation {
         CodableRepresentation(contentType: .json)
+    }
+
+    var threads: [ThreadKey] {
+        if case .threads(let dragged) = self { dragged.threads } else { [] }
+    }
+
+    var label: DraggedLabel? {
+        if case .label(let dragged) = self { dragged } else { nil }
     }
 }

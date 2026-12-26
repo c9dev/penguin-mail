@@ -6198,10 +6198,6 @@ msgstr ""
 msgid "Remove Anyway"
 msgstr "Remover mesmo assim"
 
-#: app/src/ui/window.rs:3607
-msgid "Removed {account}"
-msgstr "{account} removida"
-
 #: app/src/ui/window.rs:3609
 msgid "Could not remove {account}: {reason}"
 msgstr "Não foi possível remover {account}: {reason}"
@@ -6480,7 +6476,7 @@ msgstr ""
 msgid "Always"
 msgstr "Sempre"
 
-#: app/src/ui/window/images.rs:176
+#: app/src/ui/window/images.rs:178
 msgid "Could not remember that sender: {reason}"
 msgstr "Não foi possível memorizar esse remetente: {reason}"
 
@@ -7735,72 +7731,72 @@ msgstr "Conclua o início de sessão na Microsoft e volte aqui."
 msgid "Canceled."
 msgstr "Cancelado."
 
-#: client/src/assistant.rs:230
+#: client/src/assistant.rs:225
 msgid "The assistant is off. Choose a model in Preferences."
 msgstr "O assistente está desligado. Escolha um modelo nas Preferências."
 
-#: client/src/assistant.rs:232
+#: client/src/assistant.rs:227
 msgid "Translation has no model. Choose one in Preferences, on the AI page."
 msgstr "A tradução não tem modelo. Escolha um nas Preferências, na página IA."
 
-#: client/src/assistant.rs:235
+#: client/src/assistant.rs:230
 msgid "Unsubscribing has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "O cancelamento de subscrições não tem modelo. Escolha um nas Preferências, "
 "na página IA."
 
-#: client/src/assistant.rs:238
+#: client/src/assistant.rs:233
 msgid ""
 "Reading bookings has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "A leitura de reservas não tem modelo. Escolha um nas Preferências, na página "
 "IA."
 
-#: client/src/assistant.rs:244
+#: client/src/assistant.rs:239
 msgid "Choose a model for the local server in Preferences."
 msgstr "Escolha um modelo para o servidor local nas Preferências."
 
-#: client/src/assistant.rs:256
+#: client/src/assistant.rs:251
 msgid "Add an Anthropic API key in Preferences."
 msgstr "Adicione uma chave de API da Anthropic nas Preferências."
 
-#: client/src/assistant.rs:263 client/src/assistant.rs:286
+#: client/src/assistant.rs:258 client/src/assistant.rs:281
 msgid "Choose a model for {provider} in Preferences."
 msgstr "Escolha um modelo para {provider} nas Preferências."
 
-#: client/src/assistant.rs:271
+#: client/src/assistant.rs:266
 msgid "Add a {provider} API key in Preferences."
 msgstr "Adicione uma chave de API de {provider} nas Preferências."
 
-#: client/src/assistant.rs:292
+#: client/src/assistant.rs:287
 msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr "O {tool} não está instalado. Instale-o, inicie sessão e tente de novo."
 
-#: client/src/assistant.rs:370
+#: client/src/assistant.rs:365
 msgid ""
 "Copy Claude Code into the snap's common folder and sign in inside the snap."
 msgstr ""
 "Copie o Claude Code para a pasta comum do snap e inicie sessão dentro do "
 "snap."
 
-#: client/src/assistant.rs:372
+#: client/src/assistant.rs:367
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr ""
 "O Claude Code não está instalado. Instale-o, inicie sessão e tente de novo."
 
-#: client/src/assistant.rs:386 client/src/assistant/words.rs:59
+#: client/src/assistant.rs:381 client/src/assistant/words.rs:59
 msgid "Summarize this conversation"
 msgstr "Resume esta conversa"
 
-#: client/src/assistant.rs:387 client/src/assistant/words.rs:64
+#: client/src/assistant.rs:382 client/src/assistant/words.rs:64
 msgid "Explain this conversation"
 msgstr "Explicar esta conversa"
 
-#: client/src/assistant.rs:420
+#: client/src/assistant.rs:415
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr "Aguarde que a conversa termine de carregar e tente novamente."
 
-#: client/src/assistant.rs:445
+#: client/src/assistant.rs:440
 msgid "This message's headers are too large to analyze."
 msgstr "Os cabeçalhos desta mensagem são demasiado grandes para analisar."
 
@@ -8957,19 +8953,19 @@ msgstr "Pastas de instruções. Cada uma fica desativada até a ativar."
 msgid "Changes apply to your next question."
 msgstr "As alterações aplicam-se à próxima pergunta."
 
-#: client/src/attachments.rs:244
+#: client/src/attachments.rs:250
 msgid "Saving {count} attachment…"
 msgid_plural "Saving {count} attachments…"
 msgstr[0] "A guardar {count} anexo…"
 msgstr[1] "A guardar {count} anexos…"
 
-#: client/src/attachments.rs:260
+#: client/src/attachments.rs:266
 msgid "Saved {count} attachment to {folder}"
 msgid_plural "Saved {count} attachments to {folder}"
 msgstr[0] "{count} anexo guardado em {folder}"
 msgstr[1] "{count} anexos guardados em {folder}"
 
-#: client/src/attachments.rs:267
+#: client/src/attachments.rs:273
 msgid "Saved {count} to {folder}. Could not save {files}"
 msgstr "{count} guardados em {folder}. Não foi possível guardar {files}"
 
@@ -10288,7 +10284,7 @@ msgstr "Mensagem reencaminhada removida"
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "As respostas a esta mensagem vão para {address}, não para {sender}."
 
-#: client/src/compose.rs:844 client/src/compose.rs:4897
+#: client/src/compose.rs:844 client/src/compose.rs:4939
 msgid "Add at least one recipient."
 msgstr "Adicione pelo menos um destinatário."
 
@@ -10296,48 +10292,48 @@ msgstr "Adicione pelo menos um destinatário."
 msgid "“{address}” is not an email address."
 msgstr "“{address}” não é um endereço de e-mail."
 
-#: client/src/compose.rs:1132
+#: client/src/compose.rs:1141
 msgid "Attachment Missing?"
 msgstr "Falta um anexo?"
 
-#: client/src/compose.rs:1134
+#: client/src/compose.rs:1143
 msgid "The message says “{sentence}” and carries no file."
 msgstr "A mensagem diz “{sentence}” e não leva nenhum ficheiro."
 
-#: client/src/compose.rs:1137
+#: client/src/compose.rs:1146
 msgid "Add Attachment"
 msgstr "Adicionar anexo"
 
-#: client/src/compose.rs:1138
+#: client/src/compose.rs:1147
 msgid "Send Anyway"
 msgstr "Enviar mesmo assim"
 
-#: client/src/compose.rs:1146
+#: client/src/compose.rs:1155
 msgid "Send Without Encryption?"
 msgstr "Enviar sem encriptação?"
 
-#: client/src/compose.rs:1148
+#: client/src/compose.rs:1157
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "Esta mensagem devia sair encriptada e não é possível encriptá-la. {reason}"
 
-#: client/src/compose.rs:1152
+#: client/src/compose.rs:1161
 msgid "Send Readable"
 msgstr "Enviar legível"
 
-#: client/src/compose.rs:1661
+#: client/src/compose.rs:1670
 msgid "On {date}, {sender} wrote:"
 msgstr "A {date}, {sender} escreveu:"
 
-#: client/src/compose.rs:1667
+#: client/src/compose.rs:1676
 msgid "{sender} wrote:"
 msgstr "{sender} escreveu:"
 
-#: client/src/compose.rs:2081
+#: client/src/compose.rs:2099
 msgid "Penguin Mail could not put the message together."
 msgstr "O Penguin Mail não conseguiu montar a mensagem."
 
-#: client/src/compose.rs:2105
+#: client/src/compose.rs:2123
 msgid "The list did not give one address to write to."
 msgstr "A lista não indicou um único endereço para onde escrever."
 
@@ -11112,7 +11108,7 @@ msgstr "Organização {value}"
 msgid "Phone {value}"
 msgstr "Telefone {value}"
 
-#: client/src/core.rs:271
+#: client/src/core.rs:275
 msgid ""
 "Another copy of Penguin Mail, or penguin-mail-cli sync, is syncing your "
 "mail. Stop it, then open Penguin Mail again."
@@ -11120,40 +11116,49 @@ msgstr ""
 "Outra cópia do Penguin Mail, ou o penguin-mail-cli sync, está a sincronizar "
 "o seu correio. Pare esse processo e volte a abrir o Penguin Mail."
 
-#: client/src/core.rs:283
+#: client/src/core.rs:287
 msgid "Penguin Mail could not update its mail store, and kept the old one."
 msgstr ""
 "O Penguin Mail não conseguiu atualizar o arquivo de correio e manteve o "
 "anterior."
 
-#: client/src/core.rs:1179 client/src/core.rs:1249 client/src/core.rs:1322
-#: client/src/core.rs:1478 client/src/core.rs:1501 client/src/core.rs:1551
-#: client/src/core.rs:1603 client/src/core.rs:1699 client/src/core.rs:2009
+#: client/src/core.rs:1183 client/src/core.rs:1253 client/src/core.rs:1326
+#: client/src/core.rs:1482 client/src/core.rs:1505 client/src/core.rs:1555
+#: client/src/core.rs:1607 client/src/core.rs:1703 client/src/core.rs:2013
 msgid "Demo mode cannot add real accounts."
 msgstr "O modo de demonstração não adiciona contas reais."
 
-#: client/src/core.rs:1905 client/src/core.rs:1954
+#: client/src/core.rs:1909 client/src/core.rs:1958
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "Esta conta não guarda nenhuma palavra-passe que um servidor de calendário ou "
 "de contactos aceite."
 
-#: client/src/core.rs:2075
+#: client/src/core.rs:2079
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Remova as caixas de correio partilhadas desta conta antes de remover a conta "
 "usada para iniciar sessão."
 
-#: client/src/core.rs:2269 client/src/core.rs:2366
+#: client/src/core.rs:2137
+msgid "Removed {account}"
+msgstr "{account} removida"
+
+#: client/src/core.rs:2139
+msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
+msgstr ""
+"{account} removida, mas não foi possível eliminar a sessão guardada: {reason}"
+
+#: client/src/core.rs:2302 client/src/core.rs:2399
 msgid "The demo cannot switch accounts."
 msgstr "O modo de demonstração não muda contas."
 
-#: client/src/core.rs:2323
+#: client/src/core.rs:2356
 msgid "The demo cannot connect a calendar."
 msgstr "A demonstração não pode ligar um calendário."
 
-#: client/src/core.rs:2386
+#: client/src/core.rs:2419
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Desistiu de esperar pelo navegador ao fim de cinco minutos."
 
@@ -17086,8 +17091,8 @@ msgid ""
 "{version} from the release page. Your mail and settings stay."
 msgstr ""
 "A pré-visualização terminou: esta aplicação é agora o Penguin Mail. "
-"Transfira a versão {version} a partir da página da versão. O seu correio e as "
-"suas definições mantêm-se."
+"Transfira a versão {version} a partir da página da versão. O seu correio e "
+"as suas definições mantêm-se."
 
 #: client/src/update/signature.rs:19
 msgid "This release has no signature, so Penguin Mail will not install it."
@@ -17480,63 +17485,63 @@ msgstr "Gerir nas Definições"
 msgid "Go"
 msgstr "Ir"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:174
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:179
 msgid "Bcc Address Field"
 msgstr "Campo de endereço Bcc"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:177
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:179
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:180
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:182
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:184
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:185
 msgid "Header Fields"
 msgstr "Campos do cabeçalho"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:185
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:190
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
 msgid "Bold"
 msgstr "Negrito"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:186
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:191
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:22
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
 msgid "Italic"
 msgstr "Itálico"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:217
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:219
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:220
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:223
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:226
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:227
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:37
 msgid "Bulleted List"
 msgstr "Lista com marcas"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:224
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:226
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:227
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:231
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:234
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:235
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:38
 msgid "Numbered List"
 msgstr "Lista numerada"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:235
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:243
 msgid "To:"
 msgstr "Para:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:248
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:256
 msgid "Cc:"
 msgstr "Cc:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:252
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:260
 msgid "Bcc:"
 msgstr "Bcc:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:256
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:264
 msgid "Subject:"
 msgstr "Assunto:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:261
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:269
 msgid "From:"
 msgstr "De:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:342
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:351
 msgid "Remove Link"
 msgstr "Remover ligação"
 
@@ -17560,6 +17565,10 @@ msgstr "Diminuir o nível de citação"
 msgid "Paragraph Style"
 msgstr "Estilo de parágrafo"
 
+#: macos/Sources/PenguinMailUI/Compose/RecipientField.swift:235
+msgid "Press Delete to remove"
+msgstr "Prima Delete para remover"
+
 #: macos/Sources/PenguinMailUI/Compose/SendLaterSheet.swift:13
 msgid "Penguin Mail sends it at this time while it is running."
 msgstr "O Penguin Mail envia-a a esta hora enquanto estiver a correr."
@@ -17580,7 +17589,7 @@ msgstr "A ler a chave"
 msgid "Categories"
 msgstr "Categorias"
 
-#: macos/Sources/PenguinMailUI/Main/LabelPicker.swift:171
+#: macos/Sources/PenguinMailUI/Main/LabelPicker.swift:166
 msgid "Create “{name}”"
 msgstr "Criar “{name}”"
 
@@ -19610,9 +19619,6 @@ msgstr "Mover para {folder}"
 
 #~ msgid "{provider}'s help for mail apps"
 #~ msgstr "Ajuda de {provider} para aplicações de correio"
-
-#~ msgid "Press Delete to remove"
-#~ msgstr "Prima Delete para remover"
 
 #~ msgid "Add {field}"
 #~ msgstr "Adicionar {field}"

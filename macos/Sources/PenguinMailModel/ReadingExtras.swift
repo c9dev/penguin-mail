@@ -70,6 +70,7 @@ extension Conversation {
         else { return }
         say(L.exporting)
         guard let line = try? await handle.exportMessage(messageId: message, to: url.path) else { return }
+        Self.quarantine(url)
         guard session?.id == id else { return }
         say(line)
     }
@@ -82,6 +83,7 @@ extension Conversation {
             let url = await chooseFile(name), session?.id == id
         else { return }
         guard let line = try? await handle.exportConversation(to: url.path) else { return }
+        Self.quarantine(url)
         guard session?.id == id else { return }
         say(line)
     }

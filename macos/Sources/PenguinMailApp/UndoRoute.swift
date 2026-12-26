@@ -1,3 +1,5 @@
+import AppKit
+
 /// Where Edit > Undo goes.
 enum UndoRoute: Equatable {
     /// The window in front has something of its own to take back.
@@ -13,6 +15,14 @@ enum UndoRoute: Equatable {
     /// The last change of a task, while Tasks shows and its lane offers Undo.
     case tasks
     case nothing
+
+    /// What the window in front takes back with, if its focus is in something
+    /// that takes changes. Undo changes the words even in a text view that
+    /// takes no keys, such as a message on its way out.
+    @MainActor static func manager(for focus: NSResponder?) -> UndoManager? {
+        if let text = focus as? NSTextView, !text.isEditable { return nil }
+        return focus?.undoManager
+    }
 
     /// A window with its own Undo gets it. Without one, only the main window
     /// reaches the last mail action: Undo typed in a composer or a message

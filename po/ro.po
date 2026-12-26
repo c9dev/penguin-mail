@@ -6221,10 +6221,6 @@ msgstr ""
 msgid "Remove Anyway"
 msgstr "Elimină oricum"
 
-#: app/src/ui/window.rs:3607
-msgid "Removed {account}"
-msgstr "{account} a fost eliminat"
-
 #: app/src/ui/window.rs:3609
 msgid "Could not remove {account}: {reason}"
 msgstr "{account} nu a putut fi eliminat: {reason}"
@@ -6502,7 +6498,7 @@ msgstr ""
 msgid "Always"
 msgstr "Întotdeauna"
 
-#: app/src/ui/window/images.rs:176
+#: app/src/ui/window/images.rs:178
 msgid "Could not remember that sender: {reason}"
 msgstr "Expeditorul nu a putut fi reținut: {reason}"
 
@@ -7764,74 +7760,74 @@ msgstr "Finalizează autentificarea la Microsoft, apoi revino aici."
 msgid "Canceled."
 msgstr "Anulat."
 
-#: client/src/assistant.rs:230
+#: client/src/assistant.rs:225
 msgid "The assistant is off. Choose a model in Preferences."
 msgstr "Asistentul este oprit. Alegeți un model în Preferințe."
 
-#: client/src/assistant.rs:232
+#: client/src/assistant.rs:227
 msgid "Translation has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "Traducerea nu are niciun model. Alegeți unul în Preferințe, pe pagina IA."
 
-#: client/src/assistant.rs:235
+#: client/src/assistant.rs:230
 msgid "Unsubscribing has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "Dezabonarea nu are niciun model. Alegeți unul în Preferințe, pe pagina IA."
 
-#: client/src/assistant.rs:238
+#: client/src/assistant.rs:233
 msgid ""
 "Reading bookings has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "Citirea rezervărilor nu are niciun model. Alegeți unul în Preferințe, pe "
 "pagina IA."
 
-#: client/src/assistant.rs:244
+#: client/src/assistant.rs:239
 msgid "Choose a model for the local server in Preferences."
 msgstr "Alegeți un model pentru serverul local în Preferințe."
 
-#: client/src/assistant.rs:256
+#: client/src/assistant.rs:251
 msgid "Add an Anthropic API key in Preferences."
 msgstr "Adăugați o cheie API Anthropic în Preferințe."
 
-#: client/src/assistant.rs:263 client/src/assistant.rs:286
+#: client/src/assistant.rs:258 client/src/assistant.rs:281
 msgid "Choose a model for {provider} in Preferences."
 msgstr "Alegeți un model pentru {provider} în Preferințe."
 
-#: client/src/assistant.rs:271
+#: client/src/assistant.rs:266
 msgid "Add a {provider} API key in Preferences."
 msgstr "Adăugați o cheie API {provider} în Preferințe."
 
-#: client/src/assistant.rs:292
+#: client/src/assistant.rs:287
 msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr ""
 "{tool} nu este instalat. Instalați-l, autentificați-vă și încercați din nou."
 
-#: client/src/assistant.rs:370
+#: client/src/assistant.rs:365
 msgid ""
 "Copy Claude Code into the snap's common folder and sign in inside the snap."
 msgstr ""
 "Copiază Claude Code în dosarul comun al pachetului snap și autentifică-te "
 "din interiorul pachetului."
 
-#: client/src/assistant.rs:372
+#: client/src/assistant.rs:367
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr ""
 "Claude Code nu este instalat. Instalați-l și conectați-vă, apoi încercați "
 "din nou."
 
-#: client/src/assistant.rs:386 client/src/assistant/words.rs:59
+#: client/src/assistant.rs:381 client/src/assistant/words.rs:59
 msgid "Summarize this conversation"
 msgstr "Rezumă această conversație"
 
-#: client/src/assistant.rs:387 client/src/assistant/words.rs:64
+#: client/src/assistant.rs:382 client/src/assistant/words.rs:64
 msgid "Explain this conversation"
 msgstr "Explică această conversație"
 
-#: client/src/assistant.rs:420
+#: client/src/assistant.rs:415
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr "Așteaptă să se termine încărcarea conversației, apoi încearcă din nou."
 
-#: client/src/assistant.rs:445
+#: client/src/assistant.rs:440
 msgid "This message's headers are too large to analyze."
 msgstr "Antetele acestui mesaj sunt prea mari pentru a fi analizate."
 
@@ -9026,21 +9022,21 @@ msgstr "Dosare cu instrucțiuni. Fiecare rămâne dezactivat până îl activaț
 msgid "Changes apply to your next question."
 msgstr "Modificările se aplică la următoarea întrebare."
 
-#: client/src/attachments.rs:244
+#: client/src/attachments.rs:250
 msgid "Saving {count} attachment…"
 msgid_plural "Saving {count} attachments…"
 msgstr[0] "Se salvează {count} atașament…"
 msgstr[1] "Se salvează {count} atașamente…"
 msgstr[2] "Se salvează {count} de atașamente…"
 
-#: client/src/attachments.rs:260
+#: client/src/attachments.rs:266
 msgid "Saved {count} attachment to {folder}"
 msgid_plural "Saved {count} attachments to {folder}"
 msgstr[0] "{count} atașament salvat în {folder}"
 msgstr[1] "{count} atașamente salvate în {folder}"
 msgstr[2] "{count} de atașamente salvate în {folder}"
 
-#: client/src/attachments.rs:267
+#: client/src/attachments.rs:273
 msgid "Saved {count} to {folder}. Could not save {files}"
 msgstr "Salvate în {folder}: {count}. Nu s-au putut salva: {files}"
 
@@ -10388,7 +10384,7 @@ msgstr "Mesajul redirecționat a fost eliminat"
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "Răspunsurile la acest mesaj merg la {address}, nu la {sender}."
 
-#: client/src/compose.rs:844 client/src/compose.rs:4897
+#: client/src/compose.rs:844 client/src/compose.rs:4939
 msgid "Add at least one recipient."
 msgstr "Adăugați cel puțin un destinatar."
 
@@ -10396,47 +10392,47 @@ msgstr "Adăugați cel puțin un destinatar."
 msgid "“{address}” is not an email address."
 msgstr "„{address}” nu este o adresă de e-mail."
 
-#: client/src/compose.rs:1132
+#: client/src/compose.rs:1141
 msgid "Attachment Missing?"
 msgstr "Lipsește atașamentul?"
 
-#: client/src/compose.rs:1134
+#: client/src/compose.rs:1143
 msgid "The message says “{sentence}” and carries no file."
 msgstr "Mesajul spune „{sentence}”, dar nu conține niciun fișier."
 
-#: client/src/compose.rs:1137
+#: client/src/compose.rs:1146
 msgid "Add Attachment"
 msgstr "Adaugă atașament"
 
-#: client/src/compose.rs:1138
+#: client/src/compose.rs:1147
 msgid "Send Anyway"
 msgstr "Trimite oricum"
 
-#: client/src/compose.rs:1146
+#: client/src/compose.rs:1155
 msgid "Send Without Encryption?"
 msgstr "Trimiteți fără criptare?"
 
-#: client/src/compose.rs:1148
+#: client/src/compose.rs:1157
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr "Acest mesaj trebuia trimis criptat, dar nu se poate. {reason}"
 
-#: client/src/compose.rs:1152
+#: client/src/compose.rs:1161
 msgid "Send Readable"
 msgstr "Trimite necriptat"
 
-#: client/src/compose.rs:1661
+#: client/src/compose.rs:1670
 msgid "On {date}, {sender} wrote:"
 msgstr "La {date}, {sender} a scris:"
 
-#: client/src/compose.rs:1667
+#: client/src/compose.rs:1676
 msgid "{sender} wrote:"
 msgstr "{sender} a scris:"
 
-#: client/src/compose.rs:2081
+#: client/src/compose.rs:2099
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail nu a putut compune mesajul."
 
-#: client/src/compose.rs:2105
+#: client/src/compose.rs:2123
 msgid "The list did not give one address to write to."
 msgstr "Lista nu a indicat nicio adresă la care să scrieți."
 
@@ -11231,7 +11227,7 @@ msgstr "Organizație {value}"
 msgid "Phone {value}"
 msgstr "Telefon {value}"
 
-#: client/src/core.rs:271
+#: client/src/core.rs:275
 msgid ""
 "Another copy of Penguin Mail, or penguin-mail-cli sync, is syncing your "
 "mail. Stop it, then open Penguin Mail again."
@@ -11239,40 +11235,50 @@ msgstr ""
 "O altă instanță de Penguin Mail sau penguin-mail-cli sync sincronizează "
 "corespondența. Opriți-o, apoi deschideți din nou Penguin Mail."
 
-#: client/src/core.rs:283
+#: client/src/core.rs:287
 msgid "Penguin Mail could not update its mail store, and kept the old one."
 msgstr ""
 "Penguin Mail nu a putut actualiza depozitul de corespondență și l-a păstrat "
 "pe cel vechi."
 
-#: client/src/core.rs:1179 client/src/core.rs:1249 client/src/core.rs:1322
-#: client/src/core.rs:1478 client/src/core.rs:1501 client/src/core.rs:1551
-#: client/src/core.rs:1603 client/src/core.rs:1699 client/src/core.rs:2009
+#: client/src/core.rs:1183 client/src/core.rs:1253 client/src/core.rs:1326
+#: client/src/core.rs:1482 client/src/core.rs:1505 client/src/core.rs:1555
+#: client/src/core.rs:1607 client/src/core.rs:1703 client/src/core.rs:2013
 msgid "Demo mode cannot add real accounts."
 msgstr "Modul demonstrativ nu poate adăuga conturi reale."
 
-#: client/src/core.rs:1905 client/src/core.rs:1954
+#: client/src/core.rs:1909 client/src/core.rs:1958
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "Acest cont nu păstrează nicio parolă acceptată de un server de calendar sau "
 "de contacte."
 
-#: client/src/core.rs:2075
+#: client/src/core.rs:2079
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Elimină cutiile poștale partajate ale acestui cont înainte de a elimina "
 "contul folosit pentru autentificare."
 
-#: client/src/core.rs:2269 client/src/core.rs:2366
+#: client/src/core.rs:2137
+msgid "Removed {account}"
+msgstr "{account} a fost eliminat"
+
+#: client/src/core.rs:2139
+msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
+msgstr ""
+"{account} a fost eliminat, dar datele de conectare salvate nu au putut fi "
+"șterse: {reason}"
+
+#: client/src/core.rs:2302 client/src/core.rs:2399
 msgid "The demo cannot switch accounts."
 msgstr "Demonstrația nu poate schimba conturile."
 
-#: client/src/core.rs:2323
+#: client/src/core.rs:2356
 msgid "The demo cannot connect a calendar."
 msgstr "Demonstrația nu poate conecta un calendar."
 
-#: client/src/core.rs:2386
+#: client/src/core.rs:2419
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "S-a renunțat la așteptarea navigatorului după cinci minute."
 
@@ -17721,72 +17727,72 @@ msgstr "Modificare setări Gmail"
 msgid "Go"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:174
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:179
 #, fuzzy
 msgid "Bcc Address Field"
 msgstr "Adresa a fost copiată"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:177
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:179
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:180
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:182
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:184
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:185
 #, fuzzy
 msgid "Header Fields"
 msgstr "Elimină câmpul"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:185
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:190
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
 msgid "Bold"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:186
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:191
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:22
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
 #, fuzzy
 msgid "Italic"
 msgstr "Italiană"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:217
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:219
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:220
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:223
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:226
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:227
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:37
 #, fuzzy
 msgid "Bulleted List"
 msgstr "S-a șters: {list}."
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:224
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:226
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:227
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:231
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:234
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:235
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:38
 #, fuzzy
 msgid "Numbered List"
 msgstr "Număr de repetări"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:235
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:243
 #, fuzzy
 msgid "To:"
 msgstr "Către"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:248
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:256
 #, fuzzy
 msgid "Cc:"
 msgstr "Cc"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:252
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:260
 msgid "Bcc:"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:256
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:264
 #, fuzzy
 msgid "Subject:"
 msgstr "Subiect"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:261
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:269
 #, fuzzy
 msgid "From:"
 msgstr "De la"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:342
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:351
 #, fuzzy
 msgid "Remove Link"
 msgstr "Elimină"
@@ -17813,6 +17819,10 @@ msgstr ""
 #, fuzzy
 msgid "Paragraph Style"
 msgstr "Paragraf"
+
+#: macos/Sources/PenguinMailUI/Compose/RecipientField.swift:235
+msgid "Press Delete to remove"
+msgstr "Apăsați Delete pentru a elimina"
 
 #: macos/Sources/PenguinMailUI/Compose/SendLaterSheet.swift:13
 #, fuzzy
@@ -17841,7 +17851,7 @@ msgstr "Se citește pagina…"
 msgid "Categories"
 msgstr "Clasifică expeditorul"
 
-#: macos/Sources/PenguinMailUI/Main/LabelPicker.swift:171
+#: macos/Sources/PenguinMailUI/Main/LabelPicker.swift:166
 #, fuzzy
 msgid "Create “{name}”"
 msgstr "S-a creat „{name}”"
@@ -19268,9 +19278,6 @@ msgstr "Mută în {folder}"
 #~ msgstr[0] "{count} cont Gmail are nevoie de o nouă metodă de conectare"
 #~ msgstr[1] "{count} conturi Gmail au nevoie de o nouă metodă de conectare"
 #~ msgstr[2] "{count} de conturi Gmail au nevoie de o nouă metodă de conectare"
-
-#~ msgid "Press Delete to remove"
-#~ msgstr "Apăsați Delete pentru a elimina"
 
 #~ msgid "Add {field}"
 #~ msgstr "Adaugă {field}"

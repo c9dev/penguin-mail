@@ -87,7 +87,10 @@ public final class AssistantModel {
     @ObservationIgnored public var apiWasOff: (@MainActor (_ service: String, _ enableUrl: String) -> Void)?
     /// What to say in the chat's own window when it is detached, since the
     /// main window is not where the person is looking then.
-    public private(set) var toast: String?
+    public private(set) var toast: String? { didSet { toastTurn += 1 } }
+    /// Counts the lines said, so the same words said again start their time
+    /// over and are read out again.
+    public private(set) var toastTurn = 0
     public private(set) var toastButton: MainModel.ToastButton?
 
     public func say(_ text: String, button: MainModel.ToastButton? = nil) {

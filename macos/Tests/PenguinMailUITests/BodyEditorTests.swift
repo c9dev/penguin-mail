@@ -34,6 +34,37 @@ struct BodyEditorTests {
         return (window, view)
     }
 
+    /// The line starts are kept between keys, so every way the characters can
+    /// change has to drop them.
+    @Test func theLineStartsFollowEveryChange() {
+        let body = BodyText(lines: [plain("one"), plain("two"), plain("three")])
+        let (window, view) = shown(body)
+        _ = window
+        func fresh() -> [Int] {
+            [0] + body.string.utf16.enumerated().filter { $0.element == 10 }.map { $0.offset + 1 }
+        }
+        func check(_ what: Comment) { #expect(body.lineStarts() == fresh(), what) }
+        check("opened")
+        view.insertText("a\nb\n", replacementRange: NSRange(location: 1, length: 0))
+        check("typed")
+        view.insertText("\n", replacementRange: NSRange(location: 0, length: 1))
+        check("as long as before, with a line more")
+        view.undoManager?.undo()
+        check("undone")
+        body.select(NSRange(location: 0, length: body.storage.length))
+        body.toggle(list: .bullets)
+        check("a list")
+        body.storage.beginEditing()
+        body.storage.replaceCharacters(in: NSRange(location: 0, length: 1), with: "\n")
+        check("in the middle of an edit")
+        body.storage.endEditing()
+        check("after it")
+        body.load([plain("new"), plain("body")])
+        check("loaded")
+        body.load(markdown: "x\ny\nz")
+        check("as source")
+    }
+
     @Test func typingAWordThenBoldInTheMiddleReadsBackAsOneStrongRun() {
         let body = BodyText(lines: [plain("")])
         body.insertText("make this word bold")

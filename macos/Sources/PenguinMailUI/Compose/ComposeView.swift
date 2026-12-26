@@ -27,7 +27,7 @@ public struct ComposeView: View {
                 Divider()
             }
             fields
-                .disabled(model.locked != nil)
+                .disabled(!model.takesEdits)
                 .zIndex(1)
             Divider()
             if model.markdownBarShown {
@@ -35,7 +35,9 @@ public struct ComposeView: View {
                 Divider()
             }
             ZStack {
-                BodyEditor(body: model.body, takesFocus: !model.to.chips.isEmpty)
+                BodyEditor(
+                    body: model.body, takesFocus: !model.to.chips.isEmpty,
+                    editable: model.bodyTakesEdits)
                     .opacity(model.previewing ? 0 : 1)
                     .allowsHitTesting(!model.previewing)
                     .accessibilityHidden(model.previewing)
@@ -44,7 +46,6 @@ public struct ComposeView: View {
                         .background(.background)
                 }
             }
-            .allowsHitTesting(model.locked == nil)
             if model.forwards || model.forwardRemoved != nil {
                 Divider()
                 ForwardedOriginal(model: model)
@@ -113,13 +114,16 @@ public struct ComposeView: View {
         }
         .dropDestination(for: URL.self) { urls, _ in
             let files = urls.filter(\.isFileURL)
-            guard !files.isEmpty else { return false }
+            guard model.takesEdits, !files.isEmpty else { return false }
             Task { await model.attach(files, inline: true) }
             return true
         } isTargeted: {
             dropping = $0
         }
         .task { await model.start() }
+        .onChange(of: model.problems) { _, now in Spoken.say(now.joined(separator: "\n")) }
+        // From the start: a message that came back says why as it opens.
+        .onChange(of: model.notice, initial: true) { _, now in Spoken.say(now) }
         .sheet(isPresented: $model.savingTemplate) { ComposeTemplateSheet(model: model) }
         .sheet(item: $model.describing) { asked in DescribePictureSheet(model: model, asked: asked) }
         .sheet(item: $model.writingReview) { review in WritingSheet(model: model, review: review) }
@@ -160,6 +164,7 @@ public struct ComposeView: View {
             } label: {
                 Label(tr("Attach Files…"), systemImage: "paperclip")
             }
+            .disabled(!model.takesEdits)
             .help(tr("Attach Files…"))
             .accessibilityLabel(tr("Attach Files…"))
             Button {
@@ -167,7 +172,7 @@ public struct ComposeView: View {
             } label: {
                 Label(tr("Insert Image"), systemImage: "photo")
             }
-            .disabled(model.phase != .editing)
+            .disabled(!model.takesEdits)
             .help(tr("Insert Image"))
             .accessibilityLabel(tr("Insert Image"))
             Menu {
@@ -190,6 +195,7 @@ public struct ComposeView: View {
             } label: {
                 Label(tr("Add Link"), systemImage: "link")
             }
+            .disabled(!model.bodyTakesEdits)
             .help(tr("Add Link"))
             .accessibilityLabel(tr("Add Link"))
             .popover(isPresented: $model.linkRequested) { linkForm }
@@ -216,6 +222,7 @@ public struct ComposeView: View {
             } label: {
                 Label(tr("Bulleted List"), systemImage: "list.bullet")
             }
+            .disabled(!model.bodyTakesEdits)
             .help(tr("Bulleted List"))
             .accessibilityLabel(tr("Bulleted List"))
             Button {
@@ -223,6 +230,7 @@ public struct ComposeView: View {
             } label: {
                 Label(tr("Numbered List"), systemImage: "list.number")
             }
+            .disabled(!model.bodyTakesEdits)
             .help(tr("Numbered List"))
             .accessibilityLabel(tr("Numbered List"))
         }
@@ -324,6 +332,7 @@ public struct ComposeView: View {
         } label: {
             Label(title, systemImage: symbol)
         }
+        .disabled(!model.bodyTakesEdits)
         .help(title)
         .accessibilityLabel(title)
         .accessibilityAddTraits(model.isActive(style) ? .isSelected : [])
@@ -409,6 +418,7 @@ public struct ComposeView: View {
                         }
                         .labelStyle(.iconOnly)
                         .buttonStyle(.borderless)
+                        .disabled(!model.takesEdits)
                         .accessibilityLabel(fill(tr("Remove {file}"), ["file": file.filename]))
                     }
                     .padding(.horizontal, 8)

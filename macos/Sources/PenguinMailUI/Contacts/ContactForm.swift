@@ -136,7 +136,7 @@ struct ContactForm: View {
                 .font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
                 .accessibilityAddTraits(.isHeader)
             TextField(
-                "YYYY-MM-DD",
+                tr("YYYY-MM-DD"),
                 text: Binding(get: { form.values.birthday }, set: { form.values.birthday = $0 })
             )
             .textFieldStyle(.roundedBorder).accessibilityLabel(tr("Birthday"))

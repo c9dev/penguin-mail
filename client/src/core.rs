@@ -48,7 +48,7 @@ use crate::add_account::{Attempt, JmapAttempt};
 use crate::assistant::run::{Background, Modules};
 use crate::demo::{self, DemoMail};
 use crate::starting::{self, Connected, Starting};
-use mailrs_domain::translate::gettext;
+use mailrs_domain::translate::{fill, gettext, with_reason};
 
 mod goa;
 
@@ -243,6 +243,10 @@ impl Core {
 
     /// Opens the store and starts syncing every account.
     pub fn open(demo: bool) -> Result<Rc<Core>> {
+        // The AI keys live outside `secrets`, so they are told apart here.
+        if demo {
+            crate::assistant::keep_keys_in_memory();
+        }
         let runtime = tokio::runtime::Builder::new_multi_thread()
             .worker_threads(2)
             .thread_name("mailrs-sync")
@@ -2041,8 +2045,8 @@ impl Core {
 
     /// Stops syncing an account and deletes its local mail and what signs
     /// it in: a Google or Microsoft account's refresh token, an IMAP account's
-    /// password.
-    pub async fn remove_account(&self, account: Account) -> Result<()> {
+    /// password. An error means the account is still there.
+    pub async fn remove_account(&self, account: Account) -> Result<Removed> {
         let (db, secrets, demo) = (self.db.clone(), self.secrets.clone(), self.demo);
         let (engine, actions, calendar_copy) = (
             Arc::clone(&self.engine),
@@ -2100,14 +2104,43 @@ impl Core {
             };
             // The demo's secrets live in memory, so this never reaches the
             // person's keyring.
-            secrets.forget(&account).await?;
-            // On its own task: the removal never waits on the server.
+            let forgotten = secrets.forget(&account).await;
+            // On its own task: the removal never waits on the server. A
+            // token the keyring would not delete is worth nothing after it.
             if let Some(grant) = grant {
                 tokio::spawn(grant.revoke());
             }
-            Ok::<_, anyhow::Error>(())
+            Ok::<_, anyhow::Error>(match forgotten {
+                Ok(()) => Removed::Whole,
+                Err(err) => {
+                    tracing::warn!(error = %err, "the keyring kept a removed account's sign-in");
+                    Removed::SignInKept(err.to_string())
+                }
+            })
         })
         .await
+    }
+}
+
+/// How far [`Core::remove_account`] got once the account was gone.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Removed {
+    Whole,
+    /// The keyring would not delete what signs the account in, and why.
+    SignInKept(String),
+}
+
+impl Removed {
+    /// What is said once `account` is gone.
+    pub fn line(&self, account: &str) -> String {
+        match self {
+            Removed::Whole => fill(&gettext("Removed {account}"), &[("account", account)]),
+            Removed::SignInKept(reason) => with_reason(
+                &gettext("Removed {account}, but could not delete its saved sign-in: {reason}"),
+                reason,
+                &[("account", account)],
+            ),
+        }
     }
 }
 
@@ -2822,12 +2855,52 @@ fn found<T>(find: impl FnOnce() -> Option<T>) -> Option<T> {
 
 #[cfg(test)]
 pub(crate) mod tests {
+    use std::rc::Rc;
     use std::sync::{Arc, Mutex, PoisonError};
 
-    use super::{Core, demo_network_start};
+    use super::{Core, Removed, demo_network_start};
     use mailrs_domain::{GmailSignIn, Provider};
     use mailrs_store::accounts;
     use mailrs_sync::sign_in::ClientSource;
+
+    /// A keyring that gives nothing back and deletes nothing.
+    struct Locked;
+
+    impl mailrs_gmail::TokenStore for Locked {
+        fn load(&self, _: &str) -> Result<Option<String>, mailrs_gmail::GmailError> {
+            Ok(None)
+        }
+        fn save(&self, _: &str, _: &str) -> Result<(), mailrs_gmail::GmailError> {
+            Err(mailrs_gmail::GmailError::Keyring("locked".into()))
+        }
+        fn delete(&self, _: &str) -> Result<(), mailrs_gmail::GmailError> {
+            Err(mailrs_gmail::GmailError::Keyring("locked".into()))
+        }
+    }
+
+    #[test]
+    fn a_removed_account_whose_sign_in_stays_is_gone_and_says_so() {
+        let _demo = DEMO.lock().unwrap_or_else(PoisonError::into_inner);
+        for locked in [false, true] {
+            let mut core = Core::open(true).unwrap();
+            if locked {
+                Rc::get_mut(&mut core).unwrap().secrets.google = Arc::new(Locked);
+            }
+            let left = core.runtime.block_on(async {
+                let all = core.db.read(accounts::list_accounts).await.unwrap();
+                let account = all.into_iter().find(|a| a.provider == Provider::Gmail);
+                let account = account.unwrap();
+                let (id, email) = (account.id, account.email.clone());
+                let removed = core.remove_account(account).await.unwrap();
+                let line = removed.line(&email);
+                assert_eq!(removed == Removed::Whole, !locked, "{line}");
+                assert_eq!(line.contains("locked"), locked, "{line}");
+                assert!(line.starts_with(&format!("Removed {email}")), "{line}");
+                core.db.read(move |c| accounts::account(c, id)).await
+            });
+            assert!(left.unwrap().is_none());
+        }
+    }
 
     #[test]
     fn a_demo_told_to_start_offline_follows_the_network() {

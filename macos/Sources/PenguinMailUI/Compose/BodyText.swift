@@ -28,8 +28,9 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
     var learnInSystem: (String) -> Void = { NSSpellChecker.shared.learnWord($0) }
     /// Called with a word the writer chose to learn.
     var onLearn: (String) -> Void = { _ in }
-    /// Called after a change to the words or their styles.
-    var onChange: () -> Void = {}
+    /// Called after a change to the words or their styles, with whether
+    /// characters changed or only what is said of them.
+    var onChange: (_ characters: Bool) -> Void = { _ in }
     /// Called after the selection moved.
     var onSelection: () -> Void = {}
     /// Called with the place of a picture whose words the writer asked to
@@ -43,6 +44,11 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
     /// Called with a picture pasted without words, as PNG data. True when
     /// the picture was put in.
     var onPasteImage: (Data) -> Bool = { _ in false }
+    /// Called with files dropped or pasted on the body, before the text view
+    /// writes their paths in. True when they went into the message.
+    var onFiles: ([URL]) -> Bool = { _ in false }
+    /// The start of each line, until characters change.
+    private var starts: [Int]?
     private var loading = 0
     private var fixing = false
     /// Whether the body is Markdown source, one monospaced run of text.
@@ -121,7 +127,8 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
             return
         }
         MainActor.assumeIsolated {
-            if loading == 0 { onChange() }
+            if editedMask.contains(.editedCharacters) { starts = nil }
+            if loading == 0 { onChange(editedMask.contains(.editedCharacters)) }
         }
     }
 
@@ -162,6 +169,8 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
 
     /// The start of each line, in storage units.
     func lineStarts() -> [Int] {
+        // The format menus ask many times for each key.
+        if let starts, storage.editedMask.isEmpty { return starts }
         let text = storage.string as NSString
         var starts = [0]
         var at = 0
@@ -171,6 +180,7 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
             starts.append(found.location + 1)
             at = found.location + 1
         }
+        if storage.editedMask.isEmpty { self.starts = starts }
         return starts
     }
 
@@ -263,7 +273,13 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
     /// there is one so that Undo can take it back.
     func replace(_ range: NSRange, with replacement: NSAttributedString) {
         if let view {
+            // A view that takes no keys takes no `insertText` either, and
+            // the model puts things in under the preview: a picked picture,
+            // a template.
+            let took = view.isEditable
+            view.isEditable = true
             view.insertText(replacement, replacementRange: range)
+            view.isEditable = took
         } else {
             storage.replaceCharacters(in: range, with: replacement)
         }

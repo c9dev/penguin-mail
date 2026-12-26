@@ -157,14 +157,14 @@ struct StartFailure: View {
                 Button(goBack) {
                     // The earlier version opens once this one has quit.
                     if goBackToPrevious(arguments: Array(CommandLine.arguments.dropFirst())) {
-                        NSApp.terminate(nil)
+                        Quit.now()
                     } else {
                         self.goBack = nil
                     }
                 }
                 .buttonStyle(.borderedProminent)
             }
-            Button(tr("Quit")) { NSApp.terminate(nil) }
+            Button(tr("Quit")) { Quit.now() }
             Link(
                 tr("Report a Problem"),
                 destination: URL(string: "https://github.com/c9dev/penguin-mail/issues/new/choose")!)

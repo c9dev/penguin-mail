@@ -67,6 +67,72 @@ struct ContactFormTests {
         return url
     }
 
+    /// SwiftUI may read or write a removed row's field once more.
+    @Test func aRowThatIsGoneReadsEmptyAndTakesNothing() async throws {
+        let mail = try demo()
+        let model = try await opened(mail)
+        defer { model.close(); mail.close() }
+        let form = try await newForm(model)
+        for kind in form.data.sections.map(\.kind) {
+            while form.count(kind) > 0 { form.remove(kind, row: 0) }
+            form.add(kind)
+            form.remove(kind, row: 0)
+            form.remove(kind, row: 0)
+            for part in [0, 1, 9] {
+                form.set("late", kind, row: 0, part: part)
+                #expect(form.text(kind, row: 0, part: part) == "")
+            }
+            #expect(form.count(kind) == 0)
+        }
+        form.add(.addresses)
+        #expect(form.text(.addresses, row: 0, part: 7) == "")
+    }
+
+    /// The last row goes by its button while its field has the cursor, in a
+    /// window, as a person does it.
+    @Test func removingTheLastRowWhileItIsTypedInKeepsTheForm() async throws {
+        let mail = try demo()
+        let model = try await opened(mail)
+        defer { model.close(); mail.close() }
+        let form = try await newForm(model)
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 640, height: 900), styleMask: [.titled],
+            backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        let sections = form.data.sections
+        window.contentViewController = NSHostingController(
+            rootView: VStack { ForEach(sections.indices, id: \.self) { FormRows(form: form, section: sections[$0]) } })
+        window.layoutIfNeeded()
+        func fields(_ view: NSView) -> [NSTextField] {
+            (view as? NSTextField).map { [$0] } ?? view.subviews.flatMap(fields)
+        }
+        for section in sections {
+            let before = fields(try #require(window.contentView)).filter(\.isEditable).count
+            form.add(section.kind)
+            let row = form.count(section.kind) - 1
+            try await until("the new row") {
+                window.layoutIfNeeded()
+                return fields(window.contentView!).filter(\.isEditable).count > before
+            }
+            form.set("typed here", section.kind, row: row)
+            try await until("the words in a field") {
+                window.layoutIfNeeded()
+                return fields(window.contentView!).contains { $0.stringValue == "typed here" }
+            }
+            let field = try #require(fields(window.contentView!).first { $0.stringValue == "typed here" })
+            #expect(window.makeFirstResponder(field))
+            (window.firstResponder as? NSTextView)?.insertText(
+                " and more", replacementRange: NSRange(location: 10, length: 0))
+            form.remove(section.kind, row: row)
+            try await until("the row to go") {
+                window.layoutIfNeeded()
+                return fields(window.contentView!).filter(\.isEditable).count == before
+            }
+            #expect(form.count(section.kind) == row)
+        }
+    }
+
     @Test func theFormDrawsRustsSectionsAndLabels() async throws {
         let mail = try demo()
         let model = try await opened(mail)

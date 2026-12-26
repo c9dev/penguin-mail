@@ -38,7 +38,7 @@ struct SecurityMenu: View {
         } label: {
             Label(shield?.said ?? tr("Security"), systemImage: Self.symbol(for: shield))
         }
-        .disabled(model.phase != .editing)
+        .disabled(!model.takesEdits)
         .help(shield?.said ?? tr("Security"))
         .accessibilityLabel(shield?.said ?? tr("Security"))
     }

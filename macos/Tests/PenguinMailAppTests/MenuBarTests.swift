@@ -466,6 +466,26 @@ struct MenuBarTests {
         #expect(core.pending[saved.composer]?.unsaved == false)
     }
 
+    /// Undo would change a message on its way out behind the writer's back.
+    @Test func undoLeavesATextThatTakesNoKeysAlone() {
+        let text = NSTextView(frame: NSRect(x: 0, y: 0, width: 200, height: 100))
+        text.allowsUndo = true
+        let window = NSWindow(
+            contentRect: text.frame, styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        window.contentView = text
+        text.insertText("words", replacementRange: NSRange(location: 0, length: 0))
+        #expect(UndoRoute.manager(for: text)?.canUndo == true)
+        text.isEditable = false
+        #expect(UndoRoute.manager(for: text) == nil)
+        text.isEditable = true
+        UndoRoute.manager(for: text)?.undo()
+        #expect(text.string == "")
+        #expect(UndoRoute.manager(for: nil) == nil)
+    }
+
+
     @Test func undoInAComposerLeavesTheMainWindowsActionAlone() {
         // A composer with its own Undo uses it.
         #expect(UndoRoute.route(windowCanUndo: true, mainWindowIsKey: false) == .window)

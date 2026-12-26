@@ -3,8 +3,10 @@ import PenguinMailModel
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// A chip being dragged to another field.
+/// A chip being dragged to another field of its own composer. Its place says
+/// nothing in another composer's window, which leaves it alone.
 struct ChipDrag: Codable, Transferable {
+    var composer: UInt64
     var field: Int
     var index: Int
 
@@ -88,7 +90,8 @@ struct RecipientRow: View {
                 } remove: {
                     field.remove(at: index)
                 }
-                .draggable(ChipDrag(field: field.field.number, index: index))
+                .draggable(
+                    ChipDrag(composer: model.composer, field: field.field.number, index: index))
                 .contextMenu {
                     ForEach(model.mail.recipientMoves(here: field.field), id: \.field) { move in
                         Button(move.title) {
@@ -97,6 +100,13 @@ struct RecipientRow: View {
                     }
                 }
                 .accessibilityAction(named: Text(tr("Remove"))) { field.remove(at: index) }
+                .accessibilityActions {
+                    ForEach(model.mail.recipientMoves(here: field.field), id: \.field) { move in
+                        Button(move.title) {
+                            model.move(chip: index, from: field.field, to: move.field)
+                        }
+                    }
+                }
             }
             TextField(title, text: $field.typing, prompt: Text(verbatim: ""))
                 .textFieldStyle(.plain)
@@ -119,11 +129,7 @@ struct RecipientRow: View {
             }
         }
         .dropDestination(for: ChipDrag.self) { drops, _ in
-            for drop in drops {
-                model.move(
-                    chip: drop.index, from: RecipientField(number: drop.field), to: field.field)
-            }
-            return !drops.isEmpty
+            drops.reduce(false) { model.take($1, into: field.field) || $0 }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         .overlay(alignment: .topLeading) {
@@ -226,7 +232,7 @@ private struct ChipView: View {
         .onTapGesture(perform: select)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(chip.spoken)
-        .accessibilityHint(tr("Press Delete to remove, or the Menu key to move"))
+        .accessibilityHint(tr("Press Delete to remove"))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

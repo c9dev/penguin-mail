@@ -50,7 +50,9 @@ public struct CalendarFileView: View {
         }
         .frame(minWidth: 420, minHeight: 200)
         .overlay(alignment: .bottom) {
-            ToastBar(text: model.toast, canUndo: false, undo: {}, dismiss: { model.dismissToast() })
+            ToastBar(
+                text: model.toast, turn: model.toastTurn, canUndo: false, undo: {},
+                dismiss: { model.dismissToast() })
         }
         .navigationTitle(model.title)
     }

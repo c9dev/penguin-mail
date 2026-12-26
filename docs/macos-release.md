@@ -33,13 +33,24 @@ same schema in both. What to know:
   each update and asks again.
 - Go back to a GTK app of the same version or a newer one. An older one opens
   the mail too, but may not show what the newer version added, as after any
-  downgrade.
+  downgrade. The preview updates itself and the GTK app does not, so whoever
+  goes back updates Penguin Mail first.
 - The GTK app ignores one setting, whether the icon shows in the menu bar. A
   GTK app from before the SwiftUI one drops it when it saves its settings.
 - A preview has permissions of its own, so macOS asks again about
   notifications. The default mail app stays the one chosen before.
 - An outside program that reaches Penguin Mail over MCP starts the app named
   in its settings. Copy the settings again from the app that stays.
+
+### A preview that does not build
+
+While the word is `preview`, the release waits for the preview's two jobs and
+for nothing longer: it goes out without a zip whose job failed, or that found
+no macOS 26 runner within an hour (`scripts/mac-release-jobs.py`). The people
+on that preview keep the version they have. To add the zip later, run the
+failed jobs of the Release run again, then run Publish built release with that
+run's number. With `main` there, the release waits for both and stops when one
+fails.
 
 ### Making the SwiftUI app the main one
 

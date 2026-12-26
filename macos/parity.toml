@@ -250,6 +250,12 @@ mac_has = [
     "Underline (Ctrl+U)",
 ]
 
+[files."app/src/ui/composer/recipients.rs"]
+why = "mac_has: a chip's hint in macos/Sources/PenguinMailUI/Compose/RecipientField.swift names no Menu key, which a Mac keyboard does not have; the moves are in its context menu and among VoiceOver's actions."
+mac_has = [
+    "Press Delete to remove, or the Menu key to move",
+]
+
 [files."app/src/ui/composer/richbuffer.rs"]
 why = "mac_has: inline pictures in the composer are named for a screen reader (Compose/PictureAttachment.swift)."
 mac_has = [

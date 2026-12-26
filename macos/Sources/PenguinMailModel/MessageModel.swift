@@ -18,7 +18,10 @@ public final class MessageModel {
     public let title: String
     /// What to say at the bottom of the window, once. A new line, or none,
     /// drops the Undo of the line before; an action sets its token after.
-    public private(set) var toast: String? { didSet { undoToken = nil } }
+    public private(set) var toast: String? { didSet { undoToken = nil; toastTurn += 1 } }
+    /// Counts the lines said, so the same words said again start their time
+    /// over and are read out again.
+    public private(set) var toastTurn = 0
     /// The token that takes back the last action, while it can be.
     public private(set) var undoToken: UInt64?
     /// The question Rust put before the action went on, such as whether

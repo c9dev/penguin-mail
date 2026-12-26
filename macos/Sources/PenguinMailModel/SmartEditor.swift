@@ -52,6 +52,19 @@ public final class SmartEditor: Identifiable {
         form?.conditions.remove(at: index)
     }
 
+    /// Changes what the condition at `index` looks at. One that was taken
+    /// out takes nothing: SwiftUI may write to its row once more.
+    public func set(field: UInt32, in index: Int) {
+        guard form?.conditions.indices.contains(index) == true else { return }
+        form?.conditions[index].field = field
+    }
+
+    /// Changes the words of the condition at `index`, if it is still there.
+    public func set(text: String, in index: Int) {
+        guard form?.conditions.indices.contains(index) == true else { return }
+        form?.conditions[index].text = text
+    }
+
     /// Ticks or unticks a mailbox in the condition at `index`.
     public func toggle(pick: String, in index: Int) {
         guard form?.conditions.indices.contains(index) == true, var condition = form?.conditions[index] else { return }

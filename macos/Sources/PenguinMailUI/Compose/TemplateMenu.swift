@@ -20,7 +20,7 @@ struct TemplateMenu: View {
         } label: {
             Label(tr("Templates"), systemImage: "doc.text")
         }
-        .disabled(model.phase != .editing)
+        .disabled(!model.takesEdits)
         .help(tr("Templates"))
         .accessibilityLabel(tr("Templates"))
     }

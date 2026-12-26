@@ -16,6 +16,9 @@ public final class SendingPanel {
     /// Whether the app is the one in front.
     private let active: () -> Bool
     private var watching: [Task<Void, Never>] = []
+    /// The line read out last. The panel never has the focus, so VoiceOver
+    /// would pass over it.
+    private var spoken: String?
 
     /// Room for a window's own line with its Undo, which shows at its foot.
     private static let overToast: CGFloat = 64
@@ -90,6 +93,9 @@ public final class SendingPanel {
     }
 
     private func refresh() {
+        let line = model.notice ?? (model.waiting != nil ? tr("Sending…") : nil)
+        if line != spoken { Spoken.say(line) }
+        spoken = line
         let home = home
         guard model.waiting != nil || model.notice != nil || model.offering != nil,
             home != nil || active()

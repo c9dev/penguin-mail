@@ -133,17 +133,17 @@ extension ComposeModel {
 
     /// Whether the body can take a command now: the message is still being
     /// written.
-    public var canFormat: Bool { phase == .editing && format == .rich }
+    public var canFormat: Bool { bodyTakesEdits && format == .rich }
 
     /// Whether a command applies now. The two that change how the message is
     /// written do in either way of writing.
     public func canRun(_ command: FormatCommand) -> Bool {
         switch command {
-        case .writeInMarkdown: phase == .editing && format == .rich
-        case .turnMarkdownIntoFormatting, .sendAsPlainText: phase == .editing
+        case .writeInMarkdown: takesEdits && format == .rich
+        case .turnMarkdownIntoFormatting, .sendAsPlainText: takesEdits
         case .describePicture: canDescribePicture
         // In Markdown too: the quote is lines that start with ">".
-        case .removeQuotedText: phase == .editing && locked == nil && hasQuote
+        case .removeQuotedText: bodyTakesEdits && hasQuote
         default: canFormat
         }
     }

@@ -43,7 +43,10 @@ public final class CalendarFileModel {
     /// A line under the card, as when no account has a calendar.
     public private(set) var note: String?
     /// What to say at the bottom of the window, once.
-    public private(set) var toast: String?
+    public private(set) var toast: String? { didSet { toastTurn += 1 } }
+    /// Counts the lines said, so the same words said again start their time
+    /// over and are read out again.
+    public private(set) var toastTurn = 0
 
     /// Raises the main window on the calendar. The host sets it.
     public var showCalendar: () -> Void = {}

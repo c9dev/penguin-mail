@@ -18,7 +18,7 @@ public struct MessageView: View {
         }
         .overlay(alignment: .bottom) {
             ToastBar(
-                text: model.toast, canUndo: model.undoToken != nil,
+                text: model.toast, turn: model.toastTurn, canUndo: model.undoToken != nil,
                 undo: { await model.undo() }, dismiss: { model.dismissToast() })
         }
         .background {

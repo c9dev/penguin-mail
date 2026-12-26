@@ -7,6 +7,7 @@ import SwiftUI
 struct TaskList: View {
     let tasks: TasksModel
     var narrow = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var focus: Place?
 
     enum Place: Hashable { case entry, rows }
@@ -65,7 +66,7 @@ struct TaskList: View {
         }
         .listStyle(.inset)
         .focused($focus, equals: .rows)
-        .animation(.easeOut(duration: 0.2), value: page.rows.map(\.id))
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: page.rows.map(\.id))
         .onKeyPress(.space) {
             guard let id = page.open?.id else { return .ignored }
             tasks.tick(id)

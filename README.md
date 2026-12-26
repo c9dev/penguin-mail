@@ -85,8 +85,10 @@ and an IMAP account its rules over ManageSieve.
   shows large with a Copy Code button. Penguin Mail reads all of this on
   your computer, with no network and no assistant.
 - **Sender logos** in place of initials, for mail that passed the sender
-  checks. Penguin Mail looks a logo up once per sender domain and tells the
-  sender nothing.
+  checks. Penguin Mail gets each logo from an address the sender's domain
+  names, and keeps it for a week. That server sees your IP address, and a
+  sender who uses a separate domain for each person can tell that their mail
+  arrived. Turn logos off with Show Sender Logos in Preferences.
 - **Security marks**, if you turn them on: a lock or seal for mail that
   arrived encrypted or signed, and a shield that sums what your mail server
   checked (TLS, DKIM, SPF and DMARC).
@@ -414,8 +416,11 @@ launch needs Open Anyway, as above.
 It stands beside Penguin Mail and uses the same accounts, mail and settings,
 so there is nothing to set up. Only one of the two can be open at a time.
 macOS asks once for each saved password the other app stored: choose Always
-Allow. To go back, quit the preview and open Penguin Mail. The preview looks
-for a newer preview once a day and can install it; Homebrew does not have it.
+Allow. To go back, first update Penguin Mail to the preview's version or a
+newer one, then quit the preview and open it. The preview updates itself and
+Penguin Mail on a Mac does not, so it is often the older of the two, and an
+older version may not show what a newer one added. The preview looks for a
+newer preview once a day and can install it; Homebrew does not have it.
 When the preview becomes the main app, it tells you and links to the download.
 
 ### On Windows

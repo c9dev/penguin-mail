@@ -40,7 +40,7 @@ public struct AssistantPane: View {
         // says it instead.
         .overlay(alignment: .bottom) {
             ToastBar(
-                text: model.toast, canUndo: false, button: model.toastButton, undo: {},
+                text: model.toast, turn: model.toastTurn, canUndo: false, button: model.toastButton, undo: {},
                 dismiss: { model.dismissToast() })
         }
         .environment(

@@ -104,28 +104,6 @@ struct AccountContextMenu: View {
     }
 }
 
-/// Name This Account…, Color and Remove Account… in an account's menu.
-struct AccountLookMenu: View {
-    let model: MainModel
-    let account: Int64
-    @State private var colors: [ColorChoice] = []
-
-    var body: some View {
-        Divider()
-        Button(tr("Rename…")) { Task { await model.beginRename(account: account) } }
-        Menu(tr("Color")) {
-            ForEach(colors, id: \.index) { color in
-                Button(color.name) { Task { await model.setColor(account: account, index: color.index) } }
-            }
-        }
-        .task { colors = await model.colorChoices() }
-        Divider()
-        Button(tr("Remove Account…"), role: .destructive) {
-            Task { await model.beginRemove(account: account) }
-        }
-    }
-}
-
 /// The list itself, without the bar of buttons under it.
 struct SidebarList: View {
     let model: MainModel
@@ -199,19 +177,22 @@ struct SidebarRowView: View {
         .help(row.count?.help ?? "")
         .modifier(RowMenuModifier(model: model, key: row.key))
         .modifier(LabelDrag(key: row.key))
-        .dropDestination(for: DraggedLabel.self) { dropped, _ in
-            guard case .label(let account, let target) = row.key else { return false }
-            let moved = dropped.filter { $0.account == account && !$0.id.isEmpty }
-            guard !moved.isEmpty else { return false }
-            Task { for one in moved { await model.organize.drop(account: account, id: one.id, on: target) } }
-            return true
-        }
-        .dropDestination(for: DraggedThreads.self) { dropped, _ in
-            guard row.selectable else { return false }
-            let keys = dropped.flatMap(\.threads)
+        .dropDestination(for: SidebarDrop.self) { dropped, _ in take(dropped) }
+    }
+
+    /// Takes what was dropped on the row: conversations move to its mailbox,
+    /// a label of the same account goes under its label.
+    private func take(_ dropped: [SidebarDrop]) -> Bool {
+        let keys = dropped.flatMap(\.threads)
+        if !keys.isEmpty, row.selectable {
             Task { await model.drop(keys, on: row.key) }
             return true
         }
+        guard case .label(let account, let target) = row.key else { return false }
+        let moved = dropped.compactMap(\.label).filter { $0.account == account && !$0.id.isEmpty }
+        guard !moved.isEmpty else { return false }
+        Task { for one in moved { await model.organize.drop(account: account, id: one.id, on: target) } }
+        return true
     }
 
     private var tint: Color {
@@ -306,7 +287,7 @@ struct LabelDrag: ViewModifier {
 
     @ViewBuilder func body(content: Content) -> some View {
         if case .label(let account, let id) = key {
-            content.draggable(DraggedLabel(account: account, id: id))
+            content.draggable(SidebarDrop.label(DraggedLabel(account: account, id: id)))
         } else {
             content
         }

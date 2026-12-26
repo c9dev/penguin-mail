@@ -102,6 +102,7 @@ struct TimedCardView: View {
     let model: CalendarModel
     let open: (EventSpotData) -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var drag: TimedDrag?
     @State private var shown: (column: Int, span: EventSpanData)?
     @State private var stripColumn: Int?
@@ -114,7 +115,7 @@ struct TimedCardView: View {
             .opacity(opacity(landed))
             .offset(x: place.x, y: place.y)
             .highPriorityGesture(gesture, isEnabled: model.draggable(card.block))
-            .animation(drag == nil ? .snappy(duration: 0.18) : nil, value: landed)
+            .animation(drag == nil && !reduceMotion ? .snappy(duration: 0.18) : nil, value: landed)
             .zIndex(drag == nil ? 0 : 1)
     }
 
@@ -201,6 +202,7 @@ struct StripCardView: View {
     let size: CGSize
     let origin: CGPoint
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var days = 0
     @State private var edge: DragEdgeKind?
     @State private var dragging = false
@@ -212,7 +214,7 @@ struct StripCardView: View {
             .offset(x: origin.x + stretch.0, y: origin.y)
             .highPriorityGesture(gesture, isEnabled: model.draggable(block))
             .zIndex(dragging ? 1 : 0)
-            .animation(dragging ? nil : .snappy(duration: 0.18), value: days)
+            .animation(dragging || reduceMotion ? nil : .snappy(duration: 0.18), value: days)
     }
 
     /// The card's left shift and width change for the days dragged.

@@ -150,6 +150,7 @@ struct MonthChip: View {
     let open: (EventSpotData) -> Void
     /// The month cell under a point in the weeks' space.
     let locate: (CGPoint) -> Int?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var travel: CGSize?
 
     private var block: EventBlockData { bar.block }
@@ -200,7 +201,7 @@ struct MonthChip: View {
         .offset(travel ?? .zero)
         .opacity(travel == nil ? 1 : 0.8)
         .zIndex(travel == nil ? 0 : 1)
-        .animation(travel == nil ? .snappy(duration: 0.18) : nil, value: travel)
+        .animation(travel == nil && !reduceMotion ? .snappy(duration: 0.18) : nil, value: travel)
         .highPriorityGesture(drag, isEnabled: block.movable)
         .eventPopover(block.spot)
         .help(block.tooltip)

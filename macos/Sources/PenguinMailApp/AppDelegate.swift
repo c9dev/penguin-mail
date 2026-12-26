@@ -123,6 +123,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     /// kept, the app stays and says so on screen.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard case .running(let core) = start else { return .terminateNow }
+        Quit.waits = true
         Task {
             let leave = await core.prepareToQuit()
             if leave {
@@ -132,6 +133,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
                 // A composer kept the app open: Restart waits for the next ask.
                 Relaunch.wanted = nil
             }
+            Quit.waits = false
             sender.reply(toApplicationShouldTerminate: leave)
         }
         return .terminateLater
@@ -177,7 +179,7 @@ enum Relaunch {
         // composers. Started from inside a task, it would hold the main
         // queue that task needs, and never end.
         RunLoop.main.perform {
-            MainActor.assumeIsolated { NSApp.terminate(nil) }
+            MainActor.assumeIsolated { Quit.now() }
         }
     }
 
@@ -205,5 +207,19 @@ enum Relaunch {
             String(ProcessInfo.processInfo.processIdentifier), bundle.path,
         ] + CommandLine.arguments.dropFirst()
         try? shell.run()
+    }
+}
+
+/// Quits, for the app's own buttons. AppKit holds a second Cmd-Q while the
+/// first waits for composers to save, but a second `terminate` from code ends
+/// the app there and then, with the words unsaved.
+@MainActor
+enum Quit {
+    /// A quit is waiting for what it has to keep.
+    static var waits = false
+
+    static func now() {
+        guard !waits else { return }
+        NSApp.terminate(nil)
     }
 }

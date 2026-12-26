@@ -54,7 +54,7 @@ public struct MainView: View {
         }
         .overlay(alignment: .bottom) {
             ToastBar(
-                text: model.toast, canUndo: model.toastCanUndo, button: model.toastButton,
+                text: model.toast, turn: model.toastTurn, canUndo: model.toastCanUndo, button: model.toastButton,
                 undo: { await model.undo() }, dismiss: { model.dismissToast() })
         }
         .modifier(SeasonColor(accent: model.season.dress?.accent))
