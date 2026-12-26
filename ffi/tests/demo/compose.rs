@@ -1938,12 +1938,14 @@ fn the_default_text_style_goes_into_the_writers_own_words() {
                 quote: 0,
                 spans: vec![span("Mine")],
                 align: None,
+                table: None,
             },
             mailrs_ffi::BodyLine {
                 kind: mailrs_ffi::BodyKind::Paragraph,
                 quote: 1,
                 spans: vec![span("Quoted")],
                 align: None,
+                table: None,
             },
         ]);
         let mail = Arc::clone(&running.mail);

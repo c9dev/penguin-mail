@@ -116,7 +116,7 @@ impl Answering {
             reply_to: body.provenance.reply_to.clone().unwrap_or_default(),
             text: match secret {
                 true => String::new(),
-                false => crate::compose::body_text(body),
+                false => crate::compose::quoted_body_text(body),
             },
             html: None,
             thread,
@@ -146,7 +146,7 @@ impl Answering {
                 .and_then(|b| b.provenance.reply_to.clone())
                 .unwrap_or_default(),
             text: match body {
-                Some(body) => crate::compose::body_text(body),
+                Some(body) => crate::compose::quoted_body_text(body),
                 None => target.snippet.clone(),
             },
             // A forward keeps the original's HTML and its files, so what
@@ -934,6 +934,23 @@ mod tests {
         assert_eq!((plain.text.as_str(), plain.secret), ("Noon?", false));
         let sealed = answer("-----BEGIN PGP MESSAGE-----\nhQEMA");
         assert_eq!((sealed.text.as_str(), sealed.secret), ("", true));
+    }
+
+    #[test]
+    fn a_reply_quotes_an_html_table_in_its_pipe_shape() {
+        let html = "<table><tr><th>Day</th></tr><tr><td>Mon</td></tr></table>";
+        let body = MessageBody {
+            text: Some("DayMon".into()),
+            html: Some(html.into()),
+            ..MessageBody::default()
+        };
+        let off_screen = Answering::off_screen(message("m1", false), Vec::new(), &body);
+        assert_eq!(off_screen.text, "| Day |\n| --- |\n| Mon |");
+
+        let mut open = thread(vec![message("m1", false)]);
+        open.bodies.insert("m1".into(), Ok(body.into()));
+        let answering = open.answering(None, false).expect("something to answer");
+        assert_eq!(answering.text, "| Day |\n| --- |\n| Mon |");
     }
 
     /// A thread with these messages on screen and nothing else filled in.

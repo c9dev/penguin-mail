@@ -601,7 +601,7 @@ impl<A: Accounts> Tools<A> {
             .next()
             .ok_or("That message is not stored. Read its conversation first, then forward it by the message_id read_conversation gave.")?;
         let body = self.readable_body(&sync, &message_id).await?;
-        let (text, html) = (compose::body_text(&body), body.html.clone());
+        let (text, html) = (compose::quoted_body_text(&body), body.html.clone());
         let made = compose::respond(
             ReplyKind::Forward,
             draft.account_id,

@@ -9861,71 +9861,71 @@ msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} 个附件"
 
-#: client/src/compose.rs:428
+#: client/src/compose.rs:430
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: client/src/compose.rs:435
+#: client/src/compose.rs:437
 msgid "Quoted text removed"
 msgstr "已移除引用文本"
 
-#: client/src/compose.rs:496
+#: client/src/compose.rs:498
 msgid "Forwarded message removed"
 msgstr "已移除转发的邮件"
 
-#: client/src/compose.rs:786
+#: client/src/compose.rs:788
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "对此邮件的回复将发送到 {address}，而不是 {sender}。"
 
-#: client/src/compose.rs:844 client/src/compose.rs:4939
+#: client/src/compose.rs:846 client/src/compose.rs:5969
 msgid "Add at least one recipient."
 msgstr "请至少添加一位收件人。"
 
-#: client/src/compose.rs:853
+#: client/src/compose.rs:855
 msgid "“{address}” is not an email address."
 msgstr "「{address}」不是电子邮件地址。"
 
-#: client/src/compose.rs:1141
+#: client/src/compose.rs:1143
 msgid "Attachment Missing?"
 msgstr "忘记附件了吗？"
 
-#: client/src/compose.rs:1143
+#: client/src/compose.rs:1145
 msgid "The message says “{sentence}” and carries no file."
 msgstr "邮件提到「{sentence}」，但没有附上文件。"
 
-#: client/src/compose.rs:1146
+#: client/src/compose.rs:1148
 msgid "Add Attachment"
 msgstr "添加附件"
 
-#: client/src/compose.rs:1147
+#: client/src/compose.rs:1149
 msgid "Send Anyway"
 msgstr "仍要发送"
 
-#: client/src/compose.rs:1155
+#: client/src/compose.rs:1157
 msgid "Send Without Encryption?"
 msgstr "是否不加密发送？"
 
-#: client/src/compose.rs:1157
+#: client/src/compose.rs:1159
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr "此邮件原定加密发送，但无法加密。{reason}"
 
-#: client/src/compose.rs:1161
+#: client/src/compose.rs:1163
 msgid "Send Readable"
 msgstr "以明文发送"
 
-#: client/src/compose.rs:1670
+#: client/src/compose.rs:2048
 msgid "On {date}, {sender} wrote:"
 msgstr "{date}，{sender} 写道："
 
-#: client/src/compose.rs:1676
+#: client/src/compose.rs:2054
 msgid "{sender} wrote:"
 msgstr "{sender} 写道："
 
-#: client/src/compose.rs:2099
+#: client/src/compose.rs:2591
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail 无法组成这封邮件。"
 
-#: client/src/compose.rs:2123
+#: client/src/compose.rs:2615
 msgid "The list did not give one address to write to."
 msgstr "此邮件列表未提供唯一的收件地址。"
 
@@ -15973,11 +15973,11 @@ msgstr "已将「{title}」移到 {date}"
 msgid "%-d %B %Y"
 msgstr "%Y 年 %B %-d 日"
 
-#: client/src/templates.rs:228
+#: client/src/templates.rs:244
 msgid "Template saved without its pictures"
 msgstr "模板已保存，但不含图片"
 
-#: client/src/templates.rs:229
+#: client/src/templates.rs:245
 msgid "Template saved"
 msgstr "已保存模板"
 
