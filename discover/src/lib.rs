@@ -5,6 +5,7 @@
 
 mod autoconfig;
 mod dav;
+mod dns;
 mod find;
 mod jmap;
 mod name;
