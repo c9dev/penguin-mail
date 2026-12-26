@@ -47,6 +47,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - A file attached under a hidden name, such as `.profile`, is saved as `_.profile`, so you see it in the folder and no program picks it up by itself.
 - The text a mail link on a web page puts in a new message is plain text. It could format the message, or load a picture from the web.
 - Leaving a mailing list with one click sends nothing to a device on your own network, whatever address the sender gives.
+- Remote images in a message that arrived encrypted wait until you press Load Images, also when images always load for other mail.
 
 ## 1.1.4 (2026-12-24)
 
