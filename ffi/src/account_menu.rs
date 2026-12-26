@@ -298,14 +298,15 @@ impl PenguinMail {
                     Step::Remove => {}
                 }
                 let email = found.email.clone();
-                match owned.core.remove_account(found).await {
-                    Ok(()) => {
-                        owned.accounts_changed();
-                        owned.listener.changed(crate::events::EngineEvent::AccountsChanged);
-                        RemoveAnswer::Removed {
-                            line: fill(&gettext("Removed {account}"), &[("account", &email)]),
-                        }
-                    }
+                let removed = owned.core.remove_account(found).await;
+                // The account is gone before its keychain entries are, so a
+                // keychain that refuses still leaves a shorter list.
+                owned.accounts_changed();
+                owned.listener.changed(crate::events::EngineEvent::AccountsChanged);
+                match removed {
+                    Ok(()) => RemoveAnswer::Removed {
+                        line: fill(&gettext("Removed {account}"), &[("account", &email)]),
+                    },
                     Err(err) => RemoveAnswer::Failed {
                         line: with_reason(
                             &gettext("Could not remove {account}: {reason}"),
