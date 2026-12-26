@@ -104,6 +104,9 @@ struct ReadingTests {
         #expect(eml.hasPrefix("Photos from the lake ") && eml.hasSuffix(".eml"), "\(eml)")
         #expect(said.last == "Saved \(eml)", "\(said)")
         #expect(FileManager.default.fileExists(atPath: folder.appendingPathComponent(eml).path))
+        await model.conversation.exportConversation()
+        let whole = try #require(names.last)
+        #expect(whole.hasSuffix(".mbox"), "\(whole)")
         // Two selected conversations go into one mbox named by their count.
         let keys = Set(model.rows.prefix(2).map(\.key))
         model.select(many: keys)
@@ -115,6 +118,12 @@ struct ReadingTests {
         let mbox = try #require(names.last)
         #expect(mbox.hasPrefix("2 conversations ") && mbox.hasSuffix(".mbox"), "\(mbox)")
         #expect(FileManager.default.fileExists(atPath: folder.appendingPathComponent(mbox).path))
+        // Each came by mail and says so, as a saved attachment does.
+        for name in [eml, whole, mbox] {
+            let marked = try folder.appendingPathComponent(name)
+                .resourceValues(forKeys: [.quarantinePropertiesKey]).quarantineProperties
+            #expect(marked?["LSQuarantineAgentName"] as? String == "Penguin Mail", "\(name)")
+        }
     }
 
     @Test func aClosedSourceWindowDropsItsText() async throws {

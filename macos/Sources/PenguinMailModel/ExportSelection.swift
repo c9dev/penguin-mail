@@ -12,6 +12,8 @@ extension MainModel {
         else { return }
         say(L.exporting)
         guard let line = try? await mail.export(keys: chosen, to: url.path) else { return }
+        // What is in it came by mail, as a saved attachment did.
+        Conversation.quarantine(url)
         say(line)
     }
 }
