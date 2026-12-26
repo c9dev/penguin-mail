@@ -1865,10 +1865,10 @@ impl TableScan {
 /// Whether a tag inside a cell is content the single-line row model cannot
 /// represent faithfully, which a table without a header row is refused for.
 /// Structural table tags are not content; a nested table itself is, and a
-/// line break is, since a cell is one line. One
-/// wrapping `<p>` or `<div>` is not: it carries no shape of its own, and
-/// real tables often wrap every cell in one. A second block would join
-/// the first without even a space, so two are complex.
+/// line break is, since a cell is one line. One wrapping `<p>` or `<div>`
+/// is not: it carries no shape of its own, and real tables often wrap every
+/// cell in one. A second block would run into the first's line, so two are
+/// complex.
 fn complex_table_content(name: &str) -> bool {
     if matches!(name, "br" | "table") {
         return true;
@@ -1941,7 +1941,7 @@ fn visible_border(style: &str) -> bool {
 /// reader may represent it. Tables with spans or an explicit presentation
 /// role stay legacy markup, and so do tables past [`TABLE_CELLS`]. Without
 /// a genuine all-header row a table needs a visible border, and cells with
-/// no images, breaks, blocks or nested tables.
+/// no breaks, lists, headings, second blocks or nested tables.
 fn html_table_choices(html: &str) -> Vec<bool> {
     let mut choices = Vec::new();
     let mut cells_left = TABLE_CELLS;
@@ -4170,6 +4170,10 @@ mod tests {
             ("hot<br>and sour", "| Soup | hot and sour |"),
             ("<br>", "| Soup |  |"),
             ("<pre>hot\nand sour</pre>", "| Soup | hot and sour |"),
+            ("<p>hot</p><p>and sour</p>", "| Soup | hot and sour |"),
+            ("<div>hot</div><div>and sour</div>", "| Soup | hot and sour |"),
+            ("<ul><li>hot</li><li>and sour</li></ul>", "| Soup | hot and sour |"),
+            ("<h2>hot</h2>and sour", "| Soup | hot and sour |"),
         ] {
             let doc = RichBody::from_html(&format!(
                 "<table><tr><th>Item</th><th>Note</th></tr><tr><td>Soup</td><td>{cell}</td></tr></table>"
