@@ -46,7 +46,6 @@ public struct ComposeView: View {
                         .background(.background)
                 }
             }
-            .allowsHitTesting(model.locked == nil)
             if model.forwards || model.forwardRemoved != nil {
                 Divider()
                 ForwardedOriginal(model: model)

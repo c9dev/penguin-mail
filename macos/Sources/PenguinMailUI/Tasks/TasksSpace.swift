@@ -101,6 +101,9 @@ struct TasksLane: View {
             .glassEffect(in: Capsule())
             .padding(.bottom, 14)
             .accessibilityElement(children: .contain)
+            // Each change has a token of its own, so the same words again are
+            // read out again.
+            .onChange(of: lane, initial: true) { _, now in Spoken.say(now.words) }
             .transition(.move(edge: .bottom).combined(with: .opacity))
         }
     }

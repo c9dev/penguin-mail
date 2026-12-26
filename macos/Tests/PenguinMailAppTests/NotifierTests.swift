@@ -57,6 +57,37 @@ struct NotifierTests {
         }
     }
 
+    /// Two mails at once: the second notice waits until the center knows the
+    /// category too, or it goes up without its buttons.
+    @Test func aSecondNoticeWaitsForTheCategoryOfTheFirst() async throws {
+        final class SlowCenter: NoticeCenter {
+            var order: [String] = []
+            var held: CheckedContinuation<Void, Never>?
+            func authorize() async -> Bool { true }
+            func register(_ categories: [NoticeCategory]) async {
+                order.append("asked")
+                await withCheckedContinuation { held = $0 }
+                order.append("registered")
+            }
+            func add(_ notice: PostedNotice) async -> Bool {
+                order.append(notice.id)
+                return true
+            }
+            func remove(_ ids: [String]) {}
+        }
+        let center = SlowCenter()
+        let notifier = MacNotifier(center: center)
+        notifier.post(notice: notice("one"))
+        notifier.post(notice: notice("two"))
+        try await until("the first registration") { center.held != nil }
+        for _ in 0..<50 { await Task.yield() }
+        #expect(center.order == ["asked"], "neither is up yet")
+        center.held?.resume()
+        try await until("both notices") { center.order.count == 4 }
+        #expect(center.order.prefix(2) == ["asked", "registered"])
+        #expect(Set(center.order.suffix(2)) == ["one", "two"])
+    }
+
     /// The center replaces its whole set, and a notice from before a restart
     /// keeps its buttons only while its category is in it.
     @Test func aNewRunKeepsTheCategoriesOfTheLastOne() throws {

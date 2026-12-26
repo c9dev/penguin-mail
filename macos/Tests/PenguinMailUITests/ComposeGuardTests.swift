@@ -138,6 +138,61 @@ struct ComposeGuardTests {
         }
     }
 
+    /// Closing takes the cursor out of the To field, which then turns what
+    /// was typed into a chip, in the middle of the save.
+    @Test func quittingWithAnAddressStillInItsFieldKeepsIt() async throws {
+        let mail = try demo()
+        defer { mail.close() }
+        let model = ComposeModel(mail: mail, draft: try await mail.blank(account: nil))
+        defer { model.stop() }
+        model.autosaveDelay = .seconds(600)
+        let (window, _) = try await shown(model)
+        defer { window.close() }
+        window.orderBack(nil)
+        func fields(_ view: NSView) -> [NSTextField] {
+            (view as? NSTextField).map { [$0] } ?? view.subviews.flatMap(fields)
+        }
+        for field in fields(try #require(window.contentView)) where field.isEditable && model.to.typing.isEmpty {
+            guard window.makeFirstResponder(field), let editor = window.firstResponder as? NSTextView else { continue }
+            editor.insertText("ada@example.com", replacementRange: NSRange(location: NSNotFound, length: 0))
+            try await Task.sleep(for: .milliseconds(100))
+            if model.to.typing.isEmpty { editor.selectAll(nil); editor.delete(nil) }
+        }
+        #expect(model.to.typing == "ada@example.com", "typed, and Return not pressed")
+        var saved: [[String]] = []
+        model.saver = { draft in
+            saved.append(draft.to)
+            // Long enough for the field to lose the cursor meanwhile.
+            try await Task.sleep(for: .milliseconds(400))
+            return SavedDraftData(draftId: "kept", unscheduled: nil)
+        }
+        #expect(await model.flush(), "nothing was lost, so the app may quit")
+        #expect(saved == [["ada@example.com"]])
+    }
+
+    @Test func aSaveThatFailedOnQuitIsTriedAgain() async throws {
+        let mail = try demo()
+        defer { mail.close() }
+        for closing in [false, true] {
+            let model = ComposeModel(mail: mail, draft: try await mail.blank(account: nil))
+            defer { model.stop() }
+            model.autosaveJudge = { _ in true }
+            model.autosaveDelay = .milliseconds(300)
+            var tries = 0
+            model.saver = { _ in
+                tries += 1
+                if tries == 1 { throw CancellationError() }
+                return SavedDraftData(draftId: "kept", unscheduled: nil)
+            }
+            model.subject = "Kept in the end"
+            if closing { await model.close() } else { #expect(await model.flush() == false) }
+            #expect(tries == 1 && model.phase == .editing && model.hasUnsavedEdits)
+            #expect(model.closeFailed == closing)
+            try await until("the next try") { tries == 2 && !model.hasUnsavedEdits }
+            #expect(!model.closeFailed, "saved after all")
+        }
+    }
+
     /// The first answer is held until a word is typed: the body made from the
     /// older words must not take the new one's place.
     func heldOnce(

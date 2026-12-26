@@ -51,6 +51,39 @@ struct ToastTests {
         #expect(said.gone == 1, "and goes once")
     }
 
+    /// The lines under Contacts and Tasks, the same words twice among them.
+    @Test func theUndoLinesOfContactsAndTasksAreReadOut() async throws {
+        var heard: [String] = []
+        let before = Spoken.post
+        Spoken.post = { heard.append($0) }
+        defer { Spoken.post = before }
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        let contacts = ContactsModel(mail: mail)
+        let tasks = TasksModel(mail: mail)
+        await contacts.open()
+        await tasks.open()
+        defer { contacts.close(); tasks.close(); mail.close() }
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 400, height: 200), styleMask: [.titled],
+            backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        window.contentViewController = NSHostingController(
+            rootView: VStack { UndoLane(model: contacts); TasksLane(tasks: tasks) }.frame(width: 400, height: 200))
+        window.orderBack(nil)
+        func hears(_ lines: [String]) async throws {
+            let limit = ContinuousClock.now + .seconds(20)
+            while heard != lines, ContinuousClock.now < limit { try await Task.sleep(for: .milliseconds(10)) }
+            #expect(heard == lines)
+        }
+        contacts.heard(lane: ContactLaneData(words: "Deleted Rui", undo: true, token: 901, seconds: 60))
+        try await hears(["Deleted Rui"])
+        contacts.heard(lane: ContactLaneData(words: "Deleted Rui", undo: true, token: 902, seconds: 60))
+        try await hears(["Deleted Rui", "Deleted Rui"])
+        tasks.heard(lane: TasksLaneData(words: "Task done", undo: true, token: 903, seconds: 60))
+        try await hears(["Deleted Rui", "Deleted Rui", "Task done"])
+    }
+
     /// Observation leaves out a change to an equal value, and the count must
     /// not.
     @Test func aModelCountsTheSameLineTwice() throws {

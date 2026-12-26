@@ -48,6 +48,7 @@ protocol NoticeCenter: AnyObject {
 final class NoticeDesk {
     let center: NoticeCenter
     private var categories: [String: NoticeCategory] = [:]
+    private var registering: Task<Void, Never>?
     private var granted = false
     private var asking: Task<Bool, Never>?
 
@@ -69,11 +70,19 @@ final class NoticeDesk {
         return answer
     }
 
-    /// Puts `category` among the center's, once.
+    /// Puts `category` among the center's, once. Whoever asks waits until the
+    /// center has it: a notice that goes up before its category has no
+    /// buttons.
     func register(_ category: NoticeCategory) async {
-        guard categories[category.id] == nil else { return }
-        categories[category.id] = category
-        await center.register(Array(categories.values))
+        if categories[category.id] == nil {
+            categories[category.id] = category
+            let (all, before) = (Array(categories.values), registering)
+            registering = Task { @MainActor [center] in
+                await before?.value
+                await center.register(all)
+            }
+        }
+        await registering?.value
     }
 }
 

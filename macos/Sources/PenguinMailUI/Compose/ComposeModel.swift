@@ -854,6 +854,20 @@ public final class ComposeModel {
         }
     }
 
+    /// Lets go of an autosave that waits. The next one may then be set again,
+    /// also after a save that failed.
+    private func cancelAutosave() {
+        autosave?.cancel()
+        autosavePending = false
+    }
+
+    /// The message did not go, or could not be kept: it is the writer's again,
+    /// and what no save holds is saved in a while.
+    private func backToEditing() {
+        phase = .editing
+        if edits > savedEdits, !stopped { scheduleAutosave() }
+    }
+
     /// The autosave's look at the message: Rust says whether it may save now.
     func autosaveNow() async {
         let state = AutosaveState(
@@ -877,8 +891,7 @@ public final class ComposeModel {
     /// autosave setting says, and the line says where it is kept.
     public func saveDraft() async {
         guard phase == .editing, locked == nil else { return }
-        autosave?.cancel()
-        autosavePending = false
+        cancelAutosave()
         // Saving by hand saves a message that was not touched too, such as a
         // forward: the writer asked for a draft, and one must exist.
         if edits == savedEdits, !isBlank { edits += 1 }
@@ -917,6 +930,7 @@ public final class ComposeModel {
             savedDraftId = saved.draftId
             savedEdits = max(savedEdits, seen)
             saveFailures = 0
+            closeFailed = false
             unscheduled = saved.unscheduled
             if unscheduled != nil { sendAt = nil }
             notice = unscheduled
@@ -1386,7 +1400,7 @@ public final class ComposeModel {
     public func send(when: SendWhenData = .now, answer: SendAnswer? = nil) async {
         guard phase == .editing, locked == nil, !sendQueued else { return }
         guard await readyToGo() else { return }
-        autosave?.cancel()
+        cancelAutosave()
         for fields in [to, cc, bcc] { fields.commit() }
         phase = .sending
         question = nil
@@ -1396,7 +1410,7 @@ public final class ComposeModel {
             guard !stopped else { return }
             if !found.isEmpty {
                 problems = found
-                phase = .editing
+                backToEditing()
                 return
             }
             let outcome: SendOutcome
@@ -1409,12 +1423,12 @@ public final class ComposeModel {
             switch outcome {
             case .refused(let found):
                 problems = found
-                phase = .editing
+                backToEditing()
             case .ask(let asked):
                 problems = []
                 question = asked
                 askedWhen = when
-                phase = .editing
+                backToEditing()
             case .handed:
                 problems = []
                 phase = .handed
@@ -1423,7 +1437,7 @@ public final class ComposeModel {
         } catch {
             guard !stopped else { return }
             problems = [Self.words(error)]
-            phase = .editing
+            backToEditing()
         }
     }
 
@@ -1517,7 +1531,7 @@ public final class ComposeModel {
             await close()
             return
         }
-        autosave?.cancel()
+        cancelAutosave()
         let draft = draftData()
         let asked: CloseQuestionData
         do {
@@ -1561,10 +1575,10 @@ public final class ComposeModel {
     /// window stays, with the reason, and the words are still here.
     public func close() async {
         guard phase == .editing else { return }
-        autosave?.cancel()
+        cancelAutosave()
         phase = .closing
         guard await letGo() else {
-            phase = .editing
+            backToEditing()
             closeFailed = true
             return
         }
@@ -1581,6 +1595,10 @@ public final class ComposeModel {
             try? await mail.closeComposer(draft: draftData())
             return true
         }
+        // An address still being typed becomes a chip now. Its field loses the
+        // cursor while the message closes and would do it in the middle of
+        // the save, which then would not hold everything.
+        for fields in [to, cc, bcc] { fields.commit() }
         // A draft called back from the server for this window, closed as it
         // opened, goes back for its hour. Rust says when there was nothing to
         // give back, and what to tell the writer when the server would not.
@@ -1632,7 +1650,7 @@ public final class ComposeModel {
     /// The writer chose to throw the message away.
     public func discard() async {
         guard phase == .editing || phase == .closing else { return }
-        autosave?.cancel()
+        cancelAutosave()
         phase = .closing
         try? await mail.discard(draft: draftData())
         savedDraftId = nil
@@ -1645,7 +1663,7 @@ public final class ComposeModel {
     /// message still being handed over is waited for, an untouched one
     /// saves nothing, and a save that fails answers false.
     public func flush() async -> Bool {
-        autosave?.cancel()
+        cancelAutosave()
         guard
             await Self.wait(while: { [self] in
                 phase == .sending || phase == .closing || sendQueued || !reading.isEmpty
@@ -1655,7 +1673,7 @@ public final class ComposeModel {
         // Nothing typed from here on would be in the draft.
         phase = .closing
         let kept = await letGo()
-        phase = kept ? .closed : .editing
+        if kept { phase = .closed } else { backToEditing() }
         return kept
     }
 
