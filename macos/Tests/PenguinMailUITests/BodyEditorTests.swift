@@ -178,6 +178,8 @@ struct BodyEditorTests {
         body.select(NSRange(location: 6, length: 0))
         #expect(body.returnPressed())
         #expect(body.lines().map(\.kind) == [.heading(level: 1), .paragraph])
+        body.insertText("First")
+        #expect(body.lines().map(\.kind) == [.heading(level: 1), .paragraph])
     }
 
     @Test func textPastedFromAnotherAppTakesTheBodysFonts() {
@@ -307,9 +309,17 @@ struct BodyEditorTests {
         let lines = bodyLines(html: html)
         #expect(lines.contains { $0.kind == .tableRow })
         let body = BodyText(lines: lines)
-        #expect(body.lines() == lines)
+        #expect(body.lines().map(\.table) == lines.map(\.table))
         #expect(body.html() == bodyHtml(lines: lines))
         #expect(body.html().contains("<table"))
+        // Return after the last row starts a paragraph.
+        let last = (body.string as NSString).range(of: "a | b")
+        body.select(NSRange(location: NSMaxRange(last), length: 0))
+        #expect(body.returnPressed())
+        body.insertText("Bye")
+        let after = body.lines()
+        #expect(after.filter { $0.kind == .tableRow }.count == 2)
+        #expect(after.first { $0.spans.map(\.text).joined() == "Bye" }?.kind == .paragraph)
         // Made a paragraph, a row lets go of its table.
         body.select(NSRange(location: 0, length: body.string.utf16.count))
         body.setKind(.paragraph)

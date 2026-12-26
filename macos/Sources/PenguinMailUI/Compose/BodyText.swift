@@ -158,11 +158,20 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
                         image: span.image.flatMap { images[$0] }))
             }
             if index < lines.count - 1 {
-                out.append(
-                    NSAttributedString(
-                        string: "\n",
-                        attributes: BodyStyle.line(
-                            kind: line.kind, quote: quote, align: line.align, table: line.table)))
+                var attributes = BodyStyle.line(
+                    kind: line.kind, quote: quote, align: line.align, table: line.table)
+                // Words typed on an empty line take after the character before
+                // them, so a heading or a row does not go on there.
+                let next = lines[index + 1]
+                if line.kind.endsAtReturn, next.kind == .paragraph,
+                    !line.spans.isEmpty, next.spans.allSatisfy({ $0.text.isEmpty })
+                {
+                    attributes = BodyStyle.line(
+                        kind: .paragraph, quote: Int(next.quote), align: next.align)
+                    attributes[.font] = BodyStyle.font(
+                        kind: .paragraph, bold: false, italic: false, code: false)
+                }
+                out.append(NSAttributedString(string: "\n", attributes: attributes))
             }
         }
         return out
@@ -211,14 +220,13 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
     }
 
     /// The table shape of the row between `start` and `end`. Words typed at
-    /// its start may carry none, so the whole row is searched.
+    /// its start may carry none, or the one of the row above, so the last
+    /// one counts.
     func table(from start: Int, to end: Int) -> BodyTable? {
         var found: BodyTable?
         storage.enumerateAttribute(BodyKey.table, in: NSRange(location: start, length: end - start)) {
-            value, _, stop in
-            guard let table = value as? BodyTable else { return }
-            found = table
-            stop.pointee = true
+            value, _, _ in
+            found = value as? BodyTable ?? found
         }
         return found
     }
@@ -833,7 +841,7 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
         let end = place(of: NSMaxRange(selection))
         guard lines.indices.contains(here.line), lines.indices.contains(end.line) else { return false }
         let line = lines[here.line]
-        guard line.kind.isItem || line.kind.isHeading else { return false }
+        guard line.kind.isItem || line.kind.endsAtReturn else { return false }
         let ends = (here, here)
         if selection.length == 0, line.kind.isItem, line.spans.allSatisfy({ $0.text.isEmpty }) {
             lines[here.line].kind = .paragraph
@@ -846,7 +854,7 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
         lines.removeSubrange(here.line + 1..<end.line + 1)
         var next = line
         next.spans = after
-        if line.kind.isHeading { next.kind = .paragraph }
+        if line.kind.endsAtReturn { next.kind = .paragraph }
         lines.insert(next, at: here.line + 1)
         redraw(lines, keeping: ends, caret: Place(line: here.line + 1, offset: 0))
         return true
@@ -931,4 +939,7 @@ extension BodyKind {
         if case .heading = self { return true }
         return false
     }
+
+    /// Whether Return after such a line starts a paragraph.
+    var endsAtReturn: Bool { isHeading || self == .tableRow }
 }
