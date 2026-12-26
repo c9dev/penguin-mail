@@ -156,7 +156,7 @@ mac_has = [
 ]
 
 [files."app/src/ui/calendar/editor.rs"]
-why = "mac_has: the event editor sheet draws every row from client::calendar::editor and files.rs, Meet and Teams, out of office, attachments with upload progress, Grant Access and sharing, repeat and reminders included (Calendar/EventEditorSheet.swift, EditorFiles.swift, EditorGuests.swift, EditorReminders.swift, RepeatSheet.swift); linux_only: the refusal of a non-local GIO file has no case behind an NSOpenPanel, which hands only local files; missing: the search in the list of time zones, a follow-up in docs/macos-native.md."
+why = "mac_has: the event editor sheet draws every row from client::calendar::editor and files.rs, Meet and Teams, out of office, attachments with upload progress, Grant Access and sharing, repeat and reminders included (Calendar/EventEditorSheet.swift, EditorFiles.swift, EditorGuests.swift, EditorReminders.swift, RepeatSheet.swift); linux_only: the refusal of a non-local GIO file has no case behind an NSOpenPanel, which hands only local files; missing: the time zone list searches, and does not say when nothing matches."
 mac_has = [
     "Attach File",
     "Uploading {file}",

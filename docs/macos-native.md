@@ -496,13 +496,13 @@ the system's own way of doing each.
 ## Follow-ups
 
 Parity means what works in the GTK app on macOS today. A GTK feature that
-arrives before its Mac side goes here, with what it costs, and its words go in
-`macos/parity.toml` as `missing`. Missing now:
+arrives before its Mac side goes here, with what it costs, and its words go
+in `macos/parity.toml` as `missing`.
 
-- The search in long lists: the folders and labels of a rule and of Run Rule
-  Now, and the calendar's time zones. The Mac shows them as plain menus, where
-  typing finds a name only by its start. The matching is in the GTK app and
-  moves to `client` first.
+- **Search in long lists** (small). The folder lists of a rule and of Run
+  Rule Now have no search on the Mac, and the time zone list does not take
+  the first match on Return or say when nothing matches. `ZonePicker.swift`
+  is the shape to share.
 
 `mac-parity.py` compares words, so it cannot see a feature that shares its
 words with the GTK app and behaves differently: the agenda grew once and
