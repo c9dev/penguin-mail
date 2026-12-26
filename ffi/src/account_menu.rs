@@ -299,11 +299,11 @@ impl PenguinMail {
                 }
                 let email = found.email.clone();
                 match owned.core.remove_account(found).await {
-                    Ok(()) => {
+                    Ok(removed) => {
                         owned.accounts_changed();
                         owned.listener.changed(crate::events::EngineEvent::AccountsChanged);
                         RemoveAnswer::Removed {
-                            line: fill(&gettext("Removed {account}"), &[("account", &email)]),
+                            line: removed.line(&email),
                         }
                     }
                     Err(err) => RemoveAnswer::Failed {
