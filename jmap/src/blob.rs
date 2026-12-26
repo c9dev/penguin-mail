@@ -201,8 +201,8 @@ impl JmapClient {
             kind: "mime".into(),
             detail: "the type is not a valid header value".into(),
         })?;
-        let request = self
-            .http()
+        let http = self.client_to_send(bytes.len())?;
+        let request = http
             .post(url)
             .header(CONTENT_TYPE, mime)
             .timeout(BLOB_TIMEOUT)
@@ -217,10 +217,11 @@ impl JmapClient {
                 let copy = request
                     .try_clone()
                     .ok_or_else(|| JmapError::Network("the upload cannot be sent again".into()));
+                let http = &http;
                 async move {
                     let mut copy = copy?;
                     copy.headers_mut().insert(AUTHORIZATION, header);
-                    self.http().execute(copy).await.map_err(network)
+                    http.execute(copy).await.map_err(network)
                 }
             })
             .await?;

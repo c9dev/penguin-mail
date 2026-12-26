@@ -331,11 +331,35 @@ impl TokenResponse {
 
 /// The client every Google call goes through. A small call gives up when
 /// the connection takes 15 seconds or the whole call 30. One that carries a
-/// message or a file sets a limit of its own on the request.
+/// message or a file sets a limit of its own on the request. A ping while a
+/// call waits drops a connection that died during a suspend, so the next
+/// call opens a new one rather than timing out on the dead one.
 pub(crate) fn http_client() -> reqwest::Client {
+    without_pings()
+        .http2_keep_alive_interval(Duration::from_secs(15))
+        .http2_keep_alive_timeout(Duration::from_secs(15))
+        .build()
+        .expect("the TLS backend initializes")
+}
+
+fn without_pings() -> reqwest::ClientBuilder {
     reqwest::Client::builder()
         .connect_timeout(Duration::from_secs(15))
         .timeout(Duration::from_secs(30))
+}
+
+/// Larger bodies than this go out on a connection of their own, without
+/// pings. On a slow uplink a ping waits behind the body's bytes, and its late
+/// answer would end an upload that is getting through.
+const LARGE_BODY: usize = 256 * 1024;
+
+/// The client for a call that sends `bytes`: `usual`, or a new one when
+/// they are many.
+pub(crate) fn client_to_send(usual: &reqwest::Client, bytes: usize) -> reqwest::Client {
+    if bytes <= LARGE_BODY {
+        return usual.clone();
+    }
+    without_pings()
         .build()
         .expect("the TLS backend initializes")
 }
