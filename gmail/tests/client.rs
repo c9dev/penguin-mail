@@ -1404,3 +1404,67 @@ async fn a_membership_in_a_group_just_made_is_tried_again_after_a_404() {
         Err(GmailError::NotFound)
     ));
 }
+
+/// Answers every request with `answer` and counts the connections made.
+async fn counting_server(answer: &'static str) -> (String, Arc<std::sync::atomic::AtomicUsize>) {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let made = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let count = Arc::clone(&made);
+    tokio::spawn(async move {
+        while let Ok((mut socket, _)) = listener.accept().await {
+            count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            tokio::spawn(async move {
+                let mut held = Vec::new();
+                loop {
+                    let whole = held
+                        .windows(4)
+                        .position(|w| w == b"\r\n\r\n")
+                        .map(|end| {
+                            let head = String::from_utf8_lossy(&held[..end]).to_lowercase();
+                            let body = head
+                                .lines()
+                                .find_map(|l| l.strip_prefix("content-length: ")?.parse().ok())
+                                .unwrap_or(0);
+                            end + 4 + body
+                        })
+                        .filter(|whole| held.len() >= *whole);
+                    if let Some(whole) = whole {
+                        held.drain(..whole);
+                        let reply = format!(
+                            "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\n\r\n{answer}",
+                            answer.len()
+                        );
+                        if socket.write_all(reply.as_bytes()).await.is_err() {
+                            return;
+                        }
+                    } else if !matches!(socket.read_buf(&mut held).await, Ok(1..)) {
+                        return;
+                    }
+                }
+            });
+        }
+    });
+    (base, made)
+}
+
+/// A ping beside a large message on a slow uplink would end the upload, so
+/// the message leaves on a connection that sends none.
+#[tokio::test]
+async fn a_large_message_goes_out_on_a_connection_of_its_own() {
+    let (base, made) = counting_server(
+        r#"{"access_token": "at-1", "expires_in": 3600, "id": "m", "threadId": "t"}"#,
+    )
+    .await;
+    let made = || made.load(std::sync::atomic::Ordering::SeqCst);
+    let oauth = OAuthClient::new("cid", "secret")
+        .with_endpoints(format!("{base}/auth"), format!("{base}/token"));
+    let client = GmailClient::new(oauth, "rt".into()).with_base_url(base);
+
+    client.send(b"small", None).await.unwrap();
+    client.send(b"small", None).await.unwrap();
+    assert_eq!(made(), 1, "small messages share a connection");
+
+    client.send(&vec![b'a'; 300 * 1024], None).await.unwrap();
+    assert_eq!(made(), 2, "the large one got its own");
+}

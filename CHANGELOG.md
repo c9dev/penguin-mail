@@ -51,6 +51,9 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - The text a mail link on a web page puts in a new message is plain text. It could format the message, or load a picture from the web.
 - Leaving a mailing list with one click sends nothing to a device on your own network, whatever address the sender gives.
 - Remote images in a message that arrived encrypted wait until you press Load Images, also when images always load for other mail.
+- A Fastmail or other JMAP account no longer stops syncing after the computer wakes from sleep, which left its messages on “Loading…”.
+- Mail syncs again soon after the computer wakes from sleep, instead of staying stuck on a connection the server dropped.
+- On a slow connection, a file you put in Google Drive is no longer given up after 30 seconds.
 
 ## 1.1.4 (2026-12-24)
 
