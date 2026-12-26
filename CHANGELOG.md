@@ -56,6 +56,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - A Fastmail or other JMAP account no longer stops syncing after the computer wakes from sleep, which left its messages on “Loading…”.
 - Mail syncs again soon after the computer wakes from sleep, instead of staying stuck on a connection the server dropped.
 - On a slow connection, a file you put in Google Drive is no longer given up after 30 seconds.
+- A reply to a message with a table that has no header row and no border keeps a space between the cells. Their words ran together before.
 
 ## 1.1.4 (2026-12-24)
 

@@ -439,6 +439,9 @@ impl Text {
             // A paragraph stands apart from what comes before and after
             // it, the way its margins set it apart in a browser.
             "p" => self.end_line(2),
+            // The cells of a row share its line, and only their borders or
+            // padding set them apart in a browser.
+            "td" | "th" => self.space = true,
             "pre" => {
                 self.end_line(1);
                 self.pre = match tag.closing {
@@ -647,6 +650,22 @@ mod tests {
         );
         assert_eq!(html_to_text("<p>One</p><p>Two</p>"), "One\n\nTwo");
         assert_eq!(html_to_text("plain"), "plain");
+    }
+
+    #[test]
+    fn the_cells_of_a_row_stay_apart() {
+        assert_eq!(
+            html_to_text(
+                "<p>Plan</p><table><tr><td>Mon</td><td>12</td><td><b>soup</b></td></tr>\
+                 <tr><th>Tue<th>7<th></th><td>fish</td></tr></table><p>Rui</p>"
+            ),
+            "Plan\n\nMon 12 soup\nTue 7 fish\n\nRui"
+        );
+        // A cell that holds blocks still has its lines to itself.
+        assert_eq!(
+            html_to_text("<table><tr><td><div>Ann</div></td><td><p>Lee</p></td></tr></table>"),
+            "Ann\n\nLee"
+        );
     }
 
     #[test]
