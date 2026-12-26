@@ -402,6 +402,10 @@ async fn run_account(
     // every poll and poke, and with it the connection. Gmail's never ends.
     let mail = &sync.services().mail;
     let (ended, mut watched) = mpsc::channel(1);
+    // Full from the start, so the first watch waits for the first look that
+    // works. Before that the account may be offline or its password refused.
+    let _ = ended.try_send(());
+    let mut watching = false;
     let turns = async {
         loop {
             if !network.load(Ordering::SeqCst) {
@@ -428,6 +432,10 @@ async fn run_account(
             {
                 Ok(more_background) => {
                     failures = 0;
+                    if !watching {
+                        watching = true;
+                        let _ = watched.try_recv();
+                    }
                     if reported != Some(AccountState::Ok) {
                         reported = Some(AccountState::Ok);
                         report(&sync, AccountState::Ok).await;
@@ -452,6 +460,8 @@ async fn run_account(
                             // Somebody asked for a refresh, which still wants
                             // history before the next page.
                             _ = poke.notified() => next_poll = Instant::now(),
+                            // So does mail that arrives while history loads.
+                            Some(()) = watched.recv() => next_poll = Instant::now(),
                         }
                         continue;
                     }

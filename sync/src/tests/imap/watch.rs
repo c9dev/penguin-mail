@@ -464,6 +464,54 @@ fn a_poke_leaves_the_idle_waiting() {
     });
 }
 
+/// Offline, the account starts no watch: not at launch, and not when the
+/// one it had ends.
+#[test]
+fn an_offline_account_starts_no_watch() {
+    on_worker_stack(async move {
+        let dir = tempfile::tempdir().unwrap();
+        let db = Db::open(&dir.path().join("mail.db")).unwrap();
+        db.write(|c| accounts::insert_account(c, "me@example.com", 0))
+            .await
+            .unwrap();
+        let config = EngineConfig {
+            poll_interval: Duration::from_secs(60 * 60),
+            ..EngineConfig::default()
+        };
+        let (engine, events) = SyncEngine::new(db.clone(), config);
+        let imap = Arc::new(FakeImap::new());
+        let offline = |e: &ChangeEvent| {
+            matches!(
+                e,
+                ChangeEvent::AccountStateChanged {
+                    state: AccountState::Offline,
+                    ..
+                }
+            )
+        };
+        engine.set_network(false);
+        engine.start_account(
+            1,
+            AccountServices::fake_imap(Arc::clone(&imap), Arc::new(FakeSmtp::default())),
+        );
+        wait_for(&events, offline).await;
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        assert_eq!(imap.calls_to("idle"), 0, "launched offline");
+
+        engine.set_network(true);
+        idling(&imap, 1).await;
+        engine.set_network(false);
+        wait_for(&events, offline).await;
+        imap.deliver_flagged("INBOX", &message("a", "Kites", ""), &[], days_ago(0));
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        assert_eq!(imap.calls_to("idle"), 1, "the watch ended while offline");
+
+        engine.set_network(true);
+        idling(&imap, 2).await;
+        engine.shutdown();
+    });
+}
+
 /// A resume from suspend drops the account's IMAP connections. The reset
 /// once stopped at the client enum, which had no forward for it, so every
 /// resume and every refresh of an offline account did nothing (#306).
