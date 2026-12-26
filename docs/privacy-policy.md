@@ -87,9 +87,9 @@ desktop's keyring, as described below.
 - Your mail is downloaded from Google straight to your computer and kept in
   a local database in your user folder: the last 30 days of mail plus
   everything in your inbox.
-- Penguin Mail has no server of its own. No data is sent to Pivotd or to any
-  third party, and Penguin Mail contains no analytics, tracking or
-  advertising.
+- Penguin Mail has no server of its own. No data is sent to Pivotd.
+  Others get only what this section describes, and Penguin Mail contains no
+  analytics, tracking or advertising.
 - Penguin Mail connects to Google's Gmail, People, Calendar and Drive APIs,
   to Microsoft Graph and Microsoft's sign-in service for a Microsoft
   account, and to
@@ -103,8 +103,9 @@ desktop's keyring, as described below.
 - When a message passed the sender checks, Penguin Mail looks up the logo of
   the sender's domain. It asks your DNS servers for the logo's address, then
   gets the logo from the server the domain names, which sees your IP
-  address. It keeps a logo for a week. You can turn this off with Show
-  Sender Logos in Preferences.
+  address. It asks again after a week. A sender who uses a separate domain
+  for each person can tell that their mail arrived. You can turn this off
+  with Show Sender Logos in Preferences.
 - When you add an account from a provider other than Google or Microsoft, Penguin Mail
   looks for its mail servers using the part of your address after the @,
   never the whole address. For a provider it knows, such as Fastmail or
@@ -212,8 +213,9 @@ desktop's keyring, as described below.
   letter and domain, and it never logs message text or sign-in tokens.
 - **Reading mail safely.** Messages are displayed with JavaScript turned off
   and in a sandbox. Remote content is blocked twice, by a content filter and
-  by the page's own security policy, so senders cannot track when you open
-  a message unless you allow images for it.
+  by the page's own security policy, so nothing in a message tells its
+  sender when you open it unless you allow images for it. Sender logos,
+  described above, are looked up apart from the message.
 - **Encryption and signatures.** OpenPGP and S/MIME are handled by your own
   GnuPG installation. Penguin Mail never holds your private keys or asks
   for their passphrases.
