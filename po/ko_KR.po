@@ -16531,7 +16531,9 @@ msgstr "GitHub에 연결할 수 없습니다. 연결 상태를 확인하고 다�
 
 #: client/src/update/mac_install.rs:305
 msgid "Could not save the update. Check that your disk has room and try again."
-msgstr "업데이트를 저장할 수 없습니다. 디스크 공간이 충분한지 확인하고 다시 시도하세요."
+msgstr ""
+"업데이트를 저장할 수 없습니다. 디스크 공간이 충분한지 확인하고 다시 시도하세"
+"요."
 
 #: client/src/update/mac_install.rs:364
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
@@ -16614,7 +16616,9 @@ msgstr "미리보기가 종료되었습니다"
 msgid ""
 "The preview has ended: this app is now Penguin Mail. Download version "
 "{version} from the release page. Your mail and settings stay."
-msgstr "미리보기가 종료되어 이 앱은 이제 Penguin Mail입니다. 릴리스 페이지에서 {version} 버전을 다운로드하세요. 메일과 설정은 그대로 유지됩니다."
+msgstr ""
+"미리보기가 종료되어 이 앱은 이제 Penguin Mail입니다. 릴리스 페이지에서 "
+"{version} 버전을 다운로드하세요. 메일과 설정은 그대로 유지됩니다."
 
 #: client/src/update/signature.rs:19
 msgid "This release has no signature, so Penguin Mail will not install it."
@@ -16996,63 +17000,63 @@ msgstr "환경설정에서 관리"
 msgid "Go"
 msgstr "이동"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:179
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:190
 msgid "Bcc Address Field"
 msgstr "숨은참조 주소란"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:182
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:184
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:185
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:193
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:195
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:196
 msgid "Header Fields"
 msgstr "머리글 항목"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:190
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:201
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
 msgid "Bold"
 msgstr "굵게"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:191
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:202
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:22
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
 msgid "Italic"
 msgstr "기울임꼴"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:223
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:226
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:227
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:234
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:237
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:238
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:37
 msgid "Bulleted List"
 msgstr "글머리 기호 목록"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:231
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:234
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:235
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:242
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:245
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:246
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:38
 msgid "Numbered List"
 msgstr "번호 매기기 목록"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:243
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:254
 msgid "To:"
 msgstr "받는 사람:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:256
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:267
 msgid "Cc:"
 msgstr "참조:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:260
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:271
 msgid "Bcc:"
 msgstr "숨은참조:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:264
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:275
 msgid "Subject:"
 msgstr "제목:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:269
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:280
 msgid "From:"
 msgstr "보낸 사람:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:351
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:362
 msgid "Remove Link"
 msgstr "링크 제거"
 
@@ -17138,7 +17142,9 @@ msgstr "시스템 설정 열기"
 msgid ""
 "macOS waits for you to allow Penguin Mail under Login Items in System "
 "Settings"
-msgstr "시스템 설정의 로그인 항목에서 Penguin Mail을 허용해 주세요. macOS가 기다리고 있습니다"
+msgstr ""
+"시스템 설정의 로그인 항목에서 Penguin Mail을 허용해 주세요. macOS가 기다리고 "
+"있습니다"
 
 #: sync/src/account/outbox.rs:111
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."

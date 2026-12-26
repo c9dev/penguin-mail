@@ -16882,7 +16882,9 @@ msgstr "GitHub'a erişilemedi. Bağlantınızı kontrol edip tekrar deneyin."
 
 #: client/src/update/mac_install.rs:305
 msgid "Could not save the update. Check that your disk has room and try again."
-msgstr "Güncelleme kaydedilemedi. Diskinizde yer olduğunu kontrol edip yeniden deneyin."
+msgstr ""
+"Güncelleme kaydedilemedi. Diskinizde yer olduğunu kontrol edip yeniden "
+"deneyin."
 
 #: client/src/update/mac_install.rs:364
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
@@ -16965,7 +16967,9 @@ msgstr "Önizleme sona erdi"
 msgid ""
 "The preview has ended: this app is now Penguin Mail. Download version "
 "{version} from the release page. Your mail and settings stay."
-msgstr "Önizleme sona erdi: bu uygulama artık Penguin Mail. {version} sürümünü sürüm sayfasından indirin. Postalarınız ve ayarlarınız kalır."
+msgstr ""
+"Önizleme sona erdi: bu uygulama artık Penguin Mail. {version} sürümünü sürüm "
+"sayfasından indirin. Postalarınız ve ayarlarınız kalır."
 
 #: client/src/update/signature.rs:19
 msgid "This release has no signature, so Penguin Mail will not install it."
@@ -17358,63 +17362,63 @@ msgstr "Tercihler’de Yönet"
 msgid "Go"
 msgstr "Git"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:179
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:190
 msgid "Bcc Address Field"
 msgstr "Gizli Adres Alanı"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:182
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:184
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:185
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:193
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:195
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:196
 msgid "Header Fields"
 msgstr "Üst Bilgi Alanları"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:190
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:201
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
 msgid "Bold"
 msgstr "Kalın"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:191
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:202
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:22
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
 msgid "Italic"
 msgstr "İtalik"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:223
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:226
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:227
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:234
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:237
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:238
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:37
 msgid "Bulleted List"
 msgstr "Madde İşaretli Liste"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:231
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:234
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:235
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:242
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:245
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:246
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:38
 msgid "Numbered List"
 msgstr "Numaralı Liste"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:243
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:254
 msgid "To:"
 msgstr "Kime:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:256
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:267
 msgid "Cc:"
 msgstr "Bilgi:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:260
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:271
 msgid "Bcc:"
 msgstr "Gizli:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:264
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:275
 msgid "Subject:"
 msgstr "Konu:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:269
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:280
 msgid "From:"
 msgstr "Gönderen:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:351
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:362
 msgid "Remove Link"
 msgstr "Bağlantıyı Kaldır"
 
@@ -17500,7 +17504,9 @@ msgstr "Sistem Ayarları’nı Aç"
 msgid ""
 "macOS waits for you to allow Penguin Mail under Login Items in System "
 "Settings"
-msgstr "macOS, Sistem Ayarları’ndaki Giriş Öğeleri’nde Penguin Mail’e izin vermenizi bekliyor"
+msgstr ""
+"macOS, Sistem Ayarları’ndaki Giriş Öğeleri’nde Penguin Mail’e izin vermenizi "
+"bekliyor"
 
 #: sync/src/account/outbox.rs:111
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."

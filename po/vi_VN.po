@@ -16572,7 +16572,8 @@ msgstr "Không thể kết nối GitHub. Kiểm tra kết nối rồi thử lạ
 
 #: client/src/update/mac_install.rs:305
 msgid "Could not save the update. Check that your disk has room and try again."
-msgstr "Không thể lưu bản cập nhật. Hãy kiểm tra ổ đĩa còn chỗ trống rồi thử lại."
+msgstr ""
+"Không thể lưu bản cập nhật. Hãy kiểm tra ổ đĩa còn chỗ trống rồi thử lại."
 
 #: client/src/update/mac_install.rs:364
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
@@ -16655,7 +16656,9 @@ msgstr "Bản xem trước đã kết thúc"
 msgid ""
 "The preview has ended: this app is now Penguin Mail. Download version "
 "{version} from the release page. Your mail and settings stay."
-msgstr "Bản xem trước đã kết thúc: ứng dụng này giờ là Penguin Mail. Hãy tải phiên bản {version} từ trang phát hành. Thư và cài đặt của bạn vẫn còn nguyên."
+msgstr ""
+"Bản xem trước đã kết thúc: ứng dụng này giờ là Penguin Mail. Hãy tải phiên "
+"bản {version} từ trang phát hành. Thư và cài đặt của bạn vẫn còn nguyên."
 
 #: client/src/update/signature.rs:19
 msgid "This release has no signature, so Penguin Mail will not install it."
@@ -17038,63 +17041,63 @@ msgstr "Quản lý trong Tùy chọn"
 msgid "Go"
 msgstr "Đi"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:179
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:190
 msgid "Bcc Address Field"
 msgstr "Ô địa chỉ Bcc"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:182
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:184
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:185
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:193
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:195
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:196
 msgid "Header Fields"
 msgstr "Các ô tiêu đề thư"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:190
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:201
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
 msgid "Bold"
 msgstr "Đậm"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:191
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:202
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:22
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
 msgid "Italic"
 msgstr "Nghiêng"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:223
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:226
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:227
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:234
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:237
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:238
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:37
 msgid "Bulleted List"
 msgstr "Danh sách dấu đầu dòng"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:231
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:234
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:235
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:242
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:245
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:246
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:38
 msgid "Numbered List"
 msgstr "Danh sách đánh số"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:243
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:254
 msgid "To:"
 msgstr "Đến:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:256
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:267
 msgid "Cc:"
 msgstr "Cc:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:260
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:271
 msgid "Bcc:"
 msgstr "Bcc:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:264
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:275
 msgid "Subject:"
 msgstr "Tiêu đề:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:269
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:280
 msgid "From:"
 msgstr "Từ:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:351
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:362
 msgid "Remove Link"
 msgstr "Xóa liên kết"
 
@@ -17180,7 +17183,9 @@ msgstr "Mở Cài đặt hệ thống"
 msgid ""
 "macOS waits for you to allow Penguin Mail under Login Items in System "
 "Settings"
-msgstr "macOS đang chờ bạn cho phép Penguin Mail trong Mục đăng nhập ở Cài đặt hệ thống"
+msgstr ""
+"macOS đang chờ bạn cho phép Penguin Mail trong Mục đăng nhập ở Cài đặt hệ "
+"thống"
 
 #: sync/src/account/outbox.rs:111
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."

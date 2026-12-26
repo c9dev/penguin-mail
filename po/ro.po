@@ -17229,7 +17229,9 @@ msgstr ""
 
 #: client/src/update/mac_install.rs:305
 msgid "Could not save the update. Check that your disk has room and try again."
-msgstr "Actualizarea nu a putut fi salvată. Verifică dacă există spațiu pe disc și încearcă din nou."
+msgstr ""
+"Actualizarea nu a putut fi salvată. Verifică dacă există spațiu pe disc și "
+"încearcă din nou."
 
 #: client/src/update/mac_install.rs:364
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
@@ -17312,7 +17314,10 @@ msgstr "Versiunea de previzualizare s-a încheiat"
 msgid ""
 "The preview has ended: this app is now Penguin Mail. Download version "
 "{version} from the release page. Your mail and settings stay."
-msgstr "Versiunea de previzualizare s-a încheiat: această aplicație este acum Penguin Mail. Descarcă versiunea {version} de pe pagina versiunii. Mesajele și preferințele tale rămân."
+msgstr ""
+"Versiunea de previzualizare s-a încheiat: această aplicație este acum "
+"Penguin Mail. Descarcă versiunea {version} de pe pagina versiunii. Mesajele "
+"și preferințele tale rămân."
 
 #: client/src/update/signature.rs:19
 msgid "This release has no signature, so Penguin Mail will not install it."
@@ -17715,63 +17720,63 @@ msgstr "Gestionează în Preferințe"
 msgid "Go"
 msgstr "Mergi"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:179
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:190
 msgid "Bcc Address Field"
 msgstr "Câmpul de adresă Bcc"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:182
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:184
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:185
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:193
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:195
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:196
 msgid "Header Fields"
 msgstr "Câmpurile antetului"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:190
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:201
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
 msgid "Bold"
 msgstr "Aldin"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:191
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:202
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:22
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
 msgid "Italic"
 msgstr "Cursiv"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:223
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:226
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:227
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:234
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:237
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:238
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:37
 msgid "Bulleted List"
 msgstr "Listă cu marcatori"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:231
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:234
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:235
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:242
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:245
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:246
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:38
 msgid "Numbered List"
 msgstr "Listă numerotată"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:243
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:254
 msgid "To:"
 msgstr "Către:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:256
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:267
 msgid "Cc:"
 msgstr "Cc:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:260
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:271
 msgid "Bcc:"
 msgstr "Bcc:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:264
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:275
 msgid "Subject:"
 msgstr "Subiect:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:269
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:280
 msgid "From:"
 msgstr "De la:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:351
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:362
 msgid "Remove Link"
 msgstr "Elimină linkul"
 
@@ -17857,7 +17862,9 @@ msgstr "Deschide Configurări sistem"
 msgid ""
 "macOS waits for you to allow Penguin Mail under Login Items in System "
 "Settings"
-msgstr "macOS așteaptă să permiți Penguin Mail la Articole de login, în Configurări sistem"
+msgstr ""
+"macOS așteaptă să permiți Penguin Mail la Articole de login, în Configurări "
+"sistem"
 
 #: sync/src/account/outbox.rs:111
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."
