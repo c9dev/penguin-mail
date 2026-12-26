@@ -1473,6 +1473,9 @@ public final class ComposeModel {
     public func stayAndFix() async {
         guard let asked = question else { return }
         question = nil
+        // No autosave runs while the question is open, and one that came
+        // due then set no other.
+        if edits > savedEdits, !stopped { scheduleAutosave() }
         if asked.kind == .missingFile { await attachFromPanel() }
     }
 
