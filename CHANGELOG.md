@@ -44,6 +44,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - A Send Later message whose draft could not be opened still goes out at its hour.
 - Edit Draft brings the open message forward after it was saved, instead of opening a second window on the same draft.
 - Quitting waits for a message that is on its way, also when you log out during its Undo time, and a message that cannot be sent then is kept in Drafts.
+- A file attached under a hidden name, such as `.profile`, is saved as `_.profile`, so you see it in the folder and no program picks it up by itself.
 
 ## 1.1.4 (2026-12-24)
 
