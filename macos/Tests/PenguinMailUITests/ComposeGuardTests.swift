@@ -8,6 +8,13 @@ import Testing
 @testable import PenguinMailModel
 @testable import PenguinMailUI
 
+/// A window whose fields have the cursor as they do in the one in front, while
+/// the person's own app stays in front.
+final class FrontWindow: NSWindow {
+    override var isKeyWindow: Bool { true }
+    override var isMainWindow: Bool { true }
+}
+
 /// When the message takes changes, and that no word typed at a bad moment is
 /// lost: while it is sent, while the server holds it, under the preview, and
 /// while Rust makes the body over.
@@ -28,7 +35,7 @@ struct ComposeGuardTests {
 
     /// The composer in a window, and the body's text view in it.
     func shown(_ model: ComposeModel) async throws -> (NSWindow, BodyTextView) {
-        let window = NSWindow(
+        let window = FrontWindow(
             contentRect: NSRect(x: 0, y: 0, width: 700, height: 500), styleMask: [.titled],
             backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
@@ -139,7 +146,32 @@ struct ComposeGuardTests {
     }
 
     /// Closing takes the cursor out of the To field, which then turns what
-    /// was typed into a chip, in the middle of the save.
+    /// was typed into a chip. When that falls into the middle of the save,
+    /// the save must not look as if it had missed something.
+    @Test func anAddressCommittedDuringTheSaveRefusesNoQuit() async throws {
+        let mail = try demo()
+        defer { mail.close() }
+        for closing in [false, true] {
+            let model = ComposeModel(mail: mail, draft: try await mail.blank(account: nil))
+            defer { model.stop() }
+            model.autosaveDelay = .seconds(600)
+            var closed = false
+            model.closeWindow = { closed = true }
+            model.to.typing = "ada@example.com"
+            var saved: [[String]] = []
+            model.saver = { draft in
+                saved.append(draft.to)
+                // What the field does as the cursor leaves it.
+                model.to.commit()
+                return SavedDraftData(draftId: "kept", unscheduled: nil)
+            }
+            if closing { await model.close() } else { #expect(await model.flush()) }
+            #expect(model.isFinished && closed == closing && !model.closeFailed)
+            #expect(saved == [["ada@example.com"]])
+        }
+    }
+
+    /// The same in a window, whose field does it by itself.
     @Test func quittingWithAnAddressStillInItsFieldKeepsIt() async throws {
         let mail = try demo()
         defer { mail.close() }
@@ -160,14 +192,18 @@ struct ComposeGuardTests {
         }
         #expect(model.to.typing == "ada@example.com", "typed, and Return not pressed")
         var saved: [[String]] = []
+        var chips: [Int] = []
         model.saver = { draft in
             saved.append(draft.to)
             // Long enough for the field to lose the cursor meanwhile.
+            chips.append(model.to.chips.count)
             try await Task.sleep(for: .milliseconds(400))
+            chips.append(model.to.chips.count)
             return SavedDraftData(draftId: "kept", unscheduled: nil)
         }
         #expect(await model.flush(), "nothing was lost, so the app may quit")
         #expect(saved == [["ada@example.com"]])
+        #expect(chips == [1, 1], "a chip before the save, and nothing changed during it")
     }
 
     @Test func aSaveThatFailedOnQuitIsTriedAgain() async throws {
