@@ -371,9 +371,9 @@ impl MainWindow {
                 ));
             };
             // A thread of its own with a time limit, not GIO's pool: a
-            // format GDK hands to glycin can wait there for good, and one
-            // that never decodes goes to the desktop instead.
-            let texture = if picture {
+            // format handed to glycin can wait there for good. One that is
+            // too large, or never decodes, goes to the desktop instead.
+            let texture = if picture && crate::ui::texture::small_enough(&bytes) {
                 crate::ui::texture::off_thread(crate::ui::texture::WAIT, move || {
                     gdk::Texture::from_bytes(&bytes).ok()
                 })

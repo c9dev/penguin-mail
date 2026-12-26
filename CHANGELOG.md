@@ -18,6 +18,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- Quick Look no longer decodes a picture of more than 32 million pixels, which a file of a few hundred kilobytes can claim to be and which took hundreds of megabytes of memory. Your desktop's own viewer opens it instead.
 - Folders in the sidebar have the same height as the other rows again. Each was 10 pixels taller, with or without subfolders.
 - Typing in the Move to or Labels menu and pressing Enter at once takes the folder or label you typed. The menu took the one at the top of the list if Enter came before it had caught up, so mail could end up in the wrong folder.
 - On Windows, a right-click on selected words in a message opens a menu with Copy. Nothing opened before.

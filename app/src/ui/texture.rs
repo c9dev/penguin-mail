@@ -51,6 +51,16 @@ pub fn declared_size(bytes: &[u8]) -> Option<(u32, u32)> {
     None
 }
 
+/// Whether `bytes` are safe to hand to a decoder. A picture GDK decodes in
+/// this process has no memory limit of its own, so it must say it is small
+/// enough, and one whose header cannot be read is refused. Every other
+/// format passes: GDK hands those to gdk-pixbuf.
+pub fn small_enough(bytes: &[u8]) -> bool {
+    !decoded_in_process(bytes)
+        || declared_size(bytes)
+            .is_some_and(|(width, height)| mailrs_client::photos::readable(width, height, 0))
+}
+
 /// The sides in a JPEG's frame header, the first SOF segment before the
 /// scan starts.
 fn jpeg_size(bytes: &[u8]) -> Option<(u32, u32)> {
@@ -206,6 +216,21 @@ mod tests {
         for broken in [PNG, JPEG, TIFF_LITTLE, GIF, b"".as_slice()] {
             assert_eq!(declared_size(broken), None, "{broken:?}");
         }
+    }
+
+    #[test]
+    fn a_picture_that_says_it_is_huge_is_not_decoded() {
+        let png = |width: u32, height: u32| {
+            let mut bytes = PNG.to_vec();
+            bytes.extend_from_slice(&width.to_be_bytes());
+            bytes.extend_from_slice(&height.to_be_bytes());
+            bytes
+        };
+        assert!(small_enough(&png(4000, 3000)));
+        assert!(!small_enough(&png(12_000, 12_000)));
+        // A header nobody can read is refused, and glycin's formats are not.
+        assert!(!small_enough(PNG));
+        assert!(small_enough(GIF));
     }
 
     #[test]
