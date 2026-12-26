@@ -180,6 +180,11 @@ struct BodyEditorTests {
         #expect(body.lines().map(\.kind) == [.heading(level: 1), .paragraph])
         body.insertText("First")
         #expect(body.lines().map(\.kind) == [.heading(level: 1), .paragraph])
+        // Before its words, Return makes room above and the heading stays one.
+        body.select(NSRange(location: 0, length: 0))
+        #expect(body.returnPressed())
+        #expect(body.lines().map(\.kind) == [.paragraph, .heading(level: 1), .paragraph])
+        #expect(body.string == "\nAgenda\nFirst")
     }
 
     @Test func textPastedFromAnotherAppTakesTheBodysFonts() {
@@ -320,6 +325,11 @@ struct BodyEditorTests {
         let after = body.lines()
         #expect(after.filter { $0.kind == .tableRow }.count == 2)
         #expect(after.first { $0.spans.map(\.text).joined() == "Bye" }?.kind == .paragraph)
+        // At the start of the first row it makes room above the table.
+        body.select(NSRange(location: (body.string as NSString).range(of: "Day").location, length: 0))
+        #expect(body.returnPressed())
+        #expect(body.lines().filter { $0.table?.header == true }.count == 1)
+        #expect(body.lines().filter { $0.kind == .tableRow }.count == 2)
         // Made a paragraph, a row lets go of its table.
         body.select(NSRange(location: 0, length: body.string.utf16.count))
         body.setKind(.paragraph)

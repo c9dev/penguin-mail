@@ -854,7 +854,14 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
         lines.removeSubrange(here.line + 1..<end.line + 1)
         var next = line
         next.spans = after
-        if line.kind.endsAtReturn { next.kind = .paragraph }
+        if line.kind.endsAtReturn {
+            // At the start of its words, Return makes room above the line.
+            if here.offset == 0, !after.isEmpty {
+                lines[here.line].kind = .paragraph
+            } else {
+                next.kind = .paragraph
+            }
+        }
         lines.insert(next, at: here.line + 1)
         redraw(lines, keeping: ends, caret: Place(line: here.line + 1, offset: 0))
         return true
