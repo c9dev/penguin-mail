@@ -591,6 +591,17 @@ impl RichBody {
         depths
     }
 
+    /// The depth of the blank line a table needs above it, when the line at
+    /// `index` starts one right under other text: without it the row reads
+    /// as more of a list item or a deeper quote. A table above closes itself.
+    fn table_needs_blank(&self, index: usize, depths: &[u8]) -> Option<u8> {
+        let above = index.checked_sub(1)?;
+        let starts = self.blocks[index].kind == BlockKind::TableRow
+            && self.blocks[above].kind != BlockKind::TableRow
+            && !self.blocks[above].is_blank();
+        starts.then(|| depths[index].min(depths[above]))
+    }
+
     /// The body as plain text, for the part beside the HTML: no markers
     /// around the words, and every link's target spelled out.
     pub fn to_plain(&self) -> String {
@@ -603,7 +614,7 @@ impl RichBody {
         // is what a reply reads back, and a line written right after the
         // rows would parse back into one of them.
         let mut open_table: Option<u8> = None;
-        for (index, (block, depth)) in self.blocks.iter().zip(depths).enumerate() {
+        for (index, (block, &depth)) in self.blocks.iter().zip(&depths).enumerate() {
             // A list in another quote starts over at 1.
             if block.kind == BlockKind::Numbered && depth == before {
                 number += 1;
@@ -614,6 +625,9 @@ impl RichBody {
             let in_table = block.kind == BlockKind::TableRow && open_table == Some(depth);
             if let Some(d) = open_table.take().filter(|_| !in_table && !block.is_blank()) {
                 out.push(marked(d, String::new()));
+            }
+            if let Some(at) = self.table_needs_blank(index, &depths) {
+                out.push(marked(at, String::new()));
             }
             if block.kind == BlockKind::TableRow {
                 open_table = Some(depth);
@@ -658,7 +672,7 @@ impl RichBody {
         // row of the table, whatever its depth, so the table is closed
         // with a blank line first.
         let mut open_table: Option<u8> = None;
-        for (index, (block, quote)) in self.blocks.iter().zip(depths).enumerate() {
+        for (index, (block, &quote)) in self.blocks.iter().zip(&depths).enumerate() {
             let code = block.kind == BlockKind::Code;
             let in_table = block.kind == BlockKind::TableRow && open_table == Some(quote);
             if let Some(depth) = open_table.take().filter(|_| !in_table && !block.is_blank()) {
@@ -667,11 +681,16 @@ impl RichBody {
             if block.kind == BlockKind::TableRow {
                 open_table = Some(quote);
             }
+            // The blank that ends an HTML block serves a table too.
+            let blanked = html_block.is_some();
             if let Some(depth) = html_block.take() {
                 out.push(marked(depth, String::new()));
             }
             if fenced.is_some_and(|depth| !code || depth != quote) {
                 out.push(marked(fenced.take().unwrap_or(0), "```".into()));
+            }
+            if let Some(at) = self.table_needs_blank(index, &depths).filter(|_| !blanked) {
+                out.push(marked(at, String::new()));
             }
             if code && fenced.is_none() {
                 out.push(marked(quote, "```".into()));
@@ -1806,12 +1825,21 @@ struct TableScan {
     row_all_th: bool,
     cell_open: bool,
     cell_blocks: usize,
+    rows: usize,
+    widest: usize,
 }
+
+/// How many cells the tables of one message may come to once short rows are
+/// padded out, so that a small mail cannot grow with the square of its size.
+/// The Markdown parser stops its own padding at the same count.
+const TABLE_CELLS: usize = 1 << 18;
 
 impl TableScan {
     fn finish_row(&mut self) {
-        if self.row_open && self.row_cells > 0 && self.row_all_th {
-            self.header = true;
+        if self.row_open && self.row_cells > 0 {
+            self.header |= self.row_all_th;
+            self.rows += 1;
+            self.widest = self.widest.max(self.row_cells);
         }
         self.row_open = false;
         self.row_cells = 0;
@@ -1826,16 +1854,18 @@ impl TableScan {
 
     fn accepted(&self) -> bool {
         // A table reads as rows when it is meant as a data table, which a
-        // header row or a visible border says, and its cells keep to what
-        // one line each can hold. Without that sign it is how the page is
-        // arranged, not data: a signature or a footer link grid.
-        !self.spanning && !self.presentation && (self.header || self.bordered) && !self.complex
+        // header row or a visible border says. Without that sign it is how
+        // the page is arranged, not data: a signature or a footer link grid.
+        // A header row is sign enough to flatten a cell that holds more than
+        // one line; a border alone is not.
+        !self.spanning && !self.presentation && (self.header || (self.bordered && !self.complex))
     }
 }
 
 /// Whether a tag inside a cell is content the single-line row model cannot
-/// represent faithfully. Structural table tags are not content; a nested
-/// table itself is, and a line break is, since a cell is one line. One
+/// represent faithfully, which a table without a header row is refused for.
+/// Structural table tags are not content; a nested table itself is, and a
+/// line break is, since a cell is one line. One
 /// wrapping `<p>` or `<div>` is not: it carries no shape of its own, and
 /// real tables often wrap every cell in one. A second block would join
 /// the first without even a space, so two are complex.
@@ -1853,29 +1883,76 @@ fn complex_table_content(name: &str) -> bool {
 }
 
 /// Whether a style attribute draws a visible border: some border property
-/// with a line style in it. `border:none` and `border:0` draw nothing, and
-/// neither does a width without a style, since the initial style is none.
+/// with a line style in it and a width that is not zero. `border:none` and
+/// `border:0` draw nothing, and neither does a width without a style, since
+/// the initial style is none.
 fn visible_border(style: &str) -> bool {
     const STYLES: [&str; 8] = [
         "solid", "dashed", "dotted", "double", "groove", "ridge", "inset", "outset",
     ];
-    style.split(';').any(|declaration| {
-        let Some((property, value)) = declaration.split_once(':') else {
-            return false;
-        };
-        property.trim().to_ascii_lowercase().starts_with("border")
+    let declarations: Vec<(String, String)> = style
+        .split(';')
+        .filter_map(|declaration| declaration.split_once(':'))
+        .map(|(property, value)| {
+            // A color function's numbers are not widths.
+            let mut depth = 0_u32;
+            let value = value
+                .chars()
+                .filter(|ch| {
+                    match ch {
+                        '(' => depth += 1,
+                        ')' => depth = depth.saturating_sub(1),
+                        _ => return depth == 0,
+                    }
+                    false
+                })
+                .collect::<String>();
+            (
+                property.trim().to_ascii_lowercase(),
+                value.to_ascii_lowercase(),
+            )
+        })
+        .filter(|(property, _)| {
+            property.starts_with("border") && !property.starts_with("border-image")
+        })
+        .collect();
+    // Whether the lengths in a value, when it has any, are all zero.
+    let zero = |value: &str| {
+        let mut lengths = value
+            .split_whitespace()
+            .filter(|word| word.starts_with(|ch: char| ch.is_ascii_digit() || ch == '.'))
+            .peekable();
+        lengths.peek().is_some()
+            && lengths.all(|word| !word.bytes().any(|b| matches!(b, b'1'..=b'9')))
+    };
+    let no_width = declarations
+        .iter()
+        .any(|(property, value)| property == "border-width" && zero(value));
+    declarations.iter().any(|(property, value)| {
+        !zero(value)
+            && !(no_width && property.ends_with("-style"))
             && value
                 .split(|ch: char| !ch.is_ascii_alphanumeric())
-                .any(|word| STYLES.contains(&word.to_ascii_lowercase().as_str()))
+                .any(|word| STYLES.contains(&word))
     })
 }
 
 /// One boolean for each outer `<table>` in document order: whether the row
 /// reader may represent it. Tables with spans or an explicit presentation
-/// role stay legacy markup; without a genuine all-header row, complex cell
-/// content such as images, breaks, blocks or nested tables does too.
+/// role stay legacy markup, and so do tables past [`TABLE_CELLS`]. Without
+/// a genuine all-header row a table needs a visible border, and cells with
+/// no images, breaks, blocks or nested tables.
 fn html_table_choices(html: &str) -> Vec<bool> {
     let mut choices = Vec::new();
+    let mut cells_left = TABLE_CELLS;
+    let mut choose = |scan: &TableScan| {
+        let cells = scan.rows.saturating_mul(scan.widest);
+        let chosen = scan.accepted() && cells <= cells_left;
+        if chosen {
+            cells_left -= cells;
+        }
+        chosen
+    };
     let mut scans: Vec<TableScan> = Vec::new();
     let mut hidden: Option<String> = None;
     html::walk(html, |piece| {
@@ -1917,9 +1994,15 @@ fn html_table_choices(html: &str) -> Vec<bool> {
                 let presentation = attribute(&tag, "role").is_some_and(|role| {
                     role.eq_ignore_ascii_case("presentation") || role.eq_ignore_ascii_case("none")
                 });
+                // As a browser reads it: the leading number, and one pixel
+                // when there is none, as in a bare `<table border>`.
                 let bordered = tag.attribute("border").is_some_and(|value| {
-                    let value = value.trim();
-                    !value.is_empty() && value != "0"
+                    let digits: String = value
+                        .trim()
+                        .chars()
+                        .take_while(char::is_ascii_digit)
+                        .collect();
+                    digits.is_empty() || digits.bytes().any(|digit| digit != b'0')
                 }) || attribute(&tag, "style")
                     .is_some_and(|style| visible_border(&style));
                 scans.push(TableScan {
@@ -1938,7 +2021,7 @@ fn html_table_choices(html: &str) -> Vec<bool> {
                 }
                 let finished = scans.pop().expect("the depth was just checked");
                 if outermost {
-                    choices.push(finished.accepted());
+                    choices.push(choose(&finished));
                 }
             }
             "tr" if !closing && scans.len() == 1 => scans[0].start_row(),
@@ -1977,7 +2060,7 @@ fn html_table_choices(html: &str) -> Vec<bool> {
     });
     if !scans.is_empty() {
         scans[0].finish_row();
-        choices.push(scans[0].accepted());
+        choices.push(choose(&scans[0]));
     }
     choices
 }
@@ -2330,6 +2413,7 @@ impl HtmlBuilder {
                     self.push(line);
                 }
                 if lines.peek().is_some() {
+                    self.cell_break();
                     self.line();
                 }
             }
@@ -4010,6 +4094,129 @@ mod tests {
         let back: RichBody = serde_json::from_str(&saved).expect("the draft deserializes");
         assert_eq!(back, doc);
         assert_eq!(back.to_html(), doc.to_html());
+    }
+
+    fn rows(doc: &RichBody) -> usize {
+        doc.blocks
+            .iter()
+            .filter(|block| block.kind == BlockKind::TableRow)
+            .count()
+    }
+
+    /// One row of `n` header cells over `n` rows of one cell each.
+    fn lopsided(n: usize) -> String {
+        format!(
+            "<table><tr>{}</tr>{}</table>",
+            "<th>h</th>".repeat(n),
+            "<tr><td>x</td></tr>".repeat(n)
+        )
+    }
+
+    #[test]
+    fn a_table_that_padding_would_blow_up_is_not_read_as_rows() {
+        let doc = RichBody::from_html(&lopsided(2000));
+        assert_eq!(rows(&doc), 0);
+        assert!(doc.to_html().len() < 200_000, "{}", doc.to_html().len());
+        assert!(doc.to_plain().len() < 40_000, "{}", doc.to_plain().len());
+        // Under the cap it is still a table.
+        assert_eq!(rows(&RichBody::from_html(&lopsided(500))), 501);
+    }
+
+    #[test]
+    fn the_cap_on_padding_covers_every_table_in_the_message() {
+        let doc = RichBody::from_html(&lopsided(500).repeat(4));
+        assert_eq!(rows(&doc), 501);
+        // A wide table followed by narrow ones does not widen them.
+        let html = format!(
+            "<table><tr>{}</tr></table>{}",
+            "<th>h</th>".repeat(2000),
+            "<table border=1><tr><td>x</td></tr></table>".repeat(2000)
+        );
+        let size = RichBody::from_html(&html).to_html().len();
+        assert!(size < 2_000_000, "{size}");
+    }
+
+    #[test]
+    fn a_border_nobody_can_see_makes_no_grid() {
+        let table = |attributes: &str| {
+            let html = format!("<table {attributes}><tr><td>Tel</td><td>123</td></tr></table>");
+            rows(&RichBody::from_html(&html))
+        };
+        for unseen in [
+            "style=\"border:0 solid #000\"",
+            "style=\"border:0px solid\"",
+            "style=\"border-width:0;border-style:solid\"",
+            "border=\"0px\"",
+            "border=\"0\"",
+            "style=\"border-image:url(solid.png)\"",
+        ] {
+            assert_eq!(table(unseen), 0, "{unseen}");
+        }
+        for seen in [
+            "border",
+            "border=\"1\"",
+            "style=\"border:0.5px solid\"",
+            "style=\"border-style:solid\"",
+            "style=\"border-bottom:1px solid rgb(0, 0, 0)\"",
+            "style=\"border:solid rgb(0, 0, 0)\"",
+        ] {
+            assert_eq!(table(seen), 1, "{seen}");
+        }
+    }
+
+    #[test]
+    fn a_line_break_in_a_cell_keeps_a_table_with_a_header() {
+        for (cell, plain) in [
+            ("hot<br>and sour", "| Soup | hot and sour |"),
+            ("<br>", "| Soup |  |"),
+            ("<pre>hot\nand sour</pre>", "| Soup | hot and sour |"),
+        ] {
+            let doc = RichBody::from_html(&format!(
+                "<table><tr><th>Item</th><th>Note</th></tr><tr><td>Soup</td><td>{cell}</td></tr></table>"
+            ));
+            assert!(doc.to_plain().contains(plain), "{cell}: {}", doc.to_plain());
+        }
+        let bordered = RichBody::from_html(
+            "<table border=1><tr><td>Soup</td><td>hot<br>and sour</td></tr></table>",
+        );
+        assert_eq!(rows(&bordered), 0, "{bordered:?}");
+    }
+
+    #[test]
+    fn a_table_under_any_line_keeps_its_grid() {
+        let kinds = [
+            BlockKind::Paragraph,
+            BlockKind::Heading(2),
+            BlockKind::Bullet,
+            BlockKind::Numbered,
+            BlockKind::Code,
+        ];
+        let table = RichBody::from_markdown("| A |\n| --- |\n| 1 |").blocks;
+        for kind in kinds {
+            for above in 0..3 {
+                for below in 0..3 {
+                    for align in [Align::Left, Align::Center] {
+                        let mut line = Block::new(kind, vec![Span::plain("words")]).quoted(above);
+                        line.align = align;
+                        let mut blocks = vec![line];
+                        blocks.extend(table.iter().map(|row| row.clone().quoted(below)));
+                        let doc = RichBody { blocks };
+                        for text in [doc.to_markdown(), doc.to_plain()] {
+                            let back = RichBody::from_markdown(&text);
+                            assert_eq!(rows(&back), 2, "{kind:?} {above} {below}: {text:?}");
+                            assert!(!text.contains("\n\n\n"), "{text:?}");
+                        }
+                        let markdown = doc.to_markdown();
+                        let again = RichBody::from_markdown(&markdown).to_markdown();
+                        assert_eq!(
+                            RichBody::from_markdown(&again).to_markdown(),
+                            again,
+                            "{kind:?} {above} {below}"
+                        );
+                    }
+                }
+            }
+        }
     }
 
     #[test]

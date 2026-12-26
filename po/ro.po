@@ -10388,7 +10388,7 @@ msgstr "Mesajul redirecționat a fost eliminat"
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "Răspunsurile la acest mesaj merg la {address}, nu la {sender}."
 
-#: client/src/compose.rs:844 client/src/compose.rs:5871
+#: client/src/compose.rs:844 client/src/compose.rs:5906
 msgid "Add at least one recipient."
 msgstr "Adăugați cel puțin un destinatar."
 
@@ -10424,19 +10424,19 @@ msgstr "Acest mesaj trebuia trimis criptat, dar nu se poate. {reason}"
 msgid "Send Readable"
 msgstr "Trimite necriptat"
 
-#: client/src/compose.rs:2021
+#: client/src/compose.rs:2023
 msgid "On {date}, {sender} wrote:"
 msgstr "La {date}, {sender} a scris:"
 
-#: client/src/compose.rs:2027
+#: client/src/compose.rs:2029
 msgid "{sender} wrote:"
 msgstr "{sender} a scris:"
 
-#: client/src/compose.rs:2564
+#: client/src/compose.rs:2566
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail nu a putut compune mesajul."
 
-#: client/src/compose.rs:2588
+#: client/src/compose.rs:2590
 msgid "The list did not give one address to write to."
 msgstr "Lista nu a indicat nicio adresă la care să scrieți."
 

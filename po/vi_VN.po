@@ -10084,7 +10084,7 @@ msgid "Replies to this message go to {address}, not to {sender}."
 msgstr ""
 "Thư trả lời cho thư này sẽ được gửi đến {address}, không phải {sender}."
 
-#: client/src/compose.rs:844 client/src/compose.rs:5871
+#: client/src/compose.rs:844 client/src/compose.rs:5906
 msgid "Add at least one recipient."
 msgstr "Thêm ít nhất một người nhận."
 
@@ -10120,19 +10120,19 @@ msgstr "Thư này được dự định gửi có mã hóa nhưng không thể m
 msgid "Send Readable"
 msgstr "Gửi dạng đọc được"
 
-#: client/src/compose.rs:2021
+#: client/src/compose.rs:2023
 msgid "On {date}, {sender} wrote:"
 msgstr "Vào {date}, {sender} đã viết:"
 
-#: client/src/compose.rs:2027
+#: client/src/compose.rs:2029
 msgid "{sender} wrote:"
 msgstr "{sender} đã viết:"
 
-#: client/src/compose.rs:2564
+#: client/src/compose.rs:2566
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail không thể tạo thư."
 
-#: client/src/compose.rs:2588
+#: client/src/compose.rs:2590
 msgid "The list did not give one address to write to."
 msgstr "Danh sách không cung cấp một địa chỉ duy nhất để gửi thư."
 

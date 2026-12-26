@@ -9883,7 +9883,7 @@ msgstr "已移除轉寄的郵件"
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "對此郵件的回覆會寄到 {address}，而不是 {sender}。"
 
-#: client/src/compose.rs:844 client/src/compose.rs:5871
+#: client/src/compose.rs:844 client/src/compose.rs:5906
 msgid "Add at least one recipient."
 msgstr "請至少新增一位收件者。"
 
@@ -9919,19 +9919,19 @@ msgstr "此郵件原定加密傳送，但無法加密。{reason}"
 msgid "Send Readable"
 msgstr "以明文傳送"
 
-#: client/src/compose.rs:2021
+#: client/src/compose.rs:2023
 msgid "On {date}, {sender} wrote:"
 msgstr "{date}，{sender} 寫道："
 
-#: client/src/compose.rs:2027
+#: client/src/compose.rs:2029
 msgid "{sender} wrote:"
 msgstr "{sender} 寫道："
 
-#: client/src/compose.rs:2564
+#: client/src/compose.rs:2566
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail 無法組成這封郵件。"
 
-#: client/src/compose.rs:2588
+#: client/src/compose.rs:2590
 msgid "The list did not give one address to write to."
 msgstr "此郵件群組未提供可寄信的單一地址。"
 

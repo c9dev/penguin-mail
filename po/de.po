@@ -10377,7 +10377,7 @@ msgstr "Weitergeleitete Nachricht entfernt"
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "Antworten auf diese Nachricht gehen an {address}, nicht an {sender}."
 
-#: client/src/compose.rs:844 client/src/compose.rs:5871
+#: client/src/compose.rs:844 client/src/compose.rs:5906
 msgid "Add at least one recipient."
 msgstr "Fügen Sie mindestens einen Empfänger hinzu."
 
@@ -10415,19 +10415,19 @@ msgstr ""
 msgid "Send Readable"
 msgstr "Lesbar senden"
 
-#: client/src/compose.rs:2021
+#: client/src/compose.rs:2023
 msgid "On {date}, {sender} wrote:"
 msgstr "Am {date} schrieb {sender}:"
 
-#: client/src/compose.rs:2027
+#: client/src/compose.rs:2029
 msgid "{sender} wrote:"
 msgstr "{sender} schrieb:"
 
-#: client/src/compose.rs:2564
+#: client/src/compose.rs:2566
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail konnte die Nachricht nicht zusammenstellen."
 
-#: client/src/compose.rs:2588
+#: client/src/compose.rs:2590
 msgid "The list did not give one address to write to."
 msgstr "Die Liste hat keine Adresse zum Anschreiben angegeben."
 

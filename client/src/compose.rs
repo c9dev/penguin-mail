@@ -1475,8 +1475,10 @@ fn cells_in(row: &str) -> Option<usize> {
     // a leading pipe parts an empty first piece only once they are gone.
     let (_, row) = quote_prefix(row);
     let pieces = split_unescaped_pipes(row)?;
-    let first = usize::from(pieces.first().is_some_and(|p| p.trim().is_empty()));
-    let last = usize::from(pieces.len() > 1 && pieces.last().is_some_and(|p| p.trim().is_empty()));
+    // Only spaces and tabs: the parser counts a no-break space as a cell.
+    let blank = |p: &&str| p.trim_matches([' ', '\t']).is_empty();
+    let first = usize::from(pieces.first().is_some_and(blank));
+    let last = usize::from(pieces.len() > 1 && pieces.last().is_some_and(blank));
     Some(pieces.len() - first - last)
 }
 
@@ -3074,6 +3076,7 @@ mod tests {
         for picture in [
             "![x][1]%0A%0A[1]: https://news.example/seen.png",
             "%3Cimg src=%22https://news.example/seen.png%22%3E",
+            "%3E%20%7C%20a%20%7C%0A%3E%20%7C%20-%20%7C%0A%3E%20%7C%20![x](https://news.example/seen.png)%20%7C",
         ] {
             body(&format!("a@example.com?body={picture}"));
         }
@@ -3624,6 +3627,38 @@ mod tests {
         let quoted = draft.quoted.as_deref().unwrap_or_default();
         assert!(quoted.contains("\\|"), "{quoted}");
         assert!(quoted.contains("c-extra"), "{quoted}");
+    }
+
+    /// The Markdown parser counts a no-break or em space before the first
+    /// pipe as a cell, so the shape check has to count it too.
+    #[test]
+    fn a_row_opening_with_a_unicode_space_keeps_its_last_words() {
+        let original = message(
+            "m-space",
+            addr(Some("Ann"), "ann@example.com"),
+            vec![me()],
+            vec![],
+        );
+        for space in ['\u{a0}', '\u{2003}'] {
+            for last in [
+                format!("{space}| 1 | 2 | IMPORTANT"),
+                format!("| 1 | 2 | IMPORTANT |{space}"),
+            ] {
+                let draft = respond(
+                    ReplyKind::Reply,
+                    1,
+                    &[me()],
+                    &original,
+                    &format!("| a | b | c |\n| - | - | - |\n{last}"),
+                    None,
+                    std::slice::from_ref(&original),
+                    &[],
+                );
+                let quoted = draft.quoted.as_deref().unwrap_or_default();
+                let plain = RichBody::from_markdown(quoted).to_plain();
+                assert!(plain.contains("IMPORTANT"), "{last:?}: {plain}");
+            }
+        }
     }
 
     /// A row that parts into more cells than the header is ragged even

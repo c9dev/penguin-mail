@@ -10358,7 +10358,7 @@ msgstr "Пересланное сообщение убрано"
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "Ответы на это сообщение уйдут на {address}, а не на {sender}."
 
-#: client/src/compose.rs:844 client/src/compose.rs:5871
+#: client/src/compose.rs:844 client/src/compose.rs:5906
 msgid "Add at least one recipient."
 msgstr "Добавьте хотя бы одного получателя."
 
@@ -10396,19 +10396,19 @@ msgstr ""
 msgid "Send Readable"
 msgstr "Отправить незашифрованным"
 
-#: client/src/compose.rs:2021
+#: client/src/compose.rs:2023
 msgid "On {date}, {sender} wrote:"
 msgstr "{date}, {sender} пишет:"
 
-#: client/src/compose.rs:2027
+#: client/src/compose.rs:2029
 msgid "{sender} wrote:"
 msgstr "{sender} пишет:"
 
-#: client/src/compose.rs:2564
+#: client/src/compose.rs:2566
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail не удалось собрать сообщение."
 
-#: client/src/compose.rs:2588
+#: client/src/compose.rs:2590
 msgid "The list did not give one address to write to."
 msgstr "Список рассылки не указал единственного адреса для писем."
 

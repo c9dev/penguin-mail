@@ -10240,7 +10240,7 @@ msgstr "Yönlendirilen ileti kaldırıldı"
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "Bu iletiye verilen yanıtlar {sender} yerine {address} adresine gider."
 
-#: client/src/compose.rs:844 client/src/compose.rs:5871
+#: client/src/compose.rs:844 client/src/compose.rs:5906
 msgid "Add at least one recipient."
 msgstr "En az bir alıcı ekleyin."
 
@@ -10277,19 +10277,19 @@ msgstr ""
 msgid "Send Readable"
 msgstr "Okunabilir Gönder"
 
-#: client/src/compose.rs:2021
+#: client/src/compose.rs:2023
 msgid "On {date}, {sender} wrote:"
 msgstr "{date} tarihinde {sender} yazdı:"
 
-#: client/src/compose.rs:2027
+#: client/src/compose.rs:2029
 msgid "{sender} wrote:"
 msgstr "{sender} yazdı:"
 
-#: client/src/compose.rs:2564
+#: client/src/compose.rs:2566
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail iletiyi oluşturamadı."
 
-#: client/src/compose.rs:2588
+#: client/src/compose.rs:2590
 msgid "The list did not give one address to write to."
 msgstr "Liste, yazılabilecek tek bir adres vermedi."
 

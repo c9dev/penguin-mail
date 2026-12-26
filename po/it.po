@@ -10295,7 +10295,7 @@ msgstr "Messaggio inoltrato rimosso"
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "Le risposte a questo messaggio vanno a {address}, non a {sender}."
 
-#: client/src/compose.rs:844 client/src/compose.rs:5871
+#: client/src/compose.rs:844 client/src/compose.rs:5906
 msgid "Add at least one recipient."
 msgstr "Aggiungi almeno un destinatario."
 
@@ -10333,19 +10333,19 @@ msgstr ""
 msgid "Send Readable"
 msgstr "Invia in chiaro"
 
-#: client/src/compose.rs:2021
+#: client/src/compose.rs:2023
 msgid "On {date}, {sender} wrote:"
 msgstr "Il {date}, {sender} ha scritto:"
 
-#: client/src/compose.rs:2027
+#: client/src/compose.rs:2029
 msgid "{sender} wrote:"
 msgstr "{sender} ha scritto:"
 
-#: client/src/compose.rs:2564
+#: client/src/compose.rs:2566
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail non ha potuto comporre il messaggio."
 
-#: client/src/compose.rs:2588
+#: client/src/compose.rs:2590
 msgid "The list did not give one address to write to."
 msgstr "L'elenco non ha fornito un unico indirizzo a cui scrivere."
 
