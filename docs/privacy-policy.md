@@ -1,6 +1,6 @@
 # Penguin Mail privacy policy
 
-Last updated: 9 October 2026
+Last updated: 26 December 2026
 
 Penguin Mail is a mail and calendar app for Linux and macOS, published by
 Pivotd (https://pivotd.com), at https://penguin-mail.com. It works with Google
@@ -100,6 +100,11 @@ desktop's keyring, as described below.
   those images from wherever the sender hosted them. When you click
   Unsubscribe, Penguin Mail contacts the address the mailing list gave for
   that purpose.
+- When a message passed the sender checks, Penguin Mail looks up the logo of
+  the sender's domain. It asks your DNS servers for the logo's address, then
+  gets the logo from the server the domain names, which sees your IP
+  address. It keeps a logo for a week. You can turn this off with Show
+  Sender Logos in Preferences.
 - When you add an account from a provider other than Google or Microsoft, Penguin Mail
   looks for its mail servers using the part of your address after the @,
   never the whole address. For a provider it knows, such as Fastmail or
