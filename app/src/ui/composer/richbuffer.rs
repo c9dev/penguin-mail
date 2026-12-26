@@ -2067,7 +2067,9 @@ mod tests {
         for line in 0..2 {
             let mut start = typed_buffer.iter_at_line(line).expect("a row");
             typed_buffer.insert(&mut start, "X");
-            set_kind(&typed_buffer, line, BlockKind::TableRow);
+            // As the editor does: the new words get the line's kind only.
+            let from = typed_buffer.iter_at_line(line).expect("a row");
+            typed_buffer.apply_tag_by_name(block_tag(BlockKind::TableRow), &from, &start);
         }
         assert_eq!(
             read(&typed_buffer, &anchors).to_html(),
