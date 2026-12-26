@@ -16571,10 +16571,8 @@ msgid "Could not reach GitHub. Check your connection and try again."
 msgstr "Không thể kết nối GitHub. Kiểm tra kết nối rồi thử lại."
 
 #: client/src/update/mac_install.rs:305
-#, fuzzy
-#| msgid "Could not reach GitHub. Check your connection and try again."
 msgid "Could not save the update. Check that your disk has room and try again."
-msgstr "Không thể kết nối GitHub. Kiểm tra kết nối rồi thử lại."
+msgstr "Không thể lưu bản cập nhật. Hãy kiểm tra ổ đĩa còn chỗ trống rồi thử lại."
 
 #: client/src/update/mac_install.rs:364
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
@@ -16651,13 +16649,13 @@ msgstr "Đã có Penguin Mail {version}"
 
 #: client/src/update/mod.rs:296
 msgid "The preview has ended"
-msgstr ""
+msgstr "Bản xem trước đã kết thúc"
 
 #: client/src/update/mod.rs:303
 msgid ""
 "The preview has ended: this app is now Penguin Mail. Download version "
 "{version} from the release page. Your mail and settings stay."
-msgstr ""
+msgstr "Bản xem trước đã kết thúc: ứng dụng này giờ là Penguin Mail. Hãy tải phiên bản {version} từ trang phát hành. Thư và cài đặt của bạn vẫn còn nguyên."
 
 #: client/src/update/signature.rs:19
 msgid "This release has no signature, so Penguin Mail will not install it."
@@ -16672,19 +16670,16 @@ msgstr ""
 "sẽ không cài."
 
 #: client/src/update/signature.rs:43
-#, fuzzy
 msgid "This release has no checksum for {file}."
-msgstr "Máy chủ không có hộp thư cho thao tác này."
+msgstr "Bản phát hành này không có mã kiểm tra cho {file}."
 
 #: client/src/update/signature.rs:49
-#, fuzzy
-#| msgid "Could not read the file: {reason}"
 msgid "Could not read the download: {reason}"
-msgstr "Không thể đọc tệp: {reason}"
+msgstr "Không thể đọc tệp đã tải xuống: {reason}"
 
 #: client/src/update/signature.rs:61
 msgid "{file} does not match its checksum."
-msgstr ""
+msgstr "{file} không khớp với mã kiểm tra."
 
 #: domain/src/booking/calendar.rs:52
 msgid "Reference {code}"
@@ -17008,10 +17003,8 @@ msgid "Finish or close the open form first, then restart"
 msgstr "Hãy hoàn tất hoặc đóng biểu mẫu đang mở trước, rồi khởi động lại"
 
 #: ffi/src/update.rs:369
-#, fuzzy
-#| msgid "Give the file to Penguin Mail"
 msgid "Click to see how to get Penguin Mail."
-msgstr "Đưa tệp cho Penguin Mail"
+msgstr "Nhấp để xem cách tải Penguin Mail."
 
 #: ffi/src/update.rs:373
 msgid "Click to see it and install it."
@@ -17019,174 +17012,147 @@ msgstr "Nhấp để xem và cài đặt."
 
 #: macos/Sources/PenguinMailApp/MenuBar.swift:53
 msgid "Redo"
-msgstr ""
+msgstr "Làm lại"
 
 #: macos/Sources/PenguinMailApp/MenuBar.swift:114
-#, fuzzy
 msgid "Card"
-msgstr "Sửa thư nháp"
+msgstr "Thẻ"
 
 #: macos/Sources/PenguinMailApp/MenuBar.swift:121
-#, fuzzy
 msgid "Mailbox"
 msgstr "Hộp thư"
 
 #: macos/Sources/PenguinMailUI/About/AboutView.swift:114
-#, fuzzy
 msgid "Open Release Page"
-msgstr "Mở trang"
+msgstr "Mở trang phát hành"
 
 #: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
 msgid "Open this link?"
-msgstr ""
+msgstr "Mở liên kết này?"
 
 #: macos/Sources/PenguinMailUI/Assistant/ModelMenu.swift:52
-#, fuzzy
 msgid "Manage in Settings"
-msgstr "Đổi cài đặt Gmail"
+msgstr "Quản lý trong Tùy chọn"
 
 #: macos/Sources/PenguinMailUI/Calendar/GoToDateSheet.swift:21
 msgid "Go"
-msgstr ""
+msgstr "Đi"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:179
-#, fuzzy
 msgid "Bcc Address Field"
-msgstr "Đã sao chép địa chỉ"
+msgstr "Ô địa chỉ Bcc"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:182
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:184
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:185
-#, fuzzy
 msgid "Header Fields"
-msgstr "Bỏ trường"
+msgstr "Các ô tiêu đề thư"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:190
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
 msgid "Bold"
-msgstr ""
+msgstr "Đậm"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:191
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:22
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
-#, fuzzy
 msgid "Italic"
-msgstr "Tiếng Ý"
+msgstr "Nghiêng"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:223
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:226
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:227
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:37
-#, fuzzy
 msgid "Bulleted List"
-msgstr "Đã xóa {list}."
+msgstr "Danh sách dấu đầu dòng"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:231
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:234
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:235
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:38
-#, fuzzy
 msgid "Numbered List"
-msgstr "Số lần"
+msgstr "Danh sách đánh số"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:243
-#, fuzzy
 msgid "To:"
-msgstr "Đến"
+msgstr "Đến:"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:256
-#, fuzzy
 msgid "Cc:"
-msgstr "Cc"
+msgstr "Cc:"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:260
 msgid "Bcc:"
-msgstr ""
+msgstr "Bcc:"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:264
-#, fuzzy
 msgid "Subject:"
-msgstr "Tiêu đề"
+msgstr "Tiêu đề:"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:269
-#, fuzzy
 msgid "From:"
-msgstr "Từ"
+msgstr "Từ:"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:351
-#, fuzzy
 msgid "Remove Link"
-msgstr "Xóa"
+msgstr "Xóa liên kết"
 
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:28
-#, fuzzy
 msgid "Strikethrough"
-msgstr "Gạch ngang (Ctrl+Shift+X)"
+msgstr "Gạch ngang"
 
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:29
-#, fuzzy
 msgid "Code"
-msgstr "Sao chép mã"
+msgstr "Mã"
 
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:39
 msgid "Increase Quote Level"
-msgstr ""
+msgstr "Tăng mức trích dẫn"
 
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:40
 msgid "Decrease Quote Level"
-msgstr ""
+msgstr "Giảm mức trích dẫn"
 
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:221
-#, fuzzy
 msgid "Paragraph Style"
-msgstr "Đoạn văn"
+msgstr "Kiểu đoạn văn"
 
 #: macos/Sources/PenguinMailUI/Compose/RecipientField.swift:235
 msgid "Press Delete to remove"
 msgstr "Nhấn Delete để xóa"
 
 #: macos/Sources/PenguinMailUI/Compose/SendLaterSheet.swift:13
-#, fuzzy
 msgid "Penguin Mail sends it at this time while it is running."
-msgstr ""
-"Penguin Mail gửi vào thời gian này khi ứng dụng chạy, kể cả trong khay hệ "
-"thống."
+msgstr "Penguin Mail gửi thư vào giờ này nếu đang chạy."
 
 #: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:63
-#, fuzzy
 msgid "Turn On Contacts"
-msgstr "Tắt danh bạ"
+msgstr "Bật danh bạ"
 
 #: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:67
-#, fuzzy
 msgid "Turn Off Contacts…"
-msgstr "Tắt danh bạ"
+msgstr "Tắt danh bạ…"
 
 #: macos/Sources/PenguinMailUI/Contacts/PersonPage.swift:91
-#, fuzzy
 msgid "Reading the key"
-msgstr "Đang đọc trang…"
+msgstr "Đang đọc khóa"
 
 #: macos/Sources/PenguinMailUI/Main/CategoryBar.swift:26
-#, fuzzy
 msgid "Categories"
-msgstr "Phân loại người gửi"
+msgstr "Danh mục"
 
 #: macos/Sources/PenguinMailUI/Main/LabelPicker.swift:166
-#, fuzzy
 msgid "Create “{name}”"
-msgstr "Đã tạo “{name}”"
+msgstr "Tạo “{name}”"
 
 #: macos/Sources/PenguinMailUI/Main/SenderPopover.swift:50
-#, fuzzy
 msgid "Show in Contacts"
-msgstr "Hiện danh bạ"
+msgstr "Hiện trong Danh bạ"
 
 #: macos/Sources/PenguinMailUI/Main/Sidebar.swift:81
-#, fuzzy
 msgid "Add Shared Mailbox…"
-msgstr "Thêm hộp thư dùng chung"
+msgstr "Thêm hộp thư dùng chung…"
 
 #: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:34
 #: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:35
@@ -17194,29 +17160,27 @@ msgid "Hide Storage Warning Until Next Launch"
 msgstr "Ẩn cảnh báo dung lượng đến lần khởi động sau"
 
 #: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:336
-#, fuzzy
 msgid "Edit Servers for {account}"
-msgstr "Chữ ký cho {account}"
+msgstr "Sửa máy chủ của {account}"
 
 #: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:55
 msgid "Words You Added"
-msgstr ""
+msgstr "Các từ bạn đã thêm"
 
 #: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:67
 #: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:68
 msgid "Forget {word}"
-msgstr ""
+msgstr "Quên {word}"
 
 #: macos/Sources/PenguinMailUI/Settings/StartupSection.swift:32
-#, fuzzy
 msgid "Open System Settings"
-msgstr "Mở cài đặt Gmail"
+msgstr "Mở Cài đặt hệ thống"
 
 #: macos/Sources/PenguinMailUI/Settings/StartupSection.swift:55
 msgid ""
 "macOS waits for you to allow Penguin Mail under Login Items in System "
 "Settings"
-msgstr ""
+msgstr "macOS đang chờ bạn cho phép Penguin Mail trong Mục đăng nhập ở Cài đặt hệ thống"
 
 #: sync/src/account/outbox.rs:111
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."

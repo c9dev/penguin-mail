@@ -17155,11 +17155,8 @@ msgstr ""
 "Не удалось связаться с GitHub. Проверьте подключение и повторите попытку."
 
 #: client/src/update/mac_install.rs:305
-#, fuzzy
-#| msgid "Could not reach GitHub. Check your connection and try again."
 msgid "Could not save the update. Check that your disk has room and try again."
-msgstr ""
-"Не удалось связаться с GitHub. Проверьте подключение и повторите попытку."
+msgstr "Не удалось сохранить обновление. Проверьте, есть ли место на диске, и повторите попытку."
 
 #: client/src/update/mac_install.rs:364
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
@@ -17236,13 +17233,13 @@ msgstr "Доступна версия Penguin Mail {version}"
 
 #: client/src/update/mod.rs:296
 msgid "The preview has ended"
-msgstr ""
+msgstr "Предварительная версия завершена"
 
 #: client/src/update/mod.rs:303
 msgid ""
 "The preview has ended: this app is now Penguin Mail. Download version "
 "{version} from the release page. Your mail and settings stay."
-msgstr ""
+msgstr "Предварительная версия завершена: теперь это приложение называется Penguin Mail. Загрузите версию {version} со страницы выпуска. Ваша почта и настройки сохранятся."
 
 #: client/src/update/signature.rs:19
 msgid "This release has no signature, so Penguin Mail will not install it."
@@ -17258,19 +17255,16 @@ msgstr ""
 "его устанавливать."
 
 #: client/src/update/signature.rs:43
-#, fuzzy
 msgid "This release has no checksum for {file}."
-msgstr "На сервере нет почтового ящика для этого."
+msgstr "В этом выпуске нет контрольной суммы для {file}."
 
 #: client/src/update/signature.rs:49
-#, fuzzy
-#| msgid "Could not read the file: {reason}"
 msgid "Could not read the download: {reason}"
-msgstr "Не удалось прочитать файл: {reason}"
+msgstr "Не удалось прочитать загруженный файл: {reason}"
 
 #: client/src/update/signature.rs:61
 msgid "{file} does not match its checksum."
-msgstr ""
+msgstr "{file} не соответствует своей контрольной сумме."
 
 #: domain/src/booking/calendar.rs:52
 msgid "Reference {code}"
@@ -17612,10 +17606,8 @@ msgid "Finish or close the open form first, then restart"
 msgstr "Сначала заполните или закройте открытую форму, затем перезапустите"
 
 #: ffi/src/update.rs:369
-#, fuzzy
-#| msgid "Give the file to Penguin Mail"
 msgid "Click to see how to get Penguin Mail."
-msgstr "Передайте файл в Penguin Mail"
+msgstr "Нажмите, чтобы узнать, как получить Penguin Mail."
 
 #: ffi/src/update.rs:373
 msgid "Click to see it and install it."
@@ -17623,174 +17615,147 @@ msgstr "Нажмите, чтобы посмотреть и установить.
 
 #: macos/Sources/PenguinMailApp/MenuBar.swift:53
 msgid "Redo"
-msgstr ""
+msgstr "Повторить"
 
 #: macos/Sources/PenguinMailApp/MenuBar.swift:114
-#, fuzzy
 msgid "Card"
-msgstr "Изменить черновик"
+msgstr "Карточка"
 
 #: macos/Sources/PenguinMailApp/MenuBar.swift:121
-#, fuzzy
 msgid "Mailbox"
-msgstr "Почта"
+msgstr "Почтовый ящик"
 
 #: macos/Sources/PenguinMailUI/About/AboutView.swift:114
-#, fuzzy
 msgid "Open Release Page"
-msgstr "Открыть страницу"
+msgstr "Открыть страницу выпуска"
 
 #: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
 msgid "Open this link?"
-msgstr ""
+msgstr "Открыть эту ссылку?"
 
 #: macos/Sources/PenguinMailUI/Assistant/ModelMenu.swift:52
-#, fuzzy
 msgid "Manage in Settings"
-msgstr "Изменение настроек Gmail"
+msgstr "Управлять в настройках"
 
 #: macos/Sources/PenguinMailUI/Calendar/GoToDateSheet.swift:21
 msgid "Go"
-msgstr ""
+msgstr "Перейти"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:179
-#, fuzzy
 msgid "Bcc Address Field"
-msgstr "Адрес скопирован"
+msgstr "Поле адреса скрытой копии"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:182
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:184
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:185
-#, fuzzy
 msgid "Header Fields"
-msgstr "Удалить поле"
+msgstr "Поля заголовка"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:190
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
 msgid "Bold"
-msgstr ""
+msgstr "Полужирный"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:191
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:22
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
-#, fuzzy
 msgid "Italic"
-msgstr "Итальянский"
+msgstr "Курсив"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:223
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:226
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:227
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:37
-#, fuzzy
 msgid "Bulleted List"
-msgstr "Удалено: {list}."
+msgstr "Маркированный список"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:231
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:234
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:235
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:38
-#, fuzzy
 msgid "Numbered List"
-msgstr "Количество повторений"
+msgstr "Нумерованный список"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:243
-#, fuzzy
 msgid "To:"
-msgstr "Кому"
+msgstr "Кому:"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:256
-#, fuzzy
 msgid "Cc:"
-msgstr "Копия"
+msgstr "Копия:"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:260
 msgid "Bcc:"
-msgstr ""
+msgstr "Скрытая копия:"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:264
-#, fuzzy
 msgid "Subject:"
-msgstr "Тема"
+msgstr "Тема:"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:269
-#, fuzzy
 msgid "From:"
-msgstr "От"
+msgstr "От:"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:351
-#, fuzzy
 msgid "Remove Link"
-msgstr "Убрать"
+msgstr "Удалить ссылку"
 
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:28
-#, fuzzy
 msgid "Strikethrough"
-msgstr "Зачёркнутый (Ctrl+Shift+X)"
+msgstr "Зачёркнутый"
 
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:29
-#, fuzzy
 msgid "Code"
-msgstr "Скопировать код"
+msgstr "Код"
 
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:39
 msgid "Increase Quote Level"
-msgstr ""
+msgstr "Увеличить уровень цитирования"
 
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:40
 msgid "Decrease Quote Level"
-msgstr ""
+msgstr "Уменьшить уровень цитирования"
 
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:221
-#, fuzzy
 msgid "Paragraph Style"
-msgstr "Абзац"
+msgstr "Стиль абзаца"
 
 #: macos/Sources/PenguinMailUI/Compose/RecipientField.swift:235
 msgid "Press Delete to remove"
 msgstr "Нажмите Delete, чтобы убрать"
 
 #: macos/Sources/PenguinMailUI/Compose/SendLaterSheet.swift:13
-#, fuzzy
 msgid "Penguin Mail sends it at this time while it is running."
-msgstr ""
-"Penguin Mail отправит его в это время, если будет запущен, даже в системном "
-"лотке."
+msgstr "Penguin Mail отправит письмо в это время, если будет запущен."
 
 #: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:63
-#, fuzzy
 msgid "Turn On Contacts"
-msgstr "Отключить контакты"
+msgstr "Включить контакты"
 
 #: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:67
-#, fuzzy
 msgid "Turn Off Contacts…"
-msgstr "Отключить контакты"
+msgstr "Выключить контакты…"
 
 #: macos/Sources/PenguinMailUI/Contacts/PersonPage.swift:91
-#, fuzzy
 msgid "Reading the key"
-msgstr "Чтение страницы…"
+msgstr "Чтение ключа"
 
 #: macos/Sources/PenguinMailUI/Main/CategoryBar.swift:26
-#, fuzzy
 msgid "Categories"
-msgstr "Назначить категорию отправителю"
+msgstr "Категории"
 
 #: macos/Sources/PenguinMailUI/Main/LabelPicker.swift:166
-#, fuzzy
 msgid "Create “{name}”"
-msgstr "Создано: «{name}»"
+msgstr "Создать «{name}»"
 
 #: macos/Sources/PenguinMailUI/Main/SenderPopover.swift:50
-#, fuzzy
 msgid "Show in Contacts"
-msgstr "Показать контакты"
+msgstr "Показать в контактах"
 
 #: macos/Sources/PenguinMailUI/Main/Sidebar.swift:81
-#, fuzzy
 msgid "Add Shared Mailbox…"
-msgstr "Добавить общий почтовый ящик"
+msgstr "Добавить общий почтовый ящик…"
 
 #: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:34
 #: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:35
@@ -17798,29 +17763,27 @@ msgid "Hide Storage Warning Until Next Launch"
 msgstr "Скрыть предупреждение о хранилище до следующего запуска"
 
 #: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:336
-#, fuzzy
 msgid "Edit Servers for {account}"
-msgstr "Подпись для {account}"
+msgstr "Изменить серверы для {account}"
 
 #: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:55
 msgid "Words You Added"
-msgstr ""
+msgstr "Добавленные вами слова"
 
 #: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:67
 #: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:68
 msgid "Forget {word}"
-msgstr ""
+msgstr "Забыть слово {word}"
 
 #: macos/Sources/PenguinMailUI/Settings/StartupSection.swift:32
-#, fuzzy
 msgid "Open System Settings"
-msgstr "Открыть настройки Gmail"
+msgstr "Открыть Системные настройки"
 
 #: macos/Sources/PenguinMailUI/Settings/StartupSection.swift:55
 msgid ""
 "macOS waits for you to allow Penguin Mail under Login Items in System "
 "Settings"
-msgstr ""
+msgstr "macOS ждёт, когда вы разрешите Penguin Mail в разделе «Объекты входа» в Системных настройках"
 
 #: sync/src/account/outbox.rs:111
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."

@@ -16648,10 +16648,8 @@ msgid "Could not reach GitHub. Check your connection and try again."
 msgstr "GitHub に接続できませんでした。接続を確認して再試行してください。"
 
 #: client/src/update/mac_install.rs:305
-#, fuzzy
-#| msgid "Could not reach GitHub. Check your connection and try again."
 msgid "Could not save the update. Check that your disk has room and try again."
-msgstr "GitHub に接続できませんでした。接続を確認して再試行してください。"
+msgstr "アップデートを保存できませんでした。ディスクに空きがあることを確認して、もう一度お試しください。"
 
 #: client/src/update/mac_install.rs:364
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
@@ -16729,13 +16727,13 @@ msgstr "Penguin Mail {version}が利用できます"
 
 #: client/src/update/mod.rs:296
 msgid "The preview has ended"
-msgstr ""
+msgstr "プレビューは終了しました"
 
 #: client/src/update/mod.rs:303
 msgid ""
 "The preview has ended: this app is now Penguin Mail. Download version "
 "{version} from the release page. Your mail and settings stay."
-msgstr ""
+msgstr "プレビューは終了し、このアプリは Penguin Mail になりました。リリースページからバージョン {version} をダウンロードしてください。メールと設定はそのまま残ります。"
 
 #: client/src/update/signature.rs:19
 msgid "This release has no signature, so Penguin Mail will not install it."
@@ -16749,19 +16747,16 @@ msgstr ""
 "このリリースはPenguin Mailの鍵で署名されていないため、インストールしません。"
 
 #: client/src/update/signature.rs:43
-#, fuzzy
 msgid "This release has no checksum for {file}."
-msgstr "サーバーに対象のメールボックスがありません。"
+msgstr "このリリースには {file} のチェックサムがありません。"
 
 #: client/src/update/signature.rs:49
-#, fuzzy
-#| msgid "Could not read the file: {reason}"
 msgid "Could not read the download: {reason}"
-msgstr "ファイルを読み取れませんでした: {reason}"
+msgstr "ダウンロードしたファイルを読み取れませんでした: {reason}"
 
 #: client/src/update/signature.rs:61
 msgid "{file} does not match its checksum."
-msgstr ""
+msgstr "{file} がチェックサムと一致しません。"
 
 #: domain/src/booking/calendar.rs:52
 msgid "Reference {code}"
@@ -17088,10 +17083,8 @@ msgid "Finish or close the open form first, then restart"
 msgstr "先に開いているフォームを完了するか閉じてから、再起動してください"
 
 #: ffi/src/update.rs:369
-#, fuzzy
-#| msgid "Give the file to Penguin Mail"
 msgid "Click to see how to get Penguin Mail."
-msgstr "ファイルを Penguin Mail に渡す"
+msgstr "クリックすると Penguin Mail の入手方法が表示されます。"
 
 #: ffi/src/update.rs:373
 msgid "Click to see it and install it."
@@ -17099,173 +17092,147 @@ msgstr "クリックすると内容を確認してインストールできます
 
 #: macos/Sources/PenguinMailApp/MenuBar.swift:53
 msgid "Redo"
-msgstr ""
+msgstr "やり直す"
 
 #: macos/Sources/PenguinMailApp/MenuBar.swift:114
-#, fuzzy
 msgid "Card"
-msgstr "下書きを編集"
+msgstr "カード"
 
 #: macos/Sources/PenguinMailApp/MenuBar.swift:121
-#, fuzzy
 msgid "Mailbox"
 msgstr "メールボックス"
 
 #: macos/Sources/PenguinMailUI/About/AboutView.swift:114
-#, fuzzy
 msgid "Open Release Page"
-msgstr "ページを開く"
+msgstr "リリースページを開く"
 
 #: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
 msgid "Open this link?"
-msgstr ""
+msgstr "このリンクを開きますか？"
 
 #: macos/Sources/PenguinMailUI/Assistant/ModelMenu.swift:52
-#, fuzzy
 msgid "Manage in Settings"
-msgstr "Gmail の設定を変更"
+msgstr "設定で管理"
 
 #: macos/Sources/PenguinMailUI/Calendar/GoToDateSheet.swift:21
 msgid "Go"
-msgstr ""
+msgstr "移動"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:179
-#, fuzzy
 msgid "Bcc Address Field"
-msgstr "アドレスをコピーしました"
+msgstr "Bcc アドレス欄"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:182
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:184
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:185
-#, fuzzy
 msgid "Header Fields"
-msgstr "項目を削除"
+msgstr "ヘッダー欄"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:190
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
 msgid "Bold"
-msgstr ""
+msgstr "太字"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:191
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:22
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
-#, fuzzy
 msgid "Italic"
-msgstr "イタリア語"
+msgstr "斜体"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:223
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:226
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:227
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:37
-#, fuzzy
 msgid "Bulleted List"
-msgstr "{list} を削除しました。"
+msgstr "箇条書き"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:231
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:234
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:235
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:38
-#, fuzzy
 msgid "Numbered List"
-msgstr "繰り返す回数"
+msgstr "番号付きリスト"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:243
-#, fuzzy
 msgid "To:"
-msgstr "宛先"
+msgstr "宛先:"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:256
-#, fuzzy
 msgid "Cc:"
-msgstr "Cc"
+msgstr "Cc:"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:260
 msgid "Bcc:"
-msgstr ""
+msgstr "Bcc:"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:264
-#, fuzzy
 msgid "Subject:"
-msgstr "件名"
+msgstr "件名:"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:269
-#, fuzzy
 msgid "From:"
-msgstr "差出人"
+msgstr "差出人:"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:351
-#, fuzzy
 msgid "Remove Link"
-msgstr "削除"
+msgstr "リンクを削除"
 
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:28
-#, fuzzy
 msgid "Strikethrough"
-msgstr "取り消し線（Ctrl+Shift+X）"
+msgstr "取り消し線"
 
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:29
-#, fuzzy
 msgid "Code"
-msgstr "コードをコピー"
+msgstr "コード"
 
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:39
 msgid "Increase Quote Level"
-msgstr ""
+msgstr "引用レベルを上げる"
 
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:40
 msgid "Decrease Quote Level"
-msgstr ""
+msgstr "引用レベルを下げる"
 
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:221
-#, fuzzy
 msgid "Paragraph Style"
-msgstr "段落"
+msgstr "段落スタイル"
 
 #: macos/Sources/PenguinMailUI/Compose/RecipientField.swift:235
 msgid "Press Delete to remove"
 msgstr "Delete キーで削除"
 
 #: macos/Sources/PenguinMailUI/Compose/SendLaterSheet.swift:13
-#, fuzzy
 msgid "Penguin Mail sends it at this time while it is running."
-msgstr ""
-"Penguin Mail の起動中にこの時刻に送信します。トレイでの動作中も送信します。"
+msgstr "Penguin Mail の実行中であれば、この時刻に送信します。"
 
 #: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:63
-#, fuzzy
 msgid "Turn On Contacts"
-msgstr "連絡先をオフにする"
+msgstr "連絡先をオンにする"
 
 #: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:67
-#, fuzzy
 msgid "Turn Off Contacts…"
-msgstr "連絡先をオフにする"
+msgstr "連絡先をオフにする…"
 
 #: macos/Sources/PenguinMailUI/Contacts/PersonPage.swift:91
-#, fuzzy
 msgid "Reading the key"
-msgstr "ページを読み取り中…"
+msgstr "鍵を読み取り中"
 
 #: macos/Sources/PenguinMailUI/Main/CategoryBar.swift:26
-#, fuzzy
 msgid "Categories"
-msgstr "差出人のカテゴリを設定"
+msgstr "カテゴリ"
 
 #: macos/Sources/PenguinMailUI/Main/LabelPicker.swift:166
-#, fuzzy
 msgid "Create “{name}”"
-msgstr "「{name}」を作成しました"
+msgstr "「{name}」を作成"
 
 #: macos/Sources/PenguinMailUI/Main/SenderPopover.swift:50
-#, fuzzy
 msgid "Show in Contacts"
-msgstr "連絡先を表示"
+msgstr "連絡先で表示"
 
 #: macos/Sources/PenguinMailUI/Main/Sidebar.swift:81
-#, fuzzy
 msgid "Add Shared Mailbox…"
-msgstr "共有メールボックスを追加"
+msgstr "共有メールボックスを追加…"
 
 #: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:34
 #: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:35
@@ -17273,29 +17240,27 @@ msgid "Hide Storage Warning Until Next Launch"
 msgstr "次回起動まで容量の警告を非表示"
 
 #: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:336
-#, fuzzy
 msgid "Edit Servers for {account}"
-msgstr "{account}の署名"
+msgstr "{account} のサーバーを編集"
 
 #: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:55
 msgid "Words You Added"
-msgstr ""
+msgstr "追加した単語"
 
 #: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:67
 #: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:68
 msgid "Forget {word}"
-msgstr ""
+msgstr "「{word}」を削除"
 
 #: macos/Sources/PenguinMailUI/Settings/StartupSection.swift:32
-#, fuzzy
 msgid "Open System Settings"
-msgstr "Gmail の設定を開く"
+msgstr "システム設定を開く"
 
 #: macos/Sources/PenguinMailUI/Settings/StartupSection.swift:55
 msgid ""
 "macOS waits for you to allow Penguin Mail under Login Items in System "
 "Settings"
-msgstr ""
+msgstr "システム設定の「ログイン項目」で Penguin Mail を許可してください。macOS が許可を待っています"
 
 #: sync/src/account/outbox.rs:111
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."

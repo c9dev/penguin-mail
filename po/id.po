@@ -16948,10 +16948,8 @@ msgid "Could not reach GitHub. Check your connection and try again."
 msgstr "Tidak dapat menghubungi GitHub. Periksa koneksi dan coba lagi."
 
 #: client/src/update/mac_install.rs:305
-#, fuzzy
-#| msgid "Could not reach GitHub. Check your connection and try again."
 msgid "Could not save the update. Check that your disk has room and try again."
-msgstr "Tidak dapat menghubungi GitHub. Periksa koneksi dan coba lagi."
+msgstr "Pembaruan tidak dapat disimpan. Pastikan diska Anda masih punya ruang, lalu coba lagi."
 
 #: client/src/update/mac_install.rs:364
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
@@ -17028,13 +17026,13 @@ msgstr "Penguin Mail {version} tersedia"
 
 #: client/src/update/mod.rs:296
 msgid "The preview has ended"
-msgstr ""
+msgstr "Pratinjau telah berakhir"
 
 #: client/src/update/mod.rs:303
 msgid ""
 "The preview has ended: this app is now Penguin Mail. Download version "
 "{version} from the release page. Your mail and settings stay."
-msgstr ""
+msgstr "Pratinjau telah berakhir: aplikasi ini kini menjadi Penguin Mail. Unduh versi {version} dari halaman rilis. Surat dan pengaturan Anda tetap ada."
 
 #: client/src/update/signature.rs:19
 msgid "This release has no signature, so Penguin Mail will not install it."
@@ -17051,19 +17049,16 @@ msgstr ""
 "Mail tidak akan memasangnya."
 
 #: client/src/update/signature.rs:43
-#, fuzzy
 msgid "This release has no checksum for {file}."
-msgstr "Server tidak memiliki kotak surat untuk tindakan ini."
+msgstr "Rilis ini tidak memiliki checksum untuk {file}."
 
 #: client/src/update/signature.rs:49
-#, fuzzy
-#| msgid "Could not read the file: {reason}"
 msgid "Could not read the download: {reason}"
-msgstr "Tidak dapat membaca berkas: {reason}"
+msgstr "Unduhan tidak dapat dibaca: {reason}"
 
 #: client/src/update/signature.rs:61
 msgid "{file} does not match its checksum."
-msgstr ""
+msgstr "{file} tidak cocok dengan checksum-nya."
 
 #: domain/src/booking/calendar.rs:52
 msgid "Reference {code}"
@@ -17398,10 +17393,8 @@ msgid "Finish or close the open form first, then restart"
 msgstr "Selesaikan atau tutup dulu formulir yang terbuka, lalu mulai ulang"
 
 #: ffi/src/update.rs:369
-#, fuzzy
-#| msgid "Give the file to Penguin Mail"
 msgid "Click to see how to get Penguin Mail."
-msgstr "Berikan berkas ke Penguin Mail"
+msgstr "Klik untuk melihat cara mendapatkan Penguin Mail."
 
 #: ffi/src/update.rs:373
 msgid "Click to see it and install it."
@@ -17409,174 +17402,147 @@ msgstr "Klik untuk melihat dan memasangnya."
 
 #: macos/Sources/PenguinMailApp/MenuBar.swift:53
 msgid "Redo"
-msgstr ""
+msgstr "Ulangi"
 
 #: macos/Sources/PenguinMailApp/MenuBar.swift:114
-#, fuzzy
 msgid "Card"
-msgstr "Edit Draf"
+msgstr "Kartu"
 
 #: macos/Sources/PenguinMailApp/MenuBar.swift:121
-#, fuzzy
 msgid "Mailbox"
 msgstr "Kotak Surat"
 
 #: macos/Sources/PenguinMailUI/About/AboutView.swift:114
-#, fuzzy
 msgid "Open Release Page"
-msgstr "Buka Halaman"
+msgstr "Buka Halaman Rilis"
 
 #: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
 msgid "Open this link?"
-msgstr ""
+msgstr "Buka tautan ini?"
 
 #: macos/Sources/PenguinMailUI/Assistant/ModelMenu.swift:52
-#, fuzzy
 msgid "Manage in Settings"
-msgstr "Ubah pengaturan Gmail"
+msgstr "Kelola di Preferensi"
 
 #: macos/Sources/PenguinMailUI/Calendar/GoToDateSheet.swift:21
 msgid "Go"
-msgstr ""
+msgstr "Buka"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:179
-#, fuzzy
 msgid "Bcc Address Field"
-msgstr "Alamat disalin"
+msgstr "Bidang Alamat Bcc"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:182
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:184
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:185
-#, fuzzy
 msgid "Header Fields"
-msgstr "Hapus Kolom"
+msgstr "Bidang Kepala Surat"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:190
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
 msgid "Bold"
-msgstr ""
+msgstr "Tebal"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:191
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:22
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
-#, fuzzy
 msgid "Italic"
-msgstr "Italia"
+msgstr "Miring"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:223
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:226
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:227
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:37
-#, fuzzy
 msgid "Bulleted List"
-msgstr "{list} dihapus."
+msgstr "Daftar Berpoin"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:231
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:234
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:235
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:38
-#, fuzzy
 msgid "Numbered List"
-msgstr "Jumlah pengulangan"
+msgstr "Daftar Bernomor"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:243
-#, fuzzy
 msgid "To:"
-msgstr "Kepada"
+msgstr "Kepada:"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:256
-#, fuzzy
 msgid "Cc:"
-msgstr "Cc"
+msgstr "Cc:"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:260
 msgid "Bcc:"
-msgstr ""
+msgstr "Bcc:"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:264
-#, fuzzy
 msgid "Subject:"
-msgstr "Subjek"
+msgstr "Subjek:"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:269
-#, fuzzy
 msgid "From:"
-msgstr "Dari"
+msgstr "Dari:"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:351
-#, fuzzy
 msgid "Remove Link"
-msgstr "Hapus"
+msgstr "Hapus Tautan"
 
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:28
-#, fuzzy
 msgid "Strikethrough"
-msgstr "Coret (Ctrl+Shift+X)"
+msgstr "Coret"
 
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:29
-#, fuzzy
 msgid "Code"
-msgstr "Salin Kode"
+msgstr "Kode"
 
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:39
 msgid "Increase Quote Level"
-msgstr ""
+msgstr "Naikkan Tingkat Kutipan"
 
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:40
 msgid "Decrease Quote Level"
-msgstr ""
+msgstr "Turunkan Tingkat Kutipan"
 
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:221
-#, fuzzy
 msgid "Paragraph Style"
-msgstr "Paragraf"
+msgstr "Gaya Paragraf"
 
 #: macos/Sources/PenguinMailUI/Compose/RecipientField.swift:235
 msgid "Press Delete to remove"
 msgstr "Tekan Delete untuk menghapus"
 
 #: macos/Sources/PenguinMailUI/Compose/SendLaterSheet.swift:13
-#, fuzzy
 msgid "Penguin Mail sends it at this time while it is running."
-msgstr ""
-"Penguin Mail mengirim pada waktu ini selama aplikasi berjalan, termasuk di "
-"baki."
+msgstr "Penguin Mail mengirimnya pada waktu ini jika sedang berjalan."
 
 #: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:63
-#, fuzzy
 msgid "Turn On Contacts"
-msgstr "Matikan Kontak"
+msgstr "Aktifkan Kontak"
 
 #: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:67
-#, fuzzy
 msgid "Turn Off Contacts…"
-msgstr "Matikan Kontak"
+msgstr "Nonaktifkan Kontak…"
 
 #: macos/Sources/PenguinMailUI/Contacts/PersonPage.swift:91
-#, fuzzy
 msgid "Reading the key"
-msgstr "Membaca halaman…"
+msgstr "Membaca kunci"
 
 #: macos/Sources/PenguinMailUI/Main/CategoryBar.swift:26
-#, fuzzy
 msgid "Categories"
-msgstr "Kategorikan Pengirim"
+msgstr "Kategori"
 
 #: macos/Sources/PenguinMailUI/Main/LabelPicker.swift:166
-#, fuzzy
 msgid "Create “{name}”"
-msgstr "“{name}” dibuat"
+msgstr "Buat “{name}”"
 
 #: macos/Sources/PenguinMailUI/Main/SenderPopover.swift:50
-#, fuzzy
 msgid "Show in Contacts"
-msgstr "Tampilkan kontak"
+msgstr "Tampilkan di Kontak"
 
 #: macos/Sources/PenguinMailUI/Main/Sidebar.swift:81
-#, fuzzy
 msgid "Add Shared Mailbox…"
-msgstr "Tambahkan Kotak Surat Bersama"
+msgstr "Tambahkan Kotak Surat Bersama…"
 
 #: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:34
 #: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:35
@@ -17584,29 +17550,27 @@ msgid "Hide Storage Warning Until Next Launch"
 msgstr "Sembunyikan Peringatan Penyimpanan hingga Mulai Berikutnya"
 
 #: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:336
-#, fuzzy
 msgid "Edit Servers for {account}"
-msgstr "Tanda tangan untuk {account}"
+msgstr "Edit Server untuk {account}"
 
 #: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:55
 msgid "Words You Added"
-msgstr ""
+msgstr "Kata yang Anda Tambahkan"
 
 #: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:67
 #: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:68
 msgid "Forget {word}"
-msgstr ""
+msgstr "Lupakan {word}"
 
 #: macos/Sources/PenguinMailUI/Settings/StartupSection.swift:32
-#, fuzzy
 msgid "Open System Settings"
-msgstr "Buka Pengaturan Gmail"
+msgstr "Buka Pengaturan Sistem"
 
 #: macos/Sources/PenguinMailUI/Settings/StartupSection.swift:55
 msgid ""
 "macOS waits for you to allow Penguin Mail under Login Items in System "
 "Settings"
-msgstr ""
+msgstr "macOS menunggu Anda mengizinkan Penguin Mail di Item Masuk pada Pengaturan Sistem"
 
 #: sync/src/account/outbox.rs:111
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."
