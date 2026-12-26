@@ -598,12 +598,18 @@ final class AppCore {
         }
     }
 
+    /// Whether this run was asked for one of the checks, which open mail and
+    /// record windows: only ever the demo's, never the person's own.
+    static func demoAsks(for check: String, arguments: [String] = CommandLine.arguments) -> Bool {
+        arguments.contains("--demo") && arguments.contains(check)
+    }
+
     /// `scripts/check-macos-app.sh --start` starts the demo with
     /// `--demo-windows`: once the list has rows it opens a conversation, a
     /// composer and a problem window, and each says when it got its
     /// content (`sceneReady`). A window that stays empty fails the check.
     private func startWindowCheck() {
-        guard CommandLine.arguments.contains("--demo-windows") else { return }
+        guard Self.demoAsks(for: "--demo-windows") else { return }
         Task { [self] in
             for _ in 0..<150 where main.rows.isEmpty { try? await Task.sleep(for: .milliseconds(200)) }
             guard let row = main.rows.first else { return }
@@ -620,7 +626,7 @@ final class AppCore {
     /// which one it shows now ("penguin-mail: tour 3 settings"), and records
     /// its windows into the folder `PENGUIN_TOUR_OUT` names.
     private func startTour() {
-        guard CommandLine.arguments.contains("--demo-tour") else { return }
+        guard Self.demoAsks(for: "--demo-tour") else { return }
         Task { [self] in
             let folder = ProcessInfo.processInfo.environment["PENGUIN_TOUR_OUT"].map { URL(fileURLWithPath: $0) }
             // The pictures follow the system style unless asked: this is the

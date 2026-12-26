@@ -42,6 +42,13 @@ struct StartTests {
         try? FileManager.default.removeItem(at: root)
     }
 
+    /// The checks open mail and write pictures of windows to a folder.
+    @Test func onlyTheDemoRunsTheWindowChecks() {
+        #expect(AppCore.demoAsks(for: "--demo-tour", arguments: ["app", "--demo", "--demo-tour"]))
+        #expect(!AppCore.demoAsks(for: "--demo-tour", arguments: ["app", "--demo-tour"]))
+        #expect(!AppCore.demoAsks(for: "--demo-tour", arguments: ["app", "--demo"]))
+    }
+
     @Test func theDemoCoreOpensAndListsAccounts() async throws {
         let core = try AppCore.open(demo: true)
         defer { core.close() }
