@@ -45,6 +45,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Edit Draft brings the open message forward after it was saved, instead of opening a second window on the same draft.
 - Quitting waits for a message that is on its way, also when you log out during its Undo time, and a message that cannot be sent then is kept in Drafts.
 - The demo keeps the AI keys you type into it to itself. Saving or clearing one there changed your own.
+- Removing an account says so when its saved sign-in could not be deleted. It said the account was not removed. A JMAP server is told to end the sign-in then too.
 
 ## 1.1.4 (2026-12-24)
 
