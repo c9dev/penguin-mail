@@ -971,10 +971,9 @@ impl GmailClient {
             .await?
         } else {
             let body = json!({"photoBytes":base64::engine::general_purpose::STANDARD.encode(photo),"personFields":people::PERSON_FIELDS});
+            let http = client_to_send(self.http(), photo.len());
             self.send_request(cost::CONTACT_WRITE, || {
-                self.http()
-                    .patch(format!("{base}:updateContactPhoto"))
-                    .json(&body)
+                http.patch(format!("{base}:updateContactPhoto")).json(&body)
             })
             .await?
         };

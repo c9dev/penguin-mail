@@ -504,8 +504,12 @@ impl JmapClient {
     /// stream's probe has not passed yet. The wait goes on: the call may
     /// be a write, and giving up on it could let it run later unseen. Only
     /// the head is timed, so a slow body is never taken for a stall.
-    async fn sent(&self, request: reqwest::Request) -> Result<reqwest::Response, JmapError> {
-        let answer = self.inner.http.execute(request);
+    async fn sent(
+        &self,
+        http: &reqwest::Client,
+        request: reqwest::Request,
+    ) -> Result<reqwest::Response, JmapError> {
+        let answer = http.execute(request);
         tokio::pin!(answer);
         if self.inner.streaming.load(Ordering::SeqCst) && !self.push_off() {
             tokio::select! {
@@ -559,9 +563,8 @@ impl JmapClient {
         }
         let url = self.endpoint(&session.api_url)?;
         let _permit = self.permit().await;
-        let request = self
-            .inner
-            .http
+        let http = self.client_to_send(body.len())?;
+        let request = http
             .post(url)
             .header(CONTENT_TYPE, "application/json")
             .timeout(CALL_TIMEOUT)
@@ -575,10 +578,11 @@ impl JmapClient {
                 let copy = request
                     .try_clone()
                     .ok_or_else(|| JmapError::Network("the request cannot be sent again".into()));
+                let http = &http;
                 async move {
                     let mut copy = copy?;
                     copy.headers_mut().insert(AUTHORIZATION, header);
-                    self.sent(copy).await
+                    self.sent(http, copy).await
                 }
             })
             .await?;
