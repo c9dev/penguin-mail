@@ -78,7 +78,7 @@ that feature, with a Grant Access button that asks Microsoft again.
 
 Your mail and events are downloaded from Microsoft straight to your
 computer and kept in the same local database as for a Google account.
-For these accounts Penguin Mail talks only to `graph.microsoft.com` and
+For the account's data it talks only to `graph.microsoft.com` and
 `login.microsoftonline.com`. Microsoft's refresh token stays in your
 desktop's keyring, as described below.
 
@@ -103,9 +103,9 @@ desktop's keyring, as described below.
 - When a message passed the sender checks, Penguin Mail looks up the logo of
   the sender's domain. It asks your DNS servers for the logo's address, then
   gets the logo from the server the domain names, which sees your IP
-  address. It asks again after a week. A sender who uses a separate domain
-  for each person can tell that their mail arrived. You can turn this off
-  with Show Sender Logos in Preferences.
+  address. It asks again after a week, or after a day when it found none. A
+  sender who uses a separate domain for each person can tell that their mail
+  arrived. You can turn this off with Show Sender Logos in Preferences.
 - When you add an account from a provider other than Google or Microsoft, Penguin Mail
   looks for its mail servers using the part of your address after the @,
   never the whole address. For a provider it knows, such as Fastmail or
