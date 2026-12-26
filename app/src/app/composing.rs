@@ -55,11 +55,7 @@ impl App {
             return false;
         };
         let mut draft = self.blank_draft(account_id);
-        draft.to = mailrs_client::compose::parse_recipients(&mailto.to);
-        draft.cc = mailrs_client::compose::parse_recipients(&mailto.cc);
-        draft.bcc = mailrs_client::compose::parse_recipients(&mailto.bcc);
-        draft.subject = mailto.subject;
-        draft.markdown = mailto.body;
+        draft.take_mailto(mailto);
         self.open_composer(draft, Signature::Add);
         true
     }
