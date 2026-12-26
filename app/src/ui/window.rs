@@ -3604,7 +3604,7 @@ impl MainWindow {
             }
             let email = account.email.clone();
             match this.core.remove_account(account).await {
-                Ok(()) => this.toast(&fill(&gettext("Removed {account}"), &[("account", &email)])),
+                Ok(removed) => this.toast(&removed.line(&email)),
                 Err(err) => this.toast(&with_reason(
                     &gettext("Could not remove {account}: {reason}"),
                     &err,
