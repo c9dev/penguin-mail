@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import PenguinMailFFI
+import UniformTypeIdentifiers
 
 /// One conversation on screen: the main window's reading pane, or a
 /// message window. It holds the core's handle for the thread shown, the
@@ -468,15 +469,29 @@ public final class Conversation {
         }
     }
 
-    /// Marks `url` as an attachment from email, as Mail does.
-    nonisolated public static func quarantine(_ url: URL) {
+    /// Marks `url` as an attachment from email, as Mail does, and says
+    /// whether the mark was kept.
+    @discardableResult
+    nonisolated public static func quarantine(_ url: URL) -> Bool {
         var values = URLResourceValues()
         values.quarantineProperties = [
             "LSQuarantineType": "LSQuarantineTypeEmailAttachment",
             "LSQuarantineAgentName": "Penguin Mail",
         ]
         var file = url
-        try? file.setResourceValues(values)
+        return (try? file.setResourceValues(values)) != nil
+    }
+
+    /// Whether Quick Look may show the copy at `url`, which this marks as
+    /// one that came by mail. Quick Look loads the page a link file such as
+    /// a .webloc names, which would tell the sender the file was looked at.
+    /// It loads the pictures an SVG file or a web archive names too, unless
+    /// the copy carries the mark.
+    nonisolated public static func mayQuickLook(_ url: URL) -> Bool {
+        guard quarantine(url) else { return false }
+        let type = try? url.resourceValues(forKeys: [.contentTypeKey]).contentType
+        guard let type, let link = UTType("public.stored-url") else { return true }
+        return !type.conforms(to: link)
     }
 
     /// Opens or closes a message of the conversation, as its header does.

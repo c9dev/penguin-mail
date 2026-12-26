@@ -17,6 +17,14 @@ struct PreviewPaneTests {
         #expect(!PreviewPane.Coordinator.allows(.other, nil))
     }
 
+    @Test func theViewIsClosedAsAMessagePageIs() {
+        let view = PreviewPane.view()
+        #expect(view is PageView, "its menu cannot download a link")
+        #expect(!view.allowsLinkPreview)
+        #expect(!view.configuration.websiteDataStore.isPersistent)
+        #expect(!view.configuration.defaultWebpagePreferences.allowsContentJavaScript)
+    }
+
     /// The page itself loads, and the refresh in it, which WebKit asks about
     /// as it asks about the page, is refused.
     @Test func aRefreshInThePageIsRefused() async throws {

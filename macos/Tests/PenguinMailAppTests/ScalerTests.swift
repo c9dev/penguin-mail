@@ -7,8 +7,8 @@ import Testing
 
 /// The shrinker that gives the attachment rows their pictures.
 struct ScalerTests {
-    /// A solid PNG, `width` by `height` pixels.
-    func picture(width: Int, height: Int) throws -> Data {
+    /// A solid picture, PNG unless `type` says otherwise, `width` by `height` pixels.
+    func picture(width: Int, height: Int, type: String = "public.png") throws -> Data {
         let space = CGColorSpaceCreateDeviceRGB()
         let context = try #require(
             CGContext(
@@ -18,7 +18,7 @@ struct ScalerTests {
         context.fill(CGRect(x: 0, y: 0, width: width, height: height))
         let image = try #require(context.makeImage())
         let out = NSMutableData()
-        let target = try #require(CGImageDestinationCreateWithData(out, "public.png" as CFString, 1, nil))
+        let target = try #require(CGImageDestinationCreateWithData(out, type as CFString, 1, nil))
         CGImageDestinationAddImage(target, image, nil)
         #expect(CGImageDestinationFinalize(target))
         return out as Data
@@ -36,6 +36,14 @@ struct ScalerTests {
         #expect(try size(of: small) == (64, 32))
         let tall = try #require(scaler.shrink(bytes: try picture(width: 100, height: 300), edge: 64))
         #expect(try size(of: tall) == (21, 64))
+    }
+
+    @Test func onlyTheUsualFormatsAreDecoded() throws {
+        for type in ["public.jpeg", "com.compuserve.gif", "public.tiff"] {
+            #expect(ImageScaler().shrink(bytes: try picture(width: 80, height: 40, type: type), edge: 64) != nil)
+        }
+        let rare = try picture(width: 80, height: 40, type: "com.adobe.photoshop-image")
+        #expect(ImageScaler().shrink(bytes: rare, edge: 64) == nil)
     }
 
     @Test func bytesThatAreNoPictureGiveNothing() {

@@ -161,6 +161,18 @@ struct PicturesTests {
         #expect(shown == copy, "no file there, nothing shows")
     }
 
+    @Test func aLinkFileInADraftIsNotShownInQuickLook() async throws {
+        let url = try file("trip.webloc", Data("x".utf8))
+        let (mail, model) = try await opened(html: "")
+        defer { model.stop(); mail.close() }
+        await model.attach([url], inline: false)
+        var shown = false
+        model.quickLook = { _, _ in shown = true }
+        await model.previewAttachment(at: 0)
+        #expect(!shown)
+        #expect(model.notice == "Could not open trip.webloc")
+    }
+
     @Test func aDroppedNonPictureAttaches() async throws {
         let (mail, model) = try await opened(html: "")
         defer { model.stop(); mail.close() }
