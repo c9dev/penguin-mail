@@ -7,6 +7,9 @@ import SwiftUI
 /// out drawn as the rest of the body is.
 final class BodyTextView: NSTextView {
     weak var body: BodyText?
+    /// Where files to paste are read from. A test leaves the person's own
+    /// clipboard alone.
+    var clipboard = NSPasteboard.general
 
     /// What the pasteboard offers, as the MIME types Rust asks about.
     static func mimeTypes(of board: NSPasteboard) -> [String] {
@@ -80,7 +83,7 @@ final class BodyTextView: NSTextView {
     }
 
     override func paste(_ sender: Any?) {
-        let files = Self.files(on: .general)
+        let files = Self.files(on: clipboard)
         if !files.isEmpty, body?.onFiles(files) == true { return }
         // Source is plain words, whatever the other app copied.
         if body?.isMarkdown == true { return pasteAsPlainText(sender) }

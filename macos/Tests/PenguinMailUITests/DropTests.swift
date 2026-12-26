@@ -66,7 +66,7 @@ struct DropTests {
         }
     }
 
-    @Test func aFileDroppedOnTheWordsIsAttachedAndLeavesNoPath() async throws {
+    @Test func aFileDroppedOrPastedOnTheWordsIsAttachedAndLeavesNoPath() async throws {
         let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
         defer { mail.close() }
         let model = ComposeModel(mail: mail, draft: try await mail.blank(account: nil))
@@ -97,6 +97,11 @@ struct DropTests {
         #expect(model.attachments.contains { $0.filename == "dot.png" && $0.contentId != nil })
         #expect(!model.body.string.contains("minutes"), "no path in the message: \(model.body.string)")
         #expect(BodyTextView.files(on: board).count == 2)
+
+        view.clipboard = board
+        view.paste(nil)
+        try await until("the pasted files") { model.attachments.count == 4 }
+        #expect(!model.body.string.contains("minutes"), "\(model.body.string)")
 
         model.setPreviewing(true, dark: false)
         try await until("the preview") { !view.isEditable }
