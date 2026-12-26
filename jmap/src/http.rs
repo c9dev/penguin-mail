@@ -67,6 +67,19 @@ const PUSH_PAUSE: Duration = Duration::from_secs(30 * 60);
 /// would pass for a server that holds calls behind the push stream.
 pub(crate) const KEEP_ALIVE: Duration = Duration::from_secs(8);
 
+/// Larger bodies than this go out on a connection of their own, without
+/// pings. On a slow uplink a ping waits behind the body's bytes, and its late
+/// answer would end an upload that is getting through.
+const LARGE_BODY: usize = 256 * 1024;
+
+fn without_pings() -> reqwest::ClientBuilder {
+    reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .referer(false)
+        .user_agent(concat!("Penguin Mail/", env!("CARGO_PKG_VERSION")))
+        .connect_timeout(Duration::from_secs(20))
+}
+
 /// How many same-host redirects the session fetch follows.
 const MOST_REDIRECTS: usize = 5;
 
@@ -175,11 +188,7 @@ impl JmapClient {
         if !usable || url.host().is_none() {
             return Err(JmapError::BadUrl(session_url.to_string()));
         }
-        let http = reqwest::Client::builder()
-            .redirect(reqwest::redirect::Policy::none())
-            .referer(false)
-            .user_agent(concat!("Penguin Mail/", env!("CARGO_PKG_VERSION")))
-            .connect_timeout(Duration::from_secs(20))
+        let http = without_pings()
             // Calls share one HTTP/2 connection, and after a suspend the
             // server or a router has often forgotten it without a word.
             // A ping while a call waits finds that out and closes it, so
@@ -375,6 +384,14 @@ impl JmapClient {
     /// The HTTP client every call shares.
     pub(crate) fn http(&self) -> &reqwest::Client {
         &self.inner.http
+    }
+
+    /// The client for a call that sends `bytes`; see `LARGE_BODY`.
+    pub(crate) fn client_to_send(&self, bytes: usize) -> Result<reqwest::Client, JmapError> {
+        if bytes <= LARGE_BODY {
+            return Ok(self.inner.http.clone());
+        }
+        without_pings().build().map_err(network)
     }
 
     /// Whether a 401 is worth one more try with a refreshed token.

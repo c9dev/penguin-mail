@@ -19,7 +19,9 @@ use crate::model::{
     AttachmentBody, Draft, DraftList, GmailFilter, HistoryList, LabelColor, LabelList, Message,
     MessagePage, Profile, RemoteLabel, SendAs, SendAsList, Thread, VacationSettings,
 };
-use crate::oauth::{AccessToken, Granted, LoopbackListener, OAuthClient, Pkce, random_token};
+use crate::oauth::{
+    AccessToken, Granted, LoopbackListener, OAuthClient, Pkce, client_to_send, random_token,
+};
 use crate::people::{self, ConnectionsPage, ContactFields, Person};
 use crate::GmailError;
 
@@ -98,7 +100,7 @@ type GrantedHook = std::sync::Arc<dyn Fn(&Granted) + Send + Sync>;
 /// 40 seconds for.
 // shortcut: a stalled transfer waits this long, since reqwest reports no
 // progress on a request body; upgrade to a body stream that counts bytes.
-const BULK: Duration = Duration::from_secs(30 * 60);
+pub(crate) const BULK: Duration = Duration::from_secs(30 * 60);
 
 /// The HTTP client a [`GmailClient`] built with [`GmailClient::with_source`]
 /// sends through, with the OAuth client's limits ([`crate::oauth::http_client`]).
@@ -456,9 +458,9 @@ impl GmailClient {
     /// Sends a complete RFC 822 message. `thread_id` files a reply in its thread.
     pub async fn send(&self, raw: &[u8], thread_id: Option<&str>) -> Result<Message, GmailError> {
         let body = raw_message(raw, thread_id);
+        let http = client_to_send(self.http(), raw.len());
         self.call(cost::SEND, || {
-            self.http()
-                .post(self.url("messages/send"))
+            http.post(self.url("messages/send"))
                 .timeout(BULK)
                 .json(&body)
         })
@@ -482,11 +484,9 @@ impl GmailClient {
         if let Some(at) = at {
             body["internalDate"] = json!(at.to_string());
         }
+        let http = client_to_send(self.http(), raw.len());
         self.call(cost::INSERT, || {
-            self.http()
-                .post(self.url("messages"))
-                .timeout(BULK)
-                .json(&body)
+            http.post(self.url("messages")).timeout(BULK).json(&body)
         })
         .await
     }
@@ -497,11 +497,9 @@ impl GmailClient {
         thread_id: Option<&str>,
     ) -> Result<Draft, GmailError> {
         let body = json!({"message": raw_message(raw, thread_id)});
+        let http = client_to_send(self.http(), raw.len());
         self.call(cost::DRAFT_CREATE, || {
-            self.http()
-                .post(self.url("drafts"))
-                .timeout(BULK)
-                .json(&body)
+            http.post(self.url("drafts")).timeout(BULK).json(&body)
         })
         .await
     }
@@ -513,9 +511,9 @@ impl GmailClient {
         thread_id: Option<&str>,
     ) -> Result<Draft, GmailError> {
         let body = json!({"id": id, "message": raw_message(raw, thread_id)});
+        let http = client_to_send(self.http(), raw.len());
         self.call(cost::DRAFT_UPDATE, || {
-            self.http()
-                .put(self.url(&format!("drafts/{id}")))
+            http.put(self.url(&format!("drafts/{id}")))
                 .timeout(BULK)
                 .json(&body)
         })

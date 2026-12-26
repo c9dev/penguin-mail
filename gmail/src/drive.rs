@@ -25,8 +25,9 @@ use reqwest::header::{CONTENT_LENGTH, CONTENT_RANGE, CONTENT_TYPE, LOCATION, RAN
 use serde_json::{Value, json};
 use tokio::io::{AsyncReadExt, AsyncSeekExt};
 
-use crate::client::{GmailClient, error_from_response};
+use crate::client::{BULK, GmailClient, error_from_response};
 use crate::error::GmailError;
+use crate::oauth::client_to_send;
 
 pub const DRIVE_UPLOAD_BASE: &str = "https://www.googleapis.com/upload/drive/v3";
 pub const DRIVE_API_BASE: &str = "https://www.googleapis.com/drive/v3";
@@ -172,15 +173,16 @@ impl GmailClient {
         let tail = format!("\r\n--{boundary}--\r\n").into_bytes();
         let length = head.len() as u64 + size + tail.len() as u64;
         let url = format!("{}/files", self.drive_upload_base_url);
+        let http = client_to_send(self.http(), size as usize);
         self.call_at(&url, |url| {
             let (head, tail) = (head.clone(), tail.clone());
             let file = file_stream(path.to_path_buf(), 0, size, Arc::clone(sent));
             let body = stream::once(async move { Ok(head) })
                 .chain(file)
                 .chain(stream::once(async move { Ok(tail) }));
-            self.http()
-                .post(url)
+            http.post(url)
                 .query(&[("uploadType", "multipart"), ("fields", FIELDS)])
+                .timeout(BULK)
                 .header(
                     CONTENT_TYPE,
                     format!("multipart/related; boundary={boundary}"),
@@ -228,6 +230,7 @@ impl GmailClient {
             token: self.token().await?,
             done: false,
         };
+        let http = client_to_send(self.http(), size as usize);
         let mut offset = 0;
         let mut failures = 0;
         let mut lost = false;
@@ -245,8 +248,8 @@ impl GmailClient {
                 sent.store(offset, Ordering::SeqCst);
                 self.send_any(|| {
                     let body = file_stream(path.to_path_buf(), offset, length, Arc::clone(sent));
-                    self.http()
-                        .put(&session)
+                    http.put(&session)
+                        .timeout(BULK)
                         .header(
                             CONTENT_RANGE,
                             format!("bytes {offset}-{}/{size}", offset + length - 1),
