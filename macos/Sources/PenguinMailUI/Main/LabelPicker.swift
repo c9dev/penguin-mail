@@ -1,11 +1,10 @@
 import PenguinMailFFI
 import PenguinMailModel
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// The conversations a drag carries, from the list to a sidebar row. Only
 /// this app reads them.
-struct DraggedThreads: Codable, Transferable {
+struct DraggedThreads: Codable {
     struct Key: Codable {
         let account: Int64
         let threadId: String
@@ -20,10 +19,6 @@ struct DraggedThreads: Codable, Transferable {
 
     var threads: [ThreadKey] {
         keys.map { ThreadKey(account: $0.account, threadId: $0.threadId, messageId: $0.messageId) }
-    }
-
-    static var transferRepresentation: some TransferRepresentation {
-        CodableRepresentation(contentType: .json)
     }
 }
 

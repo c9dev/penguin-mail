@@ -34,6 +34,13 @@ public final class ComposeModel {
     }
 
     public private(set) var phase = Phase.editing
+    /// Whether the message takes changes. Not while it is sent or saved on
+    /// closing, since what goes out or into the draft was copied by then,
+    /// and not while the server holds it.
+    public var takesEdits: Bool { phase == .editing && locked == nil }
+    /// Whether the body takes the writer's keys and styles: not under the
+    /// preview either, which hides it.
+    public var bodyTakesEdits: Bool { takesEdits && !previewing }
 
     public let to: Recipients
     public let cc: Recipients
@@ -194,6 +201,14 @@ public final class ComposeModel {
     @ObservationIgnored private var markdownCheck: Task<Void, Never>?
     @ObservationIgnored private var barDismissed = false
     @ObservationIgnored var addressMaker: (@MainActor (DraftData, String?) async throws -> DraftData)?
+    /// How another identity of the From menu reaches Rust. A test holds an
+    /// answer here.
+    @ObservationIgnored var identityChanger: (@MainActor (DraftData, Identity) async throws -> DraftData)?
+    /// How typed Markdown is styled. A test holds an answer here.
+    @ObservationIgnored var markdownStyler: (@MainActor (DraftData) async throws -> DraftData?)?
+    /// How a message called back from the server goes back unchanged. A test
+    /// answers here.
+    @ObservationIgnored var holder: (@MainActor (DraftData) async throws -> String?)?
 
     let mail: PenguinMail
     private let base: DraftData
@@ -215,7 +230,9 @@ public final class ComposeModel {
     /// What the composer opened with, so writing the same thing back
     /// leaves nothing to keep.
     private let opening: Opening
-    private var lastBodyHTML: String
+    /// The body as it was last read, or nil once characters changed since:
+    /// reading a long body on every key would hold up the typing.
+    private var lastBodyHTML: String?
     private let cameBack: Bool
     private var autosave: Task<Void, Never>?
     /// An autosave is waiting out its delay.
@@ -289,9 +306,15 @@ public final class ComposeModel {
             }
         }
         body.showPictures()
+        lookForQuote()
         body.onPaste = { [weak self] text, types in self?.pasted(text: text, types: types) ?? false }
         body.onPasteImage = { [weak self] data in self?.pasted(image: data) ?? false }
-        body.onChange = { [weak self] in self?.bodyChanged() }
+        body.onFiles = { [weak self] files in
+            guard let self, takesEdits else { return false }
+            Task { await self.attach(files, inline: true) }
+            return true
+        }
+        body.onChange = { [weak self] characters in self?.bodyChanged(characters) }
         body.onSelection = { [weak self] in self?.bodyState += 1 }
         body.onDescribe = { [weak self] location in self?.beginDescribing(at: location) }
     }
@@ -312,14 +335,14 @@ public final class ComposeModel {
     /// Whether a picture is at the cursor, for the Format menu's item.
     public var canDescribePicture: Bool {
         _ = bodyState
-        return phase == .editing && format == .rich
+        return takesEdits && format == .rich
             && body.picture(near: body.selection.location) != nil
     }
 
     /// Opens Describe Picture for the picture at `location`, or beside the
     /// cursor when none is named.
     public func beginDescribing(at location: Int? = nil) {
-        guard phase == .editing, format == .rich,
+        guard takesEdits, format == .rich,
             let picture = body.picture(near: location ?? body.selection.location)
         else { return }
         describing = PictureDescription(location: picture.range.location, alt: picture.alt)
@@ -329,7 +352,7 @@ public final class ComposeModel {
     public func describePicture(_ alt: String) {
         guard let asked = describing else { return }
         describing = nil
-        guard phase == .editing,
+        guard takesEdits,
             let picture = body.picture(near: asked.location), picture.range.location == asked.location
         else { return }
         body.describePicture(at: picture.range, alt: alt.trimmingCharacters(in: .whitespacesAndNewlines))
@@ -352,11 +375,23 @@ public final class ComposeModel {
     /// row when that is where it goes.
     public func move(chip index: Int, from: RecipientField, to target: RecipientField) {
         let source = recipients(from)
-        guard from != target, source.chips.indices.contains(index) else { return }
+        guard takesEdits, from != target, source.chips.indices.contains(index) else { return }
         let chip = source.chips[index]
         source.remove(at: index)
         if target == .bcc { showsBcc = true }
         recipients(target).add([chip])
+    }
+
+    /// The id Rust knows this message's composer by.
+    var composer: UInt64 { base.composer }
+
+    /// Takes a chip dropped on the field `target`. False for a chip of
+    /// another composer's window: its index would name one of this
+    /// message's own people.
+    func take(_ drag: ChipDrag, into target: RecipientField) -> Bool {
+        guard drag.composer == composer else { return false }
+        move(chip: drag.index, from: RecipientField(number: drag.field), to: target)
+        return true
     }
 
     /// Reads the spelling settings of the account the message goes from, and
@@ -452,7 +487,7 @@ public final class ComposeModel {
     /// message. Rust fills it into an empty body, so only the template comes
     /// back and it goes in where the writer is.
     public func insertTemplate(_ id: Int64) async {
-        guard phase == .editing else { return }
+        guard takesEdits else { return }
         var draft = draftData()
         draft.html = ""
         draft.markdown = ""
@@ -463,7 +498,7 @@ public final class ComposeModel {
             } else {
                 filled = try await mail.insertTemplate(draft: draft, id: id)
             }
-            guard !stopped, phase == .editing else { return }
+            guard !stopped, takesEdits else { return }
             if format == .markdown {
                 body.insertText(filled.markdown)
             } else {
@@ -553,7 +588,7 @@ public final class ComposeModel {
 
     /// The writer chose Encrypt on or off. It turns on only when the keys allow.
     public func chooseEncrypt(_ on: Bool) async {
-        guard phase == .editing else { return }
+        guard takesEdits else { return }
         keyQuestions += 1
         let draft = draftData()
         let answer: ProtectionData?
@@ -569,7 +604,7 @@ public final class ComposeModel {
 
     /// The writer chose Sign on or off.
     public func chooseSign(_ on: Bool) async {
-        guard phase == .editing else { return }
+        guard takesEdits else { return }
         sign = on
         edited()
         await askKeys()
@@ -584,16 +619,19 @@ public final class ComposeModel {
     }
 
     public func setPlainOnly(_ on: Bool) {
-        guard phase == .editing, plainOnly != on else { return }
+        guard takesEdits, plainOnly != on else { return }
         plainOnly = on
         edited()
     }
 
     /// Whether the body holds a reply's quote that Remove Quoted Text can
-    /// take out. Rust finds it.
-    public var hasQuote: Bool {
-        _ = bodyState
-        return quotedPart() != nil
+    /// take out. Rust finds it, once the writer rests: the menus ask on every
+    /// key, and finding it reads the whole body.
+    public private(set) var hasQuote = false
+
+    private func lookForQuote() {
+        let found = quotedPart() != nil
+        if found != hasQuote { hasQuote = found }
     }
 
     private func quotedPart() -> QuotedPartData? {
@@ -603,8 +641,9 @@ public final class ComposeModel {
     /// Remove Quoted Text: the lines Rust names as the reply's quote go,
     /// through the editor, so Undo brings them back.
     public func removeQuotedText() {
-        guard phase == .editing, locked == nil, let part = quotedPart() else { return }
+        guard bodyTakesEdits, let part = quotedPart() else { return }
         body.remove(lines: Int(part.first)..<Int(part.first + part.count))
+        lookForQuote()
         notice = part.said
     }
 
@@ -624,7 +663,7 @@ public final class ComposeModel {
     /// Do Not Forward the Original: the message goes without it, and the
     /// line under the editor offers it back.
     public func dropForward() async {
-        guard phase == .editing, forwards else { return }
+        guard takesEdits, forwards else { return }
         guard let line = (try? await mail.dropForwarded(composer: base.composer)) ?? nil else { return }
         forwards = false
         forwardShown = false
@@ -634,7 +673,7 @@ public final class ComposeModel {
 
     /// Undo after Do Not Forward the Original.
     public func restoreForward() async {
-        guard phase == .editing, forwardRemoved != nil else { return }
+        guard takesEdits, forwardRemoved != nil else { return }
         guard (try? await mail.restoreForwarded(composer: base.composer)) == true else { return }
         forwardRemoved = nil
         forwards = true
@@ -642,7 +681,7 @@ public final class ComposeModel {
     }
 
     public func setReceipt(_ on: Bool) {
-        guard phase == .editing, receipt != on else { return }
+        guard takesEdits, receipt != on else { return }
         receipt = on
         edited()
     }
@@ -678,7 +717,7 @@ public final class ComposeModel {
     }
 
     private func moveToAddress(suffix: String?) async {
-        guard phase == .editing, !movingAddress else { return }
+        guard takesEdits, !movingAddress else { return }
         movingAddress = true
         defer { movingAddress = false }
         let seen = edits
@@ -694,7 +733,7 @@ public final class ComposeModel {
             }
             // The writer moved the From row to another account meanwhile:
             // the address belongs to the one it was made for.
-            guard !stopped, phase == .editing, account == draft.account else { return }
+            guard !stopped, takesEdits, account == draft.account else { return }
             from = changed.from
             // Rust's answer carries the body as it was when asked. Words typed
             // while it worked are kept, and the signature stays as it was.
@@ -768,15 +807,19 @@ public final class ComposeModel {
 
     // MARK: Editing
 
-    private func bodyChanged() {
-        // The editor may hand the same words back with other bookkeeping.
+    private func bodyChanged(_ characters: Bool) {
         bodyState += 1
-        let html = body.snapshot()
-        guard html != lastBodyHTML else { return }
-        lastBodyHTML = html
+        if characters {
+            lastBodyHTML = nil
+        } else {
+            // The editor may hand the same words back with other bookkeeping.
+            let html = body.snapshot()
+            guard html != lastBodyHTML else { return }
+            lastBodyHTML = html
+        }
         pastedAsRich = nil
         edited()
-        checkMarkdownSoon()
+        readBodySoon()
     }
 
     private func edited() {
@@ -885,13 +928,30 @@ public final class ComposeModel {
         }
     }
 
+    /// Asks for the body made over, and asks again when the writer typed
+    /// while the answer was on its way: it holds the words as they were, and
+    /// showing it would lose the new ones. Nothing once the message takes no
+    /// more changes.
+    private func madeOver(_ ask: (DraftData) async throws -> DraftData?) async throws -> DraftData? {
+        while true {
+            let seen = edits
+            let made = try await ask(draftData())
+            guard !stopped, takesEdits else { return nil }
+            if edits == seen { return made }
+        }
+    }
+
     public func changeFrom(_ identity: Identity) async {
-        guard phase == .editing, identity.email != from || identity.account != account else { return }
+        guard takesEdits, identity.email != from || identity.account != account else { return }
         movesOfFrom += 1
         defer { movesOfFrom -= 1 }
         do {
-            let changed = try await mail.changeFrom(
-                draft: draftData(), account: identity.account, from: identity.email)
+            let changed = try await madeOver { draft in
+                if let identityChanger { return try await identityChanger(draft, identity) }
+                return try await mail.changeFrom(
+                    draft: draft, account: identity.account, from: identity.email)
+            }
+            guard let changed else { return }
             account = changed.account
             from = changed.from
             // Rust's answer is the body, with the other signature in it.
@@ -902,6 +962,7 @@ public final class ComposeModel {
             recipientsChanged()
         } catch {
             waitFailed = true
+            guard !stopped else { return }
             notice = Self.words(error)
         }
     }
@@ -924,6 +985,7 @@ public final class ComposeModel {
         }
         format = draft.format
         lastBodyHTML = body.snapshot()
+        lookForQuote()
         fetchWebPictures()
     }
 
@@ -932,16 +994,9 @@ public final class ComposeModel {
     /// Writes the message the other way: its styles as source, or its
     /// source as styles. The words stay.
     public func switchFormat(to wanted: WritingFormat) async {
-        guard phase == .editing, wanted != format else { return }
-        let draft = draftData()
+        guard takesEdits, wanted != format else { return }
         do {
-            let changed: DraftData
-            if let formatChanger {
-                changed = try await formatChanger(draft, wanted)
-            } else {
-                changed = try await mail.switchFormat(draft: draft, to: wanted)
-            }
-            guard !stopped, phase == .editing else { return }
+            guard let changed = try await rewritten(as: wanted) else { return }
             show(changed)
             markdownBarShown = false
             previewing = false
@@ -954,15 +1009,21 @@ public final class ComposeModel {
         }
     }
 
+    /// The message written as `wanted`, with every word typed meanwhile.
+    private func rewritten(as wanted: WritingFormat) async throws -> DraftData? {
+        try await madeOver { draft in
+            if let formatChanger { return try await formatChanger(draft, wanted) }
+            return try await mail.switchFormat(draft: draft, to: wanted)
+        }
+    }
+
     /// Turn Markdown into Formatting: in Markdown source, the styles it
     /// names; in a styled body, the Markdown typed in its plain lines.
     public func formatMarkdown() async {
-        guard phase == .editing else { return }
+        guard takesEdits else { return }
         if format == .markdown { return await switchFormat(to: .rich) }
-        let draft = draftData()
         do {
-            let changed = try await mail.switchFormat(draft: draft, to: .rich)
-            guard !stopped, phase == .editing, format == .rich else { return }
+            guard let changed = try await rewritten(as: .rich), format == .rich else { return }
             show(changed)
             markdownBarShown = false
             edited()
@@ -976,11 +1037,14 @@ public final class ComposeModel {
     /// The bar's Format: styles the Markdown where it stands, and says
     /// nothing is there when there is nothing.
     public func formatTyped() async {
-        guard phase == .editing, format == .rich else { return }
+        guard takesEdits, format == .rich else { return }
         markdownBarShown = false
         do {
-            let found = try await mail.formatStrayMarkdown(draft: draftData())
-            guard !stopped, phase == .editing, format == .rich, let found else { return }
+            let found = try await madeOver { draft in
+                if let markdownStyler { return try await markdownStyler(draft) }
+                return try await mail.formatStrayMarkdown(draft: draft)
+            }
+            guard let found, format == .rich else { return }
             show(found)
             edited()
         } catch {
@@ -995,16 +1059,17 @@ public final class ComposeModel {
         markdownBarShown = false
     }
 
-    /// Looks for Markdown in the body once the writer rests, rather than
-    /// reading it on every key.
-    private func checkMarkdownSoon() {
+    /// Looks for a quote and for typed Markdown in the body once the writer
+    /// rests, rather than reading it on every key.
+    private func readBodySoon() {
         markdownCheck?.cancel()
-        guard format == .rich, !barDismissed else { return }
         let pause = markdownPause
         markdownCheck = Task { [weak self] in
             try? await Task.sleep(for: pause)
-            guard !Task.isCancelled, let self, !self.stopped, self.format == .rich else { return }
-            self.markdownBarShown = !self.barDismissed && self.mail.markdownLeft(html: self.body.html())
+            guard !Task.isCancelled, let self, !self.stopped else { return }
+            self.lookForQuote()
+            guard self.format == .rich, !self.barDismissed else { return }
+            self.markdownBarShown = self.mail.markdownLeft(html: self.body.html())
         }
     }
 
@@ -1012,7 +1077,7 @@ public final class ComposeModel {
     /// the writer may take it back as the words. False leaves the paste to
     /// the text view.
     func pasted(text: String, types: [String]) -> Bool {
-        guard phase == .editing, format == .rich,
+        guard bodyTakesEdits, format == .rich,
             let html = mail.pasteAsRich(text: text, mimeTypes: types)
         else { return false }
         var lines = bodyLines(html: html)
@@ -1029,6 +1094,7 @@ public final class ComposeModel {
     /// Paste as Plain Text: the pasted lines go, and the words the writer
     /// pasted take their place. Nothing changes when the lines were edited.
     public func pasteAsPlainText() {
+        guard bodyTakesEdits else { return }
         guard let pasted = pastedAsRich, body.substring(pasted.range) == pasted.shown else {
             pastedAsRich = nil
             return
@@ -1055,12 +1121,14 @@ public final class ComposeModel {
     }
 
     public func toggle(_ style: TextStyle) {
+        guard bodyTakesEdits else { return }
         body.toggle(style)
         bodyState += 1
     }
 
     /// Links the selection to `url`, or takes the link off for none.
     public func setLink(_ url: URL?) {
+        guard bodyTakesEdits else { return }
         body.setLink(url)
     }
 
@@ -1072,24 +1140,28 @@ public final class ComposeModel {
 
     /// Sets the font of the selection, or none for the mail's own.
     public func setFace(_ face: BodyFont?) {
+        guard bodyTakesEdits else { return }
         body.setLooks { $0.face = face }
         bodyState += 1
     }
 
     /// Sets the size of the selection in points, or none for the default.
     public func setSize(_ points: UInt8?) {
+        guard bodyTakesEdits else { return }
         body.setLooks { $0.points = points }
         bodyState += 1
     }
 
     /// Colors the selection's words, or takes the color off for none.
     public func setColor(_ hex: String?) {
+        guard bodyTakesEdits else { return }
         body.setLooks { $0.color = hex }
         bodyState += 1
     }
 
     /// Highlights the selection, or takes the highlight off for none.
     public func setHighlight(_ hex: String?) {
+        guard bodyTakesEdits else { return }
         body.setLooks { $0.highlight = hex }
         bodyState += 1
     }
@@ -1101,6 +1173,7 @@ public final class ComposeModel {
     }
 
     public func align(_ align: BodyAlign) {
+        guard bodyTakesEdits else { return }
         body.align(align)
         bodyState += 1
     }
@@ -1116,7 +1189,8 @@ public final class ComposeModel {
     /// words when there are none. False when there is no address.
     @discardableResult
     public func addLink(words: String, address: String) -> Bool {
-        guard let made = newBodyLink(words: words, address: address), let url = URL(string: made.address)
+        guard bodyTakesEdits, let made = newBodyLink(words: words, address: address),
+            let url = URL(string: made.address)
         else { return false }
         body.link(url, words: made.words)
         return true
@@ -1130,21 +1204,25 @@ public final class ComposeModel {
 
     /// Starts or ends a list on the lines the selection touches.
     public func toggle(list: ListStyle) {
+        guard bodyTakesEdits else { return }
         body.toggle(list: list)
     }
 
     /// Makes the lines the selection touches a paragraph, a heading or code.
     public func setStyle(_ kind: BodyKind) {
+        guard bodyTakesEdits else { return }
         body.setKind(kind)
     }
 
     /// Moves the selected lines deeper into a quote, or out of one.
     public func quote(by delta: Int) {
+        guard bodyTakesEdits else { return }
         body.quote(by: delta)
     }
 
     /// Takes every style off the selection, or off the whole body.
     public func clearFormatting() {
+        guard bodyTakesEdits else { return }
         body.clearFormatting()
     }
 
@@ -1171,6 +1249,7 @@ public final class ComposeModel {
     /// attaches. Every file counts as being read from the start, so a send
     /// waits for the last one and not only for the one under way.
     public func attach(_ urls: [URL], inline: Bool = false) async {
+        guard takesEdits else { return }
         let files = urls.filter(\.isFileURL).map { url in
             lastReading += 1
             return (url, ReadingFile(id: lastReading, name: url.lastPathComponent))
@@ -1209,7 +1288,7 @@ public final class ComposeModel {
     /// A picture on the pasteboard goes into the body as a picture of its
     /// own, called "Pasted image".
     public func pasted(image data: Data) -> Bool {
-        guard phase == .editing else { return false }
+        guard bodyTakesEdits else { return false }
         return put(picture: data, named: "Pasted image.png")
     }
 
@@ -1217,7 +1296,7 @@ public final class ComposeModel {
     /// under a content id Rust makes. False when the file is no picture.
     @discardableResult
     private func put(picture data: Data, named name: String) -> Bool {
-        guard phase == .editing, let made = mail.inlinePicture(filename: name, data: data),
+        guard takesEdits, let made = mail.inlinePicture(filename: name, data: data),
             let image = NSImage(data: data)
         else { return false }
         let source = "cid:\(made.cid)"
@@ -1293,7 +1372,7 @@ public final class ComposeModel {
     }
 
     public func removeAttachment(at index: Int) {
-        guard attachments.indices.contains(index) else { return }
+        guard takesEdits, attachments.indices.contains(index) else { return }
         let removed = attachments.remove(at: index)
         // A picture whose file is gone has nothing to show.
         if let id = removed.contentId { body.remove(picture: "cid:\(id)") }
@@ -1484,33 +1563,45 @@ public final class ComposeModel {
         guard phase == .editing else { return }
         autosave?.cancel()
         phase = .closing
+        guard await letGo() else {
+            phase = .editing
+            closeFailed = true
+            return
+        }
+        phase = .closed
+        closeWindow()
+    }
+
+    /// Leaves the message where it belongs and lets the composer go: saved,
+    /// or gone when nothing is in it. False when a save failed, with the
+    /// words still here. The caller has set `phase` to closing.
+    private func letGo() async -> Bool {
         if locked != nil {
             // The server holds the message: there is nothing here to keep.
             try? await mail.closeComposer(draft: draftData())
-            phase = .closed
-            closeWindow()
-            return
+            return true
         }
         // A draft called back from the server for this window, closed as it
         // opened, goes back for its hour. Rust says when there was nothing to
         // give back, and what to tell the writer when the server would not.
         if edits == 0, savedDraftId == nil, base.draftId != nil {
-            if let words = try? await mail.holdUnchanged(draft: draftData()) { told(words) }
+            let words: String?
+            if let holder {
+                words = try? await holder(draftData())
+            } else {
+                words = try? await mail.holdUnchanged(draft: draftData())
+            }
+            if let words { told(words) }
         }
         if holdsNothing {
             try? await mail.discard(draft: draftData())
             savedDraftId = nil
-        } else {
-            await save()
-            if edits > savedEdits {
-                phase = .editing
-                closeFailed = true
-                return
-            }
-            try? await mail.closeComposer(draft: draftData())
+            return true
         }
-        phase = .closed
-        closeWindow()
+        await save()
+        if edits > savedEdits { return false }
+        try? await mail.closeComposer(draft: draftData())
+        return true
     }
 
     /// Cancel Send on the banner: the message goes back to Drafts, and this
@@ -1561,16 +1652,11 @@ public final class ComposeModel {
             })
         else { return false }
         guard phase == .editing else { return true }
-        if holdsNothing {
-            try? await mail.discard(draft: draftData())
-            savedDraftId = nil
-        } else {
-            await save()
-            if edits > savedEdits { return false }
-            try? await mail.closeComposer(draft: draftData())
-        }
-        phase = .closed
-        return true
+        // Nothing typed from here on would be in the draft.
+        phase = .closing
+        let kept = await letGo()
+        phase = kept ? .closed : .editing
+        return kept
     }
 
     /// Waits while `busy` holds. False when the waiting itself was canceled:

@@ -32,7 +32,56 @@ final class BodyTextView: NSTextView {
         return taken
     }
 
+    /// The files on `board`, which a text view of its own would write into
+    /// the message as paths.
+    static func files(on board: NSPasteboard) -> [URL] {
+        let found = board.readObjects(
+            forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true])
+        return found as? [URL] ?? []
+    }
+
+    override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
+        guard !Self.files(on: sender.draggingPasteboard).isEmpty else {
+            return super.draggingEntered(sender)
+        }
+        return isEditable ? .copy : []
+    }
+
+    override func draggingUpdated(_ sender: any NSDraggingInfo) -> NSDragOperation {
+        guard !Self.files(on: sender.draggingPasteboard).isEmpty else {
+            return super.draggingUpdated(sender)
+        }
+        return isEditable ? .copy : []
+    }
+
+    override func prepareForDragOperation(_ sender: any NSDraggingInfo) -> Bool {
+        guard !Self.files(on: sender.draggingPasteboard).isEmpty else {
+            return super.prepareForDragOperation(sender)
+        }
+        return isEditable
+    }
+
+    /// Files dropped on the words go into the message: a picture where it was
+    /// dropped, any other file as an attachment.
+    override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
+        let files = Self.files(on: sender.draggingPasteboard)
+        guard !files.isEmpty else { return super.performDragOperation(sender) }
+        guard isEditable, let body else { return false }
+        body.select(
+            NSRange(
+                location: characterIndexForInsertion(at: convert(sender.draggingLocation, from: nil)),
+                length: 0))
+        return body.onFiles(files)
+    }
+
+    override func concludeDragOperation(_ sender: (any NSDraggingInfo)?) {
+        if let sender, !Self.files(on: sender.draggingPasteboard).isEmpty { return }
+        super.concludeDragOperation(sender)
+    }
+
     override func paste(_ sender: Any?) {
+        let files = Self.files(on: .general)
+        if !files.isEmpty, body?.onFiles(files) == true { return }
         // Source is plain words, whatever the other app copied.
         if body?.isMarkdown == true { return pasteAsPlainText(sender) }
         let board = NSPasteboard.general
@@ -81,6 +130,9 @@ struct BodyEditor: NSViewRepresentable {
     /// Whether the text takes the cursor when its window opens: a reply
     /// already knows who it goes to, so the writer starts on the words.
     var takesFocus = false
+    /// Whether the text takes keys, pastes and drops. The words stay
+    /// selectable when it does not.
+    var editable = true
 
     func makeCoordinator() -> Coordinator {
         Coordinator(body: body)
@@ -89,6 +141,7 @@ struct BodyEditor: NSViewRepresentable {
     func makeNSView(context: Context) -> NSScrollView {
         let textView = Self.makeTextView(body: body)
         textView.delegate = context.coordinator
+        textView.isEditable = editable
         let scroll = BodyScrollView()
         scroll.takesFocus = takesFocus
         scroll.hasVerticalScroller = true
@@ -136,7 +189,10 @@ struct BodyEditor: NSViewRepresentable {
         return url
     }
 
-    func updateNSView(_ scroll: NSScrollView, context: Context) {}
+    func updateNSView(_ scroll: NSScrollView, context: Context) {
+        guard let text = scroll.documentView as? NSTextView, text.isEditable != editable else { return }
+        text.isEditable = editable
+    }
 
     static func dismantleNSView(_ scroll: NSScrollView, coordinator: Coordinator) {
         coordinator.body.view = nil

@@ -29,7 +29,7 @@ struct MenuBar: Commands {
         // message window with nothing to undo leaves that action alone.
         CommandGroup(replacing: .undoRedo) {
             Button(tr("Undo")) {
-                let manager = NSApp.keyWindow?.firstResponder?.undoManager
+                let manager = UndoRoute.manager(for: NSApp.keyWindow?.firstResponder)
                 switch UndoRoute.route(
                     windowCanUndo: manager?.canUndo == true, mainWindowIsKey: target is MainModel,
                     calendarCanUndo: (target as? MainModel)?.calendarCanUndo == true,
@@ -51,7 +51,7 @@ struct MenuBar: Commands {
             }
             .keyboardShortcut("z", modifiers: .command)
             Button(tr("Redo")) {
-                if let manager = NSApp.keyWindow?.firstResponder?.undoManager, manager.canRedo {
+                if let manager = UndoRoute.manager(for: NSApp.keyWindow?.firstResponder), manager.canRedo {
                     manager.redo()
                 }
             }

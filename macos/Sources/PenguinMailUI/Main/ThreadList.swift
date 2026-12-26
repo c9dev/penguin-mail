@@ -123,7 +123,7 @@ private struct ListRow: View {
             row: row, look: look, faces: faces, showsFace: showsFace, hasTask: model.hasTask(row.key),
             pointed: pointed, press: { button in Task { await model.pressRow(row.key, button) } })
             .onHover { pointed = $0 }
-            .draggable(DraggedThreads(model.dragged(row.key)))
+            .draggable(SidebarDrop.threads(DraggedThreads(model.dragged(row.key))))
             .onAppear {
                 if last { model.loadMore() }
             }
