@@ -8,12 +8,14 @@ use adw::prelude::*;
 use gtk::glib;
 use mailrs_domain::translate::{fill, gettext, pgettext};
 use mailrs_domain::{Account, AccountId, Provider};
-use mailrs_store::services::{Miss, ServiceKind};
+use mailrs_store::services::Miss;
 use mailrs_sync::{Missing, Offers, Withheld};
 
 use crate::app::App;
 use crate::ui::preferences::google_route::Contacts;
-use mailrs_client::offered::reason;
+use mailrs_client::preferences::account::{
+    CalendarRow, ContactsControl, calendar as calendar_row, contacts, not_allowed_line,
+};
 use mailrs_client::settings::{Change, Settings};
 
 /// The calendar settings and the accounts GNOME can show beside them.
@@ -80,26 +82,6 @@ pub fn account_rows(
         parent.add_row(&build(offers));
     }
     Contacts { build, added }
-}
-
-/// A server's address and the user name the person typed for it, empty for
-/// a login that is the account's own.
-pub(crate) fn typed_server(
-    found: &[mailrs_store::services::FoundService],
-    kind: ServiceKind,
-) -> (String, String) {
-    found
-        .iter()
-        .find(|f| f.kind == kind)
-        .map(|f| {
-            let user = if f.source == "typed" {
-                f.user_name.clone()
-            } else {
-                String::new()
-            };
-            (f.url.clone(), user)
-        })
-        .unwrap_or_default()
 }
 
 /// The rows an earlier fill put in an account's row. They are held
@@ -225,10 +207,6 @@ fn fill_servers(app: &Rc<App>, row: &adw::ExpanderRow, account: &Account, shown:
                 });
             });
         }
-        let (calendar, contacts) = (
-            typed_server(&found, ServiceKind::CalDav),
-            typed_server(&found, ServiceKind::CardDav),
-        );
         edit.connect_clicked(move |button| {
             let (again_app, again_row, again_account, again_shown) = (
                 Rc::clone(&app),
@@ -239,8 +217,7 @@ fn fill_servers(app: &Rc<App>, row: &adw::ExpanderRow, account: &Account, shown:
             super::dav_edit::present(
                 &app,
                 &account,
-                (calendar.0.as_str(), calendar.1.as_str()),
-                (contacts.0.as_str(), contacts.1.as_str()),
+                found.clone(),
                 button,
                 move || {
                     if let Some(row) = again_row.upgrade() {
@@ -252,18 +229,6 @@ fn fill_servers(app: &Rc<App>, row: &adw::ExpanderRow, account: &Account, shown:
     });
 }
 
-/// What one account's contacts switch shows.
-#[derive(Debug, Clone, PartialEq, Eq)]
-enum ContactsRow {
-    /// A switch, on as the person set it.
-    Switch,
-    /// The person unticked the contacts scope on Google's consent
-    /// screen, or it has never been asked: a Grant Access row.
-    Withheld,
-    /// The server keeps no contacts to read.
-    NotOffered(String),
-}
-
 fn contact_control(
     app: &Rc<App>,
     settings: &Settings,
@@ -272,27 +237,27 @@ fn contact_control(
     withheld: Withheld,
     grant: impl Fn(AccountId) + 'static,
 ) -> gtk::Widget {
-    if app.microsoft_owner(account.id).is_some() {
-        return adw::SwitchRow::builder()
-            .title(gettext("Contacts"))
-            .subtitle(gettext("Shared mailboxes support mail only."))
-            .active(false)
-            .sensitive(false)
-            .build()
-            .upcast();
-    }
-    match contacts_row(
+    match contacts(
+        settings,
         account,
         offers,
         withheld,
         app.core.missed(account.id, Missing::Contacts),
+        app.microsoft_owner(account.id).is_some(),
     ) {
-        ContactsRow::Withheld => {
+        ContactsControl::SharedMailbox(line) => adw::SwitchRow::builder()
+            .title(gettext("Contacts"))
+            .subtitle(line)
+            .active(false)
+            .sensitive(false)
+            .build()
+            .upcast(),
+        ContactsControl::Grant => {
             let row = grant_access_row(account, grant);
             row.set_title(&gettext("Contacts"));
             row.upcast()
         }
-        ContactsRow::NotOffered(reason) => adw::SwitchRow::builder()
+        ContactsControl::NotOffered(reason) => adw::SwitchRow::builder()
             .use_markup(false)
             .title(gettext("Contacts"))
             .subtitle(reason)
@@ -300,21 +265,13 @@ fn contact_control(
             .sensitive(false)
             .build()
             .upcast(),
-        ContactsRow::Switch => {
+        ContactsControl::Switch { on, explain } => {
             let row = adw::SwitchRow::builder()
                 .use_markup(false)
                 .title(gettext("Contacts"))
-                .active(settings.reads_contacts(&account.email))
+                .active(on)
                 .build();
-            super::preferences::dialog::explain(
-                &row,
-                &gettext(
-                    "Penguin Mail can read an account's contacts: names, email addresses, photos, \
-                 organizations, and phone numbers. It uses them to suggest recipients, to show \
-                 faces beside mail, and to fill the card behind a sender's name. What it reads \
-                 stays on this computer, and turning an account off deletes its contacts.",
-                ),
-            );
+            super::preferences::dialog::explain(&row, &explain);
             let weak = Rc::downgrade(app);
             let email = account.email.clone();
             row.connect_active_notify(move |row| {
@@ -328,36 +285,6 @@ fn contact_control(
             row.upcast()
         }
     }
-}
-
-/// The subtitle of `account`'s contacts switch, and whether the switch
-/// works: it does not on a server that keeps no contacts, and then the
-/// subtitle says why.
-fn contacts_row(
-    account: &Account,
-    offers: Offers,
-    withheld: Withheld,
-    missed: Option<Miss>,
-) -> ContactsRow {
-    if !offers.contacts {
-        return ContactsRow::NotOffered(reason(account, Missing::Contacts, missed));
-    }
-    if withheld.contacts {
-        return ContactsRow::Withheld;
-    }
-    ContactsRow::Switch
-}
-
-/// What one account's calendar row shows in Preferences.
-#[derive(Debug, Clone, PartialEq, Eq)]
-enum CalendarRow {
-    /// The account can be added to GNOME Online Accounts.
-    Available,
-    /// The person unticked the calendar scope, or it has never been
-    /// asked: a Grant Access row.
-    Withheld,
-    /// The server has no calendar to read.
-    NotOffered(String),
 }
 
 /// Which accounts GNOME knows, since that is what puts their meetings in
@@ -398,36 +325,36 @@ fn calendar(
     }
     let mut online_accounts = true;
     for (account, offers) in accounts {
-        if mailrs_client::offered::calendar_link(account, *offers).shows_connect() {
-            let row = adw::ActionRow::builder()
-                .use_markup(false)
-                .title(&account.email)
-                .subtitle(gettext("Not connected"))
-                .build();
-            let button = gtk::Button::builder()
-                .label(gettext("Connect"))
-                .valign(gtk::Align::Center)
-                .build();
-            crate::ui::name(
-                &button,
-                &fill(
-                    &gettext("Connect the calendar for {account}"),
-                    &[("account", &account.email)],
-                ),
-            );
-            let (account_id, connect) = (account.id, grant.clone());
-            button.connect_clicked(move |_| connect(account_id));
-            row.add_suffix(&button);
-            crate::ui::preferences::google_route::note_calendar_row(account.id, &row, &button);
-            group.add(&row);
-            continue;
-        }
-        match calendar_lack(
+        match calendar_row(
             account,
             *offers,
             withheld(account.id),
             missed(account.id, Missing::Calendar),
         ) {
+            CalendarRow::Connect => {
+                let row = adw::ActionRow::builder()
+                    .use_markup(false)
+                    .title(&account.email)
+                    .subtitle(gettext("Not connected"))
+                    .build();
+                let button = gtk::Button::builder()
+                    .label(gettext("Connect"))
+                    .valign(gtk::Align::Center)
+                    .build();
+                crate::ui::name(
+                    &button,
+                    &fill(
+                        &gettext("Connect the calendar for {account}"),
+                        &[("account", &account.email)],
+                    ),
+                );
+                let (account_id, connect) = (account.id, grant.clone());
+                button.connect_clicked(move |_| connect(account_id));
+                row.add_suffix(&button);
+                crate::ui::preferences::google_route::note_calendar_row(account.id, &row, &button);
+                group.add(&row);
+                continue;
+            }
             CalendarRow::NotOffered(lack) => {
                 group.add(
                     &adw::ActionRow::builder()
@@ -438,11 +365,11 @@ fn calendar(
                 );
                 continue;
             }
-            CalendarRow::Withheld => {
+            CalendarRow::Grant => {
                 group.add(&grant_access_row(account, grant.clone()));
                 continue;
             }
-            CalendarRow::Available => {}
+            CalendarRow::Reads => {}
         }
         if !online_accounts {
             continue;
@@ -487,23 +414,6 @@ fn calendar(
     (group, (online_rows > 0).then_some(online))
 }
 
-/// Why `account`'s calendar row is not the Online Accounts row: the
-/// server has none, or the person's own consent withheld it.
-fn calendar_lack(
-    account: &Account,
-    offers: Offers,
-    withheld: Withheld,
-    missed: Option<Miss>,
-) -> CalendarRow {
-    if !offers.calendar {
-        return CalendarRow::NotOffered(reason(account, Missing::Calendar, missed));
-    }
-    if withheld.calendar || withheld.calendar_list {
-        return CalendarRow::Withheld;
-    }
-    CalendarRow::Available
-}
-
 /// A row for a withheld account: the reason below its address and a
 /// Grant Access button that runs `grant`, named so a screen reader tells
 /// several such rows apart.
@@ -511,7 +421,7 @@ fn grant_access_row(account: &Account, grant: impl Fn(AccountId) + 'static) -> a
     let row = adw::ActionRow::builder()
         .use_markup(false)
         .title(&account.email)
-        .subtitle(gettext("Not allowed when you signed in"))
+        .subtitle(not_allowed_line())
         .build();
     let button = gtk::Button::builder()
         .label(gettext("Grant Access"))
@@ -529,81 +439,4 @@ fn grant_access_row(account: &Account, grant: impl Fn(AccountId) + 'static) -> a
     button.connect_clicked(move |_| grant(account_id));
     row.add_suffix(&button);
     row
-}
-
-#[cfg(test)]
-mod tests {
-    use mailrs_domain::{Account, AccountState, Provider};
-    use mailrs_sync::{Missing, Offers, Withheld};
-
-    use super::{CalendarRow, ContactsRow, calendar_lack, contacts_row};
-    use mailrs_client::offered::reason;
-
-    fn account() -> Account {
-        Account {
-            mail_off: false,
-            id: 1,
-            email: "me@gmail.com".into(),
-            state: AccountState::Ok,
-            provider: Provider::Gmail,
-            provider_name: None,
-        }
-    }
-
-    #[test]
-    fn a_granted_account_switches_its_contacts_as_before() {
-        assert_eq!(
-            contacts_row(&account(), Offers::EVERYTHING, Withheld::NONE, None),
-            ContactsRow::Switch
-        );
-        assert_eq!(
-            calendar_lack(&account(), Offers::EVERYTHING, Withheld::NONE, None),
-            CalendarRow::Available
-        );
-    }
-
-    #[test]
-    fn an_account_without_contacts_or_a_calendar_says_why() {
-        let bare = Offers {
-            contacts: false,
-            calendar: false,
-            ..Offers::EVERYTHING
-        };
-        assert_eq!(
-            contacts_row(&account(), bare, Withheld::NONE, None),
-            ContactsRow::NotOffered(reason(&account(), Missing::Contacts, None))
-        );
-        assert_eq!(
-            calendar_lack(&account(), bare, Withheld::NONE, None),
-            CalendarRow::NotOffered(reason(&account(), Missing::Calendar, None))
-        );
-    }
-
-    #[test]
-    fn a_withheld_account_gets_a_grant_access_row() {
-        let withheld_contacts = Withheld {
-            contacts: true,
-            ..Withheld::NONE
-        };
-        assert_eq!(
-            contacts_row(&account(), Offers::EVERYTHING, withheld_contacts, None),
-            ContactsRow::Withheld
-        );
-        let withheld_calendar = Withheld {
-            calendar: true,
-            ..Withheld::NONE
-        };
-        assert_eq!(
-            calendar_lack(&account(), Offers::EVERYTHING, withheld_calendar, None),
-            CalendarRow::Withheld
-        );
-        let withheld_list = Withheld {
-            calendar_list: true,
-            ..Withheld::NONE
-        };
-        assert_eq!(
-            calendar_lack(&account(), Offers::EVERYTHING, withheld_list, None),
-            CalendarRow::Withheld
-        );
-    }
 }

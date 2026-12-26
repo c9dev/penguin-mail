@@ -239,6 +239,86 @@ const DAY: i64 = 24 * HOUR;
 const CLIENT_WORKSHOP_NOTES: &str = "Agenda:\n1. Where the pilot stands\n2. What the client saw in week one\n3. Changes to the rollout\n4. Training for the support team\n5. Next steps and owners\n\nPlease read the pilot report before the call.\n\n________________________________________\nVideo call\nJoin: https://meet.example.com/client-workshop\nMeeting ID: 482 193 775 204\nPasscode: 5KQ2\n\nDial in by phone\n+351 21 000 0000, Lisbon\n+44 20 0000 0000, London\nPhone conference ID: 918 227 441#\n\nFind a local number\nReset dial-in PIN\n\nFor organizers: Meeting options\n________________________________________";
 
 fn samples() -> Vec<Sample> {
+    let mut all = written_samples();
+    all.extend(bulk_samples(bulk_wanted()));
+    all
+}
+
+/// How many extra threads `MAILRS_DEMO_BULK` asks for: none unless set.
+/// The tour and the screenshots are drawn without them.
+fn bulk_wanted() -> usize {
+    std::env::var("MAILRS_DEMO_BULK")
+        .ok()
+        .and_then(|n| n.trim().parse().ok())
+        .unwrap_or(0)
+}
+
+/// A mailbox the size of a real one, for timing: `count` threads of one
+/// message in the first account's inbox, and one conversation of forty
+/// messages whose replies each quote the ones before, as a long thread on
+/// a mailing list or a ticket does. The strings live as long as the demo.
+fn bulk_samples(count: usize) -> Vec<Sample> {
+    if count == 0 {
+        return Vec::new();
+    }
+    let leak = |text: String| -> &'static str { Box::leak(text.into_boxed_str()) };
+    const PEOPLE: [(&str, &str); 4] = [
+        ("Mara Okafor", "mara.okafor@example.org"),
+        ("Theo Lindqvist", "theo@lindqvist.example"),
+        ("Ines Duarte", "Ines@Example.org"),
+        ("Priya Natarajan", "priya@natarajan.example"),
+    ];
+    let mut samples = Vec::with_capacity(count + 40);
+    let mut history = String::new();
+    for n in 0..40usize {
+        let who = PEOPLE[n % PEOPLE.len()];
+        let said = format!(
+            "<p>Reply {n} on the rollout. The numbers from site {site} came in this morning, and \
+             the queue is down to {queue} tickets. I moved the review to Thursday so that \
+             everyone has read the report first.</p><p>Two things are still open: the \
+             training dates and who signs off on the second phase.</p>",
+            site = n % 7 + 1,
+            queue = 400 - n * 9,
+        );
+        let html = format!(
+            "<html><body>{said}<blockquote>{history}</blockquote></body></html>"
+        );
+        history = format!("<p>{} wrote:</p>{said}{history}", who.0);
+        samples.push(Sample {
+            account: 0,
+            thread: "t-bulk-long",
+            id: leak(format!("bulk-long-{n}")),
+            from: who,
+            to: &[ME],
+            subject: "Rollout of the second phase",
+            minutes_ago: i64::try_from(40 - n).unwrap_or(0) * 7,
+            labels: &["INBOX"],
+            text: leak(format!("Reply {n} on the rollout.")),
+            html: Some(leak(html)),
+            ..PLAIN
+        });
+    }
+    for n in 0..count {
+        let who = PEOPLE[n % PEOPLE.len()];
+        samples.push(Sample {
+            account: 0,
+            thread: leak(format!("t-bulk-{n}")),
+            id: leak(format!("bulk-{n}")),
+            from: who,
+            to: &[ME],
+            subject: leak(format!("Weekly figures, part {n}")),
+            minutes_ago: 3 * DAY + i64::try_from(n).unwrap_or(0) * 11,
+            labels: if n % 3 == 0 { &["INBOX", "UNREAD"] } else { &["INBOX"] },
+            text: leak(format!(
+                "The figures for part {n} are attached below. Nothing changed since last week."
+            )),
+            ..PLAIN
+        });
+    }
+    samples
+}
+
+fn written_samples() -> Vec<Sample> {
     vec![
         // One mail for each kind of card the page can draw.
         Sample {
@@ -762,6 +842,20 @@ fn samples() -> Vec<Sample> {
             text: "Theo's in. Meet at mine at 7:45 and we'll drive up together. Bring layers, it'll be cold at the top.",
             ..PLAIN
         },
+        // Text the list and the page must draw as written: Japanese in
+        // the subject and body, right-to-left script in the sender's name.
+        Sample {
+            account: 0,
+            thread: "t-kaigi",
+            id: "kaigi-1",
+            from: ("أحمد المنصوري", "ahmed.mansouri@example.org"),
+            to: &[ME],
+            subject: "会議の資料について",
+            minutes_ago: 2 * DAY,
+            labels: &["INBOX"],
+            text: "明日の会議の資料を添付します。ご確認ください。\n\nمرحبا، أرسلت لك الملفات قبل الاجتماع.",
+            ..PLAIN
+        },
         Sample {
             account: 2,
             thread: "t-thesis",
@@ -1236,9 +1330,18 @@ impl DemoMail {
         })
     }
 
+    /// The IMAP server behind a demo IMAP account.
+    #[cfg(any(test, feature = "fake"))]
+    pub(crate) fn imap(&self, account_id: AccountId) -> Option<Arc<FakeImap>> {
+        match self.0.get(&account_id)? {
+            DemoServer::Imap { imap, .. } => Some(Arc::clone(imap)),
+            _ => None,
+        }
+    }
+
     /// The Gmail behind a demo Gmail account.
-    #[cfg(test)]
-    fn gmail(&self, account_id: AccountId) -> Option<Arc<FakeGmail>> {
+    #[cfg(any(test, feature = "fake"))]
+    pub(crate) fn gmail(&self, account_id: AccountId) -> Option<Arc<FakeGmail>> {
         match self.0.get(&account_id)? {
             DemoServer::Gmail(gmail) => Some(Arc::clone(gmail)),
             DemoServer::Imap { .. }
@@ -1280,6 +1383,17 @@ pub async fn seed(db: &Db, now: EpochMillis) -> std::result::Result<DemoMail, Sy
             // `MAILRS_DEMO_FULL_CONSENT` grants it, for screenshots that are
             // not about the banner.
             fake.withhold(mailrs_gmail::SETTINGS_SCOPE);
+        }
+        if index == 2 && std::env::var_os("MAILRS_DEMO_WITHHOLD_CALENDAR").is_some() {
+            // The person left the calendar box unticked: the calendar list
+            // says so and offers Grant Access. Off by default, since it
+            // empties this account's week.
+            fake.withhold(mailrs_gmail::calendar::CALENDAR_SCOPE);
+        }
+        if std::env::var_os("MAILRS_DEMO_WITHHOLD_DRIVE").is_some() {
+            // The person left the Drive box unticked: attaching a file asks
+            // for access. Off by default, since it stops every upload.
+            fake.withhold(mailrs_gmail::DRIVE_FILE_SCOPE);
         }
         let mine: Vec<&Sample> = samples.iter().filter(|s| s.account == index).collect();
         for sample in &mine {
@@ -2199,6 +2313,14 @@ fn account1_events(now: EpochMillis) -> Vec<CalendarEvent> {
         status: CalendarStatus::Confirmed,
         organizer: Some("rita@fernwood.example".into()),
         conference: Some(QUARTERLY_REVIEW_LINK.into()),
+        // The pre-read the notes mention, as a file on Drive.
+        attachments: Some(vec![mailrs_domain::calendar::Attachment {
+            title: "Quarterly review deck".into(),
+            file_url: "https://drive.google.com/file/d/quarterly-deck/view".into(),
+            mime_type: "application/vnd.google-apps.presentation".into(),
+            file_id: "quarterly-deck".into(),
+            ..mailrs_domain::calendar::Attachment::default()
+        }]),
         guests: vec![
             CalendarGuest {
                 email: "rita@fernwood.example".into(),
@@ -2241,8 +2363,10 @@ fn account1_events(now: EpochMillis) -> Vec<CalendarEvent> {
         ..CalendarEvent::default()
     });
 
-    // One event in each state a guest can see, on the coming Saturday:
-    // accepted, Maybe, declined, not answered and canceled.
+    // One event in each state a guest can see, on the Saturday of the week
+    // on screen: accepted, Maybe, declined, not answered and canceled. The
+    // next Saturday after now would fall in the week after on a Saturday,
+    // and on a Sunday when the week starts on Monday.
     for (hour, id, title, answer, status) in [
         (
             12,
@@ -2303,8 +2427,8 @@ fn account1_events(now: EpochMillis) -> Vec<CalendarEvent> {
                 "primary",
                 id,
                 title,
-                weekday_at(now, chrono::Weekday::Sat, hour).timestamp_millis(),
-                weekday_at(now, chrono::Weekday::Sat, hour + 1).timestamp_millis(),
+                at_week(monday, 5, hour, 0),
+                at_week(monday, 5, hour + 1, 0),
             )
         });
     }
@@ -4747,5 +4871,38 @@ mod week_anchor_tests {
         assert_eq!(demo_monday(day(9, 30), Weekday::Sun), day(9, 28));
         assert_eq!(demo_monday(day(9, 30), Weekday::Mon), day(9, 28));
         assert_eq!(demo_monday(day(10, 3), Weekday::Sat), day(10, 5));
+    }
+
+    #[test]
+    fn every_state_event_is_in_the_week_on_screen_whatever_the_day() {
+        use chrono::TimeZone;
+        // A week of days, early and late, as a demo can start on any of them.
+        for days in 0..7 {
+            for hour in [1, 12, 23] {
+                let at = chrono::NaiveDate::from_ymd_opt(2026, 12, 14).unwrap()
+                    + chrono::Days::new(days);
+                let now = chrono::Local
+                    .from_local_datetime(&at.and_hms_opt(hour, 30, 0).unwrap())
+                    .earliest()
+                    .unwrap()
+                    .timestamp_millis();
+                let monday = crate::demo::week_monday(now).timestamp_millis();
+                let week = monday..monday + 7 * 24 * 60 * 60 * 1000;
+                let events = crate::demo::account1_events(now);
+                for id in [
+                    "state-accepted",
+                    "state-declined",
+                    "state-unanswered",
+                    "state-canceled",
+                ] {
+                    let event = events.iter().find(|e| e.id == id).unwrap();
+                    assert!(
+                        week.contains(&event.start),
+                        "{id} on day {days} at {hour}: {}",
+                        event.start
+                    );
+                }
+            }
+        }
     }
 }

@@ -510,7 +510,12 @@ impl<G: GraphApi> Microsoft<G> {
             }
         }
         if create {
-            body["transactionId"] = json!(event.id);
+            // An event read from a file has no id of its own, and Graph
+            // refuses a second create under an id it has seen, an empty one
+            // too.
+            if !event.id.is_empty() {
+                body["transactionId"] = json!(event.id);
+            }
             if event.teams_request && !attendees.is_empty() {
                 body["isOnlineMeeting"] = json!(true);
                 body["onlineMeetingProvider"] = json!("teamsForBusiness");

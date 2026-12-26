@@ -1,12 +1,14 @@
 //! The small popovers of Tasks: a menu of choices, a name to type, a colour,
 //! a date and a time.
 
+use std::rc::Rc;
+
 use adw::prelude::*;
 use chrono::{Datelike, NaiveDate, NaiveTime, Timelike};
 use gtk::glib;
 use mailrs_domain::translate::gettext;
 
-use super::side::color_names;
+use mailrs_client::calendar::editor::colour_names;
 
 /// One line of a menu.
 pub(super) struct Item {
@@ -15,11 +17,11 @@ pub(super) struct Item {
     hint: Option<String>,
     checked: bool,
     danger: bool,
-    run: Box<dyn Fn()>,
+    run: Rc<dyn Fn()>,
 }
 
 impl Item {
-    pub fn plain(label: &str, icon: &'static str, run: Box<dyn Fn()>) -> Item {
+    pub fn plain(label: &str, icon: &'static str, run: Rc<dyn Fn()>) -> Item {
         Item {
             label: label.to_string(),
             icon: Some(icon),
@@ -30,7 +32,7 @@ impl Item {
         }
     }
 
-    pub fn danger(label: &str, icon: &'static str, run: Box<dyn Fn()>) -> Item {
+    pub fn danger(label: &str, icon: &'static str, run: Rc<dyn Fn()>) -> Item {
         Item {
             danger: true,
             ..Item::plain(label, icon, run)
@@ -38,7 +40,7 @@ impl Item {
     }
 
     /// A choice among several, ticked when it is the current one.
-    pub fn choice(label: &str, hint: Option<String>, checked: bool, run: Box<dyn Fn()>) -> Item {
+    pub fn choice(label: &str, hint: Option<String>, checked: bool, run: Rc<dyn Fn()>) -> Item {
         Item {
             label: label.to_string(),
             icon: None,
@@ -198,7 +200,7 @@ pub(super) fn pick_color(anchor: &gtk::Widget, current: usize, chosen: impl Fn(u
         .build();
     let popover = on(anchor, &grid, &gettext("Color"));
     let chosen = std::rc::Rc::new(chosen);
-    for (index, name) in color_names().into_iter().enumerate() {
+    for (index, name) in colour_names().into_iter().enumerate() {
         let swatch = gtk::Button::builder()
             .css_classes(["flat", "tk-swatch", &format!("tk-hue-{index}")])
             .tooltip_text(&name)

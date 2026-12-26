@@ -48,7 +48,7 @@ pub mod window;
 
 pub use db::Db;
 pub use error::{Result, StoreError};
-pub use schema::{open_connection, open_in_memory, schema_version};
+pub use schema::{from_newer, open_connection, open_in_memory, schema_version};
 
 #[cfg(test)]
 pub(crate) mod testing {

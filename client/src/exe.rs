@@ -1,4 +1,4 @@
-//! Where the running program lives on disk.
+//! Where the running program lives on disk, and the environment it runs in.
 
 #[cfg(any(not(feature = "packaging-appimage"), test))]
 use std::ffi::OsStr;
@@ -19,6 +19,20 @@ pub fn path() -> io::Result<PathBuf> {
     {
         std::env::current_exe().map(replaced)
     }
+}
+
+/// A setenv the C runtime itself sees: Rust's env API writes only the
+/// Win32 environment block, while libraries reading plain getenv — pango
+/// for its backend choice, fontconfig for its config — snapshot the C
+/// runtime's own table before main runs. `_wputenv_s` updates that table;
+/// `set_var` still runs so children see the variable too.
+#[cfg(windows)]
+pub fn putenv(name: &str, value: impl AsRef<std::ffi::OsStr>) {
+    use std::os::windows::ffi::OsStrExt;
+    unsafe { std::env::set_var(name, &value) };
+    let name: Vec<u16> = name.encode_utf16().chain([0]).collect();
+    let value: Vec<u16> = value.as_ref().encode_wide().chain([0]).collect();
+    unsafe { libc::wputenv_s(name.as_ptr(), value.as_ptr()) };
 }
 
 /// `relative` under the folder above the program's own, where the Windows
@@ -109,6 +123,17 @@ mod tests {
     use super::{launcher_path, replaced};
     use crate::packaging::Packaging;
     use std::path::PathBuf;
+
+    /// The C runtime's getenv, which libintl reads, hears `putenv`; the
+    /// language choice reaches gettext through it.
+    #[cfg(windows)]
+    #[test]
+    fn putenv_reaches_the_c_runtimes_getenv() {
+        super::putenv("PENGUIN_MAIL_TEST_PUTENV", "yes");
+        let found = unsafe { libc::getenv(c"PENGUIN_MAIL_TEST_PUTENV".as_ptr()) };
+        assert!(!found.is_null());
+        assert_eq!(unsafe { std::ffi::CStr::from_ptr(found) }, c"yes");
+    }
 
     #[test]
     fn a_nix_login_or_restart_runs_the_wrapper() {

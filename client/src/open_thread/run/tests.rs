@@ -302,6 +302,27 @@ async fn an_unread_thread_opens_without_waiting_to_mark_it_read() {
 }
 
 #[tokio::test]
+async fn mail_that_arrives_while_the_person_is_elsewhere_waits_for_them() {
+    for delay in [0, 2] {
+        let window = FakeWindow::new();
+        window.with(|screen| {
+            screen.delay = Some(delay);
+            screen.viewed = false;
+        });
+        window.run().open(row(THREAD)).await;
+        assert!(window.0.borrow().marked.is_empty(), "{delay}");
+        window.run().seen().await;
+        assert!(window.0.borrow().marked.is_empty(), "{delay}: still away");
+        window.with(|screen| screen.viewed = true);
+        window.run().seen().await;
+        assert_eq!(window.0.borrow().marked, [target(None)], "{delay}");
+        // Mail marked unread by hand later stays unread.
+        window.run().seen().await;
+        assert_eq!(window.0.borrow().marked.len(), 1, "{delay}");
+    }
+}
+
+#[tokio::test]
 async fn an_immediate_read_mark_does_not_wait_for_the_whole_conversation() {
     for cached in [false, true] {
         let window = FakeWindow::new();

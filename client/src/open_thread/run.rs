@@ -43,6 +43,7 @@ use crate::inline::InlineImage;
 use crate::invitation::strip::Strip;
 use crate::invitation::{AddTo, Showing};
 use crate::protection::Read;
+use crate::settings::{MarkRead, ReadReceipts, Settings};
 pub use crate::wanted::Answer;
 use crate::wanted::{Screen, Wanted};
 
@@ -98,6 +99,24 @@ pub struct Preferences {
     pub show_cards: bool,
 }
 
+impl Preferences {
+    /// What `settings` say about the thread on screen.
+    pub fn of(settings: &Settings) -> Preferences {
+        Preferences {
+            mark_read_delay: match settings.mark_read {
+                MarkRead::Immediately => Some(0),
+                MarkRead::AfterDelay => Some(2),
+                MarkRead::Manually => None,
+            },
+            translation_language: Some(crate::assistant::language::selected(&settings.ai.language)),
+            translation_revision: Some(settings.ai.language_revision),
+            never_translate: settings.never_translate.clone(),
+            offers_receipts: settings.read_receipts == ReadReceipts::Ask,
+            show_cards: settings.show_booking_cards,
+        }
+    }
+}
+
 /// What the run reads from the window. Every method answers from what the
 /// window already holds, so a test fills one in without a widget. As a
 /// [`Screen`] it also says whether a target is still on screen.
@@ -131,6 +150,10 @@ pub trait Desk: Screen {
     fn translation_destination(&self) -> Result<String, String>;
     /// The reader's preferences as they are now.
     fn preferences(&self) -> Preferences;
+    /// Whether the person is looking at the conversation: it is on screen
+    /// in the window they are working in. The window calls
+    /// [`ThreadRun::seen`] when this turns true.
+    fn viewed(&self) -> bool;
 }
 
 /// What the run asks of the store, Gmail and the view. A test answers with
@@ -941,7 +964,7 @@ impl ThreadRun {
             // The whole-thread mark covers messages whose body failed, so use
             // it only when every unread message is on screen.
             if marked.is_empty() && visible.len() == unread.len() {
-                effects.mark_read(target.clone());
+                self.mark(effects, target.clone());
                 marked.extend(unread);
                 return;
             }
@@ -949,10 +972,11 @@ impl ThreadRun {
             // Mark those separately without re-marking the earlier ones.
             for id in visible {
                 if marked.insert(id.clone()) {
-                    effects.mark_read(Target {
+                    let one = Target {
                         message_id: Some(id),
                         ..target.clone()
-                    });
+                    };
+                    self.mark(effects, one);
                 }
             }
         });
@@ -973,7 +997,47 @@ impl ThreadRun {
             return;
         }
         let target = wanted.target().clone();
-        wanted.on_screen(|effects| effects.mark_read(target));
+        wanted.on_screen(|effects| self.mark(effects, target));
+    }
+
+    /// Marks `target` read, or keeps the mark for [`ThreadRun::seen`]
+    /// while the person is elsewhere: a reply that arrives behind another
+    /// app is still news.
+    fn mark(&self, effects: &dyn Effects, target: Target) {
+        if self.desk.viewed() {
+            return effects.mark_read(target);
+        }
+        self.thread(|thread| {
+            let mut unseen = thread.unseen.borrow_mut();
+            if !unseen.contains(&target) {
+                unseen.push(target);
+            }
+        });
+    }
+
+    /// The person is looking at the conversation again: sends the read
+    /// marks kept while they were elsewhere, after the delay the setting
+    /// asks for. Mail they marked unread by hand is not among them.
+    pub async fn seen(&self) {
+        let waiting = self.thread(|thread| !thread.unseen.borrow().is_empty());
+        let (Some(wanted), Some(true)) = (self.on_screen(), waiting) else {
+            return;
+        };
+        let Some(delay) = self.desk.preferences().mark_read_delay else {
+            return;
+        };
+        if delay > 0 && wanted.wait(|effects| effects.sleep(delay)).await.is_none() {
+            return;
+        }
+        wanted.on_screen(|effects| {
+            if !self.desk.viewed() {
+                return;
+            }
+            let unseen = self.thread(|thread| thread.unseen.take()).unwrap_or_default();
+            for target in unseen {
+                effects.mark_read(target);
+            }
+        });
     }
 
     /// Fetches the pictures the bodies name by `cid:`. Their text is on

@@ -2,6 +2,8 @@
 //! Accounts page and the app password page.
 
 use super::*;
+use mailrs_client::add_account::run::GmailEnded;
+use mailrs_client::route_choice::RouteNext;
 
 impl Dialog {
     // ---- The routes --------------------------------------------------------------
@@ -82,24 +84,23 @@ impl Dialog {
 
     pub(super) fn chose_route(self: &Rc<Self>, route: Route) {
         self.goa_after_address.set(false);
-        match route {
-            Route::SavedProject => {
+        let environment = mailrs_sync::Clients::current().own_google.is_some();
+        match route_choice::after(route, environment) {
+            RouteNext::SavedProject => {
                 let saved = self.saved.borrow().clone();
                 if let Some(own) = saved {
                     self.open_own(OwnStart::Saved(own));
                 }
             }
-            // The setup opens unless the environment names a client, which
-            // wins over any the setup would make.
-            Route::OwnProject if mailrs_sync::Clients::current().own_google.is_none() => {
+            RouteNext::Setup => {
                 self.open_own(OwnStart::Resume);
             }
-            Route::OwnProject => {
+            RouteNext::Browser => {
                 let expected = self.route_expected.borrow().clone();
                 self.run_browser(Browser::Google, expected, Flow::SignIn, None);
             }
-            Route::Goa => self.choose_goa(),
-            Route::AppPassword => {
+            RouteNext::OnlineAccounts => self.choose_goa(),
+            RouteNext::AppPassword => {
                 let typed = self.route_expected.borrow().clone();
                 self.open_gmail_password(typed, false);
                 self.push(gmail_password::TAG);
@@ -394,20 +395,25 @@ impl Dialog {
         self.update_gmail();
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let signed = this.core.sign_in_with_app_password(address, pasted).await;
+            let ended = mailrs_client::add_account::run::gmail_app_password(
+                &*this.core,
+                &address,
+                &pasted,
+                || this.asking.wants(ticket),
+            )
+            .await;
             // Every way out of the run ends here, so Sign In comes back
             // whether the run signed in, failed or lost its dialog.
             this.running.end();
             this.update_gmail();
-            match signed {
-                Ok(account) => this.gmail_signed_in(account, ticket),
-                Err(err) if this.asking.wants(ticket) => {
-                    let failure = gmail_password::failure(&err);
+            match ended {
+                GmailEnded::Signed(account) => this.gmail_signed_in(account, ticket),
+                GmailEnded::Failed(failure) => {
                     tracing::info!(?failure, "a Gmail sign-in with an app password failed");
                     this.show_gmail_failure(&failure);
                 }
-                Err(err) => {
-                    tracing::info!(%err, "a Gmail sign-in failed after its dialog moved on");
+                GmailEnded::Left => {
+                    tracing::info!("a Gmail sign-in failed after its dialog moved on");
                 }
             }
         });

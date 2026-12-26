@@ -16,7 +16,7 @@ use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 use mailrs_domain::translate::gettext;
 
-use super::pictures;
+use mailrs_client::compose::pictures;
 use super::removals::{Removal, Removals};
 use super::richbuffer::{self, Anchors};
 use mailrs_client::compose::{
@@ -25,6 +25,7 @@ use mailrs_client::compose::{
 use mailrs_client::richtext::{Align, Block, BlockKind, Font, RichBody, Style, TypeDefaults};
 use mailrs_client::settings::ComposeFormat;
 use mailrs_client::stray_markdown;
+use mailrs_client::templates;
 
 /// The body read out once, in the two forms a draft keeps.
 pub struct Written {
@@ -115,37 +116,18 @@ pub struct Editor {
     /// is still going leaves GTK's own handlers after it holding stale
     /// iterators.
     renumber: Cell<Option<(i32, i32)>>,
+    /// True inside a user action. GTK may delete a selection there piece
+    /// by piece, around text it may not touch, and a change of ours between
+    /// two pieces moves the end it works towards: it never got there.
+    acting: Cell<bool>,
+    /// True while that action may delete the markers inside the selection.
+    loosened: Cell<bool>,
     /// Lines the per-keystroke upkeep looked at, for the checks.
     #[cfg(test)]
     looked_at: Cell<usize>,
     /// Times the styled body was read out of the buffer.
     #[cfg(test)]
     reads: Cell<usize>,
-}
-
-/// `markdown` without its `![alt](cid:…)` pictures, and whether any was there.
-fn without_cid_pictures(markdown: &str) -> (String, bool) {
-    let mut out = String::new();
-    let mut rest = markdown;
-    let mut left = false;
-    while let Some(at) = rest.find("![") {
-        let picture = rest[at..]
-            .find("](cid:")
-            .and_then(|mid| rest[at + mid..].find(')').map(|end| at + mid + end + 1));
-        match picture {
-            Some(end) => {
-                out.push_str(&rest[..at]);
-                rest = &rest[end..];
-                left = true;
-            }
-            None => {
-                out.push_str(&rest[..at + 2]);
-                rest = &rest[at + 2..];
-            }
-        }
-    }
-    out.push_str(rest);
-    (out, left)
 }
 
 impl Editor {
@@ -173,6 +155,8 @@ impl Editor {
             history_was: Cell::new(None),
             touched: Cell::new(None),
             renumber: Cell::new(None),
+            acting: Cell::new(false),
+            loosened: Cell::new(false),
             #[cfg(test)]
             looked_at: Cell::new(0),
             #[cfg(test)]
@@ -211,6 +195,24 @@ impl Editor {
                 editor.renumber_lists();
             }
             None
+        });
+        let weak = Rc::downgrade(self);
+        self.buffer.connect_begin_user_action(move |buffer| {
+            if let Some(editor) = weak.upgrade() {
+                editor.acting.set(true);
+                editor.loosened.set(richbuffer::loosen_markers(buffer));
+            }
+        });
+        // Still inside GTK's step of Undo, so one Undo takes it all back.
+        let weak = Rc::downgrade(self);
+        self.buffer.connect_end_user_action(move |buffer| {
+            if let Some(editor) = weak.upgrade() {
+                editor.acting.set(false);
+                if editor.loosened.take() {
+                    richbuffer::fasten_markers(buffer);
+                }
+                editor.renumber_lists();
+            }
         });
         // The line a deletion joins up is the one left to look at.
         let weak = Rc::downgrade(self);
@@ -932,23 +934,15 @@ impl Editor {
         match self.format.get() {
             ComposeFormat::Rich => {
                 let upto = end.line() + i32::from(!end.starts_line());
-                let mut body = richbuffer::read_until(buffer, &self.anchors.borrow(), upto);
-                let mut left = false;
-                for block in &mut body.blocks {
-                    block.spans.retain(|span| {
-                        left |= span.image.is_some();
-                        span.image.is_none()
-                    });
-                }
-                while body.blocks.last().is_some_and(Block::is_blank) {
-                    body.blocks.pop();
-                }
-                (body.to_markdown(), left)
+                templates::without_pictures(richbuffer::read_until(
+                    buffer,
+                    &self.anchors.borrow(),
+                    upto,
+                ))
             }
             ComposeFormat::Markdown => {
                 let text = buffer.text(&buffer.start_iter(), &end, false).to_string();
-                let (text, left) = without_cid_pictures(&text);
-                (text.trim_end().to_string(), left)
+                templates::without_markdown_pictures(&text)
             }
         }
     }
@@ -1157,6 +1151,36 @@ impl Editor {
         true
     }
 
+    /// Answers every key that deletes backwards with [`Editor::backspace`]
+    /// first, while `may` allows it: Backspace, and the ones that take a
+    /// word or a line, which would reach past the marker into the item
+    /// above. `took` runs when the item became a plain line.
+    pub fn answer_backspace(
+        self: &Rc<Self>,
+        may: impl Fn() -> bool + 'static,
+        took: impl Fn() + 'static,
+    ) {
+        let weak = Rc::downgrade(self);
+        let answered = Rc::new(move || {
+            let answered = may() && weak.upgrade().is_some_and(|editor| editor.backspace());
+            if answered {
+                took();
+            }
+            answered
+        });
+        let answer = Rc::clone(&answered);
+        self.view.connect_backspace(move |view| {
+            if answer() {
+                view.stop_signal_emission_by_name("backspace");
+            }
+        });
+        self.view.connect_delete_from_cursor(move |view, _, count| {
+            if count < 0 && answered() {
+                view.stop_signal_emission_by_name("delete-from-cursor");
+            }
+        });
+    }
+
     /// Moves the body to the other way of writing. Rich text reads the
     /// buffer's text as Markdown and styles it, which is also how Format
     /// Markdown works while already in rich text. Markdown writes the
@@ -1227,6 +1251,8 @@ impl Editor {
         let start = buffer.create_mark(None, &buffer.iter_at_mark(&buffer.get_insert()), true);
         richbuffer::insert(buffer, &stray_markdown::styled(markdown));
         let end = buffer.create_mark(None, &buffer.iter_at_mark(&buffer.get_insert()), false);
+        let line = |mark| buffer.iter_at_mark(mark).line();
+        richbuffer::tidy_markers(buffer, line(&start), line(&end));
         buffer.end_user_action();
         self.busy.set(false);
         let shown = self.between(&start, &end);
@@ -1296,20 +1322,11 @@ impl Editor {
         lines: &RichBody,
         convert: fn(&RichBody) -> Vec<stray_markdown::Conversion>,
     ) -> bool {
-        // A picture goes through as a placeholder, which no Markdown reads
-        // as anything, and stays in its anchor where the placeholder lands.
-        let mut held_lines = lines.clone();
-        pictures::hold(&mut held_lines);
-        let mut found = convert(&held_lines);
+        // A picture goes through as a placeholder and stays in its anchor
+        // where the placeholder lands.
+        let found = pictures::converted(lines, convert);
         if found.is_empty() {
             return false;
-        }
-        for conversion in &mut found {
-            let mut part = RichBody {
-                blocks: lines.blocks[conversion.lines.clone()].to_vec(),
-            };
-            let held = pictures::hold(&mut part);
-            pictures::restore(&mut conversion.body, &held);
         }
         let buffer = &self.buffer;
         // A cursor inside a run that is rewritten ends up after the new
@@ -1894,6 +1911,18 @@ impl Editor {
     fn after_edit(&self) {
         let ranges: Vec<(i32, i32)> = self.inserted.borrow_mut().drain(..).collect();
         let touched = self.touched.take();
+        // Before anything gives the text its own tags, so a marker the
+        // editor puts in gets this one back.
+        if !self.replaying.get() {
+            for (offset, length) in &ranges {
+                let buffer = &self.buffer;
+                let (from, to) = (
+                    buffer.iter_at_offset(*offset),
+                    buffer.iter_at_offset(offset + length),
+                );
+                richbuffer::unmark(buffer, &from, &to);
+            }
+        }
         if self.busy.get() {
             return;
         }
@@ -2016,12 +2045,16 @@ impl Editor {
         }
     }
 
-    /// Keeps list numbers in order once the edit's own signal is over.
+    /// Keeps list markers and numbers in order once the edit is over.
     fn renumber_lists(&self) {
+        if self.acting.get() {
+            return;
+        }
         let Some((first, last)) = self.renumber.take() else {
             return;
         };
         self.busy.set(true);
+        richbuffer::tidy_markers(&self.buffer, first, last);
         let _looked = richbuffer::renumber(&self.buffer, first, last);
         #[cfg(test)]
         self.looked_at.set(self.looked_at.get() + _looked);
@@ -2327,6 +2360,18 @@ pub(super) mod checks {
                 enter_in_a_list_replaces_the_selection,
             ),
             (
+                "a selection across list items is deleted whole",
+                a_selection_across_list_items_is_deleted_whole,
+            ),
+            (
+                "words put between two markers stay words",
+                words_put_between_two_markers_stay_words,
+            ),
+            (
+                "keys that delete backwards take an item out of its list",
+                keys_that_delete_backwards_take_an_item_out_of_its_list,
+            ),
+            (
                 "backspace after a marker takes the item out of its list",
                 backspace_after_a_marker_takes_the_item_out_of_its_list,
             ),
@@ -2355,6 +2400,154 @@ pub(super) mod checks {
         assert_eq!(editor.rich().blocks[0].kind, BlockKind::Paragraph);
         editor.buffer.redo();
         assert_eq!(editor.rich().blocks[0].kind, BlockKind::Bullet);
+    }
+
+    /// Deleting from the first item of a numbered list into the second
+    /// never ended, and in a bulleted one it left a marker mid-line.
+    fn a_selection_across_list_items_is_deleted_whole() {
+        let numbers = "1. one\n2. two\n3. three";
+        let bullets = "- one\n- two\n- three";
+        for (source, from, to, typed, left) in [
+            (numbers, 5, 12, "", "1. ono\n2. three"),
+            (numbers, 5, 12, "x", "1. onxo\n2. three"),
+            (numbers, 0, 22, "", "1. "),
+            (numbers, 0, 22, "x", "1. x"),
+            (numbers, 6, 7, "", "1. onetwo\n2. three"),
+            (numbers, 7, 17, "", "1. one\n2. three"),
+            (numbers, 7, 17, "x", "1. one\n2. xthree"),
+            (numbers, 5, 8, "", "1. ontwo\n2. three"),
+            (bullets, 4, 9, "", "\u{2022} onwo\n\u{2022} three"),
+            (bullets, 0, 19, "", "\u{2022} "),
+            (
+                "> 1. one\n> 2. two\n> 3. three",
+                5,
+                12,
+                "",
+                "1. ono\n2. three",
+            ),
+            ("one\n\n1. two\n2. three", 1, 16, "", "ohree"),
+        ] {
+            let (_view, editor) = opened(source);
+            let buffer = &editor.buffer;
+            let text = || buffer.text(&buffer.start_iter(), &buffer.end_iter(), true);
+            let (before, body) = (text(), editor.markdown());
+            select(&editor, from, to);
+            // As GTK types over a selection: two steps, one for each.
+            buffer.delete_selection(true, true);
+            if !typed.is_empty() {
+                buffer.insert_interactive_at_cursor(typed, true);
+            }
+            assert_eq!(text(), left, "{source:?} {from}..{to} {typed:?}");
+            let after = editor.markdown();
+            assert_eq!(after.contains('x'), !typed.is_empty(), "{after:?}");
+            buffer.undo();
+            if !typed.is_empty() {
+                buffer.undo();
+            }
+            assert_eq!(text(), before, "Undo brings it all back");
+            assert_eq!(editor.markdown(), body);
+            buffer.redo();
+            if !typed.is_empty() {
+                buffer.redo();
+            }
+            assert_eq!(text(), left, "Redo");
+            assert_eq!(editor.markdown(), after);
+        }
+    }
+
+    /// GTK gives text put between two markers the marker's tag, which hid
+    /// it from the message and then deleted it.
+    fn words_put_between_two_markers_stay_words() {
+        for source in ["1. soup\n2. salad\n3. cake", "- soup\n- salad\n- cake"] {
+            // Cut the second item's words and line break, and paste them.
+            let (_view, editor) = opened(source);
+            let buffer = &editor.buffer;
+            let from = richbuffer::text_start(buffer, 1).offset();
+            select(&editor, from, from + 6);
+            buffer.delete_selection(true, true);
+            buffer.insert_interactive_at_cursor("salad\n", true);
+            assert_eq!(editor.markdown(), opened(source).1.markdown());
+            // Markdown pasted over the same words and line break.
+            let (_view, editor) = opened(source);
+            select(&editor, from, from + 6);
+            let pasted = editor.paste_markdown("1. pa\n2. pb");
+            let markdown = editor.markdown();
+            for word in ["soup", "pa", "pb", "cake"] {
+                assert!(markdown.contains(word), "{word} in {markdown:?}");
+            }
+            editor.let_go(pasted);
+        }
+        // A line the writer took out of the list stays out once emptied.
+        let (_view, editor) = opened("- soup\n- salad\n- cake");
+        cursor_at(
+            &editor,
+            richbuffer::text_start(&editor.buffer, 1).offset() + 3,
+        );
+        assert!(editor.enter());
+        let from = richbuffer::text_start(&editor.buffer, 1).offset();
+        cursor_at(&editor, from);
+        assert!(editor.backspace());
+        let start = editor.buffer.iter_at_line(1).unwrap().offset();
+        select(&editor, start, start + 3);
+        editor.buffer.delete_selection(true, true);
+        editor.buffer.insert_interactive_at_cursor("y", true);
+        assert_eq!(richbuffer::kind_at(&editor.buffer, 1), BlockKind::Paragraph);
+        assert_eq!(richbuffer::text_start(&editor.buffer, 1).offset(), start);
+        // Typed at the very start of an item, ahead of its bullet.
+        let (_view, editor) = opened("- soup\n- salad");
+        editor
+            .buffer
+            .place_cursor(&editor.buffer.iter_at_line(1).unwrap());
+        editor.buffer.insert_interactive_at_cursor("x", true);
+        let (start, end) = editor.buffer.bounds();
+        assert_eq!(
+            editor.buffer.text(&start, &end, true),
+            "\u{2022} soup\n\u{2022} xsalad"
+        );
+    }
+
+    /// Every key that deletes backwards leaves a list whole: its markers
+    /// are no text to delete, and once stayed behind in the middle of a line.
+    fn keys_that_delete_backwards_take_an_item_out_of_its_list() {
+        use gtk::gdk::{Key, ModifierType as M};
+        let keys: [fn(&gtk::TextView); 4] = [
+            |view| view.emit_backspace(),
+            // Ctrl+Backspace, and Option+Delete on a Mac.
+            |view| view.emit_delete_from_cursor(gtk::DeleteType::WordEnds, -1),
+            |view| crate::ui::press_mac_text_key(view, Key::BackSpace, M::META_MASK),
+            |view| crate::ui::press_mac_text_key(view, Key::h, M::CONTROL_MASK),
+        ];
+        for (source, second) in [("- soup\n- salad", "salad"), ("1. soup\n2. salad", "salad")] {
+            for press in keys {
+                for before_marker in [false, true] {
+                    let (view, editor) = opened(source);
+                    editor.answer_backspace(|| true, || {});
+                    let start = match before_marker {
+                        true => editor.buffer.iter_at_line(1).unwrap(),
+                        false => richbuffer::text_start(&editor.buffer, 1),
+                    };
+                    editor.buffer.place_cursor(&start);
+                    press(&view);
+                    let blocks = editor.rich().blocks;
+                    let last = blocks.last().unwrap();
+                    assert_eq!(
+                        (last.kind, last.text().as_str()),
+                        (BlockKind::Paragraph, second),
+                        "{source}"
+                    );
+                    assert_ne!(blocks[0].kind, BlockKind::Paragraph, "the first item stays");
+                }
+            }
+            // From the middle of the words, only the words before it go.
+            let (view, editor) = opened(source);
+            let mut at = richbuffer::text_start(&editor.buffer, 1);
+            at.forward_chars(3);
+            editor.buffer.place_cursor(&at);
+            crate::ui::press_mac_text_key(&view, Key::BackSpace, M::META_MASK);
+            let blocks = editor.rich().blocks;
+            assert_eq!(blocks.last().unwrap().text(), "ad");
+            assert_ne!(blocks.last().unwrap().kind, BlockKind::Paragraph);
+        }
     }
 
     fn enter_in_a_list_replaces_the_selection() {

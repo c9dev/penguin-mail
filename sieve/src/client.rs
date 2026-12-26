@@ -292,6 +292,13 @@ impl ManageSieveClient {
                 return Err(SieveError::NoStartTls);
             }
             plain.simple("STARTTLS\r\n".into()).await?;
+            // Bytes before the handshake travel in the clear, where anyone
+            // on the path could have put them; a server sends none.
+            if !plain.reader.buffer().is_empty() {
+                return Err(SieveError::Protocol(
+                    "the server sent data before TLS started".into(),
+                ));
+            }
             let tcp = plain.reader.into_inner();
             let tls = crate::tls::handshake(&self.host, self.port, tcp).await?;
             let mut session = Session::new(tls);
@@ -378,6 +385,29 @@ mod tests {
         is_send(&client.get("x"));
         is_send(&client.put("x", "keep;"));
         is_send(&client.activate("x"));
+    }
+
+    #[tokio::test]
+    async fn words_sent_before_the_handshake_end_the_connection() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let server = tokio::spawn(async move {
+            let (mut far, _) = listener.accept().await.unwrap();
+            far.write_all(b"\"SIEVE\" \"fileinto\"\r\n\"STARTTLS\"\r\nOK\r\n")
+                .await
+                .unwrap();
+            let mut asked = [0u8; 10];
+            far.read_exact(&mut asked).await.unwrap();
+            far.write_all(b"OK\r\nOK \"injected\"\r\n").await.unwrap();
+            let mut rest = Vec::new();
+            let _ = far.read_to_end(&mut rest).await;
+            (asked, rest)
+        });
+        let client = ManageSieveClient::new("127.0.0.1", port, Login::new("me", "pw"));
+        let refused = client.capabilities().await.unwrap_err();
+        assert!(matches!(refused, SieveError::Protocol(_)), "{refused:?}");
+        let (asked, rest) = server.await.unwrap();
+        assert_eq!((&asked[..], rest.len()), (&b"STARTTLS\r\n"[..], 0));
     }
 
     #[tokio::test]

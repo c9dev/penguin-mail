@@ -6,14 +6,11 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use chrono::NaiveDate;
-use mailrs_client::tasks::calendar::task_of;
+use mailrs_client::tasks::calendar::{self, Item};
 use mailrs_domain::calendar::Occurrence;
-use mailrs_domain::translate::{fill, fill_plural, gettext};
+use mailrs_domain::translate::{fill, gettext};
 
-use crate::ui::tasks::hue_of;
-
-/// The most tasks a day lists before "N more" takes the rest.
-const MOST: usize = 4;
+use mailrs_client::tasks::page::hue_of;
 
 /// What the row asks of the window.
 pub struct Doors {
@@ -67,14 +64,9 @@ impl TaskLane {
         while let Some(child) = self.columns.first_child() {
             self.columns.remove(&child);
         }
-        let mut any = false;
-        for (at, day) in days.iter().enumerate() {
-            let tasks: Vec<(&Occurrence, i64)> = found
-                .iter()
-                .filter_map(|o| task_of(o).map(|id| (o, id)))
-                .filter(|(o, _)| on_day(o, *day))
-                .collect();
-            any |= !tasks.is_empty();
+        let row = calendar::lane(days, found);
+        let any = !row.is_empty();
+        for (at, day) in row.iter().enumerate() {
             let cell = gtk::Box::builder()
                 .orientation(gtk::Orientation::Vertical)
                 .css_classes(["task-lane-day"])
@@ -82,17 +74,11 @@ impl TaskLane {
             if at > 0 {
                 cell.add_css_class("after");
             }
-            // Four fit; a fifth turns the last two into "N more".
-            let shown = if tasks.len() > MOST {
-                MOST - 1
-            } else {
-                tasks.len()
-            };
-            for (o, id) in &tasks[..shown] {
-                cell.append(&chip(o, *id, doors));
+            for item in &day.shown {
+                cell.append(&chip(item, doors));
             }
-            if tasks.len() > shown {
-                cell.append(&more(&tasks[shown..], doors));
+            if !day.rest.is_empty() {
+                cell.append(&more(&day.rest, doors));
             }
             self.columns.attach(&cell, at as i32, 0, 1, 1);
         }
@@ -101,15 +87,10 @@ impl TaskLane {
     }
 }
 
-/// Whether the all-day occurrence `o` falls on `day`: its UTC date.
-fn on_day(o: &Occurrence, day: NaiveDate) -> bool {
-    chrono::DateTime::from_timestamp_millis(o.start).is_some_and(|d| d.date_naive() == day)
-}
-
 /// A ring that ticks and a title that opens the task.
-fn chip(o: &Occurrence, id: i64, doors: &Rc<Doors>) -> gtk::Box {
-    let hue = hue_of(o.event.color.as_deref().unwrap_or(""));
-    let title = o.event.title.as_str();
+fn chip(item: &Item, doors: &Rc<Doors>) -> gtk::Box {
+    let (id, hue) = (item.id, item.hue);
+    let title = item.title.as_str();
     let ring = gtk::Image::builder()
         .icon_name("penguin-mail-ct-ok-symbolic")
         .pixel_size(14)
@@ -159,21 +140,15 @@ fn chip(o: &Occurrence, id: i64, doors: &Rc<Doors>) -> gtk::Box {
 }
 
 /// "N more": a button whose popover lists the rest.
-fn more(rest: &[(&Occurrence, i64)], doors: &Rc<Doors>) -> gtk::MenuButton {
+fn more(rest: &[Item], doors: &Rc<Doors>) -> gtk::MenuButton {
     let list = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .css_classes(["task-lane-more-list"])
         .build();
-    for (o, id) in rest {
-        list.append(&chip(o, *id, doors));
+    for item in rest {
+        list.append(&chip(item, doors));
     }
-    let count = rest.len();
-    let words = fill_plural(
-        "{count} more",
-        "{count} more",
-        count,
-        &[("count", &count.to_string())],
-    );
+    let words = calendar::more_words(rest.len());
     let button = gtk::MenuButton::builder()
         .label(&words)
         .css_classes(["flat", "task-lane-more"])

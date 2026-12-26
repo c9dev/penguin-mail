@@ -18,34 +18,7 @@ use crate::ui::permission;
 use mailrs_client::permission::Permission;
 use mailrs_domain::translate::{fill, gettext, with_reason};
 
-/// What the list says a hidden address is for.
-fn about() -> String {
-    gettext(
-        "Gmail delivers mail sent to these addresses to your inbox. Each one shows \
-         which site shared your address, and you can turn one off when the spam \
-         starts. Your real address is part of each one, so anyone who removes the tag \
-         can still reach you, and your replies come from your main address.",
-    )
-}
-
-/// What the list says when masked addresses sit beside plus addresses.
-fn about_masked() -> String {
-    gettext(
-        "Addresses that hide your own. Each one shows which site you gave it to, \
-         and you can turn one off when the spam starts.",
-    )
-}
-
-/// The accounts that can take a hidden address: a server that makes
-/// masked addresses, or rules on the server, one that labels a plus
-/// address's mail and one that sends it to the Trash once it is turned
-/// off ([`mailrs_client::offered::hides_addresses`]).
-fn with_rules(accounts: Vec<Account>, offers: impl Fn(AccountId) -> Offers) -> Vec<Account> {
-    accounts
-        .into_iter()
-        .filter(|a| mailrs_client::offered::hides_addresses(offers(a.id)))
-        .collect()
-}
+use mailrs_client::hidden::{about, about_masked, created_on, masked_details, takes_addresses};
 
 /// `address` with a break allowed before its `@`, so a narrow row wraps it
 /// there rather than in the middle of a word. The break is no part of the
@@ -53,23 +26,6 @@ fn with_rules(accounts: Vec<Account>, offers: impl Fn(AccountId) -> Offers) -> V
 /// screen readers.
 fn breakable(address: &str) -> String {
     address.replacen('@', "\u{200b}@", 1)
-}
-
-/// A masked address's subtitle: the site, the note, the day it was made,
-/// then what its state means.
-fn masked_details(masked: &MaskedAddress) -> String {
-    let mut details = vec![masked.site.clone()];
-    if !masked.note.is_empty() {
-        details.push(masked.note.clone());
-    }
-    details.extend(masked.created.map(created_on));
-    match masked.state {
-        MaskedState::Disabled => details.push(gettext("Off: mail to it is dropped")),
-        MaskedState::Pending => details.push(gettext("Waiting for its first message")),
-        MaskedState::Enabled | MaskedState::Deleted => {}
-    }
-    details.retain(|d| !d.is_empty());
-    details.join(" · ")
 }
 
 struct Dialog {
@@ -109,7 +65,7 @@ pub fn present(
         .transition_type(gtk::StackTransitionType::Crossfade)
         .vhomogeneous(false)
         .build();
-    let accounts = with_rules(app.mail_accounts(), &offers);
+    let accounts = takes_addresses(app.mail_accounts(), &offers);
     let masked: Vec<Account> = accounts
         .iter()
         .filter(|a| offers(a.id).masked_email)
@@ -184,25 +140,6 @@ pub fn present(
     if this.app.hidden_addresses().is_empty() && this.masked.is_empty() {
         this.show_form();
     }
-}
-
-fn created_on(ts: mailrs_domain::EpochMillis) -> String {
-    mailrs_client::format::local(ts)
-        .map(|when| {
-            fill(
-                &gettext("Created {date}"),
-                &[(
-                    "date",
-                    &mailrs_client::format::day_month(
-                        when.date_naive(),
-                        chrono::Local::now().date_naive(),
-                    ),
-                )],
-            )
-            // One line holds the whole date, however the subtitle wraps.
-            .replace(' ', "\u{a0}")
-        })
-        .unwrap_or_default()
 }
 
 /// The dialog's width, and its height while a page other than the list
@@ -876,109 +813,7 @@ impl Dialog {
 
 #[cfg(test)]
 mod tests {
-    use mailrs_domain::{Account, AccountState, Provider};
-    use mailrs_sync::Offers;
-
-    use mailrs_sync::masked::{MaskedAddress, MaskedState};
-
-    use super::{breakable, masked_details, with_rules};
-
-    fn account(id: i64, email: &str) -> Account {
-        Account {
-            mail_off: false,
-            id,
-            email: email.into(),
-            state: AccountState::Ok,
-            provider: Provider::Gmail,
-            provider_name: None,
-        }
-    }
-
-    #[test]
-    fn new_addresses_go_only_to_accounts_with_rules() {
-        let offers = |id| match id {
-            2 => Offers {
-                rules: false,
-                ..Offers::EVERYTHING
-            },
-            _ => Offers::EVERYTHING,
-        };
-        let accounts = vec![account(1, "a@gmail.com"), account(2, "b@example.com")];
-        let kept: Vec<String> = with_rules(accounts, offers)
-            .into_iter()
-            .map(|a| a.email)
-            .collect();
-        assert_eq!(kept, ["a@gmail.com"]);
-    }
-
-    #[test]
-    fn an_account_with_masked_email_alone_takes_new_addresses() {
-        let offers = |id| match id {
-            2 => Offers {
-                rules: false,
-                labels: false,
-                masked_email: true,
-                ..Offers::EVERYTHING
-            },
-            _ => Offers {
-                rules: false,
-                ..Offers::EVERYTHING
-            },
-        };
-        let accounts = vec![
-            account(1, "a@example.com"),
-            account(2, "dana@fastmail.example"),
-        ];
-        let kept: Vec<String> = with_rules(accounts, offers)
-            .into_iter()
-            .map(|a| a.email)
-            .collect();
-        assert_eq!(kept, ["dana@fastmail.example"]);
-    }
-
-    fn masked(state: MaskedState, note: &str) -> MaskedAddress {
-        MaskedAddress {
-            id: "ME1".into(),
-            email: "moss.heron@fastmail.example".into(),
-            state,
-            site: "railhop.example".into(),
-            note: note.into(),
-            created: None,
-            last_mail: None,
-        }
-    }
-
-    #[test]
-    fn a_masked_row_names_the_site_then_the_note() {
-        assert_eq!(
-            masked_details(&masked(MaskedState::Enabled, "Rail pass")),
-            "railhop.example · Rail pass"
-        );
-    }
-
-    #[test]
-    fn a_masked_row_skips_an_empty_note() {
-        assert_eq!(
-            masked_details(&masked(MaskedState::Enabled, "")),
-            "railhop.example"
-        );
-    }
-
-    #[test]
-    fn a_disabled_masked_row_says_its_mail_is_dropped() {
-        assert!(
-            masked_details(&masked(MaskedState::Disabled, ""))
-                .ends_with("Off: mail to it is dropped")
-        );
-    }
-
-    #[test]
-    fn a_pending_masked_row_says_it_waits_for_mail() {
-        assert!(
-            masked_details(&masked(MaskedState::Pending, ""))
-                .ends_with("Waiting for its first message")
-        );
-    }
+    use super::breakable;
 
     #[test]
     fn a_long_address_may_break_only_before_its_domain() {

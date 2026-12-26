@@ -12,6 +12,8 @@ use mailrs_mime::html::{self, Piece, Tag as HtmlTag};
 use pulldown_cmark::{Alignment, CodeBlockKind, Event, HeadingLevel, Options, Parser, Tag, TagEnd};
 use serde::{Deserialize, Serialize};
 
+pub mod choices;
+
 /// What a line is: a paragraph unless the writer made it something else.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub enum BlockKind {

@@ -3,7 +3,7 @@
 //! Page JavaScript is off (`enable-javascript-markup` is false), so email
 //! cannot run scripts. The app still runs a few tiny scripts of its own
 //! through the WebKit API: collapsing a message, scrolling to one,
-//! [`MENU_SCRIPT`], which asks for the menu of the message under the
+//! the menu script, which asks for the menu of the message under the
 //! pointer, [`READY_SCRIPT`], which says the page is parsed, and
 //! [`PATCH_SCRIPT`], which replaces the articles a change touched. Finding
 //! text is WebKit's own, through [`FindBar`].
@@ -31,12 +31,12 @@ use std::rc::{Rc, Weak};
 use crate::ui::safe_popover::{may_present, safe_popup_at};
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
-use mailrs_domain::translate::{fill, fill_plural, gettext};
+use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{Category, FlagColor, Folder, MessageMeta, Target};
 
 use super::card_place::Host as CardHost;
 use super::find::FindBar;
-use super::invitation::{self, EventCard};
+use super::invitation::EventCard;
 use super::pgp::PgpCard;
 use super::queued::QueuedCard;
 use super::translation::TranslationCard;
@@ -54,275 +54,7 @@ use mailrs_client::protection::{self};
 use mailrs_client::render::{FOLD_MS, Theme};
 use mailrs_client::toolbar::{self, Holds};
 
-pub enum Action {
-    /// The event card asked for something: an answer, or a hand-off to the
-    /// desktop calendar.
-    Invitation(invitation::Action),
-    /// The Summarize pill above the thread: ask the assistant to sum up
-    /// the conversation on screen.
-    Summarize,
-    Explain,
-    /// The read receipt card's buttons: send the receipt for the message,
-    /// or decline it.
-    Receipt {
-        message_id: String,
-        send: bool,
-    },
-    /// A button of a booking or account card.
-    Card(mailrs_client::render::cards::Act),
-    Reply(ReplyKind),
-    EditDraft,
-    Archive,
-    Trash,
-    Junk,
-    ToggleStar,
-    ToggleRead,
-    /// Mark read or unread whatever the thread is now, for the keys that
-    /// say which.
-    MarkRead,
-    MarkUnread,
-    LoadImages,
-    Unsubscribe,
-    /// Close the mailing list band, for good when the message names a
-    /// sender to remember it for.
-    HideListNotice,
-    SaveAttachment {
-        message_id: String,
-        index: usize,
-    },
-    /// Show one attachment without leaving the window.
-    PreviewAttachment {
-        message_id: String,
-        index: usize,
-    },
-    /// Write every attachment of one message into a folder.
-    SaveAllAttachments {
-        message_id: String,
-    },
-    /// Show one message as it arrived, from where it could save it as an
-    /// .eml file: the way out for a body the page could not draw.
-    ViewSource {
-        message_id: String,
-    },
-    Mailto(String),
-    /// The card for one sender, asked for by clicking their name.
-    ShowContact(String),
-    /// The menu for one message of the thread, asked for by a right click
-    /// or the Menu key. The point is where the pointer was, in the web
-    /// view's own coordinates.
-    MessageMenu {
-        message_id: String,
-        x: f64,
-        y: f64,
-    },
-    /// A web link the reader clicked in a message body.
-    OpenLink(String),
-    /// The menu for a web or mail link in a message body, asked for by a
-    /// right click or the Menu key at the focused link. Carries the enclosing
-    /// `message_id` so the window can fall back to the message menu when
-    /// `href` has no usable address. The point is in the web view's own
-    /// coordinates.
-    LinkMenu {
-        message_id: String,
-        href: String,
-        x: f64,
-        y: f64,
-    },
-    /// The translation card's button: translate the open message, or turn
-    /// the translation it already has over.
-    Translate,
-    /// The translation card's Never Translate: stop offering to translate
-    /// messages in this language, by its code.
-    NeverTranslate(&'static str),
-}
-
-/// The one script the page carries of its own accord. WebKit injects it
-/// after each load, so it outlives the redraws a thread goes through.
-///
-/// It exists because the app cannot tell which message the pointer is
-/// over: WebKit's own `context-menu` signal arrives with a hit test and no
-/// way to run JavaScript, and the message bodies sit inside shadow roots
-/// where the signal's node says little. The script reads the message under
-/// the pointer and asks for its menu through the `mailrs:` scheme the app
-/// already intercepts, by clicking a link the way the page's own links are
-/// clicked.
-///
-/// The `.menu` button on each message's header asks the same way. A web or
-/// mail link in an open message's body asks for its own menu through
-/// `mailrs:link/`, at the pointer, or at the focused link for the Menu key.
-///
-/// A right click over selected words keeps WebKit's own menu, so Copy
-/// still works on a quotation the reader picked out. On macOS, WKWebView
-/// selects the word or link under the pointer between `mousedown` and
-/// `contextmenu`; recording whether text was already selected on press
-/// allows the script to clear that automatic selection and open our menu
-/// instead.
-const MENU_SCRIPT: &str = r#"(function () {
-  var asked = 0;
-  var ask = function (article, x, y) {
-    var id = encodeURIComponent(article.id.substring(2));
-    var link = document.createElement('a');
-    link.href = 'mailrs:menu/' + id + '/' + Math.round(x) + '/' + Math.round(y) +
-      '/' + (++asked);
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-  };
-  var rangeNonEmpty = function (ranges) {
-    return Boolean(
-      ranges && ranges.length &&
-      (ranges[0].startContainer !== ranges[0].endContainer ||
-       ranges[0].startOffset !== ranges[0].endOffset)
-    );
-  };
-  var hasSelection = function (path) {
-    var sel = window.getSelection && window.getSelection();
-    if (sel && (String(sel) || sel.type === 'Range' || sel.isCollapsed === false)) return true;
-    if (!path) return false;
-    for (var i = 0; i < path.length; i++) {
-      var node = path[i];
-      if (!(node instanceof ShadowRoot)) continue;
-      if (node.getSelection && String(node.getSelection())) return true;
-      if (sel && typeof sel.getComposedRanges === 'function') {
-        try {
-          if (rangeNonEmpty(sel.getComposedRanges({ shadowRoots: [node] }))) return true;
-        } catch (_) {}
-        try {
-          if (rangeNonEmpty(sel.getComposedRanges(node))) return true;
-        } catch (_) {}
-      }
-    }
-    return false;
-  };
-  var clearSelection = function (path) {
-    var sel = window.getSelection && window.getSelection();
-    if (sel && sel.removeAllRanges) sel.removeAllRanges();
-    if (!path) return;
-    for (var i = 0; i < path.length; i++) {
-      var node = path[i];
-      if (node instanceof ShadowRoot && node.getSelection) {
-        var shadowSel = node.getSelection();
-        if (shadowSel && shadowSel.removeAllRanges) shadowSel.removeAllRanges();
-      }
-    }
-  };
-  var selectedAtPress = null;
-  document.addEventListener('mousedown', function (event) {
-    var menuPress = event.button === 2 || (event.button === 0 && event.ctrlKey);
-    selectedAtPress = menuPress ? hasSelection(event.composedPath()) : null;
-  }, true);
-  document.addEventListener('keydown', function () { selectedAtPress = null; }, true);
-  window.addEventListener('blur', function () { selectedAtPress = null; });
-  var hasUserSelection = function (path) {
-    var before = selectedAtPress;
-    selectedAtPress = null;
-    if (!hasSelection(path)) return false;
-    if (before !== false) return true;
-    clearSelection(path);
-    return false;
-  };
-  // Exposed for the WebKit checks in checks.rs.
-  window.mailrsHasSelection = hasSelection;
-  var messageAt = function (node) {
-    return node && node.closest ? node.closest('.message') : null;
-  };
-  var supportedLink = function (link) {
-    return Boolean(link && link.href && /^(https?|mailto):/i.test(link.href.trim()));
-  };
-  var expandedArticle = function (node) {
-    if (!(node instanceof Element) || node.getRootNode() !== document ||
-        !node.classList.contains('body')) {
-      return null;
-    }
-    return node.closest ? node.closest('.message.expanded') : null;
-  };
-  // A web or mail link inside an open message's body, paired with its article
-  // so Rust can fall back to the message menu if the href is unusable. Walking
-  // composedPath() crosses shadow roots and handles text nodes.
-  var bodyLinkIn = function (path) {
-    var link = null;
-    for (var i = 0; i < path.length; i++) {
-      var node = path[i];
-      if (!link && node instanceof HTMLAnchorElement && node.hasAttribute('href')) {
-        link = node;
-      }
-      var article = expandedArticle(node);
-      if (article) return supportedLink(link) ? { link: link, article: article } : null;
-    }
-    return null;
-  };
-  var bodyLink = function (node) {
-    var link = node && node.closest ? node.closest('a[href]') : null;
-    if (!supportedLink(link)) return null;
-    var root = link.getRootNode();
-    var host = root instanceof ShadowRoot ? root.host : link;
-    var body = host.closest && host.closest('.message.expanded .body');
-    var article = body ? messageAt(body) : null;
-    return article ? { link: link, article: article } : null;
-  };
-  var clamp = function (value, max) {
-    return Math.max(0, Math.min(value, max));
-  };
-  var askLink = function (article, link, x, y) {
-    var id = encodeURIComponent(article.id.substring(2));
-    var anchor = document.createElement('a');
-    anchor.href = 'mailrs:link/' + id + '/' + Math.round(x) + '/' + Math.round(y) + '/' +
-      (++asked) + '/' + encodeURIComponent(link.href);
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-  };
-  document.addEventListener('contextmenu', function (event) {
-    var path = event.composedPath();
-    if (hasUserSelection(path)) return;
-    var target = bodyLinkIn(path);
-    if (target) {
-      event.preventDefault();
-      askLink(target.article, target.link, event.clientX, event.clientY);
-      return;
-    }
-    var article = messageAt(event.target);
-    if (!article) return;
-    event.preventDefault();
-    ask(article, event.clientX, event.clientY);
-  }, true);
-  // The visible button opens the menu at itself, below its right edge:
-  // it sits at the right of the header, so the menu opens leftwards.
-  document.addEventListener('click', function (event) {
-    var button = event.target.closest && event.target.closest('.message .menu');
-    if (!button) return;
-    event.preventDefault();
-    var box = button.getBoundingClientRect();
-    ask(messageAt(button), box.right, box.bottom + 2);
-  });
-  window.mailrsMenuKey = function () {
-    var active = document.activeElement;
-    while (active && active.shadowRoot && active.shadowRoot.activeElement) {
-      active = active.shadowRoot.activeElement;
-    }
-    var target = bodyLink(active);
-    if (target) {
-      var at = target.link.getBoundingClientRect();
-      if (at.width !== 0 || at.height !== 0) {
-        var offscreen = at.top < 0 || at.left < 0 ||
-          at.bottom > window.innerHeight || at.right > window.innerWidth;
-        if (offscreen && target.link.scrollIntoView) {
-          target.link.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-          at = target.link.getBoundingClientRect();
-        }
-        var x = clamp(at.left, window.innerWidth || at.left);
-        var y = clamp(at.bottom + 2, window.innerHeight || (at.bottom + 2));
-        askLink(target.article, target.link, x, y);
-        return;
-      }
-    }
-    var article = messageAt(document.activeElement) ||
-      document.querySelector('.message.expanded');
-    if (!article) return;
-    var box = article.getBoundingClientRect();
-    ask(article, box.left + 16, box.top + 16);
-  };
-})()"#;
+pub use mailrs_client::press::action::Action;
 
 /// Tells the view the page is parsed, with the number of the load it came
 /// from, so a patch meant for it is not run against the page before. It
@@ -381,13 +113,6 @@ const PATCH_SCRIPT: [&str; 2] = [
 })("#,
     ")",
 ];
-
-/// Asks the page for the menu of the message holding the focus, as the Menu
-/// key or Shift+F10 does. The app sends the keys here instead of letting the
-/// page see them: WebKit keeps an empty text field inside the view, and GTK
-/// gives that field the same two keys for its Cut and Paste menu, which then
-/// opens in the window's corner and leaves no room for the message's own.
-const MENU_KEY_SCRIPT: &str = "window.mailrsMenuKey && window.mailrsMenuKey()";
 
 struct Buttons {
     archive: gtk::Button,
@@ -623,7 +348,7 @@ impl ConversationView {
                 }
             })
         };
-        for script in [MENU_SCRIPT, READY_SCRIPT] {
+        for script in [mailrs_client::open_thread::scripts::MENU, READY_SCRIPT] {
             webview.add_script(script);
         }
         super::link_preview::attach(&webview);
@@ -1090,15 +815,12 @@ impl ConversationView {
             if let Some(view) = weak.upgrade() {
                 let parsed = view.ready.get() == view.loads.get();
                 view.change(OpenThread::page_lost);
-                // WebKit ends the process of an unseen window or pane to
-                // give its memory back, and the person finds the open
-                // conversation as it was. A page that went before it was
-                // parsed is not drawn again, or it would end the process
-                // in a loop.
-                // A page that crashes again soon after its redraw is drawing
-                // the crash itself, a broken image for one, and stays blank.
                 let now = std::time::Instant::now();
-                if parsed && may_redraw_after_crash(view.crash_redraw.get(), now) {
+                let since = view
+                    .crash_redraw
+                    .get()
+                    .map(|last| now.saturating_duration_since(last));
+                if mailrs_client::page_crash::redraws(parsed, since) {
                     view.crash_redraw.set(Some(now));
                     view.render(false);
                 }
@@ -1135,7 +857,8 @@ impl ConversationView {
             let menu_key = key == gdk::Key::Menu
                 || (key == gdk::Key::F10 && state.contains(gdk::ModifierType::SHIFT_MASK));
             if menu_key && view.webview.has_focus() {
-                view.webview.run(MENU_KEY_SCRIPT);
+                view.webview
+                    .run(mailrs_client::open_thread::scripts::MENU_KEY);
                 return glib::Propagation::Stop;
             }
             if key != gdk::Key::Escape || !view.find.is_open() {
@@ -1333,6 +1056,21 @@ impl ConversationView {
         self.page.root().and_downcast::<gtk::Window>()
     }
 
+    /// Whether the person is looking at this conversation: its window is
+    /// in front and shows its page. A conversation kept behind the Calendar
+    /// space or a narrow window's list has its page unmapped.
+    ///
+    /// `is-active` alone would not do: Windows drops it once the message's
+    /// own native view takes the keyboard, with the window still in front.
+    pub fn is_viewed(&self) -> bool {
+        let in_front = |window: gtk::Window| {
+            let toplevel = window.surface().and_downcast::<gdk::Toplevel>();
+            window.is_active()
+                || toplevel.is_some_and(|t| t.state().contains(gdk::ToplevelState::FOCUSED))
+        };
+        self.page.is_mapped() && self.window().is_some_and(in_front)
+    }
+
     /// Closes the window a detached conversation lives in. The main
     /// window's conversation stays where it is.
     pub fn close_detached(&self) {
@@ -1374,15 +1112,9 @@ impl ConversationView {
         self.buttons.junk.set_icon_name(junk_icon);
         self.buttons.junk.set_tooltip_text(Some(&junk_tip));
         name_with_shortcut(&self.buttons.junk, &junk_tip);
-        let trash = match folder {
-            Some(Folder::Trash) => gettext("Delete Forever"),
-            _ => gettext("Move to Trash"),
-        };
+        let words = mailrs_client::press::gates::words_in(folder, Default::default());
+        let (trash, junk) = (words.trash, words.junk);
         self.many_trash.set_label(&trash);
-        let junk = match folder {
-            Some(Folder::Junk) => gettext("Not Junk"),
-            _ => gettext("Junk"),
-        };
         self.many_junk.set_label(&junk);
         // The section is built again rather than edited in place, because
         // the trash item comes and goes and would move the junk item.
@@ -1423,48 +1155,14 @@ impl ConversationView {
 
     /// The page for a multiple selection. `any_unread`, `all_starred`, and
     /// `all_muted` decide what the read, star, and mute buttons do.
-    pub fn show_many(
-        &self,
-        count: usize,
-        threaded: bool,
-        any_unread: bool,
-        all_starred: bool,
-        all_muted: bool,
-    ) {
-        self.many_read.set_label(&if any_unread {
-            gettext("Mark as Read")
-        } else {
-            gettext("Mark as Unread")
-        });
-        self.many_star.set_label(&if all_starred {
-            gettext("Unflag")
-        } else {
-            gettext("Flag")
-        });
-        self.many_mute.set_label(&if all_muted {
-            gettext("Unmute")
-        } else {
-            gettext("Mute")
-        });
+    pub fn show_many(&self, many: &mailrs_client::listing::selected::Many) {
+        self.many_read.set_label(&many.read_title);
+        self.many_star.set_label(&many.flag_title);
+        self.many_mute.set_label(&many.mute_title);
         self.find.close();
         *self.open.borrow_mut() = None;
         self.refuse_held();
-        let values = [("count", count.to_string())];
-        let values: Vec<(&str, &str)> = values.iter().map(|(k, v)| (*k, v.as_str())).collect();
-        self.many.set_title(&match threaded {
-            true => fill_plural(
-                "{count} Conversation Selected",
-                "{count} Conversations Selected",
-                count,
-                &values,
-            ),
-            false => fill_plural(
-                "{count} Message Selected",
-                "{count} Messages Selected",
-                count,
-                &values,
-            ),
-        });
+        self.many.set_title(&many.title);
         self.stack.set_visible_child_name("many");
         self.banner.set_revealed(false);
         self.list_banner.set_reveal_child(false);
@@ -1829,7 +1527,11 @@ impl ConversationView {
         if kept.is_none() {
             return;
         }
-        self.translate.done(from, cut, true);
+        self.translate.show(&mailrs_client::open_thread::run::Card::Done {
+            from,
+            cut,
+            shown: true,
+        });
         self.render(false);
     }
 
@@ -1928,7 +1630,7 @@ impl ConversationView {
         let Some((from, cut, shown)) = turned else {
             return false;
         };
-        self.translate.done(from, cut, shown);
+        self.translate.show(&mailrs_client::open_thread::run::Card::Done { from, cut, shown });
         self.render(false);
         true
     }
@@ -2391,19 +2093,22 @@ impl ConversationView {
             actions(Action::SaveAllAttachments {
                 message_id: message_id.to_string(),
             });
-        } else if let Some(rest) = uri.strip_prefix("mailrs:menu/") {
-            if let Some((message_id, x, y)) = parse_menu_uri(rest) {
-                actions(Action::MessageMenu { message_id, x, y });
-            }
-        } else if let Some(rest) = uri.strip_prefix("mailrs:link/") {
-            if let Some((message_id, href, x, y)) = parse_link_uri(rest) {
-                actions(Action::LinkMenu {
+        } else if let Some(request) = mailrs_client::open_thread::scripts::request(uri) {
+            use mailrs_client::open_thread::scripts::Request;
+            actions(match request {
+                Request::Menu { message_id, x, y } => Action::MessageMenu { message_id, x, y },
+                Request::Link {
                     message_id,
                     href,
                     x,
                     y,
-                });
-            }
+                } => Action::LinkMenu {
+                    message_id,
+                    href,
+                    x,
+                    y,
+                },
+            });
         } else if let Some(message_id) = mailrs_client::render::source_of(uri) {
             actions(Action::ViewSource {
                 message_id: message_id.to_string(),
@@ -2685,34 +2390,6 @@ fn script_id(id: &str) -> String {
     serde_json::to_string(&format!("m-{id}")).expect("a message id is a JSON string")
 }
 
-fn unescape_utf8(raw: &str) -> Option<String> {
-    let bytes = gtk::glib::Uri::unescape_bytes(raw, None).ok()?;
-    std::str::from_utf8(&bytes).ok().map(str::to_owned)
-}
-
-fn parse_menu_uri(rest: &str) -> Option<(String, f64, f64)> {
-    let mut parts = rest.split('/');
-    let (id, x, y) = (parts.next()?, parts.next()?, parts.next()?);
-    let message_id = unescape_utf8(id).filter(|id| !id.is_empty())?;
-    let (x, y) = (x.parse().ok()?, y.parse().ok()?);
-    Some((message_id, x, y))
-}
-
-fn parse_link_uri(rest: &str) -> Option<(String, String, f64, f64)> {
-    let mut parts = rest.splitn(5, '/');
-    let (id, x, y, _, href) = (
-        parts.next()?,
-        parts.next()?,
-        parts.next()?,
-        parts.next()?,
-        parts.next()?,
-    );
-    let message_id = unescape_utf8(id).filter(|id| !id.is_empty())?;
-    let (x, y) = (x.parse().ok()?, y.parse().ok()?);
-    let href = unescape_utf8(href)?;
-    Some((message_id, href, x, y))
-}
-
 #[cfg(test)]
 #[allow(deprecated)]
 pub(crate) fn check_custom_theme_accent() {
@@ -2749,15 +2426,6 @@ pub(crate) fn check_compact_bar_asks_for_all_its_buttons() {
     assert_eq!(view.least_width().0, asked);
 }
 
-/// How soon after a redraw a page that crashes again stays as it is.
-const CRASH_REDRAW_GAP: std::time::Duration = std::time::Duration::from_secs(5);
-
-/// Whether a page that crashed at `now` is drawn again, given when it was
-/// last drawn after a crash.
-fn may_redraw_after_crash(last: Option<std::time::Instant>, now: std::time::Instant) -> bool {
-    last.is_none_or(|last| now.saturating_duration_since(last) >= CRASH_REDRAW_GAP)
-}
-
 /// Which way a menu opened at `x` grows: rightwards from a point in the
 /// left half of a view `width` wide, leftwards from one in the right half,
 /// so it stays inside a narrow window instead of running past its edge.
@@ -2771,49 +2439,7 @@ fn opens_towards(x: i32, width: i32) -> gtk::Align {
 
 #[cfg(test)]
 mod tests {
-    use super::{
-        CRASH_REDRAW_GAP, may_redraw_after_crash, opens_towards, parse_link_uri, parse_menu_uri,
-        script_id,
-    };
-
-    #[test]
-    fn a_page_that_crashes_again_at_once_is_not_drawn_again() {
-        let first = std::time::Instant::now();
-        assert!(may_redraw_after_crash(None, first));
-        assert!(!may_redraw_after_crash(Some(first), first));
-        assert!(may_redraw_after_crash(
-            Some(first),
-            first + CRASH_REDRAW_GAP
-        ));
-    }
-
-    #[test]
-    fn menu_and_link_uris_decode_imap_pop3_and_microsoft_ids() {
-        for id in [
-            "INBOX/1001/42",
-            "Work/Clients/1007/1",
-            "Šablony/1008/1",
-            "pop3/uidl-1/0",
-            "AAMkAGI2==",
-        ] {
-            let encoded = gtk::glib::Uri::escape_string(id, None, false);
-            assert_eq!(
-                parse_menu_uri(&format!("{encoded}/10/20/1")),
-                Some((id.to_string(), 10.0, 20.0))
-            );
-            assert_eq!(
-                parse_link_uri(&format!("{encoded}/10/20/2/https%3A%2F%2Fexample.com")),
-                Some((
-                    id.to_string(),
-                    "https://example.com".to_string(),
-                    10.0,
-                    20.0
-                ))
-            );
-        }
-        assert!(parse_menu_uri("%FF/10/20/1").is_none());
-        assert!(parse_link_uri("new/10/20/1/%FF").is_none());
-    }
+    use super::{opens_towards, script_id};
 
     #[test]
     fn a_menu_opened_in_the_right_half_grows_leftwards() {

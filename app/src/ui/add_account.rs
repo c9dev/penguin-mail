@@ -19,7 +19,7 @@ use adw::prelude::*;
 use gtk::{gio, glib, graphene};
 use mailrs_discover::Server;
 use mailrs_domain::translate::{fill, gettext};
-use mailrs_domain::{Account, AccountId, MailSet, Provider, RemoveSetting, Role as MailRole};
+use mailrs_domain::{Account, AccountId, Provider, RemoveSetting, Role as MailRole};
 use mailrs_store::{accounts, servers};
 
 use crate::ui::gmail_password_page::GmailPasswordPage;
@@ -28,13 +28,15 @@ use crate::ui::own_project::{Hooks, OwnProject};
 use crate::ui::post_band::PostBand;
 use crate::ui::route_page::{self, ConsentPage, RoutePage};
 use crate::ui::tile_grid::TileGrid;
+use mailrs_client::add_account::browser::{self, BrowserEnded, Preflight};
 use mailrs_client::add_account::lookup::{Check, Checks, State};
 use mailrs_client::add_account::post::{
     self, Advice, AdviceKind, Band, Browser, BrowserWords, Stamp, Step, Tile,
 };
+use mailrs_client::add_account::run::{CalendarEnded, Ended, ExchangeEnded};
 use mailrs_client::add_account::{
-    self, Address, Asking, Continue, Failure, FailureKind, JmapProposal, Next, Outcome, Proposal,
-    Protocol, Removal, Role, Running, Typed,
+    self, Address, Asking, Continue, Failure, FailureKind, JmapProposal, Next, Proposal, Protocol,
+    Removal, Role, Running, Typed,
 };
 use mailrs_client::core::Core;
 use mailrs_client::gmail_password::{self, Action as GmailAction};
@@ -44,7 +46,7 @@ use mailrs_client::route_choice::{
     self, Goa, Platform, Ready, Route, footer, other_ways, ready_now, rows,
 };
 use mailrs_sync::sign_in::own_client::OwnClient;
-use mailrs_sync::sign_in::{BrowserSignInError, ClientSource, Wanted};
+use mailrs_sync::sign_in::{BrowserSignInError, ClientSource};
 
 mod routes;
 
@@ -662,7 +664,7 @@ pub fn browser_legend() -> gtk::Box {
             .accessible_role(gtk::AccessibleRole::Presentation)
             .build(),
     );
-    legend.append(&label(&gettext("Signs in through your browser"), &[]));
+    legend.append(&label(&add_account::pages::pick(true).legend, &[]));
     legend
 }
 
@@ -671,24 +673,25 @@ pub fn browser_legend() -> gtk::Box {
 /// a calendar with no mail behind it. Shared by the dialog's first page
 /// and the first-run window.
 pub fn by_hand_list() -> (gtk::ListBox, adw::ActionRow, adw::ActionRow, adw::ActionRow) {
+    let words = add_account::pages::pick(true).by_hand;
     let by_hand = icon_row(
         "emblem-system-symbolic",
-        &gettext("Enter server settings by hand"),
-        "",
+        &words[0].title,
+        &words[0].subtitle,
         true,
     );
     by_hand.add_css_class("post-by-hand");
     let exchange = icon_row(
         "network-server-symbolic",
-        &gettext("Exchange Server"),
-        &gettext("Company Exchange with a server address"),
+        &words[1].title,
+        &words[1].subtitle,
         true,
     );
     exchange.add_css_class("post-by-hand");
     let calendar = icon_row(
         "x-office-calendar-symbolic",
-        &gettext("Add a calendar without mail"),
-        "",
+        &words[2].title,
+        &words[2].subtitle,
         true,
     );
     calendar.add_css_class("post-by-hand");
@@ -706,9 +709,10 @@ fn pick_page(microsoft: bool) -> PickPage {
     let banded = banded("pick", &gettext("Add Account"));
     let body = &banded.body;
     body.add_css_class("centered");
-    let title = heading(&gettext("Add an account"));
+    let words = add_account::pages::pick(microsoft);
+    let title = heading(&words.title);
     title.set_xalign(0.5);
-    let lede = label(&gettext("Choose where your mail lives."), &["post-lede"]);
+    let lede = label(&words.lede, &["post-lede"]);
     lede.set_xalign(0.5);
     let Tiles { grid, buttons } = tiles(136, microsoft);
     let (list, by_hand, exchange, calendar) = by_hand_list();
@@ -1304,12 +1308,8 @@ fn password_page() -> PasswordPage {
 /// What an account signing in again kept from before.
 enum Saved {
     Mail(add_account::Kept),
-    /// The session row, and the calendar and contacts servers that
-    /// refused a browser sign-in.
-    Jmap(
-        mailrs_store::jmap::JmapSaved,
-        Vec<mailrs_store::services::ServiceKind>,
-    ),
+    /// The session row, and what the account kept from before.
+    Jmap(mailrs_store::jmap::JmapSaved, add_account::pages::JmapAgain),
 }
 
 struct ClosedPage {
@@ -1955,6 +1955,21 @@ fn exchange_step() -> ExchangeStep {
 
 // ---- The dialog ---------------------------------------------------------------
 
+/// What a run asks the person: the dialog puts a certificate to the person
+/// on its window, and shows the servers a run moves on to.
+struct Asks(Rc<Dialog>);
+
+impl add_account::run::Asker for Asks {
+    async fn accept(&self, issue: std::sync::Arc<mailrs_tls::CertIssue>) -> bool {
+        super::certificate::ask(&self.0.window, &issue).await
+    }
+
+    fn trying(&self, next: &Proposal) {
+        self.0.show_hosts(next);
+        self.0.proposal.replace(Some(next.clone()));
+    }
+}
+
 /// What the band shows for one page.
 #[derive(Clone)]
 struct BandState {
@@ -1977,13 +1992,10 @@ struct Dialog {
     done: Box<dyn Fn(Done)>,
     /// The account signing in again, when that is why the dialog opened.
     again: Option<Account>,
-    /// The account signing in again signed in through the browser, and a
-    /// calendar or contacts server refused that sign-in: the password page
-    /// asks for the calendar's app password.
-    again_dav_refused: Cell<bool>,
-    /// The account signing in again signed in through the browser, so the
-    /// password page asks it to do so again.
-    again_browser: Cell<bool>,
+    /// What the JMAP account signing in again kept from before: whether
+    /// it signed in through the browser, and whether its calendar refused
+    /// that sign-in.
+    again_jmap: Cell<add_account::pages::JmapAgain>,
     /// The tile picked, whose stamp the address page shows until the
     /// address names a provider.
     tile: Cell<Option<Tile>>,
@@ -2119,11 +2131,7 @@ fn own_setup(core: &Rc<Core>, dialog: &std::rc::Weak<Dialog>) -> Rc<OwnProject> 
     )
 }
 
-/// Whether Add Account offers Microsoft: in a build with its client, and
-/// in the demo, which signs in nowhere and shows every tile.
-pub fn signs_in_to_microsoft(core: &Core) -> bool {
-    core.demo || core.built_with_sign_in(Browser::Microsoft, false)
-}
+pub use mailrs_client::add_account::browser::shows_microsoft as signs_in_to_microsoft;
 
 impl Dialog {
     fn microsoft(&self) -> bool {
@@ -2180,8 +2188,7 @@ impl Dialog {
             running: Running::default(),
             done,
             again,
-            again_dav_refused: Cell::new(false),
-            again_browser: Cell::new(false),
+            again_jmap: Cell::new(Default::default()),
             tile: Cell::new(None),
             by_hand: Cell::new(false),
             typed: RefCell::new(None),
@@ -2678,10 +2685,9 @@ impl Dialog {
         self.jmap.replace(None);
         self.typed.replace(Some(address.clone()));
         self.checks.replace(Checks::default());
-        self.lookup.title.set_text(&fill(
-            &gettext("Looking up {domain}"),
-            &[("domain", &address.domain)],
-        ));
+        self.lookup
+            .title
+            .set_text(&add_account::pages::lookup_title(&address));
         self.show_checks();
         let stamp = self.address_stamp(&address.domain);
         self.set_band("lookup", Step::Lookup, Some(stamp), None);
@@ -2917,16 +2923,16 @@ impl Dialog {
         page.use_token.set_visible(false);
         page.dav_password.set_visible(false);
         page.browser_offer.set_visible(false);
-        page.agree.set_title(&gettext("Use these servers"));
-        page.agree.set_subtitle(&gettext(
-            "Penguin Mail guessed these servers. Your password goes to them only after you check the box.",
-        ));
-        crate::ui::name(&page.confirmed, &gettext("Use these servers"));
-        let provider = post::short_name(&proposal.provider_name);
-        let title = add_account::password_title(&proposal);
-        page.password.set_title(&title);
-        crate::ui::name(&page.password, &title);
         let typed = self.typed.borrow().clone();
+        let words = add_account::pages::password(&proposal, typed.as_ref(), self.again.as_ref());
+        let (agree_title, agree_line) = (gettext("Use these servers"), words.agree.clone());
+        page.agree.set_title(&agree_title);
+        page.agree
+            .set_subtitle(&agree_line.map(|(_, line)| line).unwrap_or_default());
+        crate::ui::name(&page.confirmed, &agree_title);
+        let provider = words.provider.clone();
+        page.password.set_title(&words.field_title);
+        crate::ui::name(&page.password, &words.field_title);
         let address = match &self.again {
             Some(account) => account.email.clone(),
             None => typed.as_ref().map(Address::full).unwrap_or_default(),
@@ -2936,61 +2942,25 @@ impl Dialog {
             self.smtp_password.replace(String::new());
         }
         self.password_for.replace(Some(address));
-        match &self.again {
-            Some(account) => {
-                page.title.set_text(&account.email);
-                page.lede.set_text(&add_account::again_line(account));
-                page.name_list.set_visible(false);
-            }
-            None => {
-                let domain = typed.as_ref().map(|a| a.domain.clone()).unwrap_or_default();
-                page.title.set_text(&if provider == domain {
-                    fill(&gettext("Sign in to {domain}"), &[("domain", &domain)])
-                } else {
-                    fill(
-                        &gettext("{domain} uses {provider}"),
-                        &[("domain", &domain), ("provider", &provider)],
-                    )
-                });
-                page.lede.set_text(&add_account::found_line(&proposal));
-            }
+        page.title.set_text(&words.title);
+        page.lede.set_text(&words.lede);
+        if !words.asks_name {
+            page.name_list.set_visible(false);
         }
-        match add_account::password_hint(&proposal) {
-            Some(_) => {
-                let info = proposal.info.as_ref();
-                let name = info.map(|i| post::short_name(&i.name)).unwrap_or_default();
-                let named = [("provider", name.as_str())];
-                let link =
-                    info.and_then(|i| i.app_password_url.clone())
-                        .map(|url| add_account::Link {
-                            label: fill(&gettext("Open {provider}'s Settings"), &named),
-                            url,
-                        });
-                page.hint.show(
-                    "advice",
-                    Ok("dialog-password-symbolic"),
-                    &fill(&gettext("{provider} needs an app password"), &named),
-                    &fill(
-                        &gettext(
-                            "Not your {provider} website password. Make one with mail access in {provider}'s settings and paste it here.",
-                        ),
-                        &named,
-                    ),
-                    link.as_slice(),
-                );
-            }
+        match &words.hint {
+            Some(advice) => page.hint.show(
+                "advice",
+                Ok("dialog-password-symbolic"),
+                &advice.title,
+                &advice.body,
+                advice.link.as_slice(),
+            ),
             None => page.hint.hide(),
         }
         page.failed.hide();
         self.arrange_password(false);
         self.show_hosts(&proposal);
-        let stamp = post::stamp_for(&proposal.provider_name);
-        let stamp = if proposal.info.is_some() {
-            stamp
-        } else {
-            post::ANY_SERVER
-        };
-        self.set_band("password", Step::Found, Some(stamp), Some(&provider));
+        self.set_band("password", Step::Found, Some(words.stamp), Some(&provider));
         self.proposal.replace(Some(proposal));
         self.update_sign_in();
         self.push("password");
@@ -3024,44 +2994,34 @@ impl Dialog {
         }
         self.smtp_password.replace(String::new());
         self.password_for.replace(Some(address));
-        let provider = post::short_name(&proposal.provider_name);
-        match &self.again {
-            Some(account) => {
-                page.title.set_text(&account.email);
-                let lede = match self.again_browser.get() {
-                    true => add_account::again_browser_line(account),
-                    false => add_account::again_line(account),
-                };
-                page.lede.set_text(&lede);
-                page.name_list.set_visible(false);
-            }
-            None => {
-                if let Some(typed) = &typed {
-                    page.title
-                        .set_text(&add_account::jmap_title(&proposal, typed));
-                    page.lede
-                        .set_text(&add_account::jmap_found_line(&proposal, typed));
-                }
-            }
+        let words = add_account::pages::jmap(
+            &proposal,
+            typed.as_ref(),
+            token,
+            self.again.as_ref(),
+            self.again_jmap.get(),
+        );
+        let provider = words.provider.clone();
+        if self.again.is_some() || typed.is_some() {
+            page.title.set_text(&words.title);
+            page.lede.set_text(&words.lede);
+        }
+        if !words.asks_name {
+            page.name_list.set_visible(false);
         }
         page.failed.hide();
         self.arrange_password(false);
         self.show_jmap_rows();
         page.pop3_offer.set_visible(false);
-        page.session
-            .set_subtitle(&add_account::session_line(&proposal));
-        page.imap_instead
-            .set_visible(proposal.imap.is_some() && self.again.is_none());
-        page.imap_instead
-            .set_subtitle(&add_account::imap_instead_line(&proposal));
+        page.session.set_subtitle(&words.session);
+        page.imap_instead.set_visible(words.imap_instead.is_some());
+        if let Some((_, line)) = &words.imap_instead {
+            page.imap_instead.set_subtitle(line);
+        }
         page.confirmed.set_active(false);
         page.agree.set_visible(proposal.confirm);
         self.show_jmap_secret(&proposal);
-        let stamp = match proposal.provider.is_some() {
-            true => post::stamp_for(&proposal.provider_name),
-            false => post::ANY_SERVER,
-        };
-        self.set_band("password", Step::Found, Some(stamp), Some(&provider));
+        self.set_band("password", Step::Found, Some(words.stamp), Some(&provider));
         page.browser_offer.set_visible(false);
         self.ask_browser_ready(&proposal);
         self.proposal.replace(None);
@@ -3140,25 +3100,30 @@ impl Dialog {
     fn show_jmap_secret(&self, proposal: &JmapProposal) {
         let page = &self.password;
         let token = self.token.get();
-        let title = add_account::jmap_secret_title(token);
-        page.password.set_title(&title);
-        crate::ui::name(&page.password, &title);
-        page.dav_password.set_visible(
-            add_account::asks_dav_password(proposal, token) || self.again_dav_refused.get(),
+        let typed = self.typed.borrow().clone();
+        let words = add_account::pages::jmap(
+            proposal,
+            typed.as_ref(),
+            token,
+            self.again.as_ref(),
+            self.again_jmap.get(),
         );
-        match add_account::jmap_hint(proposal, token) {
-            Some((heading, body, link)) => page.hint.show(
+        page.password.set_title(&words.field_title);
+        crate::ui::name(&page.password, &words.field_title);
+        page.dav_password
+            .set_visible(words.asks_dav_password);
+        match &words.hint {
+            Some(advice) => page.hint.show(
                 "advice",
                 Ok("dialog-password-symbolic"),
-                &heading,
-                &body,
-                link.as_slice(),
+                &advice.title,
+                &advice.body,
+                advice.link.as_slice(),
             ),
             None => page.hint.hide(),
         }
-        let typed = self.typed.borrow().clone();
-        if let Some(address) = typed {
-            let (title, line) = add_account::jmap_agree(proposal, &address, token);
+        if let Some(address) = &typed {
+            let (title, line) = add_account::jmap_agree(proposal, address, token);
             page.agree.set_title(&title);
             page.agree.set_subtitle(&line);
             crate::ui::name(&page.confirmed, &title);
@@ -3198,20 +3163,17 @@ impl Dialog {
     /// yes when Penguin Mail guessed them.
     fn show_hosts(&self, proposal: &Proposal) {
         let page = &self.password;
-        page.incoming
-            .set_title(&add_account::incoming_title(proposal));
-        page.incoming
-            .set_subtitle(&add_account::server_row_line(&proposal.incoming));
+        let typed = self.typed.borrow().clone();
+        let words = add_account::pages::password(proposal, typed.as_ref(), self.again.as_ref());
+        page.incoming.set_title(&words.incoming_title);
+        page.incoming.set_subtitle(&words.incoming_line);
         // Signing in again keeps the protocol the account has.
-        let offer = add_account::pop3_line(proposal).filter(|_| self.again.is_none());
-        page.pop3_offer.set_visible(offer.is_some());
-        if let Some(line) = offer {
-            page.pop3_offer.set_title(&line);
+        page.pop3_offer.set_visible(words.pop3_line.is_some());
+        if let Some(line) = &words.pop3_line {
+            page.pop3_offer.set_title(line);
         }
-        page.outgoing
-            .set_subtitle(&add_account::server_row_line(&proposal.smtp));
-        page.summary
-            .set_subtitle(&add_account::servers_summary(proposal));
+        page.outgoing.set_subtitle(&words.outgoing_line);
+        page.summary.set_subtitle(&words.summary);
         page.confirmed.set_active(false);
         page.agree.set_visible(proposal.confirm);
     }
@@ -3288,78 +3250,50 @@ impl Dialog {
     async fn try_candidates(
         self: &Rc<Self>,
         address: Address,
-        mut proposal: Proposal,
+        proposal: Proposal,
         (password, smtp_password): (String, String),
         name: Option<String>,
         ticket: add_account::Ticket,
     ) {
-        // The certificates the person accepted during this run. They are
-        // kept with the account once it exists.
-        let mut accepted: Vec<mailrs_tls::Pin> = Vec::new();
-        loop {
-            let attempt = add_account::attempt(&address, &proposal, &password, &smtp_password);
-            let signed = match attempt.protocol {
-                Protocol::Imap => self.core.sign_in_imap(attempt).await,
-                Protocol::Pop3 => self.core.sign_in_pop3(attempt).await,
-            };
-            let err = match signed {
-                // The account is kept whether or not the dialog is
-                // still open, so the window hears about it either way.
-                Ok(account) => {
-                    if !accepted.is_empty()
-                        && let Err(err) = self.core.keep_certificates(account.id, accepted).await
-                    {
-                        tracing::warn!(error = %err, "could not keep the accepted certificates");
-                    }
-                    if self.again.is_some() {
-                        return self.finish(Done::SignedInAgain(account));
-                    }
-                    (self.done)(Done::Added {
-                        account: account.clone(),
-                        name,
-                    });
-                    if self.asking.wants(ticket) {
-                        let stamp = post::stamp_for(&proposal.provider_name);
-                        self.show_added(&account, Some(stamp), None);
-                    }
-                    return;
+        let first = proposal.provider_name.clone();
+        let ended = add_account::run::servers(
+            &*self.core,
+            &Asks(Rc::clone(self)),
+            &address,
+            proposal,
+            (&password, &smtp_password),
+            || self.asking.wants(ticket),
+        )
+        .await;
+        match ended {
+            // The account is kept whether or not the dialog is still
+            // open, so the window hears about it either way.
+            Ended::Signed(account) => {
+                if self.again.is_some() {
+                    return self.finish(Done::SignedInAgain(account));
                 }
-                Err(err) => err,
-            };
-            if !self.asking.wants(ticket) {
-                let kind = add_account::failure_kind(&err);
-                tracing::info!(kind, "a sign-in failed after its dialog moved on");
-                return;
-            }
-            // A certificate the system refused: the person may accept it,
-            // and the sign-in runs again with it. Cancel goes on as any
-            // other TLS failure does.
-            if let Some(issue) = add_account::refused_certificate(&err)
-                && super::certificate::ask(&self.window, &issue).await
-            {
-                mailrs_tls::add_pin(issue.pin());
-                accepted.push(issue.pin());
-                continue;
-            }
-            match add_account::after_failure(&err, &proposal, &address) {
-                Outcome::TryNext(next) if !next.confirm => {
-                    self.show_hosts(&next);
-                    self.proposal.replace(Some((*next).clone()));
-                    proposal = *next;
-                }
-                Outcome::TryNext(next) => {
-                    // Say why the first servers failed above the
-                    // guessed ones that now wait for a yes.
-                    let failure = add_account::failure(&err, &proposal);
-                    self.show_password(*next);
-                    self.show_failure(&failure);
-                    return;
-                }
-                Outcome::Failed(failure) => {
-                    self.show_failure(&failure);
-                    return;
+                (self.done)(Done::Added {
+                    account: account.clone(),
+                    name,
+                });
+                if self.asking.wants(ticket) {
+                    // The run may have moved on to another candidate.
+                    let provider = match self.proposal.borrow().as_ref() {
+                        Some(signed_in) => signed_in.provider_name.clone(),
+                        None => first,
+                    };
+                    let stamp = post::stamp_for(&provider);
+                    self.show_added(&account, Some(stamp), None);
                 }
             }
+            Ended::Left => tracing::info!("a sign-in failed after its dialog moved on"),
+            // Say why the first servers failed above the guessed ones
+            // that now wait for a yes.
+            Ended::Confirm { failure, next } => {
+                self.show_password(*next);
+                self.show_failure(&failure);
+            }
+            Ended::Failed(failure) => self.show_failure(&failure),
         }
     }
 
@@ -3401,11 +3335,19 @@ impl Dialog {
     ) {
         let token = self.token.get();
         let dav_password = self.password.dav_password.text();
-        let attempt = add_account::jmap_attempt(&address, &proposal, &secret, &dav_password, token);
-        match self.core.sign_in_jmap(attempt).await {
+        let ended = add_account::run::jmap(
+            &*self.core,
+            &address,
+            &proposal,
+            (&secret, &dav_password),
+            token,
+            || self.asking.wants(ticket),
+        )
+        .await;
+        match ended {
             // The account is kept whether or not the dialog is still
             // open, so the window hears about it either way.
-            Ok(account) => {
+            Ended::Signed(account) => {
                 if self.again.is_some() {
                     return self.finish(Done::SignedInAgain(account));
                 }
@@ -3418,11 +3360,8 @@ impl Dialog {
                     self.show_added(&account, Some(stamp), None);
                 }
             }
-            Err(err) if !self.asking.wants(ticket) => {
-                let kind = add_account::failure_kind(&err);
-                tracing::info!(kind, "a JMAP sign-in failed after its dialog moved on");
-            }
-            Err(err) => self.show_failure(&add_account::jmap_failure(&err, &proposal, token)),
+            Ended::Left => tracing::info!("a JMAP sign-in failed after its dialog moved on"),
+            Ended::Failed(failure) | Ended::Confirm { failure, .. } => self.show_failure(&failure),
         }
     }
 
@@ -3431,11 +3370,7 @@ impl Dialog {
         let band = self.bands.borrow().get("password").cloned();
         let (stamp, provider) = band.map_or((None, None), |b| (b.stamp, b.provider));
         match &failure.kind {
-            FailureKind::Unreachable {
-                host,
-                password_sent,
-                ..
-            } => {
+            FailureKind::Unreachable { password_sent, .. } => {
                 self.arrange_password(true);
                 // Only the server that did not answer stays in the list,
                 // marked, and leads to Server Settings.
@@ -3461,10 +3396,11 @@ impl Dialog {
                     &failure.links,
                 );
                 page.failed.buttons.set_visible(true);
-                page.title
-                    .set_text(&fill(&gettext("Could not reach {host}"), &[("host", host)]));
-                if !password_sent {
-                    page.lede.set_text(&gettext("Your password was not sent."));
+                if let Some((heading, lede)) = failure.unreachable_page() {
+                    page.title.set_text(&heading);
+                    if let Some(lede) = lede {
+                        page.lede.set_text(&lede);
+                    }
                 }
                 page.hosts.add_css_class("post-tight");
                 page.hint.hide();
@@ -3771,15 +3707,8 @@ impl Dialog {
             let saved = this
                 .core
                 .read(move |c| {
-                    if let Some(saved) = mailrs_store::jmap::load(c, id)? {
-                        let refused = mailrs_store::services::all_misses(c)?
-                            .into_iter()
-                            .filter(|(account, _, miss)| {
-                                *account == id && *miss == mailrs_store::services::Miss::Refused
-                            })
-                            .map(|(_, kind, _)| kind)
-                            .collect();
-                        return Ok(Some(Saved::Jmap(saved, refused)));
+                    if let Some((saved, kept)) = add_account::pages::saved_jmap(c, id)? {
+                        return Ok(Some(Saved::Jmap(saved, kept)));
                     }
                     if let Some(servers) = servers::load(c, id)? {
                         return Ok(Some(Saved::Mail(add_account::Kept::Imap(servers))));
@@ -3792,11 +3721,8 @@ impl Dialog {
                 })
                 .await;
             match saved {
-                Ok(Some(Saved::Jmap(saved, refused))) => {
-                    this.again_dav_refused
-                        .set(add_account::asks_dav_password_again(&saved, &refused));
-                    this.again_browser
-                        .set(saved.auth == mailrs_store::jmap::JmapAuth::OAuth);
+                Ok(Some(Saved::Jmap(saved, kept))) => {
+                    this.again_jmap.set(kept);
                     this.show_jmap(add_account::saved_jmap(&account, &saved));
                 }
                 Ok(Some(Saved::Mail(kept))) => {
@@ -3904,31 +3830,25 @@ impl Dialog {
         self.calendar.add.set_label(&gettext("Signing In…"));
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let signed_in = match this.again.as_ref().map(|account| account.id) {
-                Some(id) => {
-                    this.core
-                        .sign_in_calendar_again(id, server, user, password)
-                        .await
-                }
-                None => this.core.sign_in_calendar(server, user, password).await,
-            };
+            let ended = add_account::run::calendar(
+                &*this.core,
+                this.again.as_ref(),
+                (&server, &user, &password),
+                || this.asking.wants(ticket),
+            )
+            .await;
             this.running.end();
             this.calendar.add.set_label(&label);
             this.update_buttons();
-            let done = match signed_in {
-                Ok(account) if add_account::signed_in_again(this.again.as_ref(), &account) => {
-                    Done::SignedInAgain(account)
-                }
-                Ok(_) => Done::CalendarAdded,
-                Err(err) => {
-                    if this.asking.wants(ticket) {
-                        this.calendar
-                            .problem
-                            .set_text(&add_account::calendar_problem(&err, this.again.as_ref()));
-                        this.calendar.problem.set_visible(true);
-                    }
+            let done = match ended {
+                CalendarEnded::Again(account) => Done::SignedInAgain(account),
+                CalendarEnded::Added(_) => Done::CalendarAdded,
+                CalendarEnded::Problem(problem) => {
+                    this.calendar.problem.set_text(&problem);
+                    this.calendar.problem.set_visible(true);
                     return;
                 }
+                CalendarEnded::Left => return,
             };
             // The account is kept whether or not the dialog is still open
             // on this page, so the window hears about it either way: no
@@ -4031,58 +3951,33 @@ impl Dialog {
         password: String,
         ticket: add_account::Ticket,
     ) {
-        // The certificates the person accepted during this run. They are
-        // kept with the account once it exists.
-        let mut accepted: Vec<mailrs_tls::Pin> = Vec::new();
-        loop {
-            let signed = self
-                .core
-                .sign_in_exchange(
-                    email.clone(),
-                    server.clone(),
-                    user.clone(),
-                    password.clone(),
-                )
-                .await;
-            let err = match signed {
-                Ok(account) => {
-                    if !accepted.is_empty()
-                        && let Err(err) = self.core.keep_certificates(account.id, accepted).await
-                    {
-                        tracing::warn!(error = %err, "could not keep the accepted certificates");
-                    }
-                    if self.again.is_some() {
-                        return self.finish(Done::SignedInAgain(account));
-                    }
-                    (self.done)(Done::Added {
-                        account: account.clone(),
-                        name: None,
-                    });
-                    if self.asking.wants(ticket) {
-                        self.show_added(&account, Some(post::stamp_for("Exchange")), None);
-                    }
-                    return;
+        let ended = add_account::run::exchange(
+            &*self.core,
+            &Asks(Rc::clone(self)),
+            (&email, &server, &user, &password),
+            || self.asking.wants(ticket),
+        )
+        .await;
+        match ended {
+            ExchangeEnded::Signed(account) => {
+                if self.again.is_some() {
+                    return self.finish(Done::SignedInAgain(account));
                 }
-                Err(err) => err,
-            };
-            if !self.asking.wants(ticket) {
-                tracing::info!("an Exchange sign-in failed after its dialog moved on");
-                return;
+                (self.done)(Done::Added {
+                    account: account.clone(),
+                    name: None,
+                });
+                if self.asking.wants(ticket) {
+                    self.show_added(&account, Some(post::stamp_for("Exchange")), None);
+                }
             }
-            // A certificate the system refused: the person may accept it,
-            // and the sign-in runs again with it.
-            if let Some(issue) = add_account::refused_ews_certificate(&err)
-                && super::certificate::ask(&self.window, &issue).await
-            {
-                mailrs_tls::add_pin(issue.pin());
-                accepted.push(issue.pin());
-                continue;
+            ExchangeEnded::Left => {
+                tracing::info!("an Exchange sign-in failed after its dialog moved on")
             }
-            self.exchange
-                .problem
-                .set_text(&add_account::ews_problem(&err));
-            self.exchange.problem.set_visible(true);
-            return;
+            ExchangeEnded::Problem(problem) => {
+                self.exchange.problem.set_text(&problem);
+                self.exchange.problem.set_visible(true);
+            }
         }
     }
 
@@ -4142,51 +4037,6 @@ impl Dialog {
         );
     }
 
-    /// Says what failed in a sign-in through the person's own project,
-    /// with the way back into the setup that fixes it. Answers false when
-    /// the project explains nothing, so the usual failure shows.
-    async fn own_failure(
-        self: &Rc<Self>,
-        err: &anyhow::Error,
-        chosen: Option<OwnClient>,
-        address: Option<String>,
-    ) -> bool {
-        if let Some(BrowserSignInError::OwnClientMissing) = err.downcast_ref::<BrowserSignInError>()
-        {
-            let back = match self.core.saved_project().await {
-                Some(own) => (
-                    // Translators: Google is a name; keep it as it is.
-                    gettext("Use your Google project again"),
-                    OwnStart::Saved(own),
-                ),
-                None => (go_to_step(OwnStep::File), OwnStart::At(OwnStep::File)),
-            };
-            self.show_own_problem(err.to_string(), Vec::new(), Some(back));
-            return true;
-        }
-        let source = self
-            .core
-            .google_sign_in_source(chosen.as_ref(), address)
-            .await;
-        let Some(problem) = own_project::problem(err, source) else {
-            return false;
-        };
-        let links = problem
-            .open
-            .map(|url| {
-                vec![add_account::Link {
-                    label: gettext("Open Google Cloud"),
-                    url,
-                }]
-            })
-            .unwrap_or_default();
-        let back = problem
-            .back_to
-            .map(|step| (go_to_step(step), OwnStart::At(step)));
-        self.show_own_problem(problem.words, links, back);
-        true
-    }
-
     /// The failure card with `words`, and a button back into the setup
     /// when `back` names where.
     fn show_own_problem(
@@ -4228,20 +4078,12 @@ impl Dialog {
         self.browser_provider.set(browser);
         let provider = browser.name();
         let page = &self.browser;
-        page.title.set_text(&fill(
-            &gettext("Sign in with {provider} in your browser"),
-            &[("provider", provider)],
-        ));
-        page.lede.set_text(&fill(
-            &gettext(
-                "{provider}'s sign-in page is open in your browser. When you finish there, this window moves on.",
-            ),
-            &[("provider", provider)],
-        ));
-        fill_steps(&page.steps, &browser.steps());
+        let words = add_account::pages::browser(browser, None);
+        page.title.set_text(&words.title);
+        page.lede.set_text(&words.lede);
+        fill_steps(&page.steps, &words.steps);
         self.browser_wait.set(mailrs_client::core::BROWSER_WAIT);
-        page.note
-            .set_text(&gettext("Penguin Mail stops waiting after five minutes."));
+        page.note.set_text(&words.note);
         page.steps.set_visible(true);
         page.failed.hide();
         page.waiting.set_visible(true);
@@ -4252,32 +4094,10 @@ impl Dialog {
         let stamp = post::stamp_for(provider);
         self.set_band("browser", Step::Browser, Some(stamp), Some(provider));
         self.push("browser");
-        // Without the build's client the browser would open for nothing,
-        // so say why at once. The demo goes on to its own message. A
-        // Google sign-in may still go through the person's own project,
-        // which only the run knows, and it refuses before any page opens.
-        if !self.core.demo
-            && browser == Browser::Microsoft
-            && !self.core.built_with_sign_in(browser, false)
-        {
-            return self.browser_failed(&gettext(
-                "This copy of Penguin Mail was built without Microsoft sign-in. Get a release from github.com/c9dev/penguin-mail/releases.",
-            ));
-        }
-        // An own client named in the environment replaces the build's, so
-        // the page says which one Google is about to see. Half of one is
-        // refused here, before a page opens.
-        if !self.core.demo && browser == Browser::Google {
-            match self.core.google_sign_in_client(chosen.as_ref()) {
-                Err(BrowserSignInError::NoClient(_)) => {}
-                Err(err) => return self.browser_failed(&err.to_string()),
-                Ok(ClientSource::BuiltIn | ClientSource::Setup | ClientSource::Kept) => {}
-                Ok(ClientSource::Environment) => {
-                    page.lede.set_text(&gettext(
-                        "Signing in with your own Google client. Google's sign-in page is open in your browser. When you finish there, this window moves on.",
-                    ));
-                }
-            }
+        match browser::preflight(&self.core, browser, chosen.as_ref()) {
+            Preflight::Refuse(failure) => return self.browser_failed_with(&failure),
+            Preflight::Go { lede: Some(lede) } => page.lede.set_text(&lede),
+            Preflight::Go { lede: None } => {}
         }
         let ticket = self.asking.ask();
         let (urls, opened) = async_channel::unbounded::<String>();
@@ -4293,30 +4113,26 @@ impl Dialog {
         });
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            // Google's page takes no address, so the typed one must be the
-            // one that comes back. Microsoft's fills its field with it and
-            // takes another one.
-            let source_address = expected.clone();
-            let wanted = match (browser, expected) {
-                (_, None) => Wanted::Anyone,
-                (Browser::Google, Some(address)) => Wanted::Only(address),
-                (Browser::Microsoft, Some(address)) => Wanted::Suggested(address),
+            let consent = matches!(flow, Flow::Consent(_));
+            let run_flow = match flow {
+                Flow::Consent(account) => browser::Flow::Consent(account),
+                Flow::SignIn => browser::Flow::SignIn {
+                    expected,
+                    again: this.signing_again.get(),
+                },
             };
-            let is_consent = matches!(flow, Flow::Consent(_));
-            let signed = match flow {
-                Flow::Consent(account) => this
-                    .core
-                    .connect_calendar(account, urls, canceled)
-                    .await
-                    .map(|a| (a, None)),
-                Flow::SignIn => {
-                    this.core
-                        .sign_in_in_browser(browser, urls, wanted, canceled, chosen.clone())
-                        .await
-                }
-            };
-            match signed {
-                Ok((account, _)) if is_consent => {
+            let ended = browser::run(
+                &this.core,
+                browser,
+                run_flow,
+                chosen,
+                urls,
+                canceled,
+                || this.asking.wants(ticket),
+            )
+            .await;
+            match ended {
+                BrowserEnded::Connected(account) => {
                     // The account is connected whether or not the dialog is
                     // still open, so the window hears about it either way.
                     (this.done)(Done::CalendarConnected(account));
@@ -4327,65 +4143,50 @@ impl Dialog {
                 }
                 // The account is kept whether or not the dialog is still
                 // open, so the window hears about it either way.
-                Ok((account, name)) => {
+                BrowserEnded::Again(account) => {
+                    (this.done)(Done::BrowserAdded {
+                        account: account.clone(),
+                        name: None,
+                    });
+                    if this.asking.wants(ticket) {
+                        this.stop_browser();
+                        this.finish(Done::SignedInAgain(account));
+                    }
+                }
+                BrowserEnded::Added {
+                    account,
+                    name,
+                    withheld,
+                } => {
                     (this.done)(Done::BrowserAdded {
                         account: account.clone(),
                         name,
                     });
-                    if this.asking.wants(ticket) && this.signing_again.get() {
-                        this.stop_browser();
-                        return this.finish(Done::SignedInAgain(account));
-                    }
                     if this.asking.wants(ticket) {
                         this.stop_browser();
                         this.typed.replace(Address::parse(&account.email));
-                        // Microsoft's consent is all or nothing, so only
-                        // Google's page can leave a feature off.
-                        let missing = match browser {
-                            Browser::Google => mailrs_client::permission::withheld_permissions(
-                                mailrs_client::offered::withheld_for(
-                                    this.core.account(account.id).as_ref().map(|s| s.services()),
-                                ),
-                            ),
-                            Browser::Microsoft => Vec::new(),
-                        };
-                        this.show_added(&account, Some(stamp), Some(&missing));
+                        this.show_added(&account, Some(stamp), Some(&withheld));
                     }
                 }
-                Err(err) if this.asking.wants(ticket) => {
+                BrowserEnded::OwnProblem { words, links, back } => {
                     this.stop_browser();
-                    if browser == Browser::Google {
-                        let explained = this.own_failure(&err, chosen, source_address).await;
-                        // The dialog may have moved on while it looked.
-                        if explained || !this.asking.wants(ticket) {
-                            return;
-                        }
-                    }
-                    match add_account::keyring_unplugged(
-                        &err,
-                        mailrs_client::keyring_plug::current(),
-                    ) {
-                        Some(unplugged) => this.browser_failed_with(&unplugged),
-                        None => this.browser_failed(&err.to_string()),
-                    }
+                    let back = back.map(|back| {
+                        let start = match back.to {
+                            browser::BackTo::Saved(own) => OwnStart::Saved(own),
+                            browser::BackTo::Step(step) => OwnStart::At(step),
+                        };
+                        (back.label, start)
+                    });
+                    this.show_own_problem(words, links, back);
                 }
-                Err(err) => {
-                    let kind = add_account::failure_kind(&err);
-                    tracing::info!(kind, "a browser sign-in ended after its dialog moved on");
+                BrowserEnded::Failed(failure) => {
+                    this.stop_browser();
+                    this.browser_failed_with(&failure);
+                }
+                BrowserEnded::Left => {
+                    tracing::info!(consent, "a browser sign-in ended after its dialog moved on");
                 }
             }
-        });
-    }
-
-    fn browser_failed(&self, said: &str) {
-        self.browser_failed_with(&Failure {
-            line: said.to_string(),
-            title: gettext("Could not sign in"),
-            body: said.to_string(),
-            said: None,
-            links: Vec::new(),
-            copy: None,
-            kind: FailureKind::Refused,
         });
     }
 
@@ -4518,12 +4319,8 @@ impl Dialog {
         let name = Some(self.password.name.text().trim().to_string())
             .filter(|name| !name.is_empty() && self.again.is_none());
         self.stop_browser();
-        let provider = post::short_name(&proposal.provider_name);
-        let stamp = match proposal.provider.is_some() {
-            true => post::stamp_for(&proposal.provider_name),
-            false => post::ANY_SERVER,
-        };
-        self.show_jmap_waiting(&provider, stamp);
+        let stamp = add_account::pages::jmap_stamp(&proposal);
+        self.show_jmap_waiting(&proposal, stamp);
         self.browser_jmap.replace(Some(proposal.clone()));
         self.browser_canceling.set(false);
         self.update_sign_in();
@@ -4547,23 +4344,35 @@ impl Dialog {
             }
         });
         let this = Rc::clone(self);
-        let offer = add_account::jmap_browser(&proposal);
+        let typed = Address::parse(&address).unwrap_or_else(|| Address {
+            local: address.clone(),
+            domain: String::new(),
+        });
         let dav_password = Some(self.password.dav_password.text().to_string())
             .filter(|password| !password.is_empty() && self.password.dav_password.is_visible());
         glib::spawn_future_local(async move {
-            let signed = this
-                .core
-                .sign_in_jmap_browser(offer, address, dav_password, urls, canceled)
-                .await;
+            let ended = browser::jmap(
+                &this.core,
+                &typed,
+                &proposal,
+                dav_password,
+                urls,
+                canceled,
+                (
+                    || this.browser_canceling.get(),
+                    || this.asking.wants(ticket),
+                ),
+            )
+            .await;
             this.running.end();
             this.browser_jmap.replace(None);
             let canceling = this.browser_canceling.replace(false);
             this.browser.cancel.set_label(&gettext("Cancel"));
             this.browser.cancel.set_sensitive(true);
-            match signed {
+            match ended {
                 // The account is kept whether or not the dialog is still
                 // open, so the window hears about it either way.
-                Ok(account) => {
+                browser::JmapEnded::Signed(account) => {
                     this.stop_browser();
                     if this.again.is_some() {
                         return this.finish(Done::SignedInAgain(account));
@@ -4576,29 +4385,17 @@ impl Dialog {
                         this.show_added(&account, Some(stamp), None);
                     }
                 }
-                Err(err) if canceling && this.asking.wants(ticket) => {
-                    tracing::info!(
-                        kind = add_account::failure_kind(&err),
-                        "a JMAP browser sign-in was canceled"
-                    );
-                    this.leave_browser_page();
-                }
-                Err(err) if this.asking.wants(ticket) => {
+                browser::JmapEnded::Failed(failure) => {
                     this.stop_browser();
-                    let failure = add_account::keyring_unplugged(
-                        &err,
-                        mailrs_client::keyring_plug::current(),
-                    )
-                    .unwrap_or_else(|| add_account::jmap_browser_failure(&err, &proposal));
                     this.back_to("password");
                     this.show_browser_failure(&failure);
                 }
-                Err(err) => {
-                    let kind = add_account::failure_kind(&err);
-                    tracing::info!(
-                        kind,
-                        "a JMAP browser sign-in ended after its dialog moved on"
-                    );
+                browser::JmapEnded::Left if canceling && this.asking.wants(ticket) => {
+                    tracing::info!("a JMAP browser sign-in was canceled");
+                    this.leave_browser_page();
+                }
+                browser::JmapEnded::Left => {
+                    tracing::info!("a JMAP browser sign-in ended after its dialog moved on");
                 }
             }
             this.update_buttons();
@@ -4606,23 +4403,15 @@ impl Dialog {
     }
 
     /// The browser page as it waits for a JMAP server's own sign-in page.
-    fn show_jmap_waiting(&self, provider: &str, stamp: Stamp) {
+    fn show_jmap_waiting(&self, proposal: &JmapProposal, stamp: Stamp) {
+        let provider = post::short_name(&proposal.provider_name);
         let page = &self.browser;
-        let named = [("provider", provider)];
-        page.title.set_text(&fill(
-            &gettext("Sign in with {provider} in your browser"),
-            &named,
-        ));
-        page.lede.set_text(&fill(
-            &gettext(
-                "{provider}'s sign-in page is open in your browser. When you finish there, this window moves on.",
-            ),
-            &named,
-        ));
-        fill_steps(&page.steps, &add_account::jmap_browser_steps(provider));
-        self.browser_wait.set(mailrs_sync::sign_in::BROWSER_WAIT);
-        page.note
-            .set_text(&gettext("Penguin Mail stops waiting after ten minutes."));
+        let words = add_account::pages::jmap_browser(proposal);
+        page.title.set_text(&words.title);
+        page.lede.set_text(&words.lede);
+        fill_steps(&page.steps, &words.steps);
+        self.browser_wait.set(words.wait);
+        page.note.set_text(&words.note);
         page.steps.set_visible(true);
         page.failed.hide();
         page.waiting.set_visible(true);
@@ -4631,7 +4420,7 @@ impl Dialog {
         page.retry.set_visible(false);
         page.cancel.set_label(&gettext("Cancel"));
         page.cancel.set_sensitive(true);
-        self.set_band("browser", Step::Browser, Some(stamp), Some(provider));
+        self.set_band("browser", Step::Browser, Some(stamp), Some(&provider));
     }
 
     /// Ends the wait for a JMAP sign-in. Once the browser has come back
@@ -4790,31 +4579,16 @@ impl Dialog {
     fn read_counts(this: &Rc<Self>, account_id: AccountId, provider: Provider) {
         let this = this.clone();
         glib::spawn_future_local(async move {
-            let read = this
-                .core
-                .read(move |c| {
-                    let counts = mailrs_store::threads::mail_counts(c)?;
-                    let backfill =
-                        mailrs_store::accounts::sync_cursor(c, account_id)?.backfill_done;
-                    let (remove, first_check) = if provider == Provider::Pop3 {
-                        (
-                            mailrs_store::accounts::pop3_remove(c, account_id)?,
-                            mailrs_store::pop3::first_check_finished(c, account_id)?,
-                        )
-                    } else {
-                        (RemoveSetting::Never, false)
-                    };
-                    Ok((
-                        counts,
-                        add_account::added_page(provider, remove, backfill, first_check),
-                    ))
-                })
-                .await;
-            if let Ok((counts, page)) = read
+            let read = add_account::added::progress(&this.core, account_id, provider).await;
+            if let Ok(progress) = read
                 && this.added.get() == Some(account_id)
             {
-                this.show_words(&page);
-                this.show_counts(account_id, &counts, page.done);
+                this.show_words(&add_account::AddedPage {
+                    lede: progress.lede.clone(),
+                    note: progress.note.clone(),
+                    done: progress.done,
+                });
+                this.show_counts(&progress);
             }
         });
     }
@@ -4834,27 +4608,19 @@ impl Dialog {
         });
     }
 
-    fn show_counts(
-        &self,
-        account_id: AccountId,
-        counts: &mailrs_store::threads::MailCounts,
-        done: bool,
-    ) {
+    fn show_counts(&self, progress: &add_account::added::Progress) {
         for folder in &self.finished.folders {
-            let count = counts
-                .account(account_id, &MailSet::Role(folder.role))
-                .threads
-                .max(0) as usize;
-            folder
-                .state
-                .set_text(&add_account::folder_line(count, done));
-            if done {
+            let Some(shown) = progress.folders.iter().find(|p| p.role == folder.role) else {
+                continue;
+            };
+            folder.state.set_text(&shown.line);
+            if progress.done {
                 folder.progress.set_fraction(1.0);
-            } else if count > 0 {
+            } else if shown.count > 0 {
                 folder.progress.pulse();
             }
         }
-        if done {
+        if progress.done {
             self.band.set_letters(false);
             self.stop_counting();
         }
@@ -5137,7 +4903,7 @@ fn preview(this: &Rc<Dialog>, stage: &str) {
             match stage {
                 "jmap-browser-waiting" | "jmap-browser-canceling" => {
                     let stamp = post::stamp_for("Fastmail");
-                    this.show_jmap_waiting("Fastmail", stamp);
+                    this.show_jmap_waiting(&proposal, stamp);
                     this.push("browser");
                     this.count_down(Instant::now() + Duration::from_secs(512));
                     if stage == "jmap-browser-canceling" {

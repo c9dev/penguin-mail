@@ -52,6 +52,11 @@ pub fn home() -> PathBuf {
     said_or(|folders| &folders.home, dirs::home_dir())
 }
 
+/// Where a file the person did not place goes, such as an export.
+pub fn downloads() -> PathBuf {
+    dirs::download_dir().unwrap_or_else(home)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -62,5 +67,6 @@ mod tests {
         assert_eq!(Some(cache()), dirs::cache_dir());
         assert_eq!(Some(config()), dirs::config_dir());
         assert_eq!(Some(home()), dirs::home_dir());
+        assert_eq!(Some(downloads()), dirs::download_dir().or(dirs::home_dir()));
     }
 }

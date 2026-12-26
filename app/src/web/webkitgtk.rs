@@ -199,7 +199,8 @@ impl WebView {
 
     /// Refuses every navigation but the page's own `about:blank` and hands
     /// the address to `asked`: a link the reader clicked, or a `mailrs:`
-    /// link one of the app's scripts clicked.
+    /// link one of the app's scripts clicked. A page that goes somewhere
+    /// by itself, as a refresh or a form does, is refused in silence.
     pub fn on_navigate(&self, asked: impl Fn(&str) + 'static) {
         self.view.connect_decide_policy(move |_, decision, kind| {
             use webkit::PolicyDecisionType as Kind;
@@ -221,7 +222,12 @@ impl WebView {
                 return true;
             }
             decision.ignore();
-            asked(&uri);
+            let clicked = navigation
+                .navigation_action()
+                .is_some_and(|a| a.navigation_type() == webkit::NavigationType::LinkClicked);
+            if clicked {
+                asked(&uri);
+            }
             true
         });
     }

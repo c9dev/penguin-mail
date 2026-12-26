@@ -12,7 +12,7 @@ use crate::ui::confirm::{Tone, confirm};
 use crate::ui::sidebar::Extras;
 use crate::ui::{Mailbox, Standard};
 use mailrs_client::settings::{Change, Settings};
-use mailrs_domain::translate::{fill, gettext};
+use mailrs_domain::translate::gettext;
 
 impl MainWindow {
     /// Sorts accounts into the chosen order and gathers what the sidebar
@@ -124,12 +124,8 @@ impl MainWindow {
         }) else {
             return;
         };
-        let question = confirm(
-            &fill(&gettext("Delete “{name}”?"), &[("name", &name)]),
-            &gettext("Only the smart mailbox goes. The mail it shows stays where it is."),
-            &gettext("Delete"),
-            Tone::Destructive,
-        );
+        let (heading, body) = mailrs_client::smart::delete_question(&name);
+        let question = confirm(&heading, &body, &gettext("Delete"), Tone::Destructive);
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             if !question.ask(&this.window).await {

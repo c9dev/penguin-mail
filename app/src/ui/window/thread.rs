@@ -10,31 +10,28 @@ use std::collections::{HashMap, HashSet};
 use std::rc::{Rc, Weak};
 use std::sync::Arc;
 
+use adw::prelude::*;
 use gtk::glib;
-use mailrs_domain::invitation::{Invitation, When};
-use mailrs_domain::translate::gettext;
+use mailrs_domain::invitation::Invitation;
 use mailrs_domain::{
     AccountId, EpochMillis, FlagColor, MessageBody, MessageMeta, Target, ThreadSummary,
 };
-use mailrs_store::calendar::CalendarScope;
 use mailrs_store::outbox::Queued;
-use mailrs_store::{messages, threads, unsubscribes};
-use mailrs_sync::{History, MailAction, Opened, Spot, TriageAction, now_millis};
+use mailrs_sync::{History, MailAction, Opened, Spot, TriageAction};
 
+use super::MainWindow;
 use super::pictures::Pictures;
-use super::{BODY_FETCHES, MainWindow, read_cached_body};
 use crate::ui::conversation::ConversationView;
-use mailrs_client::assistant;
 use mailrs_client::core::Core;
-use mailrs_client::invitation::strip::{self, Strip};
+use mailrs_client::invitation::strip::Strip;
 use mailrs_client::invitation::{AddTo, Showing};
+use mailrs_client::open_thread::core_thread::CoreThread;
 use mailrs_client::open_thread::run::{
     Answer, Card, Desk, Effects, Fetched, InlinePictures, Preferences, ReceiptCard, Stored,
     ThreadRun,
 };
 use mailrs_client::open_thread::{Cleaned, OpenThread, ToClean, Translation, Unsent};
 use mailrs_client::protection::Read;
-use mailrs_client::settings::{Feature, MarkRead, ReadReceipts};
 use mailrs_client::wanted::Screen;
 
 impl MainWindow {
@@ -49,6 +46,7 @@ impl MainWindow {
         Rc::new(Ports {
             window: Rc::downgrade(self),
             core: Rc::clone(&self.core),
+            reads: CoreThread::new(Rc::clone(&self.core)),
             view: Rc::clone(view),
             pictures: Rc::clone(&self.pictures),
         })
@@ -87,6 +85,31 @@ impl MainWindow {
             let run = self.thread_run(&view);
             glib::spawn_future_local(async move { run.refresh().await });
         }
+    }
+
+    /// Sends the read marks `view` kept while the person was elsewhere,
+    /// each time it comes back in front of them.
+    pub(super) fn watch_seen(self: &Rc<Self>, view: &Rc<ConversationView>, window: &gtk::Window) {
+        let (this, weak) = (Rc::downgrade(self), Rc::downgrade(view));
+        let look = Rc::new(move || {
+            let (Some(this), Some(view)) = (this.upgrade(), weak.upgrade()) else {
+                return;
+            };
+            if view.is_viewed() {
+                let run = this.thread_run(&view);
+                glib::spawn_future_local(async move { run.seen().await });
+            }
+        });
+        let (mapped, active) = (Rc::clone(&look), Rc::clone(&look));
+        view.page.connect_map(move |_| mapped());
+        window.connect_is_active_notify(move |_| active());
+        // A window that comes back in front with the message's native view
+        // holding the keyboard may only lose its backdrop.
+        window.connect_state_flags_changed(move |_, before| {
+            if before.contains(gtk::StateFlags::BACKDROP) {
+                look();
+            }
+        });
     }
 
     /// Reads the flag colour of every conversation on screen again, the
@@ -146,6 +169,8 @@ impl MainWindow {
 pub(super) struct Ports {
     pub(super) window: Weak<MainWindow>,
     pub(super) core: Rc<Core>,
+    /// The store and server calls the window shares with the Mac app.
+    pub(super) reads: CoreThread,
     pub(super) view: Rc<ConversationView>,
     pub(super) pictures: Rc<Pictures>,
 }
@@ -238,30 +263,18 @@ impl Desk for Ports {
         let window = self
             .window()
             .ok_or_else(|| "the window has closed".to_string())?;
-        window.settings_with(|s| {
-            assistant::model_for(&s.ai, Feature::Translation)
-                .map(|config| mailrs_client::translation::goes_to(&config))
-        })
+        window.settings_with(CoreThread::translation_destination)
     }
 
     fn preferences(&self) -> Preferences {
         let Some(window) = self.window() else {
             return Preferences::default();
         };
-        window.settings_with(|s| Preferences {
-            mark_read_delay: match s.mark_read {
-                MarkRead::Immediately => Some(0),
-                MarkRead::AfterDelay => Some(2),
-                MarkRead::Manually => None,
-            },
-            translation_language: Some(mailrs_client::assistant::language::selected(
-                &s.ai.language,
-            )),
-            translation_revision: Some(s.ai.language_revision),
-            never_translate: s.never_translate.clone(),
-            offers_receipts: s.read_receipts == ReadReceipts::Ask,
-            show_cards: s.show_booking_cards,
-        })
+        window.settings_with(Preferences::of)
+    }
+
+    fn viewed(&self) -> bool {
+        self.view.is_viewed()
     }
 }
 
@@ -271,32 +284,7 @@ impl Effects for Ports {
         account_id: AccountId,
         thread_id: String,
     ) -> Answer<'_, Result<Stored, String>> {
-        Box::pin(async move {
-            self.core
-                .read(move |c| {
-                    let messages = messages::thread_messages(c, account_id, &thread_id)?;
-                    let mut bodies = HashMap::new();
-                    for meta in &messages {
-                        if let Some(body) = read_cached_body(c, account_id, &meta.id)? {
-                            bodies.insert(meta.id.clone(), body);
-                        }
-                    }
-                    // The banner offers to leave the newest message's
-                    // list, so that sender is the one to look up.
-                    let sender = messages.iter().rev().find_map(|m| m.from.as_ref());
-                    let left = match sender {
-                        Some(from) => unsubscribes::left(c, account_id, &from.email)?.is_some(),
-                        None => false,
-                    };
-                    Ok(Stored {
-                        messages,
-                        bodies,
-                        left,
-                    })
-                })
-                .await
-                .map_err(|err| err.to_string())
-        })
+        self.reads.stored(account_id, thread_id)
     }
 
     fn ensure_thread(
@@ -304,17 +292,7 @@ impl Effects for Ports {
         account_id: AccountId,
         thread_id: String,
     ) -> Answer<'_, Result<(), String>> {
-        Box::pin(async move {
-            let sync = self.sync(account_id)?;
-            self.core
-                .call_for(
-                    account_id,
-                    async move { sync.open_thread(&thread_id).await },
-                )
-                .await
-                .map(|_| ())
-                .map_err(|err| err.to_string())
-        })
+        self.reads.ensure_thread(account_id, thread_id)
     }
 
     fn checked_senders(
@@ -336,12 +314,7 @@ impl Effects for Ports {
         account_id: AccountId,
         thread_id: String,
     ) -> Answer<'_, Result<Vec<MessageMeta>, String>> {
-        Box::pin(async move {
-            self.core
-                .read(move |c| messages::thread_messages(c, account_id, &thread_id))
-                .await
-                .map_err(|err| err.to_string())
-        })
+        self.reads.thread_messages(account_id, thread_id)
     }
 
     fn bodies(
@@ -349,74 +322,15 @@ impl Effects for Ports {
         account_id: AccountId,
         message_ids: Vec<String>,
     ) -> Answer<'_, Vec<(String, Result<MessageBody, String>)>> {
-        Box::pin(async move {
-            let Ok(sync) = self.sync(account_id) else {
-                return Vec::new();
-            };
-            // A long thread would otherwise fire one Gmail call per message
-            // at once, and 30 of them at 5 units each is most of a second's
-            // budget. An IMAP account fetches the small bodies together.
-            let asked = message_ids.clone();
-            let fetched = self
-                .core
-                .call_for(account_id, async move {
-                    Ok::<_, mailrs_sync::SyncError>(
-                        sync.bodies_with_delivery(&asked, BODY_FETCHES).await,
-                    )
-                })
-                .await;
-            match fetched {
-                Ok(bodies) => bodies
-                    .into_iter()
-                    .map(|(id, body)| (id, body.map_err(|err| err.to_string())))
-                    .collect(),
-                Err(err) => {
-                    let reason = err.to_string();
-                    message_ids
-                        .into_iter()
-                        .map(|id| (id, Err(reason.clone())))
-                        .collect()
-                }
-            }
-        })
+        self.reads.bodies(account_id, message_ids)
     }
 
-    /// Cleans on a worker thread. Forty newsletters take the GTK thread
-    /// tens of milliseconds, during which the window would not draw. A
-    /// body this fails to clean comes back as a failed copy, which the
-    /// page draws as its text, so it does not stay loading.
     fn clean(&self, html: ToClean) -> Answer<'_, HashMap<String, Cleaned>> {
-        Box::pin(async move {
-            if html.is_empty() {
-                return HashMap::new();
-            }
-            let failed = html.stand_ins();
-            self.core
-                .call(async move { tokio::task::spawn_blocking(move || html.clean()).await })
-                .await
-                .unwrap_or_else(|err| {
-                    tracing::warn!(error = %err, "could not clean the bodies away from the window");
-                    failed.failures()
-                })
-        })
+        self.reads.clean(html)
     }
 
     fn parse_loose(&self, raw: Arc<Vec<u8>>) -> Answer<'_, mailrs_client::open_thread::Parsed> {
-        Box::pin(async move {
-            let shared = Arc::clone(&raw);
-            self.core
-                .call(async move {
-                    tokio::task::spawn_blocking(move || {
-                        mailrs_client::open_thread::loose::parse(&shared)
-                    })
-                    .await
-                })
-                .await
-                .unwrap_or_else(|err| {
-                    tracing::warn!(error = %err, "could not read the message away from the window");
-                    mailrs_client::open_thread::loose::parse(&raw)
-                })
-        })
+        self.reads.parse_loose(raw)
     }
 
     fn inline_images(
@@ -455,17 +369,11 @@ impl Effects for Ports {
         message_id: String,
         ics: String,
     ) -> Answer<'_, Result<Option<Opened>, String>> {
-        let invitations = self.core.invitations();
         Box::pin(async move {
             let opened = self
-                .core
-                .call_for(account_id, async move {
-                    invitations
-                        .open(account_id, &message_id, &ics, now_millis())
-                        .await
-                })
-                .await
-                .map_err(|err| err.to_string());
+                .reads
+                .open_invitation(account_id, message_id, ics)
+                .await;
             // Opening saved the message the invitation came in, which is
             // what gives its "Waiting for your answer" card an "Open mail"
             // door.
@@ -481,15 +389,7 @@ impl Effects for Ports {
         account_id: AccountId,
         invitation: Invitation,
     ) -> Answer<'_, Result<Vec<String>, String>> {
-        let invitations = self.core.invitations();
-        Box::pin(async move {
-            self.core
-                .call_for(account_id, async move {
-                    invitations.busy(account_id, &invitation).await
-                })
-                .await
-                .map_err(|err| err.to_string())
-        })
+        self.reads.busy(account_id, invitation)
     }
 
     fn series(
@@ -497,17 +397,7 @@ impl Effects for Ports {
         account_id: AccountId,
         invitation: Invitation,
     ) -> Answer<'_, Result<Option<String>, String>> {
-        let invitations = self.core.invitations();
-        Box::pin(async move {
-            self.core
-                .call_for(account_id, async move {
-                    invitations
-                        .series(account_id, &invitation, now_millis())
-                        .await
-                })
-                .await
-                .map_err(|err| err.to_string())
-        })
+        self.reads.series(account_id, invitation)
     }
 
     fn add_targets(&self, account_id: AccountId) -> Answer<'_, Result<Vec<AddTo>, String>> {
@@ -516,26 +406,7 @@ impl Effects for Ports {
         let usable = self
             .window()
             .is_some_and(|w| w.offers(account_id).calendar && !w.withheld(account_id).calendar);
-        let calendar = self.core.calendar();
-        Box::pin(async move {
-            if !usable {
-                return Ok(Vec::new());
-            }
-            let listed = self
-                .core
-                .call_for(
-                    account_id,
-                    async move { calendar.calendars(account_id).await },
-                )
-                .await
-                .map_err(|err| err.to_string())?;
-            Ok(match listed {
-                mailrs_sync::Permitted::Done(list) => {
-                    crate::ui::invitation::targets_of(account_id, list, None)
-                }
-                mailrs_sync::Permitted::NeedsPermission => Vec::new(),
-            })
-        })
+        self.reads.add_targets(account_id, usable)
     }
 
     fn on_calendar(
@@ -543,17 +414,7 @@ impl Effects for Ports {
         account_id: AccountId,
         invitation: Invitation,
     ) -> Answer<'_, Result<Option<Spot>, String>> {
-        let invitations = self.core.invitations();
-        Box::pin(async move {
-            self.core
-                .call_for(account_id, async move {
-                    invitations
-                        .on_calendar(account_id, &invitation, now_millis())
-                        .await
-                })
-                .await
-                .map_err(|err| err.to_string())
-        })
+        self.reads.on_calendar(account_id, invitation)
     }
 
     fn strip(
@@ -562,51 +423,7 @@ impl Effects for Ports {
         invitation: Invitation,
         at: Option<EpochMillis>,
     ) -> Answer<'_, Result<Option<Strip>, String>> {
-        Box::pin(async move {
-            let Some(When::At { starts_at, ends_at }) = invitation.when else {
-                return Ok(None);
-            };
-            // An invitation with no end runs an hour, as the clash line
-            // assumes. A series keeps its length on the occurrence the
-            // calendar found.
-            let length = ends_at.unwrap_or(starts_at + 3_600_000) - starts_at;
-            let start = at.unwrap_or(starts_at);
-            let end = start + length;
-            let Some(span) = strip::window(start, &chrono::Local) else {
-                return Ok(None);
-            };
-            let read = (span.0.min(start), span.1.max(end));
-            let found = self
-                .core
-                .read(move |c| {
-                    if !mailrs_store::calendar::synced(c, account_id)? {
-                        return Ok(None);
-                    }
-                    let around = mailrs_store::calendar::occurrences(
-                        c,
-                        &[account_id],
-                        read.0,
-                        read.1,
-                        CalendarScope::Owned,
-                    )?;
-                    let colours: HashMap<String, String> =
-                        mailrs_store::calendar::calendars(c, account_id)?
-                            .into_iter()
-                            .map(|calendar| (calendar.id, calendar.color))
-                            .collect();
-                    Ok(Some((around, colours)))
-                })
-                .await
-                .map_err(|err| err.to_string())?;
-            Ok(found.map(|(around, colours)| {
-                let asked = strip::Asked {
-                    uid: &invitation.uid,
-                    start,
-                    end,
-                };
-                strip::build(&asked, span, &around, &colours, &chrono::Local)
-            }))
-        })
+        self.reads.strip(account_id, invitation, at)
     }
 
     fn flag_color(
@@ -614,13 +431,7 @@ impl Effects for Ports {
         account_id: AccountId,
         thread_id: String,
     ) -> Answer<'_, Result<Option<FlagColor>, String>> {
-        Box::pin(async move {
-            self.core
-                .read(move |c| threads::get_thread(c, account_id, &thread_id))
-                .await
-                .map(|summary| summary.and_then(|s| s.flag_color))
-                .map_err(|err| err.to_string())
-        })
+        self.reads.flag_color(account_id, thread_id)
     }
 
     fn translate(
@@ -628,24 +439,11 @@ impl Effects for Ports {
         into: String,
         pieces: Vec<String>,
     ) -> Answer<'_, Result<Vec<Option<String>>, String>> {
-        Box::pin(async move {
-            let window = self
-                .window()
-                .ok_or_else(|| "the window has closed".to_string())?;
-            let (config, reasoning) = window.settings_with(|s| {
-                assistant::model_for(&s.ai, Feature::Translation)
-                    .map(|config| (config, s.ai.translation_reasoning))
-            })?;
-            self.core
-                .call(async move {
-                    let pieces: Vec<&str> = pieces.iter().map(String::as_str).collect();
-                    mailrs_client::translation::ask(config, &into, &pieces, reasoning)
-                        .await
-                        .map_err(anyhow::Error::msg)
-                })
-                .await
-                .map_err(|err| err.to_string())
-        })
+        let Some(window) = self.window() else {
+            return Box::pin(async { Err("the window has closed".to_string()) });
+        };
+        let settings = window.settings_with(Clone::clone);
+        self.reads.translate(&settings, into, pieces)
     }
 
     fn sleep(&self, seconds: u32) -> Answer<'_, ()> {
@@ -657,21 +455,7 @@ impl Effects for Ports {
         account_id: AccountId,
         message_id: String,
     ) -> Answer<'_, Result<bool, String>> {
-        Box::pin(async move {
-            // Not connected yet: ask later rather than twice.
-            let Some(sync) = self.core.account(account_id) else {
-                return Ok(true);
-            };
-            // A receipt nobody answered still needs an address of the
-            // account's that the mail came to, or the card would offer one
-            // from another address; such a message counts as settled.
-            self.core
-                .call_for(account_id, async move {
-                    sync.receipt_open(&message_id).await.map(|open| !open)
-                })
-                .await
-                .map_err(|err| err.to_string())
-        })
+        self.reads.receipt_answered(account_id, message_id)
     }
 
     fn bookings(
@@ -680,49 +464,10 @@ impl Effects for Ports {
         thread_id: String,
         bodies: Vec<(String, std::sync::Arc<mailrs_domain::MessageBody>)>,
     ) -> Answer<'_, Result<mailrs_client::open_thread::run::BookingCards, String>> {
-        Box::pin(async move {
-            // Not connected yet: the cards come once it is.
-            let Some(sync) = self.core.account(account_id) else {
-                return Ok(None);
-            };
-            // A boarding pass or ticket the message attaches, by its place
-            // among the attachments.
-            let files: std::collections::HashMap<String, usize> = bodies
-                .iter()
-                .filter_map(|(id, body)| {
-                    let at = body
-                        .attachments
-                        .iter()
-                        .position(|a| mailrs_domain::booking::is_boarding_file(&a.filename))?;
-                    Some((id.clone(), at))
-                })
-                .collect();
-            let reader = self
-                .window()
-                .and_then(|w| w.settings_with(|s| crate::booking_reader::off_computer(&s.ai)));
-            let found = self
-                .core
-                .call_for(account_id, async move {
-                    sync.open_bookings(&thread_id, bodies).await
-                })
-                .await
-                .map_err(|err| err.to_string())?;
-            Ok(found.map(|(message, rows)| {
-                let file = files.get(&message).map(|at| (message.clone(), *at));
-                let cards = rows
-                    .into_iter()
-                    .map(|row| mailrs_client::render::cards::Card {
-                        id: row.id,
-                        booking: row.booking,
-                        file: file.clone(),
-                        synced: row.synced,
-                        reader: reader.clone(),
-                        status: row.status,
-                    })
-                    .collect();
-                (message, cards)
-            }))
-        })
+        let reader = self.window().and_then(|w| {
+            w.settings_with(|s| mailrs_client::booking_reader::off_computer(&s.ai))
+        });
+        self.reads.bookings(account_id, thread_id, bodies, reader)
     }
 
     fn answer_receipt(
@@ -731,18 +476,7 @@ impl Effects for Ports {
         message_id: String,
         send: bool,
     ) -> Answer<'_, Result<(), String>> {
-        Box::pin(async move {
-            let sync = self
-                .core
-                .account(account_id)
-                .ok_or_else(|| gettext("The account is not connected yet."))?;
-            self.core
-                .call_for(account_id, async move {
-                    sync.answer_receipt(&message_id, send).await
-                })
-                .await
-                .map_err(|err| err.to_string())
-        })
+        self.reads.answer_receipt(account_id, message_id, send)
     }
 
     fn sent_recipients(
@@ -750,29 +484,11 @@ impl Effects for Ports {
         account_id: AccountId,
         rfc822_msgid: String,
     ) -> Answer<'_, Result<Vec<String>, String>> {
-        Box::pin(async move {
-            self.core
-                .read(move |c| messages::sent_copies(c, account_id, &rfc822_msgid))
-                .await
-                .map(|copies| {
-                    copies
-                        .into_iter()
-                        .flat_map(|copy| copy.to.into_iter().chain(copy.cc))
-                        .map(|address| address.email)
-                        .collect()
-                })
-                .map_err(|err| err.to_string())
-        })
+        self.reads.sent_recipients(account_id, rfc822_msgid)
     }
 
     fn queued(&self, id: i64) -> Answer<'_, Result<Option<Queued>, String>> {
-        let outbox = self.core.outbox();
-        Box::pin(async move {
-            self.core
-                .call(async move { outbox.find(id).await })
-                .await
-                .map_err(|err| err.to_string())
-        })
+        self.reads.queued(id)
     }
 
     fn show(&self, thread: OpenThread) {
@@ -864,20 +580,7 @@ impl Effects for Ports {
     }
 
     fn translation_card(&self, card: Card) {
-        let shown = &self.view.translate;
-        match card {
-            Card::Hidden => shown.hide(),
-            Card::Offered { from, goes } => {
-                shown.offer(from, goes.as_deref().map_err(String::as_str))
-            }
-            Card::Working => shown.working(),
-            Card::Done {
-                from,
-                cut,
-                shown: on,
-            } => shown.done(from, cut, on),
-            Card::Problem(problem) => shown.problem(&problem),
-        }
+        self.view.translate.show(&card);
     }
 
     fn translated(&self, message_id: String, translation: Translation) {

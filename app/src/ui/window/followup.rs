@@ -8,9 +8,9 @@ use adw::prelude::*;
 use gtk::gio;
 
 use super::MainWindow;
-use super::press::Press;
-use crate::ui::{Mailbox, Standard};
-use mailrs_domain::translate::{fill_plural, gettext};
+use crate::ui::Mailbox;
+use mailrs_client::press::Press;
+use mailrs_domain::translate::gettext;
 
 /// "2 sent messages have had no reply" with Review and close buttons.
 /// Closing it hides it until the app quits.
@@ -104,18 +104,15 @@ impl MainWindow {
         let mailbox = self.shown();
         let banner = &self.follow_up;
         let count = banner.waiting.get();
-        banner.title.set_label(&fill_plural(
-            "{count} sent message has had no reply",
-            "{count} sent messages have had no reply",
-            count,
-            &[("count", &count.to_string())],
-        ));
-        banner.revealer.set_reveal_child(
-            mailbox == Mailbox::Unified(Standard::Inbox)
-                && count > 0
-                && !banner.closed.get()
-                && self.settings_with(|s| s.suggest_follow_ups),
-        );
+        let line = self.settings_with(|s| {
+            mailrs_client::listing::header::follow_up_banner(&mailbox, count, banner.closed.get(), s)
+        });
+        // The title keeps its last words while the banner is away, so it
+        // does not flash empty as it slides out.
+        if let Some(line) = &line {
+            banner.title.set_label(line);
+        }
+        banner.revealer.set_reveal_child(line.is_some());
     }
 
     /// Records how many conversations wait on a reply, from the sidebar counts.

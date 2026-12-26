@@ -14,21 +14,19 @@ use chrono::NaiveDate;
 use futures::channel::oneshot;
 use gtk::glib;
 use mailrs_domain::calendar::{Event, Occurrence};
-use mailrs_domain::translate::gettext;
 use mailrs_domain::{AccountId, EpochMillis};
-use mailrs_store::calendar::CalendarScope;
 use mailrs_sync::calendar_copy::Listed;
 use mailrs_sync::calendar_copy::event_change::{Changed, EventChange, Undo};
 use mailrs_sync::{Permitted, Waiting};
 
 use super::block::EventKey;
+use super::core_calendar::CoreCalendar;
 use super::range::{self, Range, ViewKind};
 use super::run::{
-    Answer, Desk, Effects, Older, PageId, Place, Shows, SidebarRead, Unreached, Work,
+    Answer, Changes, Desk, Effects, Older, PageId, Place, Shows, SidebarRead, Unreached, Work,
 };
 use super::shown::{self, Showing};
-use super::{CalendarView, PageView, SEARCH_LIMIT, scope, sidebar};
-use mailrs_client::core::Core;
+use super::{CalendarView, PageView, scope, sidebar};
 use mailrs_client::permission::Permission;
 
 /// The view, as the run sees it.
@@ -149,36 +147,6 @@ impl Desk for Ports {
     }
 }
 
-/// The open tasks due on the local days from `from` to `to`, as the
-/// occurrences the views draw. A task that cannot be read leaves the
-/// calendar as it was.
-async fn task_items(core: &Core, from: EpochMillis, to: EpochMillis) -> Vec<Occurrence> {
-    let day = |at: EpochMillis| {
-        chrono::DateTime::from_timestamp_millis(at)
-            .map(|d| d.with_timezone(&chrono::Local).date_naive())
-    };
-    let (Some(first), Some(last)) = (day(from), day(to - 1)) else {
-        return Vec::new();
-    };
-    let read = core
-        .read(move |c| {
-            Ok((
-                mailrs_store::tasks::between(c, first, last)?,
-                mailrs_store::tasks::lists(c)?,
-            ))
-        })
-        .await;
-    match read {
-        Ok((tasks, lists)) => {
-            mailrs_client::tasks::calendar::occurrences(&tasks, &lists, first, last)
-        }
-        Err(err) => {
-            tracing::warn!(%err, "could not read the tasks for the calendar");
-            Vec::new()
-        }
-    }
-}
-
 impl Effects for Ports {
     fn occurrences(
         &self,
@@ -192,39 +160,9 @@ impl Effects for Ports {
         let birthdays = view.birthday_accounts();
         // Cancelled events show beside declined ones, under the same switch.
         let cancelled = view.settings_with(|s| s.show_declined_events);
-        let show_tasks = view.settings_with(|s| s.show_tasks_in_calendar);
-        let (core, copy) = (Rc::clone(&view.core), view.core.calendar_copy());
-        Box::pin(async move {
-            let tasks = Rc::clone(&core);
-            let mut found = core
-                .call(async move {
-                    let mut found = match cancelled {
-                        true => {
-                            copy.occurrences_with_cancelled(
-                                &accounts,
-                                from,
-                                to,
-                                CalendarScope::Shown,
-                            )
-                            .await?
-                        }
-                        false => {
-                            copy.occurrences(&accounts, from, to, CalendarScope::Shown)
-                                .await?
-                        }
-                    };
-                    found.extend(copy.birthdays(&birthdays, from, to).await?);
-                    found.sort_by_key(|o| o.start);
-                    Ok::<_, mailrs_sync::SyncError>(found)
-                })
-                .await
-                .map_err(|err| err.to_string())?;
-            if show_tasks {
-                found.extend(task_items(&tasks, from, to).await);
-                found.sort_by_key(|o| o.start);
-            }
-            Ok(found)
-        })
+        let tasks = view.settings_with(|s| s.show_tasks_in_calendar);
+        CoreCalendar(Rc::clone(&view.core))
+            .occurrences(accounts, birthdays, cancelled, tasks, from, to)
     }
 
     fn sidebar(
@@ -237,19 +175,7 @@ impl Effects for Ports {
             return Box::pin(async { closed() });
         };
         let birthdays = view.birthday_accounts();
-        let (core, copy) = (Rc::clone(&view.core), view.core.calendar_copy());
-        Box::pin(async move {
-            core.call(async move {
-                let listed = copy.listed(&accounts).await?;
-                let mut busy = copy
-                    .occurrences(&accounts, from, to, CalendarScope::Shown)
-                    .await?;
-                busy.extend(copy.birthdays(&birthdays, from, to).await?);
-                Ok::<_, mailrs_sync::SyncError>((listed, busy))
-            })
-            .await
-            .map_err(|err| err.to_string())
-        })
+        CoreCalendar(Rc::clone(&view.core)).sidebar(accounts, birthdays, from, to)
     }
 
     fn waiting(
@@ -260,14 +186,7 @@ impl Effects for Ports {
         let Some(view) = self.view() else {
             return Box::pin(async { closed() });
         };
-        let (core, invitations) = (Rc::clone(&view.core), view.core.invitations());
-        Box::pin(async move {
-            // `Db::read`'s `spawn_blocking` needs the tokio runtime, which
-            // `call` gives it and the GTK loop does not.
-            core.call(async move { invitations.waiting_for_answer(&accounts, now).await })
-                .await
-                .map_err(|err| err.to_string())
-        })
+        CoreCalendar(Rc::clone(&view.core)).waiting(accounts, now)
     }
 
     fn search(
@@ -280,30 +199,7 @@ impl Effects for Ports {
             return Box::pin(async { closed() });
         };
         let birthdays = view.birthday_accounts();
-        let (core, copy) = (Rc::clone(&view.core), view.core.calendar_copy());
-        Box::pin(async move {
-            core.call(async move {
-                let mut found = copy
-                    .search(&accounts, &text, now, CalendarScope::Shown, SEARCH_LIMIT)
-                    .await?;
-                let words = text.to_lowercase();
-                found.extend(
-                    copy.birthdays(&birthdays, now, now.saturating_add(366 * 86_400_000))
-                        .await?
-                        .into_iter()
-                        .filter(|o| {
-                            words
-                                .split_whitespace()
-                                .all(|word| o.event.title.to_lowercase().contains(word))
-                        }),
-                );
-                found.sort_by_key(|o| o.start);
-                found.truncate(SEARCH_LIMIT);
-                Ok::<_, mailrs_sync::SyncError>(found)
-            })
-            .await
-            .map_err(|err| err.to_string())
-        })
+        CoreCalendar(Rc::clone(&view.core)).search(accounts, birthdays, text, now)
     }
 
     fn event(&self, key: EventKey) -> Answer<'_, Result<Option<Event>, String>> {
@@ -311,23 +207,7 @@ impl Effects for Ports {
             return Box::pin(async { closed() });
         };
         let birthdays = view.birthday_accounts();
-        let (core, copy) = (Rc::clone(&view.core), view.core.calendar_copy());
-        let (account_id, calendar, id) = key;
-        Box::pin(async move {
-            core.call(async move {
-                if calendar == mailrs_sync::calendar_copy::birthdays::ID {
-                    if birthdays.contains(&account_id) {
-                        copy.birthday(account_id, &id).await
-                    } else {
-                        Ok(None)
-                    }
-                } else {
-                    copy.event(account_id, &calendar, &id).await
-                }
-            })
-            .await
-            .map_err(|err| err.to_string())
-        })
+        CoreCalendar(Rc::clone(&view.core)).event(birthdays, key)
     }
 
     fn older_missing(
@@ -338,12 +218,7 @@ impl Effects for Ports {
         let Some(view) = self.view() else {
             return Box::pin(async { closed() });
         };
-        let (core, copy) = (Rc::clone(&view.core), view.core.calendar_copy());
-        Box::pin(async move {
-            core.call(async move { copy.older_missing(&accounts, from).await })
-                .await
-                .map_err(|err| err.to_string())
-        })
+        CoreCalendar(Rc::clone(&view.core)).older_missing(accounts, from)
     }
 
     fn reach_back(
@@ -354,24 +229,7 @@ impl Effects for Ports {
         let Some(view) = self.view() else {
             return Box::pin(async { Err(Unreached::Failed("the calendar closed".to_string())) });
         };
-        let (core, copy) = (Rc::clone(&view.core), view.core.calendar_copy());
-        Box::pin(async move {
-            match core
-                .call(async move { copy.reach_back(&accounts, from).await })
-                .await
-            {
-                Ok(_) => Ok(()),
-                Err(err) => {
-                    let offline = err.downcast_ref::<mailrs_sync::SyncError>().is_some_and(
-                        |e| matches!(e, mailrs_sync::SyncError::Backend(b) if b.is_transient()),
-                    );
-                    Err(match offline {
-                        true => Unreached::Offline,
-                        false => Unreached::Failed(err.to_string()),
-                    })
-                }
-            }
-        })
+        CoreCalendar(Rc::clone(&view.core)).reach_back(accounts, from)
     }
 
     fn laid_out(&self, page: PageId) -> Answer<'_, ()> {
@@ -556,15 +414,15 @@ impl Effects for Ports {
 
     fn older_note(&self, saying: Option<Older>) {
         let Some(view) = self.view() else { return };
-        let offline = saying == Some(Older::Offline);
-        view.older_spinner.set_visible(!offline);
+        let note = mailrs_client::calendar::bar::older_note(saying);
+        view.older_spinner
+            .set_visible(note.as_ref().is_none_or(|n| n.busy));
         view.older_spinner
             .set_spinning(saying == Some(Older::Loaded));
-        view.older_label.set_label(&match offline {
-            true => gettext("Older events can't load while offline"),
-            false => gettext("Loading older events"),
-        });
-        view.older_note.set_visible(saying.is_some());
+        if let Some(note) = &note {
+            view.older_label.set_label(&note.line);
+        }
+        view.older_note.set_visible(note.is_some());
     }
 
     fn go_to(&self, day: NaiveDate) {
@@ -578,7 +436,9 @@ impl Effects for Ports {
             (view.hooks.refresh)();
         }
     }
+}
 
+impl Changes for Ports {
     fn choose(
         &self,
         account_id: AccountId,
@@ -606,13 +466,10 @@ impl Effects for Ports {
         let Some(view) = self.view() else {
             return Box::pin(async { closed() });
         };
-        let (core, copy) = (Rc::clone(&view.core), view.core.calendar_copy());
+        let write = CoreCalendar(Rc::clone(&view.core)).write(account_id, change, answer, undo);
         let weak = Rc::downgrade(&view);
         Box::pin(async move {
-            let written = core
-                .call(async move { copy.change(account_id, change, answer.choice(), undo).await })
-                .await
-                .map_err(|err| err.to_string())?;
+            let written = write.await?;
             Ok(match written {
                 // The view keeps the held change until its toast closes.
                 Permitted::Done(Changed::Held(held)) => match weak.upgrade() {

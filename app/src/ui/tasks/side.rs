@@ -5,12 +5,13 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::glib;
-use mailrs_client::format::palette_name;
-use mailrs_domain::translate::{fill, fill_plural, gettext};
-use mailrs_store::tasks::{self as store, List};
+use mailrs_client::tasks::change;
+use mailrs_client::tasks::page::{Filter, Nav, hue_of};
+use mailrs_domain::translate::gettext;
+use mailrs_store::tasks as store;
 
 use super::menus::{self, Item};
-use super::{Filter, Tasks, hue_color, hue_of};
+use super::Tasks;
 use crate::ui::confirm::{Tone, confirm};
 use crate::ui::contacts::parts;
 
@@ -27,86 +28,35 @@ impl Tasks {
         while let Some(child) = self.side_box.first_child() {
             self.side_box.remove(&child);
         }
-        let (current, lists, counts) = {
-            let state = self.state.borrow();
-            let open = |f: &dyn Fn(&mailrs_store::tasks::Task) -> bool| {
-                state.tasks.iter().filter(|t| !t.is_done() && f(t)).count()
-            };
-            let today = state.today;
-            (
-                state.filter,
-                state.lists.clone(),
-                [
-                    open(&|t| t.due.is_some_and(|d| d <= today)),
-                    open(&|t| t.due.is_some_and(|d| d > today)),
-                    open(&|_| true),
-                    open(&|t| t.link.is_some()),
-                ],
-            )
+        let (current, views, lists) = {
+            let page = &self.state.borrow().page;
+            (page.filter, page.views(), page.list_rows())
         };
         self.side_box
             .append(&gtk::Box::builder().height_request(2).build());
-        for (filter, icon, label, count) in [
-            (
-                Filter::Today,
-                "penguin-mail-today-symbolic",
-                gettext("Today"),
-                Some(counts[0]),
-            ),
-            (
-                Filter::Upcoming,
-                "penguin-mail-calendar-symbolic",
-                gettext("Upcoming"),
-                Some(counts[1]),
-            ),
-            (
-                Filter::All,
-                "view-list-bullet-symbolic",
-                gettext("All Tasks"),
-                Some(counts[2]),
-            ),
-            (
-                Filter::FromMail,
-                "penguin-mail-ct-mail-symbolic",
-                gettext("From Mail"),
-                Some(counts[3]),
-            ),
-            (
-                Filter::Done,
-                "penguin-mail-task-symbolic",
-                gettext("Done"),
-                None,
-            ),
-        ] {
+        for view in &views {
+            let icon = match view.filter {
+                Filter::Today => "penguin-mail-today-symbolic",
+                Filter::Upcoming => "penguin-mail-calendar-symbolic",
+                Filter::FromMail => "penguin-mail-ct-mail-symbolic",
+                Filter::Done => "penguin-mail-task-symbolic",
+                Filter::All | Filter::List(_) => "view-list-bullet-symbolic",
+            };
             let lead = gtk::Image::builder().icon_name(icon).pixel_size(16).build();
-            self.append_nav(lead.upcast(), &label, count, filter, current, None);
+            self.append_nav(lead.upcast(), view, current);
         }
         self.side_box
             .append(&parts::label(&gettext("Lists"), &["tk-kicker"]));
         for list in &lists {
-            let count = self
-                .state
-                .borrow()
-                .tasks
-                .iter()
-                .filter(|t| !t.is_done() && t.list_id == list.id)
-                .count();
             let dot = gtk::Box::builder()
                 .valign(gtk::Align::Center)
                 .halign(gtk::Align::Start)
                 .margin_start(4)
-                .css_classes(["tk-dot", &format!("tk-hue-{}", hue_of(&list.color))])
+                .css_classes(["tk-dot", &format!("tk-hue-{}", list.hue.unwrap_or(0))])
                 .build();
             let lead = gtk::Box::builder().width_request(16).build();
             lead.append(&dot);
-            self.append_nav(
-                lead.upcast(),
-                &list.name,
-                Some(count),
-                Filter::List(list.id),
-                current,
-                Some(list.id),
-            );
+            self.append_nav(lead.upcast(), list, current);
         }
         let new = gtk::Button::builder()
             .css_classes(["flat", "tk-newlist"])
@@ -128,52 +78,41 @@ impl Tasks {
     fn append_nav(
         self: &Rc<Self>,
         lead: gtk::Widget,
-        label: &str,
-        count: Option<usize>,
-        filter: Filter,
+        nav: &Nav,
         current: Filter,
-        list: Option<i64>,
     ) {
         let row = gtk::Box::builder().spacing(12).build();
         row.append(&lead);
         row.append(
             &gtk::Label::builder()
-                .label(label)
+                .label(&nav.label)
                 .xalign(0.0)
                 .hexpand(true)
                 .ellipsize(gtk::pango::EllipsizeMode::End)
                 .build(),
         );
-        if let Some(count) = count.filter(|n| *n > 0) {
+        if nav.count > 0 {
             row.append(
                 &gtk::Label::builder()
-                    .label(count.to_string())
+                    .label(nav.count.to_string())
                     .css_classes(["tk-n"])
                     .build(),
             );
         }
         let button = gtk::ToggleButton::builder()
             .child(&row)
-            .active(filter == current)
+            .active(nav.filter == current)
             .css_classes(["tk-nav"])
             .build();
-        let spoken = match count {
-            Some(n) if n > 0 => fill_plural(
-                "{name}, {count} task",
-                "{name}, {count} tasks",
-                n,
-                &[("name", label), ("count", &n.to_string())],
-            ),
-            _ => label.to_string(),
-        };
-        crate::ui::name(&button, &spoken);
+        crate::ui::name(&button, &nav.spoken);
+        let filter = nav.filter;
         let weak = Rc::downgrade(self);
         button.connect_clicked(move |_| {
             if let Some(this) = weak.upgrade() {
                 this.show_filter(filter);
             }
         });
-        if let Some(id) = list {
+        if let Filter::List(id) = nav.filter {
             self.attach_list_menu(&button, id);
         }
         self.side_box.append(&button);
@@ -209,20 +148,20 @@ impl Tasks {
         let weak = Rc::downgrade(self);
         let at = |action: fn(&Rc<Tasks>, i64, &gtk::Widget)| {
             let (weak, anchor) = (weak.clone(), anchor.downgrade());
-            Box::new(move || {
+            Rc::new(move || {
                 if let (Some(this), Some(anchor)) = (weak.upgrade(), anchor.upgrade()) {
                     // The menu has closed by now; the next step opens on the same row.
                     glib::idle_add_local_once(move || action(&this, id, &anchor));
                 }
-            }) as Box<dyn Fn()>
+            }) as Rc<dyn Fn()>
         };
         let delete = {
             let weak = weak.clone();
-            Box::new(move || {
+            Rc::new(move || {
                 if let Some(this) = weak.upgrade() {
                     this.delete_list(id);
                 }
-            }) as Box<dyn Fn()>
+            }) as Rc<dyn Fn()>
         };
         menus::popup(
             anchor,
@@ -261,15 +200,8 @@ impl Tasks {
             &gettext("Create"),
             move |name| {
                 let Some(this) = weak.upgrade() else { return };
-                let next = this.state.borrow().lists.len();
-                let list = List {
-                    id: 0,
-                    name,
-                    color: hue_color(next).to_string(),
-                    position: 0,
-                };
                 this.run(
-                    move |c| store::save_list(c, &list),
+                    move |c| change::new_list(c, &name),
                     |this, id| {
                         this.reload_then(move |this| this.show_filter(Filter::List(id)));
                     },
@@ -279,14 +211,7 @@ impl Tasks {
     }
 
     pub(super) fn rename_list(self: &Rc<Self>, id: i64, anchor: &gtk::Widget) {
-        let Some(list) = self
-            .state
-            .borrow()
-            .lists
-            .iter()
-            .find(|l| l.id == id)
-            .cloned()
-        else {
+        let Some(list) = self.state.borrow().page.list(id).cloned() else {
             return;
         };
         let weak = Rc::downgrade(self);
@@ -298,18 +223,12 @@ impl Tasks {
             &gettext("Rename"),
             move |name| {
                 let Some(this) = weak.upgrade() else { return };
-                let after = List {
-                    name: name.clone(),
-                    ..list.clone()
-                };
+                let list = list.clone();
                 this.run(
-                    move |c| store::save_list(c, &after).map(|_| ()),
-                    move |this, ()| {
+                    move |c| change::rename_list(c, &list, &name),
+                    |this, said| {
                         this.reload();
-                        this.tell(
-                            &fill(&gettext("Renamed to “{name}”"), &[("name", &name)]),
-                            None,
-                        );
+                        this.tell_said(said);
                     },
                 );
             },
@@ -317,25 +236,15 @@ impl Tasks {
     }
 
     pub(super) fn color_list(self: &Rc<Self>, id: i64, anchor: &gtk::Widget) {
-        let Some(list) = self
-            .state
-            .borrow()
-            .lists
-            .iter()
-            .find(|l| l.id == id)
-            .cloned()
-        else {
+        let Some(list) = self.state.borrow().page.list(id).cloned() else {
             return;
         };
         let weak = Rc::downgrade(self);
         menus::pick_color(anchor, hue_of(&list.color), move |hue| {
             let Some(this) = weak.upgrade() else { return };
-            let after = List {
-                color: hue_color(hue).to_string(),
-                ..list.clone()
-            };
+            let list = list.clone();
             this.run(
-                move |c| store::save_list(c, &after).map(|_| ()),
+                move |c| change::color_list(c, &list, hue),
                 |this, ()| this.reload(),
             );
         });
@@ -344,69 +253,35 @@ impl Tasks {
     /// Deletes a list. A list that holds tasks asks first and says how many
     /// go; Undo brings the list and all its tasks back.
     pub(super) fn delete_list(self: &Rc<Self>, id: i64) {
-        let (name, count) = {
-            let state = self.state.borrow();
-            let Some(list) = state.lists.iter().find(|l| l.id == id) else {
+        let (list, question) = {
+            let page = &self.state.borrow().page;
+            let Some(list) = page.list(id) else {
                 return;
             };
-            let count = state.tasks.iter().filter(|t| t.list_id == id).count();
-            (list.name.clone(), count)
+            (list.clone(), page.delete_question(id))
         };
         let weak = Rc::downgrade(self);
         let go = move || {
             let Some(this) = weak.upgrade() else { return };
             this.run(
-                move |c| store::delete_list(c, id),
-                move |this, removed| {
-                    if this.state.borrow().filter == Filter::List(id) {
-                        this.state.borrow_mut().filter = Filter::Today;
-                    }
+                move |c| change::delete_list(c, &list),
+                |this, said| {
+                    // The page moves off the list once it has read again.
                     this.reload();
-                    this.tell(
-                        &fill(&gettext("Deleted the list “{name}”"), &[("name", &name)]),
-                        Some(Box::new(move |this| {
-                            this.run(
-                                move |c| store::restore(c, removed),
-                                |this, ()| this.reload(),
-                            )
-                        })),
-                    );
+                    this.tell_said(said);
                 },
             );
         };
-        if count == 0 {
+        let Some(asked) = question else {
             return go();
-        }
-        let question = confirm(
-            &fill(
-                &gettext("Delete “{name}”?"),
-                &[("name", &self.list_name(id))],
-            ),
-            &fill_plural(
-                "The {count} task in this list is deleted with it. You can undo this right after.",
-                "The {count} tasks in this list are deleted with it. You can undo this right after.",
-                count,
-                &[("count", &count.to_string())],
-            ),
-            &gettext("Delete"),
-            Tone::Destructive,
-        );
+        };
+        let question = confirm(&asked.heading, &asked.body, &asked.delete, Tone::Destructive);
         let parent = self.page.clone();
         glib::spawn_future_local(async move {
             if question.ask(&parent).await {
                 go();
             }
         });
-    }
-
-    fn list_name(&self, id: i64) -> String {
-        self.state
-            .borrow()
-            .lists
-            .iter()
-            .find(|l| l.id == id)
-            .map(|l| l.name.clone())
-            .unwrap_or_default()
     }
 
     /// Reads the store again and then runs `then`, once the lists are in.
@@ -424,38 +299,11 @@ impl Tasks {
             if let Ok((lists, tasks)) = loaded {
                 {
                     let mut state = this.state.borrow_mut();
-                    state.lists = lists;
-                    state.tasks = tasks;
+                    state.page.lists = lists;
+                    state.page.tasks = tasks;
                 }
                 then(&this);
             }
         });
     }
-}
-
-/// The names of the palette colours, for the picker.
-pub(super) fn color_names() -> Vec<String> {
-    (0..mailrs_domain::calendar::EVENT_COLORS.len())
-        .map(palette_name_for)
-        .collect()
-}
-
-fn palette_name_for(index: usize) -> String {
-    // Google's own names for the eleven event colours, as the calendar's editor says them.
-    [
-        gettext("Lavender"),
-        gettext("Sage"),
-        gettext("Grape"),
-        gettext("Flamingo"),
-        gettext("Banana"),
-        gettext("Tangerine"),
-        gettext("Peacock"),
-        gettext("Graphite"),
-        gettext("Blueberry"),
-        gettext("Basil"),
-        gettext("Tomato"),
-    ]
-    .get(index)
-    .cloned()
-    .unwrap_or_else(|| palette_name(index))
 }

@@ -16,7 +16,7 @@
 // shapes with its bounding box, drawn once to a texture by the app.
 // Colours that follow the style arrive as `var(--sky)` and are filled
 // in at draw time. Needs node and Google Chrome. The output is
-// committed under app/data/seasonal, so only the person changing the
+// committed under client/data/seasonal, so only the person changing the
 // art needs either.
 
 import { execFileSync } from "node:child_process";
@@ -29,7 +29,7 @@ if (!mockup) {
   console.error("usage: seasonal-art.mjs <mockup.html> [out-dir]");
   process.exit(2);
 }
-const out = resolve(outArg ?? new URL("../app/data/seasonal", import.meta.url).pathname);
+const out = resolve(outArg ?? new URL("../client/data/seasonal", import.meta.url).pathname);
 
 const extractor = `
 const A = window.__art;

@@ -36,14 +36,16 @@ pub mod ics_file;
 pub mod invitation;
 pub mod key_import;
 pub mod link_preview;
-pub mod list_feed;
 #[cfg(any(target_os = "macos", test))]
 mod mac_text_keys;
 #[cfg(target_os = "macos")]
 pub use mac_text_keys::install as mac_text_keys_install;
+#[cfg(test)]
+pub(crate) use mac_text_keys::{
+    check_command_delete as check_mac_command_delete, press as press_mac_text_key,
+};
 pub mod manage_folders;
 pub mod message_actions;
-pub mod moving;
 pub mod narrow_header;
 pub mod notices;
 pub mod own_project;

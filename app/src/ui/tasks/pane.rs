@@ -8,12 +8,13 @@ use std::time::Duration;
 use adw::prelude::*;
 use chrono::NaiveTime;
 use gtk::glib;
-use mailrs_client::tasks::words;
+use mailrs_client::tasks::{page, words};
 use mailrs_domain::translate::{fill, gettext};
 use mailrs_store::tasks::{self as store, Repeat, Step, Task};
 
 use super::menus::{self, Item};
-use super::{Tasks, hue_of};
+use super::Tasks;
+use mailrs_client::tasks::page::hue_of;
 use crate::ui::contacts::parts;
 
 /// The widgets whose text is saved when the pane closes or loses focus.
@@ -137,21 +138,21 @@ impl Tasks {
         let weak = Rc::downgrade(self);
         self.pane.close.connect_clicked(move |_| {
             if let Some(this) = weak.upgrade() {
-                let open = this.state.borrow().open;
+                let open = this.state.borrow().page.open;
                 this.close_pane(open);
             }
         });
         let weak = Rc::downgrade(self);
         self.pane.back.connect_clicked(move |_| {
             if let Some(this) = weak.upgrade() {
-                let open = this.state.borrow().open;
+                let open = this.state.borrow().page.open;
                 this.close_pane(open);
             }
         });
         let weak = Rc::downgrade(self);
         self.pane.delete.connect_clicked(move |_| {
             if let Some(this) = weak.upgrade() {
-                let open = this.state.borrow().open;
+                let open = this.state.borrow().page.open;
                 if let Some(id) = open {
                     this.delete_task(id);
                 }
@@ -162,10 +163,10 @@ impl Tasks {
     /// Opens a task beside the list. A keyboard open moves the focus in.
     pub(super) fn open_task(self: &Rc<Self>, id: i64) {
         self.commit_pane();
-        if self.state.borrow().open != Some(id) {
+        if self.state.borrow().page.open != Some(id) {
             self.commit_step();
         }
-        self.state.borrow_mut().open = Some(id);
+        self.state.borrow_mut().page.open = Some(id);
         self.mark_rows();
         self.arrange();
         self.fill_pane();
@@ -181,13 +182,13 @@ impl Tasks {
 
     /// Closes the pane. With a task to go back to, the focus returns to its row.
     pub(super) fn close_pane(self: &Rc<Self>, back_to: Option<i64>) {
-        if self.state.borrow().open.is_none() {
+        if self.state.borrow().page.open.is_none() {
             return;
         }
         self.commit_pane();
         self.commit_step();
         self.pane.editing.borrow_mut().take();
-        self.state.borrow_mut().open = None;
+        self.state.borrow_mut().page.open = None;
         self.mark_rows();
         self.arrange();
         if let Some(id) = back_to {
@@ -229,7 +230,7 @@ impl Tasks {
                         || w.is::<gtk::TextView>()
                         || w.ancestor(gtk::Popover::static_type()).is_some()
                 });
-        if self.state.borrow().open.is_none() {
+        if self.state.borrow().page.open.is_none() {
             self.arrange();
         } else if !typing {
             self.sync_pane_force();
@@ -288,7 +289,7 @@ impl Tasks {
 
     /// Fills the pane for the open task.
     fn fill_pane(self: &Rc<Self>) {
-        let Some(task) = self.state.borrow().open.and_then(|id| self.task(id)) else {
+        let Some(task) = self.state.borrow().page.open.and_then(|id| self.task(id)) else {
             return;
         };
         // A step typed but not entered yet stays in its line.
@@ -301,6 +302,7 @@ impl Tasks {
         let hue = {
             let state = self.state.borrow();
             state
+                .page
                 .lists
                 .iter()
                 .find(|l| l.id == task.list_id)
@@ -387,11 +389,11 @@ impl Tasks {
             .orientation(gtk::Orientation::Vertical)
             .css_classes(["tk-card"])
             .build();
-        let today = self.state.borrow().today;
-        let late = !task.is_done() && task.due.is_some_and(|d| d < today);
+        let today = self.state.borrow().page.today;
+        let late = page::is_late(task, today);
         let list = {
             let state = self.state.borrow();
-            state.lists.iter().find(|l| l.id == task.list_id).cloned()
+            state.page.lists.iter().find(|l| l.id == task.list_id).cloned()
         };
         let row = |icon: &str, label: &str, value: &str, dot: Option<usize>, late: bool| {
             let button = gtk::Button::builder().css_classes(["flat", "tk-r"]).build();
@@ -532,11 +534,11 @@ impl Tasks {
 
     fn due_menu(self: &Rc<Self>, id: i64, anchor: &gtk::Widget) {
         let Some(task) = self.task(id) else { return };
-        let today = self.state.borrow().today;
+        let today = self.state.borrow().page.today;
         let weak = Rc::downgrade(self);
         let set = |due: Option<chrono::NaiveDate>| {
             let weak = weak.clone();
-            Box::new(move || {
+            Rc::new(move || {
                 if let Some(this) = weak.upgrade() {
                     this.move_to(id, due);
                     let weak = weak.clone();
@@ -546,15 +548,11 @@ impl Tasks {
                         }
                     });
                 }
-            }) as Box<dyn Fn()>
+            }) as Rc<dyn Fn()>
         };
-        let next_week = words::after(today, 7);
-        let weekday = next_week
-            .format_localized("%A", mailrs_domain::translate::date_locale())
-            .to_string();
         let pick = {
             let (weak, anchor) = (weak.clone(), anchor.downgrade());
-            Box::new(move || {
+            Rc::new(move || {
                 let (Some(this), Some(anchor)) = (weak.upgrade(), anchor.upgrade()) else {
                     return;
                 };
@@ -567,80 +565,39 @@ impl Tasks {
                         }
                     });
                 });
-            }) as Box<dyn Fn()>
+            }) as Rc<dyn Fn()>
         };
-        menus::popup(
-            anchor,
-            vec![
-                Item::choice(
-                    &gettext("Today"),
-                    None,
-                    task.due == Some(today),
-                    set(Some(today)),
-                ),
-                Item::choice(
-                    &gettext("Tomorrow"),
-                    None,
-                    task.due == Some(words::after(today, 1)),
-                    set(Some(words::after(today, 1))),
-                ),
-                Item::choice(
-                    &gettext("Next week"),
-                    Some(weekday),
-                    task.due == Some(next_week),
-                    set(Some(next_week)),
-                ),
-                Item::choice(&gettext("Pick a date\u{2026}"), None, false, pick),
-                Item::choice(&gettext("No date"), None, task.due.is_none(), set(None)),
-            ],
-        );
+        let items = page::due_choices(&task, today)
+            .into_iter()
+            .map(|c| {
+                let run = c.sets.map_or_else(|| pick.clone(), set);
+                Item::choice(&c.label, c.hint, c.checked, run)
+            })
+            .collect();
+        menus::popup(anchor, items);
     }
 
     fn remind_menu(self: &Rc<Self>, id: i64, anchor: &gtk::Widget) {
-        let Some(task) = self.task(id) else { return };
+        let Some(before) = self.task(id) else { return };
         let weak = Rc::downgrade(self);
         let set = |at: Option<NaiveTime>| {
             let weak = weak.clone();
-            Box::new(move || {
+            Rc::new(move || {
                 if let Some(this) = weak.upgrade() {
                     this.edit(id, None, |t| {
                         t.remind = at;
                         t.reminded = None;
                     });
                 }
-            }) as Box<dyn Fn()>
+            }) as Rc<dyn Fn()>
         };
-        let time = |h| NaiveTime::from_hms_opt(h, 0, 0);
-        let mut items = vec![Item::choice(
-            &gettext("Off"),
-            None,
-            task.remind.is_none(),
-            set(None),
-        )];
-        let presets = [9u32, 12, 14, 18];
-        // A time picked by hand is listed, so the menu shows what is set.
-        let mut times: Vec<NaiveTime> = presets.iter().filter_map(|h| time(*h)).collect();
-        if let Some(at) = task.remind
-            && !times.contains(&at)
-        {
-            times.push(at);
-            times.sort();
-        }
-        for at in times {
-            items.push(Item::choice(
-                &mailrs_client::clock_format::time_text(at),
-                None,
-                task.remind == Some(at),
-                set(Some(at)),
-            ));
-        }
         let pick = {
             let (weak, anchor) = (weak.clone(), anchor.downgrade());
-            Box::new(move || {
+            Rc::new(move || {
                 let (Some(this), Some(anchor)) = (weak.upgrade(), anchor.upgrade()) else {
                     return;
                 };
-                let current = task.remind;
+                let current = before.remind;
                 glib::idle_add_local_once(move || {
                     let weak = Rc::downgrade(&this);
                     menus::pick_time(&anchor, current, move |at| {
@@ -652,14 +609,15 @@ impl Tasks {
                         }
                     });
                 });
-            }) as Box<dyn Fn()>
+            }) as Rc<dyn Fn()>
         };
-        items.push(Item::choice(
-            &gettext("Pick a time\u{2026}"),
-            None,
-            false,
-            pick,
-        ));
+        let items = page::remind_choices(&before)
+            .into_iter()
+            .map(|c| {
+                let run = c.sets.map_or_else(|| pick.clone(), set);
+                Item::choice(&c.label, c.hint, c.checked, run)
+            })
+            .collect();
         menus::popup(anchor, items);
     }
 
@@ -687,38 +645,22 @@ impl Tasks {
         let weak = Rc::downgrade(self);
         let set = |repeat: Option<Repeat>| {
             let weak = weak.clone();
-            Box::new(move || {
+            Rc::new(move || {
                 if let Some(this) = weak.upgrade() {
                     this.edit(id, None, |t| t.repeat = repeat);
                 }
-            }) as Box<dyn Fn()>
+            }) as Rc<dyn Fn()>
         };
-        let mut items = Vec::new();
-        for repeat in [
-            Repeat::Daily,
-            Repeat::Weekly,
-            Repeat::Monthly,
-            Repeat::Yearly,
-        ] {
-            items.push(Item::choice(
-                &words::repeat_words(repeat, task.due),
-                None,
-                task.repeat == Some(repeat),
-                set(Some(repeat)),
-            ));
-        }
-        items.push(Item::choice(
-            &gettext("Never"),
-            None,
-            task.repeat.is_none(),
-            set(None),
-        ));
+        let items = page::repeat_choices(&task)
+            .into_iter()
+            .map(|c| Item::choice(&c.label, c.hint, c.checked, set(c.sets.flatten())))
+            .collect();
         menus::popup(anchor, items);
     }
 
     fn list_menu_for_task(self: &Rc<Self>, id: i64, anchor: &gtk::Widget) {
         let Some(task) = self.task(id) else { return };
-        let lists = self.state.borrow().lists.clone();
+        let lists = self.state.borrow().page.lists.clone();
         let weak = Rc::downgrade(self);
         let items = lists
             .into_iter()
@@ -730,7 +672,7 @@ impl Tasks {
                     &list.name,
                     None,
                     list.id == task.list_id,
-                    Box::new(move || {
+                    Rc::new(move || {
                         if let Some(this) = weak.upgrade() {
                             let words =
                                 fill(&gettext("Moved to the list “{name}”"), &[("name", &name)]);

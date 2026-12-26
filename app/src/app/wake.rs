@@ -5,41 +5,22 @@
 //! app to sign in again. `network-changed` and logind's `PrepareForSleep`
 //! do. Both can fire several times in a row; one reset follows the burst.
 
-use std::cell::Cell;
 use std::rc::{Rc, Weak};
-use std::time::Duration;
 
 use gtk::gio::prelude::*;
 use gtk::{gio, glib};
+use mailrs_client::wake::{Burst, SETTLE, stir};
 
 use super::App;
-
-/// How long a burst of signals gathers before the reset runs.
-const SETTLE: Duration = Duration::from_secs(3);
-
-/// Lets one run through per burst.
-#[derive(Default)]
-struct Latch(Cell<bool>);
-
-impl Latch {
-    /// True for the first call after the last `release`.
-    fn claim(&self) -> bool {
-        !self.0.replace(true)
-    }
-
-    fn release(&self) {
-        self.0.set(false);
-    }
-}
 
 impl App {
     /// Resets every account's connections after a network change or a
     /// resume from suspend, once for a burst of signals.
     pub(super) fn watch_for_wake(self: &Rc<Self>, monitor: &gio::NetworkMonitor) {
-        let latch = Rc::new(Latch::default());
+        let burst = Rc::new(Burst::default());
         let reset = {
             let weak = Rc::downgrade(self);
-            move || reconnect_soon(&weak, &latch)
+            move || reconnect_soon(&weak, &burst)
         };
         let again = reset.clone();
         monitor.connect_network_changed(move |_, _| again());
@@ -52,17 +33,13 @@ impl App {
     }
 }
 
-fn reconnect_soon(app: &Weak<App>, latch: &Rc<Latch>) {
-    if !latch.claim() {
-        return;
-    }
-    let (app, latch) = (app.clone(), Rc::clone(latch));
-    glib::timeout_add_local_once(SETTLE, move || {
-        latch.release();
+fn reconnect_soon(app: &Weak<App>, burst: &Rc<Burst>) {
+    let (app, burst) = (app.clone(), Rc::clone(burst));
+    glib::spawn_future_local(stir(burst, SETTLE, glib::timeout_future, move || {
         if let Some(app) = app.upgrade() {
             app.core.reconnect_all();
         }
-    });
+    }));
 }
 
 /// Calls `on_resume` when logind says the computer woke up.
@@ -93,19 +70,4 @@ fn subscribe_to_resume(on_resume: impl Fn() + Clone + 'static) {
         // The subscription lasts as long as the process.
         std::mem::forget(subscription);
     });
-}
-
-#[cfg(test)]
-mod tests {
-    use super::Latch;
-
-    #[test]
-    fn a_burst_of_signals_claims_the_reset_once() {
-        let latch = Latch::default();
-        assert!(latch.claim());
-        assert!(!latch.claim());
-        assert!(!latch.claim());
-        latch.release();
-        assert!(latch.claim());
-    }
 }

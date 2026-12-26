@@ -272,6 +272,29 @@ fn finished_mail_does_not_crowd_older_unread_mail_out_of_the_scan() {
     assert_eq!(ids, ["m2", "m1", "m0"]);
 }
 
+/// `Db::write` runs every change inside a transaction of its own, so linking
+/// events must not start another: it failed there with "cannot start a
+/// transaction within a transaction", and no card ever kept the link to its
+/// events.
+#[test]
+fn linking_events_works_inside_the_writers_transaction() {
+    let (conn, account) = db();
+    store(&conn, &[meta(account, "m1", "t1", 100, &["INBOX"])]);
+    let b = stay("K7QX2M", "2026-10-16T15:00:00", "2026-10-19T11:00:00", 100);
+    let id = bookings::save(&conn, account, None, &b).unwrap().unwrap();
+    let filed = vec![bookings::Filed {
+        part: String::new(),
+        calendar: "cal-1".into(),
+        uid: "booking-ab@penguin-mail".into(),
+        event_id: "ev1".into(),
+        event_start: 5,
+    }];
+    let tx = conn.unchecked_transaction().unwrap();
+    bookings::link_events(&tx, account, id, 100, &filed).expect("it links");
+    tx.commit().unwrap();
+    assert_eq!(bookings::events_of(&conn, id).unwrap(), filed);
+}
+
 #[test]
 fn filed_events_link_to_their_booking_and_a_second_filing_replaces_them() {
     let (conn, account) = db();

@@ -12,16 +12,16 @@ use std::rc::Rc;
 use gtk::prelude::WidgetExt;
 use gtk::{gio, glib};
 use mailrs_domain::calendar::Occurrence;
-use mailrs_domain::invitation::{Answer, Invitation, Scope, When};
-use mailrs_domain::{AccountId, Address, EpochMillis};
-use mailrs_sync::{Told, now_millis};
+use mailrs_domain::invitation::{Answer, Invitation, Scope};
+use mailrs_domain::{AccountId, Address};
+use mailrs_sync::now_millis;
 
 use super::MainWindow;
 use crate::ui::conversation::ConversationView;
 use crate::ui::invitation::{Action, Proposal};
-use mailrs_client::invitation::AddTo;
+use mailrs_client::invitation::{AddTo, answers};
 use mailrs_client::permission::{Occasion, Permission};
-use mailrs_domain::translate::{fill, fill_plural, gettext};
+use mailrs_domain::translate::{fill, gettext};
 
 impl MainWindow {
     /// Offers Grant Access on the card when the account has a calendar
@@ -56,28 +56,6 @@ impl MainWindow {
         }
     }
 
-    /// Asks whether to decline every meeting of a series, naming how many
-    /// when the series ends.
-    async fn confirm_decline_all(&self, over: &gtk::Window, left: Option<usize>) -> bool {
-        let heading = match left {
-            Some(count) => fill_plural(
-                "Decline all {count} meetings of this series?",
-                "Decline all {count} meetings of this series?",
-                count,
-                &[("count", &count.to_string())],
-            ),
-            None => gettext("Decline every meeting of this series?"),
-        };
-        crate::ui::confirm::confirm(
-            &heading,
-            "",
-            &gettext("Decline"),
-            crate::ui::confirm::Tone::Destructive,
-        )
-        .ask(over)
-        .await
-    }
-
     /// Sends the answer and says where it went.
     fn answer_invitation(
         self: &Rc<Self>,
@@ -104,26 +82,20 @@ impl MainWindow {
         let before = view.with_invitation(|showing| showing.answer).flatten();
         let uid = invitation.uid.clone();
         let invitations = self.core.invitations();
-        // Declining a whole series is no small answer: say how many
-        // meetings it covers before it goes out.
-        let asks_first =
-            answer == Answer::No && scope == Scope::Series && invitation.occurrence.is_some();
-        let counted = invitation.clone();
         let (this, view) = (Rc::clone(self), Rc::clone(view));
         glib::spawn_future_local(async move {
-            if asks_first {
-                let counting = this.core.invitations();
-                let left = this
-                    .core
-                    .call(async move {
-                        counting
-                            .meetings_left(account_id, &counted, now_millis())
-                            .await
-                    })
-                    .await
-                    .ok()
-                    .flatten();
-                if !this.confirm_decline_all(&this.parent_of(&view), left).await {
+            let question =
+                answers::decline_question(&this.core, account_id, &invitation, answer, scope).await;
+            if let Some(question) = question {
+                let yes = crate::ui::confirm::confirm(
+                    &question,
+                    "",
+                    &gettext("Decline"),
+                    crate::ui::confirm::Tone::Destructive,
+                )
+                .ask(&this.parent_of(&view))
+                .await;
+                if !yes {
                     view.invitation_answered(&uid, before);
                     return;
                 }
@@ -146,35 +118,27 @@ impl MainWindow {
                 .await;
             match sent {
                 Ok(sent) => {
-                    match sent.told {
-                        Told::Nobody => {
-                            view.invitation_answered(&uid, before);
-                            this.toast(&gettext(
-                                "This invitation names no organizer, so there is nobody \
-                                 to reply to",
-                            ));
-                        }
-                        told => {
-                            view.invitation_answered(&uid, Some(answer));
-                            view.invitation_went(&uid, Some(went(told, organizer.as_deref())));
-                            this.toast(&replied(answer, told));
-                        }
+                    let said = answers::answered(&sent, answer, before, organizer.as_deref());
+                    view.invitation_answered(&uid, said.stands);
+                    if let Some(line) = said.went {
+                        view.invitation_went(&uid, Some(line));
                     }
+                    this.toast(&said.toast);
                     // An answer on the calendar is already in its copy, so
                     // the event's block and "Waiting for your answer" show
                     // it now; the queue sends it on.
-                    if sent.told == Told::Calendar {
+                    if said.calendar_changed {
                         this.calendar.reload();
                         this.calendar.push(account_id);
                     }
                     // The answer reached the organizer either way; the
                     // permission is what puts the event on the user's own
                     // calendar, so it comes as an offer.
-                    if sent.needs_permission {
+                    if said.needs_permission {
                         this.ask_permission(account_id, Permission::Calendar, Occasion::Offer);
                     }
-                    if let Some(off) = &sent.api_off {
-                        this.explain_api_off(&off.service, &off.enable_url);
+                    if let Some((service, enable_url)) = &said.api_off {
+                        this.explain_api_off(service, enable_url);
                     }
                 }
                 Err(err) => {
@@ -279,7 +243,7 @@ impl MainWindow {
                     .await
                 }
             };
-            let Some(when) = starts_at.and_then(|at| moved(&invitation, at)) else {
+            let Some(when) = starts_at.and_then(|at| answers::moved(&invitation, at)) else {
                 return;
             };
             let sent = this
@@ -291,18 +255,12 @@ impl MainWindow {
                 })
                 .await;
             match sent {
-                Ok(Told::Nobody) => this.toast(&gettext(
-                    "This invitation names no organizer, so there is nobody to ask",
-                )),
-                Ok(_) => {
-                    went(match &organizer {
-                        Some(organizer) => fill(
-                            &gettext("Proposed a new time to {organizer}"),
-                            &[("organizer", organizer)],
-                        ),
-                        None => gettext("Proposed a new time"),
-                    });
-                    this.toast(&gettext("New time proposed. The organizer decides."));
+                Ok(told) => {
+                    let said = answers::proposed(told, organizer.as_deref());
+                    if let Some(line) = said.went {
+                        went(line);
+                    }
+                    this.toast(&said.toast);
                 }
                 Err(err) => this.failed(&gettext("Could not send your proposal: {reason}"), &err),
             }
@@ -327,7 +285,7 @@ impl MainWindow {
             return;
         };
         let name = view
-            .with_invitation(|showing| file_name(&showing.invitation.summary))
+            .with_invitation(|showing| answers::file_name(&showing.invitation.summary))
             .unwrap_or_else(|| "invitation.ics".to_string());
         let dir = glib::user_cache_dir()
             .join("penguin-mail")
@@ -375,22 +333,20 @@ impl MainWindow {
                         .await
                 })
                 .await;
-            match done {
-                Ok(mailrs_sync::Permitted::Done(added)) if added.spots.is_empty() => {
-                    this.toast(&gettext(
-                        "Nothing in this file can be added, since its events have no start time",
-                    ))
-                }
-                Ok(mailrs_sync::Permitted::Done(added)) => {
-                    view.events_added(&uid, &added.calendar, &added.spots);
-                    if added.skipped > 0 {
-                        this.toast(&gettext(
-                            "Some events were left out, since they have no start time",
-                        ));
+            match done.map(answers::imported) {
+                Ok(answers::Imported::Nothing(line)) => this.toast(&line),
+                Ok(answers::Imported::Added {
+                    calendar,
+                    spots,
+                    toast,
+                }) => {
+                    view.events_added(&uid, &calendar, &spots);
+                    if let Some(line) = toast {
+                        this.toast(&line);
                     }
                     this.calendar.reload();
                 }
-                Ok(mailrs_sync::Permitted::NeedsPermission) => {
+                Ok(answers::Imported::NeedsPermission) => {
                     this.ask_permission(account_id, Permission::Calendar, Occasion::Offer);
                 }
                 Err(err) => this.failed(&gettext("Could not add to your calendar: {reason}"), &err),
@@ -421,81 +377,5 @@ impl MainWindow {
         let _ = WidgetExt::activate_action(&self.window, "win.show-calendar", None);
         self.calendar
             .open(spot.account_id, &spot.calendar, &spot.id, spot.start);
-    }
-}
-
-/// The event moved to `starts_at`, keeping the length the organizer gave
-/// it. An event with no end of its own is proposed as an hour, which is
-/// what the calendar on the other side will draw.
-fn moved(invitation: &Invitation, starts_at: EpochMillis) -> Option<When> {
-    let Some(When::At {
-        starts_at: was,
-        ends_at,
-    }) = invitation.when
-    else {
-        return None;
-    };
-    let length = ends_at.map_or(60 * 60 * 1_000, |ends_at| ends_at - was);
-    Some(When::At {
-        starts_at,
-        ends_at: Some(starts_at + length),
-    })
-}
-
-/// The toast an answer leaves: the answer the user gave, and that the
-/// organizer now knows it.
-fn replied(answer: Answer, told: Told) -> String {
-    let said = match answer {
-        Answer::Yes => gettext("Replied Yes"),
-        Answer::No => gettext("Replied No"),
-        Answer::Maybe => gettext("Replied Maybe"),
-    };
-    let pattern = match told {
-        Told::Calendar => gettext("{answer}. The organizer has been told."),
-        _ => gettext("{answer}. Your reply is on its way to the organizer."),
-    };
-    fill(&pattern, &[("answer", &said)])
-}
-
-/// The line under the buttons: where the answer went. Google files the
-/// answer on the user's own calendar as well, so the two roads leave the
-/// user in different places and the card says which.
-fn went(told: Told, organizer: Option<&str>) -> String {
-    match (told, organizer) {
-        (Told::Calendar, _) => gettext("Answered on your calendar"),
-        (_, Some(organizer)) => fill(
-            &gettext("Replied by email to {organizer}"),
-            &[("organizer", organizer)],
-        ),
-        (_, None) => gettext("Replied by email"),
-    }
-}
-
-/// A file name for the event, so the calendar app shows something better
-/// than a random string while it imports.
-fn file_name(summary: &str) -> String {
-    let stem: String = summary
-        .chars()
-        .map(|c| if c.is_alphanumeric() { c } else { '-' })
-        .collect();
-    let stem = stem.trim_matches('-').to_lowercase();
-    let stem: String = stem.chars().take(48).collect();
-    if stem.is_empty() {
-        "invitation.ics".into()
-    } else {
-        format!("{stem}.ics")
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::file_name;
-
-    #[test]
-    fn an_event_becomes_a_readable_file_name() {
-        assert_eq!(file_name("Q4 roadmap review"), "q4-roadmap-review.ics");
-        assert_eq!(file_name("  "), "invitation.ics");
-        assert_eq!(file_name("Budget review, Q1"), "budget-review--q1.ics");
-        assert!(file_name(&"x".repeat(200)).len() <= 52);
     }
 }

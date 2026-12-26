@@ -13,25 +13,23 @@ pub(super) async fn read(path: &std::path::Path) -> Option<gdk::Texture> {
         let mut bytes = Vec::new();
         std::fs::File::open(path)
             .ok()?
-            .take(16 * 1024 * 1024 + 1)
+            .take(mailrs_client::photos::MOST_FILE_BYTES + 1)
             .read_to_end(&mut bytes)
             .ok()?;
         Some(bytes)
     })
     .await??;
-    if bytes.len() > 16 * 1024 * 1024 {
+    if bytes.len() as u64 > mailrs_client::photos::MOST_FILE_BYTES {
         return None;
     }
     if super::super::texture::decoded_in_process(&bytes)
         && !super::super::texture::declared_size(&bytes)
-            .is_some_and(|(w, h)| w > 0 && h > 0 && u64::from(w) * u64::from(h) <= 32_000_000)
+            .is_some_and(|(w, h)| mailrs_client::photos::readable(w, h, 0))
     {
         return None;
     }
     let texture = super::super::texture::decode(glib::Bytes::from_owned(bytes)).await?;
-    (texture.width() > 0
-        && texture.height() > 0
-        && i64::from(texture.width()) * i64::from(texture.height()) <= 32_000_000)
+    mailrs_client::photos::readable(texture.width() as u32, texture.height() as u32, 0)
         .then_some(texture)
 }
 
@@ -68,13 +66,12 @@ pub(super) fn choose(parent: &gtk::Widget, selected: impl Fn(Vec<u8>, gdk::Textu
             return;
         };
         let Some(texture) = texture else {
+            let words = mailrs_client::photos::refusal();
             let error = adw::AlertDialog::builder()
-                .heading(gettext("Could Not Open Photo"))
-                .body(gettext(
-                    "Choose an image smaller than 16 MB with no more than 32 million pixels.",
-                ))
+                .heading(words.heading)
+                .body(words.body)
                 .build();
-            error.add_response("close", &gettext("Close"));
+            error.add_response("close", &words.close);
             error.present(Some(&parent));
             return;
         };
@@ -134,7 +131,7 @@ fn crop_dialog(
         );
         Rc::new(move || {
             let (bytes, stride, width, height) = &*pixels;
-            let out = crop(
+            let out = mailrs_client::photos::crop_rgba(
                 bytes,
                 *stride,
                 *width,
@@ -179,31 +176,6 @@ fn crop_dialog(
     dialog.present(Some(parent));
 }
 
-fn crop(
-    bytes: &[u8],
-    stride: usize,
-    width: usize,
-    height: usize,
-    zoom: f64,
-    x: f64,
-    y: f64,
-) -> Vec<u8> {
-    let side = (width.min(height) as f64 / zoom).max(1.0);
-    let left = (width as f64 - side) * x;
-    let top = (height as f64 - side) * y;
-    let mut out = vec![0; 256 * 256 * 4];
-    for row in 0..256 {
-        for col in 0..256 {
-            let sx = ((left + (col as f64 + 0.5) * side / 256.0) as usize).min(width - 1);
-            let sy = ((top + (row as f64 + 0.5) * side / 256.0) as usize).min(height - 1);
-            let start = sy * stride + sx * 4;
-            let dest = (row * 256 + col) * 4;
-            out[dest..dest + 4].copy_from_slice(&bytes[start..start + 4]);
-        }
-    }
-    out
-}
-
 pub(super) fn view(parent: &gtk::Widget, contact: &Contact, app: &App) {
     let Some(file) = &contact.photo_file else {
         return;
@@ -234,17 +206,4 @@ pub(super) fn view(parent: &gtk::Widget, contact: &Contact, app: &App) {
         dialog.set_child(Some(&view));
         dialog.present(Some(&parent));
     });
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn a_crop_can_reach_both_edges_and_keeps_alpha() {
-        let bytes = [1, 2, 3, 255, 4, 5, 6, 128, 7, 8, 9, 64, 10, 11, 12, 0];
-        let left = crop(&bytes, 16, 4, 1, 1.0, 0.0, 0.5);
-        let right = crop(&bytes, 16, 4, 1, 1.0, 1.0, 0.5);
-        assert_eq!(&left[..4], &bytes[..4]);
-        assert_eq!(&right[..4], &bytes[12..]);
-    }
 }

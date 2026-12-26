@@ -96,31 +96,18 @@ pub fn to_pango(markdown: &str) -> String {
     out.trim_end().to_string()
 }
 
-/// A link from the model's words. Only a web or mail address is clickable,
-/// and only when the app's link checks find nothing wrong with it; any other
-/// address is printed as text, so the person sees where it goes. When the
-/// words are not the address, the site follows them, and the tooltip holds
-/// the whole address. `shown` is the words as markup.
+/// A link from the model's words, as `mailrs_client::assistant::links`
+/// judges it, with the whole address in its tooltip. `shown` is the words
+/// as markup.
 fn link_markup(address: &str, words: &str, shown: &str) -> String {
-    match mailrs_client::link_safety::inspect(address, words) {
-        Some(link) if link.concern.is_none() => {
-            let plain = words.trim().trim_end_matches('/');
-            let same = [address, link.address.as_str()]
-                .iter()
-                .any(|a| a.trim_end_matches('/').trim_start_matches("mailto:") == plain);
-            let site = if same {
-                String::new()
-            } else {
-                format!(" ({})", escape(&link.site))
-            };
-            format!(
-                "<a href=\"{}\" title=\"{}\">{shown}</a>{site}",
-                escape(&link.address),
-                escape(&link.address)
-            )
+    let link = mailrs_client::assistant::links::reply_link(address, words);
+    let after = escape(&link.after);
+    match &link.address {
+        Some(address) => {
+            let address = escape(address);
+            format!("<a href=\"{address}\" title=\"{address}\">{shown}</a>{after}")
         }
-        Some(link) => format!("{shown} ({})", escape(&link.address)),
-        None => format!("{shown} ({})", escape(address)),
+        None => format!("{shown}{after}"),
     }
 }
 

@@ -1,53 +1,27 @@
 //! Seasonal touches: the penguin in the sidebar's corner, the scene in
 //! the empty reading pane and in an empty inbox, the greeting toast, and
 //! the hatted icon. `mailrs_client::seasonal` decides which holiday it
-//! is; this draws it.
+//! is, what it says and how its art moves; this draws it.
 //!
 //! The art is cut from the approved mockup by `scripts/seasonal-art.mjs`
-//! into trees of moving groups and static pictures (`app/data/seasonal`).
+//! into trees of moving groups and static pictures
+//! (`client/data/seasonal`).
 //! [`canvas::Canvas`] draws one in `snapshot`, so no web view is involved,
 //! and drops its textures when it has been off screen for a while.
 
-pub mod anim;
-pub mod art;
 pub mod canvas;
 pub mod prefs;
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
-use std::sync::OnceLock;
 
 use adw::prelude::*;
-use chrono::{Local, NaiveDate};
-use gtk::{gdk, glib};
-use mailrs_client::seasonal::{Holiday, Seasonal};
-use mailrs_domain::translate::gettext;
+use gtk::{gdk, gio, glib};
+pub use mailrs_client::seasonal::look::{Page as Words, init, today};
+use mailrs_client::seasonal::play::corner;
+use mailrs_client::seasonal::{Holiday, Seasonal, art, look};
 
 use canvas::{Canvas, Part};
-
-/// A date to treat as today, for checking the art out of season. Read
-/// only by debug builds and by the demo.
-static FORCED: OnceLock<Option<NaiveDate>> = OnceLock::new();
-
-/// Reads `PENGUIN_MAIL_TODAY` (`YYYY-MM-DD`) once, in a debug build or
-/// the demo.
-pub fn init(demo: bool) {
-    FORCED.get_or_init(|| {
-        (demo || cfg!(debug_assertions))
-            .then(|| std::env::var("PENGUIN_MAIL_TODAY").ok())
-            .flatten()
-            .and_then(|text| NaiveDate::parse_from_str(&text, "%Y-%m-%d").ok())
-    });
-}
-
-/// Today's local date.
-pub fn today() -> NaiveDate {
-    FORCED
-        .get()
-        .copied()
-        .flatten()
-        .unwrap_or_else(|| Local::now().date_naive())
-}
 
 /// The holiday dressing the window now.
 pub fn current(seasonal: &Seasonal) -> Option<Holiday> {
@@ -79,15 +53,6 @@ pub fn mark(window: &impl IsA<gtk::Widget>, seasonal: &Seasonal) {
             window.add_css_class("season-colour");
         }
     }
-}
-
-/// What a page above an empty list or pane says.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Words {
-    /// The reading pane with nothing open.
-    Reading,
-    /// An inbox with nothing in it.
-    Zero,
 }
 
 /// The scene, a greeting and a line under it: the page that replaces an
@@ -147,18 +112,9 @@ impl Page {
         self.canvas.set_holiday(holiday);
         self.canvas.set_motion(motion);
         let Some(holiday) = holiday else { return };
-        match self.words {
-            Words::Reading => {
-                self.heading.set_label(&holiday.greeting());
-                self.line
-                    .set_label(&gettext("Pick a conversation to read it."));
-            }
-            Words::Zero => {
-                self.heading.set_label(&holiday.all_caught_up());
-                self.line
-                    .set_label(&gettext("Nothing new in your inboxes."));
-            }
-        }
+        let words = self.words.words(holiday);
+        self.heading.set_label(&words.heading);
+        self.line.set_label(&words.line);
     }
 
     /// One burst of confetti: the inbox has just emptied.
@@ -192,22 +148,10 @@ struct CornerState {
     animation: RefCell<Option<adw::TimedAnimation>>,
 }
 
-/// The mark's width in pixels, the room between it and the row's end
-/// edge, and the row's height: the mark's, which is a little taller than
-/// wide.
-const PENGUIN: i32 = 54;
+/// The room between the mark and the row's end edge, and the row's
+/// height: the mark's, which is a little taller than wide.
 const EDGE: i32 = 16;
-const ROW: i32 = PENGUIN * 326 / 316;
-/// The mark's own picture leaves a little clear room under its feet; this
-/// lowers it so they rest on the card's edge.
-const LOWER: i32 = 6;
-/// The shortest sidebar that has room for the row beside the card.
-const TALL_ENOUGH: i32 = 520;
-/// How far it starts below its place, how long it takes to land, and how
-/// long it waits first.
-const SINK: f64 = 26.0;
-const HOP_MS: f64 = 1100.0;
-const WAIT_MS: f64 = 300.0;
+const ROW: i32 = corner::WIDTH * art::ICON.1 / art::ICON.0;
 
 impl CornerState {
     fn shown(&self) -> bool {
@@ -238,15 +182,12 @@ impl CornerState {
             overlay.queue_allocate();
             return;
         }
-        self.sunk.set(SINK);
+        self.sunk.set(corner::sunk(0.0));
         overlay.queue_allocate();
         let state = Rc::downgrade(self);
         let target = adw::CallbackAnimationTarget::new(move |progress| {
             let Some(state) = state.upgrade() else { return };
-            let t = ((progress * (WAIT_MS + HOP_MS) - WAIT_MS) / HOP_MS).clamp(0.0, 1.0);
-            state
-                .sunk
-                .set(SINK * (1.0 - anim::Ease::Bezier(0.34, 1.56, 0.64, 1.0).at(t)));
+            state.sunk.set(corner::sunk(progress));
             if let Some(overlay) = state.overlay.upgrade() {
                 overlay.queue_allocate();
             }
@@ -255,7 +196,7 @@ impl CornerState {
             .widget(&overlay)
             .value_from(0.0)
             .value_to(1.0)
-            .duration((WAIT_MS + HOP_MS) as u32)
+            .duration(corner::TOTAL_MS as u32)
             .easing(adw::Easing::Linear)
             .target(&target)
             .build();
@@ -289,7 +230,7 @@ impl Corner {
         widget.connect_get_child_position(move |overlay, child| {
             let fits = overlay
                 .ancestor(adw::ToolbarView::static_type())
-                .is_none_or(|page| page.height() >= TALL_ENOUGH);
+                .is_none_or(|page| page.height() >= corner::TALL_ENOUGH);
             if fits != placing.fits.get() {
                 placing.fits.set(fits);
                 // Not inside an allocation: showing or hiding the row
@@ -297,11 +238,11 @@ impl Corner {
                 let later = Rc::clone(&placing);
                 glib::idle_add_local_once(move || later.apply());
             }
-            let (_, height, _, _) = child.measure(gtk::Orientation::Vertical, PENGUIN);
+            let (_, height, _, _) = child.measure(gtk::Orientation::Vertical, corner::WIDTH);
             Some(gdk::Rectangle::new(
-                overlay.width() - PENGUIN - EDGE,
-                overlay.height() - height + LOWER + placing.sunk.get().round() as i32,
-                PENGUIN,
+                overlay.width() - corner::WIDTH - EDGE,
+                overlay.height() - height + corner::LOWER + placing.sunk.get().round() as i32,
+                corner::WIDTH,
                 height,
             ))
         });
@@ -322,7 +263,7 @@ impl Corner {
             self.widget.remove_overlay(&old);
         }
         if let Some(holiday) = holiday {
-            let image = icon_image(holiday, PENGUIN);
+            let image = icon_image(holiday, corner::WIDTH);
             image.set_can_target(false);
             image.set_focusable(false);
             self.widget.add_overlay(&image);
@@ -344,17 +285,18 @@ impl Corner {
 /// on a thread of its own, or none if it could not be drawn.
 pub async fn icon_texture(holiday: Holiday, size: i32) -> Option<gdk::Texture> {
     crate::ui::texture::off_thread(crate::ui::texture::WAIT, move || {
-        let path = format!(
-            "/io/github/c9dev/PenguinMail/seasonal/icon-{}.svg",
-            holiday.key()
-        );
-        let pixbuf =
-            gtk::gdk_pixbuf::Pixbuf::from_resource_at_scale(&path, size, size * 326 / 316, true)
-                .map_err(
-                    |err| tracing::warn!(%path, error = %err, "could not draw the hatted icon"),
-                )
-                .ok()?;
-        Some(art::texture_of(&pixbuf))
+        let (wide, tall) = art::ICON;
+        let bytes = glib::Bytes::from_static(art::icon(holiday).as_bytes());
+        let pixbuf = gtk::gdk_pixbuf::Pixbuf::from_stream_at_scale(
+            &gio::MemoryInputStream::from_bytes(&bytes),
+            size,
+            size * tall / wide,
+            true,
+            gio::Cancellable::NONE,
+        )
+        .map_err(|err| tracing::warn!(?holiday, error = %err, "could not draw the hatted icon"))
+        .ok()?;
+        Some(canvas::texture_of(&pixbuf))
     })
     .await
     .flatten()
@@ -391,23 +333,9 @@ pub fn greeting(holiday: Holiday, turn_off: impl Fn() + 'static) -> adw::Toast {
     );
     let toast = adw::Toast::builder()
         .custom_title(&row)
-        .button_label(gettext("Turn Off"))
+        .button_label(look::turn_off())
         .timeout(8)
         .build();
     toast.connect_button_clicked(move |_| turn_off());
     toast
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_forced_date_must_read_as_a_calendar_day() {
-        assert_eq!(
-            NaiveDate::parse_from_str("2026-12-25", "%Y-%m-%d").ok(),
-            NaiveDate::from_ymd_opt(2026, 12, 25)
-        );
-        assert!(NaiveDate::parse_from_str("tomorrow", "%Y-%m-%d").is_err());
-    }
 }

@@ -8,7 +8,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use gtk::glib;
 use mailrs_domain::{AccountId, Category};
-use mailrs_sync::{Categorized, Permitted};
+use mailrs_sync::Categorized;
 
 use super::MainWindow;
 use crate::ui::Mailbox;
@@ -16,7 +16,7 @@ use crate::ui::conversation::ConversationView;
 use crate::ui::count_badge::CountBadge;
 use mailrs_client::offered::InboxBar;
 use mailrs_client::permission::{Occasion, Permission};
-use mailrs_domain::translate::{fill, gettext, with_reason};
+use mailrs_domain::translate::gettext;
 
 mod chip;
 mod strip;
@@ -372,28 +372,12 @@ impl MainWindow {
             // folder, and only a fresh search shows them.
             this.core.forget_remote();
             this.listing.reload_remote();
-            let name = category.name();
-            let values = [("sender", who.as_str()), ("category", name.as_str())];
-            match sorted {
-                Ok(Permitted::Done(())) => this.toast(&fill(
-                    &gettext("Mail from {sender} now goes to {category}"),
-                    &values,
-                )),
-                Ok(Permitted::NeedsPermission) => {
-                    this.toast(&fill(
-                        &gettext("Moved mail from {sender} to {category}"),
-                        &values,
-                    ));
-                    this.ask_permission(account_id, Permission::Settings, Occasion::Needed);
-                }
-                Err(err) => this.toast(&with_reason(
-                    &gettext(
-                        "Moved mail from {sender} to {category}, but could not sort new \
-                         mail: {reason}",
-                    ),
-                    &err,
-                    &values,
-                )),
+            let said = mailrs_client::categories::said(&who, category, None, &sorted);
+            if said.needs_permission {
+                this.toast(&said.line);
+                this.ask_permission(account_id, Permission::Settings, Occasion::Needed);
+            } else {
+                this.toast(&said.line);
             }
         });
     }

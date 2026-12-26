@@ -157,6 +157,30 @@ async fn a_yes_after_the_caller_gave_up_sends_nothing() {
     let mut h = harness().await;
     let (reply, answer) = async_channel::bounded(1);
     h.tools = h.tools.with_caller(reply);
+    let (open, gate) = async_channel::bounded(1);
+    h.effects.asked.borrow_mut().gate = Some(gate);
+    let pressed = async {
+        while h.asked().questions.is_empty() {
+            tokio::task::yield_now().await;
+        }
+        drop(answer);
+        open.send(()).await.unwrap();
+    };
+    let sent = h.run(
+        "send_email",
+        json!({"to": ["ann@example.com"], "subject": "Kites", "body": "Hi"}),
+    );
+    let (result, ()) = futures::join!(sent, pressed);
+    assert_eq!(result, Err("The call was given up.".into()));
+    assert!(h.asked().sent.is_empty());
+}
+
+/// Stop pressed while a tool still works out what to ask.
+#[tokio::test]
+async fn a_call_given_up_before_its_question_asks_nothing() {
+    let mut h = harness().await;
+    let (reply, answer) = async_channel::bounded(1);
+    h.tools = h.tools.with_caller(reply);
     drop(answer);
     let result = h
         .run(
@@ -165,7 +189,7 @@ async fn a_yes_after_the_caller_gave_up_sends_nothing() {
         )
         .await;
     assert_eq!(result, Err("The call was given up.".into()));
-    assert!(h.asked().sent.is_empty());
+    assert!(h.asked().questions.is_empty());
 }
 
 #[tokio::test]

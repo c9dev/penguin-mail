@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use gtk::prelude::*;
 use mailrs_domain::ListFilter;
-use mailrs_domain::translate::gettext;
+use mailrs_client::listing::header::filter_words;
 
 pub struct Filters {
     pub button: gtk::MenuButton,
@@ -15,6 +15,7 @@ pub struct Filters {
 
 impl Filters {
     pub fn new() -> Self {
+        let words = filter_words();
         let content = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(8)
@@ -23,19 +24,19 @@ impl Filters {
             .margin_start(12)
             .margin_end(12)
             .build();
-        let unread = gtk::CheckButton::with_label(&gettext("Unread Only"));
-        let flagged = gtk::CheckButton::with_label(&gettext("Flagged Only"));
-        let attachments = gtk::CheckButton::with_label(&gettext("With Attachments"));
+        let unread = gtk::CheckButton::with_label(&words.unread);
+        let flagged = gtk::CheckButton::with_label(&words.flagged);
+        let attachments = gtk::CheckButton::with_label(&words.attachments);
         for check in [&unread, &flagged, &attachments] {
             super::super::name(check, &check.label().unwrap_or_default());
             content.append(check);
         }
         let hint = gtk::Label::builder()
-            .label(gettext("Match all selected filters"))
+            .label(&words.match_all)
             .css_classes(["dim-label", "caption"])
             .build();
         content.append(&hint);
-        let clear = gtk::Button::with_label(&gettext("Clear Filters"));
+        let clear = gtk::Button::with_label(&words.clear);
         content.append(&clear);
         let checks = [unread.clone(), flagged.clone(), attachments.clone()];
         clear.connect_clicked(move |_| {
@@ -46,10 +47,10 @@ impl Filters {
         let popover = gtk::Popover::builder().child(&content).build();
         let button = gtk::MenuButton::builder()
             .icon_name("penguin-mail-filter-symbolic")
-            .tooltip_text(gettext("Filter Messages"))
+            .tooltip_text(&words.title)
             .popover(&popover)
             .build();
-        super::super::name(&button, &gettext("Filter Messages"));
+        super::super::name(&button, &words.title);
         Self {
             button,
             unread,
@@ -95,10 +96,11 @@ impl Filters {
                 } else {
                     button.remove_css_class("accent");
                 }
+                let words = filter_words();
                 let label = if active {
-                    gettext("Filter Messages (Active)")
+                    words.active_title
                 } else {
-                    gettext("Filter Messages")
+                    words.title
                 };
                 button.set_tooltip_text(Some(&label));
                 super::super::name(&button, &label);

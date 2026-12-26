@@ -67,6 +67,7 @@ pub enum Change {
     NotificationBoldSubject(bool),
     NotificationPreviewLength(super::NotificationPreviewLength),
     TopBarIcon(super::TopBarIcon),
+    MenuBarIcon(bool),
     Seasonal(crate::seasonal::SeasonalChange),
     NotifyVipsOnly(bool),
     /// Puts one button on new-mail notifications, or takes it off.
@@ -268,6 +269,8 @@ pub enum Change {
     },
     /// Keeps a word Add to Dictionary accepted.
     KeepWord(String),
+    /// Takes a kept word back out.
+    ForgetWord(String),
     Ai(AiChange),
     /// Open the assistant's thinking and tool rows as they appear.
     AssistantDetailsExpanded(bool),
@@ -410,6 +413,7 @@ impl Change {
                 settings.notification_preview_length = length
             }
             Change::TopBarIcon(icon) => settings.top_bar_icon = icon,
+            Change::MenuBarIcon(on) => settings.menu_bar_icon = on,
             Change::Seasonal(change) => change.apply_to(&mut settings.seasonal),
             Change::NotifyVipsOnly(on) => settings.notify_vips_only = on,
             Change::NotificationButton { button, show } => {
@@ -624,6 +628,10 @@ impl Change {
                     settings.spell_words.sort();
                 }
             }
+            Change::ForgetWord(word) => {
+                let word = word.trim().to_lowercase();
+                settings.spell_words.retain(|kept| *kept != word);
+            }
             Change::Ai(change) => change.apply_to(&mut settings.ai),
             Change::AssistantDetailsExpanded(on) => settings.assistant_details_expanded = on,
             Change::AllowTool(key) => {
@@ -723,7 +731,14 @@ impl AiChange {
             AiChange::MaxRounds(rounds) => ai.max_rounds = rounds.clamp(MIN_ROUNDS, MAX_ROUNDS),
             AiChange::AnalysisTools(on) => ai.analysis_tools = on,
             AiChange::ImageAttachments(on) => ai.image_attachments = on,
-            AiChange::FileAttachments(on) => ai.file_attachments = on,
+            AiChange::FileAttachments(on) => {
+                ai.file_attachments = on;
+                // Any attachment includes images, so allowing it allows
+                // them, and they stay allowed if it is turned off again.
+                if on {
+                    ai.image_attachments = true;
+                }
+            }
             AiChange::LocalServer { base_url, model } => {
                 ai.base_url = base_url;
                 ai.local_model = model;
@@ -924,6 +939,7 @@ settable! {
         notification_preview_length,
         // The tray icon is the app's own to show or hide, not the assistant's.
         top_bar_icon,
+        menu_bar_icon,
         // Dressing the window up is the person's choice, not the assistant's.
         seasonal,
         // Colour themes name files on disk, so only Preferences picks one.
@@ -1024,12 +1040,14 @@ pub enum Effect {
     ListNotices,
     /// The message actions, which the More menu lists.
     MessageActions,
+    /// Whether the Mac's menu bar carries the app's icon.
+    MenuBarIcon,
 }
 
 impl Effect {
     /// In the order the window applies them: accounts first, because the
     /// rows and the smart mailbox on screen read what it sets.
-    pub const ALL: [Effect; 24] = [
+    pub const ALL: [Effect; 25] = [
         Effect::ListShape,
         Effect::PullToRefresh,
         Effect::Bookings,
@@ -1054,6 +1072,7 @@ impl Effect {
         Effect::Seasonal,
         Effect::ListNotices,
         Effect::MessageActions,
+        Effect::MenuBarIcon,
     ];
 }
 
@@ -1167,6 +1186,7 @@ impl Effects {
             notification_message_preview,
             notification_bold_subject,
             notification_preview_length,
+            menu_bar_icon,
             top_bar_icon,
             seasonal,
             event_reminders,
@@ -1374,6 +1394,7 @@ impl Effects {
                 Effect::Seasonal => *seasonal != before.seasonal,
                 Effect::ListNotices => *hidden_list_notices != before.hidden_list_notices,
                 Effect::MessageActions => *message_actions != before.message_actions,
+                Effect::MenuBarIcon => *menu_bar_icon != before.menu_bar_icon,
                 Effect::TextSize => *text_size != before.text_size,
                 Effect::Contacts => {
                     *contacts != before.contacts || *contact_accounts != before.contact_accounts
@@ -1402,6 +1423,20 @@ impl Effects {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn an_old_settings_file_with_the_native_window_key_still_reads() {
+        use crate::settings::Settings;
+        // A copy that had the hybrid's switch wrote the key. It reads, the
+        // rest of the file with it, and the next save leaves the key out.
+        let old: Settings =
+            toml::from_str("native_mac_window = true\nsoftware_rendering = true").unwrap();
+        assert!(old.software_rendering);
+        let saved = toml::to_string(&old).unwrap();
+        assert!(!saved.contains("native_mac_window"), "{saved}");
+        let again: Settings = toml::from_str(&saved).unwrap();
+        assert!(again.software_rendering);
+    }
+
     #[test]
     fn message_list_preferences_round_trip_and_only_redraw_rows() {
         use super::{Change, Effect, Effects};
@@ -1620,6 +1655,19 @@ mod tests {
 
     fn effects(change: Change) -> Effects {
         change.apply(&mut Settings::default())
+    }
+
+    #[test]
+    fn a_kept_word_is_sorted_and_kept_once_and_can_be_forgotten() {
+        let mut settings = Settings::default();
+        for word in ["Zebra", "apple", " APPLE ", ""] {
+            Change::KeepWord(word.into()).apply(&mut settings);
+        }
+        assert_eq!(settings.spell_words, ["apple", "zebra"]);
+        Change::ForgetWord(" Apple".into()).apply(&mut settings);
+        assert_eq!(settings.spell_words, ["zebra"]);
+        Change::ForgetWord("nothing".into()).apply(&mut settings);
+        assert_eq!(settings.spell_words, ["zebra"]);
     }
 
     #[test]
@@ -2390,6 +2438,7 @@ mod tests {
                 args: Vec::new(),
                 ..Default::default()
             });
+        after.menu_bar_icon = true;
         let effects = Effects::between(&before, &after);
         assert_eq!(effects.iter().collect::<Vec<_>>(), Effect::ALL);
     }
@@ -2607,6 +2656,7 @@ mod tests {
                     ..Default::default()
                 },
             },
+            Change::MenuBarIcon(true),
         ];
         let mut seen: Vec<Effect> = Vec::new();
         for change in changes {

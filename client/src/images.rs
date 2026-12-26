@@ -11,7 +11,25 @@
 //! whoever registers a lookalike, so it is written out here in one place
 //! and tested from both sides.
 
+use mailrs_domain::translate::{fill, gettext};
 use mailrs_store::image_senders::ImageSender;
+
+use crate::settings::RemoteImages;
+
+/// Whether a conversation from these senders may load remote images:
+/// always, when the person said so, or else when every sender is on the
+/// list. Every sender has to be allowed, because the page carries one
+/// policy for the whole conversation: one unknown sender in a thread
+/// would otherwise load on the strength of the others.
+pub fn allowed_for(remote: RemoteImages, list: &[ImageSender], senders: &[String]) -> bool {
+    if remote == RemoteImages::Always {
+        return true;
+    }
+    !senders.is_empty()
+        && senders
+            .iter()
+            .all(|from| allowed(list, Some(from.as_str())))
+}
 
 /// Whether `from` may load remote images, given the whole list.
 pub fn allowed(list: &[ImageSender], from: Option<&str>) -> bool {
@@ -47,6 +65,95 @@ fn covers(rule: &str, domain: &str) -> bool {
     domain
         .strip_suffix(rule)
         .is_some_and(|prefix| prefix.ends_with('.'))
+}
+
+/// What the person is asked once the images of a thread are loaded for
+/// good, or when they choose Always Load Images: the sender, and the
+/// sender's domain when it has one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Remember {
+    /// The toast's question, "Always load images from {sender}?".
+    pub line: String,
+    pub sender: String,
+    /// The domain, when the address has one to offer.
+    pub domain: Option<String>,
+    /// The dialog's heading and what it says under it.
+    pub heading: String,
+    pub body: String,
+    /// The two answers' titles: "From {sender}", "From Anyone at {domain}".
+    pub from_sender: String,
+    pub from_domain: Option<String>,
+}
+
+/// The offer for mail from `from`: what to ask and how, whether or not
+/// the sender is already on the list.
+pub fn remember(from: &str) -> Remember {
+    let domain = domain_of(from).map(str::to_string);
+    Remember {
+        line: fill(
+            &gettext("Always load images from {sender}?"),
+            &[("sender", from)],
+        ),
+        sender: from.to_string(),
+        heading: gettext("Always Load Images?"),
+        body: gettext("Loading a remote image tells the sender when you opened their mail."),
+        from_sender: fill(&gettext("From {sender}"), &[("sender", from)]),
+        from_domain: domain
+            .as_deref()
+            .map(|domain| fill(&gettext("From Anyone at {domain}"), &[("domain", domain)])),
+        domain,
+    }
+}
+
+/// The offer a one-time load makes: none when the newest sender names
+/// nobody or is already allowed.
+pub fn offer_after_load(newest: Option<&str>, list: &[ImageSender]) -> Option<Remember> {
+    let from = newest?;
+    (!allowed(list, Some(from))).then(|| remember(from))
+}
+
+/// What is said once a sender is remembered. `whole_domain` says `name`
+/// is a domain.
+pub fn remembered_line(name: &str, whole_domain: bool) -> String {
+    if whole_domain {
+        fill(
+            &gettext("Images from anyone at {domain} will load from now on"),
+            &[("domain", name)],
+        )
+    } else {
+        fill(
+            &gettext("Images from {sender} will load from now on"),
+            &[("sender", name)],
+        )
+    }
+}
+
+/// Said when the message names no sender to remember.
+pub fn no_sender_line() -> String {
+    gettext("This message has no sender to remember.")
+}
+
+/// Said when remembering a sender failed.
+pub fn failed_line(reason: &str) -> String {
+    fill(
+        &gettext("Could not remember that sender: {reason}"),
+        &[("reason", reason)],
+    )
+}
+
+/// The names of the senders a question about several of them lists, with
+/// "Unknown Sender" for a message that names none.
+pub fn sender_names(senders: &[String]) -> Vec<String> {
+    senders
+        .iter()
+        .map(|sender| {
+            if sender.is_empty() {
+                gettext("Unknown Sender")
+            } else {
+                sender.clone()
+            }
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -121,5 +228,57 @@ mod tests {
         assert_eq!(domain_of("news@example.com."), Some("example.com"));
         assert_eq!(domain_of("nobody"), None);
         assert_eq!(domain_of("nobody@"), None);
+    }
+
+    #[test]
+    fn a_conversation_loads_only_when_every_sender_may_or_the_person_said_always() {
+        let list = [address("news@example.com")];
+        let both = ["news@example.com".to_string(), "bob@other.example".into()];
+        assert!(allowed_for(RemoteImages::Ask, &list, &both[..1]));
+        assert!(!allowed_for(RemoteImages::Ask, &list, &both));
+        assert!(!allowed_for(RemoteImages::Ask, &list, &[]));
+        assert!(allowed_for(RemoteImages::Always, &[], &both));
+        assert!(allowed_for(RemoteImages::Always, &[], &[]));
+    }
+
+    #[test]
+    fn the_domain_choice_shows_only_for_a_domain_with_a_name() {
+        let offer = remember("ann@example.com");
+        assert_eq!(offer.domain.as_deref(), Some("example.com"));
+        assert_eq!(
+            offer.from_domain.as_deref(),
+            Some("From Anyone at example.com")
+        );
+        assert_eq!(offer.from_sender, "From ann@example.com");
+        assert_eq!(offer.line, "Always load images from ann@example.com?");
+        let none = remember("no-at-sign");
+        assert_eq!(none.domain, None);
+        assert_eq!(none.from_domain, None);
+        assert_eq!(remember("ann@").domain, None);
+    }
+
+    #[test]
+    fn a_one_time_load_offers_only_a_sender_not_yet_allowed() {
+        let list = vec![address("ann@example.com")];
+        assert!(offer_after_load(Some("ann@example.com"), &list).is_none());
+        assert!(offer_after_load(None, &list).is_none());
+        let offered = offer_after_load(Some("bob@example.com"), &list).unwrap();
+        assert_eq!(offered.sender, "bob@example.com");
+    }
+
+    #[test]
+    fn what_is_said_names_the_address_or_the_domain() {
+        assert_eq!(
+            remembered_line("ann@example.com", false),
+            "Images from ann@example.com will load from now on"
+        );
+        assert_eq!(
+            remembered_line("example.com", true),
+            "Images from anyone at example.com will load from now on"
+        );
+        assert_eq!(
+            sender_names(&["a@b.c".into(), String::new()]),
+            ["a@b.c", "Unknown Sender"]
+        );
     }
 }

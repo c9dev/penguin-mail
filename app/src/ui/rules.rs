@@ -81,7 +81,7 @@ pub fn present(
     let list = adw::PreferencesGroup::new();
     let run_all = adw::PreferencesGroup::builder().visible(false).build();
     let run_all_row = adw::ButtonRow::builder()
-        .title(gettext("Run All Rules Now"))
+        .title(mailrs_client::rules::now::run_title(true))
         .start_icon_name("media-playback-start-symbolic")
         .build();
     run_all.add(&run_all_row);
@@ -181,7 +181,7 @@ pub fn present(
     run_all_row.connect_activated(move |_| {
         if let Some(rules) = weak.upgrade() {
             let all = rules.listed.borrow().clone();
-            rules.show_run(all, gettext("Run All Rules Now"));
+            rules.show_run(all, mailrs_client::rules::now::run_title(true));
         }
     });
     // The dialog owns the state behind its buttons until it closes.
@@ -614,6 +614,7 @@ impl Rules {
             .model(&gtk::StringList::new(&refs))
             .build();
         crate::ui::combo_value::widen_value(&label);
+        crate::ui::combo_value::searchable(&label, &self.filing.no_match(), true);
         let then = adw::PreferencesGroup::builder()
             .title(gettext("Do This"))
             .build();

@@ -32,7 +32,7 @@ fetch() {
     local url=$1 sha=$2 file=$3
     if ! echo "$sha  $file" | sha256sum -c - >/dev/null 2>&1; then
         mkdir -p "$(dirname "$file")"
-        "$curl" -fsSL --proto '=https' --tlsv1.2 -o "$file.part" "$url"
+        "$curl" -fsSL --retry 5 --retry-max-time 120 --proto '=https' --tlsv1.2 -o "$file.part" "$url"
         mv "$file.part" "$file"
     fi
     echo "$sha  $file" | sha256sum -c - >/dev/null 2>&1 || {

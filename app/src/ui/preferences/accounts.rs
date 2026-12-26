@@ -85,7 +85,10 @@ impl Defaults {
 impl AccountPicker {
     fn new(app: &Rc<App>, task: Option<AccountUse>) -> Self {
         let row = adw::ComboRow::builder()
-            .title(task.map_or_else(|| gettext("Default Account"), task_title))
+            .title(task.map_or_else(
+                || gettext("Default Account"),
+                mailrs_client::preferences::defaults::task_title,
+            ))
             .title_lines(0)
             .build();
         if task.is_some() {
@@ -133,75 +136,22 @@ impl AccountPicker {
     }
 
     fn refresh(&self, app: &App, accounts: &[Account]) {
-        let accounts = mailrs_client::settings::accounts_for(self.task, accounts);
-        let settings = app.settings();
-        let saved = self.task.map_or_else(
-            || {
-                settings
-                    .default_account
-                    .clone()
-                    .map_or(AccountChoice::Automatic, AccountChoice::Account)
-            },
-            |task| settings.account_defaults.choice(task).clone(),
-        );
-        let mut values = vec![AccountChoice::Automatic];
-        let mut labels = vec![
-            self.task
-                .map_or_else(|| gettext("Automatic"), automatic_label),
-        ];
-        if self.task.is_some() {
-            values.push(AccountChoice::Default);
-            labels.push(gettext("Use Default Account"));
-        }
-        for account in &accounts {
-            values.push(AccountChoice::Account(account.email.clone()));
-            labels.push(account.email.clone());
-        }
-        let same = |value: &AccountChoice| match (value, &saved) {
-            (AccountChoice::Account(a), AccountChoice::Account(b)) => a.eq_ignore_ascii_case(b),
-            _ => *value == saved,
+        let picker = mailrs_client::preferences::defaults::pickers(&app.settings(), accounts);
+        let picker = match self.task {
+            None => picker.general,
+            Some(task) => picker
+                .tasks
+                .into_iter()
+                .find(|p| p.task == Some(task))
+                .expect("every task has a picker"),
         };
-        let selected = values.iter().position(same).unwrap_or_else(|| {
-            if let AccountChoice::Account(email) = &saved {
-                values.push(saved.clone());
-                labels.push(fill(
-                    &gettext("{account} (Not Available)"),
-                    &[("account", email)],
-                ));
-                values.len() - 1
-            } else {
-                0
-            }
-        });
         self.updating.set(true);
-        *self.values.borrow_mut() = values;
-        let labels: Vec<&str> = labels.iter().map(String::as_str).collect();
+        *self.values.borrow_mut() = picker.values;
+        let labels: Vec<&str> = picker.labels.iter().map(String::as_str).collect();
         self.row.set_model(Some(&gtk::StringList::new(&labels)));
-        self.row.set_selected(selected as u32);
-        self.row.set_sensitive(!accounts.is_empty());
+        self.row.set_selected(picker.selected as u32);
+        self.row.set_sensitive(picker.enabled);
         self.updating.set(false);
-    }
-}
-
-fn task_title(task: AccountUse) -> String {
-    match task {
-        AccountUse::NewMessages => gettext("New Messages"),
-        AccountUse::Replies => gettext("Replies"),
-        AccountUse::Forwards => gettext("Forwards"),
-        AccountUse::Calendar => gettext("Calendar Events"),
-        AccountUse::Assistant => gettext("Assistant Actions"),
-        AccountUse::Startup => gettext("At Startup"),
-    }
-}
-
-fn automatic_label(task: AccountUse) -> String {
-    match task {
-        AccountUse::NewMessages => gettext("Account on Screen, Then First"),
-        AccountUse::Replies => gettext("Account That Received the Message"),
-        AccountUse::Forwards => gettext("Account of the Original Message"),
-        AccountUse::Calendar => gettext("Last Calendar Account Used"),
-        AccountUse::Assistant => gettext("Same as New Messages"),
-        AccountUse::Startup => gettext("All Inboxes"),
     }
 }
 
