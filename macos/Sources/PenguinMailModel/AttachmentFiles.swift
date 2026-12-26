@@ -29,9 +29,14 @@ extension Conversation {
                 return
             }
             // A copy another program may open is marked as one that came
-            // by mail, as a saved file is.
+            // by mail, as a saved file is. A file Quick Look must not show
+            // can still be saved.
             let copy = URL(fileURLWithPath: path)
-            Self.quarantine(copy)
+            guard Self.mayQuickLook(copy) else {
+                handle.forgetPreview(path: path)
+                await save(item)
+                return
+            }
             quickLook(copy) { handle.forgetPreview(path: path) }
         case .message(let file):
             // A window for the message, or nothing when the person left

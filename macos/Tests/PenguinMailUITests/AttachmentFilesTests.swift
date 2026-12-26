@@ -82,6 +82,32 @@ struct AttachmentFilesTests {
         try await until("the copy to go") { !FileManager.default.fileExists(atPath: url.path) }
     }
 
+    /// Quick Look would load the page the file names.
+    @Test func aLinkFileIsSavedAndNeverShownInQuickLook() async throws {
+        let (model, mail) = try await lake()
+        defer { model.stop(); mail.close() }
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("penguin-link-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let conversation = model.conversation
+        var shown: [String] = []
+        var asked = 0
+        conversation.quickLook = { url, _ in shown.append(url.lastPathComponent) }
+        conversation.chooseFile = { _ in
+            asked += 1
+            return nil
+        }
+        for name in ["trip.webloc", "trip.inetloc", "trip.url", "trip.svg"] {
+            let file = folder.appendingPathComponent(name)
+            try Data("x".utf8).write(to: file)
+            conversation.previewer = { _, _ in .file(path: file.path) }
+            await conversation.preview(conversation.attachments[0])
+        }
+        #expect(shown == ["trip.svg"])
+        #expect(asked == 3, "the others are offered to save")
+    }
+
     @Test func saveAllSaysRustsLine() async throws {
         let (model, mail) = try await lake()
         defer { model.stop(); mail.close() }

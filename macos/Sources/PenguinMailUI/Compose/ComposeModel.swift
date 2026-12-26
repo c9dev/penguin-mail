@@ -1277,7 +1277,11 @@ public final class ComposeModel {
             // message's does, so the copy is marked as one, as a
             // conversation's are: Open With then asks before running it.
             let copy = URL(fileURLWithPath: path)
-            Conversation.quarantine(copy)
+            guard Conversation.mayQuickLook(copy) else {
+                try? await mail.forgetDraftPreview(composer: composer, path: path)
+                notice = fill(tr("Could not open {file}"), ["file": copy.lastPathComponent])
+                return
+            }
             quickLook(copy) {
                 Task { try? await mail.forgetDraftPreview(composer: composer, path: path) }
             }
