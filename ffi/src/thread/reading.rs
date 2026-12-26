@@ -242,7 +242,10 @@ impl OpenConversation {
                 if self.view.is_showing(&asked_on)
                     && self
                         .view
-                        .read(|open| Desk::images_allowed(&*self.ports, &open.senders()))
+                        .read(|open| {
+                            open.trust_loads_images()
+                                && Desk::images_allowed(&*self.ports, &open.senders())
+                        })
                         == Some(true)
                 {
                     let asked = self.view.read(|open| open.images_asked());

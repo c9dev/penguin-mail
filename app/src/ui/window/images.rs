@@ -166,7 +166,9 @@ impl MainWindow {
                 // opened since then may be from someone else entirely.
                 if view.is_showing(&asked_on)
                     && view
-                        .read(|open| self.images_allowed_for(&open.senders()))
+                        .read(|open| {
+                            open.trust_loads_images() && self.images_allowed_for(&open.senders())
+                        })
                         .unwrap_or(false)
                 {
                     view.allow_images();

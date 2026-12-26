@@ -99,7 +99,8 @@ pub struct ArticlePatch {
 /// The offer to load the remote pictures the page blocks, and what it
 /// asks about. Swift hands it back to [`ThreadHandle::load_images`], which
 /// loads nothing unless the thread shown is still the one, with the same
-/// senders and messages, that the person was asked about.
+/// senders, messages and decrypted messages, that the person was asked
+/// about.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct ImageOffer {
     pub thread: ThreadKey,
@@ -109,6 +110,8 @@ pub struct ImageOffer {
     /// mail was opened.
     pub senders: Vec<String>,
     pub messages: Vec<String>,
+    /// The messages that arrived encrypted and are open now.
+    pub decrypted: Vec<String>,
 }
 
 impl From<ImagesAsked> for ImageOffer {
@@ -121,6 +124,7 @@ impl From<ImagesAsked> for ImageOffer {
             },
             senders: asked.senders,
             messages: asked.messages,
+            decrypted: asked.decrypted,
         }
     }
 }
@@ -135,6 +139,7 @@ impl From<ImageOffer> for ImagesAsked {
             },
             senders: offer.senders,
             messages: offer.messages,
+            decrypted: offer.decrypted,
         }
     }
 }
