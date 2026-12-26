@@ -21,11 +21,11 @@ use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 use webview2_com::Microsoft::Web::WebView2::Win32::*;
 use webview2_com::{
-    CreateCoreWebView2ControllerCompletedHandler, CreateCoreWebView2EnvironmentCompletedHandler,
-    MoveFocusRequestedEventHandler, NavigationCompletedEventHandler,
-    NavigationStartingEventHandler, NewWindowRequestedEventHandler,
-    PermissionRequestedEventHandler, ProcessFailedEventHandler, WebMessageReceivedEventHandler,
-    WebResourceRequestedEventHandler,
+    ContextMenuRequestedEventHandler, CreateCoreWebView2ControllerCompletedHandler,
+    CreateCoreWebView2EnvironmentCompletedHandler, MoveFocusRequestedEventHandler,
+    NavigationCompletedEventHandler, NavigationStartingEventHandler,
+    NewWindowRequestedEventHandler, PermissionRequestedEventHandler, ProcessFailedEventHandler,
+    WebMessageReceivedEventHandler, WebResourceRequestedEventHandler,
 };
 use windows::Win32::Foundation::{HWND, RECT};
 use windows::Win32::Graphics::Gdi::{
@@ -822,6 +822,39 @@ fn create(inner: &Weak<Inner>) {
     });
 }
 
+/// Leaves WebView2's right-click menu the items that copy, and shows no
+/// menu when none is left.
+fn only_copying(web: &ICoreWebView2) -> windows::core::Result<()> {
+    let handler = ContextMenuRequestedEventHandler::create(Box::new(move |_, args| {
+        let Some(args) = args else {
+            return Ok(());
+        };
+        unsafe {
+            // Nothing shows unless every item was looked at.
+            args.SetHandled(true)?;
+            let items = args.MenuItems()?;
+            let mut count = 0;
+            items.Count(&mut count)?;
+            let mut kept = 0;
+            for index in (0..count).rev() {
+                let mut name = OwnedText::default();
+                items.GetValueAtIndex(index)?.Name(name.out())?;
+                if windows_rules::keeps_menu_item(&name.read().unwrap_or_default()) {
+                    kept += 1;
+                } else {
+                    items.RemoveValueAtIndex(index)?;
+                }
+            }
+            args.SetHandled(kept == 0)
+        }
+    }));
+    let mut token = 0;
+    unsafe {
+        web.cast::<ICoreWebView2_11>()?
+            .add_ContextMenuRequested(&handler, &mut token)
+    }
+}
+
 /// The settings and events every page gets once its controller exists.
 fn wire(inner: &Rc<Inner>, core: &Rc<Core>) {
     let web = &core.web;
@@ -833,7 +866,9 @@ fn wire(inner: &Rc<Inner>, core: &Rc<Core>) {
             // in every rendered head keeps the mail's own scripts out.
             // A sealed page wants no engine at all.
             let _ = settings.SetIsScriptEnabled(inner.scripting.get());
-            let _ = settings.SetAreDefaultContextMenusEnabled(false);
+            // The page asks for the app's own menus itself. Over selected
+            // words it leaves the click to WebView2, for Copy.
+            let _ = settings.SetAreDefaultContextMenusEnabled(only_copying(web).is_ok());
             let _ = settings.SetAreDefaultScriptDialogsEnabled(false);
             let _ = settings.SetAreDevToolsEnabled(false);
             let _ = settings.SetIsStatusBarEnabled(false);
@@ -876,7 +911,14 @@ fn wire(inner: &Rc<Inner>, core: &Rc<Core>) {
                 return Ok(());
             }
             let _ = args.SetCancel(true);
-            inner.navigated(&uri);
+            // A refresh or a form goes to the web with no click. The app's
+            // own scripts click `mailrs:` links, which count as no click
+            // here, so those pass. The cleaner lets none into a message.
+            let mut clicked = BOOL::default();
+            let _ = args.IsUserInitiated(&mut clicked);
+            if clicked.as_bool() || uri.starts_with("mailrs:") {
+                inner.navigated(&uri);
+            }
             Ok(())
         }));
         let mut token = 0;
@@ -976,7 +1018,9 @@ fn wire(inner: &Rc<Inner>, core: &Rc<Core>) {
                     let mut raw = OwnedText::default();
                     let _ = args.Uri(raw.out());
                     let uri = raw.read().unwrap_or_default();
-                    if !uri.is_empty() {
+                    let mut clicked = BOOL::default();
+                    let _ = args.IsUserInitiated(&mut clicked);
+                    if clicked.as_bool() && !uri.is_empty() {
                         inner.navigated(&uri);
                     }
                 }

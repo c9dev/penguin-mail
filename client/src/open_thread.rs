@@ -4,6 +4,7 @@
 //! engine run read and change it, and their tests build one without a
 //! widget.
 
+use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
@@ -14,12 +15,19 @@ use crate::protection::{self, Engine, Mark};
 use crate::translation::{Body, Language, Prose};
 
 mod bookings;
+pub mod core_thread;
 mod inline;
+pub mod links;
 pub mod loose;
+pub mod menus;
 mod page;
+pub mod pictures;
 pub mod queued;
 mod receipt;
 pub mod run;
+pub mod scripts;
+pub mod source;
+pub mod translation_card;
 
 use crate::inline::InlineImage;
 pub use loose::{Loose, Origin, Parsed};
@@ -51,6 +59,19 @@ pub struct Translation {
     /// Whether the page shows this rather than what arrived. The window
     /// turns it over when the reader asks for the original back.
     pub shown: bool,
+}
+
+/// What a question about loading a thread's remote pictures was asked
+/// about: the thread, its senders and its messages, and which of those the
+/// engine had decrypted. The answer holds only while all of it is the same,
+/// so a new participant, another thread, or words that were still encrypted
+/// never inherit the answer to an older question.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ImagesAsked {
+    pub target: Target,
+    pub senders: Vec<String>,
+    pub messages: Vec<String>,
+    pub decrypted: Vec<String>,
 }
 
 /// How far the body of a message to answer has come.
@@ -103,6 +124,68 @@ impl Answering {
             secret,
             target,
         }
+    }
+
+    /// What a reply to, or with `forward` a forward of, `target` starts
+    /// from, given its body when that came. `secret` says the message
+    /// arrived encrypted.
+    fn of(
+        account_id: AccountId,
+        thread: Vec<MessageMeta>,
+        target: MessageMeta,
+        body: Option<&MessageBody>,
+        forward: bool,
+        secret: bool,
+    ) -> Self {
+        Answering {
+            account_id,
+            delivered_to: body
+                .map(|b| b.provenance.delivery_addresses().to_vec())
+                .unwrap_or_default(),
+            reply_to: body
+                .and_then(|b| b.provenance.reply_to.clone())
+                .unwrap_or_default(),
+            text: match body {
+                Some(body) => crate::compose::body_text(body),
+                None => target.snippet.clone(),
+            },
+            // A forward keeps the original's HTML and its files, so what
+            // goes out is the message that arrived.
+            html: body.filter(|_| forward).and_then(|body| body.html.clone()),
+            attachments: body
+                .filter(|_| forward)
+                .map(|body| {
+                    body.files_to_carry()
+                        .into_iter()
+                        .map(|i| (i, body.attachments[i].clone()))
+                        .collect()
+                })
+                .unwrap_or_default(),
+            secret,
+            thread,
+            target,
+        }
+    }
+
+    /// As [`OpenThread::answering`], for a message no window shows, from
+    /// what the store and the server hold of it. `None` for a forward with
+    /// no body. Ciphertext is not quoted.
+    pub fn stored(
+        account_id: AccountId,
+        thread: Vec<MessageMeta>,
+        target: MessageMeta,
+        body: Option<&MessageBody>,
+        forward: bool,
+    ) -> Option<Self> {
+        if forward && body.is_none() {
+            return None;
+        }
+        let secret = body.is_some_and(protection::ciphertext);
+        let mut answering = Self::of(account_id, thread, target, body, forward, secret);
+        if secret && !forward {
+            answering.text.clear();
+        }
+        Some(answering)
     }
 }
 
@@ -162,6 +245,9 @@ pub struct OpenThread {
     pub asked: HashSet<String>,
     /// The flag colour chosen here, when the thread is flagged.
     pub flag_color: Option<FlagColor>,
+    /// Read marks for mail that went on the page while the person was not
+    /// looking at it.
+    pub unseen: RefCell<Vec<Target>>,
     /// Messages translated in this window, by message id. They go no
     /// further than this: a translation is text a model derived, and
     /// tomorrow's model would write it differently.
@@ -197,6 +283,12 @@ pub struct OpenThread {
     /// body it was read from, since the header asks on every draw and a
     /// link in the body takes a search of it to find.
     unsubscribe_offered: std::cell::RefCell<Option<(std::sync::Weak<MessageBody>, bool)>>,
+}
+
+/// The message a reply to the conversation answers: the newest one that is
+/// not a draft. The window and the Mac composer's core both answer this one.
+pub fn reply_target(messages: &[MessageMeta]) -> Option<&MessageMeta> {
+    messages.iter().rev().find(|m| !m.in_role(Role::Drafts))
 }
 
 impl OpenThread {
@@ -244,6 +336,7 @@ impl OpenThread {
             marks: HashMap::new(),
             asked: HashSet::new(),
             flag_color: None,
+            unseen: RefCell::default(),
             translations: HashMap::new(),
             queued: None,
             loose: None,
@@ -285,16 +378,14 @@ impl OpenThread {
         }
     }
 
-    /// The message a reply answers: the newest one that is not a draft.
-    /// A queued message has not gone yet, so nobody can answer it.
+    /// The message a reply answers: the newest one that is not a draft
+    /// ([`reply_target`]). A queued message has not gone yet, so nobody can
+    /// answer it.
     pub fn reply_target(&self) -> Option<&MessageMeta> {
         if self.queued.is_some() {
             return None;
         }
-        self.messages
-            .iter()
-            .rev()
-            .find(|m| !m.in_role(Role::Drafts))
+        reply_target(&self.messages)
     }
 
     /// The message `answering` reads: `only`, or the one a reply answers.
@@ -330,34 +421,15 @@ impl OpenThread {
         if forward && body.is_none() {
             return None;
         }
-        Some(Answering {
-            account_id: self.account_id,
-            delivered_to: body
-                .map(|b| b.provenance.delivery_addresses().to_vec())
-                .unwrap_or_default(),
-            reply_to: body
-                .and_then(|b| b.provenance.reply_to.clone())
-                .unwrap_or_default(),
-            text: match body {
-                Some(body) => crate::compose::body_text(body),
-                None => target.snippet.clone(),
-            },
-            // A forward keeps the original's HTML and its files, so what
-            // goes out is the message that arrived.
-            html: body.filter(|_| forward).and_then(|body| body.html.clone()),
-            attachments: body
-                .filter(|_| forward)
-                .map(|body| {
-                    body.files_to_carry()
-                        .into_iter()
-                        .map(|i| (i, body.attachments[i].clone()))
-                        .collect()
-                })
-                .unwrap_or_default(),
-            secret: self.sealed.contains(&target.id),
-            thread: self.messages.clone(),
+        let secret = self.sealed.contains(&target.id);
+        Some(Answering::of(
+            self.account_id,
+            self.messages.clone(),
             target,
-        })
+            body.map(Arc::as_ref),
+            forward,
+            secret,
+        ))
     }
 
     /// The newest message that carries an invitation, with the
@@ -466,6 +538,32 @@ impl OpenThread {
             .iter()
             .map(|m| m.from.as_ref().map(|a| a.email.clone()).unwrap_or_default())
             .collect()
+    }
+
+    /// What a question about loading this thread's remote pictures asks
+    /// about now.
+    pub fn images_asked(&self) -> ImagesAsked {
+        let mut decrypted: Vec<String> = self.sealed.iter().cloned().collect();
+        decrypted.sort();
+        ImagesAsked {
+            decrypted,
+            target: self.target(),
+            senders: self.image_senders(),
+            messages: self.messages.iter().map(|m| m.id.clone()).collect(),
+        }
+    }
+
+    /// Whether the answer to `asked` still applies to this thread.
+    pub fn answers(&self, asked: &ImagesAsked) -> bool {
+        self.images_asked() == *asked
+    }
+
+    /// Whether trust in the senders is enough to load this thread's remote
+    /// pictures. Not once a message in it was decrypted: somebody who
+    /// altered it on its way can have put the words it held into a
+    /// picture's address, so the person says yes to that thread itself.
+    pub fn trust_loads_images(&self) -> bool {
+        self.sealed.is_empty()
     }
 
     /// Distinct sender addresses covered by a thread-wide image permission.
@@ -592,6 +690,13 @@ impl OpenThread {
         self.open_arrivals(&fresh);
         self.restrict_images(&fresh);
         self.messages = fresh;
+        // Read elsewhere meanwhile: a mark kept past that would undo a
+        // later Mark as Unread.
+        let messages = &self.messages;
+        self.unseen.get_mut().retain(|target| {
+            let named = |m: &&MessageMeta| target.message_id.as_ref().is_none_or(|id| &m.id == id);
+            messages.iter().filter(named).any(MessageMeta::is_unread)
+        });
         !same || was_allowed != self.images_allowed
     }
 
@@ -650,8 +755,9 @@ impl OpenThread {
         if let Some(Ok(original)) = self.bodies.get(&message_id) {
             body.provenance.take_outer_headers(&original.provenance);
         }
-        if read.sealed {
-            self.sealed.insert(message_id.clone());
+        // Pictures wait for the person again. See `trust_loads_images`.
+        if read.sealed && self.sealed.insert(message_id.clone()) {
+            self.images_allowed = false;
         }
         // The copy cleaned from what came before goes with it; the new
         // body says it is loading until its own copy is cleaned. So does a
@@ -759,10 +865,35 @@ impl OpenThread {
     }
 }
 
+/// A message with nothing set but its id, for tests of the code that reads
+/// an open thread.
+#[cfg(test)]
+pub(crate) fn test_meta(id: &str) -> MessageMeta {
+    MessageMeta {
+        account_id: 1,
+        id: id.to_string(),
+        thread_id: "t1".to_string(),
+        rfc822_msgid: None,
+        from: None,
+        to: Vec::new(),
+        cc: Vec::new(),
+        subject: String::new(),
+        date: 0,
+        snippet: String::new(),
+        size: 0,
+        has_attachments: false,
+        held: mailrs_domain::Memberships::read(),
+        roles: vec![],
+        list_unsubscribe: None,
+        one_click: false,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::{Answering, OpenThread};
-    use mailrs_domain::{Memberships, MessageBody, MessageMeta};
+    use mailrs_domain::{Memberships, MessageBody, MessageMeta, Target};
+    use std::cell::RefCell;
     use std::collections::{HashMap, HashSet};
 
     /// One message of a thread, read unless `unread`.
@@ -830,6 +961,7 @@ mod tests {
             marks: HashMap::new(),
             asked: HashSet::new(),
             flag_color: None,
+            unseen: RefCell::default(),
             translations: HashMap::new(),
             queued: None,
             loose: None,
@@ -842,6 +974,41 @@ mod tests {
             drawn: super::page::Drawn::default(),
             unsubscribe_offered: Default::default(),
         }
+    }
+
+    #[test]
+    fn a_held_read_mark_goes_once_the_mail_is_read_elsewhere() {
+        let mut open = thread(vec![message("m1", true), message("m2", true)]);
+        let (whole, one) = (
+            Target::thread(1, "t1"),
+            Target {
+                message_id: Some("m1".into()),
+                ..Target::thread(1, "t1")
+            },
+        );
+        open.unseen = RefCell::new(vec![whole.clone(), one]);
+        open.replace_messages(vec![message("m1", false), message("m2", true)]);
+        assert_eq!(*open.unseen.borrow(), [whole]);
+        open.replace_messages(vec![message("m1", false), message("m2", false)]);
+        assert!(open.unseen.borrow().is_empty());
+    }
+
+    #[test]
+    fn the_reply_target_is_the_newest_message_that_is_not_a_draft() {
+        use mailrs_domain::Role;
+
+        let mut draft = message("m3", false);
+        draft.roles = vec![Role::Drafts];
+        let messages = vec![message("m1", false), message("m2", false), draft];
+        assert_eq!(super::reply_target(&messages).map(|m| m.id.as_str()), Some("m2"));
+        // The thread answers with the same rule.
+        assert_eq!(
+            thread(messages.clone()).reply_target().map(|m| m.id.as_str()),
+            Some("m2")
+        );
+        // Nothing but a draft: nobody to answer.
+        assert!(super::reply_target(&messages[2..]).is_none());
+        assert!(super::reply_target(&[]).is_none());
     }
 
     #[test]
@@ -974,6 +1141,24 @@ mod tests {
         );
         assert_eq!(open.body_state(None), Some(super::BodyState::Loaded));
         assert!(open.answering(None, true).is_some());
+    }
+
+    #[test]
+    fn a_message_no_window_shows_is_forwarded_only_with_its_body() {
+        let stored = |body: Option<&mailrs_domain::MessageBody>, forward| {
+            Answering::stored(1, Vec::new(), message("m1", false), body, forward)
+        };
+        assert!(stored(None, true).is_none(), "only a preview line to send");
+        let reply = stored(None, false).expect("a reply quotes the preview");
+        assert_eq!(reply.text, message("m1", false).snippet);
+
+        let sealed = mailrs_domain::MessageBody {
+            text: Some("-----BEGIN PGP MESSAGE-----\nhQE".into()),
+            ..Default::default()
+        };
+        let reply = stored(Some(&sealed), false).unwrap();
+        assert!(reply.secret, "the answer starts encrypted");
+        assert_eq!(reply.text, "", "ciphertext is not quoted");
     }
 
     #[test]
@@ -1212,6 +1397,24 @@ mod tests {
     }
 
     #[test]
+    fn an_answer_about_pictures_holds_only_for_what_it_was_asked_about() {
+        let ann = sent_by("m1", "Ann@Example.com");
+        let open = thread(vec![ann.clone()]);
+        let asked = open.images_asked();
+        assert_eq!(asked.senders, ["ann@example.com"]);
+        assert!(open.answers(&asked));
+        // A new participant.
+        let joined = thread(vec![ann.clone(), sent_by("m2", "bob@example.com")]);
+        assert!(!joined.answers(&asked));
+        // One more message from the same sender is a new question too.
+        assert!(!thread(vec![ann, sent_by("m3", "ann@example.com")]).answers(&asked));
+        // Another thread.
+        let mut other = thread(vec![sent_by("m1", "ann@example.com")]);
+        other.thread_id = "elsewhere".into();
+        assert!(!other.answers(&asked));
+    }
+
+    #[test]
     fn a_changed_sender_revokes_images_even_when_message_ids_stay() {
         let mut open = thread(vec![sent_by("m1", "ann@example.com")]);
         open.images_allowed = true;
@@ -1235,6 +1438,26 @@ mod tests {
         open.images_allowed = true;
         open.take_messages(&[message("m1", false), message("m2", false)]);
         assert!(!open.images_allowed);
+    }
+
+    #[test]
+    fn an_opened_message_waits_to_be_asked_for_its_pictures() {
+        let mut open = thread(vec![sent_by("m1", "ann@example.com")]);
+        open.images_allowed = true;
+        open.images_always_allowed = true;
+        let asked = open.images_asked();
+        // A signature alone hides nothing.
+        open.take_engine_answer("m1".into(), engine_read("Signed.", false));
+        assert!(open.images_allowed && open.trust_loads_images());
+        assert!(open.answers(&asked));
+        open.take_engine_answer("m1".into(), engine_read("The key.", true));
+        assert!(!open.images_allowed && !open.trust_loads_images());
+        // A question put before the message was opened is not answered now.
+        assert!(!open.answers(&asked));
+        // Pressing Load Images holds when the engine answers once more.
+        open.images_allowed = true;
+        open.take_engine_answer("m1".into(), engine_read("The key.", true));
+        assert!(open.images_allowed);
     }
 
     #[test]

@@ -8,7 +8,8 @@ use adw::prelude::*;
 use gtk::{gio, glib};
 
 use crate::app::App;
-use mailrs_client::assistant::sources::skills::{self, Skill, sandbox};
+use mailrs_client::assistant::sources::skills::{self, Skill};
+use mailrs_client::preferences::ai::skills as group_of;
 use mailrs_client::settings::Change;
 use mailrs_domain::translate::{fill, fill_plural, gettext};
 
@@ -51,7 +52,7 @@ pub fn group(app: &Rc<App>) -> adw::PreferencesGroup {
         let Ok((found, unrunnable)) = gio::spawn_blocking(|| {
             let found = skills::discover(&skills::roots());
             let unrunnable = match found.iter().any(|skill| skill.has_scripts) {
-                true => sandbox::check().err(),
+                true => group_of::scripts_blocked(),
                 false => None,
             };
             (found, unrunnable)
@@ -193,18 +194,10 @@ fn skill_row(app: &Rc<App>, skill: &Skill) -> gtk::Widget {
 /// Creates Penguin Mail's skills folder when it is missing, readable by
 /// this user alone like the rest of its folders, and shows it in Files.
 fn open_folder(button: &gtk::Button) {
-    let folder = skills::own_folder();
-    let mut builder = std::fs::DirBuilder::new();
-    builder.recursive(true);
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::DirBuilderExt;
-        builder.mode(0o700);
-    }
-    if let Err(err) = builder.create(&folder) {
-        tracing::warn!(folder = %folder.display(), error = %err, "could not make the skills folder");
-        return;
-    }
+    let folder = match group_of::open_folder() {
+        Ok(folder) => folder,
+        Err(_) => return,
+    };
     let window = button.root().and_downcast::<gtk::Window>();
     gtk::FileLauncher::new(Some(&gio::File::for_path(&folder))).launch(
         window.as_ref(),

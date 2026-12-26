@@ -77,7 +77,7 @@ fn row(
     let row = adw::ActionRow::builder()
         .use_markup(false)
         .title(&template.name)
-        .subtitle(summary(&template))
+        .subtitle(mailrs_client::templates::summary(&template))
         .build();
     let button = |icon: &str, tip: String, spoken: String| {
         let button = gtk::Button::builder()
@@ -120,20 +120,6 @@ fn row(
     row.add_suffix(&open);
     row.add_suffix(&delete);
     row
-}
-
-/// What the row says under the name: the subject, or the first line of the
-/// body when the template leaves the subject alone.
-fn summary(template: &Template) -> String {
-    let subject = template.subject.trim();
-    if !subject.is_empty() {
-        return subject.to_string();
-    }
-    template
-        .markdown
-        .lines()
-        .find(|line| !line.trim().is_empty())
-        .map_or_else(|| gettext("Empty"), |line| line.trim().to_string())
 }
 
 /// Asks before deleting, since nothing here brings a template back.
@@ -285,18 +271,21 @@ fn edit(
     );
     save.connect_clicked(move |_| {
         let buffer = view.buffer();
-        let written = Template {
-            id: template.id,
-            name: name.text().trim().to_string(),
-            subject: subject.text().trim().to_string(),
-            markdown: buffer
-                .text(&buffer.start_iter(), &buffer.end_iter(), false)
-                .to_string(),
+        let text = buffer
+            .text(&buffer.start_iter(), &buffer.end_iter(), false)
+            .to_string();
+        let written = match mailrs_client::templates::checked(
+            Some(template.id),
+            &name.text(),
+            &subject.text(),
+            &text,
+        ) {
+            Ok(written) => written,
+            Err(line) => {
+                toasts.add_toast(crate::ui::toast(&line));
+                return;
+            }
         };
-        if written.name.is_empty() {
-            toasts.add_toast(crate::ui::toast(&gettext("Give the template a name")));
-            return;
-        }
         let (this, group, rows, closer, toasts) = (
             Rc::clone(&this),
             group.clone(),

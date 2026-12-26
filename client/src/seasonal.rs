@@ -1,6 +1,7 @@
 //! Seasonal touches: which holiday dresses the window today, and the
-//! words each one uses. The art and the motion live in the app; this is
-//! the calendar and the preferences, with nothing in it that needs GTK.
+//! words each one uses. This file is the calendar and the preferences;
+//! [`look`] has the words, the accents and the Settings rows, [`art`] the
+//! pictures and [`anim`] and [`play`] the motion. The front ends draw.
 //!
 //! Dates are local calendar dates. Easter is Western Easter, worked out
 //! with the Meeus/Jones/Butcher computus. Lunar New Year comes from a
@@ -11,6 +12,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use chrono::{Datelike, Duration, NaiveDate};
 use mailrs_domain::translate::{fill, gettext};
 use serde::{Deserialize, Serialize};
+
+pub mod anim;
+pub mod art;
+pub mod look;
+pub mod play;
 
 /// The six holidays, in the order Preferences lists them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]

@@ -163,7 +163,7 @@ pub fn head(conversation: &Head, theme: &Theme) -> String {
     };
     let _ = write!(
         html,
-        "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'none'; \
+        "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'none'; form-action 'none'; \
          style-src 'unsafe-inline'{remote}; img-src data: mailrs-cid:{remote}; font-src data:{remote}\">"
     );
     let _ = write!(html, "<style>{}</style></head><body>", page_css(theme));
@@ -823,6 +823,18 @@ fn fold_history(html: &mut String, history: &str) {
 /// Plain text as HTML: quoted lines become nested blockquotes, a `-- `
 /// line starts a dimmed signature, and web addresses become links.
 pub fn render_text(text: &str) -> String {
+    render_text_in(text, 0)
+}
+
+/// How many quotes and signatures may sit inside each other before the
+/// rest shows as it is written. Each is a call inside a call, so a line of
+/// ten thousand `>` would overflow the stack and end the app.
+const MAX_QUOTES: usize = 50;
+
+fn render_text_in(text: &str, depth: usize) -> String {
+    if depth > MAX_QUOTES {
+        return escape(text);
+    }
     let mut out = String::new();
     let mut quote: Vec<&str> = Vec::new();
     let mut lines = text.lines().peekable();
@@ -831,32 +843,32 @@ pub fn render_text(text: &str) -> String {
             quote.push(rest.strip_prefix(' ').unwrap_or(rest));
             continue;
         }
-        flush_quote(&mut out, &mut quote);
+        flush_quote(&mut out, &mut quote, depth);
         if line == "-- " || line == "--" {
             let rest: Vec<&str> = lines.by_ref().collect();
             let _ = write!(
                 out,
                 "<div class=\"signature\">-- \n{}</div>",
-                render_text(&rest.join("\n"))
+                render_text_in(&rest.join("\n"), depth + 1)
             );
             break;
         }
         out.push_str(&linkify(line));
         out.push('\n');
     }
-    flush_quote(&mut out, &mut quote);
+    flush_quote(&mut out, &mut quote, depth);
     while out.ends_with('\n') {
         out.pop();
     }
     out
 }
 
-fn flush_quote(out: &mut String, quote: &mut Vec<&str>) {
+fn flush_quote(out: &mut String, quote: &mut Vec<&str>, depth: usize) {
     if !quote.is_empty() {
         let _ = write!(
             out,
             "<blockquote class=\"quote\">{}</blockquote>",
-            render_text(&quote.join("\n"))
+            render_text_in(&quote.join("\n"), depth + 1)
         );
         quote.clear();
     }
@@ -1306,6 +1318,14 @@ d='M8 2 9.3 6.7 14 8 9.3 9.3 8 14 6.7 9.3 2 8 6.7 6.7Z'/></svg>";
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn quotes_and_signatures_without_end_do_not_overflow_the_stack() {
+        let deep = super::render_text(&format!("hi\n{} <b>x", ">".repeat(100_000)));
+        assert!(deep.ends_with("</blockquote>") && deep.contains("&lt;b&gt;x"));
+        let signed = super::render_text(&"-- \n".repeat(100_000));
+        assert!(signed.starts_with("<div class=\"signature\">"));
+    }
+
     /// GDK wrote these before the page did; `app` checks the two against
     /// each other over many more.
     #[test]
@@ -2556,7 +2576,8 @@ mod tests {
             &theme(),
         );
         assert!(
-            blocked.contains("img-src data: mailrs-cid:;") && blocked.contains("script-src 'none'"),
+            blocked.contains("img-src data: mailrs-cid:;")
+                && blocked.contains("script-src 'none'; form-action 'none'"),
             "{blocked}"
         );
         let allowed = render(

@@ -243,7 +243,7 @@ if [ -n "$installer" ]; then
     # curl with an unpopulated CA bundle cannot verify the download.
     curl=/c/Windows/System32/curl.exe
     [ -x "$curl" ] || curl=curl
-    "$curl" -fsSL -o "$webview2" "https://go.microsoft.com/fwlink/p/?LinkId=2124703" || webview2=
+    "$curl" -fsSL --retry 5 --retry-max-time 120 -o "$webview2" "https://go.microsoft.com/fwlink/p/?LinkId=2124703" || webview2=
     keep=$out/penguin-mail
     rm -rf "$keep"
     cp -r "$stage" "$keep"

@@ -2,16 +2,15 @@
 //! next event at the foot of the mail sidebar, read through the calendar
 //! run's rule ([`NextCard`]), and the click that opens it in the calendar.
 
-use std::collections::HashMap;
 use std::rc::{Rc, Weak};
 
 use adw::prelude::*;
 use gtk::glib;
 use mailrs_domain::EpochMillis;
-use mailrs_store::calendar::CalendarScope;
 use mailrs_sync::now_millis;
 
 use super::MainWindow;
+use crate::ui::calendar::core_calendar::CoreCalendar;
 use crate::ui::calendar::next::{self, NextUp};
 use crate::ui::calendar::run::{Answer, Card, CardRead, NextCard, Work};
 use mailrs_client::settings::Space;
@@ -29,24 +28,7 @@ impl Card for NextPort {
         let Some(win) = self.0.upgrade() else {
             return Box::pin(async { Err("the window closed".to_string()) });
         };
-        let (core, copy) = (Rc::clone(&win.core), win.core.calendar_copy());
-        Box::pin(async move {
-            core.call(async move {
-                let accounts = copy.every_account().await?;
-                let found = copy
-                    .occurrences(&accounts, from, to, CalendarScope::Shown)
-                    .await?;
-                let mut colours = HashMap::new();
-                for listed in copy.listed(&accounts).await? {
-                    for calendar in listed.calendars {
-                        colours.insert((listed.account_id, calendar.id), calendar.color);
-                    }
-                }
-                Ok::<_, mailrs_sync::SyncError>((found, colours))
-            })
-            .await
-            .map_err(|err| err.to_string())
-        })
+        CoreCalendar(Rc::clone(&win.core)).next_read(from, to)
     }
 
     fn show(&self, next: Option<(NextUp, String)>) {

@@ -50,6 +50,10 @@ lints the Linux build from macOS. Neither runs Linux's tests.
   a thread that never ends: WebKit takes that thread as its main thread,
   and when it ended WebKit sometimes deadlocked tearing down its run
   loop, which hung the whole suite.
+- **`ffi`'s demo tests share one binary.** Each binary links the whole
+  dependency tree again. Put a new file in `ffi/tests/demo/` and add its
+  `mod` line to `main.rs`. `ffi/tests/words.rs` stays apart, since it
+  binds a language for the whole process.
 - **Picture decoding.** GDK decodes PNG, JPEG and TIFF in this process;
   every other format, and every gdk-pixbuf load or save, goes to
   glycin's sandboxed loader. Go through `app/src/ui/texture.rs` rather

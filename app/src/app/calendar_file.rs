@@ -9,6 +9,7 @@ use gtk::glib::object::ObjectExt;
 use gtk::prelude::{GtkWindowExt, WidgetExt};
 
 use super::App;
+use mailrs_client::calendar_file::{Reopen, Stamp, reopen};
 
 impl App {
     /// Opens `path` in a window of its own, counted among the windows that
@@ -17,22 +18,23 @@ impl App {
     /// fresh window, since the mail window's Add rewrites files by title.
     pub(super) fn open_calendar_file(self: &Rc<Self>, path: &Path) {
         let path = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
-        let stamp = std::fs::metadata(&path)
-            .ok()
-            .map(|meta| (meta.modified().ok(), meta.len()));
+        let stamp = Stamp::of(&path);
         let held = self
             .calendar_files
             .borrow()
             .iter()
             .find(|(shown, ..)| *shown == path)
-            .and_then(|(_, loaded, window)| Some((*loaded == stamp, window.upgrade()?)));
-        match held {
-            Some((true, window)) => {
+            .and_then(|(_, loaded, window)| Some((*loaded, window.upgrade()?)));
+        match (
+            reopen(held.as_ref().map(|(loaded, _)| *loaded), stamp),
+            held,
+        ) {
+            (Reopen::Raise, Some((_, window))) => {
                 window.present();
                 return;
             }
-            Some((false, window)) => window.close(),
-            None => {}
+            (Reopen::Replace, Some((_, window))) => window.close(),
+            _ => {}
         }
         let path = path.as_path();
         crate::ensure_gtk();

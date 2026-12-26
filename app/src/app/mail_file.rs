@@ -46,7 +46,7 @@ impl App {
         let (this, hold) = (Rc::clone(self), self.gio.hold());
         glib::spawn_future_local(async move {
             let reading = path.clone();
-            let read = gio::spawn_blocking(move || eml_file::read_message(&reading)).await;
+            let read = gio::spawn_blocking(move || mailrs_client::mail_file::read_message(&reading)).await;
             match read {
                 Ok(Ok(raw)) => {
                     // An open main window is left as it is; one is made

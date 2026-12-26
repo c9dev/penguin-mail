@@ -399,6 +399,13 @@ impl<C: Connect> Pop3Client<C> {
                 return Err(Pop3Error::Unsupported("STLS"));
             }
             session.command("STLS\r\n").await?;
+            // Bytes before the handshake travel in the clear, where anyone
+            // on the path could have put them; a server sends none.
+            if !session.reader.buffer().is_empty() {
+                return Err(Pop3Error::Protocol(
+                    "the server sent data before TLS started".into(),
+                ));
+            }
             let stream = self.connect.upgrade(session.reader.into_inner()).await?;
             session = Session::new(stream);
             // RFC 2449 section 6.1: what the server offers can change after STLS.
@@ -656,6 +663,22 @@ mod tests {
             server.await.unwrap(),
             ["CAPA", "STLS", "CAPA", "USER me", "PASS pw"]
         );
+    }
+
+    #[tokio::test]
+    async fn words_sent_before_the_handshake_end_the_connection() {
+        let (client, server) = scripted(
+            true,
+            vec![
+                ("CAPA", "+OK\r\nSTLS\r\nUIDL\r\nUSER\r\n.\r\n"),
+                ("STLS", "+OK begin TLS\r\n+OK\r\nUIDL\r\nUSER\r\n.\r\n"),
+            ],
+        );
+        assert!(matches!(
+            client.connect().await,
+            Err(Pop3Error::Protocol(_))
+        ));
+        assert_eq!(server.await.unwrap(), ["CAPA", "STLS"]);
     }
 
     #[tokio::test]

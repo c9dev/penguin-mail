@@ -309,6 +309,20 @@ const SEASONS: [&str; 6] = [
     "halloween",
 ];
 
+/// The Mac app takes the accents from `client`, so a color changed in one
+/// place has to change in both.
+#[test]
+fn the_seasons_in_the_stylesheet_are_the_ones_client_names() {
+    for holiday in mailrs_client::seasonal::Holiday::ALL {
+        let accent = holiday.accent();
+        let css = |dark, name| season_value(holiday.key(), dark, name);
+        assert_eq!(css(false, "--accent-bg-color").as_deref(), Some(accent.accent));
+        assert_eq!(css(false, "--accent-fill").as_deref(), Some(accent.fill));
+        assert_eq!(css(false, "--accent-color").as_deref(), Some(accent.text));
+        assert_eq!(css(true, "--accent-color").as_deref(), Some(accent.dark_text));
+    }
+}
+
 #[test]
 fn every_seasons_fill_holds_white_text() {
     for season in SEASONS {

@@ -11,6 +11,7 @@ use mailrs_domain::{AccountId, Category};
 use serde::{Deserialize, Serialize};
 
 mod accounts;
+pub mod carry;
 mod change;
 mod file;
 pub mod mcp;
@@ -19,7 +20,7 @@ mod sidebar;
 mod signatures;
 
 pub use accounts::{AccountChoice, AccountDefaults, AccountUse, accounts_for, preferred_calendar};
-pub use change::{AiChange, Change, Effect, Effects, Setting};
+pub use change::{AddressBooks, AiChange, Change, Effect, Effects, Setting};
 pub use file::{Opened, Saver};
 pub use sidebar::reorder_siblings;
 pub use sidebar::{FavoriteMailbox, SidebarLayout};
@@ -112,6 +113,8 @@ pub struct Settings {
     pub notification_preview_length: NotificationPreviewLength,
     /// What the top bar's tray icon shows, if the desktop has one.
     pub top_bar_icon: TopBarIcon,
+    /// Whether the Mac app shows its icon in the menu bar.
+    pub menu_bar_icon: bool,
     /// Holiday dress for the sidebar's penguin, the empty panes and the icon.
     pub seasonal: crate::seasonal::Seasonal,
     /// The general default account; each task can follow it or keep its context.
@@ -710,6 +713,7 @@ impl Default for Settings {
             notification_bold_subject: false,
             notification_preview_length: NotificationPreviewLength::Medium,
             top_bar_icon: TopBarIcon::default(),
+            menu_bar_icon: false,
             seasonal: crate::seasonal::Seasonal::default(),
             never_translate: Vec::new(),
             default_account: None,
@@ -1361,6 +1365,16 @@ impl Settings {
         file::write_atomic(path, &text)
     }
 
+    /// Where a core whose demo folder is `demo_folder` keeps its settings.
+    /// The demo keeps its own, in that folder, so it never changes the
+    /// person's preferences, unless `$MAILRS_SETTINGS` names a file.
+    pub fn path_for(demo_folder: Option<&Path>) -> PathBuf {
+        match demo_folder.filter(|_| std::env::var_os("MAILRS_SETTINGS").is_none()) {
+            Some(folder) => folder.join("settings.toml"),
+            None => Settings::default_path(),
+        }
+    }
+
     /// `$MAILRS_SETTINGS`, else next to `config.toml`.
     pub fn default_path() -> PathBuf {
         if let Some(path) = std::env::var_os("MAILRS_SETTINGS") {
@@ -1740,6 +1754,7 @@ mod tests {
         let settings = Settings::load(Path::new("/nonexistent/settings.toml"));
         assert_eq!(settings, Settings::default());
         assert!(settings.threading);
+        assert_eq!(settings.mark_read, MarkRead::Immediately);
     }
 
     #[test]
@@ -2302,5 +2317,23 @@ mod tests {
         settings.set_signature("a@example.com", "Ann");
         settings.set_signature("a@example.com", "   ");
         assert!(settings.signatures.is_empty());
+    }
+
+    #[test]
+    fn a_demo_keeps_its_preferences_in_its_own_folder() {
+        // A demo's preferences must never be the person's own file.
+        if std::env::var_os("MAILRS_SETTINGS").is_some() {
+            return;
+        }
+        let folder = tempfile::tempdir().unwrap();
+        let path = Settings::path_for(Some(folder.path()));
+        assert_eq!(path, folder.path().join("settings.toml"));
+        assert_ne!(path, Settings::default_path());
+        let settings = Settings {
+            software_rendering: true,
+            ..Settings::default()
+        };
+        settings.save(&path).unwrap();
+        assert!(Settings::open(&path).settings.software_rendering);
     }
 }

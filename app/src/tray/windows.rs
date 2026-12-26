@@ -11,7 +11,6 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 
 use gtk::glib;
-use mailrs_domain::translate::{fill, gettext};
 use tray_icon::menu::{Menu, MenuEvent, MenuId, MenuItem, PredefinedMenuItem};
 use tray_icon::{Icon, MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 
@@ -175,10 +174,7 @@ fn redraw(screen: &OnScreen, tray: &MailTray) {
     if let Err(err) = icon.set_icon(Some(glyph.clone())) {
         tracing::warn!(error = %err, "the tray glyph did not change");
     }
-    let tip = fill(
-        &gettext("Penguin Mail: {summary}"),
-        &[("summary", &tray.summary())],
-    );
+    let tip = mailrs_client::tray_menu::title(tray.unread);
     // A NOTIFYICONDATA tip holds 127 characters.
     let tip: String = tip.chars().take(124).collect();
     if let Err(err) = icon.set_tooltip(Some(tip)) {
@@ -224,6 +220,7 @@ fn command_key(command: &TrayCommand) -> String {
         TrayCommand::Toggle => "toggle".into(),
         TrayCommand::Open => "open".into(),
         TrayCommand::OpenInbox(id) => format!("inbox-{id}"),
+        TrayCommand::ShowEvent => "event".into(),
         TrayCommand::Compose => "compose".into(),
         TrayCommand::Check => "check".into(),
         TrayCommand::CheckForUpdates => "check-updates".into(),

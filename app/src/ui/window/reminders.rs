@@ -5,9 +5,9 @@ use std::rc::Rc;
 use gtk::glib;
 
 use super::MainWindow;
-use super::press::Press;
 use crate::ui::conversation::ConversationView;
 use mailrs_client::format::future_date;
+use mailrs_client::press::Press;
 use mailrs_domain::translate::gettext;
 
 impl MainWindow {

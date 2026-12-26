@@ -7,15 +7,70 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+
+### Improved
+
+- The list of folders or labels in a rule, and in Run Rule Now, has a search. It finds words anywhere in a name, and Enter takes the first match. The calendar's list of time zones searches the same way, so "lisbon" finds Europe/Lisbon.
+- Choosing Other under AI Language starts with an empty name instead of the language you had.
+- On a Mac, the AI skills list says that scripts cannot run there, instead of asking you to install a Linux package.
+
+### Fixed
+
+- Folders in the sidebar have the same height as the other rows again. Each was 10 pixels taller, with or without subfolders.
+- Typing in the Move to or Labels menu and pressing Enter at once takes the folder or label you typed. The menu took the one at the top of the list if Enter came before it had caught up, so mail could end up in the wrong folder.
+- On Windows, a right-click on selected words in a message opens a menu with Copy. Nothing opened before.
+- A reply that arrives in an open conversation while you are in another app or window stays unread until you come back to it, and its notification stays up. It could be marked as read before you saw it.
+- Deleting or typing over a selection that runs from one item of a numbered list into the next no longer freezes the app, which lost the words you had not saved. In any list it no longer leaves a bullet or number in the middle of a line, and Undo brings everything back.
+- Words pasted or typed between two bullets or numbers of a list are part of the message you send. They showed on screen but were left out of it.
+- On a Mac, Command+Delete in the message you are writing deletes to the start of the line. It did nothing before.
+- Ctrl+Backspace at the start of a list item takes the item out of the list, as Backspace does. It deleted a word of the item above. On a Mac, Control+H does the same, and no longer leaves a bullet or number in the middle of a line.
+- When a newsletter's page needs you to finish leaving the list, Open Page opens the page Penguin Mail loaded. The page could name another address before.
+- A message no longer fails to open with "The server asked Penguin Mail to wait" when the server only asks for a second or two. Penguin Mail waits and asks again.
+- Add to Calendar for a file with several events adds all of them on an Outlook account, not only the first.
+- On a Mac, denying Penguin Mail a keychain item asks you to sign in again instead of retrying every few minutes.
+- On a Mac, signing and encryption find gpg from Homebrew, MacPorts or GPG Suite when Penguin Mail was opened from the Finder.
+- The calendar's list of days goes on when you scroll to its end while the calendar is syncing, instead of now and then stopping there or skipping a month.
+- The dates of the seasonal holidays in Preferences are written in the language Penguin Mail runs in.
+- Checking for updates yourself always answers, even when the daily check is already under way.
+- Stop ends what the assistant was doing at once. It no longer asks a question after that, or labels part of the mail.
+- Renaming an AI tool server keeps its access token when the keyring could not be read as the dialog opened.
+- Writing a message no longer fetches a picture from an address inside your own network, which a link that opens a message could ask for. Behind a proxy, a signature's web picture is left out while you write; it still goes out with the message.
+- Import from Gmail refuses a signature whose picture is a file on this computer, and says so.
+- A message you open or mark as read in Junk, Trash, a search or another list the server keeps shows as read at once.
+- After Undo, a booking card offers Remove from Calendar only when its events are back on the calendar.
+- On a Mac, a message action finds programs from Homebrew and MacPorts when Penguin Mail was opened from the Finder.
+- Deleting a contact takes the birthday off the calendar at once.
+- Forwarding a message with files from an account that is not connected opens the message and names the files it could not include, instead of doing nothing.
+- A Send Later message whose draft could not be opened still goes out at its hour.
+- Edit Draft brings the open message forward after it was saved, instead of opening a second window on the same draft.
+- Quitting waits for a message that is on its way, also when you log out during its Undo time, and a message that cannot be sent then is kept in Drafts.
+- A file attached under a hidden name, such as `.profile`, is saved as `_.profile`, so you see it in the folder and no program picks it up by itself.
+- The text a mail link on a web page puts in a new message is plain text. It could format the message, or load a picture from the web.
+- Leaving a mailing list with one click sends nothing to a device on your own network, whatever address the sender gives.
+- Remote images in a message that arrived encrypted wait until you press Load Images, also when images always load for other mail.
+- A Fastmail or other JMAP account no longer stops syncing after the computer wakes from sleep, which left its messages on “Loading…”.
+- Mail syncs again soon after the computer wakes from sleep, instead of staying stuck on a connection the server dropped.
+
+## 1.1.4 (2026-12-24)
+
+### New
+
 - Let a message action run by itself on new mail, for every account or one, such as a script or an AI agent that labels and flags each message as it arrives. Turn on New Mail in the action's dialog in Preferences, under Reading. It is off until you do, runs one program at a time, and never runs on mail an account already had.
 
 ### Fixed
 
+- This version closes security holes, listed first below. Please update soon.
+- A crafted message can no longer open a web page by itself or cover the app's own buttons.
+- A crafted invitation or plain text message no longer closes the app or stops the calendar from loading.
+- Sender logos are looked up for the sender's main domain only, so the lookup no longer tells a sender who read a message.
+- Sender checks are read more strictly, so a sender has less room to make a message look checked.
+- A small message can no longer grow into a page of hundreds of megabytes. Penguin Mail shows its text instead.
+- A message built from endless attributes or special characters no longer takes half a minute to open.
+- POP3 and Sieve connections stop when anything arrives before encryption starts, as IMAP and SMTP already did.
 - Drag the window by the top of Tasks and Contacts, as you can in Mail and Calendar. The window's buttons now stay in one place when you switch between the four.
 - The Add Task button above a message has room around its label.
 - In a narrow window, the buttons above a message no longer push the window's close button out of sight. The ones that do not fit move into the More menu.
-- A Fastmail or other JMAP account no longer stops syncing after the computer wakes from sleep, which left its messages on “Loading…”.
-- Mail syncs again soon after the computer wakes from sleep, instead of staying stuck on a connection the server dropped.
+- Changing or deleting a calendar event through the assistant, or through an AI tool connected to Penguin Mail, no longer closes the app.
 
 ## 1.1.3 (2026-12-23)
 

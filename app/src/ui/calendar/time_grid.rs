@@ -10,17 +10,18 @@ use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, VecDeque};
 
 use adw::prelude::*;
-use chrono::{Datelike, Days, NaiveDate, TimeZone};
+use chrono::{Datelike, NaiveDate, TimeZone};
 use chrono_tz::Tz;
 use gtk::subclass::prelude::*;
 use gtk::{gdk, glib, graphene, gsk};
 use mailrs_domain::calendar::{Calendar, Occurrence};
-use mailrs_domain::translate::{fill, fill_plural, gettext};
+use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{AccountId, EpochMillis};
 
 use super::block::{self, EventBlock, EventKey};
 use super::drag::{self, Grab, Handle};
 use super::range::{Range, ViewKind};
+use mailrs_client::calendar::grid;
 use mailrs_client::calendar_layout as layout;
 
 /// A drag of a card, or across empty time, in progress: the card being
@@ -84,26 +85,18 @@ pub struct Nudging {
 /// `AllDayStrip` so the day columns of both widgets line up. The values
 /// here are the approved mockup's (`calendar-mockup/mockups.py`).
 pub const GUTTER: f32 = 60.0;
-/// Height of one hour's row: 08:00 to 20:00 fill a 900-pixel window.
-pub const HOUR: f32 = 62.0;
+pub use mailrs_client::calendar::grid::{
+    ALL_DAY_CARD, CARD_INSET, HOUR, MIN_HEIGHT, hour_text, more_label, now_column, strip_columns,
+};
 /// How far one all-day lane sits below the one above it.
 pub const ALL_DAY_ROW: f32 = 28.0;
-/// Height of an all-day card, and the space above the first lane and
-/// below the last. The mockup puts a card 5 px under the rule above it,
-/// which is 4 px into the strip under that 1 px rule, and 34 px from rule
-/// to rule, which leaves 5 px below.
-const ALL_DAY_CARD: f32 = 24.0;
+/// The space above the first all-day lane and below the last. The mockup
+/// puts a card 5 px under the rule above it, which is 4 px into the strip
+/// under that 1 px rule, and 34 px from rule to rule, which leaves 5 px
+/// below.
 const ALL_DAY_PAD: f32 = 4.0;
 const ALL_DAY_PAD_BELOW: f32 = 5.0;
-/// Space a card keeps from the hour lines and from its neighbours; also
-/// the gap between two cards sharing a lane split.
-const CARD_INSET: f32 = 3.0;
 const LANE_GAP: f32 = 3.0;
-/// The shortest a timed event's card ever draws, however briefly the
-/// event itself runs, so a five-minute meeting still keeps its title
-/// readable: the same height stage 2 gave an all-day card
-/// ([`ALL_DAY_CARD`]), which the mockup already treats as legible.
-const MIN_HEIGHT: f32 = ALL_DAY_CARD;
 
 /// Where one card sits in pixels, from `column`'s share of `width`
 /// (`GUTTER` plus `columns` equal shares), split into `lanes` at `lane`,
@@ -133,34 +126,6 @@ pub fn rect(
     (x, y, lane_width, height)
 }
 
-/// The milliseconds [`MIN_HEIGHT`] pixels are at `hour_px` pixels an
-/// hour, with `card_inset` trimmed off each card: how long an event
-/// must run before its card is tall enough to draw at its own length
-/// rather than the minimum. Two events shorter than this, close enough
-/// together, would draw over each other once both stretch to the
-/// minimum; [`stretch_for_lanes`] uses it to give them separate lanes
-/// instead.
-fn min_duration(min_height: f32, card_inset: f32, hour_px: f32) -> EpochMillis {
-    let hours = f64::from((min_height + card_inset) / hour_px);
-    (hours * 3_600_000.0).round() as EpochMillis
-}
-
-/// `spans`, each stretched to run at least `min` from its own start:
-/// not what the cards draw (their real length still decides that; see
-/// [`rect`]'s own floor), but what lane assignment reasons about, so two
-/// short events close enough together that their minimum-height cards
-/// would touch take separate lanes rather than sharing one and drawing
-/// on top of each other.
-fn stretch_for_lanes(
-    spans: &[(EpochMillis, EpochMillis)],
-    min: EpochMillis,
-) -> Vec<(EpochMillis, EpochMillis)> {
-    spans
-        .iter()
-        .map(|&(start, end)| (start, end.max(start + min)))
-        .collect()
-}
-
 /// Where one all-day card sits: `start_day` to `end_day` (exclusive) of
 /// `days` equal shares of `width`, stacked at `lane` when more than one
 /// event covers the same day.
@@ -177,36 +142,6 @@ fn all_day_rect(
     let width = span * column_width - 2.0 * CARD_INSET;
     let y = ALL_DAY_PAD + lane as f32 * ALL_DAY_ROW;
     (x, y, width, ALL_DAY_CARD)
-}
-
-/// How many lines of title fit in a block running from `top` to `bottom`
-/// hours: its height less the padding, the title's top margin and the
-/// time line, in lines of the 12.5 px title.
-fn title_lines(top: f64, bottom: f64) -> i32 {
-    const ABOVE_AND_BELOW: f32 = 6.0 + 3.0 + 15.0;
-    const TITLE_LINE: f32 = 16.0;
-    let height = (bottom - top) as f32 * HOUR - CARD_INSET;
-    (((height - ABOVE_AND_BELOW) / TITLE_LINE).floor() as i32).max(1)
-}
-
-/// The tallest a short card in a shared column grows, in pixels: room for
-/// two lines of its title and no time, which such a narrow lane has no
-/// room for beside it.
-const TWO_LINE_CARD: f32 = 42.0;
-
-/// How far down, in hours, a card from `top` to `bottom` may run: a card
-/// sharing its column with others (`lanes` above one) may run on to
-/// [`TWO_LINE_CARD`] so a title too wide for its lane can take a second
-/// line, though never past `next`, the start of the next card in its
-/// lane. The card takes that extra only when its title needs it (see
-/// `size_allocate`).
-fn reach(top: f64, bottom: f64, lanes: usize, next: Option<f64>) -> f64 {
-    if lanes <= 1 {
-        return bottom;
-    }
-    let two_lines = top + f64::from(TWO_LINE_CARD + CARD_INSET) / f64::from(HOUR);
-    next.map_or(two_lines, |next| two_lines.min(next))
-        .max(bottom)
 }
 
 /// Whether the label of `hour` shows while the grid is scrolled to `top`
@@ -234,95 +169,6 @@ fn scroll_for_hour(hour: f64) -> f64 {
 fn all_day_height(rows: usize) -> f32 {
     let rows = rows.max(1) as f32;
     ALL_DAY_PAD + ALL_DAY_CARD + ALL_DAY_PAD_BELOW + (rows - 1.0) * ALL_DAY_ROW
-}
-
-/// `days`' first and last index an all-day occurrence covers, clipped to
-/// the days on screen; `None` when it falls entirely outside them.
-/// `event.end` is UTC midnight after the last day, so the last day shown
-/// is the one before it; both come from the event's own UTC date, never
-/// converted to local time, which would move them a day west of UTC.
-fn all_day_span(o: &Occurrence, days: &[NaiveDate]) -> Option<(usize, usize)> {
-    strip_columns(o.start, o.end, o.event.all_day, days)
-}
-
-/// [`all_day_span`] for a span from `start` to `end`: UTC dates for an
-/// all-day one, local dates for a timed one that covers whole days.
-fn strip_columns(
-    start: EpochMillis,
-    end: EpochMillis,
-    all_day: bool,
-    days: &[NaiveDate],
-) -> Option<(usize, usize)> {
-    if all_day {
-        return all_day_columns(start, end, days);
-    }
-    let (first, last) = layout::whole_days(start, end, &chrono::Local)?;
-    date_columns(first, last, days)
-}
-
-/// Whether the strip draws `o` rather than the grid: an all-day event,
-/// or a timed entry that covers whole days (`layout::whole_days`).
-pub fn in_strip(o: &Occurrence) -> bool {
-    o.event.all_day || layout::whole_days(o.start, o.end, &chrono::Local).is_some()
-}
-
-/// [`all_day_span`] for an all-day span from `start` to `end`.
-fn all_day_columns(
-    start: EpochMillis,
-    end: EpochMillis,
-    days: &[NaiveDate],
-) -> Option<(usize, usize)> {
-    date_columns(
-        utc_date(start)?,
-        utc_date(end)?.checked_sub_days(Days::new(1))?,
-        days,
-    )
-}
-
-/// The columns from `start_date` through `end_date` among `days`, clipped
-/// to them.
-fn date_columns(
-    start_date: NaiveDate,
-    end_date: NaiveDate,
-    days: &[NaiveDate],
-) -> Option<(usize, usize)> {
-    let (&first, &last) = (days.first()?, days.last()?);
-    if end_date < first || start_date > last {
-        return None;
-    }
-    let clipped_start = start_date.max(first);
-    let clipped_end = end_date.min(last);
-    let start_day = (clipped_start - first).num_days() as usize;
-    let end_day = (clipped_end - first).num_days() as usize + 1;
-    Some((start_day, end_day))
-}
-
-/// Today's column among `days` and how many hours past its midnight
-/// `now` is, when today is one of them.
-fn now_column<Z: TimeZone>(now: EpochMillis, days: &[NaiveDate], zone: &Z) -> Option<(usize, f64)> {
-    // Today is the local date of now. The UTC date is a different day
-    // for part of every day anywhere east or west of UTC.
-    let today = chrono::DateTime::<chrono::Utc>::from_timestamp_millis(now)?
-        .with_timezone(zone)
-        .date_naive();
-    let column = days.iter().position(|&d| d == today)?;
-    let midnight = today.and_hms_opt(0, 0, 0)?;
-    Some((column, layout::wall_offset(now, midnight, zone)))
-}
-
-fn utc_date(at: EpochMillis) -> Option<NaiveDate> {
-    chrono::DateTime::<chrono::Utc>::from_timestamp_millis(at).map(|d| d.date_naive())
-}
-
-/// The words `fill_plural`'s "{count} more event(s)" pattern makes of
-/// `count`.
-fn more_label(count: usize) -> String {
-    fill_plural(
-        "{count} more event",
-        "{count} more events",
-        count,
-        &[("count", &count.to_string())],
-    )
 }
 
 /// A plain button for a "+N" overflow card. It carries its own name,
@@ -376,14 +222,6 @@ fn shade(text: &gtk::gdk::RGBA) -> gtk::gdk::RGBA {
     let mut wash = *text;
     wash.set_alpha(text.alpha() * 0.05);
     wash
-}
-
-/// "09:00" or "9:00 AM" at `hour`, in the clock
-/// [`mailrs_client::clock_format::current`] names.
-fn hour_text(hour: u32) -> String {
-    chrono::NaiveTime::from_hms_opt(hour, 0, 0)
-        .map(mailrs_client::clock_format::time_text)
-        .unwrap_or_default()
 }
 
 /// The calendar an occurrence's event names, as its own colour (the
@@ -995,101 +833,49 @@ impl TimeGrid {
             .iter()
             .map(|&day| Range::around(ViewKind::Day, day).span(zone))
             .collect();
-        imp.bounds.replace(bounds.clone());
-        let mut by_day: Vec<Vec<(usize, EpochMillis, EpochMillis)>> = vec![Vec::new(); days.len()];
-        for (index, o) in occurrences.iter().enumerate() {
-            if in_strip(o) {
-                continue;
-            }
-            for (column, start, end) in layout::clip_to_days(o.start, o.end, &bounds) {
-                by_day[column].push((index, start, end));
-            }
-        }
+        imp.bounds.replace(bounds);
 
         let mut children = Vec::new();
         let mut blocks = Vec::new();
-        for (column, (&day, pieces)) in days.iter().zip(by_day.iter()).enumerate() {
-            let Some(midnight) = day.and_hms_opt(0, 0, 0) else {
-                continue;
-            };
-            let spans: Vec<(EpochMillis, EpochMillis)> =
-                pieces.iter().map(|&(_, s, e)| (s, e)).collect();
-            let min = min_duration(MIN_HEIGHT, CARD_INSET, HOUR);
-            let (placed, more) = layout::lanes(&stretch_for_lanes(&spans, min));
-            // Where each lane's cards start, for how far a card above
-            // another may run on.
-            let starts: Vec<(usize, f64)> = placed
-                .iter()
-                .map(|p| {
-                    (
-                        p.lane,
-                        layout::wall_offset(pieces[p.index].1, midnight, zone),
-                    )
-                })
-                .chain(more.iter().map(|group| {
-                    (
-                        layout::MOST_LANES - 1,
-                        layout::wall_offset(group.from, midnight, zone),
-                    )
-                }))
-                .collect();
-
+        for (column, placed) in grid::place(days, occurrences, zone).into_iter().enumerate() {
             let mut in_day: Vec<(gtk::Widget, imp::Placement, f64)> = Vec::new();
-            for p in placed {
-                let (occ_index, start, end) = pieces[p.index];
-                let o = &occurrences[occ_index];
+            for card in &placed.cards {
+                let o = &occurrences[card.index];
                 let (colour, name) = calendar_of(o, calendars);
-                let compact = block::is_compact(start, end);
-                let top = layout::wall_offset(start, midnight, zone);
-                let bottom = layout::wall_offset(end, midnight, zone);
-                let named_day = (days.len() > 1).then_some(day);
                 let on_edit = edit_closure(self, o.clone());
                 let event_block =
-                    EventBlock::new(o, colour, name, compact, named_day, zone, on_edit);
-                let next = starts
-                    .iter()
-                    .filter(|&&(lane, start)| lane == p.lane && start > top)
-                    .map(|&(_, start)| start)
-                    .reduce(f64::min);
-                let reach = reach(top, bottom, p.lanes, next);
-                // A short card that may run on gets its second line.
-                let lines = match compact && reach > bottom {
-                    true => 2,
-                    false => title_lines(top, bottom),
-                };
-                event_block.set_title_lines(lines);
-                let card = event_block.widget;
-                connect_activated(self, &card, o.clone());
-                card.set_parent(self);
+                    EventBlock::new(o, colour, name, card.compact, card.named_day, zone, on_edit);
+                event_block.set_title_lines(card.lines);
+                let widget = event_block.widget;
+                connect_activated(self, &widget, o.clone());
+                widget.set_parent(self);
                 if imp.can_move.borrow().as_ref().is_some_and(|f| f(o)) {
-                    describe_draggable(&card, o);
+                    describe_draggable(&widget, o);
                 }
-                blocks.push((block::key_of(o), o.clone(), card.clone().upcast()));
+                blocks.push((block::key_of(o), o.clone(), widget.clone().upcast()));
                 in_day.push((
-                    card.upcast(),
+                    widget.upcast(),
                     imp::Placement::Card {
                         column,
                         columns: days.len(),
-                        lane: p.lane,
-                        lanes: p.lanes,
-                        top,
-                        bottom,
-                        reach,
+                        lane: card.lane,
+                        lanes: card.lanes,
+                        top: card.top,
+                        bottom: card.bottom,
+                        reach: card.reach,
                     },
-                    top,
+                    card.top,
                 ));
             }
-            for group in more {
+            for group in &placed.more {
                 let hidden: Vec<Occurrence> = group
                     .hidden
                     .iter()
-                    .map(|&i| occurrences[pieces[i].0].clone())
+                    .map(|&i| occurrences[i].clone())
                     .collect();
                 let button = more_button(hidden.len());
                 connect_more_clicked(self, &button, hidden);
                 button.set_parent(self);
-                let top = layout::wall_offset(group.from, midnight, zone);
-                let bottom = layout::wall_offset(group.to, midnight, zone);
                 in_day.push((
                     button.upcast(),
                     imp::Placement::Card {
@@ -1097,11 +883,11 @@ impl TimeGrid {
                         columns: days.len(),
                         lane: layout::MOST_LANES - 1,
                         lanes: layout::MOST_LANES,
-                        top,
-                        bottom,
-                        reach: bottom,
+                        top: group.top,
+                        bottom: group.bottom,
+                        reach: group.bottom,
                     },
-                    top,
+                    group.top,
                 ));
             }
             in_day.sort_by(|a, b| a.2.total_cmp(&b.2));
@@ -2507,6 +2293,7 @@ impl AllDayStrip {
                     landing.end,
                     landing.all_day,
                     &imp.dates.borrow(),
+                    &chrono::Local,
                 );
                 let shown = columns.map_or(placement, |(first, last)| (first, last, placement.2));
                 let moved = (landing.start, landing.end) != (o.start, o.end);
@@ -2568,53 +2355,33 @@ impl AllDayStrip {
             ghost.unparent();
         }
 
-        let mut spanning: Vec<(usize, usize, usize)> = Vec::new(); // (occurrence index, start day, end day)
-        for (index, o) in occurrences.iter().enumerate() {
-            if !in_strip(o) {
-                continue;
-            }
-            if let Some((start, end)) = all_day_span(o, days) {
-                spanning.push((index, start, end));
-            }
-        }
-        let spans: Vec<(EpochMillis, EpochMillis)> = spanning
-            .iter()
-            .map(|&(_, s, e)| (s as EpochMillis, e as EpochMillis))
-            .collect();
-        let (placed, more) = layout::lanes(&spans);
-
+        let laid = grid::strip(days, occurrences, &chrono::Local);
         let mut children = Vec::new();
         let mut blocks = Vec::new();
-        let mut rows = 0usize;
-        for p in placed {
-            let (occ_index, start, end) = spanning[p.index];
-            let o = &occurrences[occ_index];
+        for card in &laid.cards {
+            let o = &occurrences[card.index];
             let (colour, name) = calendar_of(o, calendars);
-            let named_day = (days.len() > 1).then(|| days[start]);
+            let named_day = (days.len() > 1).then(|| days[card.first]);
             let on_edit = edit_closure_strip(self, o.clone());
-            let card =
+            let widget =
                 EventBlock::new(o, colour, name, true, named_day, &chrono::Local, on_edit).widget;
-            connect_activated_strip(self, &card, o.clone());
-            card.set_parent(self);
-            blocks.push((block::key_of(o), o.clone(), card.clone().upcast()));
-            children.push((card.upcast(), (start, end, p.lane)));
-            rows = rows.max(p.lane + 1);
+            connect_activated_strip(self, &widget, o.clone());
+            widget.set_parent(self);
+            blocks.push((block::key_of(o), o.clone(), widget.clone().upcast()));
+            children.push((widget.upcast(), (card.first, card.end, card.lane)));
         }
-        for group in more {
+        for group in &laid.more {
             let hidden: Vec<Occurrence> = group
                 .hidden
                 .iter()
-                .map(|&i| occurrences[spanning[i].0].clone())
+                .map(|&i| occurrences[i].clone())
                 .collect();
-            let start = group.from as usize;
-            let end = group.to as usize;
-            let lane = layout::MOST_LANES - 1;
             let button = more_button(hidden.len());
             connect_more_clicked_strip(self, &button, hidden);
             button.set_parent(self);
-            children.push((button.upcast(), (start, end, lane)));
-            rows = rows.max(lane + 1);
+            children.push((button.upcast(), (group.first, group.end, group.lane)));
         }
+        let rows = laid.rows;
 
         imp.days.set(days.len());
         imp.rows.set(rows);
@@ -2781,6 +2548,20 @@ pub(crate) async fn check_clock() {
 mod tests {
     use super::*;
 
+    fn all_day_event(start: EpochMillis, end: EpochMillis) -> Occurrence {
+        Occurrence {
+            account_id: 1,
+            event: std::sync::Arc::new(mailrs_domain::calendar::Event {
+                all_day: true,
+                start,
+                end,
+                ..Default::default()
+            }),
+            start,
+            end,
+        }
+    }
+
     #[test]
     fn a_card_in_the_second_of_two_lanes_takes_the_right_half_of_its_column() {
         let r = rect(1, 7, 1, 2, 10.0, 11.5, 60.0 + 7.0 * 100.0);
@@ -2804,40 +2585,6 @@ mod tests {
     fn the_card_s_top_never_moves_to_make_room_for_the_minimum() {
         let (_, top, _, _) = rect(0, 1, 0, 1, 9.0, 9.0 + 5.0 / 60.0, 800.0);
         assert_eq!(top, 9.0 * HOUR + CARD_INSET / 2.0);
-    }
-
-    #[test]
-    fn min_duration_is_how_long_an_event_runs_before_its_card_clears_the_floor() {
-        let min = min_duration(24.0, 3.0, 62.0);
-        // 27 px at 62 px an hour is 26 minutes 8 seconds, rounded to the
-        // millisecond.
-        assert_eq!(min, 1_567_742);
-    }
-
-    #[test]
-    fn two_short_events_close_together_take_separate_lanes() {
-        // Two five-minute events ten minutes apart do not overlap in
-        // real time, but once both stretch to the minimum card height
-        // they would draw on top of each other in one lane.
-        let five_min = 5 * 60_000;
-        let ten_min = 10 * 60_000;
-        let spans = [(0, five_min), (ten_min, ten_min + five_min)];
-        let stretched = stretch_for_lanes(&spans, 20 * 60_000);
-        let (placed, _) = layout::lanes(&stretched);
-        assert_eq!(placed[0].lane, 0);
-        assert_eq!(placed[1].lane, 1);
-        assert_eq!(placed[0].lanes, 2);
-    }
-
-    #[test]
-    fn events_well_apart_share_a_lane_even_after_stretching() {
-        let five_min = 5 * 60_000;
-        let spans = [(0, five_min), (30 * 60_000, 30 * 60_000 + five_min)];
-        let stretched = stretch_for_lanes(&spans, 20 * 60_000);
-        let (placed, _) = layout::lanes(&stretched);
-        assert_eq!(placed[0].lane, 0);
-        assert_eq!(placed[1].lane, 0);
-        assert_eq!(placed[0].lanes, 1);
     }
 
     #[test]
@@ -2879,94 +2626,6 @@ mod tests {
         assert_eq!(block_at(&blocks, &key, 9_000), None);
     }
 
-    fn d(y: i32, m: u32, day: u32) -> NaiveDate {
-        NaiveDate::from_ymd_opt(y, m, day).unwrap()
-    }
-
-    fn all_day_event(start: EpochMillis, end: EpochMillis) -> Occurrence {
-        Occurrence {
-            account_id: 1,
-            event: std::sync::Arc::new(mailrs_domain::calendar::Event {
-                all_day: true,
-                start,
-                end,
-                ..Default::default()
-            }),
-            start,
-            end,
-        }
-    }
-
-    #[test]
-    fn a_one_day_event_spans_only_its_own_column() {
-        let days = [d(2026, 9, 21), d(2026, 9, 22), d(2026, 9, 23)];
-        let start = Range::around(ViewKind::Day, d(2026, 9, 22))
-            .span(&chrono::Utc)
-            .0;
-        let end = Range::around(ViewKind::Day, d(2026, 9, 22))
-            .span(&chrono::Utc)
-            .1;
-        let o = all_day_event(start, end);
-        assert_eq!(all_day_span(&o, &days), Some((1, 2)));
-    }
-
-    #[test]
-    fn a_two_day_event_spans_both_columns() {
-        let days = [d(2026, 9, 21), d(2026, 9, 22), d(2026, 9, 23)];
-        let start = Range::around(ViewKind::Day, d(2026, 9, 22))
-            .span(&chrono::Utc)
-            .0;
-        let end = Range::around(ViewKind::Day, d(2026, 9, 23))
-            .span(&chrono::Utc)
-            .1;
-        let o = all_day_event(start, end);
-        assert_eq!(all_day_span(&o, &days), Some((1, 3)));
-    }
-
-    #[test]
-    fn an_event_outside_the_days_shown_spans_none() {
-        let days = [d(2026, 9, 21), d(2026, 9, 22)];
-        let start = Range::around(ViewKind::Day, d(2026, 9, 30))
-            .span(&chrono::Utc)
-            .0;
-        let end = Range::around(ViewKind::Day, d(2026, 9, 30))
-            .span(&chrono::Utc)
-            .1;
-        let o = all_day_event(start, end);
-        assert_eq!(all_day_span(&o, &days), None);
-    }
-
-    #[test]
-    fn an_hour_label_reads_the_clock() {
-        mailrs_domain::translate::set_date_locale("en_US");
-        mailrs_client::locale_time::set_prefers_12_hour_for_test(false);
-        assert_eq!(hour_text(9), "09:00");
-    }
-
-    fn at<Z: TimeZone>(zone: &Z, y: i32, m: u32, day: u32, h: u32, min: u32) -> EpochMillis {
-        zone.with_ymd_and_hms(y, m, day, h, min, 0)
-            .single()
-            .unwrap()
-            .timestamp_millis()
-    }
-
-    #[test]
-    fn the_now_line_stays_in_today_s_column_before_utc_reaches_today() {
-        // 08:00 in Tokyo is 23:00 the day before in UTC.
-        let tokyo = chrono_tz::Asia::Tokyo;
-        let days = [d(2026, 9, 24), d(2026, 9, 25), d(2026, 9, 26)];
-        let now = at(&tokyo, 2026, 9, 25, 8, 0);
-        assert_eq!(now_column(now, &days, &tokyo), Some((1, 8.0)));
-    }
-
-    #[test]
-    fn the_now_line_in_lisbon_just_after_midnight_is_near_the_top() {
-        let lisbon = chrono_tz::Europe::Lisbon;
-        let days = [d(2026, 9, 24), d(2026, 9, 25)];
-        let now = at(&lisbon, 2026, 9, 25, 0, 30);
-        assert_eq!(now_column(now, &days, &lisbon), Some((1, 0.5)));
-    }
-
     fn card(column: usize) -> imp::Placement {
         imp::Placement::Card {
             column,
@@ -2986,45 +2645,6 @@ mod tests {
         assert_eq!(removed, vec!["old"]);
         let names: Vec<&str> = children.iter().map(|(name, _)| *name).collect();
         assert_eq!(names, vec!["new", "08:00"]);
-    }
-
-    #[test]
-    fn an_hour_long_block_has_room_for_two_lines_of_title() {
-        assert_eq!(title_lines(10.0, 11.0), 2);
-    }
-
-    #[test]
-    fn a_ninety_minute_block_lets_sprint_planning_wrap() {
-        assert!(title_lines(10.0, 11.5) >= 2);
-    }
-
-    #[test]
-    fn a_short_block_keeps_its_title_on_one_line() {
-        assert_eq!(title_lines(9.0, 9.75), 1);
-    }
-
-    /// Sprint planning at 13:10 and Call with Rita at 13:15, half an hour
-    /// each, share a column and cut to "Sprint p…" and "Call wit…".
-    #[test]
-    fn a_short_card_in_a_shared_column_may_run_on_for_a_second_line() {
-        let top = 13.0 + 10.0 / 60.0;
-        let reach = reach(top, top + 0.5, 2, None);
-        assert!((reach - top) * f64::from(HOUR) >= f64::from(TWO_LINE_CARD));
-    }
-
-    #[test]
-    fn a_card_alone_in_its_column_keeps_its_own_length() {
-        assert_eq!(reach(13.0, 13.5, 1, None), 13.5);
-    }
-
-    #[test]
-    fn a_card_runs_on_no_further_than_the_next_card_in_its_lane() {
-        assert_eq!(reach(13.0, 13.5, 2, Some(13.6)), 13.6);
-    }
-
-    #[test]
-    fn a_card_already_tall_enough_keeps_its_own_length() {
-        assert_eq!(reach(13.0, 15.0, 2, None), 15.0);
     }
 
     #[test]
@@ -3061,11 +2681,5 @@ mod tests {
     #[test]
     fn with_no_drag_the_children_draw_in_their_own_order() {
         assert_eq!(draw_order(&["a", "b", "c"], None), ["a", "b", "c"]);
-    }
-
-    #[test]
-    fn more_events_take_the_plural_they_need() {
-        assert_eq!(more_label(1), "1 more event");
-        assert_eq!(more_label(3), "3 more events");
     }
 }

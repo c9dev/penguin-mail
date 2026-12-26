@@ -195,9 +195,10 @@ impl Connector {
         let db = &self.db;
         let window_days = self.config.engine_config().window_days;
         let started = match account.provider {
-            Provider::Gmail => match self.connect_gmail(account).await? {
-                Ok(services) => Ok(services),
-                Err(lacks) => return Ok(Connected::NeedsSignIn(lacks)),
+            Provider::Gmail => match self.connect_gmail(account).await {
+                Ok(Ok(services)) => Ok(services),
+                Ok(Err(lacks)) => return Ok(Connected::NeedsSignIn(lacks)),
+                Err(err) => Err(err),
             },
             Provider::Imap => {
                 connect_imap(
@@ -241,6 +242,11 @@ impl Connector {
         match started {
             Ok(services) => Ok(Connected::Ready(services)),
             Err(SyncError::Backend(BackendError::NeedsReauth)) => {
+                Ok(Connected::NeedsSignIn(Lacks::Secret))
+            }
+            // The keychain said no. Reading it again would ask the same
+            // question, so the account asks to sign in again.
+            Err(SyncError::Password(PasswordError::Refused)) => {
                 Ok(Connected::NeedsSignIn(Lacks::Secret))
             }
             Err(err) => Err(err),

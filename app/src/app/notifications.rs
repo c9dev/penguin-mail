@@ -5,6 +5,7 @@ use gtk::gio;
 use serde::{Deserialize, Serialize};
 
 use mailrs_client::event_reminders::notice as reminder;
+use mailrs_client::tasks::reminding;
 use mailrs_client::notify;
 
 #[cfg(target_os = "macos")]
@@ -82,19 +83,26 @@ impl Notifications {
 
     /// Posts a task's reminder, with Mark Done and Snooze, and says whether
     /// the desktop accepted it. A click opens the task.
-    pub async fn task_reminder(&self, id: i64, title: &str, body: &str) -> bool {
+    pub async fn task_reminder(&self, notice: &reminding::Notice) -> bool {
         let actions = Actions {
             open: Some(Action::OpenTask),
             shows: None,
-            target: id.to_string(),
-            buttons: vec![Action::TaskDone, Action::TaskSnooze],
+            target: notice.task.to_string(),
+            buttons: reminding::Button::ALL
+                .map(|button| match button {
+                    reminding::Button::Done => Action::TaskDone,
+                    reminding::Button::Snooze => Action::TaskSnooze,
+                })
+                .into(),
         };
-        let key = format!("task-{id}");
+        let reminding::Notice {
+            id, title, body, ..
+        } = notice;
         #[cfg(not(any(target_os = "macos", windows)))]
-        return self.0.post_checked(&key, title, "", body, actions).await;
+        return self.0.post_checked(id, title, "", body, actions).await;
         #[cfg(any(target_os = "macos", windows))]
         {
-            self.0.post(&key, title, "", body, actions);
+            self.0.post(id, title, "", body, actions);
             true
         }
     }
@@ -121,8 +129,9 @@ impl Action {
         match self {
             Self::Mail(button) => button.label(),
             Self::Join => reminder::Button::Join.label(),
-            Self::Snooze | Self::TaskSnooze => reminder::Button::Snooze.label(),
-            Self::TaskDone => mailrs_domain::translate::gettext("Mark Done"),
+            Self::Snooze => reminder::Button::Snooze.label(),
+            Self::TaskSnooze => reminding::Button::Snooze.label(),
+            Self::TaskDone => reminding::Button::Done.label(),
             Self::OpenMail | Self::OpenEvent | Self::OpenTask => {
                 unreachable!("opening is not a button")
             }

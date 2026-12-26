@@ -3,57 +3,7 @@
 
 use super::*;
 
-/// The words of one emptying, since each string needs its own literal for
-/// translation.
-struct Words {
-    heading: String,
-    body: String,
-    verb: String,
-    working: String,
-    failed: String,
-    deleted: fn(usize, &str) -> String,
-}
-
-impl Words {
-    fn of(which: Emptiable) -> Words {
-        match which {
-            Emptiable::Junk => Words {
-                heading: gettext("Empty Junk?"),
-                body: gettext(
-                    "Permanently delete every message in Junk for these accounts, including older mail not stored on this computer? This cannot be undone.\n\n{accounts}",
-                ),
-                verb: gettext("Empty Junk"),
-                working: gettext("Emptying Junk…"),
-                failed: gettext("Could not empty Junk for {account}: {reason}"),
-                deleted: |count, account| {
-                    fill_plural(
-                        "Deleted {count} message from Junk for {account}",
-                        "Deleted {count} messages from Junk for {account}",
-                        count,
-                        &[("account", account), ("count", &count.to_string())],
-                    )
-                },
-            },
-            Emptiable::Trash => Words {
-                heading: gettext("Empty Trash?"),
-                body: gettext(
-                    "Permanently delete every message in Trash for these accounts, including older mail not stored on this computer? This cannot be undone.\n\n{accounts}",
-                ),
-                verb: gettext("Empty Trash"),
-                working: gettext("Emptying Trash…"),
-                failed: gettext("Could not empty Trash for {account}: {reason}"),
-                deleted: |count, account| {
-                    fill_plural(
-                        "Deleted {count} message from Trash for {account}",
-                        "Deleted {count} messages from Trash for {account}",
-                        count,
-                        &[("account", account), ("count", &count.to_string())],
-                    )
-                },
-            },
-        }
-    }
-}
+use mailrs_client::empty_folder::Words;
 
 impl MainWindow {
     pub(super) fn install_empty_trash(self: &Rc<Self>) {

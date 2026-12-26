@@ -2740,8 +2740,10 @@ button.tk-swatch:focus-visible { outline: 2px solid var(--accent-color); outline
   padding: 2px 8px; border-radius: 6px; font-feature-settings: "tnum";
   background-color: alpha(currentColor, 0.08);
 }
-/* The arrow that folds a folder's subfolders, in the gutter left of its icon. */
-.mailbox-row .fold-arrow { -gtk-icon-size: 12px; }
+/* The arrow that folds a folder's subfolders, in the gutter left of its icon.
+   Its 28 px are for the pointer. The negative margins keep them out of the
+   row's height, which stays that of a row without an arrow. */
+.mailbox-row .fold-arrow { -gtk-icon-size: 12px; min-width: 20px; min-height: 28px; margin: -6px 0; }
 
 /* Seasonal touches. The window carries `seasonal` and the holiday's own
    class (`season-christmas`) while a holiday is on, and `season-colour`

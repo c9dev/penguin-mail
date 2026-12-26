@@ -22,6 +22,7 @@ use super::draft::{self, TypeChoice};
 use super::tint;
 use crate::ui::name;
 use crate::ui::safe_popover::{PopoverResult, safe_popup};
+pub use mailrs_client::calendar::quick::{choice_lines, retitled, spoken_choice, type_label};
 
 /// Runs with the title, the index of the calendar picked among the
 /// choices `show` was given, and the type picked.
@@ -46,47 +47,6 @@ fn toggle_choice(name: &str) -> TypeChoice {
         "focus" => TypeChoice::Focus,
         "away" => TypeChoice::OutOfOffice,
         _ => TypeChoice::Event,
-    }
-}
-
-/// The type switch's words for `choice`, a button's, so in title case.
-pub fn type_label(choice: TypeChoice) -> String {
-    match choice {
-        TypeChoice::Event => gettext("Event"),
-        TypeChoice::Focus => gettext("Focus Time"),
-        TypeChoice::OutOfOffice => gettext("Out of Office"),
-    }
-}
-
-/// The title the field shows after the type changes from `from` to `to`:
-/// the new type's own name when the field is empty or still holds the
-/// old type's, else `None`, keeping what the person typed.
-pub fn retitled(text: &str, from: TypeChoice, to: TypeChoice) -> Option<String> {
-    (text.trim().is_empty() || text == draft::type_title(from)).then(|| draft::type_title(to))
-}
-
-/// The lines the calendar button and its list show for each choice: its
-/// name, and under it the account's address once the choices span more
-/// than one account, where two may share a name such as "Personal".
-pub fn choice_lines(choices: &[(AccountId, String, Calendar)]) -> Vec<(String, Option<String>)> {
-    let several = choices
-        .iter()
-        .any(|(a, _, _)| Some(a) != choices.first().map(|(a, _, _)| a));
-    choices
-        .iter()
-        .map(|(_, address, calendar)| (calendar.name.clone(), several.then(|| address.clone())))
-        .collect()
-}
-
-/// A choice as a screen reader says it: the name, then the account
-/// where the list shows one.
-pub fn spoken_choice(name: &str, account: Option<&str>) -> String {
-    match account {
-        Some(account) => fill(
-            &gettext("{name}, {account}"),
-            &[("name", name), ("account", account)],
-        ),
-        None => name.to_string(),
     }
 }
 
@@ -559,87 +519,10 @@ mod tests {
         assert_eq!(clamp_span(100.0, 60.0, 500.0), (100.0, 60.0));
     }
 
-    fn entry(
-        account: AccountId,
-        address: &str,
-        id: &str,
-        name: &str,
-    ) -> (AccountId, String, Calendar) {
-        (
-            account,
-            address.into(),
-            Calendar {
-                id: id.into(),
-                name: name.into(),
-                ..Calendar::default()
-            },
-        )
-    }
-
-    #[test]
-    fn an_empty_title_takes_the_new_types_name() {
-        assert_eq!(
-            retitled("", TypeChoice::Event, TypeChoice::Focus).as_deref(),
-            Some("Focus time")
-        );
-        assert_eq!(
-            retitled("Focus time", TypeChoice::Focus, TypeChoice::OutOfOffice).as_deref(),
-            Some("Out of office")
-        );
-        assert_eq!(
-            retitled("Out of office", TypeChoice::OutOfOffice, TypeChoice::Event).as_deref(),
-            Some("")
-        );
-    }
-
-    #[test]
-    fn a_typed_title_stays_when_the_type_changes() {
-        assert_eq!(
-            retitled("Deep work", TypeChoice::Focus, TypeChoice::OutOfOffice),
-            None
-        );
-    }
-
     #[test]
     fn each_type_has_its_own_toggle() {
         for choice in draft::TYPE_ORDER {
             assert_eq!(toggle_choice(toggle_name(choice)), choice);
         }
-    }
-
-    #[test]
-    fn one_accounts_calendars_go_by_their_names() {
-        let choices = [
-            entry(1, "me@example.com", "me@example.com", "Personal"),
-            entry(1, "me@example.com", "team", "Team"),
-        ];
-        assert_eq!(
-            choice_lines(&choices),
-            [("Personal".to_string(), None), ("Team".to_string(), None)]
-        );
-    }
-
-    #[test]
-    fn calendars_of_several_accounts_carry_their_address_under_the_name() {
-        let choices = [
-            entry(1, "me@example.com", "me@example.com", "Personal"),
-            entry(2, "me@work.pt", "me@work.pt", "Personal"),
-        ];
-        assert_eq!(
-            choice_lines(&choices),
-            [
-                ("Personal".to_string(), Some("me@example.com".to_string())),
-                ("Personal".to_string(), Some("me@work.pt".to_string()))
-            ]
-        );
-    }
-
-    #[test]
-    fn a_calendar_with_an_account_says_both_out_loud() {
-        assert_eq!(
-            spoken_choice("Personal", Some("me@work.pt")),
-            "Personal, me@work.pt"
-        );
-        assert_eq!(spoken_choice("Personal", None), "Personal");
     }
 }

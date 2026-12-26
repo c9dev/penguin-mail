@@ -1258,6 +1258,25 @@ async fn a_file_opened_twice_finds_the_event_the_first_time_made() {
     assert_eq!(h.fake.with(|s| s.events.len()), 1);
 }
 
+/// The events of a file have no ids of their own. Sent with the same empty
+/// `transactionId`, the second was refused as one Graph had seen.
+#[tokio::test]
+async fn a_file_with_two_events_makes_both() {
+    let h = outlook().await;
+    let calendar = h.sync.services().calendar.clone().unwrap();
+    for uid in ["one@x", "two@x"] {
+        let event = Event {
+            calendar: "cal-1".into(),
+            uid: uid.into(),
+            title: uid.into(),
+            ..Event::default()
+        };
+        let made = calendar.import_event(&event).await.unwrap();
+        assert_eq!(made.uid, uid);
+    }
+    assert_eq!(h.fake.with(|s| s.events.len()), 2);
+}
+
 #[tokio::test]
 async fn importing_a_file_for_a_meeting_on_the_calendar_keeps_its_guests_and_its_repeat() {
     let h = outlook().await;

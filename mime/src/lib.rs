@@ -5,6 +5,7 @@
 pub mod address;
 pub mod charset;
 pub mod delivery;
+pub mod effort;
 pub mod head;
 pub mod html;
 pub mod markup;

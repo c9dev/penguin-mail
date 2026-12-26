@@ -1695,6 +1695,13 @@ pub fn schema_version(conn: &Connection) -> Result<i64> {
     Ok(conn.pragma_query_value(None, "user_version", |row| row.get(0))?)
 }
 
+/// Whether a newer Penguin Mail changed the store with steps this one does
+/// not know, as after going back to an older version. It opens all the
+/// same, and what the newer one added may not show.
+pub fn from_newer(conn: &Connection) -> Result<bool> {
+    Ok(usize::try_from(schema_version(conn)?).unwrap_or(0) > MIGRATIONS.len())
+}
+
 /// The size in bytes the write-ahead log is cut back to after a checkpoint.
 const JOURNAL_SIZE_LIMIT: i64 = 16 << 20;
 

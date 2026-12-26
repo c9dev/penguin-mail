@@ -1020,3 +1020,38 @@ async fn original_pdf_limits_apply_before_both_readers_download() {
         mailrs_ai::ToolOutcome::Err(error)
     );
 }
+
+/// Stop answers an open question with a no, and a no to new labels still
+/// labels the mail that needs none. After Stop nothing may change.
+#[tokio::test]
+async fn stop_on_the_question_about_new_labels_labels_nothing() {
+    let theirs = labelled(
+        meta("s1", "u1", "kim@example.com", "Kite club", NOW),
+        &[gmail::INBOX],
+    );
+    let mut h = Harness::with_second(super::mail(), vec![theirs]).await;
+    let (reply, _answer) = async_channel::bounded(1);
+    h.tools = h.tools.with_caller(reply);
+    h.effects.asked.borrow_mut().approves = false;
+    let both = json!({
+        "targets": [target("t2"), {"account": YOU, "thread_id": "u1"}],
+        "add": ["Kites"]
+    });
+    let (open, gate) = async_channel::bounded(1);
+    h.effects.asked.borrow_mut().gate = Some(gate);
+    let press = async {
+        while h.asked().questions.is_empty() {
+            tokio::task::yield_now().await;
+        }
+        h.effects.asked.borrow_mut().stopped = true;
+        open.send(()).await.unwrap();
+    };
+    let (stopped, ()) = futures::join!(h.run("label", both.clone()), press);
+    assert_eq!(stopped, Err("The call was given up.".into()));
+    assert!(h.asked().mail_changed.is_empty());
+
+    h.effects.asked.borrow_mut().stopped = false;
+    h.effects.asked.borrow_mut().gate = None;
+    h.ok("label", both).await;
+    assert_eq!(h.asked().mail_changed.len(), 1, "a plain no labels the rest");
+}

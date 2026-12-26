@@ -14,11 +14,9 @@ mod editor;
 mod files;
 #[cfg(test)]
 pub(crate) mod fixes;
-mod pictures;
 mod recipients;
 mod removals;
 mod richbuffer;
-mod saving;
 pub mod spell;
 mod web_picture;
 mod work;
@@ -32,12 +30,12 @@ use mailrs_store::templates::Template;
 
 use self::editor::Editor;
 use self::recipients::Recipients;
-use self::saving::Saving;
 use self::work::Work;
 use super::autocomplete::Contacts;
 use super::{labelled_by, name, name_with_shortcut, roving};
 use crate::web::WebView;
 use mailrs_client::attachcheck::Promise;
+use mailrs_client::compose::saving::{self, Saving};
 use mailrs_client::compose::{
     Asking, Built, Draft, FileBytes, Forwarded, Gate, OutgoingAttachment, SendWhen, build,
     format_recipients, gate, html_to_send, is_address, kept_mask, masked_site, new_message_id,
@@ -51,7 +49,7 @@ use mailrs_client::settings::ComposeFormat;
 use mailrs_client::stray_markdown;
 use mailrs_client::templates::{self, Filling};
 use mailrs_domain::Address;
-use mailrs_domain::translate::{fill, fill_plural, gettext, with_reason};
+use mailrs_domain::translate::{fill, gettext, with_reason};
 use mailrs_sync::MailBackend;
 
 pub use mailrs_client::compose::Identity;
@@ -190,15 +188,7 @@ const HISTORY_ROOM: i32 = 40;
 const HISTORY_GAP: i32 = 12;
 /// How long the writer pauses before the body is read for Markdown.
 const MARKDOWN_PAUSE: std::time::Duration = std::time::Duration::from_millis(600);
-/// How often the autosave looks at the window, and how long the writer
-/// should have been quiet before it saves. A save also lands after
-/// AUTOSAVE_CAP of continuous writing, so typing for an hour into an
-/// unsaved message is not a thing that can happen.
-const AUTOSAVE_TICK: std::time::Duration = std::time::Duration::from_secs(5);
-const AUTOSAVE_QUIET: std::time::Duration = std::time::Duration::from_secs(5);
-const AUTOSAVE_CAP: std::time::Duration = std::time::Duration::from_secs(30);
-/// The longest autosave waits after failures before trying again.
-const AUTOSAVE_MAX_RETRY: std::time::Duration = std::time::Duration::from_secs(300);
+use mailrs_client::compose::autosave;
 
 /// How a draft is saved.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -391,7 +381,7 @@ pub struct Composer {
     /// did. Autosave counts this, not the clock, for the same reason.
     edits: Cell<u64>,
     /// When the writer last changed anything. A window quiet for
-    /// AUTOSAVE_QUIET is saved soon.
+    /// `autosave::QUIET` is saved soon.
     last_edit: Cell<std::time::Instant>,
     /// When a save last started. The autosave's waits, the cap and the
     /// backoff after failures (which doubles, so an offline account is not
@@ -425,7 +415,12 @@ pub struct Composer {
     send_content: adw::ButtonContent,
     attach: gtk::Button,
     on_send: Box<dyn Fn(Draft, Built, SendWhen)>,
+    /// Hears the account and the new message of each draft a save made.
+    on_saved: RefCell<Option<OnSaved>>,
 }
+
+/// Hears the account and the new message of a draft a save made.
+pub type OnSaved = Box<dyn Fn(mailrs_domain::AccountId, &str)>;
 
 impl Composer {
     /// Opens a composer for `draft`. `writing` carries every address the
@@ -955,6 +950,7 @@ impl Composer {
             send_content,
             attach: attach.clone(),
             on_send: Box::new(on_send),
+            on_saved: RefCell::default(),
         });
         composer.fill_body();
         composer.refresh_files();
@@ -988,7 +984,7 @@ impl Composer {
         // the window closes, the clock stops with it. The tick asks the
         // setting each time, and does nothing while it is off.
         let weak = Rc::downgrade(&composer);
-        glib::timeout_add_local(AUTOSAVE_TICK, move || match weak.upgrade() {
+        glib::timeout_add_local(autosave::TICK, move || match weak.upgrade() {
             Some(c) => {
                 c.autosave_tick();
                 glib::ControlFlow::Continue
@@ -1369,8 +1365,19 @@ impl Composer {
         }
         self.body.add_controller(formatting);
 
+        // Backspace right after a list marker takes the marker away. An
+        // input method that is composing has the key first.
+        let (composing, weak) = (Rc::clone(&self.composing), Rc::downgrade(self));
+        self.editor.answer_backspace(
+            move || !composing.get(),
+            move || {
+                if let Some(c) = weak.upgrade() {
+                    c.touch();
+                    c.refresh_toggles();
+                }
+            },
+        );
         // Enter carries a list on, and leaves it when the line is empty.
-        // Backspace right after a list marker takes the marker away.
         let keys = gtk::EventControllerKey::new();
         keys.set_propagation_phase(gtk::PropagationPhase::Capture);
         let weak = Rc::downgrade(self);
@@ -1378,13 +1385,12 @@ impl Composer {
             let Some(c) = weak.upgrade() else {
                 return glib::Propagation::Proceed;
             };
-            // Both keys belong to an input method while it is composing.
+            // The key belongs to an input method while it is composing.
             if c.composing.get() || modifiers.contains(crate::ui::PRIMARY) {
                 return glib::Propagation::Proceed;
             }
             let handled = match key {
                 gdk::Key::Return | gdk::Key::KP_Enter => c.editor.enter(),
-                gdk::Key::BackSpace => c.editor.backspace(),
                 _ => false,
             };
             if !handled {
@@ -1637,7 +1643,13 @@ impl Composer {
     /// and as it will go out.
     fn show_forward(&self, show: bool) {
         let html = match show {
-            true => self.base.borrow().forwarded.as_ref().map(|f| f.to_html()),
+            true => self.base.borrow().forwarded.as_ref().map(|f| {
+                mailrs_client::compose::forwarded_page(
+                    f,
+                    &self.attachments.borrow(),
+                    adw::StyleManager::default().is_dark(),
+                )
+            }),
             false => None,
         };
         let shown = html.is_some();
@@ -1649,8 +1661,7 @@ impl Composer {
                 self.forward_page.replace(Some(page.clone()));
                 page
             });
-            let body = self.with_inline_images(html);
-            page.load_html(&self.page(&gettext("Forwarded Message"), &body));
+            page.load_html(&html);
         }
         self.forward_box.set_visible(shown);
         self.unfold
@@ -1679,8 +1690,8 @@ impl Composer {
         self.refresh_history();
         self.body.grab_focus();
         let title = match dropped {
-            Folded::Quote(_) => gettext("Quoted text removed"),
-            Folded::Forward(_) => gettext("Forwarded message removed"),
+            Folded::Quote(_) => mailrs_client::compose::quote_removed_line(),
+            Folded::Forward(_) => mailrs_client::compose::forward_removed_line(),
         };
         let toast = adw::Toast::builder()
             .title(title)
@@ -2025,19 +2036,14 @@ impl Composer {
     /// for, while that address is still among the recipients.
     fn show_redirect(&self) {
         let to = self.to.addresses();
-        let asked = self
-            .base
-            .borrow()
-            .redirected
-            .clone()
-            .filter(|(address, _)| to.iter().any(|a| a.email.eq_ignore_ascii_case(address)));
-        if let Some((address, sender)) = &asked {
-            self.redirect_note.set_label(&fill(
-                &gettext("Replies to this message go to {address}, not to {sender}."),
-                &[("address", address), ("sender", sender)],
-            ));
+        let line = mailrs_client::compose::redirect_line(
+            self.base.borrow().redirected.as_ref(),
+            to.iter().map(|a| a.email.as_str()),
+        );
+        if let Some(line) = &line {
+            self.redirect_note.set_label(line);
         }
-        self.redirect_row.set_visible(asked.is_some());
+        self.redirect_row.set_visible(line.is_some());
     }
 
     /// The draft as the fields describe it now.
@@ -2139,6 +2145,12 @@ impl Composer {
         });
     }
 
+    /// Runs `saved` with the account and the new message of the draft each
+    /// time a save lands.
+    pub fn on_saved(&self, saved: OnSaved) {
+        self.on_saved.replace(Some(saved));
+    }
+
     /// Runs `closed` when the window is gone, whichever way it closed.
     pub fn on_destroy(&self, closed: Box<dyn Fn()>) {
         self.window.connect_destroy(move |_| closed());
@@ -2159,9 +2171,7 @@ impl Composer {
             }
             composer.base.borrow_mut().send_at = None;
             composer.update_title();
-            composer.toast_wrapping(&gettext(
-                "Its time has passed. Send it now or pick a new time.",
-            ));
+            composer.toast_wrapping(&mailrs_client::drafts::hour_passed_line());
         });
     }
 
@@ -2387,17 +2397,9 @@ impl Composer {
     /// for Send Anyway, false for Add Attachment, and nothing when the
     /// dialog closes.
     async fn confirm_no_file(&self, promise: &Promise) -> Option<bool> {
-        let dialog = adw::AlertDialog::new(
-            Some(&gettext("Attachment Missing?")),
-            Some(&fill(
-                &gettext("The message says “{sentence}” and carries no file."),
-                &[("sentence", &promise.sentence)],
-            )),
-        );
-        dialog.add_responses(&[
-            ("attach", &gettext("Add Attachment")),
-            ("send", &gettext("Send Anyway")),
-        ]);
+        let question = mailrs_client::compose::missing_file_question(promise);
+        let dialog = adw::AlertDialog::new(Some(&question.title), Some(&question.detail));
+        dialog.add_responses(&[("attach", &question.safe), ("send", &question.go)]);
         dialog.set_response_appearance("send", adw::ResponseAppearance::Suggested);
         dialog.set_default_response(Some("attach"));
         match self
@@ -2417,17 +2419,10 @@ impl Composer {
     /// open.
     async fn confirm_readable(&self) -> bool {
         let reason = self.encrypt_note.label();
-        let dialog = adw::AlertDialog::new(
-            Some(&gettext("Send Without Encryption?")),
-            Some(&fill(
-                &gettext("This message was to go out encrypted, and it cannot be. {reason}"),
-                &[("reason", &reason)],
-            )),
-        );
-        dialog.add_responses(&[
-            ("cancel", &gettext("Cancel")),
-            ("send", &gettext("Send Readable")),
-        ]);
+        let question = mailrs_client::compose::readable_question(&reason);
+        let dialog = adw::AlertDialog::new(Some(&question.title), Some(&question.detail));
+        dialog.add_responses(&[("cancel", &question.safe), ("send", &question.go)]);
+
         dialog.set_response_appearance("send", adw::ResponseAppearance::Destructive);
         dialog.set_default_response(Some("cancel"));
         dialog.set_close_response("cancel");
@@ -2541,6 +2536,9 @@ impl Composer {
                         this.base.borrow_mut().send_at = None;
                         this.update_title();
                     }
+                    if let Some(heard) = this.on_saved.borrow().as_ref() {
+                        heard(draft.account_id, &saved.draft.message_id);
+                    }
                     // `saving` holds the draft id for the next save, by
                     // account, so the base keeps the thread the window
                     // opened on for the writer who switches back.
@@ -2557,9 +2555,7 @@ impl Composer {
                         this.closing.set(true);
                         this.window.close();
                     } else if saved.unscheduled {
-                        this.toast(&gettext(
-                            "Saved as a draft. Choose Send Later again to send it signed or encrypted.",
-                        ));
+                        this.toast(&mailrs_client::drafts::unscheduled_line());
                     } else if quiet {
                         // Quiet as promised.
                     } else if secret {
@@ -2582,50 +2578,42 @@ impl Composer {
         });
     }
 
-    /// Whether the window is due for a quiet save: a pause of the writer
-    /// or a quiet stretch since the last save, and after failures a wait
-    /// measured from the last attempt, failure included, so a backoff
-    /// backs off from the attempt that failed rather than from a success
-    /// that may be hours old.
-    fn due(fails: u32, quiet: bool, since: std::time::Duration) -> bool {
-        match fails {
-            0 => quiet || since >= AUTOSAVE_CAP,
-            fails => {
-                since >= (AUTOSAVE_CAP.saturating_mul(1 << fails.min(4))).min(AUTOSAVE_MAX_RETRY)
-            }
-        }
-    }
-
     /// The autosave's look at the window: saves it once it is worth a
     /// draft, and stays out of the way otherwise. Anything the person is
     /// mid-way through (a dialog, a send, a schedule's hold) is left
     /// alone, and an encrypted draft is not saved quietly at all: a
     /// passphrase asked every few seconds is worse than no autosave.
     fn autosave_tick(self: &Rc<Self>) {
-        if !(self.autosave_drafts)()
-            || self.locked.get()
-            || self.handed.get()
-            || self.closing.get()
-            || self.prompting.get() > 0
-            || self.send_queued.get()
-            || self.holding.get()
-            || self.work.is_busy()
-            || !self.dirty.get()
-            || self.is_blank()
-        {
+        let state = autosave::State {
+            enabled: (self.autosave_drafts)(),
+            locked: self.locked.get(),
+            handed: self.handed.get(),
+            closing: self.closing.get(),
+            prompting: self.prompting.get() > 0,
+            send_queued: self.send_queued.get(),
+            holding: self.holding.get(),
+            busy: self.work.is_busy(),
+            dirty: self.dirty.get(),
+            blank: self.is_blank(),
+            // A save that seals asks for a passphrase, so it stays manual.
+            secret: self.secret.get(),
+        };
+        if !state.should_save() {
             return;
         }
         let now = std::time::Instant::now();
-        if !Self::due(
+        if !autosave::due(
             self.fails.get(),
-            now.duration_since(self.last_edit.get()) >= AUTOSAVE_QUIET,
+            now.duration_since(self.last_edit.get()) >= autosave::QUIET,
             now.duration_since(self.last_try.get()),
         ) {
             return;
         }
-        // A save that seals asks for a passphrase, so it stays manual.
+        // Collecting copies the draft and serializes its rich text, so it
+        // waits until a save is due; this runs every few seconds in every
+        // open composer.
         let Some(draft) = self.collect() else { return };
-        if self.secret.get() || draft.encrypt {
+        if draft.encrypt {
             return;
         }
         self.save_collected(draft, Save::Quiet);
@@ -2634,16 +2622,7 @@ impl Composer {
     /// Deletes drafts this composer made that the writer discarded, or
     /// that the message left behind by moving to another sender.
     fn delete_drafts(&self, gone: saving::Gone) {
-        for (account_id, draft_id) in gone {
-            let Some(sync) = self.core.account(account_id) else {
-                continue;
-            };
-            self.core.spawn(async move {
-                if let Err(err) = sync.delete_draft(&draft_id).await {
-                    tracing::warn!(error = %err, "could not delete a draft this window no longer needs");
-                }
-            });
-        }
+        saving::delete(&self.core, gone);
     }
 
     /// Where this draft lives if the writer saves it. POP3 mail stays on
@@ -2657,7 +2636,7 @@ impl Composer {
         };
         let mail = &sync.services().mail;
         let provider = mailrs_discover::resolved_provider_name(mail.provider_name());
-        draft_kept(Some(&provider), mail.capabilities().local_mailboxes)
+        autosave::kept_line(Some(&provider), mail.capabilities().local_mailboxes)
     }
 
     /// Whether closing the window asks "Save as Draft?". A send or save
@@ -2781,25 +2760,10 @@ impl Composer {
             self.append_reading(&reading);
             return;
         }
-        let total: i64 = listed.iter().map(|(_, a)| a.data.len() as i64).sum();
-        let count = listed.len();
+        let sizes: Vec<i64> = listed.iter().map(|(_, a)| a.data.len() as i64).collect();
         self.files.append(
             &gtk::Label::builder()
-                .label(fill(
-                    &gettext("{files}  ·  {size}"),
-                    &[
-                        (
-                            "files",
-                            &fill_plural(
-                                "{count} attachment",
-                                "{count} attachments",
-                                count,
-                                &[("count", &count.to_string())],
-                            ),
-                        ),
-                        ("size", &human_size(total)),
-                    ],
-                ))
+                .label(mailrs_client::compose::files_line(&sizes).unwrap_or_default())
                 .xalign(0.0)
                 .css_classes(["dim-label", "caption"])
                 .build(),
@@ -2910,14 +2874,15 @@ impl Composer {
         // The font and size come first, as in other mail composers. Markdown
         // has no marks for them, so they hide there with the colors.
         let faces = group();
-        let mut items = vec![(gettext("Default Font"), None, None)];
+        let words = mailrs_client::richtext::choices::picker_words();
+        let mut items = vec![(words.default_font.clone(), None, None)];
         for font in Font::ALL {
             items.push((font.name().to_string(), Some(font), Some(font.name())));
         }
         let weak = Rc::downgrade(self);
         let picker = choice_picker(
             "penguin-mail-font-symbolic",
-            &gettext("Font"),
+            &words.font,
             items,
             move |font| {
                 if let Some(c) = weak.upgrade() {
@@ -2929,10 +2894,10 @@ impl Composer {
         faces.append(&picker);
         members.borrow_mut().push(picker.clone().upcast());
         self.color_pickers.borrow_mut().push(picker);
-        let mut items = vec![(gettext("Default Size"), None, None)];
+        let mut items = vec![(words.default_size.clone(), None, None)];
         for pt in SIZES {
             items.push((
-                fill(&gettext("{size} pt"), &[("size", &pt.to_string())]),
+                mailrs_client::richtext::choices::size_label(pt),
                 Some(pt),
                 None,
             ));
@@ -2940,7 +2905,7 @@ impl Composer {
         let weak = Rc::downgrade(self);
         let picker = choice_picker(
             "penguin-mail-text-size-symbolic",
-            &gettext("Size"),
+            &words.size,
             items,
             move |points| {
                 if let Some(c) = weak.upgrade() {
@@ -2985,8 +2950,8 @@ impl Composer {
             self.toggles.borrow_mut().push((button, tag));
         }
         for (markup, tip, background) in [
-            (Some("<b>A</b>"), gettext("Text Color"), false),
-            (None, gettext("Highlight Color"), true),
+            (Some("<b>A</b>"), words.text_color.clone(), false),
+            (None, words.highlight_color.clone(), true),
         ] {
             let picker = color_picker(self, &tip, markup, background);
             styles.append(&picker);
@@ -3046,10 +3011,10 @@ impl Composer {
         }
         let alignment = gio::Menu::new();
         for (label, align) in [
-            (gettext("Align Left"), Align::Left),
-            (gettext("Align Center"), Align::Center),
-            (gettext("Align Right"), Align::Right),
-            (gettext("Justify"), Align::Justify),
+            (words.align_left.clone(), Align::Left),
+            (words.align_center.clone(), Align::Center),
+            (words.align_right.clone(), Align::Right),
+            (words.justify.clone(), Align::Justify),
         ] {
             let item = gio::MenuItem::new(Some(&label), None);
             item.set_action_and_target_value(
@@ -3060,11 +3025,11 @@ impl Composer {
         }
         let align_button = gtk::MenuButton::builder()
             .icon_name("format-justify-left-symbolic")
-            .tooltip_text(gettext("Alignment"))
+            .tooltip_text(&words.alignment)
             .menu_model(&alignment)
             .css_classes(["flat"])
             .build();
-        name(&align_button, &gettext("Alignment"));
+        name(&align_button, &words.alignment);
         super::name_menu_items_of(&align_button);
         blocks.append(&align_button);
         members.borrow_mut().push(align_button.clone().upcast());
@@ -3208,23 +3173,12 @@ impl Composer {
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             let chosen = this.asking(dialog.choose_future(Some(&this.window))).await;
-            let address = url.text().trim().to_string();
-            if chosen.as_str() != "add" || address.is_empty() {
+            let link = mailrs_client::compose::links::new_link(&text.text(), &url.text());
+            let Some(link) = link.filter(|_| chosen.as_str() == "add") else {
                 this.editor.drop_link(held);
                 return;
-            }
-            let address = match address.contains(':') || address.starts_with("//") {
-                true => address,
-                false if address.contains('@') => format!("mailto:{address}"),
-                false => format!("https://{address}"),
             };
-            let shown = text.text().trim().to_string();
-            let shown = if shown.is_empty() {
-                address.clone()
-            } else {
-                shown
-            };
-            this.editor.link(held, &shown, &address);
+            this.editor.link(held, &link.words, &link.address);
             this.touch();
             this.body.grab_focus();
         });
@@ -3525,7 +3479,7 @@ impl Composer {
                     .map(|m| m.to_string())
                     .unwrap_or_else(|| "application/octet-stream".into());
                 if inline && mime_type.starts_with("image/") {
-                    let alt = pictures::alt_from_file_name(&filename);
+                    let alt = mailrs_client::compose::pictures::alt_from_file_name(&filename);
                     self.add_inline_image(filename, &alt, mime_type, bytes.to_vec());
                 } else {
                     self.attachments.borrow_mut().push(OutgoingAttachment {
@@ -3587,7 +3541,7 @@ impl Composer {
         mime_type: String,
         data: Vec<u8>,
     ) {
-        let cid = format!("{}@mailrs", mailrs_gmail::random_token(9));
+        let cid = mailrs_client::compose::pictures::new_cid();
         self.editor.insert_image(&cid, alt, &data);
         self.attachments.borrow_mut().push(OutgoingAttachment {
             filename,
@@ -3672,12 +3626,10 @@ impl Composer {
         let found = self.templates.borrow().iter().find(|t| t.id == id).cloned();
         let Some(template) = found else { return };
         let mut filling = self.filling();
-        if filling.subject.is_empty() && !template.subject.trim().is_empty() {
-            self.subject
-                .set_text(&templates::expand(&template.subject, &filling));
-            filling.subject = self.subject.text().trim().to_string();
+        let mut body = RichBody::default();
+        if let Some(subject) = templates::insert(&mut body, &template, &mut filling) {
+            self.subject.set_text(&subject);
         }
-        let body = templates::fill(&RichBody::from_markdown(&template.markdown), &filling);
         self.editor.insert_body(&body);
         self.touch();
         self.body.grab_focus();
@@ -3738,10 +3690,7 @@ impl Composer {
                 .await
             {
                 Ok(_) => {
-                    this.toast(&match left_pictures {
-                        true => gettext("Template saved without its pictures"),
-                        false => gettext("Template saved"),
-                    });
+                    this.toast(&templates::saved_line(left_pictures));
                     this.load_templates();
                 }
                 Err(err) => this.failed(&gettext("Template not saved: {reason}"), &err),
@@ -3940,32 +3889,8 @@ async fn built_off_thread(draft: &Draft) -> Result<Built, String> {
 }
 
 /// The colors a palette offers, with the names a person reads them by.
-/// Text colors are dark enough to read on white, yellow and orange as a
-/// gold and a burnt orange; highlights are pastels, so the words on them
-/// stay readable.
 pub(crate) fn palette(background: bool) -> [([u8; 3], String); 8] {
-    if background {
-        return [
-            ([0xff, 0xf5, 0x9d], gettext("Yellow")),
-            ([0xa5, 0xd6, 0xa7], gettext("Green")),
-            ([0x80, 0xcb, 0xc4], gettext("Teal")),
-            ([0x90, 0xca, 0xf9], gettext("Blue")),
-            ([0xf4, 0x8f, 0xb1], gettext("Pink")),
-            ([0xce, 0x93, 0xd8], gettext("Purple")),
-            ([0xff, 0xcc, 0x80], gettext("Orange")),
-            ([0xe0, 0xe0, 0xe0], gettext("Gray")),
-        ];
-    }
-    [
-        ([0x00, 0x00, 0x00], gettext("Black")),
-        ([0x80, 0x80, 0x80], gettext("Gray")),
-        ([0xff, 0x00, 0x00], gettext("Red")),
-        ([0xb8, 0x50, 0x00], gettext("Orange")),
-        ([0x8a, 0x6d, 0x00], gettext("Yellow")),
-        ([0x00, 0x80, 0x00], gettext("Green")),
-        ([0x00, 0x00, 0xff], gettext("Blue")),
-        ([0x80, 0x00, 0x80], gettext("Purple")),
-    ]
+    mailrs_client::richtext::choices::palette(background)
 }
 
 /// The stylesheet the swatches draw with, loaded once. A provider per
@@ -4055,11 +3980,12 @@ fn color_picker(
     }
     content.append(&grid);
     content.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
+    let no_color = mailrs_client::richtext::choices::picker_words().no_color;
     let clear = gtk::Button::builder()
-        .label(gettext("No Color"))
+        .label(&no_color)
         .css_classes(["flat"])
         .build();
-    name(&clear, &gettext("No Color"));
+    name(&clear, &no_color);
     let weak = Rc::downgrade(composer);
     let pop = popover.downgrade();
     clear.connect_clicked(move |_| {
@@ -4185,53 +4111,9 @@ fn block_of(name: &str) -> BlockKind {
     }
 }
 
-/// Where closing the composer says the draft is kept.
-fn draft_kept(provider: Option<&str>, local: bool) -> String {
-    if local {
-        return gettext("The draft is kept on this computer, so you can finish it later here.");
-    }
-    match provider.filter(|name| !name.is_empty()) {
-        Some(provider) => fill(
-            &gettext("The draft is kept in {provider}, so you can finish it later on any device."),
-            &[("provider", provider)],
-        ),
-        None => {
-            gettext("The draft is kept in your account, so you can finish it later on any device.")
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn an_autosave_backs_off_from_the_attempt_that_failed() {
-        // A writer who paused gets a save at once; one who is running
-        // on waits out the quiet cap.
-        assert!(Composer::due(0, true, std::time::Duration::from_secs(0)));
-        assert!(!Composer::due(0, false, std::time::Duration::from_secs(29)));
-        assert!(Composer::due(0, false, std::time::Duration::from_secs(30)));
-        // Once saves have started failing, the wait runs from the last
-        // attempt (the failed one included) and doubles, capped.
-        // Hours since the last success may not mean trying again on
-        // every tick.
-        assert!(!Composer::due(1, false, std::time::Duration::from_secs(59)));
-        assert!(Composer::due(1, false, std::time::Duration::from_secs(60)));
-        assert!(!Composer::due(
-            2,
-            false,
-            std::time::Duration::from_secs(119)
-        ));
-        assert!(!Composer::due(
-            9,
-            false,
-            std::time::Duration::from_secs(299)
-        ));
-        assert!(Composer::due(9, false, std::time::Duration::from_secs(300)));
-        // A pause does not hurry a failing save: the backoff stands.
-        assert!(!Composer::due(1, true, std::time::Duration::from_secs(30)));
-    }
 
     /// The action of each item in each section of `menu`, in order.
     fn actions(menu: &gio::Menu) -> Vec<Vec<String>> {
@@ -4335,21 +4217,6 @@ mod tests {
             "the list is the same"
         );
         assert_ne!(to_only, now_blind, "and the question still has to be asked");
-    }
-
-    #[test]
-    fn a_saved_draft_names_the_account_that_keeps_it() {
-        assert_eq!(
-            draft_kept(Some("Fastmail"), false),
-            "The draft is kept in Fastmail, so you can finish it later on any device."
-        );
-        let here = draft_kept(Some("Gmail"), true);
-        assert!(here.contains("this computer"), "{here}");
-        assert!(!here.contains("any device"), "{here}");
-        let unnamed = draft_kept(None, false);
-        assert!(!unnamed.contains("Gmail"), "{unnamed}");
-        assert!(unnamed.contains("your account"), "{unnamed}");
-        assert!(!unnamed.contains("this computer"), "{unnamed}");
     }
 
     #[test]

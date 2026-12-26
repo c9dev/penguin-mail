@@ -5,6 +5,7 @@ use std::rc::Rc;
 
 use gtk::prelude::*;
 use gtk::{gio, glib};
+use mailrs_client::listing::header::{cannot_sort, field_name, order_names};
 use mailrs_domain::translate::gettext;
 use mailrs_domain::{ListSort, SortBy};
 
@@ -14,15 +15,6 @@ pub struct Sorting {
     order: gio::SimpleAction,
     /// The labels under Order, which depend on the field.
     order_items: gio::Menu,
-}
-
-/// The names of the two orders for a field: the usual one, then its
-/// reverse.
-fn order_names(by: SortBy) -> [String; 2] {
-    match by {
-        SortBy::Date | SortBy::Received => [gettext("Newest on Top"), gettext("Oldest on Top")],
-        SortBy::From | SortBy::Subject => [gettext("A to Z"), gettext("Z to A")],
-    }
 }
 
 fn field(by: SortBy) -> &'static str {
@@ -52,10 +44,10 @@ impl Sorting {
 
         let fields = gio::Menu::new();
         for (name, which) in [
-            (gettext("Date"), SortBy::Date),
-            (gettext("Last Received"), SortBy::Received),
-            (gettext("From"), SortBy::From),
-            (gettext("Subject"), SortBy::Subject),
+            (field_name(SortBy::Date), SortBy::Date),
+            (field_name(SortBy::Received), SortBy::Received),
+            (field_name(SortBy::From), SortBy::From),
+            (field_name(SortBy::Subject), SortBy::Subject),
         ] {
             let item = gio::MenuItem::new(Some(&name), None);
             item.set_action_and_target_value(Some("sort.by"), Some(&field(which).to_variant()));
@@ -127,10 +119,7 @@ impl Sorting {
         self.button.set_sensitive(applies);
         let (tip, why) = match applies {
             true => (gettext("Sort Messages"), String::new()),
-            false => (
-                gettext("This list can't be sorted"),
-                gettext("This list can't be sorted"),
-            ),
+            false => (cannot_sort(), cannot_sort()),
         };
         self.button.set_tooltip_text(Some(&tip));
         self.button

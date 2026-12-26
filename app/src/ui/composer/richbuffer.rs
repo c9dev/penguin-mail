@@ -52,6 +52,8 @@ pub fn describe(picture: &gtk::Picture, alt: &str) {
 
 /// The tag on the bullet or number a list line starts with.
 pub const MARKER: &str = "marker";
+/// The tag that lets a deletion take the markers inside the selection.
+const LOOSE_MARKER: &str = "loose-marker";
 /// Link tags carry their target in the name, one tag per address.
 const LINK: &str = "link:";
 const COLOR: &str = "color:";
@@ -204,6 +206,11 @@ pub fn install(buffer: &gtk::TextBuffer) {
         quote_tag(buffer, depth);
     }
     add(gtk::TextTag::builder().name(MARKER).editable(false).build());
+    // After the marker's own tag, so it wins over it.
+    add(gtk::TextTag::builder()
+        .name(LOOSE_MARKER)
+        .editable(true)
+        .build());
 }
 
 /// The tag for `url`, made the first time that address is used.
@@ -468,6 +475,13 @@ pub fn apply_runs(buffer: &gtk::TextBuffer, at: i32, runs: &[(i32, Vec<gtk::Text
             buffer.iter_at_offset(start),
             buffer.iter_at_offset(start + length),
         );
+        // Text that comes back between two markers takes their tag, which
+        // would make it part of them.
+        for tag in from.tags().iter().filter(|tag| is_body_tag(tag)) {
+            if !tags.contains(tag) {
+                buffer.remove_tag(tag, &from, &to);
+            }
+        }
         for tag in tags {
             buffer.apply_tag(tag, &from, &to);
         }
@@ -682,15 +696,17 @@ pub fn text_start(buffer: &gtk::TextBuffer, line: i32) -> gtk::TextIter {
         return buffer.end_iter();
     };
     let mut iter = start;
-    while iter < end
-        && iter
-            .tags()
-            .iter()
-            .any(|t| t.name().as_deref() == Some(MARKER))
-    {
+    while iter < end && is_marker(&iter) {
         iter.forward_char();
     }
     iter
+}
+
+/// Whether the character at `iter` is part of a list marker.
+fn is_marker(iter: &gtk::TextIter) -> bool {
+    iter.tags()
+        .iter()
+        .any(|t| t.name().as_deref() == Some(MARKER))
 }
 
 /// Whether the line holds nothing but its marker.
@@ -715,7 +731,9 @@ pub fn set_kind(buffer: &gtk::TextBuffer, line: i32, kind: BlockKind) {
         let (mut from, mut to) = (start, text_at);
         buffer.delete(&mut from, &mut to);
     }
-    if let Some((start, end)) = line_bounds(buffer, line) {
+    if let Some((start, mut end)) = line_bounds(buffer, line) {
+        // Its line break too, which says what the line is once it is empty.
+        end.forward_char();
         for tag in BLOCKS {
             buffer.remove_tag_by_name(tag, &start, &end);
         }
@@ -732,6 +750,81 @@ pub fn set_kind(buffer: &gtk::TextBuffer, line: i32, kind: BlockKind) {
     if quote > 0 {
         set_quote(buffer, line, quote);
     }
+}
+
+/// Lets the edit under way delete the markers inside the selection along
+/// with its text. GTK would otherwise delete around each one. The first
+/// line keeps its marker, since what is left of the line stays in the list.
+/// False when nothing is selected.
+pub fn loosen_markers(buffer: &gtk::TextBuffer) -> bool {
+    let Some((start, end)) = buffer.selection_bounds() else {
+        return false;
+    };
+    for line in start.line() + 1..=end.line() {
+        if let Some((from, _)) = line_bounds(buffer, line) {
+            buffer.apply_tag_by_name(LOOSE_MARKER, &from, &text_start(buffer, line));
+        }
+    }
+    true
+}
+
+/// Ends [`loosen_markers`] for the markers still there.
+pub fn fasten_markers(buffer: &gtk::TextBuffer) {
+    let (start, end) = buffer.bounds();
+    buffer.remove_tag_by_name(LOOSE_MARKER, &start, &end);
+}
+
+/// Tidies the markers on lines `first` to `last` after an edit. One left
+/// mid-line goes: the marker of an item joined to the line above it, or the
+/// rest of one the selection ended in. A bullet typed over or pushed along
+/// its line comes back at the start, as [`renumber`] does for a number.
+pub fn tidy_markers(buffer: &gtk::TextBuffer, first: i32, last: i32) {
+    let Some(marker) = buffer.tag_table().lookup(MARKER) else {
+        return;
+    };
+    for line in first.max(0)..=last.min(buffer.line_count() - 1) {
+        let Some((mut at, end)) = line_bounds(buffer, line) else {
+            continue;
+        };
+        // GTK copies this tag with a selection it cuts, and pastes it.
+        buffer.remove_tag_by_name(LOOSE_MARKER, &at, &end);
+        // The line's own marker ends with its space, and one left behind
+        // can sit right after it.
+        let own = text_start(buffer, line);
+        while at < own {
+            let space = at.char() == ' ';
+            at.forward_char();
+            if space {
+                break;
+            }
+        }
+        let offset = at.offset();
+        // From tag to tag, since a line can be a whole pasted page.
+        loop {
+            let mut from = buffer.iter_at_offset(offset);
+            if !from.has_tag(&marker) {
+                from.forward_to_tag_toggle(Some(&marker));
+            }
+            if from.line() != line || !from.has_tag(&marker) {
+                break;
+            }
+            let mut to = from;
+            to.forward_to_tag_toggle(Some(&marker));
+            buffer.delete(&mut from, &mut to);
+        }
+        let unmarked = buffer
+            .iter_at_line(line)
+            .is_some_and(|start| text_start(buffer, line) == start);
+        if unmarked && kind_at(buffer, line) == BlockKind::Bullet {
+            set_kind(buffer, line, BlockKind::Bullet);
+        }
+    }
+}
+
+/// Takes the marker's tag off text just put in from `from` to `to`, which
+/// GTK gives it between two markers.
+pub fn unmark(buffer: &gtk::TextBuffer, from: &gtk::TextIter, to: &gtk::TextIter) {
+    buffer.remove_tag_by_name(MARKER, from, to);
 }
 
 /// Counts the numbered list again after an edit to lines `first` to
@@ -920,7 +1013,7 @@ pub fn write(
                 // for a copy would tell that host this person has read the
                 // message it arrived in, so only the writer's own lines
                 // are asked.
-                } else if !block.is_quote() && web_picture::drawable(src) {
+                } else if !block.is_quote() && web_picture::is_drawable(src) {
                     insert_web_picture(view, &mut at, src, &span.text, anchors);
                 } else {
                     // With no bytes to draw and no address to ask, the words
@@ -1397,6 +1490,7 @@ mod tests {
         #[cfg(any(target_os = "linux", target_os = "windows"))]
         crate::web::check_scheme_after_last_view_closes();
         crate::ui::conversation::check_custom_theme_accent();
+        crate::ui::check_mac_command_delete();
         crate::ui::conversation::check_compact_bar_asks_for_all_its_buttons();
         crate::ui::translation::check_height_follows_width();
         let context = gtk::glib::MainContext::default();
@@ -1410,6 +1504,7 @@ mod tests {
             crate::ui::calendar::checks::run().await;
             crate::ui::conversation::checks::metadata_preserves_disclosures().await;
             crate::ui::conversation::checks::menu_button_asks_for_the_menu().await;
+            crate::ui::conversation::checks::a_page_goes_nowhere_without_a_click().await;
             crate::ui::signature_paste::checks::a_paste_through_the_clipboard().await;
             other
                 .await
@@ -1440,6 +1535,7 @@ mod tests {
         crate::ui::calendar::popover::checks::run();
         crate::ui::calendar::attachments::checks::run();
         crate::ui::checks::run();
+        crate::ui::combo_value::checks::run();
         crate::ui::thread_list::checks::run();
         crate::ui::sidebar::checks::run();
         crate::ui::undo_lane::checks::run();
@@ -1466,7 +1562,7 @@ mod tests {
     /// to the script that stops matching them shows up here rather than
     /// on somebody's newsletter.
     fn an_unsubscribe_page_reads_back_as_its_fixture() {
-        use crate::unsubscribe_page::{PageBrowser, Waits};
+        use crate::unsubscribe_page::Waits;
         use mailrs_client::unsubscribe_page::{
             Browser, Outcome, PageForm, Pick, finish, pick, prepare, says_done,
         };
@@ -1517,7 +1613,7 @@ mod tests {
         // second look) would only make the check slow. late_answer.html
         // answers between the first look and the second, as with the
         // real ones.
-        let browser = PageBrowser::with_waits(Waits {
+        let browser = crate::unsubscribe_page::page_browser_with(Waits {
             settle: Duration::from_millis(100),
             again: Duration::from_millis(400),
         });

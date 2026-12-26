@@ -9,10 +9,8 @@
 mod accent_contrast;
 mod app;
 mod autostart;
-mod booking_reader;
 #[cfg(target_os = "macos")]
 mod bundle;
-mod certificate;
 mod clock_format;
 #[cfg(all(target_os = "macos", debug_assertions))]
 mod drive;
@@ -20,12 +18,10 @@ mod goa;
 mod icon_theme;
 mod key_file;
 mod keyring_plug;
-mod language;
 mod logging;
 mod logos;
 mod old_id;
 mod photos;
-mod recent;
 #[cfg(test)]
 mod text_contrast;
 mod theme;
@@ -76,20 +72,6 @@ fn usage() -> String {
   mailto:...     the same as --compose mailto:...
   FILE.ics       open a calendar file, to add its events to a calendar",
     )
-}
-
-/// A setenv the C runtime itself sees: Rust's env API writes only the
-/// Win32 environment block, while libraries reading plain getenv — pango
-/// for its backend choice, fontconfig for its config — snapshot the C
-/// runtime's own table before main runs. `_wputenv_s` updates that table;
-/// `set_var` still runs so children see the variable too.
-#[cfg(target_os = "windows")]
-pub(crate) fn putenv(name: &str, value: impl AsRef<std::ffi::OsStr>) {
-    use std::os::windows::ffi::OsStrExt;
-    unsafe { std::env::set_var(name, &value) };
-    let name: Vec<u16> = name.encode_utf16().chain([0]).collect();
-    let value: Vec<u16> = value.as_ref().encode_wide().chain([0]).collect();
-    unsafe { libc::wputenv_s(name.as_ptr(), value.as_ptr()) };
 }
 
 /// Release builds link without a console, so a copy launched from the
@@ -166,7 +148,7 @@ fn main() -> glib::ExitCode {
     if std::env::var_os("XDG_CACHE_HOME").is_none()
         && let Some(local) = mailrs_client::exe::local_data()
     {
-        putenv("XDG_CACHE_HOME", local.join("cache"));
+        mailrs_client::exe::putenv("XDG_CACHE_HOME", local.join("cache"));
     }
     // The installer's AppMutex names this; the handle lives until exit.
     #[cfg(target_os = "windows")]
@@ -189,7 +171,7 @@ fn main() -> glib::ExitCode {
     // so the C runtime's own _wputenv_s writes it.
     #[cfg(target_os = "windows")]
     if std::env::var_os("PANGOCAIRO_BACKEND").is_none() {
-        putenv("PANGOCAIRO_BACKEND", "fc");
+        mailrs_client::exe::putenv("PANGOCAIRO_BACKEND", "fc");
     }
     // Packaged builds ship fontconfig's etc/fonts beside bin/; builds with
     // a compiled-in config path look only there unless FONTCONFIG_PATH
@@ -202,7 +184,7 @@ fn main() -> glib::ExitCode {
             .and_then(|exe| exe.parent().map(|bin| bin.join("../etc/fonts")))
             .filter(|dir| dir.join("fonts.conf").is_file())
     {
-        putenv("FONTCONFIG_PATH", fonts.as_os_str());
+        mailrs_client::exe::putenv("FONTCONFIG_PATH", fonts.as_os_str());
     }
     #[cfg(all(target_os = "macos", debug_assertions))]
     drive::from_env();
@@ -262,27 +244,10 @@ fn main() -> glib::ExitCode {
     // relays tool calls to the running window, so it needs no GTK.
     // `--mcp` is the same relay for outside AI tools, which find the app's
     // standing socket themselves.
-    let flag = args.get(1).map(String::as_str);
-    if matches!(flag, Some("--mcp-bridge" | "--mcp")) {
-        let socket = match (flag, args.get(2)) {
-            (Some("--mcp"), _) => mailrs_ai::bridge::mcp_socket(),
-            (_, Some(socket)) => Some(std::path::PathBuf::from(socket)),
-            _ => None,
-        };
-        let Some(socket) = socket else {
-            eprintln!("--mcp-bridge needs a socket path, and --mcp a runtime folder of your own");
-            return glib::ExitCode::FAILURE;
-        };
-        let runtime = tokio::runtime::Builder::new_current_thread()
-            .enable_all()
-            .build()
-            .expect("a tokio runtime starts");
-        return match runtime.block_on(mailrs_ai::bridge::run_mcp_stdio(&socket)) {
-            Ok(()) => glib::ExitCode::SUCCESS,
-            Err(err) => {
-                eprintln!("mcp bridge: {err}");
-                glib::ExitCode::FAILURE
-            }
+    if mailrs_client::assistant::relay::is_relay(&args) {
+        return match mailrs_client::assistant::relay::run(&args) {
+            0 => glib::ExitCode::SUCCESS,
+            _ => glib::ExitCode::FAILURE,
         };
     }
     // The language is the one preference read before the window exists,
@@ -292,7 +257,7 @@ fn main() -> glib::ExitCode {
     // runs on every one of Claude Code's turns and says nothing a person
     // reads, so it starts without reading the preferences at all.
     let early = Settings::load(&Settings::default_path());
-    language::bind(&early.language);
+    mailrs_client::language::bind(&early.language);
     // So is the renderer: the web engine reads its environment when its
     // first process starts, and GTK its own before any window.
     #[cfg(target_os = "linux")]
@@ -338,7 +303,7 @@ fn main() -> glib::ExitCode {
     if !demo {
         old_id::carry_over_on_start();
         // A demo keeps its own preferences; its window applies them.
-        booking_reader::apply(&early, false);
+        mailrs_client::booking_reader::apply(&early, false);
     }
 
     // Wayland and X11 name the window after the program; matching the
@@ -607,7 +572,7 @@ fn show_fatal(gio_app: &gio::Application, message: &str, report: bool) {
     if report {
         let link = gtk::LinkButton::builder()
             .label(gettext("Report a Problem"))
-            .uri(format!("{}/issues/new/choose", ui::about::REPOSITORY))
+            .uri(format!("{}/issues/new/choose", mailrs_client::about::REPOSITORY))
             .halign(gtk::Align::Center)
             .build();
         page.set_child(Some(&link));
@@ -677,17 +642,6 @@ mod tests {
             tracing::info!(target: "mailrs_ai::other", "left out");
         });
         assert_eq!(lines.load(std::sync::atomic::Ordering::SeqCst), 1);
-    }
-
-    /// The C runtime's getenv, which libintl reads, hears `putenv`; the
-    /// language choice reaches gettext through it.
-    #[cfg(windows)]
-    #[test]
-    fn putenv_reaches_the_c_runtimes_getenv() {
-        super::putenv("PENGUIN_MAIL_TEST_PUTENV", "yes");
-        let found = unsafe { libc::getenv(c"PENGUIN_MAIL_TEST_PUTENV".as_ptr()) };
-        assert!(!found.is_null());
-        assert_eq!(unsafe { std::ffi::CStr::from_ptr(found) }, c"yes");
     }
 
     fn args(list: &[&str]) -> Vec<OsString> {

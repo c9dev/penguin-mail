@@ -6,10 +6,8 @@ use std::process::Stdio;
 
 use mailrs_domain::translate::{fill, gettext};
 
-/// The key that signs each release's `SHA256SUMS`, which also signs the apt
-/// and dnf repositories, as the binary keyring gpgv reads.
-pub const RELEASE_KEY: &[u8] =
-    include_bytes!("../../../packaging/apt/penguin-mail-archive-keyring.gpg");
+pub use mailrs_client::update::signature::{RELEASE_KEY, verify};
+use mailrs_client::update::signature::{not_ours_words, unsigned_words};
 
 /// The programs that can check the signature, best first. gpgv trusts the
 /// keyring it is handed and nothing else, and apt needs it, so every
@@ -38,9 +36,7 @@ pub async fn signed_sums(
     key: &[u8],
 ) -> Result<String, String> {
     let Some(signature) = signature else {
-        return Err(gettext(
-            "This release has no signature, so Penguin Mail will not install it.",
-        ));
+        return Err(unsigned_words());
     };
     check(work, sums, signature, key, &checkers()).await
 }
@@ -175,9 +171,7 @@ async fn check_in(
             stderr = %String::from_utf8_lossy(&output.stderr).trim(),
             "the release's signature did not check out"
         );
-        return Err(gettext(
-            "This release is not signed with Penguin Mail's key, so Penguin Mail will not install it.",
-        ));
+        return Err(not_ours_words());
     }
     Err(gettext(
         "Checking the release's signature needs gpgv or gpg, and neither is installed.",

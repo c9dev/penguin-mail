@@ -8,8 +8,17 @@
 //! text: it then decides both parts, HTML from the styled blocks and plain
 //! text stripped from the same blocks.
 
+pub mod autosave;
+pub mod forwarding;
 mod html_signature;
+pub mod links;
+pub mod outgoing;
+pub mod pictures;
+pub mod web_picture;
+pub mod writing;
+pub mod saving;
 mod senders;
+pub mod signature_marks;
 
 pub use html_signature::{
     HtmlSignature, expand as expand_html_signature, is_html as is_html_signature,
@@ -389,6 +398,104 @@ impl Forwarded {
     }
 }
 
+/// The forwarded original as the composer shows it under the editor:
+/// read-only and as it will go out, its pictures drawn from the draft's
+/// `parts`.
+pub fn forwarded_page(forwarded: &Forwarded, parts: &[OutgoingAttachment], dark: bool) -> String {
+    preview_page(
+        &gettext("Forwarded Message"),
+        &with_parts_as_data(forwarded.to_html(), parts),
+        dark,
+    )
+}
+
+/// The line over the files a message carries: how many and how big
+/// together, "2 attachments  ·  1.4 MB". None for no files.
+pub fn files_line(sizes: &[i64]) -> Option<String> {
+    if sizes.is_empty() {
+        return None;
+    }
+    let count = sizes.len();
+    let files = mailrs_domain::translate::fill_plural(
+        "{count} attachment",
+        "{count} attachments",
+        count,
+        &[("count", &count.to_string())],
+    );
+    let total = sizes.iter().fold(0_i64, |sum, size| sum.saturating_add(*size));
+    let size = crate::format::human_size(total);
+    Some(fill(
+        &gettext("{files}  ·  {size}"),
+        &[("files", &files), ("size", &size)],
+    ))
+}
+
+/// What the composer says once the writer took the quote out.
+pub fn quote_removed_line() -> String {
+    gettext("Quoted text removed")
+}
+
+/// The lines of a reply's quote that Remove Quoted Text takes out: the
+/// last run of quoted lines, the line that introduces it when it ends in a
+/// colon ("On 21 Dec, Ana wrote:", in any language), and the blank lines
+/// around them that would be left over. `lines` gives each line's quote
+/// depth and its words. None when no line is quoted.
+pub fn quoted_part(lines: &[(u8, &str)]) -> Option<std::ops::Range<usize>> {
+    let blank = |i: usize| lines[i].0 == 0 && lines[i].1.trim().is_empty();
+    let last = lines.iter().rposition(|(depth, _)| *depth > 0)?;
+    // A quote's paragraphs may stand apart by blank lines of their own.
+    let mut first = last;
+    loop {
+        let mut above = first;
+        while above > 0 && blank(above - 1) {
+            above -= 1;
+        }
+        match above > 0 && lines[above - 1].0 > 0 {
+            true => first = above - 1,
+            false => break,
+        }
+    }
+    let mut above = first;
+    while above > 0 && blank(above - 1) {
+        above -= 1;
+    }
+    if above > 0 && lines[above - 1].0 == 0 && lines[above - 1].1.trim_end().ends_with(':') {
+        first = above - 1;
+        while first > 0 && blank(first - 1) {
+            first -= 1;
+        }
+    }
+    let mut end = last + 1;
+    // Blank lines after the quote go too, when nothing follows them.
+    if (end..lines.len()).all(blank) {
+        end = lines.len();
+    }
+    Some(first..end)
+}
+
+/// [`quoted_part`] for a body written as Markdown, by its lines split at
+/// each newline: a line's depth is how many `>` start it.
+pub fn quoted_markdown_part(markdown: &str) -> Option<std::ops::Range<usize>> {
+    let lines: Vec<(u8, &str)> = markdown
+        .split('\n')
+        .map(|line| {
+            let depth = line
+                .trim_start()
+                .chars()
+                .take_while(|c| *c == '>' || *c == ' ')
+                .filter(|c| *c == '>')
+                .count();
+            (u8::try_from(depth).unwrap_or(u8::MAX), line)
+        })
+        .collect();
+    quoted_part(&lines)
+}
+
+/// What the composer says once the writer took the forwarded original out.
+pub fn forward_removed_line() -> String {
+    gettext("Forwarded message removed")
+}
+
 /// `body` as the page the composer's Preview and its forwarded message
 /// show, drawn dark when `dark`. A forwarded message is mail from outside,
 /// so the body goes through the reader's cleaner and the page refuses
@@ -398,7 +505,7 @@ impl Forwarded {
 pub fn preview_page(title: &str, body: &str, dark: bool) -> String {
     format!(
         "<!doctype html><html><head><meta charset=\"utf-8\">\
-         <meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'none'; \
+         <meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'none'; form-action 'none'; \
          style-src 'unsafe-inline'; img-src data:; font-src data:\">\
          <title>{}</title><style>body{{margin:24px;{}}}</style></head><body>{}</body></html>",
         richtext::escape(title),
@@ -663,6 +770,25 @@ fn yes() -> bool {
     true
 }
 
+/// The line under the recipients of a reply that goes to the address the
+/// sender asked for, [`Draft::redirected`], while that address is still
+/// among them.
+pub fn redirect_line<'a>(
+    redirected: Option<&(String, String)>,
+    recipients: impl IntoIterator<Item = &'a str>,
+) -> Option<String> {
+    let (address, sender) = redirected?;
+    recipients
+        .into_iter()
+        .any(|to| to.eq_ignore_ascii_case(address))
+        .then(|| {
+            fill(
+                &gettext("Replies to this message go to {address}, not to {sender}."),
+                &[("address", address), ("sender", sender)],
+            )
+        })
+}
+
 /// When the composer hands a message over for sending.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SendWhen {
@@ -825,6 +951,21 @@ pub struct Unfolding {
 }
 
 impl Draft {
+    /// Fills in what a `mailto:` link names.
+    pub fn take_mailto(&mut self, mailto: Mailto) {
+        self.to = parse_recipients(&mailto.to);
+        self.cc = parse_recipients(&mailto.cc);
+        self.bcc = parse_recipients(&mailto.bcc);
+        self.markdown = mailto.markdown();
+        self.subject = mailto.subject;
+    }
+
+    /// Starts the body with `words`, which a message action's program
+    /// wrote, and leaves the cursor's line under them.
+    pub fn begin_with(&mut self, words: &str) {
+        self.markdown = format!("{words}\n\n");
+    }
+
     /// Puts the folded quote into the body under the writer's words, and
     /// gives back what went in. From here on
     /// the history is part of the body and the writer can trim it. `None`
@@ -979,6 +1120,46 @@ fn unkept_promise(draft: &Draft) -> Option<Promise> {
     let images = draft.attachments.iter().any(|a| a.content_id.is_some());
     let kept = files || (images && !promise.names_a_file);
     (!kept).then_some(promise)
+}
+
+/// A question the send gate puts to the writer, in words: the title, the
+/// line under it, the answer that keeps the message here and the one that
+/// lets it go.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Question {
+    pub title: String,
+    pub detail: String,
+    /// What to press to stay and fix it.
+    pub safe: String,
+    /// What to press to send all the same.
+    pub go: String,
+}
+
+/// The question about a message that promises a file and carries none.
+pub fn missing_file_question(promise: &Promise) -> Question {
+    Question {
+        title: gettext("Attachment Missing?"),
+        detail: fill(
+            &gettext("The message says “{sentence}” and carries no file."),
+            &[("sentence", &promise.sentence)],
+        ),
+        safe: gettext("Add Attachment"),
+        go: gettext("Send Anyway"),
+    }
+}
+
+/// The question about a message the writer meant to encrypt that cannot
+/// be: `reason` is what is in the way.
+pub fn readable_question(reason: &str) -> Question {
+    Question {
+        title: gettext("Send Without Encryption?"),
+        detail: fill(
+            &gettext("This message was to go out encrypted, and it cannot be. {reason}"),
+            &[("reason", reason)],
+        ),
+        safe: gettext("Cancel"),
+        go: gettext("Send Readable"),
+    }
 }
 
 /// Whether this reads as an address the message can go to.
@@ -1351,14 +1532,16 @@ pub fn expand_signature(template: &str, email: &str) -> String {
     result
 }
 
-/// Changes only an untouched rich signature, reading no further than the first
-/// history block. Quotes that belong to the generated signature are matched first.
-pub fn rich_signature_change(
+/// Where the signature `old` sits in a rich body: its first block, the end
+/// of the writer's part it closes (before a quoted original), and how many
+/// blocks the body has. With no signature, `first` is that end. `None`
+/// when a signature is given and not found right above the quote or at the
+/// end.
+pub(crate) fn rich_signature_span(
     blocks: impl IntoIterator<Item = Block>,
     old: &str,
-    new: &str,
     separator: bool,
-) -> Option<(usize, usize, RichBody)> {
+) -> Option<SignatureSpan> {
     let expected = if old.trim().is_empty() {
         RichBody::default()
     } else {
@@ -1403,6 +1586,25 @@ pub fn rich_signature_change(
     } else {
         matched.filter(|(_, past)| *past == end)?.0
     };
+    Some(SignatureSpan { first, end, count })
+}
+
+/// What [`rich_signature_span`] found.
+pub(crate) struct SignatureSpan {
+    pub first: usize,
+    pub end: usize,
+    pub count: usize,
+}
+
+/// Changes only an untouched rich signature, reading no further than the first
+/// history block. Quotes that belong to the generated signature are matched first.
+pub fn rich_signature_change(
+    blocks: impl IntoIterator<Item = Block>,
+    old: &str,
+    new: &str,
+    separator: bool,
+) -> Option<(usize, usize, RichBody)> {
+    let SignatureSpan { first, end, count } = rich_signature_span(blocks, old, separator)?;
     let mut replacement = if new.trim().is_empty() {
         RichBody::default()
     } else {
@@ -1418,6 +1620,22 @@ pub fn rich_signature_change(
         return None;
     }
     Some((first, end - first, replacement))
+}
+
+/// `body` with its signature swapped from `old` to `new`, by the rule
+/// [`rich_signature_change`] gives, for a frontend that holds the body as
+/// blocks rather than in an editor. `None` when nothing changes.
+pub fn swap_rich_signature(
+    body: &RichBody,
+    old: &str,
+    new: &str,
+    separator: bool,
+) -> Option<RichBody> {
+    let (first, removed, replacement) =
+        rich_signature_change(body.blocks.iter().cloned(), old, new, separator)?;
+    let mut blocks = body.blocks.clone();
+    blocks.splice(first..first + removed, replacement.blocks);
+    Some(RichBody { blocks })
 }
 
 /// Puts `signature` below what is written and above the quote: at the top
@@ -1476,7 +1694,7 @@ fn attribution_tail() -> String {
 
 /// Where the quoted original starts, counting the "On Monday, Ann wrote:"
 /// line that introduces it. `None` when nothing is quoted.
-fn quote_starts_at(markdown: &str) -> Option<usize> {
+pub(crate) fn quote_starts_at(markdown: &str) -> Option<usize> {
     quote_after_signature(markdown, "", true)
 }
 
@@ -1705,6 +1923,15 @@ pub struct Mailto {
     pub body: String,
 }
 
+impl Mailto {
+    /// The body as Markdown that shows exactly the words the link holds. A
+    /// link's body is plain text, and anybody can write the link: read as
+    /// Markdown, it could name a picture, which the composer would fetch.
+    fn markdown(&self) -> String {
+        code_as_written(self.body.lines().map(marked_up).collect())
+    }
+}
+
 /// Reads what follows `mailto:`. A `to` field joins the address before the
 /// `?`; a repeated subject or body keeps its last value.
 pub fn parse_mailto(rest: &str) -> Mailto {
@@ -1750,6 +1977,43 @@ pub fn parse_mailto(rest: &str) -> Mailto {
         }
     }
     mailto
+}
+
+/// `mailto` as a `mailto:` link that [`parse_mailto`] reads back the same.
+/// Every byte outside RFC 3986's unreserved set is percent-encoded, so a
+/// comma, `?` or `&` in a field stays inside it.
+pub fn mailto_link(mailto: &Mailto) -> String {
+    fn encode(text: &str) -> String {
+        let mut out = String::with_capacity(text.len());
+        for byte in text.bytes() {
+            match byte {
+                b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' | b'@' => {
+                    out.push(byte as char);
+                }
+                _ => out.push_str(&format!("%{byte:02X}")),
+            }
+        }
+        out
+    }
+    let mut link = format!("mailto:{}", encode(&mailto.to));
+    let fields = [
+        ("cc", &mailto.cc),
+        ("bcc", &mailto.bcc),
+        ("subject", &mailto.subject),
+        ("body", &mailto.body),
+    ];
+    let mut joiner = '?';
+    for (name, value) in fields {
+        if value.is_empty() {
+            continue;
+        }
+        link.push(joiner);
+        link.push_str(name);
+        link.push('=');
+        link.push_str(&encode(value));
+        joiner = '&';
+    }
+    link
 }
 
 /// A fresh `Message-ID`, without angle brackets, in the sender's domain.
@@ -2050,6 +2314,13 @@ pub fn signature_html(template: &str, email: &str) -> String {
     html_to_send(&markdown, None, None, html.as_ref(), false)
 }
 
+/// The sealed page a signature box's Preview shows: what `template` makes
+/// for `email`, as [`signature_html`] puts it under a message, drawn dark
+/// when the app is. `title` is the name a screen reader gives the page.
+pub fn signature_preview_page(title: &str, template: &str, email: &str, dark: bool) -> String {
+    preview_page(title, &signature_html(template, email), dark)
+}
+
 /// `html` with every `cid:` address of `parts` swapped for the part's data
 /// as a `data:` URI, for a page that shows the message without its parts.
 pub fn with_parts_as_data(mut html: String, parts: &[OutgoingAttachment]) -> String {
@@ -2236,6 +2507,68 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_files_line_counts_the_files_and_adds_their_sizes() {
+        assert_eq!(files_line(&[]), None);
+        assert_eq!(
+            files_line(&[1024, 2048]).as_deref(),
+            Some("2 attachments  ·  3.0 KB")
+        );
+        assert!(files_line(&[10]).unwrap().starts_with("1 attachment  ·  "));
+    }
+
+    #[test]
+    fn remove_quoted_text_takes_the_quote_its_heading_and_the_blank_lines_around() {
+        let lines = [
+            (0, "Sounds good."),
+            (0, ""),
+            (0, "Dana"),
+            (0, ""),
+            (0, "On Mon 21 Dec, Ana wrote:"),
+            (1, "Shall we meet?"),
+            (0, ""),
+            (1, "Bring the map."),
+            (2, "Earlier words"),
+            (1, ""),
+            (0, ""),
+        ];
+        assert_eq!(quoted_part(&lines), Some(3..11));
+        // A heading edited away leaves the quote alone to go.
+        let bare = [(0, "Fine."), (0, "Thanks"), (1, "Shall we meet?")];
+        assert_eq!(quoted_part(&bare), Some(2..3));
+        // Words after the quote stay, and so does the blank line before them.
+        let inline = [(0, "Ana wrote:"), (1, "Shall we?"), (0, ""), (0, "Yes.")];
+        assert_eq!(quoted_part(&inline), Some(0..2));
+        assert_eq!(quoted_part(&[(0, "Nothing quoted")]), None);
+    }
+
+    #[test]
+    fn remove_quoted_text_reads_markdown_quotes_by_their_marks() {
+        let markdown = "Sure.\n\nOn Mon, Ana wrote:\n> Lunch?\n> > Earlier\n";
+        assert_eq!(quoted_markdown_part(markdown), Some(1..6));
+        assert_eq!(quoted_markdown_part("Plain > not a quote"), None);
+    }
+
+    #[test]
+    fn the_missing_file_question_quotes_the_sentence() {
+        let promise = Promise {
+            sentence: "See attached.".into(),
+            names_a_file: true,
+        };
+        let question = missing_file_question(&promise);
+        assert!(question.detail.contains("“See attached.”"), "{question:?}");
+        assert_eq!(question.safe, "Add Attachment");
+        assert_eq!(question.go, "Send Anyway");
+    }
+
+    #[test]
+    fn the_readable_question_names_the_reason() {
+        let question = readable_question("Ann has no key.");
+        assert!(question.detail.ends_with("Ann has no key."), "{question:?}");
+        assert_eq!(question.go, "Send Readable");
+        assert_eq!(question.safe, "Cancel");
+    }
+
+    #[test]
     fn a_mailto_link_keeps_every_field_it_names() {
         assert_eq!(parse_mailto("ann@example.com").to, "ann@example.com");
         assert_eq!(
@@ -2256,6 +2589,45 @@ mod tests {
             }
         );
         assert_eq!(parse_mailto("?subject=Hi").to, "");
+    }
+
+    #[test]
+    fn a_mailto_body_is_plain_text_and_brings_no_picture() {
+        let body = |link: &str| {
+            let markdown = parse_mailto(link).markdown();
+            let rich = RichBody::from_markdown(&markdown);
+            let spans = rich.blocks.iter().flat_map(|block| &block.spans);
+            assert!(spans.clone().all(|span| span.image.is_none()), "{markdown}");
+            assert!(!markdown_to_html(&markdown).contains("<img"), "{markdown}");
+            rich.to_plain()
+        };
+        let picture = "![x](https://news.example/seen.png)";
+        for before in ["", "Hi%0A", "%3E%20", "-%20", "%20%20%20%20", "%09"] {
+            let said = body(&format!("a@example.com?body={before}{picture}"));
+            assert!(said.contains(picture), "{said}");
+        }
+        for picture in [
+            "![x][1]%0A%0A[1]: https://news.example/seen.png",
+            "%3Cimg src=%22https://news.example/seen.png%22%3E",
+        ] {
+            body(&format!("a@example.com?body={picture}"));
+        }
+        assert_eq!(body("a@example.com?body=Hi%2C%0A%0A2*3*4 is a_b_c"), "Hi,\n\n2*3*4 is a_b_c");
+    }
+
+    #[test]
+    fn a_mailto_link_written_out_reads_back_the_same() {
+        let written = Mailto {
+            to: "Ann Lee <ann@example.com>, bo@example.com".into(),
+            cc: "cy@example.com".into(),
+            bcc: String::new(),
+            subject: "Lunch & plans? 100% #yes".into(),
+            body: "Hi,\nSee you = then\n\u{65e5}\u{672c}".into(),
+        };
+        let link = mailto_link(&written);
+        let rest = link.strip_prefix("mailto:").expect("a mailto: link");
+        assert_eq!(parse_mailto(rest), written);
+        assert_eq!(mailto_link(&Mailto::default()), "mailto:");
     }
 
     fn addr(name: Option<&str>, email: &str) -> Address {
@@ -2823,6 +3195,17 @@ mod tests {
     }
 
     #[test]
+    fn the_redirect_is_said_only_while_the_address_is_a_recipient() {
+        let asked = ("customer@example.org".to_string(), "Shop".to_string());
+        assert_eq!(
+            redirect_line(Some(&asked), ["cy@example.com", "Customer@example.org"]).as_deref(),
+            Some("Replies to this message go to customer@example.org, not to Shop.")
+        );
+        assert_eq!(redirect_line(Some(&asked), ["cy@example.com"]), None);
+        assert_eq!(redirect_line(None, ["customer@example.org"]), None);
+    }
+
+    #[test]
     fn a_reply_to_on_the_senders_domain_is_not_announced() {
         let ask = [addr(None, "help@SHOP.example")];
         let draft = respond(
@@ -3387,6 +3770,22 @@ mod tests {
                 "{template}"
             );
         }
+    }
+
+    #[test]
+    fn a_swapped_rich_signature_keeps_the_words_and_the_quote() {
+        let typed = "Hello\n\nOn Monday, Ann wrote:\n> Original message";
+        let body = RichBody::from_markdown(&with_signature(typed, "Ann Lee", true));
+        let swapped = swap_rich_signature(&body, "Ann Lee", "Bo Peep", true).expect("it changes");
+        assert_eq!(
+            swapped,
+            RichBody::from_markdown(&with_signature(typed, "Bo Peep", true))
+        );
+        assert_eq!(
+            swap_rich_signature(&body, "Cy", "Bo Peep", true),
+            None,
+            "an edited one stays"
+        );
     }
 
     #[test]
@@ -4429,6 +4828,14 @@ mod tests {
             !signature_html("", email).contains("<p"),
             "an empty signature shows nothing"
         );
+    }
+
+    #[test]
+    fn a_signature_preview_is_a_sealed_page() {
+        let page = signature_preview_page("Preview", "**Jane Doe**", "jane@example.com", true);
+        assert!(page.contains("<strong>Jane Doe</strong>"), "{page}");
+        assert!(page.contains("script-src 'none'"), "{page}");
+        assert!(page.contains("Preview"), "{page}");
     }
 
     #[test]

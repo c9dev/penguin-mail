@@ -5,8 +5,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use gtk::{gio, glib};
 use mailrs_domain::Account;
-use mailrs_domain::translate::{fill, gettext};
-use mailrs_sync::sign_in::{Browser, Wanted};
+use mailrs_domain::translate::gettext;
 
 use crate::app::App;
 
@@ -37,8 +36,13 @@ fn present(app: &Rc<App>, owner: &Account, parent: &impl IsA<gtk::Widget>) {
     for edge in ["margin-top", "margin-bottom", "margin-start", "margin-end"] {
         content.set_property(edge, 18i32);
     }
-    let description = gtk::Label::builder().wrap(true).xalign(0.0)
-        .label(fill(&gettext("Enter the shared mailbox address. Sign in as {account} to allow access. Your administrator must have granted you Full Access to the mailbox."), &[("account", &owner.email)])).build();
+    let description = gtk::Label::builder()
+        .wrap(true)
+        .xalign(0.0)
+        .label(mailrs_client::add_account::shared::description(
+            &owner.email,
+        ))
+        .build();
     let group = adw::PreferencesGroup::new();
     let address = adw::EntryRow::builder()
         .title(gettext("Shared Mailbox Address"))
@@ -62,18 +66,17 @@ fn present(app: &Rc<App>, owner: &Account, parent: &impl IsA<gtk::Widget>) {
     dialog.set_child(Some(&toolbar));
     let (app, owner, window) = (Rc::downgrade(app), owner.clone(), dialog.downgrade());
     add.connect_clicked(move |button| {
-        let Some(parsed) = mailrs_client::add_account::Address::parse(&address.text()) else {
-            status.set_label(&mailrs_client::add_account::not_an_address());
-            return;
-        };
         let (Some(app), Some(dialog)) = (app.upgrade(), window.upgrade()) else {
             return;
         };
+        // A typed address that is no address is told so before anything
+        // else happens.
+        if let Err(line) = mailrs_client::add_account::shared::checked(&address.text()) {
+            status.set_label(&line);
+            return;
+        }
         button.set_sensitive(false);
         address.set_sensitive(false);
-        status.set_label(&gettext(
-            "Finish signing in with Microsoft, then return here.",
-        ));
         let (cancel, canceled) = async_channel::bounded(1);
         dialog.connect_closed(move |_| {
             let _ = cancel.try_send(());
@@ -99,23 +102,17 @@ fn present(app: &Rc<App>, owner: &Account, parent: &impl IsA<gtk::Widget>) {
             status.clone(),
         );
         glib::spawn_future_local(async move {
-            let result = async {
-                let (signed, _) = app
-                    .core
-                    .sign_in_in_browser(
-                        Browser::Microsoft,
-                        urls,
-                        Wanted::SharedMail(owner.email.clone()),
-                        canceled,
-                        None,
-                    )
-                    .await?;
-                if !dialog.is_visible() {
-                    anyhow::bail!(gettext("Canceled."));
-                }
-                status.set_label(&gettext("Checking…"));
-                app.core.add_shared_mailbox(signed.id, parsed.full()).await
-            }
+            let said = status.clone();
+            let shown = dialog.clone();
+            let result = mailrs_client::add_account::shared::add(
+                &app.core,
+                &owner,
+                &address.text(),
+                urls,
+                canceled,
+                move |line| said.set_label(&line),
+                move || shown.is_visible(),
+            )
             .await;
             if !dialog.is_visible() {
                 return;

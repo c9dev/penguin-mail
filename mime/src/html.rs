@@ -59,7 +59,21 @@ pub enum Piece<'a> {
 /// Comments and the doctype are left out, and so is nothing else: the
 /// text inside `<script>` and `<style>` arrives as text, for the caller
 /// to drop.
-pub fn walk(html: &str, visit: impl FnMut(Piece<'_>)) {
+///
+/// Text with a tag no one writes by hand or by program, of a thousand
+/// attributes, comes as its words alone (see [`crowded`]).
+pub fn walk(html: &str, mut visit: impl FnMut(Piece<'_>)) {
+    if crowded(html) {
+        let mut rest = html;
+        while !rest.is_empty() {
+            let (text, tag) = rest.split_at(rest.find('<').unwrap_or(rest.len()));
+            if !text.is_empty() {
+                visit(Piece::Text(text));
+            }
+            rest = tag.split_once('>').map_or("", |(_, after)| after);
+        }
+        return;
+    }
     let sink = Sink {
         visit: RefCell::new(visit),
         text: RefCell::new(String::new()),
@@ -70,6 +84,115 @@ pub fn walk(html: &str, visit: impl FnMut(Piece<'_>)) {
     let _ = tokenizer.feed(&input);
     tokenizer.end();
     tokenizer.sink.flush();
+}
+
+/// How many attributes a tag may have. html5ever holds each new name
+/// against all before it, so two hundred thousand on one tag took it half a
+/// minute. The most a mail program writes is some tens.
+const MOST_ATTRIBUTES: i32 = 1_000;
+
+/// Whether a tag in `html` has more attributes than any real one.
+///
+/// Where a tag starts depends on what is a comment, a style or a script,
+/// which only the parser knows. So this follows a tag from every `<` that
+/// could start one, all in one pass: it keeps, for each state the tokenizer
+/// could be in, the most attributes any of them has by now. It never counts
+/// fewer than the parser.
+pub(crate) fn crowded(html: &str) -> bool {
+    has_more_attributes_than(MOST_ATTRIBUTES, html)
+}
+
+fn has_more_attributes_than(limit: i32, html: &str) -> bool {
+    const NONE: i32 = -1;
+    // In a tag's name; before an attribute; in its name; after it; before
+    // its value; in a value in double quotes, single quotes or none.
+    const TAG: usize = 0;
+    const BEFORE: usize = 1;
+    const NAME: usize = 2;
+    const AFTER: usize = 3;
+    const EQUALS: usize = 4;
+    const DOUBLE: usize = 5;
+    const SINGLE: usize = 6;
+    const BARE: usize = 7;
+    // Where a byte takes a tag from one state, and whether it starts an
+    // attribute; `None` when it ends the tag.
+    let step = |state: usize, byte: u8| {
+        Some(match (state, byte) {
+            (DOUBLE, b'"') | (SINGLE, b'\'') => (BEFORE, 0),
+            (DOUBLE | SINGLE, _) => (state, 0),
+            (_, b'>') => return None,
+            (EQUALS, b'"') => (DOUBLE, 0),
+            (EQUALS, b'\'') => (SINGLE, 0),
+            (EQUALS, b) if b.is_ascii_whitespace() => (EQUALS, 0),
+            (EQUALS, _) => (BARE, 0),
+            (NAME | AFTER, b'=') => (EQUALS, 0),
+            (NAME | AFTER, b) if b.is_ascii_whitespace() => (AFTER, 0),
+            (BARE, b'/') => (BARE, 0),
+            (_, b) if b == b'/' || b.is_ascii_whitespace() => (BEFORE, 0),
+            (BEFORE | AFTER, _) => (NAME, 1),
+            _ => (state, 0),
+        })
+    };
+    let bytes = html.as_bytes();
+    let mut most = [NONE; 8];
+    let mut at = 0;
+    while at < bytes.len() {
+        // Text, and a picture written into its own address, are most of a
+        // long message, and a tag is most often the only one it could be.
+        let mut live = (0..most.len()).filter(|state| most[*state] != NONE);
+        match (live.next(), live.next()) {
+            (None, _) => match html[at..].find('<') {
+                Some(next) => at += next,
+                None => return false,
+            },
+            (Some(mut state), None) => {
+                let mut count = std::mem::replace(&mut most[state], NONE);
+                let mut ended = false;
+                while at < bytes.len()
+                    && bytes[at] != b'<'
+                    && !(bytes[at] == b'/' && bytes[at - 1] == b'<')
+                {
+                    let Some((to, more)) = step(state, bytes[at]) else {
+                        ended = true;
+                        break;
+                    };
+                    (state, count) = (to, count + more);
+                    at += 1;
+                }
+                if count > limit {
+                    return true;
+                }
+                if ended {
+                    at += 1;
+                    continue;
+                }
+                if at == bytes.len() {
+                    return false;
+                }
+                most[state] = count;
+            }
+            _ => {}
+        }
+        let byte = bytes[at];
+        let mut next = [NONE; 8];
+        for (state, &count) in most.iter().enumerate().filter(|(_, count)| **count != NONE) {
+            if let Some((to, more)) = step(state, byte) {
+                next[to] = next[to].max(count + more);
+            }
+        }
+        // The slash of an end tag stands before its name, not after it.
+        let name = at + 1 + usize::from(bytes.get(at + 1) == Some(&b'/'));
+        let starts = byte == b'<' && bytes.get(name).is_some_and(u8::is_ascii_alphabetic);
+        if starts || (byte == b'/' && at > 0 && bytes[at - 1] == b'<') {
+            next[TAG] = next[TAG].max(0);
+        }
+        if next.iter().any(|count| *count > limit) {
+            return true;
+        }
+        most = next;
+        at += 1;
+    }
+    false
 }
 
 struct Sink<F> {
@@ -369,6 +492,114 @@ impl Text {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_tag_of_a_hundred_thousand_attributes_gives_its_words_at_once() {
+        let names =
+            |n: usize, with: &str| (0..n).map(|i| format!(" a{i}{with}")).collect::<String>();
+        for html in [
+            format!("<p{}>hello", names(100_000, "")),
+            format!("<p{}>hello", names(100_000, "=\">\"")),
+            format!("<p{}>hello", names(100_000, "='x'").replace(' ', "/")),
+            format!("</p{}>hello", names(100_000, "=x")),
+            format!("</p=\"{}>hello", names(100_000, "")),
+            format!("</p ='{}>hello", names(100_000, "")),
+            format!(
+                "<p x=\"\"{}>hello",
+                names(100_000, "=\"\"").replace(' ', "")
+            ),
+            // What looks like a tag before it takes a quote along.
+            format!("<!-- <p a=\" --><p{}>hello", names(100_000, "")),
+            format!("<style><p a='</style><p{}>hello", names(100_000, "")),
+        ] {
+            assert!(crowded(&html), "{}", &html[..40]);
+            assert!(crate::effort::too_much(&html));
+            assert!(html_to_text(&html).ends_with("hello"), "{}", &html[..40]);
+        }
+    }
+
+    /// The limit holds only if no tag is counted short, whatever stands
+    /// before it, so the parser itself is asked.
+    #[test]
+    fn no_tag_is_counted_shorter_than_the_parser_reads_it() {
+        const BITS: &[&str] = &[
+            "<",
+            ">",
+            "/",
+            "=",
+            "\"",
+            "'",
+            " ",
+            "\t",
+            "\n",
+            "\u{c}",
+            "\0",
+            "a",
+            "b ",
+            "c=",
+            " d",
+            "<p",
+            "</p",
+            "<!--",
+            "-->",
+            "<style>",
+            "</style>",
+            "<script>",
+            "</script>",
+            "<title>",
+            "</title>",
+            "&amp;",
+            "<![CDATA[",
+            "é",
+            "?",
+            "!",
+        ];
+        let mut dice = 88_172_645_463_325_252u64;
+        let mut roll = |n: usize| {
+            dice ^= dice << 13;
+            dice ^= dice >> 7;
+            dice ^= dice << 17;
+            (dice % n as u64) as usize
+        };
+        let mut over = 0;
+        for _ in 0..60_000 {
+            let html: String = (0..4 + roll(28)).map(|_| BITS[roll(BITS.len())]).collect();
+            let mut most = 0;
+            walk(&html, |piece| {
+                if let Piece::Tag(tag) = piece {
+                    most = most.max(tag.attributes.len());
+                }
+            });
+            if most > 2 {
+                over += 1;
+                assert!(
+                    has_more_attributes_than(2, &html),
+                    "{most} attributes: {html:?}"
+                );
+            }
+        }
+        assert!(over > 1_000, "{over} inputs had a tag to count");
+    }
+
+    #[test]
+    fn long_real_mail_is_not_crowded() {
+        let row = "<td class=a style='x: y' width=\"10\" title=\"a > b, 5 < 6 and <so on> or c\">1 < 2</td>";
+        for html in [
+            row.repeat(20_000),
+            format!(
+                "<img src=\"data:image/png;base64,{}\">",
+                "iVB/w0K=".repeat(200_000)
+            ),
+            format!(
+                "<p>{}",
+                "words with 'quotes' and \"more\" in them ".repeat(20_000)
+            ),
+            format!("<style>{}</style>", "a>b{c:\"d\"}\n".repeat(20_000)),
+            format!("<!-- {} -->", "<if mso> a b c d e f ".repeat(20_000)),
+        ] {
+            assert!(!crowded(&html), "{}", &html[..40]);
+        }
+    }
 
     #[test]
     fn a_head_that_is_never_closed_ends_at_the_body() {

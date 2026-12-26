@@ -28,6 +28,7 @@ use mailrs_domain::translate::{fill, gettext};
 use serde::{Deserialize, Serialize};
 
 mod adviser;
+pub mod hidden;
 mod rules;
 mod run;
 pub mod words;
@@ -52,7 +53,7 @@ pub use rules::{pick, says_done, valid};
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct PageForm {
-    /// Where the page ended up, after every redirect.
+    /// Where the page ended up; [`prepare`] puts the view's own address here.
     pub url: String,
     /// The page's title, cut to 120 characters.
     pub title: String,
