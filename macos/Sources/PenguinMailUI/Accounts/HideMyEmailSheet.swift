@@ -50,9 +50,11 @@ public struct HideMyEmailSheet: View {
         }
         .frame(width: 520, height: 560)
         .overlay(alignment: .bottom) { toast }
-        .task(id: sheet.toast) {
-            guard sheet.toast != nil else { return }
+        .task(id: sheet.toastTurn) {
+            guard let line = sheet.toast else { return }
+            Spoken.say(line)
             try? await Task.sleep(for: .seconds(4))
+            guard !Task.isCancelled else { return }
             sheet.toast = nil
         }
         .confirmationDialog(

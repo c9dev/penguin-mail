@@ -304,10 +304,15 @@ private struct InvitationKey: Hashable {
 /// with Undo while the action it speaks of can be taken back.
 struct ToastBar: View {
     let text: String?
+    /// Which line this is. The words alone do not say: two archived one
+    /// after the other read the same, and the second has its own Undo.
+    let turn: Int
     let canUndo: Bool
     var button: MainModel.ToastButton?
     let undo: @MainActor () async -> Void
     let dismiss: @MainActor () -> Void
+    /// How long the line stays. A test shortens it.
+    var stay: Duration?
 
     var body: some View {
         if let text {
@@ -335,11 +340,26 @@ struct ToastBar: View {
             .padding(.vertical, 8)
             .background(.regularMaterial, in: Capsule())
             .padding()
-            .task(id: text) {
+            .task(id: turn) {
+                Spoken.say(text)
                 if button?.lasting == true { return }
-                try? await Task.sleep(for: .seconds(button == nil ? 6 : 10))
+                try? await Task.sleep(for: stay ?? .seconds(button == nil ? 6 : 10))
+                // Canceled for the next line, whose time this is not.
+                guard !Task.isCancelled else { return }
                 dismiss()
             }
         }
+    }
+}
+
+/// Reads a line out to someone using VoiceOver, for words that show up where
+/// the cursor is not: a toast, or why a message did not go.
+@MainActor
+enum Spoken {
+    /// A test listens here.
+    static var post: (String) -> Void = { AccessibilityNotification.Announcement($0).post() }
+
+    static func say(_ line: String?) {
+        if let line, !line.isEmpty { post(line) }
     }
 }

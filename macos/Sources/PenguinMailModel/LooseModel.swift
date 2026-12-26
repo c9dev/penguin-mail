@@ -12,7 +12,10 @@ public final class LooseModel {
     /// What Rust holds for the window until it shows the message.
     public let file: LooseFileData
     /// What to say at the bottom of the window, once.
-    public private(set) var toast: String?
+    public private(set) var toast: String? { didSet { toastTurn += 1 } }
+    /// Counts the lines said, so the same words said again start their time
+    /// over and are read out again.
+    public private(set) var toastTurn = 0
 
     /// Where a draft goes once Rust has made one. The host sets it.
     public var compose: (DraftData) -> Void = { _ in }

@@ -19,7 +19,7 @@ public struct LooseView: View {
         }
         .overlay(alignment: .bottom) {
             ToastBar(
-                text: model.toast, canUndo: false, undo: {}, dismiss: { model.dismissToast() })
+                text: model.toast, turn: model.toastTurn, canUndo: false, undo: {}, dismiss: { model.dismissToast() })
         }
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {

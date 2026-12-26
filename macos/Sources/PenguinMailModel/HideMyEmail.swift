@@ -26,7 +26,10 @@ public final class HideMyEmail {
     /// Making an address.
     public private(set) var isCreating = false
     /// The line a toast says: what a change did or why it failed.
-    public var toast: String?
+    public var toast: String? { didSet { toastTurn += 1 } }
+    /// Counts the lines said, so the same words said again start their time
+    /// over and are read out again.
+    public private(set) var toastTurn = 0
     /// The account the form makes an address for.
     public var accountID: Int64 = 0
     public var site = ""

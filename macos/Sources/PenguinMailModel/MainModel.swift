@@ -121,7 +121,10 @@ public final class MainModel {
     /// drops the Undo of the line before: an action that offers Undo sets
     /// its token after its line, and an older one left in place put its
     /// Undo beside a line from elsewhere.
-    public private(set) var toast: String? { didSet { undoToken = nil } }
+    public private(set) var toast: String? { didSet { undoToken = nil; toastTurn += 1 } }
+    /// Counts the lines said, so the same words said again start their time
+    /// over and are read out again.
+    public private(set) var toastTurn = 0
     /// The token that takes back the last action, while it can be.
     public internal(set) var undoToken: UInt64? { didSet { taskToken = nil } }
     /// The change of tasks the toast can take back, made by the assistant, a
