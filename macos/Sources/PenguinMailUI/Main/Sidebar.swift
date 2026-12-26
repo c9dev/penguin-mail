@@ -173,6 +173,9 @@ struct SidebarRowView: View {
         .selectionDisabled(!row.selectable)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(row.spoken)
+        // The badge is the row's value, and VoiceOver reads a text's value
+        // in place of its name: "3", and not which mailbox holds them.
+        .accessibilityValue(Text(verbatim: ""))
         .accessibilityHint(row.count?.help ?? "")
         .help(row.count?.help ?? "")
         .modifier(RowMenuModifier(model: model, key: row.key))

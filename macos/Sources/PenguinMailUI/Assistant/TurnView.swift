@@ -111,7 +111,10 @@ struct TurnView: View {
         @ViewBuilder private func icon(_ state: ToolStateData) -> some View {
             switch state {
             case .running: ProgressView().controlSize(.small)
-            case .done: Image(systemName: "checkmark.circle").foregroundStyle(.secondary)
+            case .done:
+                // SwiftUI takes a tick for "selected".
+                Image(systemName: "checkmark.circle").foregroundStyle(.secondary)
+                    .accessibilityRemoveTraits(.isSelected)
             case .failed: Image(systemName: "xmark.octagon.fill").foregroundStyle(.red)
             }
         }

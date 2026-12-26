@@ -73,6 +73,9 @@ private struct SpaceButton: View {
                     }
                 }
                 .contentShape(Capsule())
+                // SwiftUI takes a tick for "selected", which the button of
+                // Tasks would say of itself in every space.
+                .accessibilityHidden(true)
         }
         .buttonStyle(.plain)
         .help(toggle.spoken)

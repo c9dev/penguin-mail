@@ -15936,7 +15936,7 @@ msgstr "Subject:"
 msgid "From:"
 msgstr "From:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:362
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:363
 msgid "Remove Link"
 msgstr "Remove Link"
 

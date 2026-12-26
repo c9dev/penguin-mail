@@ -65,13 +65,24 @@ struct RowView: View {
 
 /// A row's title and its line in secondary text, with the control at the
 /// trailing edge. The line is also the row's help, for the pointer and a
-/// screen reader.
+/// screen reader. With no control of its own it is the label of a switch or a
+/// group, and its words are that control's name.
 struct LabeledRow<Control: View>: View {
     let title: String
     let line: String?
     @ViewBuilder let control: Control
 
     var body: some View {
+        // Holding its parts apart would keep the words from the control
+        // around it, which then has no name.
+        if Control.self == EmptyView.self {
+            row
+        } else {
+            row.accessibilityElement(children: .contain)
+        }
+    }
+
+    private var row: some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
@@ -84,6 +95,5 @@ struct LabeledRow<Control: View>: View {
             control
         }
         .help(line ?? "")
-        .accessibilityElement(children: .contain)
     }
 }

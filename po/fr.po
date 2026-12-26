@@ -17680,7 +17680,7 @@ msgstr "Objet :"
 msgid "From:"
 msgstr "De :"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:362
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:363
 msgid "Remove Link"
 msgstr "Supprimer le lien"
 

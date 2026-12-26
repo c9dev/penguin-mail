@@ -16750,7 +16750,7 @@ msgstr "主旨："
 msgid "From:"
 msgstr "寄件者："
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:362
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:363
 msgid "Remove Link"
 msgstr "移除連結"
 

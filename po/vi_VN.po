@@ -17097,7 +17097,7 @@ msgstr "Tiêu đề:"
 msgid "From:"
 msgstr "Từ:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:362
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:363
 msgid "Remove Link"
 msgstr "Xóa liên kết"
 

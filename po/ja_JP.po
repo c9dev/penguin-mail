@@ -17179,7 +17179,7 @@ msgstr "件名:"
 msgid "From:"
 msgstr "差出人:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:362
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:363
 msgid "Remove Link"
 msgstr "リンクを削除"
 

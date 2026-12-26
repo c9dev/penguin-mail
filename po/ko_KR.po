@@ -17056,7 +17056,7 @@ msgstr "제목:"
 msgid "From:"
 msgstr "보낸 사람:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:362
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:363
 msgid "Remove Link"
 msgstr "링크 제거"
 

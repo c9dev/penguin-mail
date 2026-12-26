@@ -309,6 +309,7 @@ public struct ComposeView: View {
         TextField(title, text: text, prompt: Text(verbatim: ""))
             .textFieldStyle(.plain)
             .labelsHidden()
+            .accessibilityLabel(title)
     }
 
     private var hairline: some View {

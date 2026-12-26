@@ -51,6 +51,7 @@ struct EditorFilesSection: View {
     private func row(_ index: Int, _ file: FormFileData) -> some View {
         HStack(spacing: 8) {
             Image(nsImage: Self.icon(file.mime)).resizable().frame(width: 20, height: 20)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(file.title).lineLimit(1)
                 if let note = file.note {

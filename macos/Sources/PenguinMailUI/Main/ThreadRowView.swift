@@ -189,6 +189,8 @@ struct ThreadRowView: View {
     @ViewBuilder private var marks: some View {
         if hasTask {
             Image(systemName: "checkmark.circle").font(.caption).foregroundStyle(.secondary)
+                // SwiftUI takes a tick for "selected", and the row would say so.
+                .accessibilityRemoveTraits(.isSelected)
                 .help(tr("Has a task"))
                 .accessibilityLabel(tr("Has a task"))
         }

@@ -133,6 +133,7 @@ struct TaskEntry: View {
                     prompt: Text(tr("Add a task, such as “Call the bank Friday 10:00 #work”"))
                 )
                 .textFieldStyle(.plain)
+                .accessibilityLabel(tr("Add a task"))
                 .onSubmit { tasks.add() }
                 if typed {
                     Button(tr("Add")) { tasks.add() }

@@ -302,6 +302,19 @@ calendar's own line of controls apart from the mail walk's. `--here`
 reads the copy already on your screen instead, which is how to check a
 dialog or the composer: open it, then run the script.
 
+The SwiftUI Mac app has `macos/Tests/PenguinMailUITests/NamesTests.swift`.
+It shows the demo's four spaces, the composer and every Settings pane in a
+window behind the others, reads what macOS would hand to VoiceOver, and
+fails for a control without a name. It does not read the page of an open
+message, which WebKit answers for from a process of its own, nor the sheets.
+Two things leave a control without a name there: `labelsHidden()` on a text
+field with an empty prompt, and `accessibilityElement(children: .contain)`
+on the view that labels it.
+
+Two more make it say the wrong thing. `badge()` becomes the value of a row,
+and VoiceOver reads a text's value in place of its name. An SF Symbol with a
+tick counts as "selected", and so does the button or row around it.
+
 ## What the keyboard cannot reach
 
 Nothing known. The last four gaps closed in September 2026: the row

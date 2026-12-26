@@ -17488,7 +17488,7 @@ msgstr "Subjek:"
 msgid "From:"
 msgstr "Dari:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:362
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:363
 msgid "Remove Link"
 msgstr "Hapus Tautan"
 
