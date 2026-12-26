@@ -35,6 +35,8 @@ public final class AIToolsModel {
     public var searxngAddress = ""
     /// The Add or Edit sheet, while one is open.
     public private(set) var sheet: McpSheetModel?
+    /// Why the last server asked for could not be removed.
+    public private(set) var removeProblem: String?
     /// The server waiting on Delete's question.
     public var removing: McpRowData?
 
@@ -107,8 +109,15 @@ public final class AIToolsModel {
     public func remove(_ name: String) async {
         guard let backend, !closed else { return }
         removing = nil
-        guard let answer = try? await backend.remove(name), !closed else { return }
-        mcp = answer
+        removeProblem = nil
+        do {
+            let answer = try await backend.remove(name)
+            guard !closed else { return }
+            mcp = answer
+        } catch {
+            guard !closed else { return }
+            removeProblem = (error as? FfiError)?.reason ?? error.localizedDescription
+        }
     }
 
     /// Opens the sheet to add a server, or to edit `name`.

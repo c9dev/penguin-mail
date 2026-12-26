@@ -69,13 +69,30 @@ struct AIToolsGroupsTests {
                 if let refuse = script.refuse { throw FfiError.Failed(reason: refuse) }
                 return self.page([self.server(input.name)])
             },
-            remove: { _ in self.page([]) },
+            remove: { _ in
+                if let refuse = script.refuse { throw FfiError.Failed(reason: refuse) }
+                return self.page([])
+            },
             enable: { _, _ in self.page([self.server("files")]) },
             test: { _, _ in
                 if script.holdTest { await withCheckedContinuation { script.testHold = $0 } }
                 return "Connected, 4 tools"
             })
         return model
+    }
+
+    @Test func aServerThatCannotBeRemovedStaysAndSaysWhy() async throws {
+        let script = Script()
+        let model = model(script)
+        await model.load()
+        script.refuse = "Could not remove files: the keychain refused"
+        await model.remove("files")
+        #expect(model.mcp?.rows.count == 1)
+        #expect(model.removeProblem == "Could not remove files: the keychain refused")
+        script.refuse = nil
+        await model.remove("files")
+        #expect(model.mcp?.rows.isEmpty == true)
+        #expect(model.removeProblem == nil)
     }
 
     @Test func eachEngineShowsItsOwnFields() async throws {

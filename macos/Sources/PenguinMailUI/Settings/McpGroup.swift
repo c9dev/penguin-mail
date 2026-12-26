@@ -31,6 +31,9 @@ struct McpGroup: View {
                             .accessibilityLabel(row.removeName)
                     }
                 }
+                if let problem = model.removeProblem {
+                    Text(problem).font(.callout).foregroundStyle(.red)
+                }
                 Button(mcp.addLabel) { Task { await model.openSheet(editing: nil) } }
             } header: {
                 HStack {
