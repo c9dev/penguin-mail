@@ -495,9 +495,14 @@ the system's own way of doing each.
 
 ## Follow-ups
 
-Parity means what works in the GTK app on macOS today. Nothing on that list
-is missing now. A GTK feature that arrives before its Mac side goes here,
-with what it costs, and its words go in `macos/parity.toml` as `missing`.
+Parity means what works in the GTK app on macOS today. A GTK feature that
+arrives before its Mac side goes here, with what it costs, and its words go in
+`macos/parity.toml` as `missing`. Missing now:
+
+- The search in long lists: the folders and labels of a rule and of Run Rule
+  Now, and the calendar's time zones. The Mac shows them as plain menus, where
+  typing finds a name only by its start. The matching is in the GTK app and
+  moves to `client` first.
 
 `mac-parity.py` compares words, so it cannot see a feature that shares its
 words with the GTK app and behaves differently: the agenda grew once and

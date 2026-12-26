@@ -115,12 +115,16 @@ jobs:
                   "Build and test the AppImage / Test on Debian 13 (arm64)",
                   "Build and test the AppImage / Ubuntu 24.04's sandbox rules (arm64)",
               }
-          # Releases before the SwiftUI Mac app have none of its jobs.
-          if any(job["name"].startswith("Build the macOS SwiftUI app / ") for job in jobs):
-              required |= {
-                  "Build the macOS SwiftUI app / SwiftUI app arm64",
-                  "Build the macOS SwiftUI app / SwiftUI app x86_64",
-              }
+          # The SwiftUI Mac app has to be there once it is the main Mac
+          # app. As a preview, or before it existed, it holds nothing back:
+          # a build that failed left no zip, and the release goes without.
+          edition = Path("macos/App/edition")
+          swiftui = {
+              "Build the macOS SwiftUI app / SwiftUI app arm64",
+              "Build the macOS SwiftUI app / SwiftUI app x86_64",
+          }
+          if edition.exists() and edition.read_text().strip() == "main":
+              required |= swiftui
           # Releases before the Windows installer was added have no such jobs.
           if any(job["name"].startswith("Build the Windows installer / ") for job in jobs):
               required |= {
@@ -128,6 +132,8 @@ jobs:
                   "Build the Windows installer / Install and launch",
               }
           passed = {job["name"] for job in jobs if job["conclusion"] == "success"}
+          if edition.exists() and (without := swiftui - required - passed):
+              print(f"::warning::This release has no preview from: {sorted(without)}")
           if missing := required - passed:
               raise SystemExit(f"Package jobs have not passed: {sorted(missing)}")
           ci = json.loads((folder / "source-ci.json").read_text())["workflow_runs"]

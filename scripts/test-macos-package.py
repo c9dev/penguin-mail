@@ -18,6 +18,10 @@ bundle = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bundle)
 
 
+spec = importlib.util.spec_from_file_location("release_jobs", scripts / "mac-release-jobs.py")
+release_jobs = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(release_jobs)
+
 APP_ID = "io.github.c9dev.PenguinMail"
 # What each word in macos/App/edition names the two apps.
 EDITIONS = {
@@ -266,6 +270,44 @@ int main(void) {
             archives = list(root.glob("*.zip"))
             self.assertEqual(len(archives), 1)
             self.assertNotIn("unsigned", archives[0].name)
+
+
+class ReleaseWaits(unittest.TestCase):
+    ARM, INTEL = release_jobs.NAMES
+    PASSED, FAILED = ("completed", "success"), ("completed", "failure")
+    RUNNING, QUEUED = ("in_progress", None), ("queued", None)
+
+    def settle(self, edition, arm, intel, minutes=0):
+        return release_jobs.settle(edition, {self.ARM: arm, self.INTEL: intel}, minutes)
+
+    def test_a_preview_never_stops_a_release(self):
+        self.assertEqual(self.settle("preview", self.PASSED, self.PASSED)[0], "go")
+        answer, words = self.settle("preview", self.FAILED, self.PASSED)
+        self.assertEqual(answer, "go")
+        self.assertIn("without the preview of: SwiftUI app arm64.", words)
+        # The other one still runs, so its zip can make it.
+        self.assertIsNone(self.settle("preview", self.FAILED, self.RUNNING, 70)[0])
+        # No runner took either.
+        self.assertIsNone(self.settle("preview", self.QUEUED, self.QUEUED, 59)[0])
+        self.assertEqual(self.settle("preview", self.QUEUED, self.QUEUED, 60)[0], "go")
+        self.assertEqual(release_jobs.settle("preview", {}, 60)[0], "go")
+        self.assertEqual(self.settle("preview", self.RUNNING, self.QUEUED, 200)[0], "go")
+
+    def test_the_main_app_has_to_build(self):
+        self.assertEqual(self.settle("main", self.PASSED, self.PASSED)[0], "go")
+        self.assertEqual(self.settle("main", self.PASSED, self.FAILED)[0], "stop")
+        self.assertIsNone(self.settle("main", self.PASSED, self.QUEUED, 60)[0])
+        self.assertEqual(self.settle("main", self.PASSED, self.QUEUED, 200)[0], "stop")
+
+    def test_a_tag_without_the_app_waits_for_nothing(self):
+        self.assertEqual(release_jobs.settle("none", {}, 0)[0], "go")
+
+    def test_the_release_needs_the_answer_and_not_the_build(self):
+        workflow = (scripts.parent / ".github/workflows/release.yml").read_text()
+        publish = workflow[workflow.index("  publish:\n    name: Publish the release"):]
+        needs = publish[publish.index("needs: ["):publish.index("]")]
+        self.assertIn("swiftui", needs)
+        self.assertNotIn("macos-app", needs)
 
 
 if __name__ == "__main__":
