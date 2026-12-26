@@ -6181,7 +6181,7 @@ msgstr "Mở thư từ người đó trước"
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail hiển thị ngôn ngữ mới sau khi khởi động lại"
 
-#: app/src/ui/window.rs:4942 app/src/update/mod.rs:76
+#: app/src/ui/window.rs:4942 app/src/update/mod.rs:78
 msgid "Restart"
 msgstr "Khởi động lại"
 
@@ -6539,23 +6539,23 @@ msgstr "Đã sao chép liên kết không có trình theo dõi"
 msgid "Show Event"
 msgstr "Hiện sự kiện"
 
-#: app/src/update/mod.rs:65 app/src/update/mod.rs:144 app/src/update/mod.rs:156
+#: app/src/update/mod.rs:67 app/src/update/mod.rs:146 app/src/update/mod.rs:158
 msgid "Install"
 msgstr "Cài đặt"
 
-#: app/src/update/mod.rs:69
+#: app/src/update/mod.rs:71
 msgid "Installing Penguin Mail {version}"
 msgstr "Đang cài Penguin Mail {version}"
 
-#: app/src/update/mod.rs:75
+#: app/src/update/mod.rs:77
 msgid "Restart to finish updating"
 msgstr "Khởi động lại để hoàn tất cập nhật"
 
-#: app/src/update/mod.rs:80
+#: app/src/update/mod.rs:82
 msgid "Show Log"
 msgstr "Hiện nhật ký"
 
-#: app/src/update/mod.rs:143 app/src/update/mod.rs:154
+#: app/src/update/mod.rs:145 app/src/update/mod.rs:156
 msgid "Install it now, or later from the tray."
 msgstr "Cài ngay hoặc sau từ khay hệ thống."
 
@@ -16571,59 +16571,59 @@ msgstr "Không thể kết nối GitHub. Kiểm tra kết nối rồi thử lạ
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
 msgstr "Bản tải về không chứa Penguin Mail chạy được trên máy Mac này."
 
-#: client/src/update/mod.rs:138
+#: client/src/update/mod.rs:153
 msgid "Penguin Mail {version} is up to date"
 msgstr "Penguin Mail {version} là phiên bản mới nhất"
 
-#: client/src/update/mod.rs:150
+#: client/src/update/mod.rs:165
 msgid "Could not reach GitHub to check for updates"
 msgstr "Không thể kết nối GitHub để kiểm tra bản cập nhật"
 
-#: client/src/update/mod.rs:174
+#: client/src/update/mod.rs:189
 msgid "Installing Update…"
 msgstr "Đang cài bản cập nhật…"
 
-#: client/src/update/mod.rs:175 client/src/update/mod.rs:223
+#: client/src/update/mod.rs:190 client/src/update/mod.rs:239
 msgid "Restart to Update"
 msgstr "Khởi động lại để cập nhật"
 
-#: client/src/update/mod.rs:176
+#: client/src/update/mod.rs:191
 msgid "Show Update Log"
 msgstr "Hiện nhật ký cập nhật"
 
-#: client/src/update/mod.rs:177
+#: client/src/update/mod.rs:192
 msgid "Checking for Updates…"
 msgstr "Đang kiểm tra bản cập nhật…"
 
-#: client/src/update/mod.rs:202
+#: client/src/update/mod.rs:217
 msgid "Penguin Mail is up to date"
 msgstr "Penguin Mail là phiên bản mới nhất"
 
-#: client/src/update/mod.rs:207
+#: client/src/update/mod.rs:222
 msgid "Install {version}"
 msgstr "Cài {version}"
 
-#: client/src/update/mod.rs:210
+#: client/src/update/mod.rs:225
 msgid "Version {version} is available"
 msgstr "Đã có phiên bản {version}"
 
-#: client/src/update/mod.rs:215
+#: client/src/update/mod.rs:231
 msgid "Installing…"
 msgstr "Đang cài đặt…"
 
-#: client/src/update/mod.rs:218
+#: client/src/update/mod.rs:234
 msgid "Installing version {version}"
 msgstr "Đang cài phiên bản {version}"
 
-#: client/src/update/mod.rs:226
+#: client/src/update/mod.rs:242
 msgid "Version {version} is installed"
 msgstr "Đã cài phiên bản {version}"
 
-#: client/src/update/mod.rs:251
+#: client/src/update/mod.rs:267
 msgid "The update to {version} failed"
 msgstr "Cập nhật lên {version} thất bại"
 
-#: client/src/update/mod.rs:260
+#: client/src/update/mod.rs:276
 msgid ""
 "The update to {version} failed after it had changed how your mail is stored. "
 "Some of what it saved may not show until {version} is installed again."
@@ -16632,13 +16632,23 @@ msgstr ""
 "Một số nội dung bản đó đã lưu có thể không hiện cho đến khi {version} được "
 "cài lại."
 
-#: client/src/update/mod.rs:270
+#: client/src/update/mod.rs:286
 msgid "Go Back to {version}"
 msgstr "Quay lại {version}"
 
-#: client/src/update/mod.rs:275
+#: client/src/update/mod.rs:291
 msgid "Penguin Mail {version} is available"
 msgstr "Đã có Penguin Mail {version}"
+
+#: client/src/update/mod.rs:296
+msgid "The preview has ended"
+msgstr ""
+
+#: client/src/update/mod.rs:303
+msgid ""
+"The preview has ended: this app is now Penguin Mail. Download version "
+"{version} from the release page. Your mail and settings stay."
+msgstr ""
 
 #: client/src/update/signature.rs:19
 msgid "This release has no signature, so Penguin Mail will not install it."
@@ -16988,7 +16998,13 @@ msgstr "Penguin Mail sẽ khởi động lại sau khi thư của bạn được
 msgid "Finish or close the open form first, then restart"
 msgstr "Hãy hoàn tất hoặc đóng biểu mẫu đang mở trước, rồi khởi động lại"
 
-#: ffi/src/update.rs:367
+#: ffi/src/update.rs:369
+#, fuzzy
+#| msgid "Give the file to Penguin Mail"
+msgid "Click to see how to get Penguin Mail."
+msgstr "Đưa tệp cho Penguin Mail"
+
+#: ffi/src/update.rs:373
 msgid "Click to see it and install it."
 msgstr "Nhấp để xem và cài đặt."
 

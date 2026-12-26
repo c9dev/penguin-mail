@@ -6192,7 +6192,7 @@ msgstr "先にその人からのメッセージを開いてください"
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "再起動後に新しい言語で表示します"
 
-#: app/src/ui/window.rs:4942 app/src/update/mod.rs:76
+#: app/src/ui/window.rs:4942 app/src/update/mod.rs:78
 msgid "Restart"
 msgstr "再起動"
 
@@ -6551,23 +6551,23 @@ msgstr "トラッカーなしでリンクをコピーしました"
 msgid "Show Event"
 msgstr "予定を表示"
 
-#: app/src/update/mod.rs:65 app/src/update/mod.rs:144 app/src/update/mod.rs:156
+#: app/src/update/mod.rs:67 app/src/update/mod.rs:146 app/src/update/mod.rs:158
 msgid "Install"
 msgstr "インストール"
 
-#: app/src/update/mod.rs:69
+#: app/src/update/mod.rs:71
 msgid "Installing Penguin Mail {version}"
 msgstr "Penguin Mail {version}をインストール中"
 
-#: app/src/update/mod.rs:75
+#: app/src/update/mod.rs:77
 msgid "Restart to finish updating"
 msgstr "再起動して更新を完了"
 
-#: app/src/update/mod.rs:80
+#: app/src/update/mod.rs:82
 msgid "Show Log"
 msgstr "ログを表示"
 
-#: app/src/update/mod.rs:143 app/src/update/mod.rs:154
+#: app/src/update/mod.rs:145 app/src/update/mod.rs:156
 msgid "Install it now, or later from the tray."
 msgstr "今すぐインストールするか、後でトレイから実行してください。"
 
@@ -16648,59 +16648,59 @@ msgid "The download does not hold a Penguin Mail that runs on this Mac."
 msgstr ""
 "ダウンロードしたファイルに、このMacで動作するPenguin Mailが含まれていません。"
 
-#: client/src/update/mod.rs:138
+#: client/src/update/mod.rs:153
 msgid "Penguin Mail {version} is up to date"
 msgstr "Penguin Mail {version} は最新です"
 
-#: client/src/update/mod.rs:150
+#: client/src/update/mod.rs:165
 msgid "Could not reach GitHub to check for updates"
 msgstr "更新の確認のために GitHub に接続できませんでした"
 
-#: client/src/update/mod.rs:174
+#: client/src/update/mod.rs:189
 msgid "Installing Update…"
 msgstr "更新をインストール中…"
 
-#: client/src/update/mod.rs:175 client/src/update/mod.rs:223
+#: client/src/update/mod.rs:190 client/src/update/mod.rs:239
 msgid "Restart to Update"
 msgstr "再起動して更新"
 
-#: client/src/update/mod.rs:176
+#: client/src/update/mod.rs:191
 msgid "Show Update Log"
 msgstr "更新ログを表示"
 
-#: client/src/update/mod.rs:177
+#: client/src/update/mod.rs:192
 msgid "Checking for Updates…"
 msgstr "更新を確認中…"
 
-#: client/src/update/mod.rs:202
+#: client/src/update/mod.rs:217
 msgid "Penguin Mail is up to date"
 msgstr "Penguin Mail は最新です"
 
-#: client/src/update/mod.rs:207
+#: client/src/update/mod.rs:222
 msgid "Install {version}"
 msgstr "{version} をインストール"
 
-#: client/src/update/mod.rs:210
+#: client/src/update/mod.rs:225
 msgid "Version {version} is available"
 msgstr "バージョン {version} を利用できます"
 
-#: client/src/update/mod.rs:215
+#: client/src/update/mod.rs:231
 msgid "Installing…"
 msgstr "インストール中…"
 
-#: client/src/update/mod.rs:218
+#: client/src/update/mod.rs:234
 msgid "Installing version {version}"
 msgstr "バージョン {version} をインストール中"
 
-#: client/src/update/mod.rs:226
+#: client/src/update/mod.rs:242
 msgid "Version {version} is installed"
 msgstr "バージョン {version} をインストールしました"
 
-#: client/src/update/mod.rs:251
+#: client/src/update/mod.rs:267
 msgid "The update to {version} failed"
 msgstr "{version} への更新に失敗しました"
 
-#: client/src/update/mod.rs:260
+#: client/src/update/mod.rs:276
 msgid ""
 "The update to {version} failed after it had changed how your mail is stored. "
 "Some of what it saved may not show until {version} is installed again."
@@ -16709,13 +16709,23 @@ msgstr ""
 "再びインストールするまで、更新で保存された内容の一部が表示されないことがあり"
 "ます。"
 
-#: client/src/update/mod.rs:270
+#: client/src/update/mod.rs:286
 msgid "Go Back to {version}"
 msgstr "{version}に戻す"
 
-#: client/src/update/mod.rs:275
+#: client/src/update/mod.rs:291
 msgid "Penguin Mail {version} is available"
 msgstr "Penguin Mail {version}が利用できます"
+
+#: client/src/update/mod.rs:296
+msgid "The preview has ended"
+msgstr ""
+
+#: client/src/update/mod.rs:303
+msgid ""
+"The preview has ended: this app is now Penguin Mail. Download version "
+"{version} from the release page. Your mail and settings stay."
+msgstr ""
 
 #: client/src/update/signature.rs:19
 msgid "This release has no signature, so Penguin Mail will not install it."
@@ -17067,7 +17077,13 @@ msgstr "メールの送信が終わるとPenguin Mailが再起動します"
 msgid "Finish or close the open form first, then restart"
 msgstr "先に開いているフォームを完了するか閉じてから、再起動してください"
 
-#: ffi/src/update.rs:367
+#: ffi/src/update.rs:369
+#, fuzzy
+#| msgid "Give the file to Penguin Mail"
+msgid "Click to see how to get Penguin Mail."
+msgstr "ファイルを Penguin Mail に渡す"
+
+#: ffi/src/update.rs:373
 msgid "Click to see it and install it."
 msgstr "クリックすると内容を確認してインストールできます。"
 

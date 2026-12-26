@@ -6265,7 +6265,7 @@ msgstr "Abre primero un mensaje de esa persona"
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail muestra el idioma nuevo tras reiniciarse"
 
-#: app/src/ui/window.rs:4942 app/src/update/mod.rs:76
+#: app/src/ui/window.rs:4942 app/src/update/mod.rs:78
 msgid "Restart"
 msgstr "Reiniciar"
 
@@ -6629,23 +6629,23 @@ msgstr "Enlace copiado sin rastreadores"
 msgid "Show Event"
 msgstr "Mostrar evento"
 
-#: app/src/update/mod.rs:65 app/src/update/mod.rs:144 app/src/update/mod.rs:156
+#: app/src/update/mod.rs:67 app/src/update/mod.rs:146 app/src/update/mod.rs:158
 msgid "Install"
 msgstr "Instalar"
 
-#: app/src/update/mod.rs:69
+#: app/src/update/mod.rs:71
 msgid "Installing Penguin Mail {version}"
 msgstr "Instalando Penguin Mail {version}"
 
-#: app/src/update/mod.rs:75
+#: app/src/update/mod.rs:77
 msgid "Restart to finish updating"
 msgstr "Reinicia para terminar la actualización"
 
-#: app/src/update/mod.rs:80
+#: app/src/update/mod.rs:82
 msgid "Show Log"
 msgstr "Mostrar el registro"
 
-#: app/src/update/mod.rs:143 app/src/update/mod.rs:154
+#: app/src/update/mod.rs:145 app/src/update/mod.rs:156
 msgid "Install it now, or later from the tray."
 msgstr "Instálala ahora o más tarde desde la bandeja del sistema."
 
@@ -17038,59 +17038,59 @@ msgstr ""
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
 msgstr "La descarga no contiene un Penguin Mail que funcione en este Mac."
 
-#: client/src/update/mod.rs:138
+#: client/src/update/mod.rs:153
 msgid "Penguin Mail {version} is up to date"
 msgstr "Penguin Mail {version} está actualizado"
 
-#: client/src/update/mod.rs:150
+#: client/src/update/mod.rs:165
 msgid "Could not reach GitHub to check for updates"
 msgstr "No se ha podido conectar con GitHub para buscar actualizaciones"
 
-#: client/src/update/mod.rs:174
+#: client/src/update/mod.rs:189
 msgid "Installing Update…"
 msgstr "Instalando la actualización…"
 
-#: client/src/update/mod.rs:175 client/src/update/mod.rs:223
+#: client/src/update/mod.rs:190 client/src/update/mod.rs:239
 msgid "Restart to Update"
 msgstr "Reiniciar para actualizar"
 
-#: client/src/update/mod.rs:176
+#: client/src/update/mod.rs:191
 msgid "Show Update Log"
 msgstr "Mostrar el registro de la actualización"
 
-#: client/src/update/mod.rs:177
+#: client/src/update/mod.rs:192
 msgid "Checking for Updates…"
 msgstr "Buscando actualizaciones…"
 
-#: client/src/update/mod.rs:202
+#: client/src/update/mod.rs:217
 msgid "Penguin Mail is up to date"
 msgstr "Penguin Mail está actualizado"
 
-#: client/src/update/mod.rs:207
+#: client/src/update/mod.rs:222
 msgid "Install {version}"
 msgstr "Instalar {version}"
 
-#: client/src/update/mod.rs:210
+#: client/src/update/mod.rs:225
 msgid "Version {version} is available"
 msgstr "La versión {version} está disponible"
 
-#: client/src/update/mod.rs:215
+#: client/src/update/mod.rs:231
 msgid "Installing…"
 msgstr "Instalando…"
 
-#: client/src/update/mod.rs:218
+#: client/src/update/mod.rs:234
 msgid "Installing version {version}"
 msgstr "Instalando la versión {version}"
 
-#: client/src/update/mod.rs:226
+#: client/src/update/mod.rs:242
 msgid "Version {version} is installed"
 msgstr "La versión {version} está instalada"
 
-#: client/src/update/mod.rs:251
+#: client/src/update/mod.rs:267
 msgid "The update to {version} failed"
 msgstr "Ha fallado la actualización a {version}"
 
-#: client/src/update/mod.rs:260
+#: client/src/update/mod.rs:276
 msgid ""
 "The update to {version} failed after it had changed how your mail is stored. "
 "Some of what it saved may not show until {version} is installed again."
@@ -17099,13 +17099,23 @@ msgstr ""
 "se guarda tu correo. Puede que parte de lo que guardó no aparezca hasta que "
 "se vuelva a instalar {version}."
 
-#: client/src/update/mod.rs:270
+#: client/src/update/mod.rs:286
 msgid "Go Back to {version}"
 msgstr "Volver a {version}"
 
-#: client/src/update/mod.rs:275
+#: client/src/update/mod.rs:291
 msgid "Penguin Mail {version} is available"
 msgstr "Penguin Mail {version} está disponible"
+
+#: client/src/update/mod.rs:296
+msgid "The preview has ended"
+msgstr ""
+
+#: client/src/update/mod.rs:303
+msgid ""
+"The preview has ended: this app is now Penguin Mail. Download version "
+"{version} from the release page. Your mail and settings stay."
+msgstr ""
 
 #: client/src/update/signature.rs:19
 msgid "This release has no signature, so Penguin Mail will not install it."
@@ -17467,7 +17477,13 @@ msgstr "Penguin Mail se reiniciará cuando se haya enviado tu correo"
 msgid "Finish or close the open form first, then restart"
 msgstr "Termina o cierra primero el formulario abierto y después reinicia"
 
-#: ffi/src/update.rs:367
+#: ffi/src/update.rs:369
+#, fuzzy
+#| msgid "Give the file to Penguin Mail"
+msgid "Click to see how to get Penguin Mail."
+msgstr "Dar el archivo a Penguin Mail"
+
+#: ffi/src/update.rs:373
 msgid "Click to see it and install it."
 msgstr "Haz clic para verla e instalarla."
 

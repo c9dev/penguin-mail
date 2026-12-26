@@ -416,6 +416,7 @@ so there is nothing to set up. Only one of the two can be open at a time.
 macOS asks once for each saved password the other app stored: choose Always
 Allow. To go back, quit the preview and open Penguin Mail. The preview looks
 for a newer preview once a day and can install it; Homebrew does not have it.
+When the preview becomes the main app, it tells you and links to the download.
 
 ### On Windows
 

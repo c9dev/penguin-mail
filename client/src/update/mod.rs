@@ -26,6 +26,9 @@ pub enum State {
     /// The last check the person asked for could not reach GitHub.
     Unreachable,
     Available(Release),
+    /// The Mac preview's time is over: this release holds the app under its
+    /// main name, which the preview does not install itself.
+    Moved(Release),
     Installing(Version),
     /// Installed, and waiting for the app to restart into it.
     Installed(Version),
@@ -40,6 +43,14 @@ impl State {
     pub fn installing(&self) -> bool {
         matches!(self, State::Installing(_) | State::Installed(_))
     }
+}
+
+/// A release that has something for this copy.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Found {
+    Newer(Release),
+    /// See [`State::Moved`].
+    Moved(Release),
 }
 
 /// Whether `release` is something to offer this copy: newer than it, with
@@ -115,18 +126,22 @@ pub struct Checked {
 /// answer. `before` is where things stood, and `announced` the version the
 /// person was last told of.
 pub fn checked(
-    found: anyhow::Result<Option<Release>>,
+    found: anyhow::Result<Option<Found>>,
     asked: bool,
     before: State,
     announced: Option<&str>,
     running: Version,
 ) -> Checked {
     match found {
-        Ok(Some(release)) => {
-            let new = announced != Some(release.version.to_string().as_str());
+        Ok(Some(found)) => {
+            let (version, state) = match found {
+                Found::Newer(release) => (release.version, State::Available(release)),
+                Found::Moved(release) => (release.version, State::Moved(release)),
+            };
+            let new = announced != Some(version.to_string().as_str());
             Checked {
-                announce: (new || asked).then_some(release.version),
-                state: State::Available(release),
+                announce: (new || asked).then_some(version),
+                state,
                 answer: None,
             }
         }
@@ -175,7 +190,7 @@ pub fn menu(state: &State) -> (String, Option<Step>) {
         State::Installed(_) => (gettext("Restart to Update"), Some(Step::Restart)),
         State::Failed { .. } => (gettext("Show Update Log"), Some(Step::Log)),
         State::Checking => (gettext("Checking for Updates…"), None),
-        State::Idle | State::Current | State::Unreachable => {
+        State::Idle | State::Current | State::Unreachable | State::Moved(_) => {
             (gettext("Check for Updates"), Some(Step::Check))
         }
     }
@@ -211,6 +226,7 @@ pub fn about(state: &State) -> About {
                 release.version,
             )),
         ),
+        State::Moved(release) => check(Some(moved_line(release.version))),
         State::Installing(version) => (
             gettext("Installing…"),
             None,
@@ -273,6 +289,22 @@ pub fn go_back_words(version: Version) -> String {
 /// The line that says a release is out.
 pub fn available_line(version: Version) -> String {
     with_version(&gettext("Penguin Mail {version} is available"), version)
+}
+
+/// The title of the notification that says the preview's time is over.
+pub fn moved_title() -> String {
+    gettext("The preview has ended")
+}
+
+/// What the About window says then, over the link to the release's page.
+pub fn moved_line(version: Version) -> String {
+    with_version(
+        &gettext(
+            "The preview has ended: this app is now Penguin Mail. Download version {version} \
+             from the release page. Your mail and settings stay.",
+        ),
+        version,
+    )
 }
 
 #[cfg(test)]
@@ -398,7 +430,7 @@ mod tests {
     #[test]
     fn a_release_is_announced_once_unless_the_person_asks() {
         let check = |asked, announced| {
-            let found = Ok(Some(release("0.2.0")));
+            let found = Ok(Some(Found::Newer(release("0.2.0"))));
             checked(found, asked, State::Idle, announced, version("0.1.0"))
         };
         let first = check(false, None);
@@ -407,6 +439,23 @@ mod tests {
         assert_eq!(check(false, Some("0.2.0")).announce, None);
         assert_eq!(check(false, Some("0.1.9")).announce, first.announce);
         assert_eq!(check(true, Some("0.2.0")).announce, first.announce);
+    }
+
+    #[test]
+    fn a_preview_that_ended_is_told_once_and_offers_no_install() {
+        let check = |asked, announced| {
+            let found = Ok(Some(Found::Moved(release("0.2.0"))));
+            checked(found, asked, State::Idle, announced, version("0.1.0"))
+        };
+        let first = check(false, None);
+        assert_eq!(first.announce, Some(version("0.2.0")));
+        assert_eq!(first.state, State::Moved(release("0.2.0")));
+        assert_eq!(check(false, Some("0.2.0")).announce, None);
+        let shown = about(&first.state);
+        assert_eq!((shown.step, shown.busy), (Some(Step::Check), false));
+        assert_eq!(menu(&first.state).1, Some(Step::Check));
+        let line = shown.line.unwrap();
+        assert!(line.contains("0.2.0") && line.contains("has ended"), "{line}");
     }
 
     #[test]

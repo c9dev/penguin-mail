@@ -6067,7 +6067,7 @@ msgstr "请先打开此人的邮件"
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "重新启动后，Penguin Mail 会显示新的语言"
 
-#: app/src/ui/window.rs:4942 app/src/update/mod.rs:76
+#: app/src/ui/window.rs:4942 app/src/update/mod.rs:78
 msgid "Restart"
 msgstr "重新启动"
 
@@ -6421,23 +6421,23 @@ msgstr "已复制不带跟踪参数的链接"
 msgid "Show Event"
 msgstr "显示活动"
 
-#: app/src/update/mod.rs:65 app/src/update/mod.rs:144 app/src/update/mod.rs:156
+#: app/src/update/mod.rs:67 app/src/update/mod.rs:146 app/src/update/mod.rs:158
 msgid "Install"
 msgstr "安装"
 
-#: app/src/update/mod.rs:69
+#: app/src/update/mod.rs:71
 msgid "Installing Penguin Mail {version}"
 msgstr "正在安装 Penguin Mail {version}"
 
-#: app/src/update/mod.rs:75
+#: app/src/update/mod.rs:77
 msgid "Restart to finish updating"
 msgstr "重新启动以完成更新"
 
-#: app/src/update/mod.rs:80
+#: app/src/update/mod.rs:82
 msgid "Show Log"
 msgstr "显示日志"
 
-#: app/src/update/mod.rs:143 app/src/update/mod.rs:154
+#: app/src/update/mod.rs:145 app/src/update/mod.rs:156
 msgid "Install it now, or later from the tray."
 msgstr "现在安装，或稍后从系统托盘安装。"
 
@@ -16222,59 +16222,59 @@ msgstr "无法连接至 GitHub。请检查网络连接后重试。"
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
 msgstr "下载内容中没有可在这台 Mac 上运行的 Penguin Mail。"
 
-#: client/src/update/mod.rs:138
+#: client/src/update/mod.rs:153
 msgid "Penguin Mail {version} is up to date"
 msgstr "Penguin Mail {version} 已是最新版本"
 
-#: client/src/update/mod.rs:150
+#: client/src/update/mod.rs:165
 msgid "Could not reach GitHub to check for updates"
 msgstr "无法连接至 GitHub 检查更新"
 
-#: client/src/update/mod.rs:174
+#: client/src/update/mod.rs:189
 msgid "Installing Update…"
 msgstr "正在安装更新…"
 
-#: client/src/update/mod.rs:175 client/src/update/mod.rs:223
+#: client/src/update/mod.rs:190 client/src/update/mod.rs:239
 msgid "Restart to Update"
 msgstr "重新启动以更新"
 
-#: client/src/update/mod.rs:176
+#: client/src/update/mod.rs:191
 msgid "Show Update Log"
 msgstr "显示更新日志"
 
-#: client/src/update/mod.rs:177
+#: client/src/update/mod.rs:192
 msgid "Checking for Updates…"
 msgstr "正在检查更新…"
 
-#: client/src/update/mod.rs:202
+#: client/src/update/mod.rs:217
 msgid "Penguin Mail is up to date"
 msgstr "Penguin Mail 已是最新版本"
 
-#: client/src/update/mod.rs:207
+#: client/src/update/mod.rs:222
 msgid "Install {version}"
 msgstr "安装 {version}"
 
-#: client/src/update/mod.rs:210
+#: client/src/update/mod.rs:225
 msgid "Version {version} is available"
 msgstr "已有 {version} 版本可用"
 
-#: client/src/update/mod.rs:215
+#: client/src/update/mod.rs:231
 msgid "Installing…"
 msgstr "正在安装…"
 
-#: client/src/update/mod.rs:218
+#: client/src/update/mod.rs:234
 msgid "Installing version {version}"
 msgstr "正在安装 {version} 版本"
 
-#: client/src/update/mod.rs:226
+#: client/src/update/mod.rs:242
 msgid "Version {version} is installed"
 msgstr "已安装 {version} 版本"
 
-#: client/src/update/mod.rs:251
+#: client/src/update/mod.rs:267
 msgid "The update to {version} failed"
 msgstr "更新至 {version} 失败"
 
-#: client/src/update/mod.rs:260
+#: client/src/update/mod.rs:276
 msgid ""
 "The update to {version} failed after it had changed how your mail is stored. "
 "Some of what it saved may not show until {version} is installed again."
@@ -16282,13 +16282,23 @@ msgstr ""
 "更新至 {version} 失败，此前它已更改了邮件的存储方式。在重新安装 {version} 之"
 "前，它保存的部分内容可能不会显示。"
 
-#: client/src/update/mod.rs:270
+#: client/src/update/mod.rs:286
 msgid "Go Back to {version}"
 msgstr "退回到 {version}"
 
-#: client/src/update/mod.rs:275
+#: client/src/update/mod.rs:291
 msgid "Penguin Mail {version} is available"
 msgstr "已有 Penguin Mail {version} 可用"
+
+#: client/src/update/mod.rs:296
+msgid "The preview has ended"
+msgstr ""
+
+#: client/src/update/mod.rs:303
+msgid ""
+"The preview has ended: this app is now Penguin Mail. Download version "
+"{version} from the release page. Your mail and settings stay."
+msgstr ""
 
 #: client/src/update/signature.rs:19
 msgid "This release has no signature, so Penguin Mail will not install it."
@@ -16635,7 +16645,13 @@ msgstr "邮件发送完毕后，Penguin Mail 将重新启动"
 msgid "Finish or close the open form first, then restart"
 msgstr "请先完成或关闭打开的表单，然后重新启动"
 
-#: ffi/src/update.rs:367
+#: ffi/src/update.rs:369
+#, fuzzy
+#| msgid "Give the file to Penguin Mail"
+msgid "Click to see how to get Penguin Mail."
+msgstr "将文件交给 Penguin Mail"
+
+#: ffi/src/update.rs:373
 msgid "Click to see it and install it."
 msgstr "点击即可查看并安装。"
 

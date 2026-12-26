@@ -51,7 +51,9 @@ same schema in both. What to know:
 3. Say in the release notes that macOS 14 and 15 need the zip with `legacy`
    in its name, that Keychain asks again as above, and that people on the
    preview download the main app once by hand, since the preview takes only
-   previews.
+   previews. The preview tells them itself: its daily check sees a release
+   without a preview whose plain zip holds the SwiftUI app, posts a
+   notification once, and its About window links to the release.
 4. After the release, run `scripts/brew-cask.sh`. It sees the legacy zip and
    writes a cask that keeps macOS 14 and 15 on Legacy.
 

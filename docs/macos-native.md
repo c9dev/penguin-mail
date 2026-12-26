@@ -352,7 +352,9 @@ release, and an answer to a check the person asks for. A Mac needs more
 (`update/mac.rs`): a preview takes only the preview's zip
 (`update/edition.rs`), and the zip with the plain name has held the GTK app,
 so the check also reads the list of files at the zip's end and offers only a
-release with this edition's `Contents/MacOS/PenguinMailApp` in it.
+release with this edition's `Contents/MacOS/PenguinMailApp` in it. Once a
+release has no preview and its plain zip holds the SwiftUI app, the preview
+says that it has ended and links to that release (`State::Moved`).
 Check for Updates in the app menu opens the About window, which has the
 button for each next step: check, install, restart. A copy Homebrew
 installed leaves updates to `brew upgrade`, and the demo and a build tree

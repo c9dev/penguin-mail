@@ -13,12 +13,10 @@ use anyhow::{Context, bail};
 
 use super::edition::Edition;
 use super::version::{Asset, Method, Release};
-use super::{github, version};
+use super::{Found, github, version};
 
 /// The program only the SwiftUI app's bundle has.
 const PROGRAM: &str = "/Contents/MacOS/PenguinMailApp";
-
-const METHOD: Method = Method::MacApp(Edition::THIS);
 
 /// How much of the archive's end is read. The GTK app's list of its 1844
 /// files takes 260 KB, and the SwiftUI app has far fewer.
@@ -71,27 +69,50 @@ pub fn this_copy() -> Copy {
 pub async fn newer(
     client: &reqwest::Client,
     running: version::Version,
-) -> anyhow::Result<Option<Release>> {
-    let Some(release) = github::latest(client).await? else {
-        return Ok(None);
-    };
-    if !super::worth_offering(&release, running, &METHOD) {
-        return Ok(None);
+) -> anyhow::Result<Option<Found>> {
+    match github::latest(client).await? {
+        Some(release) => found_in(client, release, running, Edition::THIS).await,
+        None => Ok(None),
     }
-    let Some(files) = version::pick(&release, &METHOD) else {
-        return Ok(None);
-    };
-    Ok(holds_this_app(client, files.package)
-        .await?
-        .then_some(release))
 }
 
-/// Whether the zip `asset` holds the SwiftUI app.
-async fn holds_this_app(client: &reqwest::Client, asset: &Asset) -> anyhow::Result<bool> {
+/// What `release` has for a copy of `edition`. A preview takes only
+/// previews. Once a release has none and its plain zip holds the SwiftUI
+/// app, that app has become the main one and no preview will follow. While
+/// the plain zip holds the GTK app, a release without a preview says
+/// nothing.
+async fn found_in(
+    client: &reqwest::Client,
+    release: Release,
+    running: version::Version,
+    edition: Edition,
+) -> anyhow::Result<Option<Found>> {
+    if release.version <= running {
+        return Ok(None);
+    }
+    if let Some(files) = version::pick(&release, &Method::MacApp(edition)) {
+        let ours = holds_app(client, files.package, edition).await?;
+        return Ok(ours.then_some(Found::Newer(release)));
+    }
+    if edition == Edition::Preview
+        && let Some(files) = version::pick(&release, &Method::MacApp(Edition::Main))
+        && holds_app(client, files.package, Edition::Main).await?
+    {
+        return Ok(Some(Found::Moved(release)));
+    }
+    Ok(None)
+}
+
+/// Whether the zip `asset` holds the SwiftUI app of `edition`.
+async fn holds_app(
+    client: &reqwest::Client,
+    asset: &Asset,
+    edition: Edition,
+) -> anyhow::Result<bool> {
     let size = asset.size.context("the release does not say how big the zip is")?;
     let from = size.saturating_sub(TAIL);
     let tail = github::range(client, asset, from, size).await?;
-    Ok(holds(&names(&tail)?, Edition::THIS))
+    Ok(holds(&names(&tail)?, edition))
 }
 
 fn holds(names: &[String], edition: Edition) -> bool {
@@ -217,7 +238,7 @@ mod tests {
     }
 
     /// Serves one release, with `end` as the last bytes of its zip.
-    fn server(tag: &str, end: Vec<u8>) -> (reqwest::Client, Release) {
+    fn server(tag: &str, zip: &str, end: Vec<u8>) -> (reqwest::Client, Release) {
         use std::io::{Read, Write};
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let at = format!("http://{}", listener.local_addr().unwrap());
@@ -237,26 +258,60 @@ mod tests {
                 let _ = stream.write_all(&end);
             }
         });
-        let asset = Asset {
-            name: "zip".into(),
-            url: format!("{at}/zip"),
+        let asset = |name: &str| Asset {
+            name: name.into(),
+            url: format!("{at}/{name}"),
             api: None,
             size: Some(size),
         };
         let release = Release {
             version: Version::parse(tag).unwrap(),
             page: String::new(),
-            assets: vec![asset],
+            assets: vec![asset(zip), asset("SHA256SUMS")],
         };
         (github::client(), release)
     }
 
     #[tokio::test]
     async fn the_app_inside_is_read_from_a_range_of_the_zip() {
-        let (client, release) = server("2.0.0", zip_end(&[&program()]));
-        assert!(holds_this_app(&client, &release.assets[0]).await.unwrap());
-        let gtk = zip_end(&["Penguin Mail.app/Contents/MacOS/penguin-mail"]);
-        let (client, release) = server("2.0.0", gtk);
-        assert!(!holds_this_app(&client, &release.assets[0]).await.unwrap());
+        let ours = |asset: Asset, client: reqwest::Client| async move {
+            holds_app(&client, &asset, Edition::THIS).await.unwrap()
+        };
+        let (client, release) = server("2.0.0", "zip", zip_end(&[&program()]));
+        assert!(ours(release.assets[0].clone(), client).await);
+        let (client, release) = server("2.0.0", "zip", zip_end(&[GTK]));
+        assert!(!ours(release.assets[0].clone(), client).await);
+    }
+
+    const MAIN: &str = "Penguin Mail.app/Contents/MacOS/PenguinMailApp";
+    const PREVIEW: &str = "Penguin Mail Preview.app/Contents/MacOS/PenguinMailApp";
+    const GTK: &str = "Penguin Mail.app/Contents/MacOS/penguin-mail";
+
+    /// What a copy of `edition` at 1.0.0 makes of a release `tag` whose one
+    /// zip goes out as `named`'s and holds `program`.
+    async fn finds(edition: Edition, tag: &str, named: Edition, program: &str) -> Option<Found> {
+        let zip = named.zip(&Version::parse(tag).unwrap());
+        let zip = zip.replace(".zip", "-unsigned.zip");
+        let (client, release) = server(tag, &zip, zip_end(&[program]));
+        let running = Version::parse("1.0.0").unwrap();
+        found_in(&client, release, running, edition).await.unwrap()
+    }
+
+    #[tokio::test]
+    async fn a_preview_hears_when_the_swiftui_app_takes_the_plain_zip() {
+        use Edition::{Main, Preview};
+        let next = finds(Preview, "2.0.0", Preview, PREVIEW).await;
+        assert!(matches!(next, Some(Found::Newer(_))), "{next:?}");
+        let moved = finds(Preview, "2.0.0", Main, MAIN).await;
+        assert!(matches!(moved, Some(Found::Moved(_))), "{moved:?}");
+        // A release that went out without its preview is no such sign.
+        assert_eq!(finds(Preview, "2.0.0", Main, GTK).await, None);
+        // Neither is one that is not newer than this copy.
+        assert_eq!(finds(Preview, "1.0.0", Main, MAIN).await, None);
+        // The main app installs that release itself, and has nowhere to go
+        // when a release has only a preview.
+        let main = finds(Main, "2.0.0", Main, MAIN).await;
+        assert!(matches!(main, Some(Found::Newer(_))), "{main:?}");
+        assert_eq!(finds(Main, "2.0.0", Preview, PREVIEW).await, None);
     }
 }
