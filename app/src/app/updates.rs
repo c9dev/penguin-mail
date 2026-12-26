@@ -115,6 +115,7 @@ impl App {
                     usable
                 })
             });
+            let found = found.map(|release| release.map(update::Found::Newer));
             let announced = this.settings().announced_update;
             let done = update::checked(found, asked, before, announced.as_deref(), running);
             if let Some(version) = done.announce {

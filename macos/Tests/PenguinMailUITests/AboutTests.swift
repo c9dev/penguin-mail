@@ -65,4 +65,24 @@ struct AboutTests {
             size: CGSize(width: 380, height: 640))
         #expect(drawn > 500, "the window draws: \(drawn) inked pixels")
     }
+
+    @Test func aPreviewThatEndedLinksToTheReleaseAndInstallsNothing() async throws {
+        let about = try await aboutOfDemo()
+        let model = AboutModel(read: { about })
+        await model.load()
+        let check = UpdateButtonData(title: "Check for Updates", step: .check, suggested: false)
+        let page = "https://github.com/c9dev/penguin-mail/releases/tag/v1.3.0"
+        let ended = UpdateStatusData(
+            menu: check, button: check, busy: false,
+            line: "The preview has ended: this app is now Penguin Mail. Download version 1.3.0 "
+                + "from the release page. Your mail and settings stay.",
+            detail: nil, page: page)
+        let update = UpdateModel(core: .init(status: { ended }))
+        await update.refresh()
+        #expect(update.page.absoluteString == page && update.menuStep == .check)
+        let drawn = try ThreadRowRenderTests().render(
+            AboutView(model: model, update: update), named: "about-preview-ended", dark: false,
+            size: CGSize(width: 380, height: 680))
+        #expect(drawn > 500, "the window draws: \(drawn) inked pixels")
+    }
 }

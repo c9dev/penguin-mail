@@ -6328,7 +6328,7 @@ msgstr "Ανοίξτε πρώτα ένα μήνυμα από το άτομο"
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Το Penguin Mail θα εμφανίσει τη νέα γλώσσα μετά από επανεκκίνηση"
 
-#: app/src/ui/window.rs:4942 app/src/update/mod.rs:76
+#: app/src/ui/window.rs:4942 app/src/update/mod.rs:78
 msgid "Restart"
 msgstr "Επανεκκίνηση"
 
@@ -6696,23 +6696,23 @@ msgstr "Ο σύνδεσμος αντιγράφηκε χωρίς ιχνηλάτε
 msgid "Show Event"
 msgstr "Εμφάνιση συμβάντος"
 
-#: app/src/update/mod.rs:65 app/src/update/mod.rs:144 app/src/update/mod.rs:156
+#: app/src/update/mod.rs:67 app/src/update/mod.rs:146 app/src/update/mod.rs:158
 msgid "Install"
 msgstr "Εγκατάσταση"
 
-#: app/src/update/mod.rs:69
+#: app/src/update/mod.rs:71
 msgid "Installing Penguin Mail {version}"
 msgstr "Εγκατάσταση του Penguin Mail {version}"
 
-#: app/src/update/mod.rs:75
+#: app/src/update/mod.rs:77
 msgid "Restart to finish updating"
 msgstr "Επανεκκινήστε για να ολοκληρωθεί η ενημέρωση"
 
-#: app/src/update/mod.rs:80
+#: app/src/update/mod.rs:82
 msgid "Show Log"
 msgstr "Εμφάνιση αρχείου καταγραφής"
 
-#: app/src/update/mod.rs:143 app/src/update/mod.rs:154
+#: app/src/update/mod.rs:145 app/src/update/mod.rs:156
 msgid "Install it now, or later from the tray."
 msgstr "Εγκαταστήστε την τώρα ή αργότερα από την περιοχή ειδοποιήσεων."
 
@@ -17266,59 +17266,59 @@ msgstr ""
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
 msgstr "Η λήψη δεν περιέχει Penguin Mail που να εκτελείται σε αυτό το Mac."
 
-#: client/src/update/mod.rs:138
+#: client/src/update/mod.rs:153
 msgid "Penguin Mail {version} is up to date"
 msgstr "Το Penguin Mail {version} είναι ενημερωμένο"
 
-#: client/src/update/mod.rs:150
+#: client/src/update/mod.rs:165
 msgid "Could not reach GitHub to check for updates"
 msgstr "Αδύνατη η σύνδεση με το GitHub για έλεγχο ενημερώσεων"
 
-#: client/src/update/mod.rs:174
+#: client/src/update/mod.rs:189
 msgid "Installing Update…"
 msgstr "Εγκατάσταση ενημέρωσης…"
 
-#: client/src/update/mod.rs:175 client/src/update/mod.rs:223
+#: client/src/update/mod.rs:190 client/src/update/mod.rs:239
 msgid "Restart to Update"
 msgstr "Επανεκκίνηση για ενημέρωση"
 
-#: client/src/update/mod.rs:176
+#: client/src/update/mod.rs:191
 msgid "Show Update Log"
 msgstr "Εμφάνιση αρχείου καταγραφής ενημέρωσης"
 
-#: client/src/update/mod.rs:177
+#: client/src/update/mod.rs:192
 msgid "Checking for Updates…"
 msgstr "Έλεγχος για ενημερώσεις…"
 
-#: client/src/update/mod.rs:202
+#: client/src/update/mod.rs:217
 msgid "Penguin Mail is up to date"
 msgstr "Το Penguin Mail είναι ενημερωμένο"
 
-#: client/src/update/mod.rs:207
+#: client/src/update/mod.rs:222
 msgid "Install {version}"
 msgstr "Εγκατάσταση {version}"
 
-#: client/src/update/mod.rs:210
+#: client/src/update/mod.rs:225
 msgid "Version {version} is available"
 msgstr "Η έκδοση {version} είναι διαθέσιμη"
 
-#: client/src/update/mod.rs:215
+#: client/src/update/mod.rs:231
 msgid "Installing…"
 msgstr "Εγκατάσταση…"
 
-#: client/src/update/mod.rs:218
+#: client/src/update/mod.rs:234
 msgid "Installing version {version}"
 msgstr "Εγκατάσταση της έκδοσης {version}"
 
-#: client/src/update/mod.rs:226
+#: client/src/update/mod.rs:242
 msgid "Version {version} is installed"
 msgstr "Η έκδοση {version} εγκαταστάθηκε"
 
-#: client/src/update/mod.rs:251
+#: client/src/update/mod.rs:267
 msgid "The update to {version} failed"
 msgstr "Η ενημέρωση στην έκδοση {version} απέτυχε"
 
-#: client/src/update/mod.rs:260
+#: client/src/update/mod.rs:276
 msgid ""
 "The update to {version} failed after it had changed how your mail is stored. "
 "Some of what it saved may not show until {version} is installed again."
@@ -17327,13 +17327,23 @@ msgstr ""
 "αποθήκευσης της αλληλογραφίας σας. Κάποια από όσα αποθήκευσε ίσως να μην "
 "εμφανίζονται μέχρι να εγκατασταθεί ξανά η έκδοση {version}."
 
-#: client/src/update/mod.rs:270
+#: client/src/update/mod.rs:286
 msgid "Go Back to {version}"
 msgstr "Επιστροφή στην έκδοση {version}"
 
-#: client/src/update/mod.rs:275
+#: client/src/update/mod.rs:291
 msgid "Penguin Mail {version} is available"
 msgstr "Το Penguin Mail {version} είναι διαθέσιμο"
+
+#: client/src/update/mod.rs:296
+msgid "The preview has ended"
+msgstr ""
+
+#: client/src/update/mod.rs:303
+msgid ""
+"The preview has ended: this app is now Penguin Mail. Download version "
+"{version} from the release page. Your mail and settings stay."
+msgstr ""
 
 #: client/src/update/signature.rs:19
 msgid "This release has no signature, so Penguin Mail will not install it."
@@ -17699,7 +17709,13 @@ msgid "Finish or close the open form first, then restart"
 msgstr ""
 "Ολοκληρώστε ή κλείστε πρώτα την ανοιχτή φόρμα και μετά κάντε επανεκκίνηση"
 
-#: ffi/src/update.rs:367
+#: ffi/src/update.rs:369
+#, fuzzy
+#| msgid "Give the file to Penguin Mail"
+msgid "Click to see how to get Penguin Mail."
+msgstr "Δώστε το αρχείο στο Penguin Mail"
+
+#: ffi/src/update.rs:373
 msgid "Click to see it and install it."
 msgstr "Κάντε κλικ για να τη δείτε και να την εγκαταστήσετε."
 

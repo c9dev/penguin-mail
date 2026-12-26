@@ -354,7 +354,8 @@ impl Owned {
         if let Some(version) = done.announce {
             self.change_settings(Change::UpdateAnnounced(version.to_string()));
         }
-        if let State::Available(release) = &done.state {
+        let moved = matches!(done.state, State::Moved(_));
+        if let State::Available(release) | State::Moved(release) = &done.state {
             // Built here rather than taken from the answer, so what opens
             // is the project's own page.
             let page = format!("{REPOSITORY}/releases/tag/v{}", release.version);
@@ -362,10 +363,17 @@ impl Owned {
         }
         self.set_update(done.state);
         if let Some(version) = tells {
-            self.listener.changed(EngineEvent::UpdateFound {
-                title: update::available_line(version),
-                body: gettext("Click to see it and install it."),
-            });
+            let (title, body) = match moved {
+                true => (
+                    update::moved_title(),
+                    gettext("Click to see how to get Penguin Mail."),
+                ),
+                false => (
+                    update::available_line(version),
+                    gettext("Click to see it and install it."),
+                ),
+            };
+            self.listener.changed(EngineEvent::UpdateFound { title, body });
         }
         done.answer
     }
