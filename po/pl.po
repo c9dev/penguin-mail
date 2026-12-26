@@ -11226,11 +11226,8 @@ msgid "Removed {account}"
 msgstr "Usunięto konto {account}"
 
 #: client/src/core.rs:2139
-#, fuzzy
-#| msgid "{count} contact could not be deleted: {reason}"
-#| msgid_plural "{count} contacts could not be deleted: {reason}"
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
-msgstr "Nie udało się usunąć {count} kontaktu: {reason}"
+msgstr "Usunięto konto {account}, ale nie udało się usunąć zapisanych danych logowania: {reason}"
 
 #: client/src/core.rs:2302 client/src/core.rs:2399
 msgid "The demo cannot switch accounts."

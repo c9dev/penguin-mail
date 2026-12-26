@@ -10958,11 +10958,8 @@ msgid "Removed {account}"
 msgstr "{account}を削除しました"
 
 #: client/src/core.rs:2139
-#, fuzzy
-#| msgid "{count} contact could not be deleted: {reason}"
-#| msgid_plural "{count} contacts could not be deleted: {reason}"
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
-msgstr "{count} 件の連絡先を削除できませんでした: {reason}"
+msgstr "{account}を削除しましたが、保存したログイン情報を削除できませんでした: {reason}"
 
 #: client/src/core.rs:2302 client/src/core.rs:2399
 msgid "The demo cannot switch accounts."

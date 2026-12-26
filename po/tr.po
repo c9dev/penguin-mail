@@ -11088,11 +11088,8 @@ msgid "Removed {account}"
 msgstr "{account} kaldırıldı"
 
 #: client/src/core.rs:2139
-#, fuzzy
-#| msgid "{count} contact could not be deleted: {reason}"
-#| msgid_plural "{count} contacts could not be deleted: {reason}"
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
-msgstr "{count} kişi silinemedi: {reason}"
+msgstr "{account} kaldırıldı, ancak kayıtlı oturum açma bilgileri silinemedi: {reason}"
 
 #: client/src/core.rs:2302 client/src/core.rs:2399
 msgid "The demo cannot switch accounts."

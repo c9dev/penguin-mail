@@ -10887,11 +10887,8 @@ msgid "Removed {account}"
 msgstr "{account}을(를) 제거했습니다"
 
 #: client/src/core.rs:2139
-#, fuzzy
-#| msgid "{count} contact could not be deleted: {reason}"
-#| msgid_plural "{count} contacts could not be deleted: {reason}"
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
-msgstr "연락처 {count}개를 삭제하지 못했습니다: {reason}"
+msgstr "{account}을(를) 제거했지만 저장된 로그인 정보를 삭제할 수 없습니다: {reason}"
 
 #: client/src/core.rs:2302 client/src/core.rs:2399
 msgid "The demo cannot switch accounts."

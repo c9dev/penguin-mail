@@ -10682,11 +10682,8 @@ msgid "Removed {account}"
 msgstr "已移除 {account}"
 
 #: client/src/core.rs:2139
-#, fuzzy
-#| msgid "{count} contact could not be deleted: {reason}"
-#| msgid_plural "{count} contacts could not be deleted: {reason}"
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
-msgstr "无法删除 {count} 个联系人：{reason}"
+msgstr "已移除 {account}，但无法删除保存的登录数据：{reason}"
 
 #: client/src/core.rs:2302 client/src/core.rs:2399
 msgid "The demo cannot switch accounts."
