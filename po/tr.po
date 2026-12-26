@@ -11089,7 +11089,9 @@ msgstr "{account} kaldırıldı"
 
 #: client/src/core.rs:2139
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
-msgstr "{account} kaldırıldı, ancak kayıtlı oturum açma bilgileri silinemedi: {reason}"
+msgstr ""
+"{account} kaldırıldı, ancak kayıtlı oturum açma bilgileri silinemedi: "
+"{reason}"
 
 #: client/src/core.rs:2302 client/src/core.rs:2399
 msgid "The demo cannot switch accounts."
@@ -17367,72 +17369,72 @@ msgstr "Gmail ayarlarını değiştir"
 msgid "Go"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:180
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:179
 #, fuzzy
 msgid "Bcc Address Field"
 msgstr "Adres kopyalandı"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:183
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:182
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:184
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:185
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:186
 #, fuzzy
 msgid "Header Fields"
 msgstr "Alanı Kaldır"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:191
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:190
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
 msgid "Bold"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:192
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:191
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:22
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
 #, fuzzy
 msgid "Italic"
 msgstr "İtalyanca"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:224
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:223
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:226
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:227
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:228
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:37
 #, fuzzy
 msgid "Bulleted List"
 msgstr "Silindi: {list}."
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:232
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:231
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:234
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:235
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:236
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:38
 #, fuzzy
 msgid "Numbered List"
 msgstr "Yineleme sayısı"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:244
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:243
 #, fuzzy
 msgid "To:"
 msgstr "Kime"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:257
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:256
 #, fuzzy
 msgid "Cc:"
 msgstr "Bilgi"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:261
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:260
 msgid "Bcc:"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:265
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:264
 #, fuzzy
 msgid "Subject:"
 msgstr "Konu"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:270
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:269
 #, fuzzy
 msgid "From:"
 msgstr "Gönderen"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:352
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:351
 #, fuzzy
 msgid "Remove Link"
 msgstr "Kaldır"
