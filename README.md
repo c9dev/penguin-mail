@@ -85,10 +85,10 @@ and an IMAP account its rules over ManageSieve.
   shows large with a Copy Code button. Penguin Mail reads all of this on
   your computer, with no network and no assistant.
 - **Sender logos** in place of initials, for mail that passed the sender
-  checks. Penguin Mail looks a logo up once per sender domain, not per
-  message. A sender who uses a separate domain for each person can still see
-  that their mail arrived. Turn logos off with Show Sender Logos in
-  Preferences.
+  checks. Penguin Mail gets each logo from an address the sender's domain
+  names, and keeps it for a week. That server sees your IP address, and a
+  sender who uses a separate domain for each person can tell that their mail
+  arrived. Turn logos off with Show Sender Logos in Preferences.
 - **Security marks**, if you turn them on: a lock or seal for mail that
   arrived encrypted or signed, and a shield that sums what your mail server
   checked (TLS, DKIM, SPF and DMARC).
