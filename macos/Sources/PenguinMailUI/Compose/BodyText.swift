@@ -154,14 +154,15 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
             for span in line.spans {
                 out.append(
                     BodyStyle.span(
-                        span, kind: line.kind, quote: quote, align: line.align,
+                        span, kind: line.kind, quote: quote, align: line.align, table: line.table,
                         image: span.image.flatMap { images[$0] }))
             }
             if index < lines.count - 1 {
                 out.append(
                     NSAttributedString(
                         string: "\n",
-                        attributes: BodyStyle.line(kind: line.kind, quote: quote, align: line.align)))
+                        attributes: BodyStyle.line(
+                            kind: line.kind, quote: quote, align: line.align, table: line.table)))
             }
         }
         return out
@@ -207,6 +208,19 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
         guard start < storage.length else { return nil }
         let key = storage.attribute(BodyKey.align, at: start, effectiveRange: nil) as? String
         return key.flatMap(BodyAlign.init(key:))
+    }
+
+    /// The table shape of the row between `start` and `end`. Words typed at
+    /// its start may carry none, so the whole row is searched.
+    func table(from start: Int, to end: Int) -> BodyTable? {
+        var found: BodyTable?
+        storage.enumerateAttribute(BodyKey.table, in: NSRange(location: start, length: end - start)) {
+            value, _, stop in
+            guard let table = value as? BodyTable else { return }
+            found = table
+            stop.pointee = true
+        }
+        return found
     }
 
     /// What the storage holds, as Rust's lines.
@@ -263,7 +277,9 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
                     }
                 }
             }
-            return BodyLine(kind: kind, quote: UInt8(clamping: quote), spans: spans, align: align)
+            return BodyLine(
+                kind: kind, quote: UInt8(clamping: quote), spans: spans, align: align,
+                table: kind == .tableRow ? table(from: start, to: end) : nil)
         }
     }
 
@@ -342,6 +358,8 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
                 in: range,
                 with: BodyStyle.span(
                     span, kind: kind, quote: quote, align: align.flatMap(BodyAlign.init(key:)),
+                    table: storage.attribute(BodyKey.table, at: range.location, effectiveRange: nil)
+                        as? BodyTable,
                     image: images[span.image ?? ""]))
         }
         storage.endEditing()

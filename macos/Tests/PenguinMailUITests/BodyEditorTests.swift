@@ -300,6 +300,22 @@ struct BodyEditorTests {
         }
     }
 
+    @Test func aTableGoesOutAsItCameIn() {
+        let html =
+            "<table><tr><th>Day</th><th align=\"right\">Dish</th></tr>"
+            + "<tr><td>Mon</td><td align=\"right\">a | b</td></tr></table>"
+        let lines = bodyLines(html: html)
+        #expect(lines.contains { $0.kind == .tableRow })
+        let body = BodyText(lines: lines)
+        #expect(body.lines() == lines)
+        #expect(body.html() == bodyHtml(lines: lines))
+        #expect(body.html().contains("<table"))
+        // Made a paragraph, a row lets go of its table.
+        body.select(NSRange(location: 0, length: body.string.utf16.count))
+        body.setKind(.paragraph)
+        #expect(body.lines().allSatisfy { $0.table == nil })
+    }
+
     @Test func aListLineMarksNoParagraphStyle() {
         let body = BodyText(lines: [plain("soup")])
         body.select(NSRange(location: 0, length: 0))

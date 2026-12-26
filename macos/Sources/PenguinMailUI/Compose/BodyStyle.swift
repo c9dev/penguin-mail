@@ -23,6 +23,8 @@ enum BodyKey {
     static let highlight = NSAttributedString.Key("penguinMail.highlight")
     /// On every character of a line, how it sits across the width.
     static let align = NSAttributedString.Key("penguinMail.align")
+    /// On every character of a table row, its `BodyTable` as Rust gave it.
+    static let table = NSAttributedString.Key("penguinMail.table")
 }
 
 extension BodyFont {
@@ -105,6 +107,7 @@ extension BodyKind {
         case .bullet: "bullet"
         case .numbered: "numbered"
         case .code: "code"
+        case .tableRow: "table"
         }
     }
 
@@ -116,6 +119,7 @@ extension BodyKind {
         case "bullet": self = .bullet
         case "numbered": self = .numbered
         case "code": self = .code
+        case "table": self = .tableRow
         default: self = .paragraph
         }
     }
@@ -188,7 +192,9 @@ enum BodyStyle {
     }
 
     /// What every character of a line carries.
-    static func line(kind: BodyKind, quote: Int, align: BodyAlign? = nil) -> [NSAttributedString.Key: Any] {
+    static func line(
+        kind: BodyKind, quote: Int, align: BodyAlign? = nil, table: BodyTable? = nil
+    ) -> [NSAttributedString.Key: Any] {
         var attributes: [NSAttributedString.Key: Any] = [
             BodyKey.kind: kind.name,
             BodyKey.quote: quote,
@@ -196,6 +202,8 @@ enum BodyStyle {
             .foregroundColor: quote > 0 ? NSColor.secondaryLabelColor : NSColor.labelColor,
         ]
         if let align, align != .left { attributes[BodyKey.align] = align.key }
+        // A row made a paragraph or a list line is a row no more.
+        if kind == .tableRow { attributes[BodyKey.table] = table }
         return attributes
     }
 
@@ -228,9 +236,10 @@ enum BodyStyle {
     }
 
     static func span(
-        _ span: BodySpan, kind: BodyKind, quote: Int, align: BodyAlign? = nil, image: NSImage? = nil
+        _ span: BodySpan, kind: BodyKind, quote: Int, align: BodyAlign? = nil,
+        table: BodyTable? = nil, image: NSImage? = nil
     ) -> NSAttributedString {
-        var attributes = line(kind: kind, quote: quote, align: align)
+        var attributes = line(kind: kind, quote: quote, align: align, table: table)
         attributes[.font] = font(
             kind: kind, bold: span.bold, italic: span.italic, code: span.code, face: span.font,
             points: span.size)
