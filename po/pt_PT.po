@@ -6476,7 +6476,7 @@ msgstr ""
 msgid "Always"
 msgstr "Sempre"
 
-#: app/src/ui/window/images.rs:176
+#: app/src/ui/window/images.rs:178
 msgid "Could not remember that sender: {reason}"
 msgstr "Não foi possível memorizar esse remetente: {reason}"
 
@@ -8953,19 +8953,19 @@ msgstr "Pastas de instruções. Cada uma fica desativada até a ativar."
 msgid "Changes apply to your next question."
 msgstr "As alterações aplicam-se à próxima pergunta."
 
-#: client/src/attachments.rs:244
+#: client/src/attachments.rs:250
 msgid "Saving {count} attachment…"
 msgid_plural "Saving {count} attachments…"
 msgstr[0] "A guardar {count} anexo…"
 msgstr[1] "A guardar {count} anexos…"
 
-#: client/src/attachments.rs:260
+#: client/src/attachments.rs:266
 msgid "Saved {count} attachment to {folder}"
 msgid_plural "Saved {count} attachments to {folder}"
 msgstr[0] "{count} anexo guardado em {folder}"
 msgstr[1] "{count} anexos guardados em {folder}"
 
-#: client/src/attachments.rs:267
+#: client/src/attachments.rs:273
 msgid "Saved {count} to {folder}. Could not save {files}"
 msgstr "{count} guardados em {folder}. Não foi possível guardar {files}"
 
@@ -10284,7 +10284,7 @@ msgstr "Mensagem reencaminhada removida"
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "As respostas a esta mensagem vão para {address}, não para {sender}."
 
-#: client/src/compose.rs:844 client/src/compose.rs:4897
+#: client/src/compose.rs:844 client/src/compose.rs:4939
 msgid "Add at least one recipient."
 msgstr "Adicione pelo menos um destinatário."
 
@@ -10292,48 +10292,48 @@ msgstr "Adicione pelo menos um destinatário."
 msgid "“{address}” is not an email address."
 msgstr "“{address}” não é um endereço de e-mail."
 
-#: client/src/compose.rs:1132
+#: client/src/compose.rs:1141
 msgid "Attachment Missing?"
 msgstr "Falta um anexo?"
 
-#: client/src/compose.rs:1134
+#: client/src/compose.rs:1143
 msgid "The message says “{sentence}” and carries no file."
 msgstr "A mensagem diz “{sentence}” e não leva nenhum ficheiro."
 
-#: client/src/compose.rs:1137
+#: client/src/compose.rs:1146
 msgid "Add Attachment"
 msgstr "Adicionar anexo"
 
-#: client/src/compose.rs:1138
+#: client/src/compose.rs:1147
 msgid "Send Anyway"
 msgstr "Enviar mesmo assim"
 
-#: client/src/compose.rs:1146
+#: client/src/compose.rs:1155
 msgid "Send Without Encryption?"
 msgstr "Enviar sem encriptação?"
 
-#: client/src/compose.rs:1148
+#: client/src/compose.rs:1157
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "Esta mensagem devia sair encriptada e não é possível encriptá-la. {reason}"
 
-#: client/src/compose.rs:1152
+#: client/src/compose.rs:1161
 msgid "Send Readable"
 msgstr "Enviar legível"
 
-#: client/src/compose.rs:1661
+#: client/src/compose.rs:1670
 msgid "On {date}, {sender} wrote:"
 msgstr "A {date}, {sender} escreveu:"
 
-#: client/src/compose.rs:1667
+#: client/src/compose.rs:1676
 msgid "{sender} wrote:"
 msgstr "{sender} escreveu:"
 
-#: client/src/compose.rs:2081
+#: client/src/compose.rs:2099
 msgid "Penguin Mail could not put the message together."
 msgstr "O Penguin Mail não conseguiu montar a mensagem."
 
-#: client/src/compose.rs:2105
+#: client/src/compose.rs:2123
 msgid "The list did not give one address to write to."
 msgstr "A lista não indicou um único endereço para onde escrever."
 

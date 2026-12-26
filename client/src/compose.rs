@@ -951,6 +951,15 @@ pub struct Unfolding {
 }
 
 impl Draft {
+    /// Fills in what a `mailto:` link names.
+    pub fn take_mailto(&mut self, mailto: Mailto) {
+        self.to = parse_recipients(&mailto.to);
+        self.cc = parse_recipients(&mailto.cc);
+        self.bcc = parse_recipients(&mailto.bcc);
+        self.markdown = mailto.markdown();
+        self.subject = mailto.subject;
+    }
+
     /// Starts the body with `words`, which a message action's program
     /// wrote, and leaves the cursor's line under them.
     pub fn begin_with(&mut self, words: &str) {
@@ -1914,6 +1923,15 @@ pub struct Mailto {
     pub body: String,
 }
 
+impl Mailto {
+    /// The body as Markdown that shows exactly the words the link holds. A
+    /// link's body is plain text, and anybody can write the link: read as
+    /// Markdown, it could name a picture, which the composer would fetch.
+    fn markdown(&self) -> String {
+        code_as_written(self.body.lines().map(marked_up).collect())
+    }
+}
+
 /// Reads what follows `mailto:`. A `to` field joins the address before the
 /// `?`; a repeated subject or body keeps its last value.
 pub fn parse_mailto(rest: &str) -> Mailto {
@@ -2571,6 +2589,30 @@ mod tests {
             }
         );
         assert_eq!(parse_mailto("?subject=Hi").to, "");
+    }
+
+    #[test]
+    fn a_mailto_body_is_plain_text_and_brings_no_picture() {
+        let body = |link: &str| {
+            let markdown = parse_mailto(link).markdown();
+            let rich = RichBody::from_markdown(&markdown);
+            let spans = rich.blocks.iter().flat_map(|block| &block.spans);
+            assert!(spans.clone().all(|span| span.image.is_none()), "{markdown}");
+            assert!(!markdown_to_html(&markdown).contains("<img"), "{markdown}");
+            rich.to_plain()
+        };
+        let picture = "![x](https://news.example/seen.png)";
+        for before in ["", "Hi%0A", "%3E%20", "-%20", "%20%20%20%20", "%09"] {
+            let said = body(&format!("a@example.com?body={before}{picture}"));
+            assert!(said.contains(picture), "{said}");
+        }
+        for picture in [
+            "![x][1]%0A%0A[1]: https://news.example/seen.png",
+            "%3Cimg src=%22https://news.example/seen.png%22%3E",
+        ] {
+            body(&format!("a@example.com?body={picture}"));
+        }
+        assert_eq!(body("a@example.com?body=Hi%2C%0A%0A2*3*4 is a_b_c"), "Hi,\n\n2*3*4 is a_b_c");
     }
 
     #[test]

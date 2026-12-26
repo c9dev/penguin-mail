@@ -6498,7 +6498,7 @@ msgstr ""
 msgid "Always"
 msgstr "Întotdeauna"
 
-#: app/src/ui/window/images.rs:176
+#: app/src/ui/window/images.rs:178
 msgid "Could not remember that sender: {reason}"
 msgstr "Expeditorul nu a putut fi reținut: {reason}"
 
@@ -9022,21 +9022,21 @@ msgstr "Dosare cu instrucțiuni. Fiecare rămâne dezactivat până îl activaț
 msgid "Changes apply to your next question."
 msgstr "Modificările se aplică la următoarea întrebare."
 
-#: client/src/attachments.rs:244
+#: client/src/attachments.rs:250
 msgid "Saving {count} attachment…"
 msgid_plural "Saving {count} attachments…"
 msgstr[0] "Se salvează {count} atașament…"
 msgstr[1] "Se salvează {count} atașamente…"
 msgstr[2] "Se salvează {count} de atașamente…"
 
-#: client/src/attachments.rs:260
+#: client/src/attachments.rs:266
 msgid "Saved {count} attachment to {folder}"
 msgid_plural "Saved {count} attachments to {folder}"
 msgstr[0] "{count} atașament salvat în {folder}"
 msgstr[1] "{count} atașamente salvate în {folder}"
 msgstr[2] "{count} de atașamente salvate în {folder}"
 
-#: client/src/attachments.rs:267
+#: client/src/attachments.rs:273
 msgid "Saved {count} to {folder}. Could not save {files}"
 msgstr "Salvate în {folder}: {count}. Nu s-au putut salva: {files}"
 
@@ -10384,7 +10384,7 @@ msgstr "Mesajul redirecționat a fost eliminat"
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "Răspunsurile la acest mesaj merg la {address}, nu la {sender}."
 
-#: client/src/compose.rs:844 client/src/compose.rs:4897
+#: client/src/compose.rs:844 client/src/compose.rs:4939
 msgid "Add at least one recipient."
 msgstr "Adăugați cel puțin un destinatar."
 
@@ -10392,47 +10392,47 @@ msgstr "Adăugați cel puțin un destinatar."
 msgid "“{address}” is not an email address."
 msgstr "„{address}” nu este o adresă de e-mail."
 
-#: client/src/compose.rs:1132
+#: client/src/compose.rs:1141
 msgid "Attachment Missing?"
 msgstr "Lipsește atașamentul?"
 
-#: client/src/compose.rs:1134
+#: client/src/compose.rs:1143
 msgid "The message says “{sentence}” and carries no file."
 msgstr "Mesajul spune „{sentence}”, dar nu conține niciun fișier."
 
-#: client/src/compose.rs:1137
+#: client/src/compose.rs:1146
 msgid "Add Attachment"
 msgstr "Adaugă atașament"
 
-#: client/src/compose.rs:1138
+#: client/src/compose.rs:1147
 msgid "Send Anyway"
 msgstr "Trimite oricum"
 
-#: client/src/compose.rs:1146
+#: client/src/compose.rs:1155
 msgid "Send Without Encryption?"
 msgstr "Trimiteți fără criptare?"
 
-#: client/src/compose.rs:1148
+#: client/src/compose.rs:1157
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr "Acest mesaj trebuia trimis criptat, dar nu se poate. {reason}"
 
-#: client/src/compose.rs:1152
+#: client/src/compose.rs:1161
 msgid "Send Readable"
 msgstr "Trimite necriptat"
 
-#: client/src/compose.rs:1661
+#: client/src/compose.rs:1670
 msgid "On {date}, {sender} wrote:"
 msgstr "La {date}, {sender} a scris:"
 
-#: client/src/compose.rs:1667
+#: client/src/compose.rs:1676
 msgid "{sender} wrote:"
 msgstr "{sender} a scris:"
 
-#: client/src/compose.rs:2081
+#: client/src/compose.rs:2099
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail nu a putut compune mesajul."
 
-#: client/src/compose.rs:2105
+#: client/src/compose.rs:2123
 msgid "The list did not give one address to write to."
 msgstr "Lista nu a indicat nicio adresă la care să scrieți."
 

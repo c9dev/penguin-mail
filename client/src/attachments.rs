@@ -43,9 +43,15 @@ pub const SHRINK_WAIT: Duration = Duration::from_secs(10);
 /// An attachment name that stays within the chosen folder on every
 /// system. The sender picks the name, so anything a path or a Windows
 /// file name cannot hold becomes `_`, a reserved device name such as
-/// `CON.txt` gets a `_` in front, and trailing dots and spaces go.
+/// `CON.txt` gets a `_` in front, and trailing dots and spaces go. So does
+/// a name that starts with a dot: such a file is hidden where it lands, and
+/// some, such as `.zshenv`, are read by programs that find them there.
 pub fn attachment_name(name: &str) -> String {
-    shortened(sanitized_name(name))
+    let clean = sanitized_name(name);
+    shortened(match clean.starts_with('.') {
+        true => format!("_{clean}"),
+        false => clean,
+    })
 }
 
 /// Longest attachment name kept, in bytes: file systems take 255, and
@@ -379,12 +385,25 @@ mod tests {
         assert_eq!(attachment_name("short.pdf"), "short.pdf");
     }
 
+    #[test]
+    fn a_sender_cannot_name_a_hidden_file() {
+        assert_eq!(attachment_name(".zshenv"), "_.zshenv");
+        assert_eq!(attachment_name("..profile"), "_..profile");
+        assert_eq!(attachment_name("notes.txt"), "notes.txt");
+        let long = attachment_name(&format!(".{}.pdf", "a".repeat(300)));
+        assert!(long.starts_with("_.a") && long.ends_with(".pdf"));
+        assert!(long.len() <= 240, "{} bytes", long.len());
+        let folder = tempfile::tempdir().unwrap();
+        let path = unique_path(folder.path(), ".zshenv");
+        assert_eq!(path, folder.path().join("_.zshenv"));
+    }
+
     #[cfg(not(windows))]
     #[test]
     fn attachment_names_stay_inside_the_folder_on_unix() {
         for (given, kept) in [
             ("a/b", "a_b"),
-            ("..\\x:y?", "..\\x:y?"),
+            ("..\\x:y?", "_..\\x:y?"),
             (".", "attachment"),
             ("..", "attachment"),
             ("", "attachment"),
@@ -397,7 +416,7 @@ mod tests {
     #[test]
     fn attachment_names_stay_inside_the_folder() {
         for (given, kept) in [
-            ("..\\..\\x.bat", ".._.._x.bat"),
+            ("..\\..\\x.bat", "_.._.._x.bat"),
             ("C:\\Windows\\x.bat", "C__Windows_x.bat"),
             ("CON.txt", "_CON.txt"),
             ("com1", "_com1"),
@@ -470,7 +489,7 @@ mod tests {
         );
         assert_eq!(
             unique_path(folder.path(), "../b"),
-            folder.path().join(".._b")
+            folder.path().join("_.._b")
         );
     }
 
