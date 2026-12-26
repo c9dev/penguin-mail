@@ -2154,6 +2154,7 @@ impl PenguinMail {
                 owned.let_all_deletes_go();
                 let mut unkept = owned.sending.flush_for_quit().await.into_iter();
                 let Some(first) = unkept.next() else {
+                    owned.update_quits().await;
                     return Ok(QuitOutcome::Ready);
                 };
                 let reason = first.problem().to_string();

@@ -190,7 +190,7 @@ pub async fn run(
             pkexec
         }
         Method::WindowsInstaller => unreachable!("returned above"),
-        Method::MacApp => unreachable!("the SwiftUI app goes in through mac_install"),
+        Method::MacApp(_) => unreachable!("the SwiftUI app goes in through mac_install"),
         Method::Local { prefix } => {
             let unpacked = tokio::process::Command::new("tar")
                 .arg("-xzf")

@@ -6181,7 +6181,7 @@ msgstr "Mở thư từ người đó trước"
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail hiển thị ngôn ngữ mới sau khi khởi động lại"
 
-#: app/src/ui/window.rs:4942 app/src/update/mod.rs:76
+#: app/src/ui/window.rs:4942 app/src/update/mod.rs:78
 msgid "Restart"
 msgstr "Khởi động lại"
 
@@ -6539,23 +6539,23 @@ msgstr "Đã sao chép liên kết không có trình theo dõi"
 msgid "Show Event"
 msgstr "Hiện sự kiện"
 
-#: app/src/update/mod.rs:65 app/src/update/mod.rs:144 app/src/update/mod.rs:156
+#: app/src/update/mod.rs:67 app/src/update/mod.rs:146 app/src/update/mod.rs:158
 msgid "Install"
 msgstr "Cài đặt"
 
-#: app/src/update/mod.rs:69
+#: app/src/update/mod.rs:71
 msgid "Installing Penguin Mail {version}"
 msgstr "Đang cài Penguin Mail {version}"
 
-#: app/src/update/mod.rs:75
+#: app/src/update/mod.rs:77
 msgid "Restart to finish updating"
 msgstr "Khởi động lại để hoàn tất cập nhật"
 
-#: app/src/update/mod.rs:80
+#: app/src/update/mod.rs:82
 msgid "Show Log"
 msgstr "Hiện nhật ký"
 
-#: app/src/update/mod.rs:143 app/src/update/mod.rs:154
+#: app/src/update/mod.rs:145 app/src/update/mod.rs:156
 msgid "Install it now, or later from the tray."
 msgstr "Cài ngay hoặc sau từ khay hệ thống."
 
@@ -16554,11 +16554,11 @@ msgstr "chế độ xem đã đóng"
 msgid "the plan would type something other than the address"
 msgstr "kế hoạch sẽ nhập nội dung khác ngoài địa chỉ"
 
-#: client/src/update/mac_install.rs:100
+#: client/src/update/mac_install.rs:101
 msgid "This release has no app for this Mac."
 msgstr "Bản phát hành này không có ứng dụng cho máy Mac này."
 
-#: client/src/update/mac_install.rs:105
+#: client/src/update/mac_install.rs:106
 msgid ""
 "Penguin Mail cannot change the folder it is in. Download the release from "
 "its page instead."
@@ -16566,67 +16566,72 @@ msgstr ""
 "Penguin Mail không thể thay đổi thư mục đang chứa nó. Hãy tải bản phát hành "
 "từ trang của bản đó."
 
-#: client/src/update/mac_install.rs:335
-msgid "The download does not hold a Penguin Mail that runs on this Mac."
-msgstr "Bản tải về không chứa Penguin Mail chạy được trên máy Mac này."
-
-#: client/src/update/mod.rs:137
-msgid "Penguin Mail {version} is up to date"
-msgstr "Penguin Mail {version} là phiên bản mới nhất"
-
-#: client/src/update/mod.rs:149
-msgid "Could not reach GitHub to check for updates"
-msgstr "Không thể kết nối GitHub để kiểm tra bản cập nhật"
-
-#: client/src/update/mod.rs:173
-msgid "Installing Update…"
-msgstr "Đang cài bản cập nhật…"
-
-#: client/src/update/mod.rs:174 client/src/update/mod.rs:222
-msgid "Restart to Update"
-msgstr "Khởi động lại để cập nhật"
-
-#: client/src/update/mod.rs:175
-msgid "Show Update Log"
-msgstr "Hiện nhật ký cập nhật"
-
-#: client/src/update/mod.rs:176
-msgid "Checking for Updates…"
-msgstr "Đang kiểm tra bản cập nhật…"
-
-#: client/src/update/mod.rs:201
-msgid "Penguin Mail is up to date"
-msgstr "Penguin Mail là phiên bản mới nhất"
-
-#: client/src/update/mod.rs:203
+#: client/src/update/mac_install.rs:299 client/src/update/mac_install.rs:829
 msgid "Could not reach GitHub. Check your connection and try again."
 msgstr "Không thể kết nối GitHub. Kiểm tra kết nối rồi thử lại."
 
-#: client/src/update/mod.rs:206
+#: client/src/update/mac_install.rs:305
+msgid "Could not save the update. Check that your disk has room and try again."
+msgstr ""
+"Không thể lưu bản cập nhật. Hãy kiểm tra ổ đĩa còn chỗ trống rồi thử lại."
+
+#: client/src/update/mac_install.rs:364
+msgid "The download does not hold a Penguin Mail that runs on this Mac."
+msgstr "Bản tải về không chứa Penguin Mail chạy được trên máy Mac này."
+
+#: client/src/update/mod.rs:153
+msgid "Penguin Mail {version} is up to date"
+msgstr "Penguin Mail {version} là phiên bản mới nhất"
+
+#: client/src/update/mod.rs:165
+msgid "Could not reach GitHub to check for updates"
+msgstr "Không thể kết nối GitHub để kiểm tra bản cập nhật"
+
+#: client/src/update/mod.rs:189
+msgid "Installing Update…"
+msgstr "Đang cài bản cập nhật…"
+
+#: client/src/update/mod.rs:190 client/src/update/mod.rs:239
+msgid "Restart to Update"
+msgstr "Khởi động lại để cập nhật"
+
+#: client/src/update/mod.rs:191
+msgid "Show Update Log"
+msgstr "Hiện nhật ký cập nhật"
+
+#: client/src/update/mod.rs:192
+msgid "Checking for Updates…"
+msgstr "Đang kiểm tra bản cập nhật…"
+
+#: client/src/update/mod.rs:217
+msgid "Penguin Mail is up to date"
+msgstr "Penguin Mail là phiên bản mới nhất"
+
+#: client/src/update/mod.rs:222
 msgid "Install {version}"
 msgstr "Cài {version}"
 
-#: client/src/update/mod.rs:209
+#: client/src/update/mod.rs:225
 msgid "Version {version} is available"
 msgstr "Đã có phiên bản {version}"
 
-#: client/src/update/mod.rs:214
+#: client/src/update/mod.rs:231
 msgid "Installing…"
 msgstr "Đang cài đặt…"
 
-#: client/src/update/mod.rs:217
+#: client/src/update/mod.rs:234
 msgid "Installing version {version}"
 msgstr "Đang cài phiên bản {version}"
 
-#: client/src/update/mod.rs:225
+#: client/src/update/mod.rs:242
 msgid "Version {version} is installed"
 msgstr "Đã cài phiên bản {version}"
 
-#: client/src/update/mod.rs:250
+#: client/src/update/mod.rs:267
 msgid "The update to {version} failed"
 msgstr "Cập nhật lên {version} thất bại"
 
-#: client/src/update/mod.rs:259
+#: client/src/update/mod.rs:276
 msgid ""
 "The update to {version} failed after it had changed how your mail is stored. "
 "Some of what it saved may not show until {version} is installed again."
@@ -16635,13 +16640,25 @@ msgstr ""
 "Một số nội dung bản đó đã lưu có thể không hiện cho đến khi {version} được "
 "cài lại."
 
-#: client/src/update/mod.rs:269
+#: client/src/update/mod.rs:286
 msgid "Go Back to {version}"
 msgstr "Quay lại {version}"
 
-#: client/src/update/mod.rs:274
+#: client/src/update/mod.rs:291
 msgid "Penguin Mail {version} is available"
 msgstr "Đã có Penguin Mail {version}"
+
+#: client/src/update/mod.rs:296
+msgid "The preview has ended"
+msgstr "Bản xem trước đã kết thúc"
+
+#: client/src/update/mod.rs:303
+msgid ""
+"The preview has ended: this app is now Penguin Mail. Download version "
+"{version} from the release page. Your mail and settings stay."
+msgstr ""
+"Bản xem trước đã kết thúc: ứng dụng này giờ là Penguin Mail. Hãy tải phiên "
+"bản {version} từ trang phát hành. Thư và cài đặt của bạn vẫn còn nguyên."
 
 #: client/src/update/signature.rs:19
 msgid "This release has no signature, so Penguin Mail will not install it."
@@ -16654,6 +16671,18 @@ msgid ""
 msgstr ""
 "Bản phát hành này không được ký bằng khóa của Penguin Mail nên Penguin Mail "
 "sẽ không cài."
+
+#: client/src/update/signature.rs:43
+msgid "This release has no checksum for {file}."
+msgstr "Bản phát hành này không có mã kiểm tra cho {file}."
+
+#: client/src/update/signature.rs:49
+msgid "Could not read the download: {reason}"
+msgstr "Không thể đọc tệp đã tải xuống: {reason}"
+
+#: client/src/update/signature.rs:61
+msgid "{file} does not match its checksum."
+msgstr "{file} không khớp với mã kiểm tra."
 
 #: domain/src/booking/calendar.rs:52
 msgid "Reference {code}"
@@ -16968,17 +16997,195 @@ msgstr "Homebrew cập nhật bản này"
 msgid "The new version could not take over, so this one stays."
 msgstr "Phiên bản mới không thể tiếp quản nên phiên bản này được giữ lại."
 
-#: ffi/src/update.rs:293
+#: ffi/src/update.rs:305
 msgid "Penguin Mail restarts once your mail is sent"
 msgstr "Penguin Mail sẽ khởi động lại sau khi thư của bạn được gửi"
 
-#: ffi/src/update.rs:296
+#: ffi/src/update.rs:308
 msgid "Finish or close the open form first, then restart"
 msgstr "Hãy hoàn tất hoặc đóng biểu mẫu đang mở trước, rồi khởi động lại"
 
-#: ffi/src/update.rs:355
+#: ffi/src/update.rs:369
+msgid "Click to see how to get Penguin Mail."
+msgstr "Nhấp để xem cách tải Penguin Mail."
+
+#: ffi/src/update.rs:373
 msgid "Click to see it and install it."
 msgstr "Nhấp để xem và cài đặt."
+
+#: macos/Sources/PenguinMailApp/MenuBar.swift:53
+msgid "Redo"
+msgstr "Làm lại"
+
+#: macos/Sources/PenguinMailApp/MenuBar.swift:114
+msgid "Card"
+msgstr "Thẻ"
+
+#: macos/Sources/PenguinMailApp/MenuBar.swift:121
+msgid "Mailbox"
+msgstr "Hộp thư"
+
+#: macos/Sources/PenguinMailUI/About/AboutView.swift:114
+msgid "Open Release Page"
+msgstr "Mở trang phát hành"
+
+#: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
+msgid "Open this link?"
+msgstr "Mở liên kết này?"
+
+#: macos/Sources/PenguinMailUI/Assistant/ModelMenu.swift:52
+msgid "Manage in Settings"
+msgstr "Quản lý trong Tùy chọn"
+
+#: macos/Sources/PenguinMailUI/Calendar/GoToDateSheet.swift:21
+msgid "Go"
+msgstr "Đi"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:190
+msgid "Bcc Address Field"
+msgstr "Ô địa chỉ Bcc"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:193
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:195
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:196
+msgid "Header Fields"
+msgstr "Các ô tiêu đề thư"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:201
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
+#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
+msgid "Bold"
+msgstr "Đậm"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:202
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:22
+#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
+msgid "Italic"
+msgstr "Nghiêng"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:234
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:237
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:238
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:37
+msgid "Bulleted List"
+msgstr "Danh sách dấu đầu dòng"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:242
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:245
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:246
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:38
+msgid "Numbered List"
+msgstr "Danh sách đánh số"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:254
+msgid "To:"
+msgstr "Đến:"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:267
+msgid "Cc:"
+msgstr "Cc:"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:271
+msgid "Bcc:"
+msgstr "Bcc:"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:275
+msgid "Subject:"
+msgstr "Tiêu đề:"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:280
+msgid "From:"
+msgstr "Từ:"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:362
+msgid "Remove Link"
+msgstr "Xóa liên kết"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:28
+msgid "Strikethrough"
+msgstr "Gạch ngang"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:29
+msgid "Code"
+msgstr "Mã"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:39
+msgid "Increase Quote Level"
+msgstr "Tăng mức trích dẫn"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:40
+msgid "Decrease Quote Level"
+msgstr "Giảm mức trích dẫn"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:221
+msgid "Paragraph Style"
+msgstr "Kiểu đoạn văn"
+
+#: macos/Sources/PenguinMailUI/Compose/RecipientField.swift:235
+msgid "Press Delete to remove"
+msgstr "Nhấn Delete để xóa"
+
+#: macos/Sources/PenguinMailUI/Compose/SendLaterSheet.swift:13
+msgid "Penguin Mail sends it at this time while it is running."
+msgstr "Penguin Mail gửi thư vào giờ này nếu đang chạy."
+
+#: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:63
+msgid "Turn On Contacts"
+msgstr "Bật danh bạ"
+
+#: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:67
+msgid "Turn Off Contacts…"
+msgstr "Tắt danh bạ…"
+
+#: macos/Sources/PenguinMailUI/Contacts/PersonPage.swift:91
+msgid "Reading the key"
+msgstr "Đang đọc khóa"
+
+#: macos/Sources/PenguinMailUI/Main/CategoryBar.swift:26
+msgid "Categories"
+msgstr "Danh mục"
+
+#: macos/Sources/PenguinMailUI/Main/LabelPicker.swift:166
+msgid "Create “{name}”"
+msgstr "Tạo “{name}”"
+
+#: macos/Sources/PenguinMailUI/Main/SenderPopover.swift:50
+msgid "Show in Contacts"
+msgstr "Hiện trong Danh bạ"
+
+#: macos/Sources/PenguinMailUI/Main/Sidebar.swift:81
+msgid "Add Shared Mailbox…"
+msgstr "Thêm hộp thư dùng chung…"
+
+#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:34
+#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:35
+msgid "Hide Storage Warning Until Next Launch"
+msgstr "Ẩn cảnh báo dung lượng đến lần khởi động sau"
+
+#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:336
+msgid "Edit Servers for {account}"
+msgstr "Sửa máy chủ của {account}"
+
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:55
+msgid "Words You Added"
+msgstr "Các từ bạn đã thêm"
+
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:67
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:68
+msgid "Forget {word}"
+msgstr "Quên {word}"
+
+#: macos/Sources/PenguinMailUI/Settings/StartupSection.swift:32
+msgid "Open System Settings"
+msgstr "Mở Cài đặt hệ thống"
+
+#: macos/Sources/PenguinMailUI/Settings/StartupSection.swift:55
+msgid ""
+"macOS waits for you to allow Penguin Mail under Login Items in System "
+"Settings"
+msgstr ""
+"macOS đang chờ bạn cho phép Penguin Mail trong Mục đăng nhập ở Cài đặt hệ "
+"thống"
 
 #: sync/src/account/outbox.rs:111
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."
@@ -18096,9 +18303,6 @@ msgstr "Chuyển vào {folder}"
 #~ msgid "Could not read the file: {reason}"
 #~ msgstr "Không thể đọc tệp: {reason}"
 
-#~ msgid "Hide Storage Warning Until Next Launch"
-#~ msgstr "Ẩn cảnh báo dung lượng đến lần khởi động sau"
-
 #~ msgid "Contrast"
 #~ msgstr "Độ tương phản"
 
@@ -18327,9 +18531,6 @@ msgstr "Chuyển vào {folder}"
 #~ msgid "{count} Gmail account needs a new way to sign in"
 #~ msgid_plural "{count} Gmail accounts need a new way to sign in"
 #~ msgstr[0] "{count} tài khoản Gmail cần một cách đăng nhập mới"
-
-#~ msgid "Press Delete to remove"
-#~ msgstr "Nhấn Delete để xóa"
 
 #~ msgid "Add {field}"
 #~ msgstr "Thêm {field}"

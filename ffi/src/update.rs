@@ -234,6 +234,18 @@ impl Owned {
         }));
     }
 
+    /// The app is about to quit the way the person asked, which is no sign
+    /// that a new version failed.
+    pub(crate) async fn update_quits(&self) {
+        if !self.updates.can_check() {
+            return;
+        }
+        if let Some(site) = Site::of_this_copy() {
+            let quits = self.core.runtime().spawn_blocking(move || site.quits());
+            let _ = quits.await;
+        }
+    }
+
     fn update_failed(&self, version: Version, why: String) {
         self.updates.problem.replace(Some(why));
         self.set_update(State::Failed {
@@ -342,7 +354,8 @@ impl Owned {
         if let Some(version) = done.announce {
             self.change_settings(Change::UpdateAnnounced(version.to_string()));
         }
-        if let State::Available(release) = &done.state {
+        let moved = matches!(done.state, State::Moved(_));
+        if let State::Available(release) | State::Moved(release) = &done.state {
             // Built here rather than taken from the answer, so what opens
             // is the project's own page.
             let page = format!("{REPOSITORY}/releases/tag/v{}", release.version);
@@ -350,10 +363,17 @@ impl Owned {
         }
         self.set_update(done.state);
         if let Some(version) = tells {
-            self.listener.changed(EngineEvent::UpdateFound {
-                title: update::available_line(version),
-                body: gettext("Click to see it and install it."),
-            });
+            let (title, body) = match moved {
+                true => (
+                    update::moved_title(),
+                    gettext("Click to see how to get Penguin Mail."),
+                ),
+                false => (
+                    update::available_line(version),
+                    gettext("Click to see it and install it."),
+                ),
+            };
+            self.listener.changed(EngineEvent::UpdateFound { title, body });
         }
         done.answer
     }

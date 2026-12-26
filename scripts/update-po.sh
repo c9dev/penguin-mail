@@ -51,7 +51,15 @@ xgettext --from-code=UTF-8 -L Desktop \
 xgettext --from-code=UTF-8 \
     -o "$work/3-metainfo.pot" app/data/io.github.c9dev.PenguinMail.metainfo.xml
 
-msgcat --use-first --sort-by-file -o "$work/joined.pot" "$work"/[123]-*.pot
+# The native Mac views are Swift. xgettext misreads it, so a small script
+# lists what they pass to tr(), and refuses a call it cannot read.
+python3 scripts/extract-swift-po.py --self-test >/dev/null
+python3 scripts/extract-swift-po.py "$work/4-swift.pot" \
+    $(find macos/Sources -name '*.swift' | LC_ALL=C sort)
+
+# --use-first keeps the first file's references, so a msgid the Rust code
+# shares with Swift lists only its Rust locations.
+msgcat --use-first --sort-by-file -o "$work/joined.pot" "$work"/[1234]-*.pot
 # msgcat needs a header on its inputs; ours replaces it, so drop theirs.
 sed '1,/^$/d' "$work/joined.pot" > "$work/merged.pot"
 cat > "$work/header.pot" <<HEADER

@@ -96,7 +96,9 @@ scripts/package-macos.sh dist
 The zip in `dist` includes the GTK libraries. `scripts/install-macos.sh`
 instead installs a copy linked to your local Homebrew libraries, for
 development on that Mac. The [macOS release guide](docs/macos-release.md)
-covers signing and notarization. Without the OAuth variables described in
+covers signing and notarization, and how to build the SwiftUI app, which goes
+out as a preview for macOS 26 and later. [docs/macos-native.md](docs/macos-native.md)
+explains how that app is made and the rules it follows. Without the OAuth variables described in
 [setup](docs/setup.md#building-your-own-copy), the app builds but cannot
 add a Google or Microsoft account; use `--demo` to explore it.
 
@@ -176,6 +178,10 @@ ffi/      the core as Swift reaches it, through UniFFI: async calls,
           plain records and one listener for engine events, with the
           core on a thread of its own; ffi/bindgen/ is UniFFI's Swift
           generator at the same version
+macos/    the Swift package of the SwiftUI Mac app, built into a bundle by
+          scripts/build-macos-app.sh: PenguinMailModel (the observable
+          models), PenguinMailUI (the views) and PenguinMailApp (windows,
+          menus, Dock, notifications)
 cli/      penguin-mail-cli
 app/      the GTK 4 and libadwaita app, with the calendar view in
           app/src/ui/calendar/
@@ -204,8 +210,8 @@ scripts/a11y-names.sh                                 # every control has a name
 
 CI runs those four on every push, in an Ubuntu 26.04 container set up by
 `scripts/ci-deps.sh`, validates the AppStream metainfo and the desktop
-entry, builds and starts the Flatpak, and checks the app on Apple Silicon
-and Intel macOS runners. The OpenPGP and S/MIME tests
+entry, builds and starts the Flatpak, and builds and starts both Mac apps on
+macOS runners. The OpenPGP and S/MIME tests
 build a throwaway GnuPG keyring and skip when `gpg` or `gpgsm` is missing.
 `PENGUIN_MAIL_REQUIRE_CRYPTO=1`, which CI sets, turns that skip into a
 failure. The IMAP and SMTP tests start Dovecot and Mailpit in Docker and
@@ -266,7 +272,8 @@ The tag starts the release workflow:
   `APT_SIGNING_KEY` secret that also signs the repositories.
 - It builds the snap and sends it to the Snap Store's edge channel once the
   `SNAPCRAFT_STORE_CREDENTIALS` secret exists.
-- It builds portable macOS apps for Apple Silicon and Intel. With Apple
+- It builds the GTK Mac app for Apple Silicon and the SwiftUI one for Apple
+  Silicon and Intel. With Apple
   signing credentials, it signs and notarizes them before publication;
   otherwise it marks their zips `-unsigned` for testing.
 - Every package gets the Google client from the

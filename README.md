@@ -404,6 +404,25 @@ certificates are in place. To update, download the next macOS zip and replace th
 Your mail and settings stay in your user folder. The macOS app has no tray
 icon. GnuPG and command-line assistants are not bundled.
 
+### The preview for macOS 26
+
+On macOS 26 or later you can try the next Mac app, written in SwiftUI
+instead of GTK. Download the zip named `penguin-mail-preview-VERSION-macos-arm64`
+(`x86_64` on an Intel Mac) from the
+[latest release](https://github.com/c9dev/penguin-mail/releases/latest),
+unzip it and move `Penguin Mail Preview.app` to Applications. The first
+launch needs Open Anyway, as above.
+
+It stands beside Penguin Mail and uses the same accounts, mail and settings,
+so there is nothing to set up. Only one of the two can be open at a time.
+macOS asks once for each saved password the other app stored: choose Always
+Allow. To go back, first update Penguin Mail to the preview's version or a
+newer one, then quit the preview and open it. The preview updates itself and
+Penguin Mail on a Mac does not, so it is often the older of the two, and an
+older version may not show what a newer one added. The preview looks for a
+newer preview once a day and can install it; Homebrew does not have it.
+When the preview becomes the main app, it tells you and links to the download.
+
 ### On Windows
 
 Download `penguin-mail-X.Y.Z-setup.exe` from the
@@ -601,7 +620,8 @@ and the About window say who brings updates.
 The macOS app has no in-app installer. A copy from the Homebrew tap updates
 with `brew upgrade penguin-mail`. A copy from a zip updates by downloading
 the next macOS zip from the releases page and replacing `Penguin Mail.app`
-in Applications.
+in Applications. Penguin Mail Preview installs its own updates from the
+About window.
 
 To update by hand, download the new release and install it the same way as
 the first time. For a copy built from source, pull and run

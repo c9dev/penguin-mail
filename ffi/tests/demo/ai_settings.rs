@@ -940,6 +940,21 @@ fn saving_renaming_switching_and_removing_a_server_follow_the_keyring_and_the_re
     };
     assert_eq!(off.rows[0].status, "Off");
     assert!(!off.rows[0].enabled);
+    // A keychain that keeps the token keeps the server too, and says why.
+    mailrs_client::assistant::refuse_key_writes(true);
+    let kept = {
+        let settings = Arc::clone(&settings);
+        running.wait(
+            30,
+            async move { settings.ai_mcp_remove("work".into()).await },
+        )
+    };
+    mailrs_client::assistant::refuse_key_writes(false);
+    let Err(FfiError::Failed { reason }) = kept else {
+        panic!("a token the keychain keeps must be said: {kept:?}");
+    };
+    assert_eq!(reason, "Could not remove work: the keychain refused");
+    assert_eq!(mcp(&mut running, &settings).rows.len(), 1);
     // Removing it removes its token.
     let gone = {
         let settings = Arc::clone(&settings);

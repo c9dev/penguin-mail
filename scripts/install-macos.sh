@@ -1,5 +1,7 @@
 #!/bin/sh
-# Builds Penguin Mail and installs it as an app on this Mac. The app links
+# Builds the GTK Penguin Mail and installs it as an app on this Mac. Once the
+# SwiftUI app has the plain name, this one is Penguin Mail (Legacy), for
+# macOS 14 and 15 (scripts/mac-edition.sh). The app links
 # Homebrew's GTK, libadwaita and gettext where they are installed, so it is
 # for the Mac that built it, not a bundle to hand to anyone else.
 #
@@ -30,6 +32,8 @@ fi
 unset MACOS_CERTIFICATE_P12 MACOS_CERTIFICATE_PASSWORD APPLE_ID APPLE_TEAM_ID APPLE_APP_SPECIFIC_PASSWORD
 cargo build --release -p mailrs "$@"
 
+name=$(scripts/mac-edition.sh gtk-name)
+identifier=$(scripts/mac-edition.sh gtk-id)
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 folder=${APP_DIR:-/Applications}
 if [ ! -w "$folder" ]; then
@@ -50,9 +54,9 @@ cat > "$bundle/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>Penguin Mail</string>
-  <key>CFBundleDisplayName</key><string>Penguin Mail</string>
-  <key>CFBundleIdentifier</key><string>io.github.c9dev.PenguinMail</string>
+  <key>CFBundleName</key><string>$name</string>
+  <key>CFBundleDisplayName</key><string>$name</string>
+  <key>CFBundleIdentifier</key><string>$identifier</string>
   <key>CFBundleExecutable</key><string>penguin-mail</string>
   <key>CFBundleIconFile</key><string>PenguinMail</string>
   <key>CFBundlePackageType</key><string>APPL</string>

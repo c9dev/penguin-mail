@@ -12,7 +12,7 @@ use mailrs_domain::translate::{fill, gettext};
 
 use crate::APP_ID;
 pub use mailrs_client::update::{
-    About, Blockers, Restart, State, Step, about, available_line, checked, failed_line, github, may_check, menu, overtaken, version, when_to_restart, worth_offering,
+    About, Blockers, Found, Restart, State, Step, about, available_line, checked, failed_line, github, may_check, menu, overtaken, version, when_to_restart, worth_offering,
 };
 use version::{Method, Version};
 
@@ -60,6 +60,8 @@ pub fn shown(state: &State) -> Shown {
     let banner = match state {
         // These answer a check; the About window and a toast say so.
         State::Idle | State::Checking | State::Current | State::Unreachable => None,
+        // Only the Mac's preview gets there.
+        State::Moved(_) => None,
         State::Available(release) => Some(Banner {
             title: available_line(release.version),
             button: Some((gettext("Install"), "app.install-update")),

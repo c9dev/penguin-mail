@@ -6153,7 +6153,7 @@ msgstr "먼저 해당 사람의 메시지를 여세요"
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail을 다시 시작하면 새 언어를 적용합니다"
 
-#: app/src/ui/window.rs:4942 app/src/update/mod.rs:76
+#: app/src/ui/window.rs:4942 app/src/update/mod.rs:78
 msgid "Restart"
 msgstr "다시 시작"
 
@@ -6512,23 +6512,23 @@ msgstr "추적 코드 없이 링크를 복사함"
 msgid "Show Event"
 msgstr "일정 표시"
 
-#: app/src/update/mod.rs:65 app/src/update/mod.rs:144 app/src/update/mod.rs:156
+#: app/src/update/mod.rs:67 app/src/update/mod.rs:146 app/src/update/mod.rs:158
 msgid "Install"
 msgstr "설치"
 
-#: app/src/update/mod.rs:69
+#: app/src/update/mod.rs:71
 msgid "Installing Penguin Mail {version}"
 msgstr "Penguin Mail {version} 설치 중"
 
-#: app/src/update/mod.rs:75
+#: app/src/update/mod.rs:77
 msgid "Restart to finish updating"
 msgstr "업데이트를 완료하려면 다시 시작하세요"
 
-#: app/src/update/mod.rs:80
+#: app/src/update/mod.rs:82
 msgid "Show Log"
 msgstr "로그 표시"
 
-#: app/src/update/mod.rs:143 app/src/update/mod.rs:154
+#: app/src/update/mod.rs:145 app/src/update/mod.rs:156
 msgid "Install it now, or later from the tray."
 msgstr "지금 설치하거나 나중에 트레이에서 설치하세요."
 
@@ -16513,11 +16513,11 @@ msgstr "보기가 닫힘"
 msgid "the plan would type something other than the address"
 msgstr "계획에 주소 이외의 내용 입력이 포함됨"
 
-#: client/src/update/mac_install.rs:100
+#: client/src/update/mac_install.rs:101
 msgid "This release has no app for this Mac."
 msgstr "이 버전에는 이 Mac용 앱이 없습니다."
 
-#: client/src/update/mac_install.rs:105
+#: client/src/update/mac_install.rs:106
 msgid ""
 "Penguin Mail cannot change the folder it is in. Download the release from "
 "its page instead."
@@ -16525,67 +16525,73 @@ msgstr ""
 "Penguin Mail이 자신이 있는 폴더를 변경할 수 없습니다. 대신 해당 버전의 페이지"
 "에서 다운로드하세요."
 
-#: client/src/update/mac_install.rs:335
-msgid "The download does not hold a Penguin Mail that runs on this Mac."
-msgstr "다운로드한 파일에 이 Mac에서 실행되는 Penguin Mail이 없습니다."
-
-#: client/src/update/mod.rs:137
-msgid "Penguin Mail {version} is up to date"
-msgstr "Penguin Mail {version}은 최신 버전입니다"
-
-#: client/src/update/mod.rs:149
-msgid "Could not reach GitHub to check for updates"
-msgstr "GitHub에 연결하여 업데이트를 확인할 수 없습니다"
-
-#: client/src/update/mod.rs:173
-msgid "Installing Update…"
-msgstr "업데이트 설치 중…"
-
-#: client/src/update/mod.rs:174 client/src/update/mod.rs:222
-msgid "Restart to Update"
-msgstr "다시 시작하여 업데이트"
-
-#: client/src/update/mod.rs:175
-msgid "Show Update Log"
-msgstr "업데이트 로그 표시"
-
-#: client/src/update/mod.rs:176
-msgid "Checking for Updates…"
-msgstr "업데이트 확인 중…"
-
-#: client/src/update/mod.rs:201
-msgid "Penguin Mail is up to date"
-msgstr "Penguin Mail은 최신 버전입니다"
-
-#: client/src/update/mod.rs:203
+#: client/src/update/mac_install.rs:299 client/src/update/mac_install.rs:829
 msgid "Could not reach GitHub. Check your connection and try again."
 msgstr "GitHub에 연결할 수 없습니다. 연결 상태를 확인하고 다시 시도하세요."
 
-#: client/src/update/mod.rs:206
+#: client/src/update/mac_install.rs:305
+msgid "Could not save the update. Check that your disk has room and try again."
+msgstr ""
+"업데이트를 저장할 수 없습니다. 디스크 공간이 충분한지 확인하고 다시 시도하세"
+"요."
+
+#: client/src/update/mac_install.rs:364
+msgid "The download does not hold a Penguin Mail that runs on this Mac."
+msgstr "다운로드한 파일에 이 Mac에서 실행되는 Penguin Mail이 없습니다."
+
+#: client/src/update/mod.rs:153
+msgid "Penguin Mail {version} is up to date"
+msgstr "Penguin Mail {version}은 최신 버전입니다"
+
+#: client/src/update/mod.rs:165
+msgid "Could not reach GitHub to check for updates"
+msgstr "GitHub에 연결하여 업데이트를 확인할 수 없습니다"
+
+#: client/src/update/mod.rs:189
+msgid "Installing Update…"
+msgstr "업데이트 설치 중…"
+
+#: client/src/update/mod.rs:190 client/src/update/mod.rs:239
+msgid "Restart to Update"
+msgstr "다시 시작하여 업데이트"
+
+#: client/src/update/mod.rs:191
+msgid "Show Update Log"
+msgstr "업데이트 로그 표시"
+
+#: client/src/update/mod.rs:192
+msgid "Checking for Updates…"
+msgstr "업데이트 확인 중…"
+
+#: client/src/update/mod.rs:217
+msgid "Penguin Mail is up to date"
+msgstr "Penguin Mail은 최신 버전입니다"
+
+#: client/src/update/mod.rs:222
 msgid "Install {version}"
 msgstr "{version} 설치"
 
-#: client/src/update/mod.rs:209
+#: client/src/update/mod.rs:225
 msgid "Version {version} is available"
 msgstr "버전 {version}을 사용할 수 있습니다"
 
-#: client/src/update/mod.rs:214
+#: client/src/update/mod.rs:231
 msgid "Installing…"
 msgstr "설치 중…"
 
-#: client/src/update/mod.rs:217
+#: client/src/update/mod.rs:234
 msgid "Installing version {version}"
 msgstr "버전 {version} 설치 중"
 
-#: client/src/update/mod.rs:225
+#: client/src/update/mod.rs:242
 msgid "Version {version} is installed"
 msgstr "버전 {version}이 설치되었습니다"
 
-#: client/src/update/mod.rs:250
+#: client/src/update/mod.rs:267
 msgid "The update to {version} failed"
 msgstr "{version} 업데이트 실패"
 
-#: client/src/update/mod.rs:259
+#: client/src/update/mod.rs:276
 msgid ""
 "The update to {version} failed after it had changed how your mail is stored. "
 "Some of what it saved may not show until {version} is installed again."
@@ -16594,13 +16600,25 @@ msgstr ""
 "(를) 다시 설치할 때까지 업데이트가 저장한 내용 일부가 보이지 않을 수 있습니"
 "다."
 
-#: client/src/update/mod.rs:269
+#: client/src/update/mod.rs:286
 msgid "Go Back to {version}"
 msgstr "{version}(으)로 되돌리기"
 
-#: client/src/update/mod.rs:274
+#: client/src/update/mod.rs:291
 msgid "Penguin Mail {version} is available"
 msgstr "Penguin Mail {version} 사용 가능"
+
+#: client/src/update/mod.rs:296
+msgid "The preview has ended"
+msgstr "미리보기가 종료되었습니다"
+
+#: client/src/update/mod.rs:303
+msgid ""
+"The preview has ended: this app is now Penguin Mail. Download version "
+"{version} from the release page. Your mail and settings stay."
+msgstr ""
+"미리보기가 종료되어 이 앱은 이제 Penguin Mail입니다. 릴리스 페이지에서 "
+"{version} 버전을 다운로드하세요. 메일과 설정은 그대로 유지됩니다."
 
 #: client/src/update/signature.rs:19
 msgid "This release has no signature, so Penguin Mail will not install it."
@@ -16611,6 +16629,18 @@ msgid ""
 "This release is not signed with Penguin Mail's key, so Penguin Mail will not "
 "install it."
 msgstr "이 버전은 Penguin Mail의 키로 서명하지 않아 설치하지 않습니다."
+
+#: client/src/update/signature.rs:43
+msgid "This release has no checksum for {file}."
+msgstr "이 릴리스에는 {file}의 체크섬이 없습니다."
+
+#: client/src/update/signature.rs:49
+msgid "Could not read the download: {reason}"
+msgstr "다운로드한 파일을 읽을 수 없습니다: {reason}"
+
+#: client/src/update/signature.rs:61
+msgid "{file} does not match its checksum."
+msgstr "{file}이(가) 체크섬과 일치하지 않습니다."
 
 #: domain/src/booking/calendar.rs:52
 msgid "Reference {code}"
@@ -16926,17 +16956,195 @@ msgstr "Homebrew에서 이 Penguin Mail을 업데이트합니다"
 msgid "The new version could not take over, so this one stays."
 msgstr "새 버전으로 전환하지 못해 현재 버전을 유지합니다."
 
-#: ffi/src/update.rs:293
+#: ffi/src/update.rs:305
 msgid "Penguin Mail restarts once your mail is sent"
 msgstr "메일을 보낸 뒤 Penguin Mail이 다시 시작됩니다"
 
-#: ffi/src/update.rs:296
+#: ffi/src/update.rs:308
 msgid "Finish or close the open form first, then restart"
 msgstr "먼저 열려 있는 양식을 마치거나 닫은 다음 다시 시작하세요"
 
-#: ffi/src/update.rs:355
+#: ffi/src/update.rs:369
+msgid "Click to see how to get Penguin Mail."
+msgstr "클릭하면 Penguin Mail을 받는 방법을 볼 수 있습니다."
+
+#: ffi/src/update.rs:373
 msgid "Click to see it and install it."
 msgstr "클릭하여 확인하고 설치하세요."
+
+#: macos/Sources/PenguinMailApp/MenuBar.swift:53
+msgid "Redo"
+msgstr "다시 실행"
+
+#: macos/Sources/PenguinMailApp/MenuBar.swift:114
+msgid "Card"
+msgstr "카드"
+
+#: macos/Sources/PenguinMailApp/MenuBar.swift:121
+msgid "Mailbox"
+msgstr "메일함"
+
+#: macos/Sources/PenguinMailUI/About/AboutView.swift:114
+msgid "Open Release Page"
+msgstr "릴리스 페이지 열기"
+
+#: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
+msgid "Open this link?"
+msgstr "이 링크를 열까요?"
+
+#: macos/Sources/PenguinMailUI/Assistant/ModelMenu.swift:52
+msgid "Manage in Settings"
+msgstr "환경설정에서 관리"
+
+#: macos/Sources/PenguinMailUI/Calendar/GoToDateSheet.swift:21
+msgid "Go"
+msgstr "이동"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:190
+msgid "Bcc Address Field"
+msgstr "숨은참조 주소란"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:193
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:195
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:196
+msgid "Header Fields"
+msgstr "머리글 항목"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:201
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
+#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
+msgid "Bold"
+msgstr "굵게"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:202
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:22
+#: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
+msgid "Italic"
+msgstr "기울임꼴"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:234
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:237
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:238
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:37
+msgid "Bulleted List"
+msgstr "글머리 기호 목록"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:242
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:245
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:246
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:38
+msgid "Numbered List"
+msgstr "번호 매기기 목록"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:254
+msgid "To:"
+msgstr "받는 사람:"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:267
+msgid "Cc:"
+msgstr "참조:"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:271
+msgid "Bcc:"
+msgstr "숨은참조:"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:275
+msgid "Subject:"
+msgstr "제목:"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:280
+msgid "From:"
+msgstr "보낸 사람:"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:362
+msgid "Remove Link"
+msgstr "링크 제거"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:28
+msgid "Strikethrough"
+msgstr "취소선"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:29
+msgid "Code"
+msgstr "코드"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:39
+msgid "Increase Quote Level"
+msgstr "인용 수준 높이기"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:40
+msgid "Decrease Quote Level"
+msgstr "인용 수준 낮추기"
+
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:221
+msgid "Paragraph Style"
+msgstr "문단 스타일"
+
+#: macos/Sources/PenguinMailUI/Compose/RecipientField.swift:235
+msgid "Press Delete to remove"
+msgstr "Delete 키를 눌러 제거"
+
+#: macos/Sources/PenguinMailUI/Compose/SendLaterSheet.swift:13
+msgid "Penguin Mail sends it at this time while it is running."
+msgstr "Penguin Mail이 실행 중이면 이 시간에 보냅니다."
+
+#: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:63
+msgid "Turn On Contacts"
+msgstr "연락처 켜기"
+
+#: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:67
+msgid "Turn Off Contacts…"
+msgstr "연락처 끄기…"
+
+#: macos/Sources/PenguinMailUI/Contacts/PersonPage.swift:91
+msgid "Reading the key"
+msgstr "키를 읽는 중"
+
+#: macos/Sources/PenguinMailUI/Main/CategoryBar.swift:26
+msgid "Categories"
+msgstr "카테고리"
+
+#: macos/Sources/PenguinMailUI/Main/LabelPicker.swift:166
+msgid "Create “{name}”"
+msgstr "“{name}” 만들기"
+
+#: macos/Sources/PenguinMailUI/Main/SenderPopover.swift:50
+msgid "Show in Contacts"
+msgstr "연락처에서 보기"
+
+#: macos/Sources/PenguinMailUI/Main/Sidebar.swift:81
+msgid "Add Shared Mailbox…"
+msgstr "공유 사서함 추가…"
+
+#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:34
+#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:35
+msgid "Hide Storage Warning Until Next Launch"
+msgstr "다음 실행까지 저장 공간 경고 숨기기"
+
+#: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:336
+msgid "Edit Servers for {account}"
+msgstr "{account}의 서버 편집"
+
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:55
+msgid "Words You Added"
+msgstr "추가한 단어"
+
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:67
+#: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:68
+msgid "Forget {word}"
+msgstr "{word} 삭제"
+
+#: macos/Sources/PenguinMailUI/Settings/StartupSection.swift:32
+msgid "Open System Settings"
+msgstr "시스템 설정 열기"
+
+#: macos/Sources/PenguinMailUI/Settings/StartupSection.swift:55
+msgid ""
+"macOS waits for you to allow Penguin Mail under Login Items in System "
+"Settings"
+msgstr ""
+"시스템 설정의 로그인 항목에서 Penguin Mail을 허용해 주세요. macOS가 기다리고 "
+"있습니다"
 
 #: sync/src/account/outbox.rs:111
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."
@@ -18059,9 +18267,6 @@ msgstr "{folder}(으)로 이동"
 #~ msgid "Could not read the file: {reason}"
 #~ msgstr "파일을 읽을 수 없습니다: {reason}"
 
-#~ msgid "Hide Storage Warning Until Next Launch"
-#~ msgstr "다음 실행까지 저장 공간 경고 숨기기"
-
 #~ msgid "Contrast"
 #~ msgstr "대비"
 
@@ -18264,9 +18469,6 @@ msgstr "{folder}(으)로 이동"
 #~ msgid "{count} Gmail account needs a new way to sign in"
 #~ msgid_plural "{count} Gmail accounts need a new way to sign in"
 #~ msgstr[0] "Gmail 계정 {count}개에 새 로그인 방식이 필요합니다"
-
-#~ msgid "Press Delete to remove"
-#~ msgstr "Delete 키를 눌러 제거"
 
 #~ msgid "Add {field}"
 #~ msgstr "{field} 추가"

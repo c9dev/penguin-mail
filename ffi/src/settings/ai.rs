@@ -5,6 +5,7 @@ use mailrs_client::preferences::ai::connections::{self as conn, Entered};
 use mailrs_client::preferences::ai::mcp as servers;
 use mailrs_client::preferences::ai::skills as skill_group;
 use mailrs_client::preferences::ai::{self, Value, web as websearch};
+use mailrs_domain::translate::{fill, gettext};
 
 use super::SettingsHandle;
 use super::panes::{PaneGroup, groups};
@@ -1060,21 +1061,38 @@ impl SettingsHandle {
         made.map_err(FfiError::failed)
     }
 
-    /// Removes a server and its token.
+    /// Removes a server and its token. A token the keychain would not give
+    /// up keeps the server in the list, so the person can try again: with
+    /// the server gone, nothing would lead back to the token.
     pub async fn ai_mcp_remove(&self, name: String) -> Result<McpData, FfiError> {
-        self.ask(move |owned, _| {
-            Box::pin(async move {
-                if let Some(server) = saved_server(&owned, &name) {
+        let gone = self
+            .ask(move |owned, _| {
+                Box::pin(async move {
+                    let Some(server) = saved_server(&owned, &name) else {
+                        return Ok(mcp_page(&owned));
+                    };
                     let (ops, change) = servers::plan_remove(&server);
-                    keyring(&owned, move || servers::apply_keys(&ops)).await;
+                    let refused = match keyring(&owned, move || servers::apply_keys_checked(&ops))
+                        .await
+                    {
+                        Some(Ok(())) => None,
+                        Some(Err(reason)) => Some(reason),
+                        None => Some("the keychain did not answer".to_string()),
+                    };
+                    if let Some(reason) = refused {
+                        return Err(fill(
+                            &gettext("Could not remove {account}: {reason}"),
+                            &[("account", &name), ("reason", &reason)],
+                        ));
+                    }
                     owned.change_settings(change);
                     mailrs_client::assistant::sources::mcp::registry()
                         .reconcile(&owned.settings.settings().mcp_servers);
-                }
-                mcp_page(&owned)
+                    Ok(mcp_page(&owned))
+                })
             })
-        })
-        .await
+            .await?;
+        gone.map_err(FfiError::failed)
     }
 
     /// Turns a server on or off; off stops it.

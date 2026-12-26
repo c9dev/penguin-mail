@@ -11,6 +11,7 @@ use super::Running;
 /// One call the sink heard.
 #[derive(Debug, Clone)]
 pub enum Heard {
+    Opening,
     SetRows {
         rows: Vec<ThreadRow>,
         title: String,
@@ -42,6 +43,9 @@ pub enum Heard {
 pub struct Recorder(pub async_channel::Sender<Heard>);
 
 impl ListSink for Recorder {
+    fn opening(&self) {
+        let _ = self.0.try_send(Heard::Opening);
+    }
     fn set_rows(&self, rows: Vec<ThreadRow>, title: String, more: bool) {
         let _ = self.0.try_send(Heard::SetRows { rows, title, more });
     }
@@ -118,7 +122,7 @@ impl Shown {
             Heard::SetRows { rows, .. } | Heard::Replace { rows } => self.rows = rows.clone(),
             Heard::Append { rows } => self.rows.extend(rows.iter().cloned()),
             Heard::DropRows { gone, .. } => self.rows.retain(|row| !gone.contains(&key(row))),
-            Heard::Header { .. } | Heard::Emptied => {}
+            Heard::Opening | Heard::Header { .. } | Heard::Emptied => {}
             Heard::Loading => self.rows.clear(),
             Heard::Failed { reason } => panic!("listing failed: {reason}"),
             Heard::Showing { .. } => {}

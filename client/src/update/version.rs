@@ -3,6 +3,8 @@
 use std::fmt;
 use std::path::PathBuf;
 
+use super::edition::Edition;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Version {
     pub major: u64,
@@ -68,8 +70,9 @@ pub enum Method {
     /// From the Windows installer. The new installer replaces the files
     /// once this copy has quit.
     WindowsInstaller,
-    /// The SwiftUI app, from a zip. `mac::newer` also looks inside it.
-    MacApp,
+    /// The SwiftUI app, from its edition's zip. `mac::newer` also looks
+    /// inside it.
+    MacApp(Edition),
 }
 
 /// The files an update downloads.
@@ -90,9 +93,9 @@ const DEB_ARCH: &str = "amd64";
 
 /// The CPU word in this build's macOS zip name.
 #[cfg(target_arch = "aarch64")]
-const MAC_ARCH: &str = "arm64";
+pub(super) const MAC_ARCH: &str = "arm64";
 #[cfg(not(target_arch = "aarch64"))]
-const MAC_ARCH: &str = "x86_64";
+pub(super) const MAC_ARCH: &str = "x86_64";
 
 /// The CPU word in this build's tarball name.
 #[cfg(target_arch = "aarch64")]
@@ -106,11 +109,6 @@ pub fn tarball_name(version: &Version) -> String {
     format!("penguin-mail-{version}-{TARBALL_ARCH}")
 }
 
-/// The name of the SwiftUI app's notarized zip.
-pub(super) fn mac_zip_name(version: &Version) -> String {
-    format!("penguin-mail-{version}-macos-{MAC_ARCH}.zip")
-}
-
 /// The package this install method needs from a release, the sums to check
 /// it by, and their signature. A release missing the package or the sums
 /// offers nothing.
@@ -121,9 +119,9 @@ pub fn pick<'a>(release: &'a Release, method: &Method) -> Option<Download<'a>> {
         Method::Deb => format!("penguin-mail_{v}_{DEB_ARCH}.deb"),
         Method::Local { .. } => format!("{}.tar.gz", tarball_name(&v)),
         Method::WindowsInstaller => format!("penguin-mail-{v}-setup.exe"),
-        Method::MacApp => {
+        Method::MacApp(edition) => {
             // A build without Apple's certificates says so in its name.
-            let signed = mac_zip_name(&v);
+            let signed = edition.zip(&v);
             match find(&signed) {
                 Some(_) => signed,
                 None => signed.replace(".zip", "-unsigned.zip"),
@@ -289,11 +287,28 @@ mod tests {
         let signed = format!("penguin-mail-0.2.0-macos-{MAC_ARCH}.zip");
         let legacy = format!("penguin-mail-legacy-0.2.0-macos-{MAC_ARCH}.zip");
         let both = release("0.2.0", &[&unsigned, &signed, "SHA256SUMS"]);
-        assert_eq!(pick(&both, &Method::MacApp).unwrap().package.name, signed);
+        let main = Method::MacApp(Edition::Main);
+        assert_eq!(pick(&both, &main).unwrap().package.name, signed);
         let one = release("0.2.0", &[&legacy, &unsigned, "SHA256SUMS"]);
-        assert_eq!(pick(&one, &Method::MacApp).unwrap().package.name, unsigned);
+        assert_eq!(pick(&one, &main).unwrap().package.name, unsigned);
         let old = release("0.2.0", &[&legacy, "SHA256SUMS"]);
-        assert!(pick(&old, &Method::MacApp).is_none());
+        assert!(pick(&old, &main).is_none());
+    }
+
+    #[test]
+    fn a_preview_and_the_main_app_never_take_each_others_zip() {
+        let plain = format!("penguin-mail-0.2.0-macos-{MAC_ARCH}-unsigned.zip");
+        let preview = format!("penguin-mail-preview-0.2.0-macos-{MAC_ARCH}-unsigned.zip");
+        let r = release("0.2.0", &[&plain, &preview, "SHA256SUMS"]);
+        for (edition, wanted, other) in [
+            (Edition::Preview, &preview, &plain),
+            (Edition::Main, &plain, &preview),
+        ] {
+            let method = Method::MacApp(edition);
+            assert_eq!(&pick(&r, &method).unwrap().package.name, wanted);
+            let without = release("0.2.0", &[other, "SHA256SUMS"]);
+            assert!(pick(&without, &method).is_none(), "{edition:?}");
+        }
     }
 
     #[test]

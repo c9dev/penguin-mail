@@ -32,6 +32,7 @@ jobs:
       source_sha: ${{ steps.version.outputs.source_sha }}
       tag: ${{ steps.version.outputs.tag }}
       publish: ${{ steps.version.outputs.publish }}
+      mac_edition: ${{ steps.version.outputs.mac_edition }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -73,6 +74,9 @@ jobs:
           echo "source_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          # Older tags have no SwiftUI app, and nothing waits for one.
+          edition=$(cat macos/App/edition 2>/dev/null || echo none)
+          echo "mac_edition=$edition" >> "$GITHUB_OUTPUT"
 
   # The packages build from a commit main's CI has already tested, since
   # scripts/release.sh tags only on main and runs the gate first. Rather
@@ -517,6 +521,48 @@ jobs:
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
 
+  macos-app:
+    name: Build the macOS SwiftUI app
+    needs: version
+    uses: ./.github/workflows/macos-app.yml # zizmor: ignore[self-repository]
+    with:
+      source_ref: ${{ needs.version.outputs.source_sha }}
+      use_cache: false
+    secrets:
+      PENGUIN_MAIL_GOOGLE_CLIENT_ID: ${{ secrets.PENGUIN_MAIL_GOOGLE_CLIENT_ID }}
+      PENGUIN_MAIL_GOOGLE_CLIENT_SECRET: ${{ secrets.PENGUIN_MAIL_GOOGLE_CLIENT_SECRET }}
+      MICROSOFT_CLIENT_ID: ${{ secrets.MICROSOFT_CLIENT_ID }}
+      MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+      MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+
+  # Whether the SwiftUI app goes into the release. While it is a preview, a
+  # build that fails, or no free macOS 26 runner, holds back nobody else:
+  # this job waits a while and then says no. As the main app it has to pass.
+  # publish needs this job rather than macos-app, since a job cannot stop
+  # needing one that never got a runner.
+  swiftui:
+    name: Settle the SwiftUI app
+    needs: version
+    if: needs.version.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 215
+    permissions:
+      actions: read # reads this run's jobs
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Wait for its jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_id }}
+          EDITION: ${{ needs.version.outputs.mac_edition }}
+        run: python3 scripts/mac-release-jobs.py wait "$EDITION"
+
   # The installer is unsigned. GTK comes from the cache a run on main wrote,
   # so no other run can plant a prefix inside a release.
   windows:
@@ -533,7 +579,7 @@ jobs:
 
   publish:
     name: Publish the release
-    needs: [version, ci, build, appimage, rpm, debian, arch, flatpak, macos, windows]
+    needs: [version, ci, build, appimage, rpm, debian, arch, flatpak, macos, swiftui, windows]
     if: needs.version.outputs.publish == 'true'
     permissions:
       contents: write

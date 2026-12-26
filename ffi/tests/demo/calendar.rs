@@ -1678,15 +1678,28 @@ fn closing_the_calendar_drops_a_sidebar_on_its_way() {
             )
             .unwrap();
         running.wait(30, async { reaching.recv().await }).unwrap();
+        // A change to an account draws the sidebar at once from what is
+        // known, without the read held here. The demo's own sync can do the
+        // same, so what counts is what comes after the close.
+        let mail = Arc::clone(&running.mail);
+        let account = running.wait(30, Arc::clone(&mail).accounts()).unwrap()[0].id;
+        running
+            .wait(30, mail.rename_account(account, "Renamed".into()))
+            .unwrap();
+        until("the renamed account", &heard, |h| {
+            !h.sidebars.lock().unwrap().is_empty()
+        });
         calendar.close();
         let mail = Arc::clone(&running.mail);
         assert!(!running.wait(30, mail.accounts()).unwrap().is_empty());
+        let before = heard.sidebars.lock().unwrap().len();
         let_go.close();
         std::thread::sleep(std::time::Duration::from_millis(700));
         let mail = Arc::clone(&running.mail);
         assert!(!running.wait(30, mail.accounts()).unwrap().is_empty());
-        assert!(
-            heard.sidebars.lock().unwrap().is_empty(),
+        assert_eq!(
+            heard.sidebars.lock().unwrap().len(),
+            before,
             "{mode:?}: the sidebar on its way was dropped"
         );
         running.mail.close();

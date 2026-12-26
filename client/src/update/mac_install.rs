@@ -21,21 +21,22 @@ use std::process::{Command, Stdio};
 
 use mailrs_domain::translate::gettext;
 
+use super::edition::Edition;
 use super::version::{self, Method, Release, Version};
 use super::{github, signature};
 
-const APP: &str = "Penguin Mail.app";
+const APP: &str = Edition::THIS.app();
 const PROGRAM: &str = "Contents/MacOS/PenguinMailApp";
 
 /// The folder beside the app that holds the update, hidden in the Finder.
 /// It is on the app's own disk, so the exchange moves no bytes, and making
 /// it shows that this person may change the app at all.
-const STAGE: &str = ".Penguin Mail update";
+const STAGE: &str = Edition::THIS.stage();
 
 /// What a stage is called while it is being deleted. A rename takes it from
 /// the script in one step, where a delete that stops halfway would leave it
 /// half an app to put back.
-const LEAVING: &str = ".Penguin Mail update leaving";
+const LEAVING: &str = Edition::THIS.leaving();
 
 /// In the stage: the version it holds, and the same file renamed once that
 /// version did not go in.
@@ -61,7 +62,7 @@ impl Site {
     }
 
     /// The site of the app at `app`, which the rollback script hands an
-    /// older copy's program. Only an app called Penguin Mail.app has one.
+    /// older copy's program. Only an app of this edition's name has one.
     pub fn named(app: &Path) -> Option<Site> {
         (app.file_name()? == APP).then(|| Site::at(app))
     }
@@ -96,7 +97,7 @@ impl Site {
         release: &Release,
         key: &[u8],
     ) -> Result<(), String> {
-        let files = version::pick(release, &Method::MacApp)
+        let files = version::pick(release, &Method::MacApp(Edition::THIS))
             .ok_or_else(|| gettext("This release has no app for this Mac."))?;
         let stage = self.stage();
         make_stage(&stage).map_err(|err| {
@@ -108,26 +109,25 @@ impl Site {
         // The sums count only once the project's key has signed them, and
         // the zip only once it matches them, so both checks come before
         // anything is unpacked.
-        let words = |err: anyhow::Error| err.to_string();
-        let sums = github::text(client, files.sums).await.map_err(words)?;
+        let sums = github::text(client, files.sums).await.map_err(fetch_words)?;
         let by = files.signature.ok_or_else(signature::unsigned_words)?;
-        let by = github::text(client, by).await.map_err(words)?;
+        let by = github::text(client, by).await.map_err(fetch_words)?;
         if !signature::signed(sums.as_bytes(), &by, key) {
             return Err(signature::not_ours_words());
         }
         let zip = stage.join("download.zip");
         github::download(client, files.package, &zip)
             .await
-            .map_err(words)?;
+            .map_err(fetch_words)?;
         let (name, version) = (files.package.name.clone(), release.version);
         let checked = tokio::task::spawn_blocking(move || {
             signature::verify(&zip, &sums, &name)?;
-            unpack(&zip, &stage)?;
-            std::fs::remove_file(&zip).map_err(|err| err.to_string())?;
+            unpack(&zip, &stage).map_err(disk_words)?;
+            std::fs::remove_file(&zip).map_err(disk_words)?;
             check_app(&stage.join(APP), version)?;
-            std::fs::write(stage.join(HOLDS), version.to_string()).map_err(|err| err.to_string())
+            std::fs::write(stage.join(HOLDS), version.to_string()).map_err(disk_words)
         });
-        checked.await.map_err(|err| err.to_string())?
+        checked.await.map_err(disk_words)?
     }
 
     /// The version that did not go in, when the last update failed.
@@ -137,11 +137,14 @@ impl Site {
     }
 
     /// The version the last update replaced, while it waits beside this app
-    /// to be put back. None once this one has settled and cleared it, and
-    /// after an update that failed.
+    /// to be put back. None once this one has settled and cleared it, after
+    /// an update that failed, and for one that was prepared and never went
+    /// in: what waits then is newer than this app.
     pub fn previous(&self) -> Option<Version> {
         let stage = self.stage();
-        if !stage.join(HOLDS).is_file() {
+        let holds = std::fs::read_to_string(stage.join(HOLDS)).ok()?;
+        let here = plist(&self.app, "CFBundleShortVersionString").ok()?;
+        if Version::parse(holds.trim())? != Version::parse(&here)? {
             return None;
         }
         let old = stage.join(APP);
@@ -177,6 +180,16 @@ impl Site {
     pub fn clear(&self) {
         if let Err(err) = discard(&self.stage()) {
             tracing::info!(error = %err, "could not remove an old update");
+        }
+    }
+
+    /// The app is quitting the way the person asked. One that quits before
+    /// it cleared the old app looks like a crash to the script in
+    /// [`Site::reopen`], so the old app goes now. An update that waits to go
+    /// in stays.
+    pub fn quits(&self) {
+        if self.previous().is_some() {
+            self.clear();
         }
     }
 
@@ -220,6 +233,7 @@ impl Site {
             .arg(pid.to_string())
             .arg(&self.app)
             .arg(self.stage())
+            .arg(APP)
             .arg(opener)
             .args(arguments)
             .stdin(Stdio::null())
@@ -232,9 +246,9 @@ impl Site {
     }
 }
 
-/// `$1` is the process to wait for, `$2` the app, `$3` the stage and `$4`
-/// what opens an app; the rest goes to the app. Paths are only ever quoted
-/// arguments. The new app clears the stage as it starts, which takes the
+/// `$1` is the process to wait for, `$2` the app, `$3` the stage, `$4` the
+/// old app's name in it and `$5` what opens an app; the rest goes to the
+/// app. Paths are only ever quoted arguments. The new app clears the stage as it starts, which takes the
 /// old app away and ends the watch, and going back from its start failure
 /// page marks the update failed, which ends it too. A new app that ran and
 /// ended before that, or did not run within a minute, has failed.
@@ -243,10 +257,9 @@ impl Site {
 /// script came with: `--put-back` exchanges the two in one step, so no
 /// moment has no app. Should it not run, two renames do it.
 const REOPEN: &str = r#"
-pid=$1 app=$2 stage=$3 opener=$4
-shift 4
+pid=$1 app=$2 stage=$3 old=$3/$4 opener=$5
+shift 5
 PATH=/usr/bin:/bin:/usr/sbin:/sbin
-old="$stage/Penguin Mail.app"
 while kill -0 "$pid" 2>/dev/null; do sleep 0.2; done
 "$opener" "$app" --args "$@"
 [ -e "$stage/failed" ] && exit 0
@@ -275,6 +288,22 @@ else
 fi
 "$opener" "$app" --args "$@"
 "#;
+
+/// Why a file of the release did not come. The log has the error itself,
+/// which names addresses and says nothing a person can act on.
+fn fetch_words(err: anyhow::Error) -> String {
+    if !err.chain().any(|cause| cause.is::<reqwest::Error>()) {
+        return disk_words(format!("{err:#}"));
+    }
+    tracing::warn!(error = %format!("{err:#}"), "could not download the update");
+    gettext("Could not reach GitHub. Check your connection and try again.")
+}
+
+/// Why a download that came could not be kept or unpacked.
+fn disk_words(err: impl std::fmt::Display) -> String {
+    tracing::warn!(error = %err, "could not store the update");
+    gettext("Could not save the update. Check that your disk has room and try again.")
+}
 
 /// An empty stage only this person can read.
 fn make_stage(stage: &Path) -> io::Result<()> {
@@ -341,7 +370,7 @@ fn check_app(app: &Path, version: Version) -> Result<(), String> {
     let read = |key: &str| plist(app, key).map_err(refuse);
     let wanted = version.to_string();
     for (key, value) in [
-        ("CFBundleIdentifier", "io.github.c9dev.PenguinMail"),
+        ("CFBundleIdentifier", Edition::THIS.identifier()),
         ("CFBundleExecutable", "PenguinMailApp"),
         ("CFBundleShortVersionString", &wanted),
     ] {
@@ -433,7 +462,7 @@ mod tests {
         assert!(out.status.success(), "{program}: {said}");
     }
 
-    const OURS: &str = "io.github.c9dev.PenguinMail";
+    const OURS: &str = Edition::THIS.identifier();
     const ENDS: &str = "int main(void) { return 1; }";
 
     /// Applications, with version 1.0.0 in it.
@@ -504,7 +533,7 @@ mod tests {
             page: String::new(),
             assets: Vec::new(),
         };
-        let name = version::mac_zip_name(&wanted.version);
+        let name = Edition::THIS.zip(&wanted.version);
         let sum: String = {
             use sha2::Digest;
             let sum = sha2::Sha256::digest(&bytes);
@@ -598,8 +627,17 @@ mod tests {
         let (_c, mut unsigned) = release(NEW, OURS, |_, _| {}).await;
         unsigned.assets.pop();
         assert_eq!(refused(&unsigned).await, signature::unsigned_words());
-        // The GTK app, and an older version under the new name.
-        for (inside, identifier) in [(NEW, "io.github.c9dev.PenguinMail.Legacy"), ("1.0.0", OURS)] {
+        // The GTK app, the other edition, and an older version under the
+        // new name.
+        let other = match Edition::THIS {
+            Edition::Preview => Edition::Main,
+            Edition::Main => Edition::Preview,
+        };
+        for (inside, identifier) in [
+            (NEW, "io.github.c9dev.PenguinMail.Legacy"),
+            (NEW, other.identifier()),
+            ("1.0.0", OURS),
+        ] {
             let (_d, wrong) = release(inside, identifier, |_, _| {}).await;
             assert!(refused(&wrong).await.contains("does not hold"));
         }
@@ -688,21 +726,25 @@ mod tests {
     /// An old app's program that answers `--put-back` as the real one does,
     /// by exchanging itself with the app the script names, and leaves a
     /// mark that it did.
-    const PUTS_BACK: &str = r#"#include <stdio.h>
+    fn puts_back() -> String {
+        r#"#include <stdio.h>
         #include <string.h>
         #include <unistd.h>
         int main(int c, char **v) {
           if (c != 3 || strcmp(v[1], "--put-back")) return 1;
           char old[4096], mark[4096]; char *app = v[2]; char dir[4096];
           snprintf(dir, sizeof dir, "%s", app); *strrchr(dir, '/') = 0;
-          snprintf(old, sizeof old, "%s/.Penguin Mail update/Penguin Mail.app", dir);
+          snprintf(old, sizeof old, "%s/STAGE/APP", dir);
           snprintf(mark, sizeof mark, "%s/put back", dir);
           if (renamex_np(old, app, RENAME_SWAP)) return 1;
-          fclose(fopen(mark, "w")); return 0; }"#;
+          fclose(fopen(mark, "w")); return 0; }"#
+            .replace("STAGE", STAGE)
+            .replace("APP", APP)
+    }
 
     #[test]
     fn the_old_app_puts_itself_back_in_one_step() {
-        let (dir, site) = restart_from(PUTS_BACK, "int main(void) { return 1; }");
+        let (dir, site) = restart_from(&puts_back(), "int main(void) { return 1; }");
         assert_eq!(version_at(&site.app), "1.0.0");
         assert!(dir.path().join("put back").exists(), "the old program did it");
         assert!(!site.stage().join("new").exists(), "no renames");
@@ -714,18 +756,17 @@ mod tests {
     fn going_back_from_the_new_app_ends_the_watch() {
         // The new app runs and goes back as its start failure page does,
         // then stays up a moment: the script must not put it in again.
-        let (dir, site) = restart(
-            r#"#include <stdio.h>
+        let source = r#"#include <stdio.h>
             #include <unistd.h>
             int main(int c, char **v) { char a[4096], o[4096], h[4096], f[4096];
               sleep(1);
-              snprintf(o, sizeof o, "%s/Penguin Mail.app", v[1]);
-              snprintf(a, sizeof a, "%s/../Penguin Mail.app", v[1]);
+              snprintf(o, sizeof o, "%s/APP", v[1]);
+              snprintf(a, sizeof a, "%s/../APP", v[1]);
               snprintf(h, sizeof h, "%s/version", v[1]);
               snprintf(f, sizeof f, "%s/failed", v[1]);
               if (renamex_np(o, a, RENAME_SWAP) || rename(h, f)) return 2;
-              sleep(2); return 0; }"#,
-        );
+              sleep(2); return 0; }"#;
+        let (dir, site) = restart(&source.replace("APP", APP));
         assert_eq!(version_at(&site.app), "1.0.0");
         let opened = std::fs::read_to_string(dir.path().join("opened")).unwrap();
         assert_eq!(opened.lines().count(), 1, "nothing opened it again");
@@ -748,6 +789,46 @@ mod tests {
         assert_eq!(site.previous(), None, "nothing to go back to now");
         assert!(Site::named(&site.app).is_some());
         assert!(Site::named(&site.stage()).is_none(), "only an app of ours");
+    }
+
+    #[tokio::test]
+    async fn an_update_that_never_went_in_is_nothing_to_go_back_to() {
+        let (_dir, site) = applications();
+        let (_server, release) = release(NEW, OURS, |_, _| {}).await;
+        prepare(&site, &release).await.unwrap();
+        assert_eq!(site.previous(), None, "what waits is the newer one");
+        site.quits();
+        site.swap().expect("a quit leaves it to go in");
+        assert_eq!(site.previous(), Version::parse("1.0.0"));
+    }
+
+    #[tokio::test]
+    async fn a_quit_soon_after_the_update_keeps_the_new_version() {
+        let (_dir, site) = applications();
+        let (_server, release) = release(NEW, OURS, |_, _| {}).await;
+        prepare(&site, &release).await.unwrap();
+        site.swap().unwrap();
+        // The script is watching a new version that has not settled yet.
+        let mut app = Command::new("/bin/sleep").arg("1").spawn().unwrap();
+        site.quits();
+        let mut script = site.script(app.id(), "/usr/bin/true", &[]).spawn().unwrap();
+        app.wait().unwrap();
+        script.wait().unwrap();
+        assert_eq!(version_at(&site.app), NEW);
+        assert_eq!(site.failed(), None);
+    }
+
+    #[tokio::test]
+    async fn a_download_that_does_not_come_says_so_in_plain_words() {
+        let (_dir, site) = applications();
+        let (server, release) = release(NEW, OURS, |_, _| {}).await;
+        server.reset().await;
+        let why = prepare(&site, &release).await.unwrap_err();
+        assert_eq!(
+            why,
+            gettext("Could not reach GitHub. Check your connection and try again.")
+        );
+        assert!(!why.contains("http"), "{why}");
     }
 
     #[test]
