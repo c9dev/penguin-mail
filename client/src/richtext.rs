@@ -1513,6 +1513,12 @@ impl Builder {
                 }
             }
             Event::Start(Tag::Table(alignments)) => {
+                // A tight list item's words run up to its table with no
+                // break between.
+                if !self.spans.is_empty() {
+                    self.line();
+                    self.open = false;
+                }
                 self.table_alignments = alignments
                     .iter()
                     .map(|alignment| match alignment {
@@ -1825,20 +1831,24 @@ struct TableScan {
     row_all_th: bool,
     cell_open: bool,
     cell_blocks: usize,
+    /// Whether a cell holds another table, which is how pages are laid out.
+    nests: bool,
     rows: usize,
+    cells: usize,
     widest: usize,
 }
 
-/// How many cells the tables of one message may come to once short rows are
-/// padded out, so that a small mail cannot grow with the square of its size.
-/// The Markdown parser stops its own padding at the same count.
-const TABLE_CELLS: usize = 1 << 18;
+/// How many empty cells the tables of one message may gain when short rows
+/// are padded out, so that a small mail cannot grow with the square of its
+/// size. Cells the sender wrote do not count.
+const PADDED_CELLS: usize = 1 << 14;
 
 impl TableScan {
     fn finish_row(&mut self) {
         if self.row_open && self.row_cells > 0 {
             self.header |= self.row_all_th;
             self.rows += 1;
+            self.cells += self.row_cells;
             self.widest = self.widest.max(self.row_cells);
         }
         self.row_open = false;
@@ -1858,7 +1868,10 @@ impl TableScan {
         // the page is arranged, not data: a signature or a footer link grid.
         // A header row is sign enough to flatten a cell that holds more than
         // one line; a border alone is not.
-        !self.spanning && !self.presentation && (self.header || (self.bordered && !self.complex))
+        !self.spanning
+            && !self.presentation
+            && !self.nests
+            && (self.header || (self.bordered && !self.complex))
     }
 }
 
@@ -1939,17 +1952,18 @@ fn visible_border(style: &str) -> bool {
 
 /// One boolean for each outer `<table>` in document order: whether the row
 /// reader may represent it. Tables with spans or an explicit presentation
-/// role stay legacy markup, and so do tables past [`TABLE_CELLS`]. Without
+/// role stay legacy markup, and so do tables that hold another table and
+/// tables past [`PADDED_CELLS`]. Without
 /// a genuine all-header row a table needs a visible border, and cells with
 /// no breaks, lists, headings, second blocks or nested tables.
 fn html_table_choices(html: &str) -> Vec<bool> {
     let mut choices = Vec::new();
-    let mut cells_left = TABLE_CELLS;
+    let mut padding_left = PADDED_CELLS;
     let mut choose = |scan: &TableScan| {
-        let cells = scan.rows.saturating_mul(scan.widest);
-        let chosen = scan.accepted() && cells <= cells_left;
+        let padding = scan.rows.saturating_mul(scan.widest) - scan.cells;
+        let chosen = scan.accepted() && padding <= padding_left;
         if chosen {
-            cells_left -= cells;
+            padding_left -= padding;
         }
         chosen
     };
@@ -1976,6 +1990,7 @@ fn html_table_choices(html: &str) -> Vec<bool> {
             return;
         }
         if !closing && scans.first().is_some_and(|scan| scan.cell_open) {
+            scans[0].nests |= name == "table";
             if complex_table_content(name) {
                 if let Some(outer) = scans.first_mut() {
                     outer.complex = true;
@@ -2239,6 +2254,8 @@ impl HtmlBuilder {
         if self.table.as_ref().is_some_and(|table| table.row_open) {
             self.close_row();
         }
+        // A caption, or stray words between two rows, is a line of its own.
+        self.line();
         if let Some(table) = self.table.as_mut() {
             table.row_open = true;
             table.row_header = true;
@@ -2308,6 +2325,7 @@ impl HtmlBuilder {
             return;
         }
         self.close_row();
+        self.line();
         self.table = None;
         self.gap();
     }
@@ -2354,6 +2372,12 @@ impl HtmlBuilder {
                 return false;
             }
             self.line();
+            // Two tables that touch would read as one, padded to the wider
+            // of the two. In a list or `<pre>` no gap parts them.
+            let touching = |block: &Block| block.kind == BlockKind::TableRow;
+            if self.body.blocks.last().is_some_and(touching) {
+                self.body.blocks.push(Block::default());
+            }
             self.gap();
             self.table = Some(TableRead::default());
             return true;
@@ -3775,6 +3799,42 @@ mod tests {
         }
         assert!(!plain.contains("outerinner"), "{plain}");
         assert!(!plain.contains("cellend"), "{plain}");
+        // A table in a table is how a newsletter is laid out, whatever
+        // its title cell is made of.
+        assert_eq!(rows(&doc), 0, "{doc:?}");
+    }
+
+    #[test]
+    fn words_right_above_a_markdown_table_stay() {
+        for (above, word) in [("- Prices:", "Prices:"), ("<div>note</div>", "note")] {
+            let doc = RichBody::from_markdown(&format!(
+                "{above}\n  | Day | Dish |\n  | --- | --- |\n  | Mon | Soup |"
+            ));
+            let plain = doc.to_plain();
+            assert!(plain.contains(word), "{plain}");
+            assert!(plain.contains("Mon"), "{plain}");
+        }
+        let doc = RichBody::from_markdown(
+            "- Prices:\n  | Day | Dish |\n  | --- | --- |\n  | Mon | Soup |",
+        );
+        assert_eq!(rows(&doc), 2, "{doc:?}");
+        assert_eq!(doc.blocks[0].text(), "Prices:");
+    }
+
+    #[test]
+    fn a_caption_is_a_line_above_its_table() {
+        let table = "<tr><th>Day</th><th>Dish</th></tr><tr><td>Mon</td><td>Soup</td></tr>";
+        for html in [
+            format!("<table><caption>Prices</caption>{table}</table>"),
+            format!("<table><caption>Prices</caption><tbody>\n{table}</tbody></table>"),
+        ] {
+            let doc = RichBody::from_html(&html);
+            assert_eq!(doc.blocks[0].text(), "Prices", "{doc:?}");
+            assert_eq!(rows(&doc), 2, "{doc:?}");
+            assert!(doc.to_plain().contains("| Day | Dish |"), "{doc:?}");
+        }
+        let after = RichBody::from_html(&format!("<table>{table}Prices</table>Bye"));
+        assert!(!after.to_plain().contains("PricesBye"), "{after:?}");
     }
 
     #[test]
@@ -4119,13 +4179,34 @@ mod tests {
         assert!(doc.to_html().len() < 200_000, "{}", doc.to_html().len());
         assert!(doc.to_plain().len() < 40_000, "{}", doc.to_plain().len());
         // Under the cap it is still a table.
-        assert_eq!(rows(&RichBody::from_html(&lopsided(500))), 501);
+        assert_eq!(rows(&RichBody::from_html(&lopsided(100))), 101);
+        // A large table with nothing missing needs no padding.
+        let full = format!("<tr>{}</tr>", "<th>x</th>".repeat(20)).repeat(1000);
+        assert_eq!(
+            rows(&RichBody::from_html(&format!("<table>{full}</table>"))),
+            1000
+        );
     }
 
     #[test]
     fn the_cap_on_padding_covers_every_table_in_the_message() {
-        let doc = RichBody::from_html(&lopsided(500).repeat(4));
-        assert_eq!(rows(&doc), 501);
+        let doc = RichBody::from_html(&lopsided(100).repeat(4));
+        assert_eq!(rows(&doc), 101);
+        // Two that touch in a list are padded each to its own width.
+        let wide = "<th>x</th>".repeat(1000);
+        let long = "<tr><th>x</th></tr>".repeat(1000);
+        for (open, close) in [
+            ("<ul>", "</ul>"),
+            ("<ul><li>", "</li></ul>"),
+            ("<pre>", "</pre>"),
+        ] {
+            let doc = RichBody::from_html(&format!(
+                "{open}<table><tr>{wide}</tr></table><table>{long}</table>{close}"
+            ));
+            assert_eq!(rows(&doc), 1001);
+            assert!(doc.to_plain().len() < 40_000, "{}", doc.to_plain().len());
+            assert!(doc.to_html().len() < 400_000, "{}", doc.to_html().len());
+        }
         // A wide table followed by narrow ones does not widen them.
         let html = format!(
             "<table><tr>{}</tr></table>{}",
@@ -4171,8 +4252,14 @@ mod tests {
             ("<br>", "| Soup |  |"),
             ("<pre>hot\nand sour</pre>", "| Soup | hot and sour |"),
             ("<p>hot</p><p>and sour</p>", "| Soup | hot and sour |"),
-            ("<div>hot</div><div>and sour</div>", "| Soup | hot and sour |"),
-            ("<ul><li>hot</li><li>and sour</li></ul>", "| Soup | hot and sour |"),
+            (
+                "<div>hot</div><div>and sour</div>",
+                "| Soup | hot and sour |",
+            ),
+            (
+                "<ul><li>hot</li><li>and sour</li></ul>",
+                "| Soup | hot and sour |",
+            ),
             ("<h2>hot</h2>and sour", "| Soup | hot and sour |"),
         ] {
             let doc = RichBody::from_html(&format!(

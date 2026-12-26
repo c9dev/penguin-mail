@@ -228,13 +228,14 @@ fn table_separator_tag(buffer: &gtk::TextBuffer, index: usize) -> gtk::TextTag {
 }
 
 /// The shape tag on `line`, when it carries one.
+/// Words typed at the start of a row carry no shape yet, so the whole line
+/// is searched.
 fn table_shape_at(buffer: &gtk::TextBuffer, line: i32) -> Option<TableRow> {
-    buffer.iter_at_line(line).and_then(|start| {
-        start
-            .tags()
-            .iter()
-            .find_map(|tag| tag.name().as_deref().and_then(table_shape_of))
-    })
+    let (start, end) = line_bounds(buffer, line)?;
+    tag_runs(&start, &end)
+        .iter()
+        .flat_map(|(_, tags)| tags)
+        .find_map(|tag| tag.name().as_deref().and_then(table_shape_of))
 }
 
 /// The byte offsets of a row's real cell separators, when its recorded
@@ -905,14 +906,15 @@ pub fn set_quote(buffer: &gtk::TextBuffer, line: i32, depth: u8) {
         return;
     };
     let new = quote_tag(buffer, depth);
-    let mut tags = Vec::new();
-    buffer.tag_table().foreach(|tag| {
+    // The line's own tags, not the whole table: a long quoted table has a
+    // shape tag for each row.
+    for tag in tag_runs(&start, &end)
+        .into_iter()
+        .flat_map(|(_, tags)| tags)
+    {
         if tag.name().is_some_and(|name| quote_depth(&name).is_some()) {
-            tags.push(tag.clone());
+            buffer.remove_tag(&tag, &start, &end);
         }
-    });
-    for tag in tags {
-        buffer.remove_tag(&tag, &start, &end);
     }
     if let Some(tag) = new {
         buffer.apply_tag(&tag, &start, &end);
@@ -2057,6 +2059,20 @@ mod tests {
             edited.to_markdown().contains("a \\| b rice"),
             "{}",
             edited.to_markdown()
+        );
+
+        // Words typed before the first cell keep the header and the columns.
+        let (view, typed_buffer, mut anchors) = buffer();
+        write(&view, &wanted, &[], &mut anchors);
+        for line in 0..2 {
+            let mut start = typed_buffer.iter_at_line(line).expect("a row");
+            typed_buffer.insert(&mut start, "X");
+            set_kind(&typed_buffer, line, BlockKind::TableRow);
+        }
+        assert_eq!(
+            read(&typed_buffer, &anchors).to_html(),
+            RichBody::from_markdown("| X🎉 Day | Dish |\n| --- | ---: |\n| XMon | a \\| b |")
+                .to_html()
         );
 
         let (_view, insert_buffer, anchors) = buffer();
