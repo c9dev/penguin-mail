@@ -14,11 +14,11 @@ mod html_signature;
 pub mod links;
 pub mod outgoing;
 pub mod pictures;
-pub mod web_picture;
-pub mod writing;
 pub mod saving;
 mod senders;
 pub mod signature_marks;
+pub mod web_picture;
+pub mod writing;
 
 pub use html_signature::{
     HtmlSignature, expand as expand_html_signature, is_html as is_html_signature,
@@ -42,7 +42,7 @@ use serde::{Deserialize, Serialize};
 use crate::attachcheck::{self, Promise};
 use crate::format::full_date;
 use crate::protection::Standard;
-use crate::richtext::{self, Block, BlockKind, RichBody};
+use crate::richtext::{self, Block, BlockKind, PADDED_CELLS, RichBody};
 use mailrs_domain::translate::{fill, gettext};
 
 /// An address reported by Gmail or configured for an SMTP account.
@@ -422,7 +422,9 @@ pub fn files_line(sizes: &[i64]) -> Option<String> {
         count,
         &[("count", &count.to_string())],
     );
-    let total = sizes.iter().fold(0_i64, |sum, size| sum.saturating_add(*size));
+    let total = sizes
+        .iter()
+        .fold(0_i64, |sum, size| sum.saturating_add(*size));
     let size = crate::format::human_size(total);
     Some(fill(
         &gettext("{files}  ·  {size}"),
@@ -1372,14 +1374,22 @@ fn code_as_written(lines: Vec<(String, String)>) -> String {
         return escaped.join("\n");
     }
     let code = indented_code(&escaped);
-    let mut tables = pipeless_rows_as_prose(&raw, table_lines(&raw));
+    // The parser pads short rows as it goes, up to a limit for each table,
+    // so a mail made to grow is not parsed for tables at all.
+    let (mut tables, delimiters) = if padding_of(&raw) > PADDED_CELLS {
+        (vec![false; raw.len()], vec![false; raw.len()])
+    } else {
+        (
+            pipeless_rows_as_prose(&raw, table_lines(&raw)),
+            table_delimiter_lines(&raw),
+        )
+    };
     // A line trusted because it was already quoted is the only line a table
     // may shape. In particular an unquoted line read back out of a draft is
     // the writer's Markdown source, not quote text to reinterpret.
     for (line, table) in raw.iter().zip(&mut tables) {
         *table &= line.starts_with('>');
     }
-    let delimiters = table_delimiter_lines(&raw);
     unshapeable_tables_as_prose(&raw, &delimiters, &mut tables);
     let written: Vec<String> = escaped
         .iter()
@@ -1401,6 +1411,21 @@ fn code_as_written(lines: Vec<(String, String)>) -> String {
         true => written.join("\n"),
         false => escaped.join("\n"),
     }
+}
+
+/// At most how many empty cells Markdown would add to `lines` to square
+/// their tables: a table ends at a blank line, so each run of lines counts
+/// as one, whether or not it is a table.
+fn padding_of(lines: &[String]) -> usize {
+    let blank = |line: &String| line.chars().all(|ch| ch == '>' || ch == ' ');
+    lines
+        .split(blank)
+        .map(|run| {
+            let cells = |line: &String| line.matches('|').count() + 1;
+            let widest = run.iter().map(cells).max().unwrap_or(0);
+            run.len() * widest - run.iter().map(cells).sum::<usize>()
+        })
+        .sum()
 }
 
 /// The table bitmap with every line the table only absorbed cut back to
@@ -3080,7 +3105,10 @@ mod tests {
         ] {
             body(&format!("a@example.com?body={picture}"));
         }
-        assert_eq!(body("a@example.com?body=Hi%2C%0A%0A2*3*4 is a_b_c"), "Hi,\n\n2*3*4 is a_b_c");
+        assert_eq!(
+            body("a@example.com?body=Hi%2C%0A%0A2*3*4 is a_b_c"),
+            "Hi,\n\n2*3*4 is a_b_c"
+        );
     }
 
     #[test]
@@ -3627,6 +3655,41 @@ mod tests {
         let quoted = draft.quoted.as_deref().unwrap_or_default();
         assert!(quoted.contains("\\|"), "{quoted}");
         assert!(quoted.contains("c-extra"), "{quoted}");
+    }
+
+    /// Many small tables, each under the parser's own limit, must not add
+    /// up to more than the machine can hold.
+    #[test]
+    fn a_mail_of_lopsided_tables_quotes_as_its_words() {
+        let one = format!(
+            "{}a\n{}-\n{}\n",
+            "a|".repeat(200),
+            "-|".repeat(200),
+            "a\n".repeat(400)
+        );
+        let lines = |text: &str| {
+            text.lines()
+                .map(|line| format!("> {line}"))
+                .collect::<Vec<_>>()
+        };
+        assert!(padding_of(&lines(&one)) > PADDED_CELLS);
+        let small = format!(
+            "{}a\n{}-\n{}\n",
+            "a|".repeat(20),
+            "-|".repeat(20),
+            "a\n".repeat(40)
+        );
+        assert!(padding_of(&lines(&small)) < PADDED_CELLS);
+        assert!(padding_of(&lines(&small.repeat(50))) > PADDED_CELLS);
+        let quoted = quote(&small.repeat(50));
+        assert!(
+            !RichBody::from_markdown(&quoted)
+                .to_html()
+                .contains("<table")
+        );
+        // A real table of any length needs no padding.
+        let table = format!("| a | b |\n| - | - |\n{}", "| 1 | 2 |\n".repeat(20_000));
+        assert_eq!(padding_of(&lines(&table)), 0);
     }
 
     /// The Markdown parser counts a no-break or em space before the first

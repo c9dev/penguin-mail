@@ -1841,7 +1841,7 @@ struct TableScan {
 /// How many empty cells the tables of one message may gain when short rows
 /// are padded out, so that a small mail cannot grow with the square of its
 /// size. Cells the sender wrote do not count.
-const PADDED_CELLS: usize = 1 << 14;
+pub(crate) const PADDED_CELLS: usize = 1 << 14;
 
 impl TableScan {
     fn finish_row(&mut self) {
@@ -2255,7 +2255,10 @@ impl HtmlBuilder {
             self.close_row();
         }
         // A caption, or stray words between two rows, is a line of its own.
-        self.line();
+        // In `<pre>` a line may be empty, which would part the rows.
+        if !self.spans.is_empty() {
+            self.line();
+        }
         if let Some(table) = self.table.as_mut() {
             table.row_open = true;
             table.row_header = true;
@@ -2325,7 +2328,9 @@ impl HtmlBuilder {
             return;
         }
         self.close_row();
-        self.line();
+        if !self.spans.is_empty() {
+            self.line();
+        }
         self.table = None;
         self.gap();
     }
@@ -3833,6 +3838,10 @@ mod tests {
             assert_eq!(rows(&doc), 2, "{doc:?}");
             assert!(doc.to_plain().contains("| Day | Dish |"), "{doc:?}");
         }
+        let pre = RichBody::from_html(&format!("<pre><table>{table}</table></pre>"));
+        let kinds: Vec<_> = pre.blocks.iter().map(|block| block.kind).collect();
+        let pair = [BlockKind::TableRow; 2];
+        assert!(kinds.windows(2).any(|two| two == pair), "{pre:?}");
         let after = RichBody::from_html(&format!("<table>{table}Prices</table>Bye"));
         assert!(!after.to_plain().contains("PricesBye"), "{after:?}");
     }
