@@ -8,11 +8,21 @@ struct PreviewPane: NSViewRepresentable {
     let page: String
 
     func makeNSView(context: Context) -> WKWebView {
-        let configuration = WKWebViewConfiguration()
-        configuration.defaultWebpagePreferences.allowsContentJavaScript = false
-        let view = WKWebView(frame: .zero, configuration: configuration)
-        view.setAccessibilityLabel(tr("Preview"))
+        let view = Self.view()
         view.navigationDelegate = context.coordinator
+        return view
+    }
+
+    /// A forwarded message shows here as its sender wrote it, so the view is
+    /// closed the way `WebPage` is: nothing on disk, no link fetched to
+    /// preview it, and no menu item that downloads one.
+    static func view() -> WKWebView {
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .nonPersistent()
+        configuration.defaultWebpagePreferences.allowsContentJavaScript = false
+        let view = PageView(frame: .zero, configuration: configuration)
+        view.allowsLinkPreview = false
+        view.setAccessibilityLabel(tr("Preview"))
         return view
     }
 
