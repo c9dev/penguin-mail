@@ -17523,72 +17523,72 @@ msgstr "Cambiar la configuración de Gmail"
 msgid "Go"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:174
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:180
 #, fuzzy
 msgid "Bcc Address Field"
 msgstr "Dirección copiada"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:177
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:179
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:180
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:183
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:185
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:186
 #, fuzzy
 msgid "Header Fields"
 msgstr "Quitar campo"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:185
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:191
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
 msgid "Bold"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:186
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:192
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:22
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
 #, fuzzy
 msgid "Italic"
 msgstr "italiano"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:217
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:219
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:220
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:224
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:227
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:228
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:37
 #, fuzzy
 msgid "Bulleted List"
 msgstr "Se eliminó {list}."
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:224
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:226
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:227
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:232
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:235
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:236
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:38
 #, fuzzy
 msgid "Numbered List"
 msgstr "Número de veces"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:235
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:244
 #, fuzzy
 msgid "To:"
 msgstr "Para"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:248
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:257
 #, fuzzy
 msgid "Cc:"
 msgstr "Cc"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:252
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:261
 msgid "Bcc:"
 msgstr ""
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:256
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:265
 #, fuzzy
 msgid "Subject:"
 msgstr "Asunto"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:261
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:270
 #, fuzzy
 msgid "From:"
 msgstr "De"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:342
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:352
 #, fuzzy
 msgid "Remove Link"
 msgstr "Quitar"
@@ -17615,6 +17615,10 @@ msgstr ""
 #, fuzzy
 msgid "Paragraph Style"
 msgstr "Párrafo"
+
+#: macos/Sources/PenguinMailUI/Compose/RecipientField.swift:235
+msgid "Press Delete to remove"
+msgstr "Pulsa Supr para quitar"
 
 #: macos/Sources/PenguinMailUI/Compose/SendLaterSheet.swift:13
 #, fuzzy
@@ -17643,7 +17647,7 @@ msgstr "Leyendo la página…"
 msgid "Categories"
 msgstr "Clasificar al remitente"
 
-#: macos/Sources/PenguinMailUI/Main/LabelPicker.swift:171
+#: macos/Sources/PenguinMailUI/Main/LabelPicker.swift:166
 #, fuzzy
 msgid "Create “{name}”"
 msgstr "Se ha creado «{name}»"
@@ -19103,9 +19107,6 @@ msgstr "Mover a {folder}"
 #~ msgstr ""
 #~ "{provider} no permite que un token de API cambie la respuesta automática. "
 #~ "Cámbiela en el sitio web de {provider}."
-
-#~ msgid "Press Delete to remove"
-#~ msgstr "Pulsa Supr para quitar"
 
 #~ msgid "Add {field}"
 #~ msgstr "Añadir {field}"

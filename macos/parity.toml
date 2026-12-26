@@ -156,10 +156,13 @@ mac_has = [
 ]
 
 [files."app/src/ui/calendar/editor.rs"]
-why = "mac_has: the event editor sheet draws every row from client::calendar::editor and files.rs, Meet and Teams, out of office, attachments with upload progress, Grant Access and sharing, repeat and reminders included (Calendar/EventEditorSheet.swift, EditorFiles.swift, EditorGuests.swift, EditorReminders.swift, RepeatSheet.swift); linux_only: the refusal of a non-local GIO file has no case behind an NSOpenPanel, which hands only local files."
+why = "mac_has: the event editor sheet draws every row from client::calendar::editor and files.rs, Meet and Teams, out of office, attachments with upload progress, Grant Access and sharing, repeat and reminders included (Calendar/EventEditorSheet.swift, EditorFiles.swift, EditorGuests.swift, EditorReminders.swift, RepeatSheet.swift); linux_only: the refusal of a non-local GIO file has no case behind an NSOpenPanel, which hands only local files; missing: the search in the list of time zones, a follow-up in docs/macos-native.md."
 mac_has = [
     "Attach File",
     "Uploading {file}",
+]
+missing = [
+    "No time zone matches that.",
 ]
 
 [files."app/src/ui/calendar/manage.rs"]
@@ -245,6 +248,12 @@ mac_has = [
     "Show Cc and Bcc",
     "Strikethrough (Ctrl+Shift+X)",
     "Underline (Ctrl+U)",
+]
+
+[files."app/src/ui/composer/recipients.rs"]
+why = "mac_has: a chip's hint in macos/Sources/PenguinMailUI/Compose/RecipientField.swift names no Menu key, which a Mac keyboard does not have; the moves are in its context menu and among VoiceOver's actions."
+mac_has = [
+    "Press Delete to remove, or the Menu key to move",
 ]
 
 [files."app/src/ui/composer/richbuffer.rs"]
