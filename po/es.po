@@ -10295,71 +10295,71 @@ msgid_plural "{count} attachments"
 msgstr[0] "{count} adjunto"
 msgstr[1] "{count} adjuntos"
 
-#: client/src/compose.rs:428
+#: client/src/compose.rs:430
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: client/src/compose.rs:435
+#: client/src/compose.rs:437
 msgid "Quoted text removed"
 msgstr "Texto citado quitado"
 
-#: client/src/compose.rs:496
+#: client/src/compose.rs:498
 msgid "Forwarded message removed"
 msgstr "Mensaje reenviado quitado"
 
-#: client/src/compose.rs:786
+#: client/src/compose.rs:788
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "Las respuestas a este mensaje van a {address}, no a {sender}."
 
-#: client/src/compose.rs:844 client/src/compose.rs:4939
+#: client/src/compose.rs:846 client/src/compose.rs:5969
 msgid "Add at least one recipient."
 msgstr "Añade al menos un destinatario."
 
-#: client/src/compose.rs:853
+#: client/src/compose.rs:855
 msgid "“{address}” is not an email address."
 msgstr "«{address}» no es una dirección de correo electrónico."
 
-#: client/src/compose.rs:1141
+#: client/src/compose.rs:1143
 msgid "Attachment Missing?"
 msgstr "¿Falta un adjunto?"
 
-#: client/src/compose.rs:1143
+#: client/src/compose.rs:1145
 msgid "The message says “{sentence}” and carries no file."
 msgstr "El mensaje dice «{sentence}» y no lleva ningún archivo."
 
-#: client/src/compose.rs:1146
+#: client/src/compose.rs:1148
 msgid "Add Attachment"
 msgstr "Añadir adjunto"
 
-#: client/src/compose.rs:1147
+#: client/src/compose.rs:1149
 msgid "Send Anyway"
 msgstr "Enviar de todos modos"
 
-#: client/src/compose.rs:1155
+#: client/src/compose.rs:1157
 msgid "Send Without Encryption?"
 msgstr "¿Enviar sin cifrar?"
 
-#: client/src/compose.rs:1157
+#: client/src/compose.rs:1159
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr "Este mensaje iba a salir cifrado y no puede. {reason}"
 
-#: client/src/compose.rs:1161
+#: client/src/compose.rs:1163
 msgid "Send Readable"
 msgstr "Enviar legible"
 
-#: client/src/compose.rs:1670
+#: client/src/compose.rs:2048
 msgid "On {date}, {sender} wrote:"
 msgstr "El {date}, {sender} escribió:"
 
-#: client/src/compose.rs:1676
+#: client/src/compose.rs:2054
 msgid "{sender} wrote:"
 msgstr "{sender} escribió:"
 
-#: client/src/compose.rs:2099
+#: client/src/compose.rs:2591
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail no pudo componer el mensaje."
 
-#: client/src/compose.rs:2123
+#: client/src/compose.rs:2615
 msgid "The list did not give one address to write to."
 msgstr "La lista no ha dado ninguna dirección a la que escribir."
 
@@ -16779,11 +16779,11 @@ msgstr "«{title}» movida a {date}"
 msgid "%-d %B %Y"
 msgstr "%-d de %B de %Y"
 
-#: client/src/templates.rs:228
+#: client/src/templates.rs:244
 msgid "Template saved without its pictures"
 msgstr "Plantilla guardada sin sus imágenes"
 
-#: client/src/templates.rs:229
+#: client/src/templates.rs:245
 msgid "Template saved"
 msgstr "Plantilla guardada"
 

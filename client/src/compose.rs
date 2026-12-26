@@ -14,11 +14,11 @@ mod html_signature;
 pub mod links;
 pub mod outgoing;
 pub mod pictures;
-pub mod web_picture;
-pub mod writing;
 pub mod saving;
 mod senders;
 pub mod signature_marks;
+pub mod web_picture;
+pub mod writing;
 
 pub use html_signature::{
     HtmlSignature, expand as expand_html_signature, is_html as is_html_signature,
@@ -35,14 +35,14 @@ use mail_builder::headers::raw::Raw;
 use mail_builder::mime::MimePart;
 use mailrs_domain::{AccountId, Address, EpochMillis, MessageBody, MessageMeta};
 use mailrs_mime::address::parse_address_list_keeping_invalid;
-use mailrs_mime::html::refers_to_cid;
-use pulldown_cmark::{Event, Options, Parser, html};
+use mailrs_mime::html::{Piece as HtmlPiece, refers_to_cid, walk as walk_html};
+use pulldown_cmark::{Event, Options, Parser, Tag, TagEnd, html};
 use serde::{Deserialize, Serialize};
 
 use crate::attachcheck::{self, Promise};
 use crate::format::full_date;
 use crate::protection::Standard;
-use crate::richtext::{self, Block, RichBody};
+use crate::richtext::{self, Block, BlockKind, PADDED_CELLS, RichBody};
 use mailrs_domain::translate::{fill, gettext};
 
 /// An address reported by Gmail or configured for an SMTP account.
@@ -422,7 +422,9 @@ pub fn files_line(sizes: &[i64]) -> Option<String> {
         count,
         &[("count", &count.to_string())],
     );
-    let total = sizes.iter().fold(0_i64, |sum, size| sum.saturating_add(*size));
+    let total = sizes
+        .iter()
+        .fold(0_i64, |sum, size| sum.saturating_add(*size));
     let size = crate::format::human_size(total);
     Some(fill(
         &gettext("{files}  ·  {size}"),
@@ -1358,10 +1360,12 @@ fn marked_up(line: &str) -> (String, String) {
 }
 
 /// The escaped lines as one text, with the lines Markdown reads as indented
-/// code put back as they arrived, since code shows its backslashes. The
-/// parser says which those are: a guess that took a paragraph for code
-/// would let the sender's own markup through. For the same reason the words
-/// go back only when the parser still reads the same lines as code after.
+/// code put back as they arrived and table rows given back their pipes:
+/// code shows its backslashes, and a table only shapes the words it already
+/// carries. The parser says which those are: a guess that took a paragraph
+/// for code or a table would let the sender's own markup through. For the
+/// same reason the words go back only when the parser still reads the same
+/// lines as code or table after.
 fn code_as_written(lines: Vec<(String, String)>) -> String {
     let (escaped, raw): (Vec<String>, Vec<String>) = lines.into_iter().unzip();
     // Markdown ends a line at a bare carriage return, so one of ours could
@@ -1370,16 +1374,340 @@ fn code_as_written(lines: Vec<(String, String)>) -> String {
         return escaped.join("\n");
     }
     let code = indented_code(&escaped);
+    // The parser pads short rows as it goes, up to a limit for each table,
+    // so a mail made to grow is not parsed for tables at all.
+    let (mut tables, delimiters) = if padding_of(&raw) > PADDED_CELLS {
+        (vec![false; raw.len()], vec![false; raw.len()])
+    } else {
+        (
+            pipeless_rows_as_prose(&raw, table_lines(&raw)),
+            table_delimiter_lines(&raw),
+        )
+    };
+    // A line trusted because it was already quoted is the only line a table
+    // may shape. In particular an unquoted line read back out of a draft is
+    // the writer's Markdown source, not quote text to reinterpret.
+    for (line, table) in raw.iter().zip(&mut tables) {
+        *table &= line.starts_with('>');
+    }
+    unshapeable_tables_as_prose(&raw, &delimiters, &mut tables);
     let written: Vec<String> = escaped
         .iter()
-        .zip(raw)
-        .zip(&code)
-        .map(|((escaped, raw), code)| if *code { raw } else { escaped.clone() })
+        .zip(&raw)
+        .zip(code.iter().zip(&tables))
+        .enumerate()
+        .map(|(row, ((escaped, raw), (code, table)))| {
+            if *code {
+                raw.clone()
+            } else if *table {
+                escape_table_row(raw, delimiters[row]).unwrap_or_else(|| escaped.clone())
+            } else {
+                escaped.clone()
+            }
+        })
         .collect();
-    match indented_code(&written) == code {
+    let (written, code, tables) = space_around_tables(&written, &code, &tables);
+    match indented_code(&written) == code && table_lines(&written) == tables {
         true => written.join("\n"),
         false => escaped.join("\n"),
     }
+}
+
+/// At most how many empty cells Markdown would add to `lines` to square
+/// their tables: a table ends at a blank line, so each run of lines counts
+/// as one, whether or not it is a table.
+fn padding_of(lines: &[String]) -> usize {
+    let blank = |line: &String| line.chars().all(|ch| ch == '>' || ch == ' ');
+    lines
+        .split(blank)
+        .map(|run| {
+            let cells = |line: &String| line.matches('|').count() + 1;
+            let widest = run.iter().map(cells).max().unwrap_or(0);
+            run.len() * widest - run.iter().map(cells).sum::<usize>()
+        })
+        .sum()
+}
+
+/// The table bitmap with every line the table only absorbed cut back to
+/// prose. A row keeps its cells apart with pipes, so a line without one is
+/// a row in the parser's eyes alone: serialising would pad it into one and
+/// the sender's sentence would come back inside the table. As prose the
+/// words stay as they arrived, and the blank the table gains around it
+/// keeps the parser from absorbing it again. A table whose rows do not all
+/// keep the header's shape goes with them: Markdown drops the cells past
+/// the header's width when it parses, and what the words arrived as is
+/// worth more than the shape.
+fn pipeless_rows_as_prose(raw: &[String], mut tables: Vec<bool>) -> Vec<bool> {
+    let mut row = 0;
+    while row < raw.len() {
+        if !tables[row] {
+            row += 1;
+            continue;
+        }
+        let mut end = row;
+        while end + 1 < raw.len() && tables[end + 1] {
+            end += 1;
+        }
+        let width = cells_in(&raw[row]);
+        let mut even = true;
+        for line in row..=end {
+            if !raw[line].contains('|') {
+                tables[line..=end].fill(false);
+                even = false;
+                break;
+            }
+            if cells_in(&raw[line]) != width {
+                even = false;
+            }
+        }
+        if !even {
+            tables[row..=end].fill(false);
+        }
+        row = end + 1;
+    }
+    tables
+}
+
+/// Tables whose rows cannot keep their shape without guessing at an
+/// escape stay prose as a whole. Escaping only the uncertain row would
+/// still leave it inside the table the rows before it open.
+fn unshapeable_tables_as_prose(raw: &[String], delimiters: &[bool], tables: &mut [bool]) {
+    let mut row = 0;
+    while row < raw.len() {
+        if !tables[row] {
+            row += 1;
+            continue;
+        }
+        let mut end = row;
+        while end + 1 < raw.len() && tables[end + 1] {
+            end += 1;
+        }
+        if (row..=end).any(|line| escape_table_row(&raw[line], delimiters[line]).is_none()) {
+            tables[row..=end].fill(false);
+        }
+        row = end + 1;
+    }
+}
+
+/// How many cells a row parts into, edge pipes aside: `| a |` is one
+/// cell, and so is `a`. Two rows can agree on their pipe count while a
+/// leading or trailing pipe parts differently, and the cells are what the
+/// parser keeps or drops, so the cells are what the shape check compares.
+/// `None` when an escaped pipe carries more than one backslash, which the
+/// row escape refuses too.
+fn cells_in(row: &str) -> Option<usize> {
+    // The quote marks come off first: they are not the row's own edges, and
+    // a leading pipe parts an empty first piece only once they are gone.
+    let (_, row) = quote_prefix(row);
+    let pieces = split_unescaped_pipes(row)?;
+    // Only spaces and tabs: the parser counts a no-break space as a cell.
+    let blank = |p: &&str| p.trim_matches([' ', '\t']).is_empty();
+    let first = usize::from(pieces.first().is_some_and(blank));
+    let last = usize::from(pieces.len() > 1 && pieces.last().is_some_and(blank));
+    Some(pieces.len() - first - last)
+}
+
+/// The lines with a blank quoted line around every table whose neighbour
+/// is not blank already. A table that touches prose parses as one block
+/// with it, and what the trip back reads then depends on lines that were
+/// never the sender's table. The blank keeps the same reading on every
+/// pass, at the table's own depth. The bitmaps grow with the lines, since
+/// a blank is neither code nor table.
+fn space_around_tables(
+    written: &[String],
+    code: &[bool],
+    tables: &[bool],
+) -> (Vec<String>, Vec<bool>, Vec<bool>) {
+    let blank = |line: &str| line.chars().all(|ch| ch == '>' || ch == ' ');
+    let mut lines = Vec::with_capacity(written.len() + 4);
+    let mut codes = Vec::with_capacity(code.len() + 4);
+    let mut tables_out = Vec::with_capacity(tables.len() + 4);
+    let push = |line: &str,
+                code: bool,
+                table: bool,
+                lines: &mut Vec<String>,
+                codes: &mut Vec<bool>,
+                tables_out: &mut Vec<bool>| {
+        lines.push(line.to_string());
+        codes.push(code);
+        tables_out.push(table);
+    };
+    // A table that opens the quote still has the attribution line above
+    // it once both meet. The blank there goes unquoted: it is not the
+    // sender's words but the seam between the two, and an empty line is
+    // what the trip through plain text keeps.
+    if tables.first() == Some(&true) {
+        push("", false, false, &mut lines, &mut codes, &mut tables_out);
+    }
+    for (row, line) in written.iter().enumerate() {
+        let starts = tables[row] && (row == 0 || !tables[row - 1]);
+        if starts && row > 0 && !blank(&written[row - 1]) {
+            let depth: String = line
+                .chars()
+                .take_while(|ch| *ch == '>' || *ch == ' ')
+                .collect();
+            push(
+                depth.trim_end(),
+                false,
+                false,
+                &mut lines,
+                &mut codes,
+                &mut tables_out,
+            );
+        }
+        push(
+            line,
+            code[row],
+            tables[row],
+            &mut lines,
+            &mut codes,
+            &mut tables_out,
+        );
+        let ends = tables[row] && (row + 1 == written.len() || !tables[row + 1]);
+        if ends && row + 1 < written.len() && !blank(&written[row + 1]) {
+            let depth: String = line
+                .chars()
+                .take_while(|ch| *ch == '>' || *ch == ' ')
+                .collect();
+            push(
+                depth.trim_end(),
+                false,
+                false,
+                &mut lines,
+                &mut codes,
+                &mut tables_out,
+            );
+        }
+    }
+    (lines, codes, tables_out)
+}
+
+/// The pieces of `row` cut at unescaped pipes. `None` when an escaped pipe
+/// carries more than one backslash, whose exact meaning is not worth
+/// guessing at a trust boundary.
+fn split_unescaped_pipes(row: &str) -> Option<Vec<&str>> {
+    let mut pieces = Vec::new();
+    let mut start = 0;
+    let mut backslashes = 0;
+    for (at, ch) in row.char_indices() {
+        match ch {
+            '\\' => backslashes += 1,
+            '|' => {
+                if backslashes % 2 == 0 {
+                    pieces.push(&row[start..at]);
+                    start = at + 1;
+                } else if backslashes > 1 {
+                    return None;
+                }
+                backslashes = 0;
+            }
+            _ => backslashes = 0,
+        }
+    }
+    pieces.push(&row[start..]);
+    Some(pieces)
+}
+
+/// The leading quote marks of `line`, normalised the way [`marked_up`]
+/// writes them, and the row after them.
+fn quote_prefix(line: &str) -> (String, &str) {
+    let mut rest = line;
+    let mut prefix = String::new();
+    while let Some(after) = rest.strip_prefix('>') {
+        prefix.push_str("> ");
+        rest = after.strip_prefix(' ').unwrap_or(after);
+    }
+    (prefix, rest)
+}
+
+/// Whether `row` is only a Markdown table delimiter: optional colons,
+/// hyphens, whitespace and structural pipes. Anything else is cell text.
+fn table_delimiter(row: &str) -> bool {
+    if !row.contains('-')
+        || !row
+            .chars()
+            .all(|ch| matches!(ch, '|' | ':' | '-') || ch.is_whitespace())
+    {
+        return false;
+    }
+    let parts: Vec<&str> = row.split('|').collect();
+    let last = parts.len() - 1;
+    let mut cells = 0;
+    for (index, part) in parts.iter().enumerate() {
+        let cell = part.trim();
+        if cell.is_empty() && (index == 0 || index == last) {
+            continue;
+        }
+        let inner = cell.strip_prefix(':').unwrap_or(cell);
+        let inner = inner.strip_suffix(':').unwrap_or(inner);
+        if inner.is_empty() || !inner.chars().all(|ch| ch == '-') {
+            return false;
+        }
+        cells += 1;
+    }
+    cells > 0
+}
+
+/// One cell escaped by the same rule as ordinary quoted prose, except an
+/// already escaped literal pipe stays exactly one escaped pipe.
+fn escape_table_cell(cell: &str) -> Option<String> {
+    let leading = cell.len() - cell.trim_start().len();
+    let trailing = cell.len() - cell.trim_end().len();
+    let end = cell.len().saturating_sub(trailing).max(leading);
+    let core = &cell[leading..end];
+    let bytes = core.as_bytes();
+    let mut pieces = Vec::new();
+    let mut start = 0;
+    let mut at = 0;
+    while at + 1 < bytes.len() {
+        if bytes[at] == b'\\' && bytes[at + 1] == b'|' {
+            // More consecutive backslashes before the pipe make it impossible
+            // to tell a literal backslash from an escape without guessing.
+            if core[start..at].ends_with('\\') {
+                return None;
+            }
+            pieces.push(&core[start..at]);
+            at += 2;
+            start = at;
+        } else {
+            at += 1;
+        }
+    }
+    pieces.push(&core[start..]);
+    let mut escaped = String::new();
+    for (index, piece) in pieces.iter().enumerate() {
+        if index > 0 {
+            escaped.push_str("\\|");
+        }
+        escape_words(piece, &mut escaped);
+    }
+    Some(format!("{}{}{}", &cell[..leading], escaped, &cell[end..]))
+}
+
+/// A table row with only its shape kept: quote marks and unescaped pipes
+/// stay structural, while every cell is escaped as prose. The delimiter
+/// row may pass only when it is nothing but delimiter grammar. `None`
+/// asks the caller to fall back to the fully escaped prose line.
+fn escape_table_row(line: &str, delimiter: bool) -> Option<String> {
+    let (prefix, row) = quote_prefix(line);
+    if prefix.is_empty() {
+        return None;
+    }
+    if delimiter && table_delimiter(row) {
+        return Some(format!("{prefix}{row}"));
+    }
+    let pieces = split_unescaped_pipes(row)?;
+    if pieces.len() < 2 {
+        return None;
+    }
+    let mut out = prefix;
+    for (index, piece) in pieces.iter().enumerate() {
+        if index > 0 {
+            out.push('|');
+        }
+        out.push_str(&escape_table_cell(piece)?);
+    }
+    Some(out)
 }
 
 /// Which of `lines` Markdown reads as indented code.
@@ -1409,11 +1737,56 @@ fn indented_code(lines: &[String]) -> Vec<bool> {
     code
 }
 
+/// Which lines a parser-recognized table delimiter sits on. The delimiter
+/// itself has no event: it is the line immediately after the table head,
+/// whose range ends at that line's start.
+fn table_delimiter_lines(lines: &[String]) -> Vec<bool> {
+    let mut starts = Vec::with_capacity(lines.len());
+    let mut whole = String::new();
+    for line in lines {
+        starts.push(whole.len());
+        whole.push_str(line);
+        whole.push('\n');
+    }
+    let line_at = |at: usize| starts.partition_point(|start| *start <= at) - 1;
+    let mut delimiters = vec![false; lines.len()];
+    for (event, range) in Parser::new_ext(&whole, MARKDOWN).into_offset_iter() {
+        if matches!(event, Event::End(pulldown_cmark::TagEnd::TableHead)) && range.end < whole.len()
+        {
+            delimiters[line_at(range.end)] = true;
+        }
+    }
+    delimiters
+}
+
+/// Which of `lines` Markdown reads as part of a table. These lines are
+/// parsed as they arrived, since escaping takes the table syntax away and
+/// there would be nothing left to find.
+fn table_lines(lines: &[String]) -> Vec<bool> {
+    let mut starts = Vec::with_capacity(lines.len());
+    let mut whole = String::new();
+    for line in lines {
+        starts.push(whole.len());
+        whole.push_str(line);
+        whole.push('\n');
+    }
+    let line_at = |at: usize| starts.partition_point(|start| *start <= at) - 1;
+    let mut table = vec![false; lines.len()];
+    for (event, range) in Parser::new_ext(&whole, MARKDOWN).into_offset_iter() {
+        // A table end carries the span of the whole table, header row and
+        // separator included.
+        if matches!(event, Event::End(pulldown_cmark::TagEnd::Table)) && !range.is_empty() {
+            table[line_at(range.start)..=line_at(range.end - 1)].fill(true);
+        }
+    }
+    table
+}
+
 /// `words` with what Markdown would read as syntax escaped, and little
 /// else: an unfolded quote shows in the editor, so its sentences keep their
 /// full stops. Inside a line that is what opens emphasis, code, a link,
 /// markup or a table; at its start also a heading, a list marker or a rule.
-fn escape_words(words: &str, out: &mut String) {
+pub(crate) fn escape_words(words: &str, out: &mut String) {
     let digits = words.chars().take_while(char::is_ascii_digit).count();
     let (start, rest) = words.split_at(digits);
     out.push_str(start);
@@ -1448,8 +1821,13 @@ fn plain_quote(markdown: &str) -> String {
     match markdown.split_once('\n') {
         // The first line says who wrote it and holds no Markdown of ours.
         Some((attribution, quoted)) => {
+            // The blank that keeps a table at the quote's head apart from
+            // the attribution is spacing, not a quoted empty line. Markdown
+            // does not carry it into the blocks, so keep it beside them.
+            let blank = usize::from(quoted.starts_with('\n'));
             format!(
-                "{attribution}\n{}",
+                "{attribution}\n{}{}",
+                "\n".repeat(blank),
                 RichBody::from_markdown(quoted).to_plain()
             )
         }
@@ -1849,13 +2227,70 @@ pub fn signature_change(
     })
 }
 
-/// A message body as plain text, for quoting and for reopening drafts.
+/// Whether `html` holds a real table, rather than the word in text or an
+/// attribute.
+fn html_has_table(html: &str) -> bool {
+    let mut found = false;
+    walk_html(html, |piece| {
+        if let HtmlPiece::Tag(tag) = piece
+            && tag.name == "table"
+            && !tag.closing
+        {
+            found = true;
+        }
+    });
+    found
+}
+
+/// The HTML's plain text when it holds a data table: several rows with
+/// several columns, or a header row. One-cell layout tables are how HTML
+/// mail is often arranged, not a reason to replace a plain alternative.
+fn html_table_text(html: &str) -> Option<String> {
+    if !html_has_table(html) {
+        return None;
+    }
+    let rich = RichBody::from_html(html);
+    looks_like_data_table(&rich.blocks).then(|| rich.to_plain())
+}
+
+fn looks_like_data_table(blocks: &[Block]) -> bool {
+    let mut rows = 0;
+    let mut columns = 0;
+    let mut header = false;
+    let data_table = |rows, columns, header| header || (rows >= 2 && columns >= 2);
+    for block in blocks {
+        if block.kind != BlockKind::TableRow {
+            if data_table(rows, columns, header) {
+                return true;
+            }
+            rows = 0;
+            columns = 0;
+            header = false;
+            continue;
+        }
+        rows += 1;
+        columns = columns.max(block.table_cells().len());
+        header |= block.table.as_ref().is_some_and(|row| row.header);
+    }
+    data_table(rows, columns, header)
+}
+
+/// A message body as plain text, for reopening drafts and for reading.
 pub fn body_text(body: &MessageBody) -> String {
     match (&body.text, &body.html) {
         (Some(text), _) if !text.trim().is_empty() => text.replace("\r\n", "\n"),
         (_, Some(html)) => html_to_text(html),
         _ => String::new(),
     }
+}
+
+/// A message body as plain text for quoting. A plain alternative often
+/// flattens a data table's cells together, so the HTML shape wins here.
+pub(crate) fn quoted_body_text(body: &MessageBody) -> String {
+    body.html
+        .as_deref()
+        .and_then(html_table_text)
+        .unwrap_or_else(|| body_text(body))
 }
 
 /// HTML as the plain text a reader takes in. `mailrs_mime` holds the one
@@ -1871,7 +2306,7 @@ pub fn markdown_to_html(markdown: &str) -> String {
         other => other,
     });
     let mut body = String::new();
-    html::push_html(&mut body, events);
+    html::push_html(&mut body, styled_tables(events).into_iter());
     let body = body
         .replace(
             "<blockquote>",
@@ -1885,6 +2320,63 @@ pub fn markdown_to_html(markdown: &str) -> String {
         .replace("<li>", "<li dir=\"auto\">")
         .replace("<img ", &format!("<img style=\"{}\" ", richtext::IMAGE));
     richtext::document(&body)
+}
+
+/// The parser's table events as raw HTML events carrying the mail's table
+/// styles, the same structure pulldown-cmark renders. Styling the rendered
+/// string instead would restyle table markup the writer typed by hand,
+/// which passes through as raw HTML and should stay as they wrote it.
+fn styled_tables<'a>(events: impl Iterator<Item = Event<'a>>) -> Vec<Event<'a>> {
+    let mut out = Vec::new();
+    let mut alignments: Vec<pulldown_cmark::Alignment> = Vec::new();
+    let mut cell = 0;
+    let mut head = false;
+    let raw = |html: String| Event::Html(html.into());
+    for event in events {
+        match event {
+            Event::Start(Tag::Table(aligns)) => {
+                alignments = aligns;
+                out.push(raw(format!("<table style=\"{}\">", richtext::TABLE)));
+            }
+            Event::Start(Tag::TableHead) => {
+                head = true;
+                cell = 0;
+                out.push(raw("<thead><tr>".into()));
+            }
+            Event::Start(Tag::TableRow) => {
+                cell = 0;
+                out.push(raw("<tr>".into()));
+            }
+            Event::Start(Tag::TableCell) => {
+                let tag = if head { "th" } else { "td" };
+                let align = match alignments.get(cell) {
+                    Some(pulldown_cmark::Alignment::Left) => "text-align:left",
+                    Some(pulldown_cmark::Alignment::Center) => "text-align:center",
+                    Some(pulldown_cmark::Alignment::Right) => "text-align:right",
+                    // Browsers centre th text; mail reads flush left.
+                    _ if head => "text-align:left",
+                    _ => "",
+                };
+                let style = match align.is_empty() {
+                    true => richtext::CELL.to_string(),
+                    false => format!("{};{align}", richtext::CELL),
+                };
+                out.push(raw(format!("<{tag} style=\"{style}\">")));
+            }
+            Event::End(TagEnd::Table) => out.push(raw("</tbody></table>".into())),
+            Event::End(TagEnd::TableHead) => {
+                head = false;
+                out.push(raw("</tr></thead><tbody>".into()));
+            }
+            Event::End(TagEnd::TableRow) => out.push(raw("</tr>".into())),
+            Event::End(TagEnd::TableCell) => {
+                out.push(raw(if head { "</th>".into() } else { "</td>".into() }));
+                cell += 1;
+            }
+            other => out.push(other),
+        }
+    }
+    out
 }
 
 /// Recipients as the composer shows them: `Name <email>`, comma separated,
@@ -2609,10 +3101,14 @@ mod tests {
         for picture in [
             "![x][1]%0A%0A[1]: https://news.example/seen.png",
             "%3Cimg src=%22https://news.example/seen.png%22%3E",
+            "%3E%20%7C%20a%20%7C%0A%3E%20%7C%20-%20%7C%0A%3E%20%7C%20![x](https://news.example/seen.png)%20%7C",
         ] {
             body(&format!("a@example.com?body={picture}"));
         }
-        assert_eq!(body("a@example.com?body=Hi%2C%0A%0A2*3*4 is a_b_c"), "Hi,\n\n2*3*4 is a_b_c");
+        assert_eq!(
+            body("a@example.com?body=Hi%2C%0A%0A2*3*4 is a_b_c"),
+            "Hi,\n\n2*3*4 is a_b_c"
+        );
     }
 
     #[test]
@@ -3063,6 +3559,453 @@ mod tests {
             let (reopened, _) = saved_and_reopened(&draft);
             assert_eq!(reopened.quoted, draft.quoted, "{line}");
         }
+    }
+
+    #[test]
+    fn a_received_table_keeps_its_shape_through_a_reply() {
+        let original_html = "<table><tr><th>Day</th><th>Dish</th></tr>\
+                             <tr><td>Mon</td><td>Soup</td></tr></table>";
+        let original_text = quoted_body_text(&MessageBody {
+            text: Some("DayDish\nMonSoup".into()),
+            html: Some(original_html.into()),
+            ..Default::default()
+        });
+        let original = message(
+            "m2",
+            addr(Some("Ann"), "ann@example.com"),
+            vec![me()],
+            vec![],
+        );
+        let draft = respond(
+            ReplyKind::Reply,
+            1,
+            &[me()],
+            &original,
+            &original_text,
+            Some(original_html),
+            std::slice::from_ref(&original),
+            &[],
+        );
+        let quoted = draft.quoted.as_deref().unwrap_or_default();
+        assert!(quoted.contains("> | Day | Dish |"), "{quoted}");
+        assert!(quoted.contains("> | Mon | Soup |"), "{quoted}");
+
+        let raw = build_mime(&draft, 0, "id@example.com").unwrap();
+        let parsed = MessageParser::default().parse(&raw).unwrap();
+        let plain = parsed.body_text(0).unwrap_or_default();
+        assert!(plain.contains("| Mon | Soup |"), "{plain}");
+        let html = parsed.body_html(0).unwrap_or_default();
+        assert!(html.contains("<blockquote"), "{html}");
+        assert!(html.contains("<table"), "{html}");
+        assert!(html.contains("Mon</td>"), "{html}");
+    }
+
+    /// A sentence written right after a table is not a row of it: the
+    /// blank lines around the rows keep the parser from reading it as
+    /// one, so the words stay prose through the save and the reopen.
+    #[test]
+    fn prose_touching_a_quoted_table_stays_prose_through_a_save() {
+        let original = message(
+            "m3",
+            addr(Some("Ann"), "ann@example.com"),
+            vec![me()],
+            vec![],
+        );
+        let mut draft = respond(
+            ReplyKind::Reply,
+            1,
+            &[me()],
+            &original,
+            "| H |\n| --- |\n| x |\nprose after",
+            None,
+            std::slice::from_ref(&original),
+            &[],
+        );
+        draft.markdown = "Thanks.".into();
+        let (reopened, (text, _)) = saved_and_reopened(&draft);
+        assert!(text.contains("> prose after"), "{text}");
+        assert!(!text.contains("| prose after |"), "{text}");
+        let quoted = reopened.quoted.as_deref().unwrap_or_default();
+        assert!(quoted.contains("> prose after"), "{quoted}");
+        assert!(!quoted.contains("| prose after |"), "{quoted}");
+    }
+
+    /// A table whose rows do not hold the header's width quotes as the
+    /// words themselves, escaped: Markdown drops the cells past the width
+    /// when it parses, and the words as they arrived are worth more than
+    /// the shape.
+    #[test]
+    fn a_ragged_table_quotes_as_the_words_themselves() {
+        let original = message(
+            "m4",
+            addr(Some("Ann"), "ann@example.com"),
+            vec![me()],
+            vec![],
+        );
+        let draft = respond(
+            ReplyKind::Reply,
+            1,
+            &[me()],
+            &original,
+            "| H1 | H2 |\n| --- | --- |\n| a | b | c-extra |",
+            None,
+            std::slice::from_ref(&original),
+            &[],
+        );
+        let quoted = draft.quoted.as_deref().unwrap_or_default();
+        assert!(quoted.contains("\\|"), "{quoted}");
+        assert!(quoted.contains("c-extra"), "{quoted}");
+    }
+
+    /// Many small tables, each under the parser's own limit, must not add
+    /// up to more than the machine can hold.
+    #[test]
+    fn a_mail_of_lopsided_tables_quotes_as_its_words() {
+        let one = format!(
+            "{}a\n{}-\n{}\n",
+            "a|".repeat(200),
+            "-|".repeat(200),
+            "a\n".repeat(400)
+        );
+        let lines = |text: &str| {
+            text.lines()
+                .map(|line| format!("> {line}"))
+                .collect::<Vec<_>>()
+        };
+        assert!(padding_of(&lines(&one)) > PADDED_CELLS);
+        let small = format!(
+            "{}a\n{}-\n{}\n",
+            "a|".repeat(20),
+            "-|".repeat(20),
+            "a\n".repeat(40)
+        );
+        assert!(padding_of(&lines(&small)) < PADDED_CELLS);
+        assert!(padding_of(&lines(&small.repeat(50))) > PADDED_CELLS);
+        let quoted = quote(&small.repeat(50));
+        assert!(
+            !RichBody::from_markdown(&quoted)
+                .to_html()
+                .contains("<table")
+        );
+        // A real table of any length needs no padding.
+        let table = format!("| a | b |\n| - | - |\n{}", "| 1 | 2 |\n".repeat(20_000));
+        assert_eq!(padding_of(&lines(&table)), 0);
+    }
+
+    /// The Markdown parser counts a no-break or em space before the first
+    /// pipe as a cell, so the shape check has to count it too.
+    #[test]
+    fn a_row_opening_with_a_unicode_space_keeps_its_last_words() {
+        let original = message(
+            "m-space",
+            addr(Some("Ann"), "ann@example.com"),
+            vec![me()],
+            vec![],
+        );
+        for space in ['\u{a0}', '\u{2003}'] {
+            for last in [
+                format!("{space}| 1 | 2 | IMPORTANT"),
+                format!("| 1 | 2 | IMPORTANT |{space}"),
+            ] {
+                let draft = respond(
+                    ReplyKind::Reply,
+                    1,
+                    &[me()],
+                    &original,
+                    &format!("| a | b | c |\n| - | - | - |\n{last}"),
+                    None,
+                    std::slice::from_ref(&original),
+                    &[],
+                );
+                let quoted = draft.quoted.as_deref().unwrap_or_default();
+                let plain = RichBody::from_markdown(quoted).to_plain();
+                assert!(plain.contains("IMPORTANT"), "{last:?}: {plain}");
+            }
+        }
+    }
+
+    /// A row that parts into more cells than the header is ragged even
+    /// when the pipe counts agree, since the pipes can part differently.
+    /// The table quotes as the words themselves rather than dropping the
+    /// cells past the header's width.
+    #[test]
+    fn a_row_with_extra_cells_quotes_as_the_words_themselves() {
+        let original = message(
+            "m-cells",
+            addr(Some("Ann"), "ann@example.com"),
+            vec![me()],
+            vec![],
+        );
+        let draft = respond(
+            ReplyKind::Reply,
+            1,
+            &[me()],
+            &original,
+            "| a | b |\n| --- | --- |\n| 1 | 2 |\nx | y | z | IMPORTANT",
+            None,
+            std::slice::from_ref(&original),
+            &[],
+        );
+        let quoted = draft.quoted.as_deref().unwrap_or_default();
+        assert!(quoted.contains("IMPORTANT"), "{quoted}");
+        assert!(quoted.contains('z'), "{quoted}");
+        let plain = RichBody::from_markdown(quoted).to_plain();
+        assert!(plain.contains("IMPORTANT"), "{plain}");
+        assert!(!plain.contains("| x | y |"), "{plain}");
+    }
+
+    /// Outer pipes are optional in Markdown, so one table can mix them:
+    /// a row written with them holds as many cells as one without.
+    #[test]
+    fn a_table_with_mixed_outer_pipes_keeps_its_shape() {
+        let original = message(
+            "m-mixed",
+            addr(Some("Ann"), "ann@example.com"),
+            vec![me()],
+            vec![],
+        );
+        let draft = respond(
+            ReplyKind::Reply,
+            1,
+            &[me()],
+            &original,
+            "a | b\n--- | ---\n| 1 | 2 |",
+            None,
+            std::slice::from_ref(&original),
+            &[],
+        );
+        let quoted = draft.quoted.as_deref().unwrap_or_default();
+        let plain = RichBody::from_markdown(quoted).to_plain();
+        assert!(plain.contains("| a | b |"), "{plain}");
+        assert!(plain.contains("| 1 | 2 |"), "{plain}");
+    }
+
+    /// Table markup typed by hand in Markdown stays as written: only the
+    /// parser's own tables gain the mail's borders.
+    #[test]
+    fn a_html_table_typed_in_markdown_stays_as_written() {
+        let html = markdown_to_html(
+            "<table><tr><td>mine</td></tr></table>\n\n| Day | Dish |\n| --- | --- |\n| Mon | Soup |",
+        );
+        assert!(
+            html.contains("<table><tr><td>mine</td></tr></table>"),
+            "{html}"
+        );
+        assert!(html.contains("<table style=\"border-collapse"), "{html}");
+    }
+
+    /// The quote of a table comes back from a saved draft exactly as it
+    /// went in: the words as they arrived, the shape as it arrived, and
+    /// nothing gained by the trip.
+    #[test]
+    fn a_quoted_table_survives_a_save_and_reopen_as_written() {
+        let original = message(
+            "m5",
+            addr(Some("Ann"), "ann@example.com"),
+            vec![me()],
+            vec![],
+        );
+        let mut draft = respond(
+            ReplyKind::Reply,
+            1,
+            &[me()],
+            &original,
+            "| Day | Dish |\n| --- | --- |\n| Mon | Soup |",
+            None,
+            std::slice::from_ref(&original),
+            &[],
+        );
+        draft.markdown = "Thanks.".into();
+        let (reopened, _) = saved_and_reopened(&draft);
+        assert_eq!(reopened.quoted, draft.quoted);
+    }
+
+    #[test]
+    fn a_quoted_table_without_outer_pipes_keeps_its_last_cell() {
+        let body = "Day | Dish\n--- | ---\nMon | Soup";
+        let original = message(
+            "m-edge",
+            addr(Some("Ann"), "ann@example.com"),
+            vec![me()],
+            vec![],
+        );
+        let draft = respond(
+            ReplyKind::Reply,
+            1,
+            &[me()],
+            &original,
+            body,
+            None,
+            std::slice::from_ref(&original),
+            &[],
+        );
+        let quoted = draft.quoted.as_deref().unwrap_or_default();
+        let plain = RichBody::from_markdown(quoted).to_plain();
+        assert!(plain.contains("> | Day | Dish |"), "{plain}");
+        assert!(plain.contains("> | Mon | Soup |"), "{plain}");
+    }
+
+    #[test]
+    fn a_quoted_table_keeps_its_shape_but_not_its_inline_markup() {
+        let body = "| Day | Link |\n| --- | --- |\n| Mon | [label](https://example.test) **bold** ![alt](cid:one) <b>words</b> |";
+        let original = message(
+            "m6",
+            addr(Some("Ann"), "ann@example.com"),
+            vec![me()],
+            vec![],
+        );
+        let mut draft = respond(
+            ReplyKind::Reply,
+            1,
+            &[me()],
+            &original,
+            body,
+            None,
+            std::slice::from_ref(&original),
+            &[],
+        );
+        draft.markdown = "Thanks.".into();
+        let quoted = draft.quoted.as_deref().unwrap_or_default();
+        let history = RichBody::from_markdown(quoted);
+        assert_eq!(
+            history
+                .blocks
+                .iter()
+                .filter(|block| block.kind == BlockKind::TableRow)
+                .count(),
+            2,
+            "{quoted}"
+        );
+        assert!(
+            history
+                .blocks
+                .iter()
+                .flat_map(|block| &block.spans)
+                .all(|span| span.link.is_none() && span.image.is_none()),
+            "{quoted}"
+        );
+        for rich in [None, Some(RichBody::from_markdown("Thanks."))] {
+            draft.rich = rich;
+            let (_, html) = parts(&build_mime(&draft, 0, "id@example.com").unwrap());
+            assert!(html.contains("<table"), "{html}");
+            assert!(html.contains("[label](https://example.test)"), "{html}");
+            assert!(html.contains("**bold**"), "{html}");
+            assert!(html.contains("![alt](cid:one)"), "{html}");
+            assert!(html.contains("&lt;b&gt;words&lt;/b&gt;"), "{html}");
+            assert!(!html.contains("<a"), "{html}");
+            assert!(!html.contains("<img"), "{html}");
+            assert!(!html.contains("<b>words</b>"), "{html}");
+        }
+        let converted = markdown_to_html(&history.to_markdown());
+        assert!(converted.contains("<table"), "{converted}");
+        assert!(
+            converted.contains("[label](https://example.test)"),
+            "{converted}"
+        );
+        assert!(converted.contains("**bold**"), "{converted}");
+        assert!(converted.contains("![alt](cid:one)"), "{converted}");
+        assert!(
+            converted.contains("&lt;b&gt;words&lt;/b&gt;"),
+            "{converted}"
+        );
+        assert!(!converted.contains("<a"), "{converted}");
+        assert!(!converted.contains("<img"), "{converted}");
+        assert!(!converted.contains("<b>words</b>"), "{converted}");
+    }
+
+    #[test]
+    fn an_escaped_pipe_in_a_quoted_table_stays_inside_its_cell() {
+        let original = message(
+            "m7",
+            addr(Some("Ann"), "ann@example.com"),
+            vec![me()],
+            vec![],
+        );
+        let draft = respond(
+            ReplyKind::Reply,
+            1,
+            &[me()],
+            &original,
+            "| Day | Note |\n| --- | --- |\n| Mon | a \\| b |",
+            None,
+            std::slice::from_ref(&original),
+            &[],
+        );
+        let (_, html) = parts(&build_mime(&draft, 0, "id@example.com").unwrap());
+        assert!(html.contains("a | b</td>"), "{html}");
+        assert_eq!(html.matches("<td").count(), 2, "{html}");
+        let markdown = RichBody::from_markdown(draft.quoted.as_deref().unwrap()).to_markdown();
+        assert!(markdown.contains("a \\| b"), "{markdown}");
+        let converted = markdown_to_html(&markdown);
+        assert!(converted.contains("a | b</td>"), "{converted}");
+        assert_eq!(converted.matches("<td").count(), 2, "{converted}");
+    }
+
+    #[test]
+    fn an_ambiguous_escaped_pipe_fails_closed_outside_table_shape() {
+        let body = concat!(r"| H |", "\n", r"| --- |", "\n", r"| a \\\| b |");
+        let quoted = quote(body);
+        let history = RichBody::from_markdown(&quoted);
+        assert!(
+            !history
+                .blocks
+                .iter()
+                .any(|block| block.kind == BlockKind::TableRow),
+            "{quoted}"
+        );
+        assert!(
+            history.to_plain().contains(r"> | a \\\| b |"),
+            "{}",
+            history.to_plain()
+        );
+    }
+
+    #[test]
+    fn a_delimiter_shaped_data_row_is_not_given_delimiter_grammar() {
+        let quoted = quote("| H |\n| --- |\n| --- |\n| x |");
+        assert!(quoted.contains("> | \\--- |"), "{quoted}");
+    }
+
+    #[test]
+    fn requoting_unquoted_pipe_lines_leaves_authored_markdown_as_it_is() {
+        let source = "| H |\n| --- |\n| x |";
+        assert_eq!(requote(source), source);
+    }
+
+    #[test]
+    fn a_plain_alternative_still_wins_when_no_real_table_tag_is_there() {
+        let body = MessageBody {
+            text: Some("plain words".into()),
+            html: Some("<div data-table=\"layout\">table in words</div>".into()),
+            ..Default::default()
+        };
+        assert_eq!(body_text(&body), "plain words");
+        assert_eq!(quoted_body_text(&body), "plain words");
+    }
+
+    #[test]
+    fn a_single_column_data_table_still_uses_its_html_shape() {
+        let body = MessageBody {
+            text: Some("DayMon".into()),
+            html: Some("<table><tr><th>Day</th></tr><tr><td>Mon</td></tr></table>".into()),
+            ..Default::default()
+        };
+        assert_eq!(body_text(&body), "DayMon");
+        assert_eq!(quoted_body_text(&body), "| Day |\n| --- |\n| Mon |");
+    }
+
+    #[test]
+    fn a_layout_table_does_not_replace_a_plain_alternative() {
+        let body = MessageBody {
+            text: Some("Hello\n\nGoodbye".into()),
+            html: Some(
+                "<table role=\"presentation\"><tr><td><p>Hello</p><p>Goodbye</p></td></tr></table>"
+                    .into(),
+            ),
+            ..Default::default()
+        };
+        assert_eq!(body_text(&body), "Hello\n\nGoodbye");
+        assert_eq!(quoted_body_text(&body), "Hello\n\nGoodbye");
     }
 
     #[test]
@@ -4259,6 +5202,76 @@ mod tests {
     }
 
     #[test]
+    fn a_markdown_table_goes_out_as_html_and_pipes() {
+        let mut draft = Draft::new(1, me());
+        draft.to = vec![addr(None, "ann@example.com")];
+        draft.markdown = "| Day | Dish |\n| --- | ---: |\n| Mon | Soup |".into();
+        let raw = build_mime(&draft, 0, "id@example.com").unwrap();
+        let parsed = MessageParser::default().parse(&raw).unwrap();
+        let plain = parsed.body_text(0).unwrap().replace("\r\n", "\n");
+        assert_eq!(plain.trim_end(), draft.markdown);
+        let html = parsed.body_html(0).unwrap();
+        assert!(html.contains("<table style=\"border-collapse"), "{html}");
+        assert!(html.contains("<th style=\"border"), "{html}");
+        assert!(html.contains("<td style=\"border"), "{html}");
+        assert!(
+            html.contains("border:1px solid #d4d4d4;padding:4px 8px;text-align:right"),
+            "{html}"
+        );
+        assert!(html.contains("Day</th>"), "{html}");
+        assert!(html.contains("Mon</td>"), "{html}");
+    }
+
+    #[test]
+    fn a_rich_table_goes_out_as_html_and_pipes() {
+        let markdown = "| Day | Dish |\n| --- | ---: |\n| Mon | Soup |";
+        let mut draft = Draft::new(1, me());
+        draft.to = vec![addr(None, "ann@example.com")];
+        draft.markdown = markdown.into();
+        draft.rich = Some(RichBody::from_markdown(markdown));
+        let raw = build_mime(&draft, 0, "id@example.com").unwrap();
+        let parsed = MessageParser::default().parse(&raw).unwrap();
+        let plain = parsed.body_text(0).unwrap().replace("\r\n", "\n");
+        assert_eq!(plain.trim_end(), markdown);
+        let html = parsed.body_html(0).unwrap();
+        assert!(html.contains("<table style="), "{html}");
+        assert!(html.contains("<th style="), "{html}");
+        assert!(html.contains("text-align:right"), "{html}");
+        assert!(html.contains("Mon</td>"), "{html}");
+    }
+
+    #[test]
+    fn a_saved_table_draft_reopens_as_a_table() {
+        let markdown = "| Day | Dish |\n| --- | ---: |\n| Mon | Soup |";
+        let mut draft = Draft::new(1, me());
+        draft.to = vec![addr(None, "ann@example.com")];
+        draft.markdown = markdown.into();
+        draft.rich = Some(RichBody::from_markdown(markdown));
+        let raw = build_saved_draft(&draft, 0, "id@example.com").unwrap();
+        let parsed = MessageParser::default().parse(&raw).unwrap();
+        let body = MessageBody {
+            text: parsed.body_text(0).map(|text| text.to_string()),
+            html: parsed.body_html(0).map(|html| html.to_string()),
+            ..Default::default()
+        };
+        let mut reopened = Draft::new(1, me());
+        reopened.take_body(&body);
+        let rich = reopened.rich.expect("the table comes back as rich text");
+        assert_eq!(rich.to_html(), draft.rich.as_ref().unwrap().to_html());
+        assert_eq!(rich.to_markdown(), markdown);
+    }
+
+    #[test]
+    fn a_markdown_table_draft_reopens_with_its_source_exactly() {
+        let markdown = "**bold**\n\n[label](https://example.test)\n\n| Day | Dish |\n| --- | ---: |\n| Mon | Soup |";
+        let mut draft = Draft::new(1, me());
+        draft.to = vec![addr(None, "ann@example.com")];
+        draft.markdown = markdown.into();
+        let (reopened, _) = saved_and_reopened(&draft);
+        assert_eq!(reopened.markdown, markdown);
+    }
+
+    #[test]
     fn built_messages_parse_back() {
         let mut draft = Draft::new(1, me());
         draft.to = vec![addr(Some("Lee, Ann"), "ann@example.com")];
@@ -4655,6 +5668,23 @@ mod tests {
                 .contains("\n> Lunch?\n> Noon")
         );
         assert_eq!(parsed.attachments().len(), 1);
+    }
+
+    #[test]
+    fn plain_only_sends_a_table_as_pipe_text_without_html() {
+        let mut draft = Draft::new(1, me());
+        draft.to = vec![addr(None, "ann@example.com")];
+        draft.rich = Some(RichBody::from_markdown(
+            "| Day | Dish |\n| --- | --- |\n| Mon | Soup |",
+        ));
+        draft.plain_only = true;
+        let raw = build_mime(&draft, 0, "id@example.com").unwrap();
+        let mime = String::from_utf8(raw.clone()).unwrap();
+        assert!(!mime.contains("text/html"));
+        let parsed = MessageParser::default().parse(&raw).unwrap();
+        let text = parsed.body_text(0).unwrap().replace("\r\n", "\n");
+        assert!(text.contains("| Day | Dish |"), "{text}");
+        assert!(text.contains("| Mon | Soup |"), "{text}");
     }
 
     #[test]

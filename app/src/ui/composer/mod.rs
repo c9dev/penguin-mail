@@ -4057,8 +4057,8 @@ fn choice_picker<T: Copy + 'static>(
 }
 
 /// The formatting menu's name for a paragraph style, the target of
-/// `composer.block`. Lists and quotes are buttons on the bar, not menu
-/// items, so a line of one marks no item.
+/// `composer.block`. Lists, quotes and table rows are not menu items, so
+/// a line of one marks no item.
 fn block_name(kind: BlockKind) -> &'static str {
     match kind {
         BlockKind::Paragraph => "paragraph",
@@ -4066,7 +4066,7 @@ fn block_name(kind: BlockKind) -> &'static str {
         BlockKind::Heading(2) => "heading2",
         BlockKind::Heading(_) => "heading3",
         BlockKind::Code => "code",
-        BlockKind::Bullet | BlockKind::Numbered => "",
+        BlockKind::Bullet | BlockKind::Numbered | BlockKind::TableRow => "",
     }
 }
 
@@ -4160,6 +4160,7 @@ mod tests {
     #[test]
     fn a_list_line_marks_no_paragraph_style_in_the_menu() {
         assert_eq!(block_name(BlockKind::Bullet), "");
+        assert_eq!(block_name(BlockKind::TableRow), "");
     }
 
     /// What a check item's handler heard, in order.

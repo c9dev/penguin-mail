@@ -10063,72 +10063,72 @@ msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} tệp đính kèm"
 
-#: client/src/compose.rs:428
+#: client/src/compose.rs:430
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: client/src/compose.rs:435
+#: client/src/compose.rs:437
 msgid "Quoted text removed"
 msgstr "Đã xóa văn bản trích dẫn"
 
-#: client/src/compose.rs:496
+#: client/src/compose.rs:498
 msgid "Forwarded message removed"
 msgstr "Đã xóa thư được chuyển tiếp"
 
-#: client/src/compose.rs:786
+#: client/src/compose.rs:788
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr ""
 "Thư trả lời cho thư này sẽ được gửi đến {address}, không phải {sender}."
 
-#: client/src/compose.rs:844 client/src/compose.rs:4939
+#: client/src/compose.rs:846 client/src/compose.rs:5969
 msgid "Add at least one recipient."
 msgstr "Thêm ít nhất một người nhận."
 
-#: client/src/compose.rs:853
+#: client/src/compose.rs:855
 msgid "“{address}” is not an email address."
 msgstr "“{address}” không phải địa chỉ email."
 
-#: client/src/compose.rs:1141
+#: client/src/compose.rs:1143
 msgid "Attachment Missing?"
 msgstr "Thiếu tệp đính kèm?"
 
-#: client/src/compose.rs:1143
+#: client/src/compose.rs:1145
 msgid "The message says “{sentence}” and carries no file."
 msgstr "Thư ghi “{sentence}” nhưng không kèm tệp."
 
-#: client/src/compose.rs:1146
+#: client/src/compose.rs:1148
 msgid "Add Attachment"
 msgstr "Thêm tệp đính kèm"
 
-#: client/src/compose.rs:1147
+#: client/src/compose.rs:1149
 msgid "Send Anyway"
 msgstr "Vẫn gửi"
 
-#: client/src/compose.rs:1155
+#: client/src/compose.rs:1157
 msgid "Send Without Encryption?"
 msgstr "Gửi không mã hóa?"
 
-#: client/src/compose.rs:1157
+#: client/src/compose.rs:1159
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr "Thư này được dự định gửi có mã hóa nhưng không thể mã hóa. {reason}"
 
-#: client/src/compose.rs:1161
+#: client/src/compose.rs:1163
 msgid "Send Readable"
 msgstr "Gửi dạng đọc được"
 
-#: client/src/compose.rs:1670
+#: client/src/compose.rs:2048
 msgid "On {date}, {sender} wrote:"
 msgstr "Vào {date}, {sender} đã viết:"
 
-#: client/src/compose.rs:1676
+#: client/src/compose.rs:2054
 msgid "{sender} wrote:"
 msgstr "{sender} đã viết:"
 
-#: client/src/compose.rs:2099
+#: client/src/compose.rs:2591
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail không thể tạo thư."
 
-#: client/src/compose.rs:2123
+#: client/src/compose.rs:2615
 msgid "The list did not give one address to write to."
 msgstr "Danh sách không cung cấp một địa chỉ duy nhất để gửi thư."
 
@@ -16318,11 +16318,11 @@ msgstr "Đã chuyển “{title}” sang {date}"
 msgid "%-d %B %Y"
 msgstr "%-d/%-m/%Y"
 
-#: client/src/templates.rs:228
+#: client/src/templates.rs:244
 msgid "Template saved without its pictures"
 msgstr "Đã lưu mẫu không kèm hình ảnh"
 
-#: client/src/templates.rs:229
+#: client/src/templates.rs:245
 msgid "Template saved"
 msgstr "Đã lưu mẫu thư"
 

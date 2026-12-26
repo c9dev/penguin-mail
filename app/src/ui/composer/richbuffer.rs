@@ -14,7 +14,7 @@ use mailrs_domain::translate::gettext;
 use super::web_picture;
 use mailrs_client::compose::OutgoingAttachment;
 use mailrs_client::richtext::{
-    Align, Block, BlockKind, Font, RichBody, Span, Style, hex_color, parse_color,
+    Align, Block, BlockKind, Font, RichBody, Span, Style, TableRow, hex_color, parse_color,
 };
 
 /// A picture shown in the text: the anchor it sits in, where the picture
@@ -63,7 +63,7 @@ const SIZE: &str = "size:";
 /// The style tags, in the order the formatting bar shows them.
 pub const STYLES: [&str; 5] = ["bold", "italic", "strike", "underline", "code"];
 /// The line kinds, as tag names.
-const BLOCKS: [&str; 7] = [
+const BLOCKS: [&str; 8] = [
     "paragraph",
     "heading1",
     "heading2",
@@ -71,6 +71,7 @@ const BLOCKS: [&str; 7] = [
     "bullet",
     "numbered",
     "code-block",
+    "table-row",
 ];
 /// The deepest quote the editor indents for. A line quoted deeper still
 /// keeps its true depth, drawn at this indent.
@@ -89,6 +90,7 @@ pub fn block_tag(kind: BlockKind) -> &'static str {
         BlockKind::Bullet => "bullet",
         BlockKind::Numbered => "numbered",
         BlockKind::Code => "code-block",
+        BlockKind::TableRow => "table-row",
     }
 }
 
@@ -101,6 +103,7 @@ fn block_kind(tag: &str) -> Option<BlockKind> {
         "bullet" => BlockKind::Bullet,
         "numbered" => BlockKind::Numbered,
         "code-block" => BlockKind::Code,
+        "table-row" => BlockKind::TableRow,
         _ => return None,
     })
 }
@@ -129,6 +132,279 @@ fn align_of(name: &str) -> Option<Align> {
 
 /// The tag names alignment uses, to clear them all before one goes on.
 const ALIGNS: [&str; 3] = ["align-center", "align-right", "align-justify"];
+
+/// A table row's shape rides in a tag of this prefix. The tag has no look
+/// of its own; it only keeps the header, the column alignments and the
+/// cell lengths with the line while GTK owns the text.
+const TABLE_SHAPE: &str = "table-shape:";
+/// The prefix of the tags on the bars that really separate cells. They
+/// have no look: their only job is to keep a pipe inside a cell from
+/// reading as a new column after the writer edits the row.
+const TABLE_SEPARATOR: &str = "table-separator:";
+
+fn align_mark(align: Align) -> char {
+    match align {
+        Align::Left => 'l',
+        Align::Center => 'c',
+        Align::Right => 'r',
+        Align::Justify => 'j',
+    }
+}
+
+fn marked_align(mark: char) -> Option<Align> {
+    Some(match mark {
+        'l' => Align::Left,
+        'c' => Align::Center,
+        'r' => Align::Right,
+        'j' => Align::Justify,
+        _ => return None,
+    })
+}
+
+/// The shape tag's name for one row: header as 0 or 1, alignments as
+/// letters, and cell lengths as bytes divided by commas.
+fn table_shape_name(row: &TableRow) -> String {
+    let alignments: String = row
+        .alignments
+        .iter()
+        .map(|align| align_mark(*align))
+        .collect();
+    let lengths: Vec<String> = row.cell_lengths.iter().map(usize::to_string).collect();
+    format!(
+        "{TABLE_SHAPE}{}:{}:{}",
+        u8::from(row.header),
+        alignments,
+        lengths.join(",")
+    )
+}
+
+/// The shape a tag name holds, beside [`table_shape_name`].
+fn table_shape_of(name: &str) -> Option<TableRow> {
+    let coded = name.strip_prefix(TABLE_SHAPE)?;
+    let mut parts = coded.split(':');
+    let header = match parts.next()? {
+        "1" => true,
+        "0" => false,
+        _ => return None,
+    };
+    let alignments: Option<Vec<Align>> = parts.next()?.chars().map(marked_align).collect();
+    let cell_lengths: Option<Vec<usize>> = parts
+        .next()?
+        .split(',')
+        .filter(|part| !part.is_empty())
+        .map(str::parse)
+        .collect::<Result<_, _>>()
+        .ok();
+    if parts.next().is_some() {
+        return None;
+    }
+    Some(TableRow {
+        header,
+        alignments: alignments?,
+        cell_lengths: cell_lengths?,
+    })
+}
+
+/// The tag for a table row's shape, made the first time that shape is used.
+fn table_shape_tag(buffer: &gtk::TextBuffer, row: &TableRow) -> gtk::TextTag {
+    let name = table_shape_name(row);
+    if let Some(tag) = buffer.tag_table().lookup(&name) {
+        return tag;
+    }
+    let tag = gtk::TextTag::builder().name(&name).build();
+    buffer.tag_table().add(&tag);
+    tag
+}
+
+/// The tag for one real cell separator, made the first time it is used.
+fn table_separator_tag(buffer: &gtk::TextBuffer, index: usize) -> gtk::TextTag {
+    let name = format!("{TABLE_SEPARATOR}{index}");
+    if let Some(tag) = buffer.tag_table().lookup(&name) {
+        return tag;
+    }
+    let tag = gtk::TextTag::builder().name(&name).build();
+    buffer.tag_table().add(&tag);
+    tag
+}
+
+/// The shape tag on `line`, when it carries one.
+/// Words typed at the start of a row carry no shape yet, so the whole line
+/// is searched.
+fn table_shape_at(buffer: &gtk::TextBuffer, line: i32) -> Option<TableRow> {
+    let (start, end) = line_bounds(buffer, line)?;
+    tag_runs(&start, &end)
+        .iter()
+        .flat_map(|(_, tags)| tags)
+        .find_map(|tag| tag.name().as_deref().and_then(table_shape_of))
+}
+
+/// The byte offsets of a row's real cell separators, when its recorded
+/// lengths still land on separator characters in `flat`.
+fn table_separator_bytes(row: &TableRow, flat: &str) -> Option<Vec<usize>> {
+    if row.cell_lengths.is_empty() {
+        return None;
+    }
+    let separators = 3_usize.checked_mul(row.cell_lengths.len() - 1)?;
+    let expected = row
+        .cell_lengths
+        .iter()
+        .try_fold(separators, |total, length| total.checked_add(*length))?;
+    if expected != flat.len() {
+        return None;
+    }
+    let mut offsets = Vec::with_capacity(row.cell_lengths.len() - 1);
+    let mut at: usize = 0;
+    for length in row.cell_lengths.iter().take(row.cell_lengths.len() - 1) {
+        at += length;
+        if !flat.is_char_boundary(at) || flat.get(at..at + 3) != Some(" | ") {
+            return None;
+        }
+        offsets.push(at);
+        at += 3;
+    }
+    Some(offsets)
+}
+
+/// The character offsets of a row's real cell separators, when its shape
+/// still matches its text. GTK counts offsets in characters while the
+/// row's shape counts bytes, so the conversion happens here rather than
+/// in the row itself.
+fn table_separator_offsets(block: &Block) -> Vec<usize> {
+    if block.kind != BlockKind::TableRow {
+        return Vec::new();
+    }
+    let Some(row) = &block.table else {
+        return Vec::new();
+    };
+    // shortcut: edited picture rows fall back to visible bars until editing tracks picture positions.
+    if block.spans.iter().any(|span| span.image.is_some()) {
+        return Vec::new();
+    }
+    let flat: String = block.spans.iter().map(|span| span.text.as_str()).collect();
+    table_separator_bytes(row, &flat).map_or_else(Vec::new, |offsets| {
+        offsets
+            .iter()
+            .map(|offset| flat[..*offset].chars().count())
+            .collect()
+    })
+}
+
+/// Whether the row's recorded lengths still land on real separators in
+/// the flattened spans.
+fn table_shape_intact(row: &TableRow, spans: &[Span]) -> bool {
+    let flat: String = spans.iter().map(|span| span.text.as_str()).collect();
+    table_separator_bytes(row, &flat).is_some()
+}
+
+/// The row shape with its cell lengths measured again at the separators
+/// the writer's buffer still marks as real. Positions are byte offsets in
+/// the flattened spans.
+fn table_shape_measured(row: &TableRow, spans: &[Span], separators: &[usize]) -> TableRow {
+    if separators.is_empty() || table_shape_intact(row, spans) {
+        return row.clone();
+    }
+    let flat: String = spans.iter().map(|span| span.text.as_str()).collect();
+    let mut lengths = Vec::with_capacity(separators.len() + 1);
+    let mut at: usize = 0;
+    for separator in separators {
+        let end = separator.checked_add(3).unwrap_or(usize::MAX);
+        if *separator < at || end > flat.len() || flat.get(*separator..end) != Some(" | ") {
+            return row.clone();
+        }
+        lengths.push(separator - at);
+        at = end;
+    }
+    lengths.push(flat.len() - at);
+    TableRow {
+        cell_lengths: lengths,
+        ..row.clone()
+    }
+}
+
+/// Takes a line's table tags off, its separator marks too when `separators`.
+/// Only the tags the line itself carries come off: a long table names one
+/// shape tag per row, and walking the buffer's whole tag table once a line
+/// is what froze the window when a long quote unfolded.
+fn remove_table_tags(
+    buffer: &gtk::TextBuffer,
+    start: &gtk::TextIter,
+    end: &gtk::TextIter,
+    separators: bool,
+) {
+    let mut stale: Vec<gtk::TextTag> = Vec::new();
+    let mut at = *start;
+    loop {
+        for tag in at.tags() {
+            let wanted = tag.name().is_some_and(|name| {
+                name.starts_with(TABLE_SHAPE) || (separators && name.starts_with(TABLE_SEPARATOR))
+            });
+            if wanted && !stale.contains(&tag) {
+                stale.push(tag);
+            }
+        }
+        if at >= *end || !at.forward_char() {
+            break;
+        }
+    }
+    for tag in stale {
+        buffer.remove_tag(&tag, start, end);
+    }
+}
+
+/// Puts a row's shape tag on `line`, leaving its separator marks as they
+/// are when only the words describing a picture changed.
+pub fn retag_table_shape(buffer: &gtk::TextBuffer, line: i32, row: &TableRow) {
+    let Some((start, end)) = line_bounds(buffer, line) else {
+        return;
+    };
+    remove_table_tags(buffer, &start, &end, false);
+    let tag = table_shape_tag(buffer, row);
+    buffer.apply_tag(&tag, &start, &end);
+}
+
+/// Puts a row's shape and separator tags on `line`, replacing the ones it
+/// had, or takes them off when `row` is `None`.
+fn set_table_shape(
+    buffer: &gtk::TextBuffer,
+    line: i32,
+    row: Option<&TableRow>,
+    separators: &[usize],
+) {
+    let Some((start, end)) = line_bounds(buffer, line) else {
+        return;
+    };
+    remove_table_tags(buffer, &start, &end, true);
+    if let Some(row) = row {
+        let tag = table_shape_tag(buffer, row);
+        buffer.apply_tag(&tag, &start, &end);
+        for (index, offset) in separators.iter().enumerate() {
+            let mut from = start;
+            from.forward_chars(*offset as i32);
+            let mut to = from;
+            to.forward_chars(3);
+            if to <= end {
+                let tag = table_separator_tag(buffer, index);
+                buffer.apply_tag(&tag, &from, &to);
+            }
+        }
+    }
+}
+
+/// Puts the table tags of `block` on `line`.
+fn set_table_block(buffer: &gtk::TextBuffer, line: i32, block: &Block) {
+    let row = (block.kind == BlockKind::TableRow)
+        .then_some(block.table.as_ref())
+        .flatten();
+    set_table_shape(buffer, line, row, &table_separator_offsets(block));
+}
+
+/// Puts a block's kind, alignment, quote depth and table shape on `line`.
+pub fn set_block(buffer: &gtk::TextBuffer, line: i32, block: &Block) {
+    set_kind(buffer, line, block.kind);
+    set_align(buffer, line, block.align);
+    set_quote(buffer, line, block.quote);
+    set_table_block(buffer, line, block);
+}
 
 /// Adds every tag the rich body needs to `buffer`.
 pub fn install(buffer: &gtk::TextBuffer) {
@@ -189,6 +465,7 @@ pub fn install(buffer: &gtk::TextBuffer) {
         .scale(0.94)
         .left_margin(26)
         .build());
+    add(gtk::TextTag::builder().name("table-row").build());
     // Justification is the line's whatever the span coverage is: the tag
     // touching any character of the line turns the whole line.
     for (name, justification) in [
@@ -447,6 +724,8 @@ fn is_body_tag(tag: &gtk::TextTag) -> bool {
             || name.starts_with(HIGHLIGHT)
             || name.starts_with(FONT)
             || name.starts_with(SIZE)
+            || name.starts_with(TABLE_SHAPE)
+            || name.starts_with(TABLE_SEPARATOR)
     })
 }
 
@@ -627,14 +906,15 @@ pub fn set_quote(buffer: &gtk::TextBuffer, line: i32, depth: u8) {
         return;
     };
     let new = quote_tag(buffer, depth);
-    let mut tags = Vec::new();
-    buffer.tag_table().foreach(|tag| {
+    // The line's own tags, not the whole table: a long quoted table has a
+    // shape tag for each row.
+    for tag in tag_runs(&start, &end)
+        .into_iter()
+        .flat_map(|(_, tags)| tags)
+    {
         if tag.name().is_some_and(|name| quote_depth(&name).is_some()) {
-            tags.push(tag.clone());
+            buffer.remove_tag(&tag, &start, &end);
         }
-    });
-    for tag in tags {
-        buffer.remove_tag(&tag, &start, &end);
     }
     if let Some(tag) = new {
         buffer.apply_tag(&tag, &start, &end);
@@ -738,6 +1018,7 @@ pub fn set_kind(buffer: &gtk::TextBuffer, line: i32, kind: BlockKind) {
             buffer.remove_tag_by_name(tag, &start, &end);
         }
     }
+    set_table_shape(buffer, line, None, &[]);
     if let Some(marker) = marker_text(kind, 1) {
         let mut at = buffer
             .iter_at_line(line)
@@ -905,6 +1186,8 @@ pub fn read_line(buffer: &gtk::TextBuffer, anchors: &Anchors, line: i32) -> Opti
     let (start, end) = line_bounds(buffer, line)?;
     let kind = kind_at(buffer, line);
     let mut spans: Vec<Span> = Vec::new();
+    let mut separators = Vec::new();
+    let mut canonical_bytes = 0;
     let mut iter = start;
     while iter < end {
         let mut next = iter;
@@ -919,6 +1202,14 @@ pub fn read_line(buffer: &gtk::TextBuffer, anchors: &Anchors, line: i32) -> Opti
             iter = next;
             continue;
         }
+        if kind == BlockKind::TableRow
+            && iter.tags().iter().any(|tag| {
+                tag.name()
+                    .is_some_and(|name| name.starts_with(TABLE_SEPARATOR))
+            })
+        {
+            separators.push(canonical_bytes);
+        }
         let (style, link) = style_at(&iter);
         // The slice keeps a placeholder where a picture sits, which
         // the plain text leaves out.
@@ -928,23 +1219,33 @@ pub fn read_line(buffer: &gtk::TextBuffer, anchors: &Anchors, line: i32) -> Opti
             if character != '\u{fffc}' {
                 continue;
             }
+            canonical_bytes += text[from..index].len();
             push_text(&mut spans, &text[from..index], style, &link);
             from = index + character.len_utf8();
             let placed = buffer.iter_at_offset(iter.offset() + at as i32);
             if let Some(anchor) = placed.child_anchor()
                 && let Some(picture) = anchors.iter().find(|p| p.anchor == anchor)
             {
-                spans.push(picture.span());
+                let span = picture.span();
+                canonical_bytes += span.text.len();
+                spans.push(span);
             }
         }
+        canonical_bytes += text[from..].len();
         push_text(&mut spans, &text[from..], style, &link);
         iter = next;
     }
+    let table = if kind == BlockKind::TableRow {
+        table_shape_at(buffer, line).map(|row| table_shape_measured(&row, &spans, &separators))
+    } else {
+        None
+    };
     Some(Block {
         kind,
         quote: quote_at(buffer, line),
         align: align_at(buffer, line),
         spans,
+        table,
     })
 }
 
@@ -1049,7 +1350,9 @@ pub fn write(
         {
             buffer.apply_tag_by_name(tag, &start, &end);
         }
-        set_quote(buffer, buffer.line_count() - 1, block.quote);
+        let line = buffer.line_count() - 1;
+        set_quote(buffer, line, block.quote);
+        set_table_block(buffer, line, block);
     }
     // The break ending each line is the separator of the block that
     // follows, written only on the next pass of the loop: the alignment
@@ -1059,6 +1362,8 @@ pub fn write(
     }
     buffer.place_cursor(&buffer.start_iter());
 }
+
+type InsertedLine = (i32, BlockKind, u8, Option<TableRow>, Vec<usize>);
 
 /// Puts `body` in at the cursor, styled, and leaves the cursor after it.
 ///
@@ -1071,7 +1376,7 @@ pub fn insert(buffer: &gtk::TextBuffer, body: &RichBody) {
     let mut at = buffer.iter_at_mark(&buffer.get_insert());
     let empty = is_empty_line(buffer, at.line());
     let here = kind_at(buffer, at.line());
-    let mut lines: Vec<(i32, BlockKind, u8)> = Vec::new();
+    let mut lines: Vec<InsertedLine> = Vec::new();
     for (index, block) in body.blocks.iter().enumerate() {
         if index > 0 {
             buffer.insert(&mut at, "\n");
@@ -1081,7 +1386,12 @@ pub fn insert(buffer: &gtk::TextBuffer, body: &RichBody) {
         } else {
             block.kind
         };
-        lines.push((at.line(), kind, block.quote));
+        let (row, separators) = if kind == BlockKind::TableRow {
+            (block.table.clone(), table_separator_offsets(block))
+        } else {
+            (None, Vec::new())
+        };
+        lines.push((at.line(), kind, block.quote, row, separators));
         insert_spans(buffer, &mut at, &block.spans, kind);
     }
     // The mark holds the end while the markers go in and move it along.
@@ -1091,9 +1401,10 @@ pub fn insert(buffer: &gtk::TextBuffer, body: &RichBody) {
         lines.last().map_or(0, |l| l.0),
     );
     let skip = if empty { 0 } else { 1 };
-    for (line, kind, depth) in lines.into_iter().skip(skip) {
+    for (line, kind, depth, row, separators) in lines.into_iter().skip(skip) {
         set_kind(buffer, line, kind);
         set_quote(buffer, line, depth);
+        set_table_shape(buffer, line, row.as_ref(), &separators);
     }
     renumber(buffer, first, last);
     buffer.place_cursor(&buffer.iter_at_mark(&end));
@@ -1163,9 +1474,7 @@ pub fn rewrite(
     }
     let last = first + body.blocks.len().max(1) as i32 - 1;
     for (index, block) in body.blocks.iter().enumerate() {
-        set_kind(buffer, first + index as i32, block.kind);
-        set_align(buffer, first + index as i32, block.align);
-        set_quote(buffer, first + index as i32, block.quote);
+        set_block(buffer, first + index as i32, block);
     }
     renumber(buffer, first, last);
     buffer.place_cursor(&buffer.iter_at_mark(&end));
@@ -1511,6 +1820,7 @@ mod tests {
                 .expect("another GTK task finishes during the frame check");
         });
         a_body_reads_back_the_same();
+        a_table_row_reads_back_as_a_table();
         alignment_reads_back_and_follows_the_newline();
         list_markers_stay_out_of_the_text();
         a_line_changes_kind_and_the_numbers_follow();
@@ -1725,6 +2035,79 @@ mod tests {
             "{}",
             read_back.to_html()
         );
+    }
+
+    fn a_table_row_reads_back_as_a_table() {
+        let (view, text_buffer, mut anchors) = buffer();
+        let wanted =
+            RichBody::from_markdown("| 🎉 Day | Dish |\n| --- | ---: |\n| Mon | a \\| b |");
+        write(&view, &wanted, &[], &mut anchors);
+        let visible = text_buffer.text(&text_buffer.start_iter(), &text_buffer.end_iter(), false);
+        assert!(visible.contains("🎉 Day | Dish"), "{visible}");
+        let read_back = read(&text_buffer, &anchors);
+        assert_eq!(read_back.to_html(), wanted.to_html());
+        assert_eq!(read_back.to_markdown(), wanted.to_markdown());
+
+        let mut end = text_buffer.iter_at_line(1).expect("the table's body row");
+        end.forward_to_line_end();
+        text_buffer.insert(&mut end, " rice");
+        let edited = read(&text_buffer, &anchors);
+        let html = edited.to_html();
+        assert!(html.contains("<table"), "{html}");
+        assert!(html.contains("a | b rice</td>"), "{html}");
+        assert!(
+            edited.to_markdown().contains("a \\| b rice"),
+            "{}",
+            edited.to_markdown()
+        );
+
+        // Words typed before the first cell keep the header and the columns.
+        let (view, typed_buffer, mut anchors) = buffer();
+        write(&view, &wanted, &[], &mut anchors);
+        for line in 0..2 {
+            let mut start = typed_buffer.iter_at_line(line).expect("a row");
+            typed_buffer.insert(&mut start, "X");
+            // As the editor does: the new words get the line's kind only.
+            let from = typed_buffer.iter_at_line(line).expect("a row");
+            typed_buffer.apply_tag_by_name(block_tag(BlockKind::TableRow), &from, &start);
+        }
+        assert_eq!(
+            read(&typed_buffer, &anchors).to_html(),
+            RichBody::from_markdown("| X🎉 Day | Dish |\n| --- | ---: |\n| XMon | a \\| b |")
+                .to_html()
+        );
+
+        let (_view, insert_buffer, anchors) = buffer();
+        insert(&insert_buffer, &wanted);
+        assert_eq!(read(&insert_buffer, &anchors).to_html(), wanted.to_html());
+
+        let (view, rewrite_buffer, mut anchors) = buffer();
+        write(
+            &view,
+            &RichBody::from_markdown("replace me"),
+            &[],
+            &mut anchors,
+        );
+        rewrite(
+            &rewrite_buffer,
+            &rewrite_buffer.start_iter(),
+            &rewrite_buffer.end_iter(),
+            &wanted,
+        );
+        assert_eq!(read(&rewrite_buffer, &anchors).to_html(), wanted.to_html());
+
+        let (view, empty_buffer, mut anchors) = buffer();
+        let empty =
+            RichBody::from_markdown("| A |  | a \\| b |\n| --- | --- | --- |\n| x |  | y |");
+        write(&view, &empty, &[], &mut anchors);
+        let mut end = empty_buffer
+            .iter_at_line(0)
+            .expect("the row with an empty cell");
+        end.forward_to_line_end();
+        empty_buffer.insert(&mut end, " end");
+        let html = read(&empty_buffer, &anchors).to_html();
+        assert_eq!(html.matches("<th").count(), 3, "{html}");
+        assert!(html.contains("a | b end</th>"), "{html}");
     }
 
     fn alignment_reads_back_and_follows_the_newline() {

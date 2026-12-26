@@ -11,7 +11,7 @@
 
 use std::ops::Range;
 
-use crate::richtext::{Block, BlockKind, RichBody, Style, span_to_markdown};
+use crate::richtext::{Block, BlockKind, RichBody, Span, Style, span_to_markdown};
 
 /// Whether `text` was written as Markdown.
 ///
@@ -82,10 +82,11 @@ fn is_list_line(line: &str) -> bool {
 /// outer bars and the colons that align a column.
 fn is_table_rule(line: &str) -> bool {
     let line = line.trim();
+    let enclosed = line.starts_with('|') && line.ends_with('|');
     let line = line.strip_prefix('|').unwrap_or(line);
     let line = line.strip_suffix('|').unwrap_or(line);
     let cells: Vec<&str> = line.split('|').map(str::trim).collect();
-    cells.len() >= 2
+    (cells.len() >= 2 || enclosed)
         && cells.iter().all(|cell| {
             let dashes = cell.trim_start_matches(':').trim_end_matches(':');
             dashes.len() >= 3 && dashes.chars().all(|c| c == '-')
@@ -199,15 +200,24 @@ pub fn every_conversion(body: &RichBody) -> Vec<Conversion> {
 /// picture, because only a file attached to the message can show one.
 pub fn styled(markdown: &str) -> RichBody {
     let mut body = RichBody::from_markdown(markdown);
-    for span in body.blocks.iter_mut().flat_map(|b| b.spans.iter_mut()) {
-        if let Some(source) = span.image.take() {
-            if span.text.trim().is_empty() {
-                span.text = source.clone();
-            }
-            span.link = Some(source);
+    for block in &mut body.blocks {
+        if block.kind == BlockKind::TableRow {
+            block.map_table_cells(|cell| cell.iter_mut().for_each(picture_as_link));
+        } else {
+            block.spans.iter_mut().for_each(picture_as_link);
         }
     }
     body
+}
+
+/// Turns a picture span into a link to its source, in place.
+fn picture_as_link(span: &mut Span) {
+    if let Some(source) = span.image.take() {
+        if span.text.trim().is_empty() {
+            span.text = source.clone();
+        }
+        span.link = Some(source);
+    }
 }
 
 /// How many of `blocks` the writer wrote: the lines above the signature's
@@ -387,6 +397,35 @@ mod tests {
             2,
             "{kinds:?}"
         );
+    }
+
+    #[test]
+    fn typed_table_marks_become_table_rows() {
+        let body = lines(&["| Day | Dish |", "| --- | ---: |", "| Mon | Soup |"]);
+        let found = conversions(&body);
+        assert_eq!(found.len(), 1, "{found:?}");
+        let kinds: Vec<BlockKind> = found[0].body.blocks.iter().map(|b| b.kind).collect();
+        assert_eq!(kinds, [BlockKind::TableRow, BlockKind::TableRow]);
+        let html = found[0].body.to_html();
+        assert!(html.contains("<table"), "{html}");
+        assert!(html.contains("text-align:right"), "{html}");
+    }
+
+    #[test]
+    fn typed_single_column_table_marks_become_table_rows() {
+        let body = lines(&["| Day |", "| --- |", "| Mon |"]);
+        let found = conversions(&body);
+        assert_eq!(found.len(), 1, "{found:?}");
+        let kinds: Vec<BlockKind> = found[0].body.blocks.iter().map(|b| b.kind).collect();
+        assert_eq!(kinds, [BlockKind::TableRow, BlockKind::TableRow]);
+    }
+
+    #[test]
+    fn a_picture_link_inside_a_table_keeps_the_rows_shape() {
+        let body = styled("| Day | Note |\n| --- | --- |\n| ![](cid:x) | a \\| b |");
+        let html = body.to_html();
+        assert!(html.contains("a | b</td>"), "{html}");
+        assert!(!html.contains("<td>b</td>"), "{html}");
     }
 
     #[test]

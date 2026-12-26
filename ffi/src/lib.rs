@@ -94,8 +94,8 @@ pub use auto_reply::{
 };
 pub use autosave::{AutosaveState, CloseQuestionData};
 pub use body::{
-    BodyAlign, BodyFont, BodyKind, BodyLine, BodySpan, ColorPick, FontPick, InlinePictureData,
-    QuotedPartData, SizePick, TextPicks, body_html, body_lines, text_picks,
+    BodyAlign, BodyFont, BodyKind, BodyLine, BodySpan, BodyTable, ColorPick, FontPick,
+    InlinePictureData, QuotedPartData, SizePick, TextPicks, body_html, body_lines, text_picks,
 };
 #[cfg(feature = "fake")]
 pub use calendar::CalendarHold;

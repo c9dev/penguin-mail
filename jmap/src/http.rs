@@ -61,6 +61,25 @@ impl Default for PushLimits {
 /// The account polls meanwhile, and the next stream is probed again.
 const PUSH_PAUSE: Duration = Duration::from_secs(30 * 60);
 
+/// How long a connection with a call waiting may stay silent before it is
+/// pinged, and how long the ping may take before the connection is
+/// dropped. Both together stay under `STALL_LIMIT`, or a dead connection
+/// would pass for a server that holds calls behind the push stream.
+pub(crate) const KEEP_ALIVE: Duration = Duration::from_secs(8);
+
+/// Larger bodies than this go out on a connection of their own, without
+/// pings. On a slow uplink a ping waits behind the body's bytes, and its late
+/// answer would end an upload that is getting through.
+const LARGE_BODY: usize = 256 * 1024;
+
+fn without_pings() -> reqwest::ClientBuilder {
+    reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .referer(false)
+        .user_agent(concat!("Penguin Mail/", env!("CARGO_PKG_VERSION")))
+        .connect_timeout(Duration::from_secs(20))
+}
+
 /// How many same-host redirects the session fetch follows.
 const MOST_REDIRECTS: usize = 5;
 
@@ -169,11 +188,14 @@ impl JmapClient {
         if !usable || url.host().is_none() {
             return Err(JmapError::BadUrl(session_url.to_string()));
         }
-        let http = reqwest::Client::builder()
-            .redirect(reqwest::redirect::Policy::none())
-            .referer(false)
-            .user_agent(concat!("Penguin Mail/", env!("CARGO_PKG_VERSION")))
-            .connect_timeout(Duration::from_secs(20))
+        let http = without_pings()
+            // Calls share one HTTP/2 connection, and after a suspend the
+            // server or a router has often forgotten it without a word.
+            // A ping while a call waits finds that out and closes it, so
+            // the next call opens a new one instead of timing out on the
+            // dead one until the kernel gives up on it.
+            .http2_keep_alive_interval(KEEP_ALIVE)
+            .http2_keep_alive_timeout(KEEP_ALIVE)
             .build()
             .map_err(network)?;
         Ok(JmapClient {
@@ -364,6 +386,14 @@ impl JmapClient {
         &self.inner.http
     }
 
+    /// The client for a call that sends `bytes`; see `LARGE_BODY`.
+    pub(crate) fn client_to_send(&self, bytes: usize) -> Result<reqwest::Client, JmapError> {
+        if bytes <= LARGE_BODY {
+            return Ok(self.inner.http.clone());
+        }
+        without_pings().build().map_err(network)
+    }
+
     /// Whether a 401 is worth one more try with a refreshed token.
     pub(crate) fn refreshes(&self) -> bool {
         self.inner.auth.kind() == AuthKind::OAuth
@@ -474,8 +504,12 @@ impl JmapClient {
     /// stream's probe has not passed yet. The wait goes on: the call may
     /// be a write, and giving up on it could let it run later unseen. Only
     /// the head is timed, so a slow body is never taken for a stall.
-    async fn sent(&self, request: reqwest::Request) -> Result<reqwest::Response, JmapError> {
-        let answer = self.inner.http.execute(request);
+    async fn sent(
+        &self,
+        http: &reqwest::Client,
+        request: reqwest::Request,
+    ) -> Result<reqwest::Response, JmapError> {
+        let answer = http.execute(request);
         tokio::pin!(answer);
         if self.inner.streaming.load(Ordering::SeqCst) && !self.push_off() {
             tokio::select! {
@@ -529,9 +563,8 @@ impl JmapClient {
         }
         let url = self.endpoint(&session.api_url)?;
         let _permit = self.permit().await;
-        let request = self
-            .inner
-            .http
+        let http = self.client_to_send(body.len())?;
+        let request = http
             .post(url)
             .header(CONTENT_TYPE, "application/json")
             .timeout(CALL_TIMEOUT)
@@ -545,10 +578,11 @@ impl JmapClient {
                 let copy = request
                     .try_clone()
                     .ok_or_else(|| JmapError::Network("the request cannot be sent again".into()));
+                let http = &http;
                 async move {
                     let mut copy = copy?;
                     copy.headers_mut().insert(AUTHORIZATION, header);
-                    self.sent(copy).await
+                    self.sent(http, copy).await
                 }
             })
             .await?;

@@ -254,6 +254,9 @@ impl MicrosoftClient {
     pub fn new(client_id: impl Into<String>) -> MicrosoftClient {
         let http = reqwest::Client::builder()
             .timeout(Duration::from_secs(30))
+            // As in `Graph`: a token refresh finds a dead connection too.
+            .http2_keep_alive_interval(Duration::from_secs(15))
+            .http2_keep_alive_timeout(Duration::from_secs(15))
             .build()
             .expect("the TLS backend initializes");
         MicrosoftClient {

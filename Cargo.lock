@@ -2750,6 +2750,7 @@ version = "1.1.4"
 dependencies = [
  "futures",
  "hickory-resolver",
+ "libc",
  "psl",
  "reqwest",
  "roxmltree",

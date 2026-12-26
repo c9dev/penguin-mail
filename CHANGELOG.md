@@ -8,6 +8,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 ### New
 
 - Penguin Mail Preview is a new Mac app for macOS 26 and later, made for the Mac with its own windows, menus and toolbar. Install it beside Penguin Mail: it uses the same accounts, mail and settings. To go back, update Penguin Mail to the same version or a newer one first.
+- Markdown tables go out as real HTML tables, and a data table in received mail, one with a header row or a visible border, keeps its rows when you reply to it. Tables that arrange a signature or a page keep their arrangement instead.
 
 ### Improved
 
@@ -45,12 +46,16 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - A Send Later message whose draft could not be opened still goes out at its hour.
 - Edit Draft brings the open message forward after it was saved, instead of opening a second window on the same draft.
 - Quitting waits for a message that is on its way, also when you log out during its Undo time, and a message that cannot be sent then is kept in Drafts.
+- On a Mac, looking up an account's servers and sender logos follows the system's DNS settings, such as encrypted DNS or the servers a VPN adds.
 - The demo keeps the AI keys you type into it to itself. Saving or clearing one there changed your own.
 - Removing an account says so when its saved sign-in could not be deleted. It said the account was not removed. A JMAP server is told to end the sign-in then too.
 - A file attached under a hidden name, such as `.profile`, is saved as `_.profile`, so you see it in the folder and no program picks it up by itself.
 - The text a mail link on a web page puts in a new message is plain text. It could format the message, or load a picture from the web.
 - Leaving a mailing list with one click sends nothing to a device on your own network, whatever address the sender gives.
 - Remote images in a message that arrived encrypted wait until you press Load Images, also when images always load for other mail.
+- A Fastmail or other JMAP account no longer stops syncing after the computer wakes from sleep, which left its messages on “Loading…”.
+- Mail syncs again soon after the computer wakes from sleep, instead of staying stuck on a connection the server dropped.
+- On a slow connection, a file you put in Google Drive is no longer given up after 30 seconds.
 
 ## 1.1.4 (2026-12-24)
 

@@ -8,7 +8,7 @@
 //! so the first placeholder after the rewrite is the first picture before
 //! it, and the buffer keeps each picture in the anchor it already had.
 
-use crate::richtext::{RichBody, Span};
+use crate::richtext::{BlockKind, RichBody, Span};
 use crate::stray_markdown::Conversion;
 
 /// What stands in for a picture while its lines are rewritten.
@@ -70,29 +70,38 @@ pub fn restore(body: &mut RichBody, pictures: &[Span]) {
         if !block.spans.iter().any(|s| s.text.contains(HELD)) {
             continue;
         }
-        let mut spans = Vec::with_capacity(block.spans.len() + 2);
-        for span in block.spans.drain(..) {
-            if span.image.is_some() || !span.text.contains(HELD) {
-                spans.push(span);
-                continue;
+        if block.kind == BlockKind::TableRow {
+            block.map_table_cells(|cell| restore_spans(cell, &mut pictures));
+        } else {
+            restore_spans(&mut block.spans, &mut pictures);
+        }
+    }
+}
+
+/// Puts `pictures` back in `spans`, one at each placeholder, in order.
+fn restore_spans(spans: &mut Vec<Span>, pictures: &mut std::slice::Iter<'_, Span>) {
+    let mut restored = Vec::with_capacity(spans.len() + 2);
+    for span in spans.drain(..) {
+        if span.image.is_some() || !span.text.contains(HELD) {
+            restored.push(span);
+            continue;
+        }
+        let mut pieces = span.text.split(HELD).peekable();
+        while let Some(piece) = pieces.next() {
+            if !piece.is_empty() {
+                restored.push(Span {
+                    text: piece.to_string(),
+                    ..span.clone()
+                });
             }
-            let mut pieces = span.text.split(HELD).peekable();
-            while let Some(piece) = pieces.next() {
-                if !piece.is_empty() {
-                    spans.push(Span {
-                        text: piece.to_string(),
-                        ..span.clone()
-                    });
-                }
-                if pieces.peek().is_some()
-                    && let Some(picture) = pictures.next()
-                {
-                    spans.push(picture.clone());
-                }
+            if pieces.peek().is_some()
+                && let Some(picture) = pictures.next()
+            {
+                restored.push(picture.clone());
             }
         }
-        block.spans = spans;
     }
+    *spans = restored;
 }
 
 /// The runs of `lines` that `convert` finds, each with its styled lines.
@@ -169,6 +178,29 @@ mod tests {
         let mut formatted = RichBody::from_markdown(&typed.join("\n"));
         restore(&mut formatted, &held);
         assert_eq!(formatted, wanted, "{}", formatted.to_markdown());
+    }
+
+    #[test]
+    fn a_picture_in_a_table_cell_keeps_the_rows_shape() {
+        let line = |spans: Vec<Span>| Block::new(BlockKind::Paragraph, spans);
+        let mut lines = RichBody {
+            blocks: vec![
+                line(vec![Span::plain("| Day | Note |")]),
+                line(vec![Span::plain("| --- | --- |")]),
+                line(vec![
+                    Span::plain("| "),
+                    picture("a"),
+                    Span::plain(" | a \\| b |"),
+                ]),
+            ],
+        };
+        let held = hold(&mut lines);
+        let typed: Vec<String> = lines.blocks.iter().map(Block::text).collect();
+        let mut formatted = RichBody::from_markdown(&typed.join("\n"));
+        restore(&mut formatted, &held);
+        let html = formatted.to_html();
+        assert!(html.contains("a | b</td>"), "{html}");
+        assert!(!html.contains("<td>b</td>"), "{html}");
     }
 
     #[test]

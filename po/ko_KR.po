@@ -10033,73 +10033,73 @@ msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "첨부 파일 {count}개"
 
-#: client/src/compose.rs:428
+#: client/src/compose.rs:430
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: client/src/compose.rs:435
+#: client/src/compose.rs:437
 msgid "Quoted text removed"
 msgstr "인용문 제거됨"
 
-#: client/src/compose.rs:496
+#: client/src/compose.rs:498
 msgid "Forwarded message removed"
 msgstr "전달 메시지 제거됨"
 
-#: client/src/compose.rs:786
+#: client/src/compose.rs:788
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr ""
 "이 메시지에 대한 답장은 {sender}이(가) 아닌 {address}(으)로 전송됩니다."
 
-#: client/src/compose.rs:844 client/src/compose.rs:4939
+#: client/src/compose.rs:846 client/src/compose.rs:5969
 msgid "Add at least one recipient."
 msgstr "받는 사람을 한 명 이상 추가하세요."
 
-#: client/src/compose.rs:853
+#: client/src/compose.rs:855
 msgid "“{address}” is not an email address."
 msgstr "\"{address}\"는 이메일 주소가 아닙니다."
 
-#: client/src/compose.rs:1141
+#: client/src/compose.rs:1143
 msgid "Attachment Missing?"
 msgstr "첨부 파일이 빠졌나요?"
 
-#: client/src/compose.rs:1143
+#: client/src/compose.rs:1145
 msgid "The message says “{sentence}” and carries no file."
 msgstr "메시지에 \"{sentence}\" 문구가 있지만 첨부 파일이 없습니다."
 
-#: client/src/compose.rs:1146
+#: client/src/compose.rs:1148
 msgid "Add Attachment"
 msgstr "첨부 파일 추가"
 
-#: client/src/compose.rs:1147
+#: client/src/compose.rs:1149
 msgid "Send Anyway"
 msgstr "그대로 보내기"
 
-#: client/src/compose.rs:1155
+#: client/src/compose.rs:1157
 msgid "Send Without Encryption?"
 msgstr "암호화 없이 보낼까요?"
 
-#: client/src/compose.rs:1157
+#: client/src/compose.rs:1159
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "이 메시지는 암호화하여 보내도록 설정했으나 암호화할 수 없습니다. {reason}"
 
-#: client/src/compose.rs:1161
+#: client/src/compose.rs:1163
 msgid "Send Readable"
 msgstr "암호화 없이 보내기"
 
-#: client/src/compose.rs:1670
+#: client/src/compose.rs:2048
 msgid "On {date}, {sender} wrote:"
 msgstr "{date}에 {sender}님이 작성:"
 
-#: client/src/compose.rs:1676
+#: client/src/compose.rs:2054
 msgid "{sender} wrote:"
 msgstr "{sender}님이 작성:"
 
-#: client/src/compose.rs:2099
+#: client/src/compose.rs:2591
 msgid "Penguin Mail could not put the message together."
 msgstr "메시지를 구성할 수 없습니다."
 
-#: client/src/compose.rs:2123
+#: client/src/compose.rs:2615
 msgid "The list did not give one address to write to."
 msgstr "메일링 리스트에서 보낼 주소를 제공하지 않았습니다."
 
@@ -16278,11 +16278,11 @@ msgstr "“{title}”을(를) {date}(으)로 옮겼습니다"
 msgid "%-d %B %Y"
 msgstr "%Y년 %-m월 %-d일"
 
-#: client/src/templates.rs:228
+#: client/src/templates.rs:244
 msgid "Template saved without its pictures"
 msgstr "그림 없이 템플릿을 저장했습니다"
 
-#: client/src/templates.rs:229
+#: client/src/templates.rs:245
 msgid "Template saved"
 msgstr "템플릿 저장됨"
 

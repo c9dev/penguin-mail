@@ -1539,9 +1539,7 @@ impl Editor {
             ComposeFormat::Rich => {
                 for (index, block) in rich.blocks.iter().enumerate() {
                     let at = line + self.history_gap.get() + index as i32;
-                    richbuffer::set_kind(buffer, at, block.kind);
-                    richbuffer::set_align(buffer, at, block.align);
-                    richbuffer::set_quote(buffer, at, block.quote);
+                    richbuffer::set_block(buffer, at, block);
                 }
             }
             ComposeFormat::Markdown => {
@@ -1635,6 +1633,32 @@ impl Editor {
     /// Gives the picture in `anchor` `alt` as the words that describe it.
     pub fn describe_picture(&self, anchor: &gtk::TextChildAnchor, alt: &str) {
         let alt = alt.trim();
+        let buffer = &self.buffer;
+        let line = buffer.iter_at_child_anchor(anchor).line();
+        let shape = {
+            let anchors = self.anchors.borrow();
+            richbuffer::read_line(buffer, &anchors, line).and_then(|mut block| {
+                if block.kind != BlockKind::TableRow {
+                    return None;
+                }
+                let target = picture_index_in_line(buffer, anchor, line)?;
+                let mut seen = 0;
+                let mut found = false;
+                block.map_table_cells(|cell| {
+                    for span in cell {
+                        if span.image.is_none() {
+                            continue;
+                        }
+                        if seen == target {
+                            span.text = alt.to_string();
+                            found = true;
+                        }
+                        seen += 1;
+                    }
+                });
+                found.then_some(block)
+            })
+        };
         if let Some(placed) = self
             .anchors
             .borrow_mut()
@@ -1647,6 +1671,9 @@ impl Editor {
             if let Ok(picture) = widget.downcast::<gtk::Picture>() {
                 richbuffer::describe(&picture, alt);
             }
+        }
+        if let Some(row) = shape.as_ref().and_then(|block| block.table.as_ref()) {
+            richbuffer::retag_table_shape(buffer, line, row);
         }
     }
 
@@ -2064,6 +2091,29 @@ fn line_end(buffer: &gtk::TextBuffer, line: i32) -> gtk::TextIter {
     end
 }
 
+/// Which picture `anchor` is on `line`, counting from the start of the line.
+fn picture_index_in_line(
+    buffer: &gtk::TextBuffer,
+    anchor: &gtk::TextChildAnchor,
+    line: i32,
+) -> Option<usize> {
+    let mut at = buffer.iter_at_line(line)?;
+    let end = line_end(buffer, line);
+    let mut index = 0;
+    while at < end {
+        if let Some(child) = at.child_anchor() {
+            if child == *anchor {
+                return Some(index);
+            }
+            index += 1;
+        }
+        if !at.forward_char() {
+            break;
+        }
+    }
+    None
+}
+
 /// Whether every character of the selection carries `tag`.
 fn whole_selection_has(buffer: &gtk::TextBuffer, tag: &str) -> bool {
     let Some((start, end)) = buffer.selection_bounds() else {
@@ -2258,6 +2308,8 @@ pub(super) mod checks {
         the_body_is_read_once_for_a_draft();
         an_unfolded_quote_lands_where_the_folded_one_would_go();
         typed_markdown_formats_in_place_as_one_undo_step();
+        typed_table_marks_format_as_a_table();
+        enter_after_a_table_starts_a_paragraph();
         format_keeps_styled_words_and_the_quote();
         pasted_markdown_arrives_styled_and_goes_back_to_plain();
         a_markdown_draft_opens_styled();
@@ -2266,13 +2318,16 @@ pub(super) mod checks {
         undo_brings_deleted_words_back_with_their_styles();
         format_markdown_keeps_pictures_through_undo_and_redo();
         format_keeps_a_picture_in_the_lines_it_rewrites();
+        format_keeps_a_table_rows_shape_with_a_picture();
         format_markdown_keeps_the_styles_the_words_had();
         undo_takes_out_a_picture_just_inserted_and_redo_puts_it_back();
         undo_brings_a_deleted_picture_back();
         backspace_over_a_picture_comes_back_on_undo();
         a_picture_keeps_the_words_that_describe_it();
+        describing_a_table_picture_keeps_the_rows_shape();
         quotes_keep_their_depth_through_every_edit();
         redo_gives_an_unfolded_quote_its_depths_back();
+        redo_gives_an_unfolded_table_its_shape_back();
         the_quote_button_goes_one_level_at_a_time();
         alignment_follows_the_lines_the_cursor_touches();
         paint_colors_the_selection_and_what_is_typed();
@@ -2862,6 +2917,21 @@ three",
         assert_eq!(depths(&editor), unfolded);
     }
 
+    fn redo_gives_an_unfolded_table_its_shape_back() {
+        let quoted =
+            "On Monday, Ann wrote:\n> | Day | Dish |\n> | --- | ---: |\n> | Mon | a \\| b |";
+        let history = Unfolding {
+            markdown: quoted.into(),
+            rich: RichBody::from_markdown(quoted),
+        };
+        let (_view, editor) = opened("Thanks.");
+        editor.append_history(&history);
+        let unfolded = editor.rich();
+        editor.buffer.undo();
+        editor.buffer.redo();
+        assert_eq!(editor.rich(), unfolded);
+    }
+
     fn the_quote_button_goes_one_level_at_a_time() {
         let (_view, editor) = opened("a\nb\nc");
         for (line, depth) in [(0, 2), (1, 1)] {
@@ -3086,6 +3156,37 @@ three",
         assert_eq!(editor.source(), "![Beach at dusk](cid:dot@mailrs)");
     }
 
+    /// New words for a picture in a table cell change the cell's length,
+    /// not the number of columns the row has.
+    fn describing_a_table_picture_keeps_the_rows_shape() {
+        let view = gtk::TextView::new();
+        let editor = Editor::new(&view, ComposeFormat::Rich);
+        let attachment = OutgoingAttachment {
+            filename: "map.png".into(),
+            mime_type: "image/png".into(),
+            data: png().into(),
+            content_id: Some("map@mailrs".into()),
+        };
+        let body = RichBody::from_html(
+            "<table><tr><th>Day</th><th>Note</th></tr><tr><td><img src=\"cid:map@mailrs\" alt=\"dot\"><img src=\"cid:map@mailrs\" alt=\"dot\"></td><td>a | b</td></tr></table>",
+        );
+        editor.fill("", Some(&body), &[attachment]);
+        editor.describe_picture(&anchor(&editor, 1), "A much longer description");
+        let rich = editor.rich();
+        let alts: Vec<&str> = rich
+            .blocks
+            .iter()
+            .flat_map(|block| block.spans.iter())
+            .filter(|span| span.image.is_some())
+            .map(|span| span.text.as_str())
+            .collect();
+        assert_eq!(alts, ["dot", "A much longer description"]);
+        let html = rich.to_html();
+        assert!(html.contains("alt=\"A much longer description\""), "{html}");
+        assert!(html.contains("a | b</td>"), "{html}");
+        assert!(!html.contains("<td>b</td>"), "{html}");
+    }
+
     /// A small picture as a PNG file holds it.
     fn png() -> Vec<u8> {
         let texture = gtk::gdk::MemoryTexture::new(
@@ -3180,6 +3281,30 @@ three",
         editor.buffer.undo();
         assert_eq!(editor.rich(), before, "{}", editor.markdown());
         assert_eq!(shown(&editor), pictures);
+        editor.buffer.redo();
+        assert_eq!(editor.rich(), formatted, "{}", editor.markdown());
+        assert_eq!(shown(&editor), pictures);
+    }
+
+    /// Format keeps the cells of a typed table apart when a picture in one
+    /// changes size while the Markdown around it is rewritten.
+    fn format_keeps_a_table_rows_shape_with_a_picture() {
+        let (_view, editor) = opened("");
+        editor
+            .buffer
+            .insert_at_cursor("| Day | Note |\n| --- | --- |\n| ");
+        editor.insert_image("dot@mailrs", "image", &png());
+        editor.buffer.insert_at_cursor(" | a \\| b |");
+        let before = editor.rich();
+        let pictures = shown(&editor);
+        assert!(editor.format_stray_markdown());
+        let formatted = editor.rich();
+        let html = formatted.to_html();
+        assert!(html.contains("a | b</td>"), "{html}");
+        assert!(!html.contains("<td>b</td>"), "{html}");
+        assert_eq!(shown(&editor), pictures);
+        editor.buffer.undo();
+        assert_eq!(editor.rich(), before, "{}", editor.markdown());
         editor.buffer.redo();
         assert_eq!(editor.rich(), formatted, "{}", editor.markdown());
         assert_eq!(shown(&editor), pictures);
@@ -3289,6 +3414,48 @@ three",
         let (_view, editor) = opened("Hi Ann,\n\nSee you Friday - bring soup.");
         assert!(!editor.markdown_left());
         assert!(!editor.format_stray_markdown());
+    }
+
+    fn typed_table_marks_format_as_a_table() {
+        let typed = "| Day | Dish |\n| --- | ---: |\n| Mon | Soup |";
+        let (_view, editor) = opened("");
+        editor.buffer.insert_at_cursor(typed);
+        assert!(editor.format_stray_markdown());
+        let formatted = editor.rich();
+        let kinds: Vec<BlockKind> = formatted.blocks.iter().map(|block| block.kind).collect();
+        assert_eq!(kinds, [BlockKind::TableRow, BlockKind::TableRow]);
+        let html = formatted.to_html();
+        assert!(html.contains("<table"), "{html}");
+        assert!(html.contains("text-align:right"), "{html}");
+        assert_eq!(editor.markdown(), typed);
+        editor.buffer.undo();
+        assert_eq!(editor.source(), typed);
+        editor.switch_format(ComposeFormat::Markdown, &[]);
+        assert_eq!(editor.source(), typed);
+        editor.switch_format(ComposeFormat::Rich, &[]);
+        assert!(editor.rich().to_html().contains("<table"));
+    }
+
+    fn enter_after_a_table_starts_a_paragraph() {
+        let (_view, editor) = opened("| Day | Dish |\n| --- | --- |\n| Mon | Soup |");
+        let end = editor.buffer.end_iter();
+        editor.buffer.place_cursor(&end);
+        assert!(editor.enter());
+        editor.buffer.insert_at_cursor("Notes");
+        let kinds: Vec<BlockKind> = editor
+            .rich()
+            .blocks
+            .iter()
+            .map(|block| block.kind)
+            .collect();
+        assert_eq!(
+            kinds,
+            [
+                BlockKind::TableRow,
+                BlockKind::TableRow,
+                BlockKind::Paragraph
+            ]
+        );
     }
 
     fn format_keeps_styled_words_and_the_quote() {

@@ -4,7 +4,8 @@
 
 use mailrs_client::compose::{self, pictures, web_picture};
 use mailrs_client::richtext::{
-    Align, Block, BlockKind, Font, RichBody, SIZES, Span, Style, choices, hex_color, parse_color,
+    Align, Block, BlockKind, Font, RichBody, SIZES, Span, Style, TableRow, choices, hex_color,
+    parse_color,
 };
 use mailrs_client::stray_markdown;
 use mailrs_domain::translate::gettext;
@@ -43,6 +44,8 @@ pub enum BodyKind {
     Numbered,
     /// A line of a code block.
     Code,
+    /// One row of a table, its cells kept apart by bars in the line.
+    TableRow,
 }
 
 /// A run of words that share one style, one link or one picture.
@@ -138,6 +141,46 @@ impl From<BodyAlign> for Align {
     }
 }
 
+/// What a table row knows beside its words. The editor hands it back as it
+/// came.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct BodyTable {
+    pub header: bool,
+    /// How each column sits.
+    pub columns: Vec<BodyAlign>,
+    /// How many bytes each cell holds in the line, which tells a bar in a
+    /// cell from a cell's edge. A row edited since is split at its bars.
+    pub cell_lengths: Vec<u32>,
+}
+
+impl From<TableRow> for BodyTable {
+    fn from(row: TableRow) -> Self {
+        BodyTable {
+            header: row.header,
+            columns: row.alignments.into_iter().map(Into::into).collect(),
+            cell_lengths: row
+                .cell_lengths
+                .into_iter()
+                .map(|length| u32::try_from(length).unwrap_or(u32::MAX))
+                .collect(),
+        }
+    }
+}
+
+impl From<BodyTable> for TableRow {
+    fn from(table: BodyTable) -> Self {
+        TableRow {
+            header: table.header,
+            alignments: table.columns.into_iter().map(Into::into).collect(),
+            cell_lengths: table
+                .cell_lengths
+                .into_iter()
+                .map(|length| length as usize)
+                .collect(),
+        }
+    }
+}
+
 /// One line of the body, as the editor holds it: its kind, how many quotes
 /// deep it sits, and its runs.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
@@ -150,6 +193,9 @@ pub struct BodyLine {
     /// How the line sits across the width; none is left.
     #[uniffi(default = None)]
     pub align: Option<BodyAlign>,
+    /// The table shape of a table row.
+    #[uniffi(default = None)]
+    pub table: Option<BodyTable>,
 }
 
 impl From<BlockKind> for BodyKind {
@@ -160,6 +206,7 @@ impl From<BlockKind> for BodyKind {
             BlockKind::Bullet => BodyKind::Bullet,
             BlockKind::Numbered => BodyKind::Numbered,
             BlockKind::Code => BodyKind::Code,
+            BlockKind::TableRow => BodyKind::TableRow,
         }
     }
 }
@@ -172,6 +219,7 @@ impl From<BodyKind> for BlockKind {
             BodyKind::Bullet => BlockKind::Bullet,
             BodyKind::Numbered => BlockKind::Numbered,
             BodyKind::Code => BlockKind::Code,
+            BodyKind::TableRow => BlockKind::TableRow,
         }
     }
 }
@@ -197,6 +245,7 @@ pub fn body_lines(html: String) -> Vec<BodyLine> {
             kind: block.kind.into(),
             quote: block.quote,
             align: (block.align != Align::Left).then(|| block.align.into()),
+            table: block.table.map(Into::into),
             spans: block
                 .spans
                 .into_iter()
@@ -226,7 +275,7 @@ pub fn body_html(lines: Vec<BodyLine>) -> String {
         blocks: lines
             .into_iter()
             .map(|line| {
-                Block::new(
+                let mut block = Block::new(
                     line.kind.into(),
                     line.spans
                         .into_iter()
@@ -249,7 +298,9 @@ pub fn body_html(lines: Vec<BodyLine>) -> String {
                         .collect(),
                 )
                 .quoted(line.quote)
-                .aligned(line.align.map_or(Align::Left, Into::into))
+                .aligned(line.align.map_or(Align::Left, Into::into));
+                block.table = line.table.map(Into::into);
+                block
             })
             .collect(),
     }
@@ -512,6 +563,15 @@ mod tests {
     }
 
     #[test]
+    fn a_table_keeps_its_header_alignment_and_cells() {
+        // The bar inside a cell reads like a cell edge, which only the
+        // row's measured lengths tell apart.
+        let html =
+            RichBody::from_markdown("| Day | Dish |\n| --- | ---: |\n| Mon | a \\| b |").to_html();
+        assert_eq!(body_html(body_lines(html.clone())), html);
+    }
+
+    #[test]
     fn a_picture_keeps_its_source_and_its_alt_text() {
         let lines = body_lines("<p>See <img src=\"cid:a\" alt=\"beach\"> there</p>".into());
         let picture = lines[0].spans.iter().find(|s| s.image.is_some()).unwrap();
@@ -540,6 +600,7 @@ mod tests {
                 size: None,
             }],
             align: None,
+            table: None,
         }]);
         assert!(html.contains("<h3"), "{html}");
     }

@@ -194,6 +194,9 @@ fn http() -> Result<reqwest::Client, JmapError> {
         .timeout(TIMEOUT)
         .redirect(reqwest::redirect::Policy::none())
         .user_agent(concat!("Penguin Mail/", env!("CARGO_PKG_VERSION")))
+        // As in `JmapClient`: a token refresh finds a dead connection too.
+        .http2_keep_alive_interval(crate::http::KEEP_ALIVE)
+        .http2_keep_alive_timeout(crate::http::KEEP_ALIVE)
         .build()
         .map_err(network)
 }

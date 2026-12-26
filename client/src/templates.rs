@@ -11,7 +11,7 @@ use mailrs_domain::Address;
 use mailrs_domain::translate::{date_locale, gettext};
 
 use crate::compose::writing::{rich_writing_lines, writing_lines};
-use crate::richtext::{Block, RichBody, Span};
+use crate::richtext::{Block, BlockKind, RichBody, Span};
 
 /// What the placeholders stand for at the moment a template goes in.
 pub struct Filling {
@@ -57,21 +57,37 @@ pub fn fill(body: &RichBody, filling: &Filling) -> RichBody {
     let blocks = body
         .blocks
         .iter()
-        .map(|block| Block {
-            kind: block.kind,
-            quote: block.quote,
-            align: block.align,
-            spans: block
-                .spans
-                .iter()
-                .map(|span| Span {
-                    text: expand(&span.text, filling),
-                    ..span.clone()
-                })
-                .collect(),
+        .map(|block| {
+            if block.kind == BlockKind::TableRow {
+                let mut filled = block.clone();
+                filled.map_table_cells(|cell| {
+                    for span in cell {
+                        span.text = expand(&span.text, filling);
+                    }
+                });
+                return filled;
+            }
+            Block {
+                kind: block.kind,
+                quote: block.quote,
+                align: block.align,
+                spans: block
+                    .spans
+                    .iter()
+                    .map(|span| fill_span(span, filling))
+                    .collect(),
+                table: block.table.clone(),
+            }
         })
         .collect();
     RichBody { blocks }
+}
+
+fn fill_span(span: &Span, filling: &Filling) -> Span {
+    Span {
+        text: expand(&span.text, filling),
+        ..span.clone()
+    }
 }
 
 /// Puts `template` into `body`, its placeholders filled for the message
@@ -357,6 +373,20 @@ mod tests {
         let last = filled.blocks.last().unwrap();
         assert_eq!(last.kind, BlockKind::Bullet);
         assert_eq!(last.text(), "on 9 June 2025");
+    }
+
+    #[test]
+    fn a_filled_table_keeps_its_shape() {
+        let body =
+            RichBody::from_markdown("| Name | Note |\n| --- | --- |\n| {{first_name}} | a \\| b |");
+        let filled = fill(&body, &filling(Some("Ann Silva"), "ann@example.com"));
+        let html = filled.to_html();
+        assert!(html.contains("Ann</td>"), "{html}");
+        assert!(html.contains("a | b</td>"), "{html}");
+        assert_eq!(
+            filled.to_markdown(),
+            "| Name | Note |\n| --- | --- |\n| Ann | a \\| b |"
+        );
     }
 
     fn saved(subject: &str, markdown: &str) -> mailrs_store::templates::Template {

@@ -163,6 +163,17 @@ impl BatchResponse {
     }
 }
 
+/// Larger bodies than this go out on a connection of their own, without
+/// pings. On a slow uplink a ping waits behind the body's bytes, and its late
+/// answer would end an upload that is getting through.
+const LARGE_BODY: usize = 256 * 1024;
+
+fn without_pings() -> reqwest::ClientBuilder {
+    reqwest::Client::builder()
+        .connect_timeout(Duration::from_secs(15))
+        .timeout(Duration::from_secs(60))
+}
+
 /// A call as it goes out, kept whole so a retry can send it again.
 struct Call {
     method: Method,
@@ -207,9 +218,12 @@ impl Graph {
     pub fn with_base(session: Arc<Session>, base: &str) -> Result<Graph, GraphError> {
         let base =
             Url::parse(base).map_err(|e| GraphError::OAuth(format!("bad base {base}: {e}")))?;
-        let http = reqwest::Client::builder()
-            .connect_timeout(Duration::from_secs(15))
-            .timeout(Duration::from_secs(60))
+        // A ping while a call waits drops a connection that died during a
+        // suspend, so the next call opens a new one rather than timing
+        // out on the dead one.
+        let http = without_pings()
+            .http2_keep_alive_interval(Duration::from_secs(15))
+            .http2_keep_alive_timeout(Duration::from_secs(15))
             .build()
             .map_err(|e| GraphError::Network(e.to_string()))?;
         Ok(Graph {
@@ -299,6 +313,14 @@ impl Graph {
         microsoft || self.check_origin(url).is_ok()
     }
 
+    /// The client for a call that sends `bytes`; see `LARGE_BODY`.
+    fn client_to_send(&self, bytes: usize) -> Result<reqwest::Client, GraphError> {
+        if bytes <= LARGE_BODY {
+            return Ok(self.http.clone());
+        }
+        without_pings().build().map_err(network)
+    }
+
     /// PUTs one piece of an upload session, with no token.
     pub async fn upload(
         &self,
@@ -315,7 +337,7 @@ impl Graph {
         }
         let end = offset + bytes.len() as u64 - 1;
         let response = self
-            .http
+            .client_to_send(bytes.len())?
             .put(parsed)
             .header("Content-Range", format!("bytes {offset}-{end}/{total}"))
             .timeout(UPLOAD_PIECE_LIMIT)
@@ -592,11 +614,16 @@ impl Graph {
     /// short throttle once.
     async fn execute(&self, call: Call) -> Result<reqwest::Response, GraphError> {
         self.check_origin(&call.url)?;
+        let http = self.client_to_send(match &call.body {
+            Some(Body::Json(value)) => value.to_string().len(),
+            Some(Body::Text(text)) => text.len(),
+            Some(Body::Bytes(bytes, _)) => bytes.len(),
+            None => 0,
+        })?;
         let (mut refreshed, mut waited) = (false, false);
         loop {
             let token = self.session.bearer(refreshed).await?;
-            let mut request = self
-                .http
+            let mut request = http
                 .request(call.method.reqwest(), call.url.clone())
                 .bearer_auth(&token)
                 .header("Prefer", IMMUTABLE_IDS);
