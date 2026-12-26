@@ -46,6 +46,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Quitting waits for a message that is on its way, also when you log out during its Undo time, and a message that cannot be sent then is kept in Drafts.
 - A file attached under a hidden name, such as `.profile`, is saved as `_.profile`, so you see it in the folder and no program picks it up by itself.
 - The text a mail link on a web page puts in a new message is plain text. It could format the message, or load a picture from the web.
+- Leaving a mailing list with one click sends nothing to a device on your own network, whatever address the sender gives.
 
 ## 1.1.4 (2026-12-24)
 

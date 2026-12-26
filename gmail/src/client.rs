@@ -21,7 +21,7 @@ use crate::model::{
 };
 use crate::oauth::{AccessToken, Granted, LoopbackListener, OAuthClient, Pkce, random_token};
 use crate::people::{self, ConnectionsPage, ContactFields, Person};
-use crate::{GmailError, OneClickError};
+use crate::GmailError;
 
 /// The largest JSON answer most calls take: label and message lists,
 /// metadata, history, contacts.
@@ -1423,34 +1423,6 @@ fn api_disabled(body: &str) -> Option<GmailError> {
         service: field("serviceTitle").or_else(|| field("service"))?,
         enable_url: field("activationUrl")?,
     })
-}
-
-/// Leaves a mailing list the RFC 8058 way: one POST to the list's https
-/// unsubscribe link. It is not a Gmail call, so it carries no token, and
-/// a failure names the list's server rather than Gmail.
-pub async fn one_click_unsubscribe(url: &str) -> Result<(), OneClickError> {
-    // A redirect would let the sender point the app at an address on the
-    // person's own network, so none is followed.
-    let client = reqwest::Client::builder()
-        .timeout(Duration::from_secs(20))
-        .redirect(reqwest::redirect::Policy::none())
-        .build()
-        .map_err(|e| OneClickError::unreachable(url, e))?;
-    let response = client
-        .post(url)
-        .header("Content-Type", "application/x-www-form-urlencoded")
-        .body("List-Unsubscribe=One-Click")
-        .send()
-        .await
-        .map_err(|e| OneClickError::unreachable(url, e))?;
-    let status = response.status();
-    // 301 to 303 answer a post that was taken by naming a page to show, as
-    // many lists do. 307 and 308 ask for the post again somewhere else.
-    if status.is_success() || matches!(status.as_u16(), 301..=303) {
-        Ok(())
-    } else {
-        Err(OneClickError::refused(url, status.as_u16()))
-    }
 }
 
 /// The result of a completed consent flow.
