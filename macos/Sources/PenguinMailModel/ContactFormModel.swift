@@ -114,9 +114,11 @@ public final class ContactFormModel {
     }
 
     /// The text in one cell: a plain row has one, a labeled row a label and
-    /// a value, an address seven parts.
+    /// a value, an address seven parts. Empty for a row that is gone:
+    /// SwiftUI may read a removed row's field once more.
     public func text(_ kind: FormSectionKind, row: Int, part: Int = 0) -> String {
-        switch kind {
+        guard has(kind, row: row, part: part) else { return "" }
+        return switch kind {
         case .emails: values.emails[row]
         case .phones: values.phones[row]
         case .urls: values.urls[row]
@@ -127,7 +129,15 @@ public final class ContactFormModel {
         }
     }
 
+    /// Whether the form holds that cell now.
+    private func has(_ kind: FormSectionKind, row: Int, part: Int = 0) -> Bool {
+        guard row >= 0, row < count(kind) else { return false }
+        return kind != .addresses || values.addresses[row].indices.contains(part)
+    }
+
+    /// Puts what was typed in one cell. A row that is gone takes nothing.
     public func set(_ text: String, _ kind: FormSectionKind, row: Int, part: Int = 0) {
+        guard has(kind, row: row, part: part) else { return }
         switch kind {
         case .emails: values.emails[row] = text
         case .phones: values.phones[row] = text
@@ -148,6 +158,7 @@ public final class ContactFormModel {
 
     /// Takes one row away and leaves the others as they were.
     public func remove(_ kind: FormSectionKind, row: Int) {
+        guard row >= 0, row < count(kind) else { return }
         switch kind {
         case .emails: values.emails.remove(at: row)
         case .phones: values.phones.remove(at: row)

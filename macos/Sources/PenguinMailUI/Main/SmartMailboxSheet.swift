@@ -84,7 +84,7 @@ struct SmartMailboxSheet: View {
                         "",
                         selection: Binding(
                             get: { Int(editor.form?.conditions[safe: index]?.field ?? 0) },
-                            set: { editor.form?.conditions[index].field = UInt32($0) })
+                            set: { editor.set(field: UInt32($0), in: index) })
                     ) {
                         ForEach(Array(choices.fields.enumerated()), id: \.offset) { Text($1.title).tag($0) }
                     }
@@ -105,7 +105,7 @@ struct SmartMailboxSheet: View {
                             "",
                             text: Binding(
                                 get: { editor.form?.conditions[safe: index]?.text ?? "" },
-                                set: { editor.form?.conditions[index].text = $0 })
+                                set: { editor.set(text: $0, in: index) })
                         )
                         .disabled(!choices.fields[Int(condition.field)].takesValue)
                         .accessibilityLabel(choices.fields[Int(condition.field)].title)
