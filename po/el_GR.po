@@ -17261,12 +17261,10 @@ msgstr ""
 "ξανά."
 
 #: client/src/update/mac_install.rs:305
-#, fuzzy
-#| msgid "Could not reach GitHub. Check your connection and try again."
 msgid "Could not save the update. Check that your disk has room and try again."
 msgstr ""
-"Δεν ήταν δυνατή η πρόσβαση στο GitHub. Ελέγξτε τη σύνδεσή σας και δοκιμάστε "
-"ξανά."
+"Δεν ήταν δυνατή η αποθήκευση της ενημέρωσης. Ελέγξτε ότι υπάρχει χώρος στον "
+"δίσκο και δοκιμάστε ξανά."
 
 #: client/src/update/mac_install.rs:364
 msgid "The download does not hold a Penguin Mail that runs on this Mac."
@@ -17343,13 +17341,16 @@ msgstr "Το Penguin Mail {version} είναι διαθέσιμο"
 
 #: client/src/update/mod.rs:296
 msgid "The preview has ended"
-msgstr ""
+msgstr "Η προεπισκόπηση έληξε"
 
 #: client/src/update/mod.rs:303
 msgid ""
 "The preview has ended: this app is now Penguin Mail. Download version "
 "{version} from the release page. Your mail and settings stay."
 msgstr ""
+"Η προεπισκόπηση έληξε: αυτή η εφαρμογή είναι πλέον το Penguin Mail. "
+"Κατεβάστε την έκδοση {version} από τη σελίδα έκδοσης. Η αλληλογραφία και οι "
+"ρυθμίσεις σας παραμένουν."
 
 #: client/src/update/signature.rs:19
 msgid "This release has no signature, so Penguin Mail will not install it."
@@ -17366,19 +17367,16 @@ msgstr ""
 "το Penguin Mail δεν θα την εγκαταστήσει."
 
 #: client/src/update/signature.rs:43
-#, fuzzy
 msgid "This release has no checksum for {file}."
-msgstr "Ο διακομιστής δεν έχει γραμματοκιβώτιο για αυτό."
+msgstr "Αυτή η έκδοση δεν έχει άθροισμα ελέγχου για το {file}."
 
 #: client/src/update/signature.rs:49
-#, fuzzy
-#| msgid "Could not read the file: {reason}"
 msgid "Could not read the download: {reason}"
-msgstr "Δεν ήταν δυνατή η ανάγνωση του αρχείου: {reason}"
+msgstr "Δεν ήταν δυνατή η ανάγνωση της λήψης: {reason}"
 
 #: client/src/update/signature.rs:61
 msgid "{file} does not match its checksum."
-msgstr ""
+msgstr "Το {file} δεν ταιριάζει με το άθροισμα ελέγχου του."
 
 #: domain/src/booking/calendar.rs:52
 msgid "Reference {code}"
@@ -17716,10 +17714,8 @@ msgstr ""
 "Ολοκληρώστε ή κλείστε πρώτα την ανοιχτή φόρμα και μετά κάντε επανεκκίνηση"
 
 #: ffi/src/update.rs:369
-#, fuzzy
-#| msgid "Give the file to Penguin Mail"
 msgid "Click to see how to get Penguin Mail."
-msgstr "Δώστε το αρχείο στο Penguin Mail"
+msgstr "Κάντε κλικ για να δείτε πώς θα αποκτήσετε το Penguin Mail."
 
 #: ffi/src/update.rs:373
 msgid "Click to see it and install it."
@@ -17727,174 +17723,147 @@ msgstr "Κάντε κλικ για να τη δείτε και να την εγ�
 
 #: macos/Sources/PenguinMailApp/MenuBar.swift:53
 msgid "Redo"
-msgstr ""
+msgstr "Επανάληψη"
 
 #: macos/Sources/PenguinMailApp/MenuBar.swift:114
-#, fuzzy
 msgid "Card"
-msgstr "Επεξεργασία πρόχειρου"
+msgstr "Κάρτα"
 
 #: macos/Sources/PenguinMailApp/MenuBar.swift:121
-#, fuzzy
 msgid "Mailbox"
-msgstr "Αλληλογραφία"
+msgstr "Γραμματοκιβώτιο"
 
 #: macos/Sources/PenguinMailUI/About/AboutView.swift:114
-#, fuzzy
 msgid "Open Release Page"
-msgstr "Άνοιγμα σελίδας"
+msgstr "Άνοιγμα σελίδας έκδοσης"
 
 #: macos/Sources/PenguinMailUI/Assistant/AssistantPane.swift:54
 msgid "Open this link?"
-msgstr ""
+msgstr "Άνοιγμα αυτού του συνδέσμου;"
 
 #: macos/Sources/PenguinMailUI/Assistant/ModelMenu.swift:52
-#, fuzzy
 msgid "Manage in Settings"
-msgstr "Αλλαγή ρυθμίσεων του Gmail"
+msgstr "Διαχείριση στις Προτιμήσεις"
 
 #: macos/Sources/PenguinMailUI/Calendar/GoToDateSheet.swift:21
 msgid "Go"
-msgstr ""
-
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:179
-#, fuzzy
-msgid "Bcc Address Field"
-msgstr "Η διεύθυνση αντιγράφηκε"
-
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:182
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:184
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:185
-#, fuzzy
-msgid "Header Fields"
-msgstr "Αφαίρεση πεδίου"
+msgstr "Μετάβαση"
 
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:190
+msgid "Bcc Address Field"
+msgstr "Πεδίο διεύθυνσης κρυφής κοιν."
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:193
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:195
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:196
+msgid "Header Fields"
+msgstr "Πεδία κεφαλίδας"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:201
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:21
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:25
 msgid "Bold"
-msgstr ""
+msgstr "Έντονα"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:191
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:202
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:22
 #: macos/Sources/PenguinMailUI/Settings/SignatureEditor.swift:26
-#, fuzzy
 msgid "Italic"
-msgstr "Ιταλικά"
+msgstr "Πλάγια"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:223
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:226
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:227
-#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:37
-#, fuzzy
-msgid "Bulleted List"
-msgstr "Διαγράφηκαν: {list}."
-
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:231
 #: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:234
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:235
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:237
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:238
+#: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:37
+msgid "Bulleted List"
+msgstr "Λίστα με κουκκίδες"
+
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:242
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:245
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:246
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:38
-#, fuzzy
 msgid "Numbered List"
-msgstr "Αριθμός επαναλήψεων"
+msgstr "Αριθμημένη λίστα"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:243
-#, fuzzy
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:254
 msgid "To:"
-msgstr "Προς"
+msgstr "Προς:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:256
-#, fuzzy
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:267
 msgid "Cc:"
-msgstr "Κοιν."
+msgstr "Κοιν.:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:260
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:271
 msgid "Bcc:"
-msgstr ""
+msgstr "Κρυφή κοιν.:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:264
-#, fuzzy
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:275
 msgid "Subject:"
-msgstr "Θέμα"
+msgstr "Θέμα:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:269
-#, fuzzy
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:280
 msgid "From:"
-msgstr "Από"
+msgstr "Από:"
 
-#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:351
-#, fuzzy
+#: macos/Sources/PenguinMailUI/Compose/ComposeView.swift:362
 msgid "Remove Link"
-msgstr "Αφαίρεση"
+msgstr "Αφαίρεση συνδέσμου"
 
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:28
-#, fuzzy
 msgid "Strikethrough"
-msgstr "Διακριτή διαγραφή (Ctrl+Shift+X)"
+msgstr "Διακριτή διαγραφή"
 
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:29
-#, fuzzy
 msgid "Code"
-msgstr "Αντιγραφή κωδικού"
+msgstr "Κώδικας"
 
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:39
 msgid "Increase Quote Level"
-msgstr ""
+msgstr "Αύξηση επιπέδου παράθεσης"
 
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:40
 msgid "Decrease Quote Level"
-msgstr ""
+msgstr "Μείωση επιπέδου παράθεσης"
 
 #: macos/Sources/PenguinMailUI/Compose/FormatMenu.swift:221
-#, fuzzy
 msgid "Paragraph Style"
-msgstr "Παράγραφος"
+msgstr "Στιλ παραγράφου"
 
 #: macos/Sources/PenguinMailUI/Compose/RecipientField.swift:235
 msgid "Press Delete to remove"
 msgstr "Πατήστε Delete για αφαίρεση"
 
 #: macos/Sources/PenguinMailUI/Compose/SendLaterSheet.swift:13
-#, fuzzy
 msgid "Penguin Mail sends it at this time while it is running."
-msgstr ""
-"Το Penguin Mail το στέλνει αυτήν την ώρα όσο εκτελείται, ακόμη και στην "
-"περιοχή ειδοποιήσεων."
+msgstr "Το Penguin Mail το στέλνει αυτή την ώρα, εφόσον εκτελείται."
 
 #: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:63
-#, fuzzy
 msgid "Turn On Contacts"
-msgstr "Απενεργοποίηση επαφών"
+msgstr "Ενεργοποίηση επαφών"
 
 #: macos/Sources/PenguinMailUI/Contacts/ContactsSidebar.swift:67
-#, fuzzy
 msgid "Turn Off Contacts…"
-msgstr "Απενεργοποίηση επαφών"
+msgstr "Απενεργοποίηση επαφών…"
 
 #: macos/Sources/PenguinMailUI/Contacts/PersonPage.swift:91
-#, fuzzy
 msgid "Reading the key"
-msgstr "Ανάγνωση της σελίδας…"
+msgstr "Ανάγνωση του κλειδιού"
 
 #: macos/Sources/PenguinMailUI/Main/CategoryBar.swift:26
-#, fuzzy
 msgid "Categories"
-msgstr "Κατηγοριοποίηση αποστολέα"
+msgstr "Κατηγορίες"
 
 #: macos/Sources/PenguinMailUI/Main/LabelPicker.swift:166
-#, fuzzy
 msgid "Create “{name}”"
-msgstr "Δημιουργήθηκε το «{name}»"
+msgstr "Δημιουργία «{name}»"
 
 #: macos/Sources/PenguinMailUI/Main/SenderPopover.swift:50
-#, fuzzy
 msgid "Show in Contacts"
-msgstr "Εμφάνιση επαφών"
+msgstr "Εμφάνιση στις Επαφές"
 
 #: macos/Sources/PenguinMailUI/Main/Sidebar.swift:81
-#, fuzzy
 msgid "Add Shared Mailbox…"
-msgstr "Προσθήκη κοινόχρηστου γραμματοκιβωτίου"
+msgstr "Προσθήκη κοινόχρηστου γραμματοκιβωτίου…"
 
 #: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:34
 #: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:35
@@ -17902,29 +17871,29 @@ msgid "Hide Storage Warning Until Next Launch"
 msgstr "Απόκρυψη προειδοποίησης χώρου έως την επόμενη εκκίνηση"
 
 #: macos/Sources/PenguinMailUI/Settings/AccountsSettings.swift:336
-#, fuzzy
 msgid "Edit Servers for {account}"
-msgstr "Υπογραφή για {account}"
+msgstr "Επεξεργασία διακομιστών για {account}"
 
 #: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:55
 msgid "Words You Added"
-msgstr ""
+msgstr "Λέξεις που προσθέσατε"
 
 #: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:67
 #: macos/Sources/PenguinMailUI/Settings/SpellingGroup.swift:68
 msgid "Forget {word}"
-msgstr ""
+msgstr "Διαγραφή της λέξης {word}"
 
 #: macos/Sources/PenguinMailUI/Settings/StartupSection.swift:32
-#, fuzzy
 msgid "Open System Settings"
-msgstr "Άνοιγμα των Ρυθμίσεων του Gmail"
+msgstr "Άνοιγμα Ρυθμίσεων συστήματος"
 
 #: macos/Sources/PenguinMailUI/Settings/StartupSection.swift:55
 msgid ""
 "macOS waits for you to allow Penguin Mail under Login Items in System "
 "Settings"
 msgstr ""
+"Το macOS περιμένει να επιτρέψετε το Penguin Mail στα Στοιχεία σύνδεσης, στις "
+"Ρυθμίσεις συστήματος"
 
 #: sync/src/account/outbox.rs:111
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."

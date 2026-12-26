@@ -20,7 +20,85 @@ public struct ComposeView: View {
         self.model = model
     }
 
+    // In three parts: as one expression, the Swift compiler gives up on it on
+    // a slow machine.
     public var body: some View {
+        asking
+            .sheet(isPresented: $model.choosingTime) { SendLaterSheet(model: model) }
+            .background {
+                // Mail sends on Command-Shift-D, which the toolbar's Send
+                // carries; Command-Return, which this composer always took,
+                // stays as a second way in.
+                Button(tr("Send"), action: send)
+                    .keyboardShortcut(.return, modifiers: .command)
+                    .disabled(model.phase != .editing || model.sendQueued)
+                    .opacity(0)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+            .overlay {
+                if dropping {
+                    RoundedRectangle(cornerRadius: 8).strokeBorder(.tint, lineWidth: 3).padding(4)
+                        .allowsHitTesting(false)
+                }
+            }
+            .dropDestination(for: URL.self) { urls, _ in
+                let files = urls.filter(\.isFileURL)
+                guard model.takesEdits, !files.isEmpty else { return false }
+                Task { await model.attach(files, inline: true) }
+                return true
+            } isTargeted: {
+                dropping = $0
+            }
+            .task { await model.start() }
+            .onChange(of: model.problems) { _, now in Spoken.say(now.joined(separator: "\n")) }
+            // From the start: a message that came back says why as it opens.
+            .onChange(of: model.notice, initial: true) { _, now in Spoken.say(now) }
+            .sheet(isPresented: $model.savingTemplate) { ComposeTemplateSheet(model: model) }
+            .sheet(item: $model.describing) { asked in DescribePictureSheet(model: model, asked: asked) }
+            .sheet(item: $model.writingReview) { review in WritingSheet(model: model, review: review) }
+            .frame(minWidth: Self.least.width, minHeight: Self.least.height)
+    }
+
+    /// The message in its window, and the questions it asks.
+    private var asking: some View {
+        message
+            .background(.background)
+            .focusedSceneValue(\.composeModel, model)
+            .navigationTitle(model.title)
+            .navigationSubtitle(model.scheduledLine ?? "")
+            .toolbar { toolbar }
+            .alert(
+                model.question?.title ?? "",
+                isPresented: Binding(get: { model.question != nil }, set: { _ in }),
+                presenting: model.question
+            ) { asked in
+                Button(asked.safe, role: asked.kind == .readable ? .cancel : nil) {
+                    Task { await model.stayAndFix() }
+                }
+                Button(asked.go, role: asked.kind == .readable ? .destructive : nil) {
+                    Task { await model.goAnyway() }
+                }
+            } message: { asked in
+                Text(asked.detail)
+            }
+            .background {
+                Color.clear.alert(
+                    model.closeAsked?.title ?? "",
+                    isPresented: Binding(get: { model.closeAsked != nil }, set: { _ in }),
+                    presenting: model.closeAsked
+                ) { asked in
+                    Button(asked.save) { Task { await model.answerClose(.save) } }
+                        .keyboardShortcut(.defaultAction)
+                    Button(asked.discard, role: .destructive) { Task { await model.answerClose(.discard) } }
+                    Button(asked.cancel, role: .cancel) { Task { await model.answerClose(.cancel) } }
+                } message: { asked in
+                    Text(asked.detail)
+                }
+            }
+    }
+
+    private var message: some View {
         VStack(spacing: 0) {
             if let locked = model.locked {
                 LockedBanner(model: model, locked: locked)
@@ -61,73 +139,6 @@ public struct ComposeView: View {
                 notices
             }
         }
-        .background(.background)
-        .focusedSceneValue(\.composeModel, model)
-        .navigationTitle(model.title)
-        .navigationSubtitle(model.scheduledLine ?? "")
-        .toolbar { toolbar }
-        .alert(
-            model.question?.title ?? "",
-            isPresented: Binding(get: { model.question != nil }, set: { _ in }),
-            presenting: model.question
-        ) { asked in
-            Button(asked.safe, role: asked.kind == .readable ? .cancel : nil) {
-                Task { await model.stayAndFix() }
-            }
-            Button(asked.go, role: asked.kind == .readable ? .destructive : nil) {
-                Task { await model.goAnyway() }
-            }
-        } message: { asked in
-            Text(asked.detail)
-        }
-        .background {
-            Color.clear.alert(
-                model.closeAsked?.title ?? "",
-                isPresented: Binding(get: { model.closeAsked != nil }, set: { _ in }),
-                presenting: model.closeAsked
-            ) { asked in
-                Button(asked.save) { Task { await model.answerClose(.save) } }
-                    .keyboardShortcut(.defaultAction)
-                Button(asked.discard, role: .destructive) { Task { await model.answerClose(.discard) } }
-                Button(asked.cancel, role: .cancel) { Task { await model.answerClose(.cancel) } }
-            } message: { asked in
-                Text(asked.detail)
-            }
-        }
-        .sheet(isPresented: $model.choosingTime) { SendLaterSheet(model: model) }
-        .background {
-            // Mail sends on Command-Shift-D, which the toolbar's Send
-            // carries; Command-Return, which this composer always took,
-            // stays as a second way in.
-            Button(tr("Send"), action: send)
-                .keyboardShortcut(.return, modifiers: .command)
-                .disabled(model.phase != .editing || model.sendQueued)
-                .opacity(0)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-        }
-        .overlay {
-            if dropping {
-                RoundedRectangle(cornerRadius: 8).strokeBorder(.tint, lineWidth: 3).padding(4)
-                    .allowsHitTesting(false)
-            }
-        }
-        .dropDestination(for: URL.self) { urls, _ in
-            let files = urls.filter(\.isFileURL)
-            guard model.takesEdits, !files.isEmpty else { return false }
-            Task { await model.attach(files, inline: true) }
-            return true
-        } isTargeted: {
-            dropping = $0
-        }
-        .task { await model.start() }
-        .onChange(of: model.problems) { _, now in Spoken.say(now.joined(separator: "\n")) }
-        // From the start: a message that came back says why as it opens.
-        .onChange(of: model.notice, initial: true) { _, now in Spoken.say(now) }
-        .sheet(isPresented: $model.savingTemplate) { ComposeTemplateSheet(model: model) }
-        .sheet(item: $model.describing) { asked in DescribePictureSheet(model: model, asked: asked) }
-        .sheet(item: $model.writingReview) { review in WritingSheet(model: model, review: review) }
-        .frame(minWidth: Self.least.width, minHeight: Self.least.height)
     }
 
     private func send() {
