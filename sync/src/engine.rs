@@ -9,7 +9,7 @@ use std::time::Duration;
 use futures::FutureExt;
 use mailrs_domain::{AccountId, AccountState, ChangeEvent};
 use mailrs_store::Db;
-use tokio::sync::Notify;
+use tokio::sync::{Notify, mpsc};
 use tokio::task::JoinHandle;
 use tokio::time::Instant;
 
@@ -401,7 +401,7 @@ async fn run_account(
     // ends. A watch made anew at each turn would drop a waiting IDLE at
     // every poll and poke, and with it the connection. Gmail's never ends.
     let mail = &sync.services().mail;
-    let watched = Notify::new();
+    let (ended, mut watched) = mpsc::channel(1);
     let turns = async {
         loop {
             if !network.load(Ordering::SeqCst) {
@@ -460,7 +460,7 @@ async fn run_account(
                         _ = poke.notified() => next_poll = Instant::now(),
                         // A server that says when the Inbox changes wakes the
                         // loop at once. Gmail never does.
-                        () = watched.notified() => next_poll = Instant::now(),
+                        Some(()) = watched.recv() => next_poll = Instant::now(),
                     }
                 }
                 Err(err) => match verdict(sync.services(), &err, failures) {
@@ -499,11 +499,13 @@ async fn run_account(
             }
         }
     };
-    beside_the_watch(|| mail.watch(), &watched, turns).await;
+    beside_the_watch(|| mail.watch(), ended, turns).await;
 }
 
 /// Runs `turns` with the account's watch beside it on the same task,
-/// starting a watch again each time one ends and saying so on `watched`.
+/// saying on `ended` each time one ends. The next one starts once `turns`
+/// has read that, so an account that is offline or backing off does not
+/// keep asking its server for a watch.
 ///
 /// The watch is polled whenever the task wakes, not only while the loop
 /// waits for it. A watch set aside while the loop looks at the account
@@ -512,15 +514,15 @@ async fn run_account(
 /// a suspend, the look waits for ever on a holder that never runs again.
 async fn beside_the_watch<W>(
     watch: impl Fn() -> W,
-    watched: &Notify,
+    ended: mpsc::Sender<()>,
     turns: impl Future<Output = ()>,
 ) where
     W: Future<Output = ()>,
 {
     let watching = async {
-        loop {
+        while let Ok(slot) = ended.reserve().await {
             watch().await;
-            watched.notify_one();
+            slot.send(());
         }
     };
     tokio::select! {
@@ -648,11 +650,12 @@ mod tests {
         // A clock that went backwards checks now rather than waiting.
         assert_eq!(until_check(Some(now + HOUR), now), Duration::ZERO);
     }
+
     #[tokio::test(start_paused = true)]
     async fn a_look_gets_a_lock_the_watch_held_when_the_loop_turned_away() {
         let lock = tokio::sync::Mutex::new(());
         let inside = Notify::new();
-        let watched = Notify::new();
+        let (ended, mut watched) = mpsc::channel(1);
         let watch = || async {
             let _held = lock.lock().await;
             inside.notify_one();
@@ -663,14 +666,30 @@ mod tests {
             // The look needs what the watch holds, as a JMAP call needs the
             // session the watch is reading.
             drop(lock.lock().await);
-            watched.notified().await;
+            watched.recv().await.expect("the watch says it ended");
         };
         tokio::time::timeout(
             Duration::from_secs(60),
-            beside_the_watch(watch, &watched, turns),
+            beside_the_watch(watch, ended, turns),
         )
         .await
         .expect("the watch went on and let go of the lock");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_watch_that_ends_while_the_loop_waits_is_not_started_again() {
+        let started = std::cell::Cell::new(0);
+        let (ended, mut watched) = mpsc::channel(1);
+        // As offline, where every watch fails at once.
+        let watch = || async { started.set(started.get() + 1) };
+        let turns = async {
+            tokio::time::sleep(Duration::from_secs(55 * 60)).await;
+            assert_eq!(started.get(), 1, "tried again while the loop waited");
+            watched.recv().await.expect("the loop still hears of it");
+            tokio::time::sleep(Duration::from_secs(1)).await;
+            assert_eq!(started.get(), 2, "and the next one starts then");
+        };
+        beside_the_watch(watch, ended, turns).await;
     }
 
     #[test]

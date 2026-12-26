@@ -64,7 +64,7 @@ const PUSH_PAUSE: Duration = Duration::from_secs(30 * 60);
 /// How long a connection with a call waiting may stay silent before it is
 /// pinged, and how long the ping may take before the connection is
 /// dropped.
-const KEEP_ALIVE: Duration = Duration::from_secs(15);
+pub(crate) const KEEP_ALIVE: Duration = Duration::from_secs(15);
 
 /// How many same-host redirects the session fetch follows.
 const MOST_REDIRECTS: usize = 5;
