@@ -243,6 +243,10 @@ impl Core {
 
     /// Opens the store and starts syncing every account.
     pub fn open(demo: bool) -> Result<Rc<Core>> {
+        // The AI keys live outside `secrets`, so they are told apart here.
+        if demo {
+            crate::assistant::keep_keys_in_memory();
+        }
         let runtime = tokio::runtime::Builder::new_multi_thread()
             .worker_threads(2)
             .thread_name("mailrs-sync")
