@@ -45,6 +45,8 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Edit Draft brings the open message forward after it was saved, instead of opening a second window on the same draft.
 - Quitting waits for a message that is on its way, also when you log out during its Undo time, and a message that cannot be sent then is kept in Drafts.
 - On a Mac, looking up an account's servers and sender logos follows the system's DNS settings, such as encrypted DNS or the servers a VPN adds.
+- The demo keeps the AI keys you type into it to itself. Saving or clearing one there changed your own.
+- Removing an account says so when its saved sign-in could not be deleted. It said the account was not removed. A JMAP server is told to end the sign-in then too.
 - A file attached under a hidden name, such as `.profile`, is saved as `_.profile`, so you see it in the folder and no program picks it up by itself.
 - The text a mail link on a web page puts in a new message is plain text. It could format the message, or load a picture from the web.
 - Leaving a mailing list with one click sends nothing to a device on your own network, whatever address the sender gives.

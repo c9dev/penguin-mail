@@ -48,9 +48,8 @@ fn keys() -> KeyringTokenStore {
 /// Keys read from the keyring, so the GTK thread never waits on it.
 static CACHE: Mutex<Option<HashMap<String, String>>> = Mutex::new(None);
 
-/// Set by a test that saves keys, so nothing reaches the person's own
-/// keyring: a save then changes the cache and no more.
-#[cfg(any(test, feature = "fake"))]
+/// Set by the demo and by a test that saves keys, so nothing reaches the
+/// person's own keyring: a save then changes the cache and no more.
 static MEMORY_ONLY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// Set by a test that wants the keyring to refuse a write.
@@ -64,8 +63,8 @@ pub fn refuse_key_writes(refuse: bool) {
     REFUSE_WRITES.store(refuse, std::sync::atomic::Ordering::SeqCst);
 }
 
-/// Keeps every key this process saves in memory from now on, for tests.
-#[cfg(any(test, feature = "fake"))]
+/// Keeps every key this process saves in memory from now on, for the demo
+/// and for tests.
 pub fn keep_keys_in_memory() {
     MEMORY_ONLY.store(true, std::sync::atomic::Ordering::SeqCst);
 }
@@ -117,8 +116,7 @@ pub fn read_key(name: &str) -> Option<String> {
     if let Some(key) = load_key(name) {
         return Some(key);
     }
-    // A test that keeps its keys in memory has no keyring to ask.
-    #[cfg(any(test, feature = "fake"))]
+    // The demo, and a test that keeps its keys in memory, ask no keyring.
     if MEMORY_ONLY.load(std::sync::atomic::Ordering::SeqCst) {
         return None;
     }
@@ -149,7 +147,6 @@ pub fn move_key(from: &str, to: &str) {
         if newer {
             return save_key(&from, "");
         }
-        #[cfg(any(test, feature = "fake"))]
         if MEMORY_ONLY.load(std::sync::atomic::Ordering::SeqCst) {
             return save_key(&from, "");
         }
@@ -158,7 +155,6 @@ pub fn move_key(from: &str, to: &str) {
             Err(err) => tracing::warn!(error = %err, "could not move the assistant's API key"),
         }
     };
-    #[cfg(any(test, feature = "fake"))]
     if MEMORY_ONLY.load(std::sync::atomic::Ordering::SeqCst) {
         return carry();
     }
@@ -177,16 +173,15 @@ fn remember_key(name: &str, key: &str) {
 }
 
 /// Writes a key to the keyring, or deletes it when empty, and says why a
-/// refusal was one. A test that keeps keys in memory never reaches it.
+/// refusal was one. The demo and a test that keep keys in memory never
+/// reach it.
 fn write_keyring(name: &str, key: &str) -> Result<(), String> {
     #[cfg(any(test, feature = "fake"))]
-    {
-        if REFUSE_WRITES.load(std::sync::atomic::Ordering::SeqCst) {
-            return Err("the keychain refused".to_string());
-        }
-        if MEMORY_ONLY.load(std::sync::atomic::Ordering::SeqCst) {
-            return Ok(());
-        }
+    if REFUSE_WRITES.load(std::sync::atomic::Ordering::SeqCst) {
+        return Err("the keychain refused".to_string());
+    }
+    if MEMORY_ONLY.load(std::sync::atomic::Ordering::SeqCst) {
+        return Ok(());
     }
     let store = keys();
     let result = if key.is_empty() {
