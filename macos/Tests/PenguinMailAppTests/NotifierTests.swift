@@ -57,6 +57,19 @@ struct NotifierTests {
         }
     }
 
+    /// The center replaces its whole set, and a notice from before a restart
+    /// keeps its buttons only while its category is in it.
+    @Test func aNewRunKeepsTheCategoriesOfTheLastOne() throws {
+        func kind(_ id: String, _ title: String) -> NoticeCategory {
+            NoticeCategory(id: id, actions: [.init(id: "archive", title: title, foreground: false)])
+        }
+        let last = SystemCenter.adding([kind("mail.archive", "Archive"), kind("mail.reply", "Reply")], to: [])
+        let now = SystemCenter.adding([kind("mail.archive", "Arquivar"), kind("update", "")], to: last)
+        #expect(Set(now.map(\.identifier)) == ["mail.archive", "mail.reply", "update"])
+        let archive = try #require(now.first { $0.identifier == "mail.archive" })
+        #expect(archive.actions.map(\.title) == ["Arquivar"], "a new title takes the place of the old one")
+    }
+
     func notice(_ id: String = "token", buttons: [NoticeButtonKind] = [.markRead, .delete, .reply]) -> NoticeData {
         NoticeData(
             id: id, title: "Ada Lovelace", subtitle: nil, body: "Engine notes",

@@ -34,7 +34,8 @@ struct PostedNotice: Equatable {
 protocol NoticeCenter: AnyObject {
     /// Asks for permission and answers whether the person gave it.
     func authorize() async -> Bool
-    func register(_ categories: [NoticeCategory])
+    /// Adds `categories` to the ones the center has.
+    func register(_ categories: [NoticeCategory]) async
     /// Adds the notice and answers whether the center took it.
     func add(_ notice: PostedNotice) async -> Bool
     func remove(_ ids: [String])
@@ -69,10 +70,10 @@ final class NoticeDesk {
     }
 
     /// Puts `category` among the center's, once.
-    func register(_ category: NoticeCategory) {
+    func register(_ category: NoticeCategory) async {
         guard categories[category.id] == nil else { return }
         categories[category.id] = category
-        center.register(Array(categories.values))
+        await center.register(Array(categories.values))
     }
 }
 
@@ -119,7 +120,7 @@ final class MacNotifier: PenguinMailFFI.Notifier, @unchecked Sendable {
     @MainActor private func show(_ notice: NoticeData) async {
         guard await desk.authorized() else { return }
         let category = Self.category(for: notice.buttons)
-        desk.register(category)
+        await desk.register(category)
         _ = await desk.center.add(
             PostedNotice(
                 id: notice.id, title: notice.title, subtitle: notice.subtitle, body: notice.body,
@@ -171,7 +172,7 @@ enum UpdateNotice {
     static func post(title: String, body: String, on desk: NoticeDesk) async -> Bool {
         guard await desk.authorized() else { return false }
         let category = NoticeCategory(id: "update", actions: [])
-        desk.register(category)
+        await desk.register(category)
         // One id, so a second release takes the place of the first.
         return await desk.center.add(
             PostedNotice(
@@ -207,7 +208,7 @@ final class MacReminders: PenguinMailFFI.ReminderPoster, @unchecked Sendable {
     @MainActor private func show(_ notice: ReminderNoticeData) async -> Bool {
         guard await desk.authorized() else { return false }
         let category = Self.category(for: notice.buttons)
-        desk.register(category)
+        await desk.register(category)
         return await desk.center.add(
             PostedNotice(
                 id: notice.id, title: notice.title, subtitle: nil, body: notice.body,
@@ -322,19 +323,39 @@ final class SystemCenter: NoticeCenter {
         (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
     }
 
-    func register(_ categories: [NoticeCategory]) {
-        center.setNotificationCategories(
-            Set(
-                categories.map { category in
-                    UNNotificationCategory(
-                        identifier: category.id,
-                        actions: category.actions.map {
-                            UNNotificationAction(
-                                identifier: $0.id, title: $0.title,
-                                options: $0.foreground ? [.foreground] : [])
-                        },
-                        intentIdentifiers: [])
-                }))
+    /// The categories the center has, the ones of the last run among them.
+    private var known: Set<UNNotificationCategory>?
+
+    /// The center takes a whole set and drops what is not in it, and a
+    /// notice still up from before a restart loses the buttons of a category
+    /// that went. So the ones it has are read first and stay.
+    func register(_ categories: [NoticeCategory]) async {
+        if known == nil {
+            let before = await center.notificationCategories()
+            if known == nil { known = before }
+        }
+        let all = Self.adding(categories, to: known ?? [])
+        known = all
+        center.setNotificationCategories(all)
+    }
+
+    /// `known` with `categories` in it, each in place of an older one of its
+    /// name, whose titles may be in another language.
+    nonisolated static func adding(
+        _ categories: [NoticeCategory], to known: Set<UNNotificationCategory>
+    ) -> Set<UNNotificationCategory> {
+        let names = Set(categories.map(\.id))
+        return known.filter { !names.contains($0.identifier) }.union(
+            categories.map { category in
+                UNNotificationCategory(
+                    identifier: category.id,
+                    actions: category.actions.map {
+                        UNNotificationAction(
+                            identifier: $0.id, title: $0.title,
+                            options: $0.foreground ? [.foreground] : [])
+                    },
+                    intentIdentifiers: [])
+            })
     }
 
     func add(_ notice: PostedNotice) async -> Bool {

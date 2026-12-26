@@ -78,7 +78,7 @@ extension AppCore {
         case .checkForUpdates: takeUpdate(.check)
         case .installUpdate: takeUpdate(.install)
         case .whatsNew: openReleasePage()
-        case .quit: NSApp.terminate(nil)
+        case .quit: Quit.now()
         }
     }
 
