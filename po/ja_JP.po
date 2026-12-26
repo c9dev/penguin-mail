@@ -6407,7 +6407,7 @@ msgstr ""
 msgid "Always"
 msgstr "常に"
 
-#: app/src/ui/window/images.rs:176
+#: app/src/ui/window/images.rs:178
 msgid "Could not remember that sender: {reason}"
 msgstr "差出人を記憶できませんでした: {reason}"
 
@@ -8823,17 +8823,17 @@ msgstr "指示を含むフォルダーです。有効にするまで使用しま
 msgid "Changes apply to your next question."
 msgstr "変更は次の質問から適用します。"
 
-#: client/src/attachments.rs:244
+#: client/src/attachments.rs:250
 msgid "Saving {count} attachment…"
 msgid_plural "Saving {count} attachments…"
 msgstr[0] "{count}個の添付ファイルを保存中…"
 
-#: client/src/attachments.rs:260
+#: client/src/attachments.rs:266
 msgid "Saved {count} attachment to {folder}"
 msgid_plural "Saved {count} attachments to {folder}"
 msgstr[0] "{count}個の添付ファイルを{folder}に保存しました"
 
-#: client/src/attachments.rs:267
+#: client/src/attachments.rs:273
 msgid "Saved {count} to {folder}. Could not save {files}"
 msgstr "{folder}に{count}個保存しました。{files}は保存できませんでした"
 
@@ -10125,7 +10125,7 @@ msgstr "転送メッセージを削除しました"
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "このメッセージへの返信は {sender} ではなく {address} に送られます。"
 
-#: client/src/compose.rs:844 client/src/compose.rs:4897
+#: client/src/compose.rs:844 client/src/compose.rs:4939
 msgid "Add at least one recipient."
 msgstr "宛先を少なくとも一つ追加してください。"
 
@@ -10133,48 +10133,48 @@ msgstr "宛先を少なくとも一つ追加してください。"
 msgid "“{address}” is not an email address."
 msgstr "「{address}」はメールアドレスではありません。"
 
-#: client/src/compose.rs:1132
+#: client/src/compose.rs:1141
 msgid "Attachment Missing?"
 msgstr "添付ファイルを忘れていませんか？"
 
-#: client/src/compose.rs:1134
+#: client/src/compose.rs:1143
 msgid "The message says “{sentence}” and carries no file."
 msgstr "本文に「{sentence}」とありますが、ファイルを添付していません。"
 
-#: client/src/compose.rs:1137
+#: client/src/compose.rs:1146
 msgid "Add Attachment"
 msgstr "添付ファイルを追加"
 
-#: client/src/compose.rs:1138
+#: client/src/compose.rs:1147
 msgid "Send Anyway"
 msgstr "そのまま送信"
 
-#: client/src/compose.rs:1146
+#: client/src/compose.rs:1155
 msgid "Send Without Encryption?"
 msgstr "暗号化せずに送信しますか？"
 
-#: client/src/compose.rs:1148
+#: client/src/compose.rs:1157
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "このメッセージは暗号化して送信する予定でしたが、暗号化できません。{reason}"
 
-#: client/src/compose.rs:1152
+#: client/src/compose.rs:1161
 msgid "Send Readable"
 msgstr "暗号化せず送信"
 
-#: client/src/compose.rs:1661
+#: client/src/compose.rs:1670
 msgid "On {date}, {sender} wrote:"
 msgstr "{date}、{sender} は書きました:"
 
-#: client/src/compose.rs:1667
+#: client/src/compose.rs:1676
 msgid "{sender} wrote:"
 msgstr "{sender} は書きました:"
 
-#: client/src/compose.rs:2081
+#: client/src/compose.rs:2099
 msgid "Penguin Mail could not put the message together."
 msgstr "メッセージを組み立てられませんでした。"
 
-#: client/src/compose.rs:2105
+#: client/src/compose.rs:2123
 msgid "The list did not give one address to write to."
 msgstr "メーリングリストの送信先アドレスを特定できませんでした。"
 
