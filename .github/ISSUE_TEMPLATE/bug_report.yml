@@ -12,8 +12,10 @@ body:
     id: version
     attributes:
       label: Version
-      description: The output of `penguin-mail --version`.
-      placeholder: penguin-mail 0.1.0
+      description: |
+        From the menu, About Penguin Mail, or the output of `penguin-mail --version`.
+        For a test build, add its commit or a link to where you got it.
+      placeholder: 1.1.4
     validations:
       required: true
   - type: dropdown
@@ -21,9 +23,15 @@ body:
     attributes:
       label: How you installed it
       options:
-        - The .deb from a release
-        - The tarball or zip from a release
-        - Built from source with scripts/install.sh
+        - Linux, the .deb, .rpm or Arch package
+        - Linux, Flatpak
+        - Linux, Snap
+        - Linux, AppImage
+        - Linux, the tarball or zip from a release
+        - Windows, the installer or Scoop
+        - macOS, Penguin Mail
+        - macOS, Penguin Mail Preview
+        - Built from source
         - Other
     validations:
       required: true
@@ -31,7 +39,9 @@ body:
     id: system
     attributes:
       label: System
-      description: Distribution and version, and the desktop you use.
+      description: |
+        On Linux, the distribution, its version and your desktop. On Windows, the version.
+        On a Mac, the macOS version and whether it has Apple silicon.
       placeholder: Ubuntu 26.04, GNOME 50
     validations:
       required: true
@@ -102,8 +112,9 @@ body:
     attributes:
       label: Log
       description: |
-        The app's lines from around the time it happened, from
-        `journalctl --user --since "10 minutes ago" | grep -i penguin`.
+        The app's lines from around the time it happened. On Linux, from
+        `journalctl --user --since "10 minutes ago" | grep -i penguin`. On Windows, from
+        `%LOCALAPPDATA%\penguin-mail\logs\penguin-mail.log`. On a Mac, leave this empty.
         Penguin Mail masks email addresses in its log, but read the lines
         before pasting: a subject or a name can still show.
       render: text
