@@ -961,6 +961,11 @@ impl App {
         self.sending.storing()
     }
 
+    /// See [`mailrs_client::sending::Sending::hold_unchanged`].
+    pub(crate) fn hold_unchanged(&self, id: i64) {
+        self.sending.hold_unchanged(id);
+    }
+
     /// Every account in the order chosen in Preferences or the sidebar.
     pub fn accounts(&self) -> Vec<Account> {
         let mut accounts = self.accounts.borrow().clone();
@@ -1544,6 +1549,18 @@ impl App {
             window.contacts.send_held_deletes();
             window.tasks.commit_pane();
             window.tasks.commit_step();
+        }
+        // Closed as its window's own button would, so the server gets the
+        // message back and sends it at its hour with the app gone.
+        let opened_from_hold: Vec<_> = self
+            .composers
+            .borrow()
+            .iter()
+            .filter(|c| c.is_from_schedule() && !c.would_ask())
+            .cloned()
+            .collect();
+        for composer in opened_from_hold {
+            composer.window().close();
         }
         // A copy that restarted into the tray has no window and has not
         // started GTK, which panics when asked for its windows.
@@ -2356,6 +2373,10 @@ pub(crate) mod checks {
                 quitting_asks_about_an_open_message_first,
             ),
             (
+                "quitting closes an unchanged message the server held",
+                quitting_closes_an_unchanged_message_the_server_held,
+            ),
+            (
                 "a new message starts from the address last sent from",
                 a_new_message_starts_from_the_address_last_sent_from,
             ),
@@ -2442,6 +2463,19 @@ pub(crate) mod checks {
         fixes::press(question.upcast_ref(), "Discard");
         fixes::spin_until("the quit starts", || app.quitting.get());
         assert!(app.quitting.get());
+    }
+
+    fn quitting_closes_an_unchanged_message_the_server_held() {
+        let app = app();
+        let c = fixes::composer(fixes::a_draft_to_someone(), Rc::default());
+        let given_back = Rc::new(Cell::new(0));
+        let count = Rc::clone(&given_back);
+        c.on_closed_unchanged(Box::new(move || count.set(count.get() + 1)));
+        c.window().present();
+        app.composers.borrow_mut().push(Rc::clone(&c));
+        app.quit();
+        fixes::spin_until("the quit starts", || app.quitting.get());
+        assert_eq!(given_back.get(), 1, "the server never got it back");
     }
 }
 
