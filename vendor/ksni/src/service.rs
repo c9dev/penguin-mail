@@ -9,10 +9,10 @@ use std::sync::Arc;
 use futures_util::{future::Either, StreamExt};
 use pastey::paste;
 use zbus::fdo::DBusProxy;
-use zbus::zvariant::{OwnedValue, Value};
+use zbus::{OwnedVariant, Variant};
 use zbus::Connection;
 
-use crate::compat::{self, mpsc, select, Mutex};
+use crate::compat::{mpsc, select, Mutex};
 use crate::dbus_interface::{
     DbusMenu, Layout, StatusNotifierItem, StatusNotifierWatcherProxy, MENU_INTERFACE, MENU_PATH,
     SNI_INTERFACE, SNI_PATH,
@@ -21,6 +21,15 @@ use crate::menu;
 use crate::{Error, HandleReuest, OfflineReason, Tray};
 
 static INSTANCE_COUNTER: AtomicUsize = AtomicUsize::new(1);
+
+/// zbus 6 wraps a standard error reply such as `ServiceUnknown` in
+/// `Error::FDO`, and its `From` leaves it wrapped.
+fn fdo_error(err: zbus::Error) -> zbus::fdo::Error {
+    match err {
+        zbus::Error::FDO(err) => *err,
+        err => err.into(),
+    }
+}
 
 pub(crate) async fn run<T: Tray>(
     service: Arc<Mutex<Service<T>>>,
@@ -33,26 +42,11 @@ pub(crate) async fn run<T: Tray>(
 
     // for those `expect`, see: https://github.com/dbus2/zbus/issues/403
     let conn = zbus::connection::Builder::session()
-        .map_err(|e| Error::Dbus(e))?
-        .internal_executor(false) // avoid extra thread when async-io enabled
         .serve_at(SNI_PATH, sni_obj)
-        .expect("SNI_PATH should be valid")
         .serve_at(MENU_PATH, menu_obj)
-        .expect("MENU_PATH should be valid")
         .build()
         .await
         .map_err(|e| Error::Dbus(e))?;
-
-    if cfg!(feature = "async-io") {
-        let executor = conn.executor().clone();
-        // must start the executor before register_status_notifier_item
-        compat::spawn(async move {
-            // won't empty until conn stopped
-            while !executor.is_empty() {
-                executor.tick().await;
-            }
-        });
-    }
 
     if own_name {
         let name = format!(
@@ -77,7 +71,7 @@ pub(crate) async fn run<T: Tray>(
     // tells it where this tray exports its Ayatana properties and signals.
     let register_result = snw_object.register_status_notifier_item(SNI_PATH.as_str()).await;
     if let Err(e) = register_result {
-        let fdo_err: zbus::fdo::Error = e.into();
+        let fdo_err = fdo_error(e);
 
         if matches!(fdo_err, zbus::fdo::Error::ServiceUnknown(_)) && assume_sni_available {
             // Flag the watcher as offline, it may appear later.
@@ -140,7 +134,7 @@ pub(crate) async fn run<T: Tray>(
                             }
 
                             if let Err(e) = snw_object.register_status_notifier_item(SNI_PATH.as_str()).await {
-                                let fdo_err: zbus::fdo::Error = e.into();
+                                let fdo_err = fdo_error(e);
                                 let reason = if let zbus::fdo::Error::ZBus(e) = fdo_err {
                                     OfflineReason::Error(Error::Dbus(e))
                                 } else {
@@ -213,8 +207,8 @@ impl<T: Tray> Service<T> {
             .interface::<_, DbusMenu<T>>(MENU_PATH)
             .await?;
 
-        let mut sni_changed: HashMap<&str, Value> = HashMap::new();
-        let mut menu_changed: HashMap<&str, Value> = HashMap::new();
+        let mut sni_changed: HashMap<&str, Variant> = HashMap::new();
+        let mut menu_changed: HashMap<&str, Variant> = HashMap::new();
 
         if self.text_direction_changed() {
             menu_changed.insert("TextDirection", self.get_text_direction().into());
@@ -418,7 +412,7 @@ impl<T: Tray> Service<T> {
         let root = self.id2index(parent_id)?;
 
         let mut stack = vec![(root, 0, false)];
-        let mut pending_children: Vec<Value<'static>> = Vec::new();
+        let mut pending_children: Vec<Variant<'static>> = Vec::new();
 
         while let Some((index, depth, all_childs_processed)) = stack.pop() {
             let (item, child_idxs) = &self.flattened_menu[index];
@@ -461,7 +455,7 @@ impl<T: Tray> Service<T> {
     pub fn get_all_item(
         &self,
         property_filter: &[String],
-    ) -> Vec<(i32, HashMap<Cow<'static, str>, OwnedValue>)> {
+    ) -> Vec<(i32, HashMap<Cow<'static, str>, OwnedVariant>)> {
         self.flattened_menu
             .iter()
             .enumerate()
@@ -478,7 +472,7 @@ impl<T: Tray> Service<T> {
         &self,
         id: i32,
         property_filter: &[String],
-    ) -> Option<HashMap<Cow<'static, str>, OwnedValue>> {
+    ) -> Option<HashMap<Cow<'static, str>, OwnedVariant>> {
         self.id2index(id).map(|index| {
             let (item, children) = &self.flattened_menu[index];
             item.to_dbus_map(property_filter, !children.is_empty())
@@ -491,7 +485,7 @@ impl<T: Tray> Service<T> {
         do_update: bool,
         id: i32,
         event_id: &str,
-        _data: OwnedValue,
+        _data: OwnedVariant,
         _timestamp: u32,
     ) -> zbus::fdo::Result<()> {
         match event_id {
@@ -647,7 +641,7 @@ mod tests {
     use macro_rules_attribute::apply;
     #[cfg(feature = "async-io")]
     use smol_macros::test;
-    use zbus::zvariant::OwnedValue;
+    use zbus::OwnedVariant;
 
     #[derive(Clone, Default)]
     struct TestTray;
@@ -731,7 +725,7 @@ mod tests {
                 const { repetition_utils!(@count $($key),*) }
             );
             $(
-                let value = zbus::zvariant::Value::from($value).try_into_owned().unwrap();
+                let value = zbus::Variant::from($value).try_into_owned().unwrap();
                 map.insert($key.into(), value);
             )*
             map
@@ -1819,7 +1813,7 @@ mod tests {
         let mut service = service.lock().await;
 
         let err = service
-            .event(&conn, false, 0, "clicked", OwnedValue::from(0_u8), 0)
+            .event(&conn, false, 0, "clicked", OwnedVariant::from(0_u8), 0)
             .await
             .expect_err("root menu clicked should return InvalidArgs");
 

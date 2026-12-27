@@ -17229,11 +17229,11 @@ msgstr "无法请求服务器取消发送此邮件。"
 #. The keychain would not give the password up: the person clicked
 #. Deny, or the other app's owner declined. Reading it again would
 #. ask the same question, so only a new sign-in helps.
-#: sync/src/passwords.rs:23
+#: sync/src/passwords.rs:25
 msgid "The keychain would not give Penguin Mail this account’s password."
 msgstr "钥匙串未向 Penguin Mail 提供此账号的密码。"
 
-#: sync/src/passwords.rs:29
+#: sync/src/passwords.rs:31
 msgid "The keyring refused: {reason}"
 msgstr "密钥环拒绝操作：{reason}"
 

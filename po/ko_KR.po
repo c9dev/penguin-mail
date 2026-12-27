@@ -17565,11 +17565,11 @@ msgstr "서버에 메시지 보관 해제를 요청할 수 없습니다."
 #. The keychain would not give the password up: the person clicked
 #. Deny, or the other app's owner declined. Reading it again would
 #. ask the same question, so only a new sign-in helps.
-#: sync/src/passwords.rs:23
+#: sync/src/passwords.rs:25
 msgid "The keychain would not give Penguin Mail this account’s password."
 msgstr "키체인이 Penguin Mail에 이 계정의 비밀번호를 제공하지 않았습니다."
 
-#: sync/src/passwords.rs:29
+#: sync/src/passwords.rs:31
 msgid "The keyring refused: {reason}"
 msgstr "키 모음이 거부했습니다: {reason}"
 

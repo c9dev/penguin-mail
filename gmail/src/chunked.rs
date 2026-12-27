@@ -9,6 +9,9 @@
 //! and no token or password looks like that; switch the marker to an
 //! attribute if one ever does.
 
+#[cfg(windows)]
+use crate::keyring;
+
 /// The most UTF-16 units one credential holds.
 const PART: usize = 1280;
 const MARK: &str = "chunks:";
@@ -21,14 +24,14 @@ pub trait Slots {
     fn remove(&self, user: &str) -> Result<(), String>;
 }
 
-/// The Credential Manager through `keyring`, under one service name.
+/// The Credential Manager, under one service name.
 #[cfg(windows)]
 pub struct Native<'a>(pub &'a str);
 
 #[cfg(windows)]
 impl Native<'_> {
     fn entry(&self, user: &str) -> Result<keyring::Entry, String> {
-        keyring::Entry::new(self.0, user).map_err(|e| e.to_string())
+        keyring::entry(self.0, user).map_err(|e| e.to_string())
     }
 }
 

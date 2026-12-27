@@ -21,34 +21,36 @@ mod tcp;
 // Windows, where zruntime has none of its own, and a socket through the test runtimes.
 #[cfg(any(test, all(windows, feature = "default-rt")))]
 mod connect;
+#[cfg(test)]
+pub(crate) use connect::connect_tcp_blocking;
 #[cfg(any(test, all(windows, feature = "default-rt")))]
-pub(crate) use connect::connect_blocking;
+pub(crate) use connect::connect_unix_blocking;
 
 // `RefusedPort`, which reserves the port the connection tests aim at, lives here.
 #[cfg(all(test, any(unix, windows)))]
 pub(crate) mod tests;
 
-#[cfg(unix)]
-use std::os::fd::{AsFd, BorrowedFd};
 use std::{
     fmt,
     future::{Future, poll_fn},
     io::{self, IoSlice},
-    net::Shutdown,
+    net::{Shutdown, TcpStream},
     slice,
     sync::Arc,
     task::{Context, Poll},
 };
-
-#[cfg(not(target_os = "wasi"))]
-use socket2::SockRef;
+#[cfg(unix)]
+use std::{
+    os::fd::{AsFd, BorrowedFd, OwnedFd},
+    sync::atomic::{AtomicBool, Ordering},
+};
 
 #[cfg(all(unix, any(feature = "unixexec", feature = "ibus", target_os = "macos")))]
 pub(crate) use pipe::PipeOps;
 pub(crate) use tcp::TcpOps;
 #[cfg(any(unix, windows))]
 pub(crate) use unix::UnixOps;
-#[cfg(all(unix, any(feature = "default-rt", feature = "tokio")))]
+#[cfg(all(unix, any(test, feature = "default-rt", feature = "tokio")))]
 pub(crate) use unix::unix_socket_address;
 
 use super::{Interest, IoSource, Runtime, erased::ErasedRegistration, traits};
@@ -71,6 +73,10 @@ pub(crate) struct RegisteredIo<O> {
     // supplementary groups, to the same runtime the rest of the connection runs on.
     runtime: Runtime,
     ops: O,
+    /// Whether a read was cut off in what came along with its bytes, as
+    /// [`RegisteredIo::fds_dropped`] tells.
+    #[cfg(unix)]
+    fds_dropped: AtomicBool,
 }
 
 impl<O> RegisteredIo<O>
@@ -84,6 +90,8 @@ where
             source,
             runtime: runtime.clone(),
             ops,
+            #[cfg(unix)]
+            fds_dropped: AtomicBool::new(false),
         })
     }
 
@@ -95,8 +103,45 @@ where
 
     /// Receives bytes, and on a unix socket the file descriptors that came with them, as soon as
     /// the socket has any.
+    ///
+    /// Once a read was cut off in what came along with its bytes, the descriptors of the reads
+    /// after it are closed, as [`RegisteredIo::fds_dropped`] tells.
     pub(crate) async fn recv(&self, buffer: &mut [u8]) -> RecvmsgResult {
-        self.read_with(|| self.ops.recv(&self.source, buffer)).await
+        let recv = self
+            .read_with(|| self.ops.recv(&self.source, buffer))
+            .await?;
+        #[cfg(unix)]
+        {
+            let Recv {
+                len,
+                mut fds,
+                control_truncated,
+            } = recv;
+            if self.fds_dropped() {
+                fds.clear();
+            } else if control_truncated {
+                self.fds_dropped.store(true, Ordering::Release);
+            }
+
+            Ok((len, fds))
+        }
+        #[cfg(not(unix))]
+        {
+            Ok(recv.len)
+        }
+    }
+
+    /// Whether a read was cut off in what came along with its bytes (`MSG_CTRUNC`), as when the
+    /// kernel drops the file descriptors that the process has no room for, as Linux does where the
+    /// process has as many open as it may.
+    ///
+    /// The descriptors that such a read hands out are the first of those that came, and those of
+    /// the reads after it are closed, as there is no telling which messages they are for. So a
+    /// message whose descriptors the kernel dropped finds fewer waiting for it than its header
+    /// counts, rather than taking those of the messages after it.
+    #[cfg(unix)]
+    pub(crate) fn fds_dropped(&self) -> bool {
+        self.fds_dropped.load(Ordering::Acquire)
     }
 
     /// Runs `operation` as soon as the socket is readable.
@@ -173,6 +218,13 @@ pub(crate) trait PollSend: fmt::Debug + Send + Sync {
         buffers: &[IoSlice<'_>],
         #[cfg(unix)] fds: &[BorrowedFd<'_>],
     ) -> io::Result<usize>;
+
+    /// Whether a read of the socket was cut off in what came along with its bytes, as
+    /// [`RegisteredIo::fds_dropped`] tells, after which the connection isn't handed over.
+    #[cfg(all(target_os = "linux", feature = "handover"))]
+    fn fds_dropped(&self) -> bool {
+        false
+    }
 }
 
 impl<O> PollSend for RegisteredIo<O>
@@ -211,6 +263,11 @@ where
                 sent => return sent,
             }
         }
+    }
+
+    #[cfg(all(target_os = "linux", feature = "handover"))]
+    fn fds_dropped(&self) -> bool {
+        RegisteredIo::fds_dropped(self)
     }
 }
 
@@ -458,15 +515,44 @@ where
     O: SocketOps,
 {
     let source = IoSource::from(stream.into());
-    // socket2 is what gives one call for both platforms here: `fcntl` on a unix descriptor,
-    // which a pipe takes as readily as a socket does, and `ioctlsocket` on a Windows one.
-    #[cfg(not(target_os = "wasi"))]
-    SockRef::from(&source).set_nonblocking(true)?;
-    // socket2 does not build for WASI, whose `FIONBIO` rustix reaches instead.
-    #[cfg(target_os = "wasi")]
-    rustix::io::ioctl_fionbio(&source, true)?;
+    set_nonblocking(&source)?;
 
     RegisteredIo::new(runtime, source, ops)
+}
+
+/// Switches `source` to non-blocking mode.
+///
+/// `fcntl` switches a unix descriptor, which a pipe takes as readily as a socket does.
+#[cfg(unix)]
+fn set_nonblocking(source: &IoSource) -> io::Result<()> {
+    use std::os::fd::AsRawFd;
+
+    // SAFETY: `source` keeps the descriptor open for as long as the call lasts, which only reads
+    // the flags of its status.
+    let flags = unsafe { libc::fcntl(source.as_raw_fd(), libc::F_GETFL) };
+    if flags < 0 {
+        return Err(io::Error::last_os_error());
+    }
+    if flags & libc::O_NONBLOCK != 0 {
+        return Ok(());
+    }
+    // SAFETY: As above, and the call sets the flags of its status that the descriptor had, and
+    // `O_NONBLOCK`.
+    let ret = unsafe { libc::fcntl(source.as_raw_fd(), libc::F_SETFL, flags | libc::O_NONBLOCK) };
+    if ret < 0 {
+        return Err(io::Error::last_os_error());
+    }
+
+    Ok(())
+}
+
+/// Switches `source` to non-blocking mode.
+///
+/// Elsewhere, the descriptor is a socket, which std's TCP stream switches whatever its kind: on
+/// Windows, a unix-domain one as readily as a TCP one, and on WASI, whatever the host handed in.
+#[cfg(not(unix))]
+fn set_nonblocking(source: &IoSource) -> io::Result<()> {
+    with_std(source, |stream: &TcpStream| stream.set_nonblocking(true))
 }
 
 /// What this platform owns a socket or pipe as.
@@ -474,6 +560,41 @@ where
 type Owned = std::os::fd::OwnedFd;
 #[cfg(windows)]
 type Owned = std::os::windows::io::OwnedSocket;
+
+/// What one read of a socket took in.
+#[derive(Debug)]
+pub(crate) struct Recv {
+    /// How many bytes the read took in.
+    pub(crate) len: usize,
+    /// The file descriptors that came along with the bytes.
+    #[cfg(unix)]
+    pub(crate) fds: Vec<OwnedFd>,
+    /// Whether what came along with the bytes was cut off (`MSG_CTRUNC`), as when the kernel drops
+    /// the file descriptors that the process has no room for. Those of `fds` are then the first of
+    /// those that came.
+    #[cfg(unix)]
+    pub(crate) control_truncated: bool,
+}
+
+impl Recv {
+    /// A read of `len` bytes, with nothing along with them.
+    pub(crate) fn bytes(len: usize) -> Self {
+        Self {
+            len,
+            #[cfg(unix)]
+            fds: vec![],
+            #[cfg(unix)]
+            control_truncated: false,
+        }
+    }
+}
+
+/// The error of a message whose file descriptors the kernel dropped, and of a hand-over of a
+/// connection over a socket that it dropped some of, as [`RegisteredIo::fds_dropped`] tells.
+#[cfg(unix)]
+pub(crate) fn fds_dropped_error() -> io::Error {
+    io::Error::other("the kernel dropped file descriptors that came in over the socket")
+}
 
 /// The non-blocking operations of one family of socket: unix, TCP or a pipe.
 ///
@@ -493,7 +614,7 @@ type Owned = std::os::windows::io::OwnedSocket;
 /// [`ReadHalf`]: crate::connection::socket::ReadHalf
 pub(crate) trait SocketOps: fmt::Debug + Send + Sync + 'static {
     /// Receives bytes, and on a unix socket the file descriptors that came with them.
-    fn recv(&self, source: &IoSource, buffer: &mut [u8]) -> RecvmsgResult;
+    fn recv(&self, source: &IoSource, buffer: &mut [u8]) -> io::Result<Recv>;
 
     /// Sends the bytes of `buffers`, in order, and on a unix socket `fds` along with them.
     fn send(
@@ -616,9 +737,7 @@ where
         let socket = &**self;
 
         socket
-            .write_with(|| {
-                unix::send_credentials_byte(std::os::fd::AsRawFd::as_raw_fd(&socket.source))
-            })
+            .write_with(|| unix::send_credentials_byte(&socket.source))
             .await
             .map(Some)
     }
@@ -700,105 +819,77 @@ where
 }
 
 /// Shuts both directions of `source` down.
-#[cfg(not(target_os = "wasi"))]
-fn shutdown(source: &IoSource) -> io::Result<()> {
-    SockRef::from(source).shutdown(Shutdown::Both)
-}
-
-/// Shuts both directions of `source` down.
 ///
-/// Neither rustix nor socket2 has sockets on WASI, so the call goes through std's TCP stream, the
-/// one type std has a `shutdown` of there. That shuts down whatever kind of socket the descriptor
-/// is: a host may hand a WASI program a unix-domain one, which it then talks to as a stream.
-#[cfg(target_os = "wasi")]
+/// The call goes through std's TCP stream, the one type std has a `shutdown` of on every platform.
+/// That shuts down whatever kind of socket the descriptor is: a unix-domain one as readily as a
+/// TCP one, and on WASI, whatever the host handed in, which may be a unix-domain one that the
+/// program talks to as a stream.
 fn shutdown(source: &IoSource) -> io::Result<()> {
-    use std::{
-        mem::ManuallyDrop,
-        net::TcpStream,
-        os::fd::{AsRawFd, FromRawFd},
-    };
-
-    // SAFETY: `source` keeps the descriptor open for at least as long as this call, which the
-    // stream does not outlive, and the stream is never dropped, so it never closes a descriptor
-    // that it does not own.
-    let stream = ManuallyDrop::new(unsafe { TcpStream::from_raw_fd(source.as_raw_fd()) });
-
-    stream.shutdown(Shutdown::Both)
+    with_std(source, |stream: &TcpStream| stream.shutdown(Shutdown::Both))
 }
 
 /// Receives bytes from a socket that carries no ancillary data of its own.
-fn recv(source: &IoSource, buffer: &mut [u8]) -> RecvmsgResult {
-    #[cfg(unix)]
-    {
-        let (read, _) = rustix::net::recv(source, buffer, rustix::net::RecvFlags::empty())?;
-
-        Ok((read, vec![]))
-    }
-    #[cfg(windows)]
-    {
-        let socket = SockRef::from(source);
-
-        std::io::Read::read(&mut &*socket, buffer)
-    }
-    // rustix has no sockets on WASI, but a socket reads as any other descriptor does there.
-    #[cfg(target_os = "wasi")]
-    {
-        Ok(rustix::io::read(source, buffer)?)
-    }
+///
+/// As in `shutdown`, the socket is read as std's TCP stream, which reads one of any kind.
+fn recv(source: &IoSource, buffer: &mut [u8]) -> io::Result<Recv> {
+    with_std(source, |mut stream: &TcpStream| {
+        io::Read::read(&mut stream, buffer)
+    })
+    .map(Recv::bytes)
 }
 
 /// Sends the bytes of `buffers` over a socket that carries no ancillary data of its own.
 fn send(source: &IoSource, buffers: &[IoSlice<'_>]) -> io::Result<usize> {
+    // zocket sends with `MSG_NOSIGNAL` where the platform has it, which makes a write to a peer
+    // that has gone away an error rather than a signal.
     #[cfg(unix)]
     {
-        let mut control = rustix::net::SendAncillaryBuffer::default();
-
-        Ok(rustix::net::sendmsg(
-            source,
-            buffers,
-            &mut control,
-            SEND_FLAGS,
-        )?)
+        zocket::sendmsg(source, buffers, &[])
     }
-    #[cfg(windows)]
+    // As for `recv`. Windows and WASI raise no such signal, so a write to a peer that has gone
+    // away is an error there whatever the flags.
+    #[cfg(not(unix))]
     {
-        let socket = SockRef::from(source);
-
-        std::io::Write::write_vectored(&mut &*socket, buffers)
-    }
-    // As for `recv`. WASI has no signals, so a write to a peer that has gone away is an error
-    // there whatever the flags.
-    #[cfg(target_os = "wasi")]
-    {
-        Ok(rustix::io::writev(source, buffers)?)
+        with_std(source, |mut stream: &TcpStream| {
+            io::Write::write_vectored(&mut stream, buffers)
+        })
     }
 }
 
-/// The flags every send zbus makes on a socket carries.
+/// Borrows the descriptor of `source` as std's `T` for the duration of `f`, without closing it.
 ///
-/// `MSG_NOSIGNAL` makes a write to a peer that has gone away an error rather than a signal.
-/// Apple's platforms and Redox have no such flag, so a send there goes without it.
-#[cfg(all(
-    unix,
-    not(any(
-        target_os = "macos",
-        target_os = "ios",
-        target_os = "tvos",
-        target_os = "visionos",
-        target_os = "watchos",
-        target_os = "redox"
-    ))
-))]
-const SEND_FLAGS: rustix::net::SendFlags = rustix::net::SendFlags::NOSIGNAL;
-#[cfg(all(
-    unix,
-    any(
-        target_os = "macos",
-        target_os = "ios",
-        target_os = "tvos",
-        target_os = "visionos",
-        target_os = "watchos",
-        target_os = "redox"
-    )
-))]
-const SEND_FLAGS: rustix::net::SendFlags = rustix::net::SendFlags::empty();
+/// Sockets are shut down and read this way, as a `TcpStream` whatever their kind, and on WASI also
+/// switched to non-blocking mode and written. Pipes are read and written as a `PipeReader` or a
+/// `PipeWriter`.
+#[cfg(any(unix, target_os = "wasi"))]
+fn with_std<T, R>(source: &IoSource, f: impl FnOnce(&T) -> R) -> R
+where
+    T: std::os::fd::FromRawFd,
+{
+    use std::{mem::ManuallyDrop, os::fd::AsRawFd};
+
+    // SAFETY: `source` keeps the descriptor open for at least as long as this call, which `std`
+    // does not outlive, and `std` is never dropped, so it never closes a descriptor that it does
+    // not own.
+    let std = ManuallyDrop::new(unsafe { T::from_raw_fd(source.as_raw_fd()) });
+
+    f(&std)
+}
+
+/// Borrows the socket of `source` as std's `T` for the duration of `f`, without closing it.
+///
+/// Sockets are switched to non-blocking mode, shut down, read and written this way, as a
+/// `TcpStream`, whatever their kind.
+#[cfg(windows)]
+fn with_std<T, R>(source: &IoSource, f: impl FnOnce(&T) -> R) -> R
+where
+    T: std::os::windows::io::FromRawSocket,
+{
+    use std::{mem::ManuallyDrop, os::windows::io::AsRawSocket};
+
+    // SAFETY: `source` keeps the socket open for at least as long as this call, which `std` does
+    // not outlive, and `std` is never dropped, so it never closes a socket that it does not own.
+    let std = ManuallyDrop::new(unsafe { T::from_raw_socket(source.as_raw_socket()) });
+
+    f(&std)
+}

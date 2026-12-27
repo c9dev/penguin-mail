@@ -8,40 +8,34 @@ use std::{
     collections::VecDeque,
     io::IoSlice,
     os::{
-        fd::{AsFd, BorrowedFd, OwnedFd},
+        fd::{AsFd, AsRawFd, BorrowedFd, OwnedFd},
         unix::net::UnixStream,
     },
-    sync::Mutex,
+    sync::{
+        Mutex,
+        atomic::{AtomicBool, Ordering},
+    },
 };
 use std::{
     io::{Read, Write},
-    mem::MaybeUninit,
-    net::{IpAddr, Ipv4Addr, SocketAddr, TcpListener, ToSocketAddrs},
+    net::{IpAddr, Ipv4Addr, SocketAddr, TcpListener, TcpStream, ToSocketAddrs},
     sync::Arc,
 };
 #[cfg(all(target_os = "linux", feature = "handover"))]
-use std::{
-    pin::Pin,
-    sync::atomic::{AtomicBool, Ordering},
-    task::Poll,
-};
+use std::{pin::Pin, task::Poll};
 
 use ntest::timeout;
-
-use socket2::{Domain, SockRef, Socket, Type};
+use tokio::net::TcpSocket;
 
 #[cfg(all(unix, any(feature = "default-rt", feature = "tokio")))]
 use super::unix_socket_address;
 #[cfg(unix)]
-use super::{Reader, SocketOps, UnixOps};
+use super::{Reader, Recv, SocketOps, UnixOps, fds_dropped_error};
 use super::{RegisteredIo, TcpOps};
 #[cfg(unix)]
 use crate::runtime::{Runtime, test_runtime::TestRuntime};
 #[cfg(unix)]
-use crate::{
-    Fd,
-    connection::socket::{ReadHalf, RecvmsgResult},
-};
+use crate::{Fd, connection::socket::ReadHalf};
 use crate::{
     Message,
     connection::socket::WriteHalf,
@@ -56,7 +50,7 @@ fn a_partial_write_is_reported_as_success() {
         let (left, right) = UnixStream::pair().unwrap();
         // A send buffer far smaller than the write below is what makes the kernel take only part
         // of it.
-        rustix::net::sockopt::set_socket_send_buffer_size(&left, 1024).unwrap();
+        set_send_buffer_size(&left, 1024);
         let mut socket = half(&runtime, left, UnixOps);
 
         let written = socket.sendmsg(&[b'z'; 64 * 1024], &[]).await.unwrap();
@@ -98,6 +92,29 @@ fn file_descriptors_cross_a_unix_socket() {
             .read_to_string(&mut through)
             .unwrap();
         assert_eq!(through, "through the pipe");
+    });
+}
+
+/// The file descriptors that come in over a unix socket are close-on-exec, so that no program that
+/// the process executes inherits them.
+#[cfg(unix)]
+#[test]
+#[timeout(15000)]
+fn file_descriptors_come_in_close_on_exec() {
+    under_every_runtime(|runtime| async move {
+        let (left, right) = UnixStream::pair().unwrap();
+        let mut sender = half(&runtime, left, UnixOps);
+        let receiver = half(&runtime, right, UnixOps);
+        let (read_end, _write_end) = std::io::pipe().unwrap();
+
+        sender.sendmsg(b"!", &[read_end.as_fd()]).await.unwrap();
+        let (_, fds) = receiver.recv(&mut [0; 1]).await.unwrap();
+
+        assert_eq!(fds.len(), 1, "the descriptor did not come with the byte");
+        // SAFETY: The call reads the flags of `fds[0]`, which stays open for as long as it lasts.
+        let flags = unsafe { libc::fcntl(fds[0].as_raw_fd(), libc::F_GETFD) };
+        assert!(flags >= 0, "{}", std::io::Error::last_os_error());
+        assert!(flags & libc::FD_CLOEXEC != 0, "{flags:#x}");
     });
 }
 
@@ -202,7 +219,7 @@ fn a_write_ends_with_the_message_that_brings_it_to_16_kib() {
 fn a_batch_larger_than_the_send_buffer_goes_through_in_order() {
     under_every_runtime(|runtime| async move {
         let (left, right) = UnixStream::pair().unwrap();
-        rustix::net::sockopt::set_socket_send_buffer_size(&left, 4096).unwrap();
+        set_send_buffer_size(&left, 4096);
         let mut sender = half(&runtime, left, UnixOps);
         let mut receiver = Reader::new(half(&runtime, right, UnixOps));
         let msgs: Vec<_> = (0..40u8)
@@ -582,6 +599,97 @@ fn too_many_descriptors_that_no_header_counts_are_an_error() {
     }
 }
 
+/// Where the kernel drops file descriptors that come along with a read, the messages before the
+/// first one that then lacks some come out as ever, and that one fails with an error that says
+/// why, rather than as a message that counts more descriptors than came with it.
+#[cfg(unix)]
+#[test]
+#[timeout(15000)]
+fn a_message_whose_descriptors_the_kernel_dropped_fails() {
+    let pipe = pipe_with("");
+    let before = Message::method_call("/", "Test").build(&1u32).unwrap();
+    let lacking = Message::method_call("/", "Test")
+        .build(&(Fd::from(pipe.as_fd()), Fd::from(pipe.as_fd())))
+        .unwrap();
+    let bytes = [&before.data()[..], &lacking.data()[..]].concat();
+
+    under_every_runtime(|runtime| {
+        // Of the two descriptors that came with both messages, for the second, one is left.
+        let reads = VecDeque::from([(bytes.clone(), vec![pipe.try_clone().unwrap()])]);
+        let before = &before;
+
+        async move {
+            let (left, mut right) = UnixStream::pair().unwrap();
+            // The reads don't take this byte, so the socket stays readable for any runtime that
+            // waits for it to be before each read.
+            right.write_all(b"!").unwrap();
+            let mut receiver = Reader::new(half(&runtime, left, CutOff::new(reads)));
+
+            let received = receiver
+                .receive_message(0, &mut vec![], &mut vec![])
+                .await
+                .unwrap();
+            assert_eq!(&received.data()[..], &before.data()[..]);
+            let error = receiver
+                .receive_message(1, &mut vec![], &mut vec![])
+                .await
+                .unwrap_err();
+            assert_fds_dropped(&error);
+        }
+    });
+}
+
+/// Once the kernel dropped file descriptors that came along with a read, those that come with the
+/// reads after it are closed, as there is no telling which messages they are for: a message that
+/// lost some of its own fails, rather than take those of the message after it.
+#[cfg(unix)]
+#[test]
+#[timeout(15000)]
+fn the_descriptors_after_those_that_the_kernel_dropped_are_closed() {
+    let pipe = pipe_with("");
+    let lacking = Message::method_call("/", "Test")
+        .build(&(Fd::from(pipe.as_fd()), Fd::from(pipe.as_fd())))
+        .unwrap();
+    let next = Message::method_call("/", "Test")
+        .build(&Fd::from(pipe.as_fd()))
+        .unwrap();
+    let (start, end) = lacking.data().split_at(lacking.data().len() / 2);
+    let rest = [end, &next.data()[..]].concat();
+
+    under_every_runtime(|runtime| {
+        // The descriptor that comes with the next message is the only one of the read end of its
+        // pipe, so a write to the other end tells whether it was closed.
+        let (read_end, write_end) = std::io::pipe().unwrap();
+        // Of the two descriptors that came with the start of the first message, one is left, and
+        // that of the next message comes with the end of the first.
+        let reads = VecDeque::from([
+            (start.to_vec(), vec![pipe.try_clone().unwrap()]),
+            (rest.clone(), vec![read_end.into()]),
+        ]);
+
+        async move {
+            let (left, mut right) = UnixStream::pair().unwrap();
+            // The reads don't take this byte, so the socket stays readable for any runtime that
+            // waits for it to be before each read.
+            right.write_all(b"!").unwrap();
+            let mut receiver = Reader::new(half(&runtime, left, CutOff::new(reads)));
+
+            let error = receiver
+                .receive_message(0, &mut vec![], &mut vec![])
+                .await
+                .unwrap_err();
+
+            assert_fds_dropped(&error);
+            let error = (&write_end).write(b"!").unwrap_err();
+            assert_eq!(
+                error.kind(),
+                std::io::ErrorKind::BrokenPipe,
+                "the descriptor of the next message is open",
+            );
+        }
+    });
+}
+
 /// What the handshake read past its end comes out first, and the rest from the socket after it,
 /// even where it is more than the buffer holds.
 #[cfg(unix)]
@@ -695,8 +803,8 @@ fn a_tcp_connect_reaches_the_listener_in_non_blocking_mode() {
         // The address the listener sees the connection come from is the socket's own.
         let (_accepted, peer) = listener.accept().unwrap();
         assert_eq!(
-            SockRef::from(&source).local_addr().unwrap().as_socket(),
-            Some(peer),
+            local_addr(&source),
+            peer,
             "the connection reached some other socket",
         );
         assert_non_blocking(&source);
@@ -790,8 +898,7 @@ fn a_unix_connect_reaches_the_listener_in_non_blocking_mode() {
         // are joined, since neither end of a connection to a path names the other.
         let (mut accepted, _) = listener.accept().unwrap();
         accepted.write_all(b"!").unwrap();
-        let mut byte = [MaybeUninit::uninit(); 1];
-        assert_eq!(SockRef::from(&source).recv(&mut byte).unwrap(), 1);
+        assert_eq!(read(&source, &mut [0; 1]).unwrap(), 1);
         assert_non_blocking(&source);
     });
 }
@@ -890,8 +997,8 @@ fn a_unix_connect_reaches_an_abstract_socket() {
             .unwrap();
 
         listener.accept().unwrap();
-        let peer = SockRef::from(&source).peer_addr().unwrap();
-        assert_eq!(peer.as_abstract_namespace(), Some(name.as_bytes()));
+        let peer = peer_addr(&source).unwrap();
+        assert_eq!(peer.as_abstract_name(), Some(name.as_bytes()));
     });
 }
 
@@ -903,14 +1010,10 @@ fn a_unix_connect_reaches_an_abstract_socket() {
 #[test]
 #[timeout(15000)]
 fn a_unix_connect_to_a_full_backlog_is_made_once_the_listener_accepts() {
-    use socket2::SockAddr;
-
     under_every_runtime(|runtime| async move {
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join("socket");
-        let listener = Socket::new(Domain::UNIX, Type::STREAM, None).unwrap();
-        listener.bind(&SockAddr::unix(&path).unwrap()).unwrap();
-        listener.listen(0).unwrap();
+        let listener = listener_with_room_for_one(&path);
 
         // The listener's one place is taken from here on, so a further connection has to wait
         // until it accepts this one.
@@ -927,7 +1030,7 @@ fn a_unix_connect_to_a_full_backlog_is_made_once_the_listener_accepts() {
         let source = pending.await.unwrap();
 
         assert!(
-            SockRef::from(&source).peer_addr().is_ok(),
+            peer_addr(&source).is_ok(),
             "the connection was reported without a peer at the other end",
         );
     });
@@ -1421,7 +1524,7 @@ fn a_reader_that_handed_its_buffer_over_reads_into_a_new_one() {
         let (mut bytes, mut fds) = (vec![], vec![]);
         {
             let mut call = reader.receive_message(0, &mut bytes, &mut fds);
-            while rustix::io::ioctl_fionread(&probe).unwrap() > 0 {
+            while unread_len(&probe) > 0 {
                 let received = futures_lite::future::poll_once(&mut call).await;
                 assert!(received.is_none(), "a message came out of part of one");
                 runtime.sleep(std::time::Duration::from_millis(1)).await;
@@ -1600,7 +1703,7 @@ struct Stalling(Scripted, Arc<AtomicBool>);
 
 #[cfg(all(target_os = "linux", feature = "handover"))]
 impl SocketOps for Stalling {
-    fn recv(&self, source: &IoSource, buffer: &mut [u8]) -> RecvmsgResult {
+    fn recv(&self, source: &IoSource, buffer: &mut [u8]) -> std::io::Result<Recv> {
         if self.0.0.lock().unwrap().is_empty() {
             self.1.store(true, Ordering::Relaxed);
 
@@ -1631,7 +1734,7 @@ struct Rooms(Scripted, Arc<Mutex<Vec<usize>>>);
 
 #[cfg(all(target_os = "linux", feature = "handover"))]
 impl SocketOps for Rooms {
-    fn recv(&self, source: &IoSource, buffer: &mut [u8]) -> RecvmsgResult {
+    fn recv(&self, source: &IoSource, buffer: &mut [u8]) -> std::io::Result<Recv> {
         self.1.lock().unwrap().push(buffer.len());
 
         self.0.recv(source, buffer)
@@ -1656,15 +1759,46 @@ impl SocketOps for Rooms {
 /// A read on a socket with nothing to read is how it shows: a socket that blocks would wait for
 /// something that never comes, and the test's timeout is what ends it.
 fn assert_non_blocking(source: &IoSource) {
-    let error = SockRef::from(source)
-        .recv(&mut [MaybeUninit::uninit(); 1])
-        .unwrap_err();
+    let error = read(source, &mut [0; 1]).unwrap_err();
 
     assert_eq!(
         error.kind(),
         std::io::ErrorKind::WouldBlock,
         "the connected socket is not in non-blocking mode",
     );
+}
+
+/// Reads what the socket of `source` holds into `buffer`, as std's TCP stream, which reads a socket
+/// of any kind.
+pub(crate) fn read(source: &IoSource, buffer: &mut [u8]) -> std::io::Result<usize> {
+    super::with_std(source, |mut stream: &TcpStream| stream.read(buffer))
+}
+
+/// The address that the TCP stream of `source` is bound to.
+pub(crate) fn local_addr(source: &IoSource) -> SocketAddr {
+    super::with_std(source, |stream: &TcpStream| stream.local_addr()).unwrap()
+}
+
+/// The address of the peer of the unix-domain stream of `source`.
+#[cfg(any(target_os = "android", target_os = "linux"))]
+pub(crate) fn peer_addr(source: &IoSource) -> std::io::Result<std::os::unix::net::SocketAddr> {
+    super::with_std(source, |stream: &UnixStream| stream.peer_addr())
+}
+
+/// A unix-domain listener bound to `path`, with room in its backlog for one connection.
+///
+/// std listens with a backlog of its own, and listening again sets it anew. On Linux and Android, a
+/// backlog of zero has room for one connection, and a connect waits for room once that is taken.
+#[cfg(any(target_os = "android", target_os = "linux"))]
+pub(crate) fn listener_with_room_for_one(
+    path: &std::path::Path,
+) -> std::os::unix::net::UnixListener {
+    let listener = std::os::unix::net::UnixListener::bind(path).unwrap();
+    // SAFETY: `listener` keeps its descriptor open for as long as the call lasts.
+    let ret = unsafe { libc::listen(listener.as_raw_fd(), 0) };
+    assert_eq!(ret, 0, "{}", std::io::Error::last_os_error());
+
+    listener
 }
 
 /// A loopback TCP port that refuses every connection made to it.
@@ -1675,7 +1809,7 @@ fn assert_non_blocking(source: &IoSource) {
 /// dropped.
 pub(crate) struct RefusedPort {
     // Holding the bound sockets is what holds the port; nothing else is ever done with them.
-    _bound: Vec<Socket>,
+    _bound: Vec<TcpSocket>,
     addresses: Vec<SocketAddr>,
 }
 
@@ -1739,8 +1873,6 @@ impl RefusedPort {
         let port = first
             .local_addr()
             .expect("a bound socket reports the address it was given")
-            .as_socket()
-            .expect("a bound TCP socket has an IP address")
             .port();
 
         let mut sockets = vec![first];
@@ -1772,10 +1904,16 @@ impl RefusedPort {
 const PORT_ATTEMPTS: usize = 8;
 
 /// A TCP socket bound to `address` and listened on by nobody.
-fn bound(address: SocketAddr) -> std::io::Result<Socket> {
-    let socket = Socket::new(Domain::for_address(address), Type::STREAM, None)?;
+///
+/// std binds a TCP socket only to listen on it, and Tokio's socket binds one without listening. It
+/// makes the socket and binds it with a call each, and needs no runtime for either.
+fn bound(address: SocketAddr) -> std::io::Result<TcpSocket> {
+    let socket = match address {
+        SocketAddr::V4(_) => TcpSocket::new_v4(),
+        SocketAddr::V6(_) => TcpSocket::new_v6(),
+    }?;
 
-    socket.bind(&address.into()).map(|()| socket)
+    socket.bind(address).map(|()| socket)
 }
 
 /// `stream`, registered on `runtime` as one half of a socket with `ops`.
@@ -1800,7 +1938,7 @@ pub(crate) struct Recording {
 
 #[cfg(unix)]
 impl SocketOps for Recording {
-    fn recv(&self, source: &IoSource, buffer: &mut [u8]) -> RecvmsgResult {
+    fn recv(&self, source: &IoSource, buffer: &mut [u8]) -> std::io::Result<Recv> {
         UnixOps.recv(source, buffer)
     }
 
@@ -1851,7 +1989,7 @@ impl Default for Trickle {
 
 #[cfg(unix)]
 impl SocketOps for Trickle {
-    fn recv(&self, source: &IoSource, buffer: &mut [u8]) -> RecvmsgResult {
+    fn recv(&self, source: &IoSource, buffer: &mut [u8]) -> std::io::Result<Recv> {
         let mut reads = self.reads.lock().unwrap();
         let len = buffer.len().min(self.sizes[*reads % self.sizes.len()]);
         let received = UnixOps.recv(source, &mut buffer[..len])?;
@@ -1886,10 +2024,10 @@ struct Scripted(Mutex<VecDeque<(Vec<u8>, Vec<OwnedFd>)>>);
 
 #[cfg(unix)]
 impl SocketOps for Scripted {
-    fn recv(&self, _source: &IoSource, buffer: &mut [u8]) -> RecvmsgResult {
+    fn recv(&self, _source: &IoSource, buffer: &mut [u8]) -> std::io::Result<Recv> {
         let mut reads = self.0.lock().unwrap();
         let Some((bytes, fds)) = reads.pop_front() else {
-            return Ok((0, vec![]));
+            return Ok(Recv::bytes(0));
         };
         let len = bytes.len().min(buffer.len());
         buffer[..len].copy_from_slice(&bytes[..len]);
@@ -1897,7 +2035,11 @@ impl SocketOps for Scripted {
             reads.push_front((bytes[len..].to_vec(), vec![]));
         }
 
-        Ok((len, fds))
+        Ok(Recv {
+            len,
+            fds,
+            control_truncated: false,
+        })
     }
 
     fn send(
@@ -1912,6 +2054,141 @@ impl SocketOps for Scripted {
     fn can_pass_unix_fd(&self) -> bool {
         true
     }
+}
+
+/// The operations of a [`Scripted`] socket whose first read is cut off in what came along with its
+/// bytes, as the kernel cuts off a read whose file descriptors it drops: the descriptors of that
+/// read of the script stand for the first of those that came.
+#[cfg(unix)]
+#[derive(Debug)]
+struct CutOff(Scripted, AtomicBool);
+
+#[cfg(unix)]
+impl CutOff {
+    /// The reads of `script`, the first of them cut off.
+    fn new(script: VecDeque<(Vec<u8>, Vec<OwnedFd>)>) -> Self {
+        Self(Scripted(Mutex::new(script)), AtomicBool::new(false))
+    }
+}
+
+#[cfg(unix)]
+impl SocketOps for CutOff {
+    fn recv(&self, source: &IoSource, buffer: &mut [u8]) -> std::io::Result<Recv> {
+        let mut recv = self.0.recv(source, buffer)?;
+        recv.control_truncated = !self.1.swap(true, Ordering::Relaxed);
+
+        Ok(recv)
+    }
+
+    fn send(
+        &self,
+        source: &IoSource,
+        buffers: &[IoSlice<'_>],
+        fds: &[BorrowedFd<'_>],
+    ) -> std::io::Result<usize> {
+        self.0.send(source, buffers, fds)
+    }
+
+    fn can_pass_unix_fd(&self) -> bool {
+        true
+    }
+}
+
+/// The operations of a unix socket whose first read that brings file descriptors drops the last of
+/// them, and is cut off in what came along with its bytes, as the kernel cuts off a read that
+/// brings more descriptors than the process has room for.
+#[cfg(all(unix, feature = "p2p"))]
+#[derive(Debug, Default)]
+pub(crate) struct DropsOne(AtomicBool);
+
+#[cfg(all(unix, feature = "p2p"))]
+impl SocketOps for DropsOne {
+    fn recv(&self, source: &IoSource, buffer: &mut [u8]) -> std::io::Result<Recv> {
+        let mut recv = UnixOps.recv(source, buffer)?;
+        if !recv.fds.is_empty() && !self.0.swap(true, Ordering::Relaxed) {
+            let _ = recv.fds.pop();
+            recv.control_truncated = true;
+        }
+
+        Ok(recv)
+    }
+
+    fn send(
+        &self,
+        source: &IoSource,
+        buffers: &[IoSlice<'_>],
+        fds: &[BorrowedFd<'_>],
+    ) -> std::io::Result<usize> {
+        UnixOps.send(source, buffers, fds)
+    }
+
+    fn can_pass_unix_fd(&self) -> bool {
+        true
+    }
+}
+
+/// Asserts that `error` is that of a message whose file descriptors the kernel dropped, or of a
+/// hand-over of a connection over a socket that it dropped some of.
+#[cfg(unix)]
+pub(crate) fn assert_fds_dropped(error: &crate::Error) {
+    let crate::Error::InputOutput(e) = error else {
+        panic!("{error:?}");
+    };
+    assert_eq!(e.to_string(), fds_dropped_error().to_string(), "{error:?}");
+}
+
+/// Polls `sending` until it wrote part of its message to the socket of `peer`, which doesn't
+/// read, and waits for room for the rest.
+#[cfg(all(unix, feature = "p2p"))]
+pub(crate) async fn stuck<F>(
+    runtime: &Runtime,
+    mut sending: std::pin::Pin<&mut F>,
+    peer: &UnixStream,
+) where
+    F: Future<Output = crate::Result<()>>,
+{
+    while unread_len(peer) == 0 {
+        let sent = futures_lite::future::poll_once(sending.as_mut()).await;
+        assert!(
+            sent.is_none(),
+            "the socket took the whole message: {sent:?}"
+        );
+        // For the runtime to see the socket writable, if it waits for that first.
+        runtime.sleep(std::time::Duration::from_millis(1)).await;
+    }
+}
+
+/// How many bytes are in `socket`, yet to be read: what a peer that doesn't read was sent, or what
+/// a connection has yet to read of what its peer sent.
+#[cfg(all(
+    unix,
+    any(feature = "p2p", all(target_os = "linux", feature = "handover"))
+))]
+pub(crate) fn unread_len(socket: impl AsFd) -> usize {
+    let mut unread: libc::c_int = 0;
+    // SAFETY: `unread` is the `int` that the call writes, and `socket` stays open for as long as
+    // the call lasts.
+    let ret = unsafe { libc::ioctl(socket.as_fd().as_raw_fd(), libc::FIONREAD, &raw mut unread) };
+    assert!(ret >= 0, "{}", std::io::Error::last_os_error());
+
+    usize::try_from(unread).unwrap()
+}
+
+/// Sets the size of the send buffer of `socket` to `size` bytes, as the kernel rounds it.
+#[cfg(unix)]
+fn set_send_buffer_size(socket: &impl AsFd, size: libc::c_int) {
+    // SAFETY: The value is the `int` whose size the call is given, and `socket` stays open for as
+    // long as the call lasts.
+    let ret = unsafe {
+        libc::setsockopt(
+            socket.as_fd().as_raw_fd(),
+            libc::SOL_SOCKET,
+            libc::SO_SNDBUF,
+            (&raw const size).cast(),
+            std::mem::size_of_val(&size) as libc::socklen_t,
+        )
+    };
+    assert_eq!(ret, 0, "{}", std::io::Error::last_os_error());
 }
 
 /// The read end of a pipe that holds `contents`, and nothing after them.

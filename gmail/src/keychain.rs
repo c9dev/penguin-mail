@@ -1,5 +1,7 @@
 //! Telling a keychain that said no from one that failed.
 
+use crate::keyring;
+
 /// Whether the keychain refused to give the item up: the person clicked
 /// Deny (`errSecUserCanceled`, -128), or the item belongs to the other
 /// Penguin Mail app and its owner declined (`errSecAuthFailed`, -25293).
@@ -20,6 +22,7 @@ pub fn refused(err: &keyring::Error) -> bool {
 #[cfg(test)]
 mod tests {
     use super::refused;
+    use crate::keyring;
 
     #[cfg(target_os = "macos")]
     fn failure(code: i32) -> keyring::Error {

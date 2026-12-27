@@ -36,7 +36,6 @@ chrono.workspace = true
 chrono-tz.workspace = true
 dirs.workspace = true
 futures.workspace = true
-keyring.workspace = true
 mail-builder.workspace = true
 # Reads what the fake sends into its Sent copy; only the fake needs it.
 mail-parser = { workspace = true, optional = true }

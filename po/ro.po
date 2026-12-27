@@ -18307,11 +18307,11 @@ msgstr "Serverului nu i s-a putut cere să elibereze mesajul."
 #. The keychain would not give the password up: the person clicked
 #. Deny, or the other app's owner declined. Reading it again would
 #. ask the same question, so only a new sign-in helps.
-#: sync/src/passwords.rs:23
+#: sync/src/passwords.rs:25
 msgid "The keychain would not give Penguin Mail this account’s password."
 msgstr "Portcheiul nu a oferit aplicației Penguin Mail parola acestui cont."
 
-#: sync/src/passwords.rs:29
+#: sync/src/passwords.rs:31
 msgid "The keyring refused: {reason}"
 msgstr "Inelul de chei a refuzat: {reason}"
 
