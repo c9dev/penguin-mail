@@ -27,9 +27,13 @@ pub fn decoded_in_process(bytes: &[u8]) -> bool {
         .any(|signature| bytes.starts_with(signature))
 }
 
-/// The width and height a PNG, JPEG or TIFF says it has, read from its
-/// header without decoding it. A small file can declare a picture of
-/// billions of pixels, which GDK would try to allocate.
+/// The most pixels a picture may have and still be decoded: 256 MB of
+/// memory. Photos from 48 and 50 megapixel phones pass.
+const MOST_PIXELS: u64 = 8192 * 8192;
+
+/// The width and height a PNG, JPEG, TIFF, GIF, BMP or WebP says it has,
+/// read from its header without decoding it. A small file can declare a
+/// picture of billions of pixels, which a decoder would try to allocate.
 pub fn declared_size(bytes: &[u8]) -> Option<(u32, u32)> {
     if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
         // The IHDR chunk comes first, and starts with the two sides.
@@ -48,17 +52,57 @@ pub fn declared_size(bytes: &[u8]) -> Option<(u32, u32)> {
     if bytes.starts_with(b"MM\0*") {
         return tiff_size(bytes, true);
     }
+    let short = |at: usize| Some(u16::from_le_bytes(bytes.get(at..at + 2)?.try_into().ok()?));
+    if bytes.starts_with(b"GIF8") {
+        return Some((short(6)?.into(), short(8)?.into()));
+    }
+    if bytes.starts_with(b"BM") {
+        let long = |at: usize| Some(i32::from_le_bytes(bytes.get(at..at + 4)?.try_into().ok()?));
+        // The oldest header has 12 bytes and short sides. In the others a
+        // height below zero means the rows run from the top.
+        return if long(14)? == 12 {
+            Some((short(18)?.into(), short(20)?.into()))
+        } else {
+            Some((long(18)?.unsigned_abs(), long(22)?.unsigned_abs()))
+        };
+    }
+    if bytes.starts_with(b"RIFF") && bytes.get(8..12)? == b"WEBP" {
+        return webp_size(bytes);
+    }
     None
 }
 
-/// Whether `bytes` are safe to hand to a decoder. A picture GDK decodes in
-/// this process has no memory limit of its own, so it must say it is small
-/// enough, and one whose header cannot be read is refused. Every other
-/// format passes: GDK hands those to gdk-pixbuf.
+/// The sides in a WebP's first chunk, which is one of three kinds.
+fn webp_size(bytes: &[u8]) -> Option<(u32, u32)> {
+    let long = |at: usize| Some(u32::from_le_bytes(bytes.get(at..at + 4)?.try_into().ok()?));
+    match bytes.get(12..16)? {
+        // Each side less one, in three bytes.
+        b"VP8X" => Some(((long(24)? & 0xff_ffff) + 1, (long(26)? >> 8) + 1)),
+        // Each side less one, in 14 bits.
+        b"VP8L" => {
+            let sides = long(21)?;
+            Some(((sides & 0x3fff) + 1, ((sides >> 14) & 0x3fff) + 1))
+        }
+        b"VP8 " => {
+            let sides = long(26)?;
+            Some((sides & 0x3fff, (sides >> 16) & 0x3fff))
+        }
+        _ => None,
+    }
+}
+
+/// Whether `bytes` are safe to hand to a decoder, which has no memory limit
+/// of its own. A picture GDK decodes itself is refused when its header
+/// cannot be read.
+///
+/// shortcut: a format `declared_size` does not know passes, and only Linux
+/// decodes those in a sandbox. Add its header there when Windows or macOS
+/// ships a loader for it.
 pub fn small_enough(bytes: &[u8]) -> bool {
-    !decoded_in_process(bytes)
-        || declared_size(bytes)
-            .is_some_and(|(width, height)| mailrs_client::photos::readable(width, height, 0))
+    match declared_size(bytes) {
+        Some((width, height)) => u64::from(width) * u64::from(height) <= MOST_PIXELS,
+        None => !decoded_in_process(bytes),
+    }
 }
 
 /// The sides in a JPEG's frame header, the first SOF segment before the
@@ -130,17 +174,21 @@ fn tiff_size(bytes: &[u8], big: bool) -> Option<(u32, u32)> {
 
 /// `bytes` as a texture when GDK decodes them in this process, which takes
 /// no other process and no unbounded wait. `None` for any other format,
-/// and for bytes that are not a picture.
+/// for a picture too large to decode, and for bytes that are not one.
 pub fn here(bytes: &glib::Bytes) -> Option<gdk::Texture> {
-    decoded_in_process(bytes)
+    (decoded_in_process(bytes) && small_enough(bytes))
         .then(|| gdk::Texture::from_bytes(bytes).ok())
         .flatten()
 }
 
 /// `bytes` as a texture, decoded on the spot when GDK reads the format
 /// itself and otherwise on a thread of its own. `None` when the bytes are
-/// not a picture, or when the decode takes longer than [`WAIT`].
+/// not a picture, when it is too large to decode, or when the decode takes
+/// longer than [`WAIT`].
 pub async fn decode(bytes: glib::Bytes) -> Option<gdk::Texture> {
+    if !small_enough(&bytes) {
+        return None;
+    }
     if decoded_in_process(&bytes) {
         return gdk::Texture::from_bytes(&bytes).ok();
     }
@@ -213,7 +261,35 @@ mod tests {
         big.extend_from_slice(&[1, 1, 0, 4, 0, 0, 0, 1, 0, 0, 0x02, 0x58]);
         assert_eq!(declared_size(&big), Some((800, 600)));
 
-        for broken in [PNG, JPEG, TIFF_LITTLE, GIF, b"".as_slice()] {
+        // A GIF, a BMP whose rows run from the top, and one with the oldest header.
+        assert_eq!(declared_size(b"GIF89a\x20\x03\x58\x02"), Some((800, 600)));
+        let mut bmp = b"BM\0\0\0\0\0\0\0\0\0\0\0\0\x28\0\0\0".to_vec();
+        bmp.extend_from_slice(&800_i32.to_le_bytes());
+        bmp.extend_from_slice(&(-600_i32).to_le_bytes());
+        assert_eq!(declared_size(&bmp), Some((800, 600)));
+        let old = b"BM\0\0\0\0\0\0\0\0\0\0\0\0\x0c\0\0\0\x20\x03\x58\x02";
+        assert_eq!(declared_size(old), Some((800, 600)));
+
+        // The three kinds of WebP.
+        let webp =
+            |kind: &[u8], rest: &[u8]| [b"RIFF\0\0\0\0WEBP", kind, b"\0\0\0\0", rest].concat();
+        let wide = webp(b"VP8X", b"\0\0\0\0\x1f\x03\0\x57\x02\0");
+        assert_eq!(declared_size(&wide), Some((800, 600)));
+        let sides = (799_u32 | (599 << 14)).to_le_bytes();
+        let lossless = webp(b"VP8L", &[b"\x2f".as_slice(), &sides].concat());
+        assert_eq!(declared_size(&lossless), Some((800, 600)));
+        let lossy = webp(b"VP8 ", b"\0\0\0\x9d\x01\x2a\x20\x03\x58\x02");
+        assert_eq!(declared_size(&lossy), Some((800, 600)));
+
+        for broken in [
+            PNG,
+            JPEG,
+            TIFF_LITTLE,
+            WEBP,
+            b"GIF89a",
+            b"BM",
+            b"".as_slice(),
+        ] {
             assert_eq!(declared_size(broken), None, "{broken:?}");
         }
     }
@@ -226,11 +302,13 @@ mod tests {
             bytes.extend_from_slice(&height.to_be_bytes());
             bytes
         };
-        assert!(small_enough(&png(4000, 3000)));
+        assert!(small_enough(&png(8160, 6120)));
         assert!(!small_enough(&png(12_000, 12_000)));
-        // A header nobody can read is refused, and glycin's formats are not.
-        assert!(!small_enough(PNG));
         assert!(small_enough(GIF));
+        assert!(!small_enough(b"GIF89a\xff\xff\xff\xff"));
+        // GDK's own formats need a header that can be read.
+        assert!(!small_enough(PNG));
+        assert!(small_enough(b"<svg"));
     }
 
     #[test]
