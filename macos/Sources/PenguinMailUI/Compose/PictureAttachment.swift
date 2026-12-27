@@ -42,8 +42,8 @@ extension NSImage {
         guard fitsInMemory else { return nil }
     }
 
-    /// Whether it can be drawn at its own size, up to the 8192 pixels a
-    /// side Rust allows. An SVG says its size only once it is open.
+    /// Whether it can be drawn at its own size, up to the 8192 by
+    /// 8192 pixels Rust allows. An SVG says its size only once it is open.
     private var fitsInMemory: Bool {
         representations.allSatisfy { rep in
             let wide = rep.pixelsWide > 0 ? Double(rep.pixelsWide) : rep.size.width

@@ -1343,7 +1343,7 @@ public final class ComposeModel {
                 } else {
                     data = try? await self.mail.webPicture(src: source, inQuote: false)
                 }
-                guard !self.stopped, self.format == .rich, let data, let image = NSImage(data: data)
+                guard !self.stopped, self.format == .rich, let data, let image = NSImage(sent: data)
                 else { return }
                 self.body.images[source] = image
                 self.body.showPictures()
