@@ -427,7 +427,9 @@ impl Quick {
                 .build();
             self.kinds.add(toggle);
         }
-        self.kinds.set_active_name(Some(toggle_name(kept)));
+        if types.is_some() {
+            self.kinds.set_active_name(Some(toggle_name(kept)));
+        }
         self.kinds.set_visible(types.is_some());
         self.quiet.set(false);
         self.pick_kind(kept);

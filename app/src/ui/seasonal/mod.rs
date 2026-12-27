@@ -321,14 +321,15 @@ pub fn icon_image(holiday: Holiday, size: i32) -> gtk::Image {
 }
 
 /// The greeting toast: the hatted mark, the words and a Turn Off button.
-pub fn greeting(holiday: Holiday, turn_off: impl Fn() + 'static) -> adw::Toast {
+/// In a `narrow` window the words wrap, or they squeeze the button to "…".
+pub fn greeting(holiday: Holiday, narrow: bool, turn_off: impl Fn() + 'static) -> adw::Toast {
     let row = gtk::Box::builder().spacing(10).build();
     row.append(&icon_image(holiday, 30));
     row.append(
         &gtk::Label::builder()
             .label(holiday.toast())
             .wrap(true)
-            .max_width_chars(34)
+            .max_width_chars(if narrow { 24 } else { 34 })
             .build(),
     );
     let toast = adw::Toast::builder()
