@@ -21,7 +21,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 ### Fixed
 
 - A mailbox you switch to no longer shows a few of its messages for a moment, as if they were all of it, before the rest.
-- A picture of more than 67 million pixels is no longer decoded for its thumbnail, for Quick Look, for a contact or in the composer. A 400 KB file could take 400 MB of memory, and a larger one several gigabytes, as soon as you opened the message. The same holds for a file whose size cannot be read. Quick Look hands both to your desktop's own viewer, and one in a message you write still goes out.
+- A picture of more than 67 million pixels is no longer decoded for its thumbnail, for Quick Look, for a contact or in the composer. A 400 KB file could take 400 MB of memory, and a larger one several gigabytes, as soon as you opened the message. The same holds for an SVG with such a picture inside it, and for a file whose size cannot be read. Quick Look hands these to your desktop's own viewer, and one in a message you write still goes out.
 - Folders in the sidebar have the same height as the other rows again. Each was 10 pixels taller, with or without subfolders.
 - Typing in the Move to or Labels menu and pressing Enter at once takes the folder or label you typed. The menu took the one at the top of the list if Enter came before it had caught up, so mail could end up in the wrong folder.
 - On Windows, a right-click on selected words in a message opens a menu with Copy. Nothing opened before.
