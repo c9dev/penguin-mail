@@ -1367,6 +1367,7 @@ mod tests {
     #[test]
     fn only_a_page_with_a_loading_body_starts_out_of_sight() {
         let css = page_css(&theme());
+        assert!(css.contains("@keyframes settle{from,to{--settle:0}}"));
         assert!(css.contains("body{animation:settle 0s}"));
         assert!(css.contains("body:has(.expanded .loading){animation-duration:600ms}"));
         assert!(css.contains("body:has(.expanded .loading)>*{opacity:var(--settle,1)}"));
