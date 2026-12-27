@@ -2249,7 +2249,7 @@ msgid "Request Read Receipt"
 msgstr "Richiedi conferma di lettura"
 
 #: app/src/ui/composer/mod.rs:455 app/src/ui/composer/mod.rs:816
-#: app/src/ui/composer/mod.rs:1877 app/src/ui/contact_card.rs:170
+#: app/src/ui/composer/mod.rs:1877 app/src/ui/contact_card.rs:167
 #: app/src/ui/contacts/person.rs:300 app/src/ui/contacts/person.rs:305
 #: app/src/ui/contacts/person.rs:308 app/src/ui/thread_list.rs:667
 msgid "New Message"
@@ -2624,27 +2624,27 @@ msgstr "Ignora"
 msgid "Contact"
 msgstr "Contatto"
 
-#: app/src/ui/contact_card.rs:115
+#: app/src/ui/contact_card.rs:112
 msgid "Email"
 msgstr "Email"
 
-#: app/src/ui/contact_card.rs:117
+#: app/src/ui/contact_card.rs:114
 msgid "Other email"
 msgstr "Altra email"
 
-#: app/src/ui/contact_card.rs:140
+#: app/src/ui/contact_card.rs:137
 msgid "Phone"
 msgstr "Telefono"
 
-#: app/src/ui/contact_card.rs:182 app/src/ui/sidebar.rs:1762
+#: app/src/ui/contact_card.rs:179 app/src/ui/sidebar.rs:1762
 msgid "Remove from VIPs"
 msgstr "Rimuovi dai VIP"
 
-#: app/src/ui/contact_card.rs:184
+#: app/src/ui/contact_card.rs:181
 msgid "Add to VIPs"
 msgstr "Aggiungi ai VIP"
 
-#: app/src/ui/contact_card.rs:197 app/src/ui/contacts/person.rs:273
+#: app/src/ui/contact_card.rs:194 app/src/ui/contacts/person.rs:273
 #: app/src/ui/contacts/person.rs:851
 msgid "All Their Mail"
 msgstr "Tutta la sua posta"
@@ -2798,35 +2798,35 @@ msgstr "Ogni conversazione con questa persona"
 msgid "New Message (C)"
 msgstr "Nuovo messaggio (C)"
 
-#: app/src/ui/contacts/photo.rs:38
+#: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
 msgstr "Scegli la foto del contatto"
 
-#: app/src/ui/contacts/photo.rs:88
+#: app/src/ui/contacts/photo.rs:87
 msgid "Crop Photo"
 msgstr "Ritaglia foto"
 
-#: app/src/ui/contacts/photo.rs:113
+#: app/src/ui/contacts/photo.rs:112
 msgid "Zoom"
 msgstr "Zoom"
 
-#: app/src/ui/contacts/photo.rs:114
+#: app/src/ui/contacts/photo.rs:113
 msgid "Horizontal Position"
 msgstr "Posizione orizzontale"
 
-#: app/src/ui/contacts/photo.rs:115
+#: app/src/ui/contacts/photo.rs:114
 msgid "Vertical Position"
 msgstr "Posizione verticale"
 
-#: app/src/ui/contacts/photo.rs:162
+#: app/src/ui/contacts/photo.rs:161
 msgid "Use Photo"
 msgstr "Usa foto"
 
-#: app/src/ui/contacts/photo.rs:191
+#: app/src/ui/contacts/photo.rs:190
 msgid "Contact Photo"
 msgstr "Foto del contatto"
 
-#: app/src/ui/contacts/photo.rs:203
+#: app/src/ui/contacts/photo.rs:202
 msgid "Could Not Open Photo"
 msgstr "Impossibile aprire la foto"
 

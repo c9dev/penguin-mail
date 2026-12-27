@@ -2188,7 +2188,7 @@ msgid "Request Read Receipt"
 msgstr "要求已读回执"
 
 #: app/src/ui/composer/mod.rs:455 app/src/ui/composer/mod.rs:816
-#: app/src/ui/composer/mod.rs:1877 app/src/ui/contact_card.rs:170
+#: app/src/ui/composer/mod.rs:1877 app/src/ui/contact_card.rs:167
 #: app/src/ui/contacts/person.rs:300 app/src/ui/contacts/person.rs:305
 #: app/src/ui/contacts/person.rs:308 app/src/ui/thread_list.rs:667
 msgid "New Message"
@@ -2560,27 +2560,27 @@ msgstr "忽略"
 msgid "Contact"
 msgstr "联系人"
 
-#: app/src/ui/contact_card.rs:115
+#: app/src/ui/contact_card.rs:112
 msgid "Email"
 msgstr "电子邮件"
 
-#: app/src/ui/contact_card.rs:117
+#: app/src/ui/contact_card.rs:114
 msgid "Other email"
 msgstr "其他电子邮件"
 
-#: app/src/ui/contact_card.rs:140
+#: app/src/ui/contact_card.rs:137
 msgid "Phone"
 msgstr "电话"
 
-#: app/src/ui/contact_card.rs:182 app/src/ui/sidebar.rs:1762
+#: app/src/ui/contact_card.rs:179 app/src/ui/sidebar.rs:1762
 msgid "Remove from VIPs"
 msgstr "从 VIP 移除"
 
-#: app/src/ui/contact_card.rs:184
+#: app/src/ui/contact_card.rs:181
 msgid "Add to VIPs"
 msgstr "加入 VIP"
 
-#: app/src/ui/contact_card.rs:197 app/src/ui/contacts/person.rs:273
+#: app/src/ui/contact_card.rs:194 app/src/ui/contacts/person.rs:273
 #: app/src/ui/contacts/person.rs:851
 msgid "All Their Mail"
 msgstr "此发件人的所有邮件"
@@ -2733,35 +2733,35 @@ msgstr "与此人的所有会话"
 msgid "New Message (C)"
 msgstr "新建邮件（C）"
 
-#: app/src/ui/contacts/photo.rs:38
+#: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
 msgstr "选择联系人照片"
 
-#: app/src/ui/contacts/photo.rs:88
+#: app/src/ui/contacts/photo.rs:87
 msgid "Crop Photo"
 msgstr "裁剪照片"
 
-#: app/src/ui/contacts/photo.rs:113
+#: app/src/ui/contacts/photo.rs:112
 msgid "Zoom"
 msgstr "Zoom"
 
-#: app/src/ui/contacts/photo.rs:114
+#: app/src/ui/contacts/photo.rs:113
 msgid "Horizontal Position"
 msgstr "水平位置"
 
-#: app/src/ui/contacts/photo.rs:115
+#: app/src/ui/contacts/photo.rs:114
 msgid "Vertical Position"
 msgstr "垂直位置"
 
-#: app/src/ui/contacts/photo.rs:162
+#: app/src/ui/contacts/photo.rs:161
 msgid "Use Photo"
 msgstr "使用照片"
 
-#: app/src/ui/contacts/photo.rs:191
+#: app/src/ui/contacts/photo.rs:190
 msgid "Contact Photo"
 msgstr "联系人照片"
 
-#: app/src/ui/contacts/photo.rs:203
+#: app/src/ui/contacts/photo.rs:202
 msgid "Could Not Open Photo"
 msgstr "无法打开照片"
 

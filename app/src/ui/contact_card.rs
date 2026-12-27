@@ -64,10 +64,7 @@ pub fn present(parent: &impl IsA<gtk::Widget>, person: Person, chose: impl Fn(Ch
         .photo
         .as_ref()
         .and_then(|path| std::fs::read(path).ok());
-    // A photo GDK reads in this process is decoded only when its header
-    // says it is a sane size.
-    let photo = photo
-        .filter(|bytes| !super::texture::decoded_in_process(bytes) || crate::photos::fits(bytes));
+    let photo = photo.filter(|bytes| crate::photos::fits(bytes));
     if let Some(bytes) = photo {
         let bytes = glib::Bytes::from_owned(bytes);
         match super::texture::here(&bytes) {

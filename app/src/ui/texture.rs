@@ -28,7 +28,7 @@ pub fn decoded_in_process(bytes: &[u8]) -> bool {
 }
 
 /// The most pixels a picture may have and still be decoded: 256 MB of
-/// memory. Photos from 48 and 50 megapixel phones pass.
+/// memory, or twice that with 16 bits a color. Photos from 48 and 50 megapixel phones pass.
 const MOST_PIXELS: u64 = 8192 * 8192;
 
 /// The width and height a PNG, JPEG, TIFF, GIF, BMP or WebP says it has,
@@ -54,7 +54,7 @@ pub fn declared_size(bytes: &[u8]) -> Option<(u32, u32)> {
     }
     let short = |at: usize| Some(u16::from_le_bytes(bytes.get(at..at + 2)?.try_into().ok()?));
     if bytes.starts_with(b"GIF8") {
-        return Some((short(6)?.into(), short(8)?.into()));
+        return gif_size(bytes);
     }
     if bytes.starts_with(b"BM") {
         let long = |at: usize| Some(i32::from_le_bytes(bytes.get(at..at + 4)?.try_into().ok()?));
@@ -70,6 +70,51 @@ pub fn declared_size(bytes: &[u8]) -> Option<(u32, u32)> {
         return webp_size(bytes);
     }
     None
+}
+
+/// A GIF's screen, or its largest frame where that is larger: a decoder
+/// makes room for each frame at the size the frame states. `None` for one
+/// that breaks the format, where a decoder may find a frame this does not.
+fn gif_size(bytes: &[u8]) -> Option<(u32, u32)> {
+    let short = |at: usize| Some(u16::from_le_bytes(bytes.get(at..at + 2)?.try_into().ok()?));
+    // The color table a flags byte announces.
+    let table = |flags: u8| match flags & 0x80 {
+        0 => 0,
+        _ => 3 << ((flags & 7) + 1),
+    };
+    let mut most = (u32::from(short(6)?), u32::from(short(8)?));
+    let mut at = 13 + table(bytes.get(10).copied().unwrap_or(0));
+    while let Some(&block) = bytes.get(at) {
+        at += match block {
+            // An extension: its label, then its data, which a delay or an
+            // application's must have.
+            0x21 => match (bytes.get(at + 1), bytes.get(at + 2)) {
+                (Some(0xf9 | 0xff), Some(0)) => return None,
+                _ => 2,
+            },
+            // A frame: its place, its sides, its flags, its color table and
+            // the width of its codes, then its data.
+            0x2c => {
+                let (Some(width), Some(height), Some(&flags)) =
+                    (short(at + 5), short(at + 7), bytes.get(at + 9))
+                else {
+                    break;
+                };
+                most = (most.0.max(width.into()), most.1.max(height.into()));
+                11 + table(flags)
+            }
+            0x3b => break,
+            _ => return None,
+        };
+        // The data comes in runs, each after its length, up to an empty one.
+        while let Some(&length) = bytes.get(at) {
+            at += 1 + usize::from(length);
+            if length == 0 {
+                break;
+            }
+        }
+    }
+    Some(most)
 }
 
 /// The sides in a WebP's first chunk, which is one of three kinds.
@@ -92,16 +137,13 @@ fn webp_size(bytes: &[u8]) -> Option<(u32, u32)> {
 }
 
 /// Whether `bytes` are safe to hand to a decoder, which has no memory limit
-/// of its own. A picture GDK decodes itself is refused when its header
-/// cannot be read.
-///
-/// shortcut: a format `declared_size` does not know passes, and only Linux
-/// decodes those in a sandbox. Add its header there when Windows or macOS
-/// ships a loader for it.
+/// of its own. One whose size cannot be read passes only when a sandbox
+/// decodes it, which GDK's own formats never have and only Linux has for the
+/// others. An SVG is one: a few bytes of it can ask for any size.
 pub fn small_enough(bytes: &[u8]) -> bool {
     match declared_size(bytes) {
         Some((width, height)) => u64::from(width) * u64::from(height) <= MOST_PIXELS,
-        None => !decoded_in_process(bytes),
+        None => cfg!(target_os = "linux") && !decoded_in_process(bytes),
     }
 }
 
@@ -119,7 +161,8 @@ fn jpeg_size(bytes: &[u8]) -> Option<(u32, u32)> {
         }
         let marker = *bytes.get(at)?;
         at += 1;
-        if matches!(marker, 0x01 | 0xd0..=0xd8) {
+        // A zero is no marker, and libjpeg reads on past it.
+        if matches!(marker, 0x00 | 0x01 | 0xd0..=0xd8) {
             continue;
         }
         if marker == 0xda || marker == 0xd9 {
@@ -135,7 +178,9 @@ fn jpeg_size(bytes: &[u8]) -> Option<(u32, u32)> {
     }
 }
 
-/// The ImageWidth and ImageLength tags of a TIFF's first directory.
+/// The ImageWidth and ImageLength tags of a TIFF's first directory. The
+/// first of each counts, as in libtiff, and one written in a type other than
+/// SHORT or LONG leaves the size unread.
 fn tiff_size(bytes: &[u8], big: bool) -> Option<(u32, u32)> {
     let u16_at = |at: usize| {
         let two: [u8; 2] = bytes.get(at..at + 2)?.try_into().ok()?;
@@ -158,16 +203,17 @@ fn tiff_size(bytes: &[u8], big: bool) -> Option<(u32, u32)> {
     let (mut width, mut height) = (None, None);
     for entry in 0..entries {
         let at = directory + 2 + entry * 12;
+        let side = match u16_at(at)? {
+            256 => &mut width,
+            257 => &mut height,
+            _ => continue,
+        };
         let value = match u16_at(at + 2)? {
             3 => u32::from(u16_at(at + 8)?),
             4 => u32_at(at + 8)?,
-            _ => continue,
+            _ => return None,
         };
-        match u16_at(at)? {
-            256 => width = Some(value),
-            257 => height = Some(value),
-            _ => {}
-        }
+        side.get_or_insert(value);
     }
     Some((width?, height?))
 }
@@ -295,6 +341,43 @@ mod tests {
     }
 
     #[test]
+    fn a_header_cannot_say_one_size_here_and_another_to_the_decoder() {
+        // libjpeg skips a zero marker, so the frame after it is the real one.
+        let jpeg = b"\xff\xd8\xff\0\0\x0d\xff\xc0\0\x11\x08\x01\xe0\x02\x80\x03\0\0\
+            \xff\xc0\0\x11\x08\0\x01\0\x01\x03";
+        assert_eq!(declared_size(jpeg), Some((640, 480)));
+
+        // libtiff keeps the first of two widths, and reads other types too.
+        let tiff = |first: [u8; 12]| {
+            let mut bytes = b"II*\0\x08\0\0\0\x03\0".to_vec();
+            bytes.extend_from_slice(&first);
+            bytes.extend_from_slice(&[0, 1, 3, 0, 1, 0, 0, 0, 1, 0, 0, 0]);
+            bytes.extend_from_slice(&[1, 1, 3, 0, 1, 0, 0, 0, 0x58, 0x02, 0, 0]);
+            bytes
+        };
+        let twice = tiff([0, 1, 3, 0, 1, 0, 0, 0, 0x20, 0x03, 0, 0]);
+        assert_eq!(declared_size(&twice), Some((800, 600)));
+        let signed = tiff([0, 1, 9, 0, 1, 0, 0, 0, 0x20, 0x03, 0, 0]);
+        assert_eq!(declared_size(&signed), None);
+
+        // A frame larger than the GIF's screen, after a color table of two
+        // colors and an extension.
+        let mut gif = b"GIF89a\x01\0\x01\0\x80\0\0".to_vec();
+        gif.extend_from_slice(&[0; 6]);
+        gif.extend_from_slice(b"\x21\xf9\x04\0\0\0\0\0");
+        gif.extend_from_slice(b"\x2c\0\0\0\0\x20\x03\x58\x02\0\x02\x01\0\0\x3b");
+        assert_eq!(declared_size(&gif), Some((800, 600)));
+
+        // gdk-pixbuf reads on past a stray byte and past an empty delay.
+        for broken in [b"\0".as_slice(), b"\x21\xf9\0\x01\0\0"] {
+            let mut gif = b"GIF89a\x01\0\x01\0\0\0\0".to_vec();
+            gif.extend_from_slice(broken);
+            gif.extend_from_slice(b"\x2c\0\0\0\0\x20\x03\x58\x02\0\x02\0\x3b");
+            assert_eq!(declared_size(&gif), None, "{broken:?}");
+        }
+    }
+
+    #[test]
     fn a_picture_that_says_it_is_huge_is_not_decoded() {
         let png = |width: u32, height: u32| {
             let mut bytes = PNG.to_vec();
@@ -308,7 +391,8 @@ mod tests {
         assert!(!small_enough(b"GIF89a\xff\xff\xff\xff"));
         // GDK's own formats need a header that can be read.
         assert!(!small_enough(PNG));
-        assert!(small_enough(b"<svg"));
+        // An SVG passes only where a sandbox draws it.
+        assert_eq!(small_enough(b"<svg"), cfg!(target_os = "linux"));
     }
 
     #[test]

@@ -39,10 +39,11 @@ const URI_BYTES: usize = 4 * 1024 * 1024;
 /// A photo file this small goes in the page as it is, without decoding.
 const SMALL_FILE: usize = 48 * 1024;
 
-/// Whether a photo GDK decodes in this process says it is small enough
-/// to decode. A file whose header cannot be read is refused too.
+/// Whether a photo says it is small enough to decode, which is less than
+/// [`texture::small_enough`] lets by.
 pub(crate) fn fits(bytes: &[u8]) -> bool {
-    texture::declared_size(bytes).is_some_and(|(width, height)| within_limit(width, height))
+    texture::small_enough(bytes)
+        && texture::declared_size(bytes).is_none_or(|(width, height)| within_limit(width, height))
 }
 
 /// A row's photo, as the shelf weighs it: by its decoded pixels.
@@ -173,12 +174,12 @@ fn face_at(path: &Path) -> Face {
         return Face::Decoded(None);
     };
     let bytes = glib::Bytes::from_owned(bytes);
-    if !texture::decoded_in_process(&bytes) {
-        return Face::Elsewhere(bytes);
-    }
     if !fits(&bytes) {
         tracing::warn!(path = %path.display(), "a contact photo says it is too large to decode");
         return Face::Decoded(None);
+    }
+    if !texture::decoded_in_process(&bytes) {
+        return Face::Elsewhere(bytes);
     }
     Face::Decoded(gdk::Texture::from_bytes(&bytes).ok().map(|t| shrunk(&t)))
 }
@@ -270,7 +271,7 @@ fn page_at(path: &Path) -> Page {
     };
     // The page would decode it in WebKit's process, which runs out of
     // memory the same way.
-    if texture::decoded_in_process(&bytes) && !fits(&bytes) {
+    if !fits(&bytes) {
         tracing::warn!(path = %path.display(), "a contact photo says it is too large to decode");
         return Page::Uri(None);
     }
