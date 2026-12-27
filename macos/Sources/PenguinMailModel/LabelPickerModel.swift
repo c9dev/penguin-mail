@@ -46,7 +46,7 @@ public final class LabelPickerModel: Identifiable {
         } else {
             opened = try? await mail.openLabelPicker(keys: keys, from: mailbox)
         }
-        return opened.map(LabelPickerModel.init(handle:))
+        return opened.map { LabelPickerModel(handle: $0) }
     }
 
     /// Asks Rust for the rows.
