@@ -24,21 +24,32 @@ use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 use mailrs_discover::RealNet;
 
-use crate::photos::{ContactPhotos, shrunk_to};
+use crate::photos::ContactPhotos;
 use crate::ui::texture;
 use mailrs_client::assistant::sources::web::{Guard, page_client};
 use mailrs_client::core::Core;
-pub use mailrs_client::logos::{checked_senders, column, passed, wanted};
 use mailrs_client::logos::{Cache, EDGE, Entry, Fetched, fetch};
+pub use mailrs_client::logos::{checked_senders, column, passed, wanted};
 
 /// `svg` drawn by the sandboxed loader and kept as a small PNG on white,
 /// since a logo is drawn for a light page and the avatar behind it has a
 /// colour of its own.
 async fn raster(svg: Vec<u8>) -> Option<Vec<u8>> {
-    let picture = texture::decode(glib::Bytes::from_owned(svg)).await?;
-    texture::off_thread(texture::WAIT, move || on_white(&shrunk_to(&picture, EDGE)))
-        .await
-        .flatten()
+    texture::off_thread(texture::WAIT, move || {
+        // Drawn at the size it is kept at: an SVG can ask for any size.
+        let pixbuf = gtk::gdk_pixbuf::Pixbuf::from_stream_at_scale(
+            &gio::MemoryInputStream::from_bytes(&glib::Bytes::from_owned(svg)),
+            EDGE as i32,
+            EDGE as i32,
+            true,
+            gio::Cancellable::NONE,
+        )
+        .ok()?;
+        #[allow(deprecated)]
+        on_white(&gdk::Texture::for_pixbuf(&pixbuf))
+    })
+    .await
+    .flatten()
 }
 
 fn on_white(picture: &gdk::Texture) -> Option<Vec<u8>> {

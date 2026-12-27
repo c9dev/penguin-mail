@@ -39,10 +39,11 @@ const URI_BYTES: usize = 4 * 1024 * 1024;
 /// A photo file this small goes in the page as it is, without decoding.
 const SMALL_FILE: usize = 48 * 1024;
 
-/// Whether a photo GDK decodes in this process says it is small enough
-/// to decode. A file whose header cannot be read is refused too.
+/// Whether a photo says it is small enough to decode, which is less than
+/// [`texture::small_enough`] lets by.
 pub(crate) fn fits(bytes: &[u8]) -> bool {
-    texture::declared_size(bytes).is_some_and(|(width, height)| within_limit(width, height))
+    texture::small_enough(bytes)
+        && texture::declared_size(bytes).is_none_or(|(width, height)| within_limit(width, height))
 }
 
 /// A row's photo, as the shelf weighs it: by its decoded pixels.
@@ -153,7 +154,7 @@ fn read_textures(files: Vec<(String, PathBuf)>) -> LocalBoxFuture<'static, Answe
                 Face::Decoded(texture) => Reply::of(texture.map(RowPhoto)),
                 Face::Elsewhere(bytes) => {
                     match texture::off_thread(texture::WAIT, move || {
-                        gdk::Texture::from_bytes(&bytes).ok().map(|t| shrunk(&t))
+                        texture::load(&bytes).map(|t| shrunk(&t))
                     })
                     .await
                     {
@@ -173,14 +174,14 @@ fn face_at(path: &Path) -> Face {
         return Face::Decoded(None);
     };
     let bytes = glib::Bytes::from_owned(bytes);
-    if !texture::decoded_in_process(&bytes) {
-        return Face::Elsewhere(bytes);
-    }
     if !fits(&bytes) {
         tracing::warn!(path = %path.display(), "a contact photo says it is too large to decode");
         return Face::Decoded(None);
     }
-    Face::Decoded(gdk::Texture::from_bytes(&bytes).ok().map(|t| shrunk(&t)))
+    if !texture::decoded_in_process(&bytes) {
+        return Face::Elsewhere(bytes);
+    }
+    Face::Decoded(texture::load(&bytes).map(|t| shrunk(&t)))
 }
 
 /// `texture`, or a copy of it no longer than [`EDGE`] on either side.
@@ -243,9 +244,7 @@ fn read_uris(files: Vec<(String, PathBuf)>) -> LocalBoxFuture<'static, Answers<R
                 Page::Elsewhere(bytes) => {
                     let size = bytes.len();
                     match texture::off_thread(texture::WAIT, move || {
-                        let small = gdk::Texture::from_bytes(&bytes)
-                            .ok()
-                            .and_then(|t| shrunk_uri(&t, size));
+                        let small = texture::load(&bytes).and_then(|t| shrunk_uri(&t, size));
                         small.or_else(|| Some(uri_of("image/jpeg", &bytes)))
                     })
                     .await
@@ -270,7 +269,7 @@ fn page_at(path: &Path) -> Page {
     };
     // The page would decode it in WebKit's process, which runs out of
     // memory the same way.
-    if texture::decoded_in_process(&bytes) && !fits(&bytes) {
+    if !fits(&bytes) {
         tracing::warn!(path = %path.display(), "a contact photo says it is too large to decode");
         return Page::Uri(None);
     }
@@ -280,9 +279,7 @@ fn page_at(path: &Path) -> Page {
     if !texture::decoded_in_process(&bytes) {
         return Page::Elsewhere(glib::Bytes::from_owned(bytes));
     }
-    let small = gdk::Texture::from_bytes(&glib::Bytes::from(&bytes))
-        .ok()
-        .and_then(|t| shrunk_uri(&t, bytes.len()));
+    let small = texture::load(&glib::Bytes::from(&bytes)).and_then(|t| shrunk_uri(&t, bytes.len()));
     Page::Uri(Some(small.unwrap_or_else(|| uri_of("image/jpeg", &bytes))))
 }
 

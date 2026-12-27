@@ -68,12 +68,16 @@ impl Pictures {
 }
 
 /// A picture small enough to sit in the page, as a PNG `data:` URI, or
-/// `None` when the bytes are not a picture this machine can read. Runs on
+/// `None` when the bytes are too large a picture to decode, or not one this
+/// machine can read. Runs on
 /// a worker thread: GdkPixbuf needs no GTK thread, and a large photo
 /// takes long enough to decode to hold up everything drawn on that one.
 fn shrink(data: &[u8]) -> Option<String> {
     use gtk::prelude::TextureExt;
     use gtk::{gio, glib};
+    if !crate::ui::texture::small_enough(data) {
+        return None;
+    }
     let stream = gio::MemoryInputStream::from_bytes(&glib::Bytes::from(data));
     let pixbuf = gtk::gdk_pixbuf::Pixbuf::from_stream_at_scale(
         &stream,

@@ -22,9 +22,8 @@ pub(super) async fn read(path: &std::path::Path) -> Option<gdk::Texture> {
     if bytes.len() as u64 > mailrs_client::photos::MOST_FILE_BYTES {
         return None;
     }
-    if super::super::texture::decoded_in_process(&bytes)
-        && !super::super::texture::declared_size(&bytes)
-            .is_some_and(|(w, h)| mailrs_client::photos::readable(w, h, 0))
+    if super::super::texture::declared_size(&bytes)
+        .is_some_and(|(w, h)| !mailrs_client::photos::readable(w, h, 0))
     {
         return None;
     }
