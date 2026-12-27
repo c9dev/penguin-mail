@@ -321,31 +321,37 @@ pub fn icon_image(holiday: Holiday, size: i32) -> gtk::Image {
 }
 
 /// The greeting toast: the hatted mark, the words and a Turn Off button.
-/// A `narrow` window has room for the greeting alone. The button is the
-/// row's own, since a toast shortens its button before it wraps the words.
+/// A `narrow` window shows the greeting alone, over the button. The button
+/// is not the toast's own, which shortens it before it wraps the words.
 pub fn greeting(holiday: Holiday, narrow: bool, turn_off: impl Fn() + 'static) -> adw::Toast {
-    let words = if narrow {
-        holiday.greeting()
+    let (words, orientation, spacing, margin) = if narrow {
+        (holiday.greeting(), gtk::Orientation::Vertical, 6, 6)
     } else {
-        holiday.toast()
+        (holiday.toast(), gtk::Orientation::Horizontal, 10, 0)
     };
     let button = gtk::Button::builder()
         .label(look::turn_off())
+        .halign(gtk::Align::Start)
         .valign(gtk::Align::Center)
         .build();
-    let row = gtk::Box::builder().spacing(10).hexpand(true).build();
-    row.append(&icon_image(holiday, 30));
-    row.append(
+    let content = gtk::Box::builder()
+        .orientation(orientation)
+        .spacing(spacing)
+        .margin_top(margin)
+        .margin_bottom(margin)
+        .build();
+    content.append(
         &gtk::Label::builder()
             .label(words)
             .wrap(true)
-            .wrap_mode(gtk::pango::WrapMode::WordChar)
             .max_width_chars(34)
-            .hexpand(true)
             .xalign(0.0)
             .build(),
     );
-    row.append(&button);
+    content.append(&button);
+    let row = gtk::Box::builder().spacing(10).build();
+    row.append(&icon_image(holiday, 30));
+    row.append(&content);
     let toast = adw::Toast::builder().custom_title(&row).timeout(8).build();
     let weak = toast.downgrade();
     button.connect_clicked(move |_| {
