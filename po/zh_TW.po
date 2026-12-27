@@ -357,8 +357,8 @@ msgstr "重試"
 #: app/src/ui/calendar/editor.rs:206 app/src/ui/calendar/manage.rs:228
 #: app/src/ui/calendar/manage.rs:360 app/src/ui/calendar/manage.rs:408
 #: app/src/ui/calendar/manage.rs:462 app/src/ui/composer/editor.rs:404
-#: app/src/ui/composer/mod.rs:2674 app/src/ui/composer/mod.rs:3167
-#: app/src/ui/composer/mod.rs:3666 app/src/ui/confirm.rs:29
+#: app/src/ui/composer/mod.rs:2680 app/src/ui/composer/mod.rs:3173
+#: app/src/ui/composer/mod.rs:3672 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1024
 #: app/src/ui/contacts/person.rs:552 app/src/ui/contacts/person.rs:723
 #: app/src/ui/message_actions.rs:366 app/src/ui/preferences/keyboard.rs:166
@@ -709,7 +709,7 @@ msgstr "新增聊天"
 
 #: app/src/ui/assistant.rs:170 app/src/ui/assistant.rs:175
 #: app/src/ui/assistant.rs:593 app/src/ui/composer/mod.rs:470
-#: app/src/ui/composer/mod.rs:2353
+#: app/src/ui/composer/mod.rs:2359
 msgid "Send"
 msgstr "傳送"
 
@@ -781,7 +781,7 @@ msgid "Current model"
 msgstr "目前的模型"
 
 #: app/src/ui/assistant/files.rs:70 app/src/ui/calendar/editor.rs:1845
-#: app/src/ui/composer/mod.rs:2815
+#: app/src/ui/composer/mod.rs:2821
 msgid "Remove {file}"
 msgstr "移除 {file}"
 
@@ -826,7 +826,7 @@ msgid "Edit {server}"
 msgstr "編輯 {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:138 app/src/ui/calendar/editor.rs:1840
-#: app/src/ui/composer/mod.rs:2811 app/src/ui/composer/recipients.rs:562
+#: app/src/ui/composer/mod.rs:2817 app/src/ui/composer/recipients.rs:562
 #: app/src/ui/contacts/editor.rs:704 app/src/ui/message_actions.rs:175
 #: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3567
 msgid "Remove"
@@ -855,7 +855,7 @@ msgstr ""
 "設定環境變數。URL 則透過 HTTP 連線至伺服器。"
 
 #: app/src/ui/assistant_mcp_prefs.rs:251 app/src/ui/calendar/manage.rs:327
-#: app/src/ui/composer/mod.rs:3661 app/src/ui/contacts/editor.rs:271
+#: app/src/ui/composer/mod.rs:3667 app/src/ui/contacts/editor.rs:271
 #: app/src/ui/message_actions.rs:277 app/src/ui/smart_editor.rs:31
 #: app/src/ui/tasks/menus.rs:156 app/src/ui/templates.rs:177
 #: app/src/ui/theme_gallery.rs:927
@@ -893,7 +893,7 @@ msgstr "測試"
 
 #: app/src/ui/assistant_mcp_prefs.rs:320 app/src/ui/calendar/editor.rs:202
 #: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:404
-#: app/src/ui/composer/mod.rs:3666 app/src/ui/contacts/editor.rs:468
+#: app/src/ui/composer/mod.rs:3672 app/src/ui/contacts/editor.rs:468
 #: app/src/ui/contacts/editor.rs:545 app/src/ui/dav_edit.rs:77
 #: app/src/ui/message_actions.rs:360 app/src/ui/rules.rs:694
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
@@ -2198,7 +2198,7 @@ msgstr "新增郵件"
 msgid "Choose a Time…"
 msgstr "選擇時間…"
 
-#: app/src/ui/composer/mod.rs:475 app/src/ui/composer/mod.rs:2439
+#: app/src/ui/composer/mod.rs:475 app/src/ui/composer/mod.rs:2445
 #: app/src/ui/sidebar.rs:1799 app/src/ui/sidebar.rs:2316
 msgid "Send Later"
 msgstr "排程傳送"
@@ -2317,7 +2317,7 @@ msgstr "無法建立遮罩地址：{reason}"
 msgid "Scheduled to send {when}"
 msgstr "已排程於 {when} 傳送"
 
-#: app/src/ui/composer/mod.rs:1909 app/src/ui/composer/mod.rs:2461
+#: app/src/ui/composer/mod.rs:1909 app/src/ui/composer/mod.rs:2467
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr "請選擇寄件者，並輸入允許使用的地址字尾。"
 
@@ -2327,208 +2327,208 @@ msgstr "請選擇寄件者，並輸入允許使用的地址字尾。"
 msgid "Cancel Send"
 msgstr "取消傳送"
 
-#: app/src/ui/composer/mod.rs:2328
+#: app/src/ui/composer/mod.rs:2334
 msgid "Could not build the message: {reason}"
 msgstr "無法組成郵件：{reason}"
 
-#: app/src/ui/composer/mod.rs:2339 app/src/ui/window/scheduled.rs:98
+#: app/src/ui/composer/mod.rs:2345 app/src/ui/window/scheduled.rs:98
 msgid "Sending…"
 msgstr "正在傳送…"
 
-#: app/src/ui/composer/mod.rs:2440
+#: app/src/ui/composer/mod.rs:2446
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr "Penguin Mail 執行時會在此時間傳送，即使只在系統匣中執行也一樣。"
 
-#: app/src/ui/composer/mod.rs:2441
+#: app/src/ui/composer/mod.rs:2447
 msgid "Schedule"
 msgstr "排程"
 
-#: app/src/ui/composer/mod.rs:2562
+#: app/src/ui/composer/mod.rs:2568
 msgid "Draft saved, encrypted to your own key"
 msgstr "已儲存草稿，並以自己的金鑰加密"
 
-#: app/src/ui/composer/mod.rs:2564
+#: app/src/ui/composer/mod.rs:2570
 msgid "Draft saved"
 msgstr "已儲存草稿"
 
-#: app/src/ui/composer/mod.rs:2632 app/src/ui/composer/mod.rs:2635
+#: app/src/ui/composer/mod.rs:2638 app/src/ui/composer/mod.rs:2641
 msgid "That account is not connected."
 msgstr "此帳號尚未連線。"
 
-#: app/src/ui/composer/mod.rs:2669
+#: app/src/ui/composer/mod.rs:2675
 msgid "Save as Draft?"
 msgstr "是否儲存為草稿？"
 
-#: app/src/ui/composer/mod.rs:2673 app/src/ui/contacts/mod.rs:1272
+#: app/src/ui/composer/mod.rs:2679 app/src/ui/contacts/mod.rs:1272
 #: app/src/ui/mod.rs:340
 msgid "Discard"
 msgstr "捨棄"
 
-#: app/src/ui/composer/mod.rs:2675
+#: app/src/ui/composer/mod.rs:2681
 msgid "Save Draft"
 msgstr "儲存草稿"
 
-#: app/src/ui/composer/mod.rs:2717
+#: app/src/ui/composer/mod.rs:2723
 msgid "Attach Files"
 msgstr "附加檔案"
 
-#: app/src/ui/composer/mod.rs:2799
+#: app/src/ui/composer/mod.rs:2805
 msgid "Open {file}"
 msgstr "開啟 {file}"
 
-#: app/src/ui/composer/mod.rs:2852
+#: app/src/ui/composer/mod.rs:2858
 msgid "Reading {file}"
 msgstr "正在讀取 {file}"
 
-#: app/src/ui/composer/mod.rs:2924 app/src/ui/signature_format.rs:29
+#: app/src/ui/composer/mod.rs:2930 app/src/ui/signature_format.rs:29
 msgid "Bold (Ctrl+B)"
 msgstr "粗體（Ctrl+B）"
 
-#: app/src/ui/composer/mod.rs:2925 app/src/ui/signature_format.rs:35
+#: app/src/ui/composer/mod.rs:2931 app/src/ui/signature_format.rs:35
 msgid "Italic (Ctrl+I)"
 msgstr "斜體（Ctrl+I）"
 
-#: app/src/ui/composer/mod.rs:2926
+#: app/src/ui/composer/mod.rs:2932
 msgid "Underline (Ctrl+U)"
 msgstr "底線（Ctrl+U）"
 
-#: app/src/ui/composer/mod.rs:2929
+#: app/src/ui/composer/mod.rs:2935
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "刪除線（Ctrl+Shift+X）"
 
-#: app/src/ui/composer/mod.rs:2932
+#: app/src/ui/composer/mod.rs:2938
 msgid "Code (Ctrl+E)"
 msgstr "程式碼（Ctrl+E）"
 
-#: app/src/ui/composer/mod.rs:2978 app/src/ui/signature_format.rs:38
+#: app/src/ui/composer/mod.rs:2984 app/src/ui/signature_format.rs:38
 msgid "Link (Ctrl+K)"
 msgstr "連結（Ctrl+K）"
 
-#: app/src/ui/composer/mod.rs:2988
+#: app/src/ui/composer/mod.rs:2994
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "符號清單（Ctrl+Shift+8）"
 
-#: app/src/ui/composer/mod.rs:2993
+#: app/src/ui/composer/mod.rs:2999
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "編號清單（Ctrl+Shift+7）"
 
-#: app/src/ui/composer/mod.rs:2998
+#: app/src/ui/composer/mod.rs:3004
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "引用（Ctrl+Shift+9）"
 
-#: app/src/ui/composer/mod.rs:3043
+#: app/src/ui/composer/mod.rs:3049
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "插入圖片（Ctrl+Shift+P）"
 
-#: app/src/ui/composer/mod.rs:3053
+#: app/src/ui/composer/mod.rs:3059
 msgid "Paragraph"
 msgstr "段落"
 
-#: app/src/ui/composer/mod.rs:3054
+#: app/src/ui/composer/mod.rs:3060
 msgid "Heading 1"
 msgstr "標題 1"
 
-#: app/src/ui/composer/mod.rs:3055
+#: app/src/ui/composer/mod.rs:3061
 msgid "Heading 2"
 msgstr "標題 2"
 
-#: app/src/ui/composer/mod.rs:3056
+#: app/src/ui/composer/mod.rs:3062
 msgid "Heading 3"
 msgstr "標題 3"
 
-#: app/src/ui/composer/mod.rs:3057
+#: app/src/ui/composer/mod.rs:3063
 msgid "Code Block"
 msgstr "程式碼區塊"
 
-#: app/src/ui/composer/mod.rs:3071
+#: app/src/ui/composer/mod.rs:3077
 msgid "Turn Markdown into Formatting"
 msgstr "將 Markdown 轉為格式"
 
-#: app/src/ui/composer/mod.rs:3075
+#: app/src/ui/composer/mod.rs:3081
 msgid "Clear Formatting"
 msgstr "清除格式"
 
-#: app/src/ui/composer/mod.rs:3081
+#: app/src/ui/composer/mod.rs:3087
 msgid "Write in Markdown"
 msgstr "以 Markdown 撰寫"
 
-#: app/src/ui/composer/mod.rs:3088 app/src/ui/composer/mod.rs:3092
+#: app/src/ui/composer/mod.rs:3094 app/src/ui/composer/mod.rs:3098
 msgid "More Formatting"
 msgstr "更多格式"
 
-#: app/src/ui/composer/mod.rs:3150
+#: app/src/ui/composer/mod.rs:3156
 msgid "Add a Link"
 msgstr "新增連結"
 
-#: app/src/ui/composer/mod.rs:3156 app/src/ui/theme_gallery.rs:733
+#: app/src/ui/composer/mod.rs:3162 app/src/ui/theme_gallery.rs:733
 msgid "Text"
 msgstr "文字"
 
-#: app/src/ui/composer/mod.rs:3168
+#: app/src/ui/composer/mod.rs:3174
 msgid "Add Link"
 msgstr "新增連結"
 
-#: app/src/ui/composer/mod.rs:3193
+#: app/src/ui/composer/mod.rs:3199
 msgid "Markdown formatted"
 msgstr "已套用 Markdown 格式"
 
-#: app/src/ui/composer/mod.rs:3332
+#: app/src/ui/composer/mod.rs:3338
 msgid "Pasted as rich text"
 msgstr "已貼上為富文字"
 
-#: app/src/ui/composer/mod.rs:3333
+#: app/src/ui/composer/mod.rs:3339
 msgid "Paste as Plain Text"
 msgstr "貼上為純文字"
 
-#: app/src/ui/composer/mod.rs:3367
+#: app/src/ui/composer/mod.rs:3373
 msgid "Editing as Markdown"
 msgstr "以 Markdown 編輯"
 
-#: app/src/ui/composer/mod.rs:3423
+#: app/src/ui/composer/mod.rs:3429
 msgid "Images"
 msgstr "圖片"
 
-#: app/src/ui/composer/mod.rs:3428
+#: app/src/ui/composer/mod.rs:3434
 msgid "Insert Image"
 msgstr "插入圖片"
 
-#: app/src/ui/composer/mod.rs:3499
+#: app/src/ui/composer/mod.rs:3505
 msgid "Could not read {file}: {reason}"
 msgstr "無法讀取 {file}：{reason}"
 
-#: app/src/ui/composer/mod.rs:3601
+#: app/src/ui/composer/mod.rs:3607
 msgid "No Templates Yet"
 msgstr "尚無範本"
 
-#: app/src/ui/composer/mod.rs:3655
+#: app/src/ui/composer/mod.rs:3661
 msgid "Save as Template"
 msgstr "儲存為範本"
 
-#: app/src/ui/composer/mod.rs:3657
+#: app/src/ui/composer/mod.rs:3663
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr "每次使用時，會填入 {{first_name}} 等預留位置。"
 
-#: app/src/ui/composer/mod.rs:3685
+#: app/src/ui/composer/mod.rs:3691
 msgid "Give the template a name"
 msgstr "請為範本命名"
 
-#: app/src/ui/composer/mod.rs:3696
+#: app/src/ui/composer/mod.rs:3702
 msgid "Template not saved: {reason}"
 msgstr "未儲存範本：{reason}"
 
-#: app/src/ui/composer/mod.rs:3819
+#: app/src/ui/composer/mod.rs:3825
 msgid "This looks like Markdown"
 msgstr "內容看起來像 Markdown"
 
-#: app/src/ui/composer/mod.rs:3825
+#: app/src/ui/composer/mod.rs:3831
 msgid "Format"
 msgstr "套用格式"
 
-#: app/src/ui/composer/mod.rs:3826
+#: app/src/ui/composer/mod.rs:3832
 msgid "Turn the Markdown into rich text"
 msgstr "將 Markdown 轉為富文字"
 
-#: app/src/ui/composer/mod.rs:3832 app/src/ui/composer/mod.rs:3836
+#: app/src/ui/composer/mod.rs:3838 app/src/ui/composer/mod.rs:3842
 msgid "Dismiss"
 msgstr "關閉"
 
@@ -6394,7 +6394,7 @@ msgstr "無法載入郵件：{reason}"
 msgid "Could not cancel: {reason}"
 msgstr "無法取消：{reason}"
 
-#: app/src/ui/window/scheduled.rs:230
+#: app/src/ui/window/scheduled.rs:233
 msgid ""
 "The server would not take this message back, so Penguin Mail sends it at its "
 "hour while it runs."
@@ -15161,43 +15161,43 @@ msgstr "未加密"
 msgid "That account is not connected. Check its status in the sidebar."
 msgstr "此帳號尚未連線。請在側邊欄檢查狀態。"
 
-#: client/src/sending.rs:457
+#: client/src/sending.rs:464
 msgid "Too late to undo. It is already being sent."
 msgstr "已來不及復原，郵件正在傳送。"
 
-#: client/src/sending.rs:460
+#: client/src/sending.rs:467
 msgid "Could not undo: {reason}"
 msgstr "無法復原：{reason}"
 
-#: client/src/sending.rs:621 client/src/sending.rs:673
+#: client/src/sending.rs:628 client/src/sending.rs:680
 msgid "Not encrypted, so not sent: {reason}"
 msgstr "尚未加密，因此未傳送：{reason}"
 
-#: client/src/sending.rs:674
+#: client/src/sending.rs:681
 msgid "Not signed, so not sent: {reason}"
 msgstr "尚未簽署，因此未傳送：{reason}"
 
-#: client/src/sending.rs:701
+#: client/src/sending.rs:708
 msgid "Waiting in the Outbox. It goes out as soon as it can."
 msgstr "正在 [寄件匣] 中等候，能傳送時就會送出。"
 
-#: client/src/sending.rs:788
+#: client/src/sending.rs:795
 msgid "Sent {message}"
 msgstr "已傳送 {message}"
 
-#: client/src/sending.rs:801
+#: client/src/sending.rs:808
 msgid "Still in the Outbox: {message}"
 msgstr "仍在 [寄件匣] 中：{message}"
 
-#: client/src/sending.rs:847
+#: client/src/sending.rs:854
 msgid "Will send {when}"
 msgstr "將於 {when} 傳送"
 
-#: client/src/sending.rs:853
+#: client/src/sending.rs:860
 msgid "Not scheduled: {reason}"
 msgstr "未排程：{reason}"
 
-#: client/src/sending.rs:995
+#: client/src/sending.rs:1002
 msgid "your message"
 msgstr "郵件"
 

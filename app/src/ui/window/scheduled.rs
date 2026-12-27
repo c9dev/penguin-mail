@@ -219,7 +219,10 @@ impl MainWindow {
     /// it stays in Send Later here, and the person hears so once.
     pub(super) fn hold_unchanged(self: &Rc<Self>, id: i64) {
         let this = Rc::clone(self);
+        // Counted from now, as a quit may be what closed the window.
+        let posting = self.app.upgrade().map(|app| app.posting());
         glib::spawn_future_local(async move {
+            let _posting = posting;
             let outbox = this.core.outbox();
             let reheld = this
                 .core

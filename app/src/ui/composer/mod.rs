@@ -2145,6 +2145,12 @@ impl Composer {
         });
     }
 
+    /// Whether the message goes back to the server when its window closes
+    /// unchanged. See [`Self::on_closed_unchanged`].
+    pub fn is_from_schedule(&self) -> bool {
+        self.holding.get()
+    }
+
     /// Runs `saved` with the account and the new message of the draft each
     /// time a save lands.
     pub fn on_saved(&self, saved: OnSaved) {

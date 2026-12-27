@@ -480,6 +480,24 @@ impl Rig {
 }
 
 #[test]
+fn quitting_waits_a_while_for_a_message_handed_back_to_the_server() {
+    let rig = Rig::new(Duration::from_secs(5));
+    let handing_back = rig.sending.posting();
+    let flushed = rig.quit();
+    rig.idle();
+    assert!(!flushed.get(), "the quit cut the hand-back short");
+    drop(handing_back);
+    rig.until("the flush ends", |_| flushed.get());
+    // One that hangs does not keep the app open.
+    let _hanging = rig.sending.posting();
+    let flushed = rig.quit();
+    rig.idle();
+    assert!(!flushed.get());
+    rig.clock.advance(super::QUIT_PATIENCE);
+    rig.until("the quit stops waiting", |_| flushed.get());
+}
+
+#[test]
 fn a_send_refused_while_quitting_waits_in_the_outbox_instead_of_a_composer() {
     let rig = Rig::new(Duration::from_secs(5));
     rig.sending

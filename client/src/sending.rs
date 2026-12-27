@@ -270,6 +270,13 @@ impl Sending {
         self.storing.begin()
     }
 
+    /// Counts something on its way to the server that a quit gives
+    /// [`QUIT_PATIENCE`] to land, until the answer drops, such as a Send
+    /// Later message handed back for its hour.
+    pub fn posting(&self) -> Busy {
+        self.posting.begin()
+    }
+
     /// Whether anything counted by [`Sending::storing`] is under way.
     pub fn is_storing(&self) -> bool {
         self.storing.running.get() > 0
