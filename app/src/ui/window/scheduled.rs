@@ -11,7 +11,7 @@ use mailrs_domain::EpochMillis;
 use mailrs_domain::translate::gettext;
 use mailrs_store::outbox::Queued;
 use mailrs_client::queued::cancel_lines;
-use mailrs_sync::{Reheld, now_millis};
+use mailrs_sync::now_millis;
 
 use super::undo_send::{self, Surface, Waiting};
 use super::{MainWindow, Target};
@@ -211,29 +211,6 @@ impl MainWindow {
             for line in cancel_lines(&cancelled, reopened) {
                 this.toast(&line);
             }
-        });
-    }
-
-    /// Hands a Send Later message the person opened and closed unchanged
-    /// back to the server for its hour. When the server will not take it,
-    /// it stays in Send Later here, and the person hears so once.
-    pub(super) fn hold_unchanged(self: &Rc<Self>, id: i64) {
-        let this = Rc::clone(self);
-        // Counted from now, as a quit may be what closed the window.
-        let posting = self.app.upgrade().map(|app| app.posting());
-        glib::spawn_future_local(async move {
-            let _posting = posting;
-            let outbox = this.core.outbox();
-            let reheld = this
-                .core
-                .call(async move { outbox.hold_unchanged(id).await })
-                .await;
-            if !matches!(reheld, Ok(Reheld::Held)) {
-                this.toast(&gettext(
-                    "The server would not take this message back, so Penguin Mail sends it at its hour while it runs.",
-                ));
-            }
-            this.scheduled_changed();
         });
     }
 

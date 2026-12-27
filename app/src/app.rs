@@ -961,9 +961,9 @@ impl App {
         self.sending.storing()
     }
 
-    /// What a quit gives a while to reach the server, until the answer drops.
-    pub(crate) fn posting(&self) -> mailrs_client::sending::Busy {
-        self.sending.posting()
+    /// See [`mailrs_client::sending::Sending::hold_unchanged`].
+    pub(crate) fn hold_unchanged(&self, id: i64) {
+        self.sending.hold_unchanged(id);
     }
 
     /// Every account in the order chosen in Preferences or the sidebar.

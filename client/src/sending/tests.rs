@@ -482,14 +482,15 @@ impl Rig {
 #[test]
 fn quitting_waits_a_while_for_a_message_handed_back_to_the_server() {
     let rig = Rig::new(Duration::from_secs(5));
-    let handing_back = rig.sending.posting();
+    // No server holds this id, so the answer is that it stays here.
+    rig.sending.hold_unchanged(i64::MAX);
+    assert_eq!(rig.sending.posting.running.get(), 1);
     let flushed = rig.quit();
-    rig.idle();
-    assert!(!flushed.get(), "the quit cut the hand-back short");
-    drop(handing_back);
     rig.until("the flush ends", |_| flushed.get());
+    let told = rig.window.told();
+    assert!(matches!(told[..], [Told::Toast(_), Told::OutboxChanged]), "{told:?}");
     // One that hangs does not keep the app open.
-    let _hanging = rig.sending.posting();
+    let _hanging = rig.sending.posting.begin();
     let flushed = rig.quit();
     rig.idle();
     assert!(!flushed.get());

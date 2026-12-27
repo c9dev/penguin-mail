@@ -23,7 +23,7 @@ use futures::future::{Either, FutureExt, LocalBoxFuture};
 use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{AccountId, Address, MessageMeta};
 use mailrs_store::outbox::Queued;
-use mailrs_sync::{Drained, Kept, Posted, now_millis};
+use mailrs_sync::{Drained, Kept, Posted, Reheld, now_millis};
 
 use crate::compose::{Built, Draft, SendWhen, build, build_protected, new_message_id, off_thread};
 use crate::core::Core;
@@ -270,11 +270,29 @@ impl Sending {
         self.storing.begin()
     }
 
-    /// Counts something on its way to the server that a quit gives
-    /// [`QUIT_PATIENCE`] to land, until the answer drops, such as a Send
-    /// Later message handed back for its hour.
-    pub fn posting(&self) -> Busy {
-        self.posting.begin()
+    /// Hands the Send Later message `id`, opened and closed unchanged, back
+    /// to the server for its hour. When the server will not take it, it
+    /// stays in Send Later here, and the person hears so once. A quit gives
+    /// this [`QUIT_PATIENCE`] to land.
+    pub fn hold_unchanged(self: &Rc<Self>, id: i64) {
+        let (this, posting) = (Rc::clone(self), self.posting.begin());
+        self.clock.spawn(
+            async move {
+                let _posting = posting;
+                let outbox = this.core.outbox();
+                let reheld = this
+                    .core
+                    .call(async move { outbox.hold_unchanged(id).await })
+                    .await;
+                if !matches!(reheld, Ok(Reheld::Held)) {
+                    this.notices.toast(&gettext(
+                        "The server would not take this message back, so Penguin Mail sends it at its hour while it runs.",
+                    ));
+                }
+                this.notices.outbox_changed();
+            }
+            .boxed_local(),
+        );
     }
 
     /// Whether anything counted by [`Sending::storing`] is under way.

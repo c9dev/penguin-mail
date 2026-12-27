@@ -277,7 +277,7 @@ msgstr "Controlla aggiornamenti"
 msgid "Icon sets and their licenses"
 msgstr "Set di icone e relative licenze"
 
-#: app/src/ui/about.rs:287 app/src/ui/window.rs:3886
+#: app/src/ui/about.rs:287 app/src/ui/window.rs:3888
 msgid "About Penguin Mail"
 msgstr "Informazioni su Penguin Mail"
 
@@ -713,13 +713,13 @@ msgstr ""
 msgid "Choose a Model"
 msgstr "Scegli un modello"
 
-#: app/src/ui/assistant.rs:117 app/src/ui/window.rs:4007
-#: app/src/ui/window.rs:4008
+#: app/src/ui/assistant.rs:117 app/src/ui/window.rs:4009
+#: app/src/ui/window.rs:4010
 msgid "Detach"
 msgstr "Sgancia"
 
 #: app/src/ui/assistant.rs:118 app/src/ui/key_import.rs:184
-#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5058
+#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5060
 #: app/src/ui/window/cards.rs:375
 msgid "Close"
 msgstr "Chiudi"
@@ -851,7 +851,7 @@ msgstr "Modifica {server}"
 #: app/src/ui/assistant_mcp_prefs.rs:138 app/src/ui/calendar/editor.rs:1840
 #: app/src/ui/composer/mod.rs:2817 app/src/ui/composer/recipients.rs:562
 #: app/src/ui/contacts/editor.rs:704 app/src/ui/message_actions.rs:175
-#: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3567
+#: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3569
 msgid "Remove"
 msgstr "Rimuovi"
 
@@ -1836,7 +1836,7 @@ msgstr "%a"
 #: app/src/ui/calendar/mod.rs:2405 app/src/ui/composer/mod.rs:1698
 #: app/src/ui/rules/run.rs:280 app/src/ui/theme_gallery.rs:465
 #: app/src/ui/undo_lane.rs:31 app/src/ui/undo_lane.rs:69
-#: app/src/ui/window.rs:4370 app/src/ui/window/cards.rs:132
+#: app/src/ui/window.rs:4372 app/src/ui/window/cards.rs:132
 #: app/src/ui/window/in_flight.rs:80 app/src/ui/window/scheduled.rs:99
 msgid "Undo"
 msgstr "Annulla"
@@ -2049,7 +2049,7 @@ msgstr "Silenzia i promemoria"
 msgid "Original Color"
 msgstr "Colore originale"
 
-#: app/src/ui/calendar/sidebar.rs:1250 app/src/ui/window.rs:3847
+#: app/src/ui/calendar/sidebar.rs:1250 app/src/ui/window.rs:3849
 msgid "Refresh"
 msgstr "Aggiorna"
 
@@ -2735,7 +2735,7 @@ msgstr "Impossibile salvare il contatto: {reason}"
 #: app/src/ui/contacts_prefs.rs:249 app/src/ui/contacts_prefs.rs:257
 #: app/src/ui/contacts_prefs.rs:262 app/src/ui/contacts_prefs.rs:271
 #: app/src/ui/preferences/google_route.rs:232 app/src/ui/sidebar.rs:485
-#: app/src/ui/sidebar.rs:957 app/src/ui/window.rs:3867
+#: app/src/ui/sidebar.rs:957 app/src/ui/window.rs:3869
 msgid "Contacts"
 msgstr "Contatti"
 
@@ -2940,7 +2940,7 @@ msgid "Export…"
 msgstr "Esporta…"
 
 #: app/src/ui/conversation.rs:175 app/src/ui/conversation.rs:596
-#: app/src/ui/window.rs:3877
+#: app/src/ui/window.rs:3879
 msgid "Customize Toolbar…"
 msgstr "Personalizza barra degli strumenti…"
 
@@ -3473,7 +3473,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Consenti Nascondi la mia email"
 
-#: app/src/ui/hide_my_email.rs:592 app/src/ui/window.rs:4103
+#: app/src/ui/hide_my_email.rs:592 app/src/ui/window.rs:4105
 msgid "Add an account first"
 msgstr "Aggiungi prima un account"
 
@@ -4166,7 +4166,7 @@ msgstr ""
 "Una notifica prima di ogni evento, agli orari impostati dall'evento o dal "
 "suo calendario"
 
-#: app/src/ui/preferences.rs:559 app/src/ui/window.rs:3851
+#: app/src/ui/preferences.rs:559 app/src/ui/window.rs:3853
 msgid "Show Declined Events"
 msgstr "Mostra eventi rifiutati"
 
@@ -4610,7 +4610,7 @@ msgstr "Questo account"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:3884
+#: app/src/ui/window.rs:3886
 msgid "Preferences"
 msgstr "Preferenze"
 
@@ -5243,7 +5243,7 @@ msgstr "Risposta automatica…"
 msgid "Rules…"
 msgstr "Regole…"
 
-#: app/src/ui/sidebar.rs:2825 app/src/ui/window.rs:3870
+#: app/src/ui/sidebar.rs:2825 app/src/ui/window.rs:3872
 msgid "Hide My Email…"
 msgstr "Nascondi la mia email…"
 
@@ -5260,7 +5260,7 @@ msgstr ""
 msgid "Show or hide this account's mailboxes"
 msgstr "Mostra o nascondi le caselle di posta di questo account"
 
-#: app/src/ui/sidebar.rs:2914 app/src/ui/window.rs:3866
+#: app/src/ui/sidebar.rs:2914 app/src/ui/window.rs:3868
 msgid "Check for Mail"
 msgstr "Controlla la posta"
 
@@ -6106,7 +6106,7 @@ msgstr "Impossibile caricare la posta: {reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "{account} aggiunto. Download della posta…"
 
-#: app/src/ui/window.rs:317 app/src/ui/window.rs:3147
+#: app/src/ui/window.rs:317 app/src/ui/window.rs:3149
 msgid "{account} is signed in again."
 msgstr "{account} ha effettuato di nuovo l'accesso."
 
@@ -6142,29 +6142,29 @@ msgstr "Cerca in tutte le cartelle"
 msgid "Add an account to reply or forward"
 msgstr "Aggiungi un account per rispondere o inoltrare"
 
-#: app/src/ui/window.rs:3304
+#: app/src/ui/window.rs:3306
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr ""
 "Questa copia di Penguin Mail è stata compilata senza l'accesso Microsoft."
 
-#: app/src/ui/window.rs:3319 app/src/ui/window.rs:3331
+#: app/src/ui/window.rs:3321 app/src/ui/window.rs:3333
 msgid "Continue in your browser"
 msgstr "Continua nel browser"
 
-#: app/src/ui/window.rs:3382
+#: app/src/ui/window.rs:3384
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "Questa copia di Penguin Mail è stata compilata senza l'accesso Google."
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3385
+#: app/src/ui/window.rs:3387
 msgid "Set up your own Google project"
 msgstr "Crea il tuo progetto Google"
 
-#: app/src/ui/window.rs:3404
+#: app/src/ui/window.rs:3406
 msgid "Get a Release"
 msgstr "Scarica una versione"
 
-#: app/src/ui/window.rs:3528
+#: app/src/ui/window.rs:3530
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -6172,106 +6172,106 @@ msgstr ""
 "Impossibile controllare i messaggi che il server conserva per l'invio "
 "successivo, quindi {account} rimane: {reason}"
 
-#: app/src/ui/window.rs:3546
+#: app/src/ui/window.rs:3548
 msgid "Could not check for unsent messages, so {account} stays: {reason}"
 msgstr ""
 "Impossibile controllare i messaggi non inviati, quindi {account} resta: "
 "{reason}"
 
-#: app/src/ui/window.rs:3564
+#: app/src/ui/window.rs:3566
 msgid "Remove {account}?"
 msgstr "Rimuovere {account}?"
 
-#: app/src/ui/window.rs:3582
+#: app/src/ui/window.rs:3584
 msgid "Could not save its unsent messages, so {account} stays: {reason}"
 msgstr ""
 "Impossibile salvare i suoi messaggi non inviati, quindi {account} resta: "
 "{reason}"
 
-#: app/src/ui/window.rs:3594
+#: app/src/ui/window.rs:3596
 msgid "Remove Anyway"
 msgstr "Rimuovi comunque"
 
-#: app/src/ui/window.rs:3609
+#: app/src/ui/window.rs:3611
 msgid "Could not remove {account}: {reason}"
 msgstr "Impossibile rimuovere {account}: {reason}"
 
-#: app/src/ui/window.rs:3860 app/src/ui/window.rs:3960
+#: app/src/ui/window.rs:3862 app/src/ui/window.rs:3962
 msgid "Assistant"
 msgstr "Assistente"
 
-#: app/src/ui/window.rs:3868
+#: app/src/ui/window.rs:3870
 msgid "Add Account…"
 msgstr "Aggiungi account…"
 
-#: app/src/ui/window.rs:3869
+#: app/src/ui/window.rs:3871
 msgid "New Smart Mailbox…"
 msgstr "Nuova casella smart…"
 
-#: app/src/ui/window.rs:3881
+#: app/src/ui/window.rs:3883
 msgid "Customize Mailboxes…"
 msgstr "Personalizza le caselle…"
 
-#: app/src/ui/window.rs:3885 app/src/ui/window/shortcuts.rs:231
+#: app/src/ui/window.rs:3887 app/src/ui/window/shortcuts.rs:231
 msgid "Keyboard Shortcuts"
 msgstr "Scorciatoie da tastiera"
 
-#: app/src/ui/window.rs:3887
+#: app/src/ui/window.rs:3889
 msgid "Donate"
 msgstr "Dona"
 
-#: app/src/ui/window.rs:3888
+#: app/src/ui/window.rs:3890
 msgid "Quit"
 msgstr "Esci"
 
-#: app/src/ui/window.rs:3894 app/src/ui/window.rs:3896
+#: app/src/ui/window.rs:3896 app/src/ui/window.rs:3898
 msgid "Main Menu"
 msgstr "Menu principale"
 
-#: app/src/ui/window.rs:3972 app/src/ui/window.rs:3973
+#: app/src/ui/window.rs:3974 app/src/ui/window.rs:3975
 msgid "Dock"
 msgstr "Aggancia"
 
-#: app/src/ui/window.rs:4053
+#: app/src/ui/window.rs:4055
 msgid "Open a conversation first."
 msgstr "Apri prima una conversazione."
 
-#: app/src/ui/window.rs:4104
+#: app/src/ui/window.rs:4106
 msgid "Add a mail account first"
 msgstr "Aggiungi prima un account di posta"
 
-#: app/src/ui/window.rs:4519
+#: app/src/ui/window.rs:4521
 msgid "The message did not load, so there is nothing to reply to yet"
 msgstr ""
 "Il messaggio non è stato caricato, quindi non c’è ancora nulla a cui "
 "rispondere"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4631
+#: app/src/ui/window.rs:4633
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Il calendario e i contatti di {account} sono collegati."
 
-#: app/src/ui/window.rs:4747
+#: app/src/ui/window.rs:4749
 msgid "Open a message from the person first"
 msgstr "Apri prima un messaggio della persona"
 
-#: app/src/ui/window.rs:4940
+#: app/src/ui/window.rs:4942
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail mostra la nuova lingua dopo un riavvio"
 
-#: app/src/ui/window.rs:4942 app/src/update/mod.rs:78
+#: app/src/ui/window.rs:4944 app/src/update/mod.rs:78
 msgid "Restart"
 msgstr "Riavvia"
 
-#: app/src/ui/window.rs:5007
+#: app/src/ui/window.rs:5009
 msgid "Show Rules"
 msgstr "Mostra regole"
 
-#: app/src/ui/window.rs:5033
+#: app/src/ui/window.rs:5035
 msgid "Messages That Will Not Download"
 msgstr "Messaggi che non verranno scaricati"
 
-#: app/src/ui/window.rs:5035
+#: app/src/ui/window.rs:5037
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -6593,14 +6593,6 @@ msgstr "Impossibile caricare il messaggio: {reason}"
 #: app/src/ui/window/scheduled.rs:201
 msgid "Could not cancel: {reason}"
 msgstr "Impossibile annullare: {reason}"
-
-#: app/src/ui/window/scheduled.rs:233
-msgid ""
-"The server would not take this message back, so Penguin Mail sends it at its "
-"hour while it runs."
-msgstr ""
-"Il server non ha accettato di richiamare questo messaggio, quindi Penguin "
-"Mail lo invia all'ora prevista mentre è in esecuzione."
 
 #: app/src/ui/window/senders.rs:34
 msgid "The app is closing."
@@ -15927,43 +15919,51 @@ msgid "That account is not connected. Check its status in the sidebar."
 msgstr ""
 "Quell'account non è connesso. Controlla il suo stato nella barra laterale."
 
-#: client/src/sending.rs:464
+#: client/src/sending.rs:289
+msgid ""
+"The server would not take this message back, so Penguin Mail sends it at its "
+"hour while it runs."
+msgstr ""
+"Il server non ha accettato di richiamare questo messaggio, quindi Penguin "
+"Mail lo invia all'ora prevista mentre è in esecuzione."
+
+#: client/src/sending.rs:482
 msgid "Too late to undo. It is already being sent."
 msgstr "Troppo tardi per annullare. Il messaggio è già in corso di invio."
 
-#: client/src/sending.rs:467
+#: client/src/sending.rs:485
 msgid "Could not undo: {reason}"
 msgstr "Impossibile annullare: {reason}"
 
-#: client/src/sending.rs:628 client/src/sending.rs:680
+#: client/src/sending.rs:646 client/src/sending.rs:698
 msgid "Not encrypted, so not sent: {reason}"
 msgstr "Messaggio non crittografato, quindi non inviato: {reason}"
 
-#: client/src/sending.rs:681
+#: client/src/sending.rs:699
 msgid "Not signed, so not sent: {reason}"
 msgstr "Messaggio non firmato, quindi non inviato: {reason}"
 
-#: client/src/sending.rs:708
+#: client/src/sending.rs:726
 msgid "Waiting in the Outbox. It goes out as soon as it can."
 msgstr "In attesa in Posta in uscita. Verrà inviato appena possibile."
 
-#: client/src/sending.rs:795
+#: client/src/sending.rs:813
 msgid "Sent {message}"
 msgstr "Inviato {message}"
 
-#: client/src/sending.rs:808
+#: client/src/sending.rs:826
 msgid "Still in the Outbox: {message}"
 msgstr "Ancora in Posta in uscita: {message}"
 
-#: client/src/sending.rs:854
+#: client/src/sending.rs:872
 msgid "Will send {when}"
 msgstr "Invio previsto {when}"
 
-#: client/src/sending.rs:860
+#: client/src/sending.rs:878
 msgid "Not scheduled: {reason}"
 msgstr "Invio non programmato: {reason}"
 
-#: client/src/sending.rs:1002
+#: client/src/sending.rs:1020
 msgid "your message"
 msgstr "il tuo messaggio"
 

@@ -3066,10 +3066,12 @@ impl MainWindow {
             // Closed as it opened, it goes back to the server for its hour,
             // so it still goes with the laptop shut.
             if let Some(id) = opening.reopened {
-                let weak = Rc::downgrade(&this);
+                // The app hands it back, since this window may be closed to
+                // the tray by then.
+                let app = Rc::downgrade(&app);
                 composer.on_closed_unchanged(Box::new(move || {
-                    if let Some(win) = weak.upgrade() {
-                        win.hold_unchanged(id);
+                    if let Some(app) = app.upgrade() {
+                        app.hold_unchanged(id);
                     }
                 }));
             }
