@@ -845,7 +845,7 @@ impl ListingRun {
 
     /// Puts a first page on screen while `ticket` is current, and selects
     /// the thread a reveal waited on.
-    fn land(&self, ticket: Ticket, loaded: anyhow::Result<Listing>) {
+    fn land(self: &Rc<Self>, ticket: Ticket, loaded: anyhow::Result<Listing>) {
         let landed = self
             .state
             .borrow_mut()
@@ -861,6 +861,10 @@ impl ListingRun {
         }
         if let Some(thread) = landed.reveal {
             self.pane.select(thread);
+        }
+        let early = self.state.borrow_mut().screen.feed().take_early();
+        if !early.is_empty() {
+            self.changed(early);
         }
     }
 
@@ -888,6 +892,7 @@ impl ListingRun {
             .spliced(ticket, fresh, prunes);
         match splice {
             Splice::Stale => {}
+            Splice::Wait => self.state.borrow_mut().screen.feed().wait(named),
             Splice::Put(fresh) => {
                 self.state.borrow_mut().previews.reset(Some(ticket));
                 let held = self.pane.loaded();
