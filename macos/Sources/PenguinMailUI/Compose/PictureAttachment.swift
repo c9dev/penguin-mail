@@ -1,4 +1,5 @@
 import AppKit
+import PenguinMailFFI
 
 /// A picture in the body: an image drawn in the line, which is called by
 /// its alt text to VoiceOver and to Rust.
@@ -34,6 +35,12 @@ enum PictureAttachment {
 }
 
 extension NSImage {
+    /// A picture someone sent, or nil when it is none or too large to draw.
+    convenience init?(sent data: Data) {
+        guard pictureSmallEnough(bytes: data) else { return nil }
+        self.init(data: data)
+    }
+
     /// The picture as PNG data.
     var pngData: Data? {
         guard let tiff = tiffRepresentation, let bitmap = NSBitmapImageRep(data: tiff) else { return nil }

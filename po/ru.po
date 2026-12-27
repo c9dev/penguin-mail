@@ -13692,7 +13692,7 @@ msgstr "Это сообщение слишком большое, чтобы ег
 msgid "gpg failed: {reason}"
 msgstr "Ошибка gpg: {reason}"
 
-#: client/src/photos.rs:113
+#: client/src/photos.rs:116
 msgid "Choose an image smaller than 16 MB with no more than 32 million pixels."
 msgstr "Выберите изображение меньше 16 МБ и не больше 32 миллионов пикселей."
 

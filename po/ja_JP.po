@@ -13320,7 +13320,7 @@ msgstr "メッセージが大きすぎて開けません。"
 msgid "gpg failed: {reason}"
 msgstr "gpg が失敗しました: {reason}"
 
-#: client/src/photos.rs:113
+#: client/src/photos.rs:116
 msgid "Choose an image smaller than 16 MB with no more than 32 million pixels."
 msgstr "16 MB 未満、3200 万画素以下の画像を選んでください。"
 

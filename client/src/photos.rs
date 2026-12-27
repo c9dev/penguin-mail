@@ -77,6 +77,9 @@ pub fn read(path: &Path) -> Option<Photo> {
         return None;
     }
     let bytes = std::fs::read(path).ok()?;
+    if !crate::picture_size::small_enough(&bytes) {
+        return None;
+    }
     Some(Photo {
         mime: mime_of(&bytes)?,
         bytes,
@@ -180,6 +183,18 @@ mod tests {
         assert!(within_limit(4096, 4096));
         assert!(!within_limit(4097, 4096));
         assert!(!within_limit(u32::MAX, u32::MAX));
+    }
+
+    #[test]
+    fn a_photo_file_that_says_it_is_huge_is_not_read() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("a.png");
+        let mut png = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\x01\0\0\0\x01\0".to_vec();
+        std::fs::write(&path, &png).unwrap();
+        assert_eq!(read(&path).unwrap().mime, "image/png");
+        png[16..20].copy_from_slice(&u32::MAX.to_be_bytes());
+        std::fs::write(&path, &png).unwrap();
+        assert!(read(&path).is_none());
     }
 
     #[test]

@@ -13231,7 +13231,7 @@ msgstr "메시지가 너무 커서 열 수 없습니다."
 msgid "gpg failed: {reason}"
 msgstr "gpg 실패: {reason}"
 
-#: client/src/photos.rs:113
+#: client/src/photos.rs:116
 msgid "Choose an image smaller than 16 MB with no more than 32 million pixels."
 msgstr "16MB 미만이고 3200만 화소 이하인 이미지를 고르세요."
 

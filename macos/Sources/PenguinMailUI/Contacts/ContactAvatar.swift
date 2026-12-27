@@ -34,7 +34,9 @@ struct ContactAvatar: View {
     static func read(_ path: String?, size: CGFloat) async -> CGImage? {
         guard let path else { return nil }
         return await Task.detached(priority: .utility) {
-            guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil)
+            guard let data = try? Data(contentsOf: URL(fileURLWithPath: path)),
+                pictureSmallEnough(bytes: data),
+                let source = CGImageSourceCreateWithData(data as CFData, nil)
             else { return nil }
             let options: [CFString: Any] = [
                 kCGImageSourceCreateThumbnailFromImageAlways: true,

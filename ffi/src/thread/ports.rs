@@ -25,6 +25,7 @@ use mailrs_client::open_thread::run::{
     self, Answer, BookingCards, Card, Desk, Effects, Fetched, InlinePictures, ReceiptCard, Stored,
 };
 use mailrs_client::open_thread::{Cleaned, OpenThread, Parsed, ToClean, Translation, Unsent};
+use mailrs_client::picture_size::small_enough;
 use mailrs_client::press::aftermath::Cause;
 use mailrs_client::press::triage::Cancel;
 use mailrs_client::press::{self, PressEffects, Question};
@@ -449,6 +450,9 @@ impl Effects for Ports {
                 return HashMap::new();
             };
             let shrink: mailrs_client::attachments::Shrink = Arc::new(move |bytes| {
+                if !small_enough(&bytes) {
+                    return None;
+                }
                 let png = scaler.shrink(bytes, mailrs_client::attachments::THUMBNAIL_EDGE)?;
                 Some(mailrs_client::attachments::data_uri("image/png", &png))
             });

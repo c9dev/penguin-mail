@@ -13589,7 +13589,7 @@ msgstr "Esta mensagem é demasiado grande para abrir."
 msgid "gpg failed: {reason}"
 msgstr "O gpg falhou: {reason}"
 
-#: client/src/photos.rs:113
+#: client/src/photos.rs:116
 msgid "Choose an image smaller than 16 MB with no more than 32 million pixels."
 msgstr "Escolha uma imagem com menos de 16 MB e até 32 milhões de píxeis."
 

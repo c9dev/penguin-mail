@@ -13819,7 +13819,7 @@ msgstr "Αυτό το μήνυμα είναι πολύ μεγάλο για να 
 msgid "gpg failed: {reason}"
 msgstr "Αποτυχία του gpg: {reason}"
 
-#: client/src/photos.rs:113
+#: client/src/photos.rs:116
 msgid "Choose an image smaller than 16 MB with no more than 32 million pixels."
 msgstr ""
 "Επιλέξτε μια εικόνα μικρότερη από 16 MB με έως 32 εκατομμύρια εικονοστοιχεία."
