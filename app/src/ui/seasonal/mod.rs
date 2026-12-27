@@ -321,22 +321,38 @@ pub fn icon_image(holiday: Holiday, size: i32) -> gtk::Image {
 }
 
 /// The greeting toast: the hatted mark, the words and a Turn Off button.
-/// In a `narrow` window the words wrap, or they squeeze the button to "…".
+/// A `narrow` window has room for the greeting alone. The button is the
+/// row's own, since a toast shortens its button before it wraps the words.
 pub fn greeting(holiday: Holiday, narrow: bool, turn_off: impl Fn() + 'static) -> adw::Toast {
-    let row = gtk::Box::builder().spacing(10).build();
+    let words = if narrow {
+        holiday.greeting()
+    } else {
+        holiday.toast()
+    };
+    let button = gtk::Button::builder()
+        .label(look::turn_off())
+        .valign(gtk::Align::Center)
+        .build();
+    let row = gtk::Box::builder().spacing(10).hexpand(true).build();
     row.append(&icon_image(holiday, 30));
     row.append(
         &gtk::Label::builder()
-            .label(holiday.toast())
+            .label(words)
             .wrap(true)
-            .max_width_chars(if narrow { 24 } else { 34 })
+            .wrap_mode(gtk::pango::WrapMode::WordChar)
+            .max_width_chars(34)
+            .hexpand(true)
+            .xalign(0.0)
             .build(),
     );
-    let toast = adw::Toast::builder()
-        .custom_title(&row)
-        .button_label(look::turn_off())
-        .timeout(8)
-        .build();
-    toast.connect_button_clicked(move |_| turn_off());
+    row.append(&button);
+    let toast = adw::Toast::builder().custom_title(&row).timeout(8).build();
+    let weak = toast.downgrade();
+    button.connect_clicked(move |_| {
+        turn_off();
+        if let Some(toast) = weak.upgrade() {
+            toast.dismiss();
+        }
+    });
     toast
 }
