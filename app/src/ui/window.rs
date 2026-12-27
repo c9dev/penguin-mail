@@ -4788,7 +4788,7 @@ impl MainWindow {
             if let Some(change) = mailrs_client::seasonal::Seasonal::greeted(holiday, today) {
                 app.change_settings(Change::Seasonal(change));
             }
-            let toast = super::seasonal::greeting(holiday, move || {
+            let toast = super::seasonal::greeting(holiday, win.window.width() < 560, move || {
                 app.change_settings(Change::Seasonal(
                     mailrs_client::seasonal::SeasonalChange::Touches(false),
                 ));
