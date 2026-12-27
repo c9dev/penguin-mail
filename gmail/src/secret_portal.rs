@@ -18,8 +18,8 @@ use oo7::{Keyring, Secret};
 
 /// The keyring's own way to find one secret among the rest: a service
 /// name shared by many entries, and a user name that picks one of them,
-/// the same two attributes the `keyring` crate's Secret Service backend
-/// stores a password under.
+/// the same two attributes [`crate::keyring`] stores a password under in
+/// the Secret Service.
 fn attributes<'a>(service: &'a str, user: &'a str) -> HashMap<&'a str, &'a str> {
     HashMap::from([("service", service), ("username", user)])
 }

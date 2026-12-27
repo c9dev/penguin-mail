@@ -103,8 +103,8 @@ login item toggles from Preferences, and the exe carries both icons as
 Win32 resources.
 
 `cargo check` on a Windows host passes for `mailrs-pgp`, `mailrs-smime`,
-`mailrs-discover` and `mailrs-pop3` unchanged. The `keyring` crate's
-Windows backend is already in the lockfile, so IMAP passwords, OAuth
+`mailrs-discover` and `mailrs-pop3` unchanged. The Windows
+backend, `windows-native-keyring-store`, is already in the lockfile, so IMAP passwords, OAuth
 tokens and AI keys land in Credential Manager with no new code. `dirs`
 maps the config, data and cache paths onto `%APPDATA%`/`%LOCALAPPDATA%`.
 `notify-rust` carries a WinRT backend (`tauri-winrt-notification`) that
