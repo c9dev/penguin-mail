@@ -18045,7 +18045,7 @@ msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr ""
 "Penguin Mail, takvim ve kişi sunucularına yalnızca HTTPS üzerinden erişir."
 
-#: sync/src/services/google/mod.rs:918
+#: sync/src/services/google/mod.rs:922
 msgid "Gmail rules do not support this sender domain condition."
 msgstr "Gmail kuralları bu gönderen alan adı koşulunu desteklemez."
 

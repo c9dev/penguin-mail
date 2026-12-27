@@ -23,7 +23,7 @@ pub const WINDOW: EpochMillis = 90 * 24 * 60 * 60 * 1000;
 
 /// Messages a sender needs before a fetch goes out to find their header.
 /// One or two messages in Promotions is as often a shop's receipt as a
-/// list, and each fetch costs five quota units.
+/// list, and each fetch costs 20 quota units.
 const ENOUGH_TO_ASK: u32 = 3;
 
 pub struct Newsletters<A: Accounts> {

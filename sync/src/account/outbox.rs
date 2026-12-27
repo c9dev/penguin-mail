@@ -440,7 +440,9 @@ impl AccountSync {
         };
         let mut entry = Vec::new();
         for batch in raw_batches(&sizes) {
-            let raws = self.mail.fetch_raw(&ids[batch]).await?;
+            // An export can run for minutes, so anything else the person
+            // does meanwhile goes first.
+            let raws = crate::background(self.mail.fetch_raw(&ids[batch])).await?;
             for raw in raws {
                 entry.clear();
                 crate::export::append(&mut entry, &raw.bytes);

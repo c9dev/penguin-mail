@@ -6,7 +6,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use mailrs_domain::{AccountId, MailSet, MessageMeta, Role, Target};
-use mailrs_gmail::AccountQuota;
+use mailrs_gmail::{AccountQuota, Priority};
 use mailrs_store::threads::{self, ThreadFilter};
 use mailrs_store::{Db, accounts};
 use tokio::time::Instant;
@@ -21,6 +21,7 @@ use crate::{
 struct Backfilling {
     engine: Arc<SyncEngine>,
     fakes: Vec<Arc<FakeGmail>>,
+    quotas: Vec<Arc<AccountQuota>>,
     ids: Vec<AccountId>,
     db: Db,
     _dir: tempfile::TempDir,
@@ -34,15 +35,16 @@ async fn backfilling(count: usize, messages: usize) -> Backfilling {
     let (engine, _events) = SyncEngine::new(db.clone(), EngineConfig::default());
     let engine = Arc::new(engine);
     let now = now_millis();
-    let (mut fakes, mut ids) = (Vec::new(), Vec::new());
+    let (mut fakes, mut quotas, mut ids) = (Vec::new(), Vec::new(), Vec::new());
     for account in 0..count {
         let email = format!("user{account}@example.com");
         let id = db
             .write(move |c| accounts::insert_account(c, &email, 0))
             .await
             .unwrap();
-        let fake = Arc::new(FakeGmail::new().under_quota(Arc::new(AccountQuota::standalone())));
-        fake.with(|s| s.page_size = 100);
+        let quota = Arc::new(AccountQuota::standalone());
+        let fake = Arc::new(FakeGmail::new().under_quota(Arc::clone(&quota)));
+        fake.with(|s| s.page_size = 40);
         for message in 0..messages {
             let name = format!("a{account}m{message}");
             fake.seed(MessageMeta {
@@ -57,11 +59,13 @@ async fn backfilling(count: usize, messages: usize) -> Backfilling {
         }
         engine.start_account(id, AccountServices::google(Arc::clone(&fake)));
         fakes.push(fake);
+        quotas.push(quota);
         ids.push(id);
     }
     Backfilling {
         engine,
         fakes,
+        quotas,
         ids,
         db,
         _dir: dir,
@@ -76,6 +80,13 @@ impl Backfilling {
             while self.held(*id, 1000).await < count {
                 tokio::time::sleep(Duration::from_millis(20)).await;
             }
+        }
+    }
+
+    /// Spends all that background work may, as a long backfill does.
+    async fn spent(&self) {
+        for quota in &self.quotas {
+            while spend(quota).await {}
         }
     }
 
@@ -140,12 +151,22 @@ impl Backfilling {
     }
 }
 
+/// One background fetch, or false when the budget makes it wait.
+async fn spend(quota: &AccountQuota) -> bool {
+    let fetch = quota.acquire(20, Priority::Background);
+    tokio::time::timeout(Duration::from_millis(5), fetch)
+        .await
+        .is_ok()
+}
+
 /// What a bulk trash cost the person who asked for it.
 struct Trashed {
     done: usize,
     failed: usize,
     /// How long the whole action took, which is what the user sits through.
     took: Duration,
+    /// How much of that went on waiting for the account's budget.
+    waited: Duration,
 }
 
 /// Trashes `targets` and reports what it cost and how long the user waited.
@@ -174,18 +195,25 @@ async fn trash(busy: &Backfilling, targets: &[Target], what: &str) -> Trashed {
         done: outcome.done.len(),
         failed: outcome.failed.len(),
         took,
+        waited: usage.foreground_wait - before,
     }
 }
 
 #[tokio::test]
 async fn a_bulk_trash_lands_while_one_account_backfills() {
     let busy = backfilling(1, 600).await;
-    busy.first_page(100).await;
+    busy.first_page(40).await;
     let targets = busy.newest(20).await;
+    busy.spent().await;
 
     let trashed = trash(&busy, &targets, "trash 20 while 1 account backfills").await;
 
     assert_eq!(trashed.failed, 0, "the user had to press Delete again");
+    assert!(
+        trashed.waited < Duration::from_millis(300),
+        "the backfill left the user nothing: {:?}",
+        trashed.waited
+    );
     assert_eq!(trashed.done, 20);
     assert!(
         trashed.took < Duration::from_secs(1),
@@ -197,17 +225,42 @@ async fn a_bulk_trash_lands_while_one_account_backfills() {
 #[tokio::test]
 async fn a_bulk_trash_lands_while_six_accounts_backfill() {
     let busy = backfilling(6, 600).await;
-    busy.first_page(100).await;
+    busy.first_page(40).await;
     let targets = busy.newest(20).await;
+    busy.spent().await;
     assert_eq!(targets.len(), 120);
 
     let trashed = trash(&busy, &targets, "trash 120 while 6 accounts backfill").await;
 
     assert_eq!(trashed.failed, 0, "the user had to press Delete again");
+    assert!(
+        trashed.waited < Duration::from_millis(300),
+        "the backfill left the user nothing: {:?}",
+        trashed.waited
+    );
     assert_eq!(trashed.done, 120);
     assert!(
         trashed.took < Duration::from_secs(2),
         "the user waited {:?} behind six backfills",
         trashed.took
     );
+}
+
+#[tokio::test]
+async fn an_export_leaves_the_budget_to_the_user() {
+    let busy = backfilling(1, 40).await;
+    busy.first_page(40).await;
+    let target = busy.newest(1).await.remove(0);
+    let sync = busy.engine.account(busy.ids[0]).unwrap();
+    busy.spent().await;
+
+    let export = tokio::spawn(async move { sync.export_mbox(&target.thread_id, None).await });
+    tokio::time::sleep(Duration::from_millis(100)).await;
+
+    assert!(!export.is_finished(), "the export took the user's share");
+    let send = busy.quotas[0].acquire(100, Priority::Foreground);
+    tokio::time::timeout(Duration::from_millis(100), send)
+        .await
+        .expect("a send waited for the export");
+    export.abort();
 }

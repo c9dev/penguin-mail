@@ -281,7 +281,7 @@ async fn opening_junk_pays_for_the_rows_it_shows() {
     // One listing call for the ids, then metadata for the rows on screen.
     assert_eq!(usage.calls_to("users.messages.list"), 1);
     assert_eq!(usage.calls_to("users.messages.get"), 25);
-    assert_eq!(usage.units, 5 + 25 * 5);
+    assert_eq!(usage.units, 5 + 25 * 20);
 }
 
 #[tokio::test]
@@ -303,7 +303,7 @@ async fn opening_junk_again_asks_gmail_nothing() {
         .unwrap();
     let first = total(&all);
     report("open Junk, 100 messages, 6 accounts", &first);
-    assert_eq!(first.units, 6 * (5 + 25 * 5));
+    assert_eq!(first.units, 6 * (5 + 25 * 20));
     reset(&all);
 
     // The reload every change event used to trigger.
@@ -391,12 +391,12 @@ async fn a_first_sync_fetches_each_conversation_in_one_call() {
 
     report("first sync, 6 accounts, 50 conversations of 2 each", &usage);
     // Per account: the profile and the label list, one listing call per
-    // page of 100, and one `threads.get` per conversation. Two messages
-    // cost the same 10 units either way; one call instead of two halves
+    // page of 40, and one `threads.get` per conversation. Two messages
+    // cost the same 40 units either way; one call instead of two halves
     // the round trips.
     assert_eq!(usage.calls_to("users.messages.get"), 0);
     assert_eq!(usage.calls_to("users.threads.get"), 300);
-    assert_eq!(usage.units, 6 * (1 + 1 + 5 + 50 * 10));
+    assert_eq!(usage.units, 6 * (1 + 1 + 3 * 5 + 50 * 40));
 }
 
 /// Conversation sizes for a mailbox of 300 messages in 120 threads: half
@@ -462,16 +462,16 @@ async fn a_first_sync_of_a_busy_mailbox_spends_by_conversation() {
         .await
         .unwrap();
     assert_eq!(stored, 300, "every message in the window, and no more");
-    // A message at a time this cost 305 calls and 1517 units: the profile,
-    // the labels, three pages, and 300 `messages.get`. Now the 60 lone
-    // messages still cost one each, and the other 60 conversations cost a
-    // `threads.get` each, plus one more for a conversation the page break
-    // splits.
-    assert_eq!(usage.calls_to("users.messages.list"), 3);
-    assert_eq!(usage.calls_to("users.messages.get"), 60);
-    assert_eq!(usage.calls_to("users.threads.get"), 61);
-    assert_eq!(usage.calls, 126);
-    assert_eq!(usage.units, 1 + 1 + 3 * 5 + 60 * 5 + 61 * 10);
+    // A message at a time this cost 305 calls and 6,017 units: the profile,
+    // the labels, three pages of 100, and 300 `messages.get`. Now the 60
+    // lone messages still cost one each, and the other 60 conversations a
+    // `threads.get` each. The seven page breaks split a few conversations,
+    // which adds three messages and two threads.
+    assert_eq!(usage.calls_to("users.messages.list"), 8);
+    assert_eq!(usage.calls_to("users.messages.get"), 63);
+    assert_eq!(usage.calls_to("users.threads.get"), 62);
+    assert_eq!(usage.calls, 135);
+    assert_eq!(usage.units, 1 + 1 + 8 * 5 + 63 * 20 + 62 * 40);
 }
 
 /// Trash older than the window, which the store never holds: `count`
@@ -528,7 +528,7 @@ async fn deleting_two_hundred_conversations_forever_takes_one_call() {
     let usage = total(&all);
     report("delete forever 200 conversations, 1 account", &usage);
     // One `threads.get` and one `batchDelete` per conversation cost 400
-    // calls and 12,000 units. The listing already named every message.
+    // calls and 18,000 units. The listing already named every message.
     assert_eq!(usage.calls_to("users.messages.batchDelete"), 1);
     assert_eq!(usage.calls, 1);
     assert_eq!(usage.units, 50);
@@ -619,7 +619,7 @@ async fn history_fetches_new_replies_a_conversation_at_a_time() {
 
     let usage = total(&all);
     report("history with 30 replies in 10 conversations", &usage);
-    // A message at a time this was 30 calls and 150 units.
+    // A message at a time this was 30 calls and 600 units.
     assert_eq!(usage.calls_to("users.messages.get"), 0);
     assert_eq!(usage.calls_to("users.threads.get"), 10);
     let stored = h
@@ -655,7 +655,7 @@ async fn listing_again_after_history_expires_fetches_nothing_that_stayed() {
         "listing again after history expired, nothing changed",
         &usage,
     );
-    // Listing and fetching the window again cost 929 units.
+    // Listing and fetching the window again cost over 3,600 units.
     assert_eq!(usage.calls_to("users.messages.get"), 0);
     assert_eq!(usage.calls_to("users.threads.get"), 0);
     // History 2, profile 1, labels 1, the window at 500 a page, and one

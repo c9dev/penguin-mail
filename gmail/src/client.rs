@@ -57,32 +57,44 @@ const METADATA_HEADERS: [&str; 7] = [
 /// Message ids Gmail takes in one `batchModify` or `batchDelete` call.
 pub const BATCH_LIMIT: usize = 1000;
 
-/// Quota units per call, from Gmail's usage-limits table. The in-memory
+/// Quota units per call, from Gmail's usage-limits table as read on
+/// 2026-12-27 (<https://developers.google.com/workspace/gmail/api/reference/quota>). The in-memory
 /// Gmail prices its calls from the same table, so a test can add up what an
 /// operation would spend against the real API.
 pub mod cost {
     pub const PROFILE: u32 = 1;
+    /// Listing labels, or reading one.
     pub const LABELS: u32 = 1;
+    /// Making, changing or deleting a label.
+    pub const LABEL_WRITE: u32 = 5;
     pub const LIST: u32 = 5;
-    pub const GET: u32 = 5;
-    pub const THREAD: u32 = 10;
+    /// One message's headers and labels.
+    pub const GET: u32 = 20;
+    /// One whole message, parsed or raw.
+    pub const GET_WHOLE: u32 = 60;
+    /// The headers and labels of a whole conversation.
+    pub const THREAD: u32 = 40;
     pub const HISTORY: u32 = 2;
     pub const MODIFY: u32 = 5;
-    pub const TRASH: u32 = 5;
+    pub const TRASH: u32 = 20;
+    pub const UNTRASH: u32 = 5;
     pub const DELETE: u32 = 10;
     /// One call for up to [`super::BATCH_LIMIT`] messages.
     pub const BATCH_MODIFY: u32 = 50;
     pub const BATCH_DELETE: u32 = 50;
     pub const SEND: u32 = 100;
     /// Filing a message Gmail did not receive itself, with `messages.insert`.
-    pub const INSERT: u32 = 5;
+    pub const INSERT: u32 = 25;
     pub const DRAFT_CREATE: u32 = 10;
     pub const DRAFT_UPDATE: u32 = 15;
     pub const DRAFT_DELETE: u32 = 10;
     pub const DRAFT_LIST: u32 = 5;
     pub const SEND_AS: u32 = 1;
-    pub const ATTACHMENT: u32 = 5;
+    pub const ATTACHMENT: u32 = 20;
+    /// Reading the filters or the automatic reply.
     pub const SETTINGS: u32 = 1;
+    /// Changing either.
+    pub const SETTINGS_WRITE: u32 = 5;
     /// One page of contacts. The People API keeps a budget of its own, so
     /// this only stops a refresh from crowding out the mail the user is
     /// waiting for.
@@ -330,7 +342,7 @@ impl GmailClient {
     }
 
     pub async fn message_full(&self, id: &str) -> Result<Message, GmailError> {
-        self.call_message(cost::GET, || {
+        self.call_message(cost::GET_WHOLE, || {
             self.http()
                 .get(self.url(&format!("messages/{id}")))
                 .timeout(BULK)
@@ -446,7 +458,7 @@ impl GmailClient {
 
     pub async fn untrash(&self, id: &str) -> Result<(), GmailError> {
         let _: Message = self
-            .call(cost::TRASH, || {
+            .call(cost::UNTRASH, || {
                 self.http()
                     .post(self.url(&format!("messages/{id}/untrash")))
                     .json(&json!({}))
@@ -582,7 +594,7 @@ impl GmailClient {
             id: None,
             ..GmailFilter::from(filter)
         };
-        self.call(cost::SETTINGS, || {
+        self.call(cost::SETTINGS_WRITE, || {
             self.http().post(self.url("settings/filters")).json(&body)
         })
         .await
@@ -590,7 +602,7 @@ impl GmailClient {
     }
 
     pub async fn delete_filter(&self, id: &str) -> Result<(), GmailError> {
-        self.call_empty(cost::SETTINGS, || {
+        self.call_empty(cost::SETTINGS_WRITE, || {
             self.http()
                 .delete(self.url(&format!("settings/filters/{id}")))
         })
@@ -604,7 +616,7 @@ impl GmailClient {
             "labelListVisibility": "labelShow",
             "messageListVisibility": "show",
         });
-        self.call(cost::LABELS, || {
+        self.call(cost::LABEL_WRITE, || {
             self.http().post(self.url("labels")).json(&body)
         })
         .await
@@ -612,7 +624,7 @@ impl GmailClient {
 
     pub async fn rename_label(&self, id: &str, name: &str) -> Result<RemoteLabel, GmailError> {
         let body = json!({"name": name});
-        self.call(cost::LABELS, || {
+        self.call(cost::LABEL_WRITE, || {
             self.http()
                 .patch(self.url(&format!("labels/{id}")))
                 .json(&body)
@@ -626,7 +638,7 @@ impl GmailClient {
         color: &LabelColor,
     ) -> Result<RemoteLabel, GmailError> {
         let body = json!({"color": color});
-        self.call(cost::LABELS, || {
+        self.call(cost::LABEL_WRITE, || {
             self.http()
                 .patch(self.url(&format!("labels/{id}")))
                 .json(&body)
@@ -636,7 +648,7 @@ impl GmailClient {
 
     /// Deletes a label. Gmail removes it from every message; the mail stays.
     pub async fn delete_label(&self, id: &str) -> Result<(), GmailError> {
-        self.call_empty(cost::LABELS, || {
+        self.call_empty(cost::LABEL_WRITE, || {
             self.http().delete(self.url(&format!("labels/{id}")))
         })
         .await
@@ -700,7 +712,7 @@ impl GmailClient {
             start_time: vacation.start.map(|t| t.to_string()),
             end_time: vacation.end.map(|t| t.to_string()),
         };
-        self.call_empty(cost::SETTINGS, || {
+        self.call_empty(cost::SETTINGS_WRITE, || {
             self.http()
                 .put(self.url("settings/vacation"))
                 .json(&settings)
@@ -716,7 +728,7 @@ impl GmailClient {
             raw: String,
         }
         let message: Raw = self
-            .call_message(cost::GET, || {
+            .call_message(cost::GET_WHOLE, || {
                 self.http()
                     .get(self.url(&format!("messages/{id}")))
                     .timeout(BULK)

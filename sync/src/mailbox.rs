@@ -34,7 +34,7 @@ const REMOTE_LIMIT: usize = 100;
 const SEARCH_LIMIT: usize = 50;
 
 /// Rows of a Gmail search whose metadata is fetched at once. Gmail charges
-/// 5 units a message for it, so a folder pays for the screenful it shows
+/// 20 units a message for it, so a folder pays for the screenful it shows
 /// and leaves the rest until the reader scrolls.
 const REMOTE_PAGE: usize = 25;
 
@@ -652,7 +652,7 @@ pub enum SmartCountState {
 
 /// What one Gmail search returned, so the folder it fills does not ask
 /// again on every refresh. Gmail hands back every id in one 5-unit call
-/// but charges 5 units for each message's metadata, so the ids are kept
+/// but charges 20 units for each message's metadata, so the ids are kept
 /// and the metadata is fetched a screen at a time.
 struct RemoteListing {
     queries: Vec<SearchQuery>,
@@ -1677,9 +1677,9 @@ impl<A: Accounts> Mailboxes<A> {
     /// caller already has.
     ///
     /// The ids come from one 5-unit call per account and are kept for
-    /// [`REMOTE_FRESH`]; metadata costs 5 units a message, so it is fetched
+    /// [`REMOTE_FRESH`]; metadata costs 20 units a message, so it is fetched
     /// [`REMOTE_PAGE`] rows at a time as the reader scrolls. Opening Junk
-    /// with 100 messages in it costs 130 units rather than 505, and opening
+    /// with 100 messages in it costs 505 units rather than 2,005, and opening
     /// it again a moment later costs nothing.
     async fn remote(
         &self,

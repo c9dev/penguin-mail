@@ -68,9 +68,9 @@ async fn two_clients_for_one_account_spend_one_budget() {
     let (first, second) = (pool.account("ann@x.com"), pool.account("ann@x.com"));
     let start = Instant::now();
 
-    // Gmail's burst is 250 units. Spending it twice takes a second bite
+    // The burst is 1,500 units. Spending more takes a second bite
     // out of the same bucket, so the second client waits.
-    first.acquire(250, Priority::Foreground).await;
+    first.acquire(1500, Priority::Foreground).await;
     assert_eq!(start.elapsed(), Duration::ZERO);
     second.acquire(200, Priority::Foreground).await;
 
@@ -82,7 +82,7 @@ async fn two_clients_for_one_account_spend_one_budget() {
 async fn a_user_action_gets_the_budget_before_a_queued_backfill() {
     let limiter = Arc::new(QuotaLimiter::gmail());
     // Backfill has just spent the burst, as it does page after page.
-    limiter.acquire(250, Priority::Background).await;
+    limiter.acquire(1500, Priority::Background).await;
     let start = Instant::now();
 
     // A page of metadata queues up behind an empty bucket, and the user
@@ -107,12 +107,11 @@ async fn a_user_action_gets_the_budget_before_a_queued_backfill() {
 
     let (deleted, backfilled) = (action.await.unwrap(), backfill.await.unwrap());
 
-    // 50 units refill in a quarter of a second. The backfill wants 100
-    // units of its own plus the 100 it leaves the user, so it waits a
-    // second even though it asked first.
+    // 50 units refill in under a second. The backfill leaves the user 600
+    // units, so it waits longer even though it asked first.
     let waited = deleted - start;
     assert!(
-        waited < Duration::from_millis(400),
+        waited < Duration::from_secs(1),
         "the user waited {waited:?}"
     );
     assert!(
@@ -133,8 +132,8 @@ async fn backfill_leaves_the_user_a_batch_worth_of_budget() {
         })
     };
 
-    // Two seconds of metadata fetches, back to back.
-    tokio::time::sleep(Duration::from_secs(2)).await;
+    // Half a minute of metadata fetches, back to back.
+    tokio::time::sleep(Duration::from_secs(30)).await;
 
     assert!(
         limiter.try_acquire(50),
@@ -146,17 +145,17 @@ async fn backfill_leaves_the_user_a_batch_worth_of_budget() {
 #[tokio::test(start_paused = true)]
 async fn a_refusal_halves_the_pace_and_a_quiet_minute_rebuilds_it() {
     let limiter = QuotaLimiter::gmail();
-    assert_eq!(limiter.rate(), 200.0);
+    assert_eq!(limiter.rate(), 70.0);
 
     limiter.slow_down();
-    assert_eq!(limiter.rate(), 100.0, "one refusal should halve the pace");
+    assert_eq!(limiter.rate(), 35.0, "one refusal should halve the pace");
 
     limiter.slow_down();
-    assert_eq!(limiter.rate(), 50.0);
+    assert_eq!(limiter.rate(), 20.0);
 
     // Two minutes of calls Gmail accepts bring the pace back.
     tokio::time::sleep(Duration::from_secs(120)).await;
-    assert_eq!(limiter.rate(), 200.0, "the pace should climb back");
+    assert_eq!(limiter.rate(), 70.0, "the pace should climb back");
 }
 
 #[tokio::test(start_paused = true)]
@@ -178,14 +177,34 @@ async fn a_slowed_account_paces_its_calls_to_the_lower_rate() {
     limiter.slow_down();
     limiter.slow_down();
     limiter.slow_down();
-    // 25 units a second, so ten metadata fetches take about two seconds.
+    // 20 units a second, so two metadata fetches take about two seconds.
     let start = tokio::time::Instant::now();
-    for _ in 0..10 {
-        limiter.acquire(5, Priority::Foreground).await;
+    for _ in 0..2 {
+        limiter.acquire(20, Priority::Foreground).await;
     }
     let spent = start.elapsed();
     assert!(
         spent >= Duration::from_millis(1500),
-        "ten calls at 25 units a second should take about two seconds, took {spent:?}"
+        "two calls at 20 units a second should take about two seconds, took {spent:?}"
+    );
+}
+
+/// Gmail counts by the minute, 6,000 units for one user, and a quiet spell
+/// before it does not raise that.
+#[tokio::test(start_paused = true)]
+async fn no_minute_spends_more_than_gmail_allows() {
+    let limiter = QuotaLimiter::gmail();
+    let start = Instant::now();
+    let mut spent = 0;
+    loop {
+        limiter.acquire(20, Priority::Foreground).await;
+        if start.elapsed() >= Duration::from_secs(60) {
+            break;
+        }
+        spent += 20;
+    }
+    assert!(
+        (5_000..=6_000).contains(&spent),
+        "{spent} units in a minute"
     );
 }

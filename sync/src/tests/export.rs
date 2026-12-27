@@ -277,7 +277,10 @@ mod conversations {
         let h = harness().await;
         h.fake.seed(meta("one", "t1", DAY, &["INBOX"]));
         h.sync.export_mbox("t1", None).await.unwrap();
-        assert_eq!(h.fake.with(|s| s.usage.units), cost::THREAD + cost::GET);
+        assert_eq!(
+            h.fake.with(|s| s.usage.units),
+            cost::THREAD + cost::GET_WHOLE
+        );
     }
 
     #[tokio::test]

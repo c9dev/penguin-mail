@@ -1292,7 +1292,7 @@ impl GmailApi for FakeGmail {
     }
 
     async fn set_vacation(&self, vacation: &Vacation) -> Result<(), GmailError> {
-        self.call("users.settings.updateVacation", cost::SETTINGS)
+        self.call("users.settings.updateVacation", cost::SETTINGS_WRITE)
             .await?;
         self.needs(SETTINGS_SCOPE)?;
         self.with(|s| s.vacation = vacation.clone());
@@ -1922,7 +1922,7 @@ impl GmailApi for FakeGmail {
     }
 
     async fn create_label(&self, name: &str) -> Result<RemoteLabel, GmailError> {
-        self.call("users.labels.create", cost::LABELS).await?;
+        self.call("users.labels.create", cost::LABEL_WRITE).await?;
         Ok(self.with(|s| {
             let label = RemoteLabel {
                 id: format!("Label_{}", s.labels.len() + 1),
@@ -1936,7 +1936,7 @@ impl GmailApi for FakeGmail {
     }
 
     async fn rename_label(&self, id: &str, name: &str) -> Result<RemoteLabel, GmailError> {
-        self.call("users.labels.patch", cost::LABELS).await?;
+        self.call("users.labels.patch", cost::LABEL_WRITE).await?;
         self.with(|s| {
             let label = s
                 .labels
@@ -1949,7 +1949,7 @@ impl GmailApi for FakeGmail {
     }
 
     async fn delete_label(&self, id: &str) -> Result<(), GmailError> {
-        self.call("users.labels.delete", cost::LABELS).await?;
+        self.call("users.labels.delete", cost::LABEL_WRITE).await?;
         self.with(|s| {
             s.labels.retain(|l| l.id != id);
             for message in s.messages.values_mut() {
@@ -1967,7 +1967,7 @@ impl GmailApi for FakeGmail {
     }
 
     async fn create_filter(&self, filter: &Filter) -> Result<Filter, GmailError> {
-        self.call("users.settings.filters.create", cost::SETTINGS)
+        self.call("users.settings.filters.create", cost::SETTINGS_WRITE)
             .await?;
         self.needs(SETTINGS_SCOPE)?;
         Ok(self.with(|s| {
@@ -1982,7 +1982,7 @@ impl GmailApi for FakeGmail {
     }
 
     async fn delete_filter(&self, id: &str) -> Result<(), GmailError> {
-        self.call("users.settings.filters.delete", cost::SETTINGS)
+        self.call("users.settings.filters.delete", cost::SETTINGS_WRITE)
             .await?;
         self.needs(SETTINGS_SCOPE)?;
         self.with(|s| {
@@ -2000,7 +2000,7 @@ impl GmailApi for FakeGmail {
     /// ones built from the stored metadata and body, which is enough for
     /// View Source, for a reply to quote, and for an export.
     async fn raw_message(&self, id: &str) -> Result<Vec<u8>, GmailError> {
-        self.call("users.messages.get", cost::GET).await?;
+        self.call("users.messages.get", cost::GET_WHOLE).await?;
         self.with(|s| {
             s.raw_fetches += 1;
             s.body_fetches += 1;
@@ -2014,7 +2014,7 @@ impl GmailApi for FakeGmail {
     /// The message's `format=full` part tree: the same message
     /// `raw_message` would send, read back as Gmail's own part shape.
     async fn message_structure(&self, id: &str) -> Result<Message, GmailError> {
-        self.call("users.messages.get", cost::GET).await?;
+        self.call("users.messages.get", cost::GET_WHOLE).await?;
         self.with(|s| {
             s.structure_fetches += 1;
             s.body_fetches += 1;
@@ -2042,7 +2042,7 @@ impl GmailApi for FakeGmail {
         id: &str,
         color: &LabelColor,
     ) -> Result<RemoteLabel, GmailError> {
-        self.call("users.labels.patch", cost::LABELS).await?;
+        self.call("users.labels.patch", cost::LABEL_WRITE).await?;
         self.with(|s| {
             let label = s
                 .labels

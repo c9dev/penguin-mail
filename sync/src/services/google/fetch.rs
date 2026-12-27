@@ -1,5 +1,5 @@
 //! Metadata from Gmail at the least cost. Gmail has no batch get: a
-//! `messages.get` costs 5 units and a `threads.get` 10, and the thread call
+//! `messages.get` costs 20 units and a `threads.get` 40, and the thread call
 //! answers for every message of the conversation, so two or more wanted
 //! messages of one thread come in one thread call for the same units or
 //! fewer. Calls run `FETCH_CONCURRENCY` at a time, and a message Gmail no

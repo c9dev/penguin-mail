@@ -36,7 +36,7 @@ pub struct EngineConfig {
     /// fetched ahead of opening. Zero turns it off.
     pub body_prefetch_count: usize,
     /// Gap between backfill pages or prefetched bodies. A backfill page of
-    /// 100 messages costs 505 quota units, about two and a half seconds of
+    /// 40 messages costs 805 quota units, about 12 seconds of
     /// an account's budget, so pages back to back leave the user nothing.
     /// The gap lets the bucket refill before anybody presses Delete.
     pub backfill_pause: Duration,

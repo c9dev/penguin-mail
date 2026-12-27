@@ -47,7 +47,7 @@ impl AccountSync {
     /// Trash listing that showed the row; only a thread neither knows costs
     /// a `threads.get`. They then go out in one `batchDelete` per thousand,
     /// so erasing 200 listed conversations is one call of 50 units rather
-    /// than 400 calls and 12,000 units. A target whose messages sat in a
+    /// than 400 calls and 18,000 units. A target whose messages sat in a
     /// batch Gmail refused fails with that batch's error. An error in
     /// working out what to erase fails the whole call before Gmail is
     /// asked anything.

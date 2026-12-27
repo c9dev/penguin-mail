@@ -18462,7 +18462,7 @@ msgstr ""
 "Το Penguin Mail συνδέεται με διακομιστές ημερολογίων και επαφών μόνο μέσω "
 "HTTPS."
 
-#: sync/src/services/google/mod.rs:918
+#: sync/src/services/google/mod.rs:922
 msgid "Gmail rules do not support this sender domain condition."
 msgstr "Οι κανόνες του Gmail δεν υποστηρίζουν αυτή τη συνθήκη τομέα αποστολέα."
 
