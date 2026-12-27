@@ -63,6 +63,9 @@ pub enum Splice<T> {
     Stale,
     /// Put these rows in place of the named ones.
     Put(T),
+    /// The first page is still on its way, and these rows alone would look
+    /// like the whole mailbox. Read them again once it lands.
+    Wait,
     /// A folder cannot re-read threads. Drop the ones that left it and
     /// leave the rest alone.
     Prune,
@@ -95,6 +98,8 @@ pub struct ListFeed<R> {
     loading_more: bool,
     /// The first page of the current generation is on its way.
     loading_first: bool,
+    /// Threads that changed while the first page was on its way.
+    early: Vec<Named>,
     /// A thread to select once the first page lands.
     reveal: Option<R>,
 }
@@ -111,6 +116,7 @@ impl<R> Default for ListFeed<R> {
             // Nothing is on screen until the window lists its first
             // mailbox, so a reveal that comes in first waits for it.
             loading_first: true,
+            early: Vec::new(),
             reveal: None,
         }
     }
@@ -164,6 +170,7 @@ impl<R> ListFeed<R> {
     pub fn reload(&mut self) -> Ticket {
         self.generation += 1;
         self.loading_first = true;
+        self.early.clear();
         self.loading_more = false;
         self.more = false;
         Ticket(self.generation)
@@ -219,10 +226,22 @@ impl<R> ListFeed<R> {
     pub fn spliced<T>(&self, ticket: Ticket, fresh: Option<T>, prunes: bool) -> Splice<T> {
         match fresh {
             _ if !self.current(ticket) => Splice::Stale,
+            Some(_) if self.loading_first => Splice::Wait,
             Some(rows) => Splice::Put(rows),
             None if prunes => Splice::Prune,
             None => Splice::Reload,
         }
+    }
+
+    /// Keeps threads whose splice came before the first page.
+    pub fn wait(&mut self, named: Vec<Named>) {
+        self.early.extend(named);
+    }
+
+    /// The threads [`ListFeed::wait`] kept, to read again now that the
+    /// first page is on screen.
+    pub fn take_early(&mut self) -> Vec<Named> {
+        std::mem::take(&mut self.early)
     }
 
     /// Which of the rows a splice re-read go into a list that holds

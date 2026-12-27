@@ -2,6 +2,7 @@
 //! account makes plus addresses, and no demo server makes masked ones.
 
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use crate::common::{BOTH, Running, demo_lock};
 use mailrs_ffi::HiddenOutcome;
@@ -100,23 +101,30 @@ fn an_address_asked_for_an_unknown_account_says_why_it_failed() {
     }
 }
 
+/// An account that is still starting counts as offering everything, so
+/// the two answers can differ until each account is up.
 #[test]
 fn only_accounts_that_hide_addresses_say_so() {
     let _demo = demo_lock();
     for mode in BOTH {
         let mut running = Running::open(mode);
-        let mail = Arc::clone(&running.mail);
-        let accounts = running.wait(30, mail.accounts()).unwrap();
-        let mail = Arc::clone(&running.mail);
-        let listed = running.wait(30, mail.hide_my_email()).unwrap();
-        for account in &accounts {
-            assert_eq!(
-                account.hides_addresses,
-                listed.accounts.iter().any(|a| a.id == account.id),
-                "{} agrees with the list of accounts that take addresses",
-                account.email
+        let give_up = Instant::now() + Duration::from_secs(30);
+        loop {
+            let mail = Arc::clone(&running.mail);
+            let accounts = running.wait(30, mail.accounts()).unwrap();
+            let mail = Arc::clone(&running.mail);
+            let listed = running.wait(30, mail.hide_my_email()).unwrap();
+            let (hides, not): (Vec<_>, Vec<_>) = accounts.iter().partition(|a| a.hides_addresses);
+            let listed: Vec<_> = listed.accounts.iter().map(|a| a.id).collect();
+            let says: Vec<_> = hides.iter().map(|a| a.id).collect();
+            if says == listed && !hides.is_empty() && !not.is_empty() {
+                break;
+            }
+            assert!(
+                Instant::now() < give_up,
+                "{mode:?}: accounts {says:?} say so, and {listed:?} are listed"
             );
+            std::thread::sleep(Duration::from_millis(50));
         }
-        assert!(accounts.iter().any(|a| a.hides_addresses));
     }
 }
