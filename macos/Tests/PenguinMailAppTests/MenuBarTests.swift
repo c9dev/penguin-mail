@@ -334,7 +334,7 @@ struct MenuBarTests {
         try await until("the row to leave") { !model.rows.contains { $0.key == first } }
     }
 
-    @Test func theLettersVAndLOpenTheLabels() async throws {
+    @Test func theLetterLOpensTheLabelsAndVMovesTheMail() async throws {
         let (model, mail) = try await opened()
         defer { model.stop(); mail.close() }
         let settings = try await mail.openSettings()
@@ -345,12 +345,17 @@ struct MenuBarTests {
         let first = model.rows[0].key
         model.select(thread: first)
         try await until("the conversation") { model.page != nil }
-        for key in [press(9, "v"), press(37, "l")] {
-            #expect(model.letter(key, typing: false))
-            try await until("the picker") { model.filing != nil }
-            #expect(model.selection == first)
-            model.endFiling()
-        }
+        #expect(model.letter(press(37, "l"), typing: false))
+        try await until("the picker for L") { model.filing != nil }
+        #expect(model.selection == first)
+        model.endFiling()
+        // V is Move to: what is picked takes the mail out of the Inbox.
+        #expect(model.letter(press(9, "v"), typing: false))
+        try await until("the picker for V") { model.filing?.data != nil }
+        let picker = try #require(model.filing)
+        await picker.search("Receipts")
+        await picker.createAndApply()
+        try await until("the row to leave") { !model.rows.contains { $0.key == first } }
     }
 
     @Test func aLetterInTheSearchFieldTypes() async throws {

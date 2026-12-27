@@ -73,7 +73,7 @@ pub enum LetterAction {
     Search,
     SelectAll,
     Undo,
-    /// Opens the picker of folders and labels.
+    /// Opens the picker of folders and labels as Move to.
     MoveTo,
     /// Go to the mailbox named `mailbox`: "inbox", "starred", "sent" and
     /// so on, as the table names them.

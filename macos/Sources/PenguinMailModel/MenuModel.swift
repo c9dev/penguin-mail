@@ -180,7 +180,7 @@ extension MainModel {
             }
         case .selectAll: select(many: Set(rows.map(\.key)))
         case .undo: await undoLast()
-        case .moveTo: await beginFiling()
+        case .moveTo: await beginFiling(moving: true)
         case .goTo(let name):
             if let key = Self.mailbox(named: name) { select(mailbox: key) }
         }
