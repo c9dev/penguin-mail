@@ -9,6 +9,7 @@ pub mod convert;
 pub mod drive;
 mod error;
 pub mod keychain;
+pub mod keyring;
 pub mod labels;
 pub mod limiter;
 pub mod model;

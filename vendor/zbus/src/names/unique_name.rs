@@ -11,8 +11,13 @@ use serde::Serialize;
 /// // Valid unique names.
 /// let name = UniqueName::try_from(":org.gnome.Service-for_you").unwrap();
 /// assert_eq!(name, ":org.gnome.Service-for_you");
+/// assert!(!name.is_bus());
 /// let name = UniqueName::try_from(":a.very.loooooooooooooooooo-ooooooo_0000o0ng.Name").unwrap();
 /// assert_eq!(name, ":a.very.loooooooooooooooooo-ooooooo_0000o0ng.Name");
+///
+/// // The bus uses `org.freedesktop.DBus` as the sender of its own messages.
+/// let name = UniqueName::try_from("org.freedesktop.DBus").unwrap();
+/// assert!(name.is_bus());
 ///
 /// // Invalid unique names
 /// UniqueName::try_from("").unwrap_err();
@@ -27,6 +32,18 @@ use serde::Serialize;
 #[derive(Clone, Debug, Hash, PartialEq, Eq, Serialize, Type, PartialOrd, Ord)]
 #[serde(transparent)]
 pub struct UniqueName<'name>(pub(crate) Str<'name>);
+
+impl UniqueName<'_> {
+    /// Whether this is the name of the bus itself, `org.freedesktop.DBus`, rather than that of a
+    /// connection to it.
+    ///
+    /// The bus uses `org.freedesktop.DBus` as the sender of its own messages. `UniqueName` accepts
+    /// this special name even though it lacks the `:` prefix that the D-Bus specification reserves
+    /// for unique connection names.
+    pub fn is_bus(&self) -> bool {
+        self.as_str() == "org.freedesktop.DBus"
+    }
+}
 
 /// Owned sibling of [`UniqueName`].
 #[derive(Clone, Hash, PartialEq, Eq, Serialize, Type, PartialOrd, Ord)]
@@ -50,6 +67,14 @@ mod tests {
         UniqueName::try_from(value).unwrap_err();
         OwnedUniqueName::try_from(Variant::from("")).unwrap_err();
         OwnedUniqueName::try_from(OwnedVariant::from(crate::Str::from(""))).unwrap_err();
+    }
+
+    #[test]
+    fn owned_name_is_parsed_from_a_string() {
+        let name = ":1.23".parse::<OwnedUniqueName>().unwrap();
+        assert_eq!(name, ":1.23");
+
+        "not a unique name".parse::<OwnedUniqueName>().unwrap_err();
     }
 
     #[test]

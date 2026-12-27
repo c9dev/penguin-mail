@@ -2,7 +2,8 @@
 # the Ayatana label (XAyatanaLabel, XAyatanaLabelGuide, XAyatanaNewLabel)
 # and IconAccessibleDesc on the item's own interface, which ksni has no way
 # to add. The changes are in src/lib.rs, src/dbus_interface.rs and
-# src/service.rs. The upstream tests and examples are left out.
+# src/service.rs. It also runs on zbus 6, as ksni does from 0.4.0. The
+# upstream tests and examples are left out.
 # The item registers its Ayatana object path so Snap's unity7 policy
 # permits the label signal under strict confinement.
 
@@ -48,7 +49,7 @@ async-io = [
     "dep:futures-lite",
     "dep:futures-channel",
     "dep:task-local",
-    "zbus/async-io",
+    "zbus/default-rt",
 ]
 blocking = []
 default = ["tokio"]
@@ -104,5 +105,9 @@ features = [
 optional = true
 
 [dependencies.zbus]
-version = "5"
+version = "6"
+features = [
+    "proxy",
+    "service",
+]
 default-features = false
