@@ -477,7 +477,8 @@ struct ComposeModelTests {
         defer { mail.close() }
         let model = ComposeModel(mail: mail, draft: try await promising(mail))
         await model.start()
-        #expect(model.laterChoices.count >= 2)
+        // On a Sunday evening tomorrow morning is the only one left.
+        #expect(!model.laterChoices.isEmpty)
         #expect(model.laterChoices.allSatisfy { $0.label.hasPrefix(tr("Send {when}").prefix(4)) })
     }
 
