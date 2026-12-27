@@ -13201,11 +13201,11 @@ msgstr ""
 "Η απόδειξη ίσως έχει ήδη σταλεί, οπότε το Penguin Mail δεν θα τη στείλει "
 "ξανά: {reason}"
 
-#: client/src/open_thread/run/translation.rs:160
+#: client/src/open_thread/run/translation.rs:193
 msgid "The model sent nothing back to put in the message."
 msgstr "Το μοντέλο δεν επέστρεψε τίποτα για να μπει στο μήνυμα."
 
-#: client/src/open_thread/run/translation.rs:164
+#: client/src/open_thread/run/translation.rs:197
 msgid "The model could not translate this: {reason}"
 msgstr "Το μοντέλο δεν μπόρεσε να το μεταφράσει: {reason}"
 

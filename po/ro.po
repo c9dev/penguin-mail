@@ -13150,11 +13150,11 @@ msgstr ""
 "Este posibil ca confirmarea să fi plecat, așa că Penguin Mail nu o va "
 "retrimite: {reason}"
 
-#: client/src/open_thread/run/translation.rs:160
+#: client/src/open_thread/run/translation.rs:193
 msgid "The model sent nothing back to put in the message."
 msgstr "Modelul nu a trimis nimic de pus în mesaj."
 
-#: client/src/open_thread/run/translation.rs:164
+#: client/src/open_thread/run/translation.rs:197
 msgid "The model could not translate this: {reason}"
 msgstr "Modelul nu a putut traduce acest text: {reason}"
 

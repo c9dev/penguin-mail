@@ -13020,11 +13020,11 @@ msgstr ""
 "Puede que la confirmación de lectura ya se enviara, así que Penguin Mail no "
 "la volverá a enviar: {reason}"
 
-#: client/src/open_thread/run/translation.rs:160
+#: client/src/open_thread/run/translation.rs:193
 msgid "The model sent nothing back to put in the message."
 msgstr "El modelo no ha devuelto nada que poner en el mensaje."
 
-#: client/src/open_thread/run/translation.rs:164
+#: client/src/open_thread/run/translation.rs:197
 msgid "The model could not translate this: {reason}"
 msgstr "El modelo no ha podido traducir esto: {reason}"
 

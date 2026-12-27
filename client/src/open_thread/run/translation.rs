@@ -15,7 +15,7 @@ use std::sync::Arc;
 
 use mailrs_domain::MessageBody;
 
-use super::ThreadRun;
+use super::{ThreadRun, Want};
 use crate::open_thread::Translation;
 use crate::open_thread::{OpenThread, ToClean};
 use crate::translation::{self, Language, Prose, Reading};
@@ -43,22 +43,56 @@ pub enum Card {
     Problem(String),
 }
 
+/// What the card says about the message on screen, and which one that is.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Offer {
+    message_id: Option<String>,
+    card: Card,
+}
+
 impl ThreadRun {
-    /// What the card should say about the message on screen. A message
-    /// translated here keeps its card, whatever a second reading of the
-    /// words would say about it.
-    pub(super) fn translation_offer(&self) -> Card {
-        let Some((message_id, prose)) = self.find(OpenThread::prose) else {
-            return Card::Hidden;
-        };
-        if let Some((from, cut, shown)) = self.find(|open| open.translation_of(&message_id)) {
+    /// Puts the card up for the message on screen, unless it is up for
+    /// that message already with the same offer.
+    pub(super) fn offer_translation(&self, wanted: &Want<'_>) {
+        let offer = self.translation_offer();
+        let known = self.thread(|open| open.offered.borrow().as_ref() == Some(&offer));
+        if known != Some(true) {
+            self.put_up(wanted, offer);
+        }
+    }
+
+    fn put_up(&self, wanted: &Want<'_>, offer: Offer) {
+        wanted.on_screen(|effects| {
+            self.thread(|open| open.offered.replace(Some(offer.clone())));
+            effects.translation_card(offer.card);
+        });
+    }
+
+    fn translation_offer(&self) -> Offer {
+        match self.find(OpenThread::prose) {
+            Some((message_id, prose)) => Offer {
+                card: self.card_for(&message_id, &prose),
+                message_id: Some(message_id),
+            },
+            None => Offer {
+                message_id: None,
+                card: Card::Hidden,
+            },
+        }
+    }
+
+    /// What the card should say about a message. A message translated here
+    /// keeps its card, whatever a second reading of the words would say
+    /// about it.
+    fn card_for(&self, message_id: &str, prose: &Prose) -> Card {
+        if let Some((from, cut, shown)) = self.find(|open| open.translation_of(message_id)) {
             return Card::Done { from, cut, shown };
         }
         let preferences = self.desk.preferences();
         let Some(into) = preferences.translation_language else {
             return Card::Hidden;
         };
-        let Reading::Other(from) = self.read_message(&message_id, &prose, &into) else {
+        let Reading::Other(from) = self.read_message(message_id, prose, &into) else {
             return Card::Hidden;
         };
         // A language the app cannot name is never on the list, so its
@@ -86,8 +120,7 @@ impl ThreadRun {
         if let Some(into) = self.desk.preferences().translation_language {
             wanted.on_screen(|effects| effects.keep_translations(&into));
         }
-        let card = self.translation_offer();
-        wanted.on_screen(|effects| effects.translation_card(card));
+        self.put_up(&wanted, self.translation_offer());
     }
 
     /// The language of the message on screen, with its writer's other
@@ -191,8 +224,7 @@ impl ThreadRun {
                     .remove(&message_id)
                     .filter(|clean| !clean.is_failed())
                 else {
-                    let card = self.translation_offer();
-                    wanted.on_screen(|effects| effects.translation_card(card));
+                    self.put_up(&wanted, self.translation_offer());
                     return;
                 };
                 (arrived, Some(clean))

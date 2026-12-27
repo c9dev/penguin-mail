@@ -12929,11 +12929,11 @@ msgstr ""
 "Konfirmasi mungkin telah terkirim, sehingga Penguin Mail tidak akan "
 "mengirimkannya lagi: {reason}"
 
-#: client/src/open_thread/run/translation.rs:160
+#: client/src/open_thread/run/translation.rs:193
 msgid "The model sent nothing back to put in the message."
 msgstr "Model tidak mengembalikan teks untuk dimasukkan ke pesan."
 
-#: client/src/open_thread/run/translation.rs:164
+#: client/src/open_thread/run/translation.rs:197
 msgid "The model could not translate this: {reason}"
 msgstr "Model tidak dapat menerjemahkan ini: {reason}"
 

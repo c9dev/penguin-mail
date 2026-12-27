@@ -13083,11 +13083,11 @@ msgstr ""
 "Potwierdzenie mogło zostać wysłane, więc Penguin Mail nie wyśle go ponownie: "
 "{reason}"
 
-#: client/src/open_thread/run/translation.rs:160
+#: client/src/open_thread/run/translation.rs:193
 msgid "The model sent nothing back to put in the message."
 msgstr "Model nie zwrócił treści do wstawienia do wiadomości."
 
-#: client/src/open_thread/run/translation.rs:164
+#: client/src/open_thread/run/translation.rs:197
 msgid "The model could not translate this: {reason}"
 msgstr "Model nie mógł tego przetłumaczyć: {reason}"
 

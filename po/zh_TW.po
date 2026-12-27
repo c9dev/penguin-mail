@@ -12406,11 +12406,11 @@ msgid ""
 "{reason}"
 msgstr "讀取回條可能已傳送，因此 Penguin Mail 不會再傳送一次：{reason}"
 
-#: client/src/open_thread/run/translation.rs:160
+#: client/src/open_thread/run/translation.rs:193
 msgid "The model sent nothing back to put in the message."
 msgstr "模型未回傳任何可加入郵件的內容。"
 
-#: client/src/open_thread/run/translation.rs:164
+#: client/src/open_thread/run/translation.rs:197
 msgid "The model could not translate this: {reason}"
 msgstr "模型無法翻譯此內容：{reason}"
 

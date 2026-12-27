@@ -6,6 +6,7 @@
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
+use std::rc::Rc;
 use std::sync::Arc;
 
 use mailrs_domain::{AccountId, Address, FlagColor, MessageBody, MessageMeta, Role, Target};
@@ -243,13 +244,23 @@ pub struct OpenThread {
     /// hold a pinentry in front of the person for as long as they take,
     /// and asking about one message twice would put up two of them.
     pub asked: HashSet<String>,
+    /// Held by the engine run that is asking. A second run waits here, so
+    /// the thread has one pinentry up at a time.
+    pub engine_turn: Rc<futures::lock::Mutex<()>>,
     /// The flag colour chosen here, when the thread is flagged.
     pub flag_color: Option<FlagColor>,
     /// Read marks for mail that went on the page while the person was not
     /// looking at it.
     pub unseen: RefCell<Vec<Target>>,
     /// The messages whose inline pictures are here or on their way.
-    pub images_asked: RefCell<HashSet<String>>,
+    pub inline_asked: RefCell<HashSet<String>>,
+    /// The offer last put on the translation card, and the message it is
+    /// about. The same offer is not put up again, since the person may
+    /// have pressed its button.
+    pub offered: RefCell<Option<run::Offer>>,
+    /// The invitation last read for the card, and the message it came in.
+    /// The same one is not read again, for the same reason.
+    pub invitation_read: RefCell<Option<Option<(String, String)>>>,
     /// Messages translated in this window, by message id. They go no
     /// further than this: a translation is text a model derived, and
     /// tomorrow's model would write it differently.
@@ -337,7 +348,10 @@ impl OpenThread {
             unsubscribed: false,
             marks: HashMap::new(),
             asked: HashSet::new(),
-            images_asked: RefCell::default(),
+            engine_turn: Rc::default(),
+            inline_asked: RefCell::default(),
+            offered: RefCell::default(),
+            invitation_read: RefCell::default(),
             flag_color: None,
             unseen: RefCell::default(),
             translations: HashMap::new(),
@@ -486,6 +500,7 @@ impl OpenThread {
                 message_id,
                 opening,
                 body,
+                turn: Rc::clone(&self.engine_turn),
             });
         }
         claimed
@@ -980,7 +995,10 @@ mod tests {
             unsubscribed: false,
             marks: HashMap::new(),
             asked: HashSet::new(),
-            images_asked: RefCell::default(),
+            engine_turn: Default::default(),
+            inline_asked: RefCell::default(),
+            offered: RefCell::default(),
+            invitation_read: RefCell::default(),
             flag_color: None,
             unseen: RefCell::default(),
             translations: HashMap::new(),

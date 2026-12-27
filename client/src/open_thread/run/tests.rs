@@ -240,27 +240,87 @@ async fn pictures_on_their_way_are_not_asked_for_twice() {
     );
 }
 
+/// Lets the folded message through once Translate is on offer, with the
+/// person's press on it in between.
+async fn press_translate_then(window: &FakeWindow, release: futures::channel::oneshot::Sender<()>) {
+    for _ in 0..1000 {
+        if window.with(|s| matches!(s.cards.last(), Some(Card::Offered { .. }))) {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(1)).await;
+    }
+    window.with(|screen| screen.cards.push(Card::Working));
+    let _ = release.send(());
+}
+
 /// The person can press Translate before the folded messages are here,
 /// and their arrival leaves the card at work.
 #[tokio::test]
 async fn folded_messages_leave_the_translation_card_alone() {
     let (window, release) = folded_held(body("Hello"), portuguese());
     let run = window.run();
+    futures::join!(
+        run.open(row(THREAD)),
+        press_translate_then(&window, release)
+    );
+    let last = window.with(|s| s.cards.last().cloned());
+    assert_eq!(last, Some(Card::Working));
+}
+
+/// The same with the open message already in the store.
+#[tokio::test]
+async fn folded_messages_leave_a_stored_message_s_card_alone() {
+    let (window, release) = folded_held(body("Hello"), portuguese());
+    window.with(|screen| {
+        // The folded body is the first and only fetch.
+        screen.asked.push(Vec::new());
+        let stored = screen.stored.get_mut(THREAD).unwrap();
+        stored.bodies.insert("m1".to_string(), portuguese());
+    });
+    let run = window.run();
+    futures::join!(
+        run.open(row(THREAD)),
+        press_translate_then(&window, release)
+    );
+    let last = window.with(|s| s.cards.last().cloned());
+    assert_eq!(last, Some(Card::Working));
+}
+
+/// The server's answer can leave out the message whose card is up.
+#[tokio::test]
+async fn a_message_the_server_took_away_takes_its_card_along() {
+    let (window, _folded) = folded_held(body("Hello"), portuguese());
+    let (release, held) = futures::channel::oneshot::channel();
+    window.with(|screen| {
+        screen.ensure_hold = Some(held);
+        // Only the open message's body is missing.
+        let stored = screen.stored.get_mut(THREAD).unwrap();
+        stored.bodies.insert("m0".to_string(), body("Hello"));
+        screen.messages.retain(|meta| meta.id == "m0");
+    });
+    let run = window.run();
+    futures::join!(
+        run.open(row(THREAD)),
+        press_translate_then(&window, release)
+    );
+    let cards = window.with(|s| s.cards.clone());
+    assert!(cards.contains(&Card::Working), "{cards:?}");
+    assert_eq!(cards.last(), Some(&Card::Hidden));
+}
+
+/// A folded message can bring the invitation, after the open one was read
+/// and had none.
+#[tokio::test]
+async fn an_invitation_in_a_folded_message_gets_its_card() {
+    let (window, release) = folded_held(invited(), body("Hello"));
+    window.with(|screen| screen.invitation = Ok(Some(opened_invitation())));
+    let run = window.run();
     futures::join!(run.open(row(THREAD)), async {
-        until(&window, Step::Card).await;
-        for _ in 0..1000 {
-            if window.with(|s| matches!(s.cards.last(), Some(Card::Offered { .. }))) {
-                break;
-            }
-            tokio::time::sleep(std::time::Duration::from_millis(1)).await;
-        }
-        window.with(|screen| screen.cards.push(Card::Working));
+        until(&window, Step::Engines).await;
+        assert!(!window.took(Step::OpenInvitation));
         let _ = release.send(());
     });
-    assert_eq!(
-        window.with(|s| s.cards.last().cloned()),
-        Some(Card::Working)
-    );
+    assert!(window.took(Step::OpenInvitation), "{:?}", window.steps());
 }
 
 /// The bodies the store lacked are asked for while the server is still
@@ -850,9 +910,13 @@ async fn a_decrypted_body_reads_the_invitation_and_the_language_again() {
     let window = FakeWindow::new();
     window.run().open(row(THREAD)).await;
     window.with(|screen| screen.steps.clear());
+    let inside = MessageBody {
+        calendar: Some(ics()),
+        ..portuguese()
+    };
     window
         .run()
-        .engine_answered(target(None), "m1".to_string(), opened(invited()))
+        .engine_answered(target(None), "m1".to_string(), opened(inside))
         .await;
     let steps = window.steps();
     assert!(steps.contains(&Step::Card));

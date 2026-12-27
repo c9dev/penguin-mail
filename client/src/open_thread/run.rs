@@ -57,7 +57,7 @@ mod tests;
 mod translation;
 
 pub use receipt::ReceiptCard;
-pub use translation::Card;
+pub use translation::{Card, Offer};
 
 /// What the store holds for a thread: its messages, oldest first, and the
 /// bodies already fetched, by message id.
@@ -495,10 +495,6 @@ struct Progress {
     marked: HashSet<String>,
     /// Says once that the messages on show have their bodies.
     open_arrived: Option<oneshot::Sender<()>>,
-    /// The translation card and the invitation read from those bodies.
-    /// The rest of the thread draws them again only if it changes them,
-    /// since the person may have pressed a button on either.
-    read: Option<(Card, Option<(String, String)>)>,
 }
 
 impl ThreadRun {
@@ -809,7 +805,6 @@ impl ThreadRun {
         let progress = Progress {
             marked,
             open_arrived: Some(open_arrived),
-            read: None,
         };
         futures::join!(self.complete_thread(wanted, progress), async {
             if arrived.await.is_ok() {
@@ -851,10 +846,11 @@ impl ThreadRun {
             false => Event::NothingMissing,
         };
         let mut stale = Stale::after(event);
-        if let Some((card, invitation)) = progress.read {
-            stale.translation &= self.translation_offer() != card;
-            stale.invitation &= self.invitation_on_screen() != invitation;
-        }
+        // The server's answer can take away a message whose cards went up
+        // while it was on its way.
+        let covered = progress.open_arrived.is_none();
+        stale.translation |= covered;
+        stale.invitation |= covered;
         self.bring_up_to_date(wanted, stale).await;
     }
 
@@ -907,7 +903,6 @@ impl ThreadRun {
             // The reader may leave before the folded ones come.
             self.mark_read_on_display(wanted, &mut progress.marked);
             if let Some(open_arrived) = progress.open_arrived.take() {
-                progress.read = Some((self.translation_offer(), self.invitation_on_screen()));
                 uncovered = open_arrived.send(()).is_err();
             }
         }
@@ -960,8 +955,7 @@ impl ThreadRun {
             self.clean(wanted).await;
         }
         if stale.translation {
-            let card = self.translation_offer();
-            wanted.on_screen(|effects| effects.translation_card(card));
+            self.offer_translation(wanted);
         }
         if stale.protection {
             wanted.on_screen(|effects| effects.start_engines());
@@ -1112,7 +1106,9 @@ impl ThreadRun {
             if !self.desk.viewed() {
                 return;
             }
-            let unseen = self.thread(|thread| thread.unseen.take()).unwrap_or_default();
+            let unseen = self
+                .thread(|thread| thread.unseen.take())
+                .unwrap_or_default();
             for target in unseen {
                 effects.mark_read(target);
             }
@@ -1124,7 +1120,7 @@ impl ThreadRun {
     async fn images(&self, wanted: &Want<'_>) {
         let Some(Some(bodies)) = wanted.on_screen(|_| {
             self.thread(|thread| {
-                let mut asked = thread.images_asked.borrow_mut();
+                let mut asked = thread.inline_asked.borrow_mut();
                 let mut bodies = thread.wanting_images();
                 bodies.retain(|(id, _)| asked.insert(id.clone()));
                 bodies
@@ -1176,11 +1172,18 @@ impl ThreadRun {
     }
 
     /// Reads the invitation in the thread and puts it on the card, or
-    /// takes the card down when the thread carries none.
+    /// takes the card down when the thread carries none. One read before
+    /// keeps its card as it is.
     async fn invitation(&self, wanted: &Want<'_>) {
         let Some(found) = wanted.on_screen(|_| self.invitation_on_screen()) else {
             return;
         };
+        let known = self.thread(|open| {
+            open.invitation_read.replace(Some(found.clone())) == Some(found.clone())
+        });
+        if known == Some(true) {
+            return;
+        }
         let Some((message_id, ics)) = found else {
             wanted.on_screen(|effects| effects.show_invitation(None));
             return;
@@ -1219,6 +1222,7 @@ impl ThreadRun {
             }),
             Err(err) => {
                 tracing::info!(error = %err, "could not read the invitation");
+                self.thread(|open| open.invitation_read.take());
                 None
             }
         };
