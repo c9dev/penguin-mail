@@ -235,6 +235,13 @@ jobs:
           make -C .ci-busybox CROSS_COMPILE= mingw64u_defconfig
           make -C .ci-busybox CROSS_COMPILE= -j2 busybox.exe
           cp .ci-busybox/busybox.exe busybox64u.exe
+      # Each file is checked against its pinned SHA-256 again on every run.
+      - name: Restore the dictionaries and language names
+        id: data-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .ci-cache/penguin-mail/windows-data
+          key: windows-data-${{ hashFiles('packaging/windows/dictionaries.sha256', 'scripts/stage-windows-data.sh') }}
       - name: Build the app and the installer
         shell: msys2 {0}
         env:
@@ -246,7 +253,14 @@ jobs:
           rust=$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)
           rustup toolchain install "$rust-x86_64-pc-windows-gnu" --profile minimal
           export RUSTUP_TOOLCHAIN=$rust-x86_64-pc-windows-gnu
+          export XDG_CACHE_HOME=$PWD/.ci-cache
           scripts/build-windows.sh --msys2 "$(cygpath -m /ucrt64)" --busybox "$PWD/busybox64u.exe"
+      - name: Save the dictionaries and language names
+        if: steps.data-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .ci-cache/penguin-mail/windows-data
+          key: ${{ steps.data-cache.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ steps.version.outputs.artifact }}
