@@ -248,6 +248,8 @@ pub struct OpenThread {
     /// Read marks for mail that went on the page while the person was not
     /// looking at it.
     pub unseen: RefCell<Vec<Target>>,
+    /// The messages whose inline pictures are here or on their way.
+    pub images_asked: RefCell<HashSet<String>>,
     /// Messages translated in this window, by message id. They go no
     /// further than this: a translation is text a model derived, and
     /// tomorrow's model would write it differently.
@@ -335,6 +337,7 @@ impl OpenThread {
             unsubscribed: false,
             marks: HashMap::new(),
             asked: HashSet::new(),
+            images_asked: RefCell::default(),
             flag_color: None,
             unseen: RefCell::default(),
             translations: HashMap::new(),
@@ -977,6 +980,7 @@ mod tests {
             unsubscribed: false,
             marks: HashMap::new(),
             asked: HashSet::new(),
+            images_asked: RefCell::default(),
             flag_color: None,
             unseen: RefCell::default(),
             translations: HashMap::new(),

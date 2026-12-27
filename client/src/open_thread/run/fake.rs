@@ -106,6 +106,13 @@ pub struct Screen {
     /// Holds the server's answer about the whole thread until the test
     /// lets go.
     pub ensure_hold: Option<oneshot::Receiver<()>>,
+    /// Holds the answer to the second fetch of bodies, the folded ones',
+    /// until the test lets go.
+    pub folded_hold: Option<oneshot::Receiver<()>>,
+    /// Holds the first answer about inline pictures until the test lets go.
+    pub pictures_hold: Option<oneshot::Receiver<()>>,
+    /// The message ids each fetch of inline pictures asked for.
+    pub pictures_asked: Vec<Vec<String>>,
     /// What the store lists for the thread after Gmail answered.
     pub messages: Vec<MessageMeta>,
     /// The message ids each fetch of bodies asked for, oldest first.
@@ -454,6 +461,9 @@ impl FakeWindow {
             stored: HashMap::from([(THREAD.to_string(), stored)]),
             holds: HashMap::new(),
             ensure_hold: None,
+            folded_hold: None,
+            pictures_hold: None,
+            pictures_asked: Vec::new(),
             messages: vec![meta("m1", true)],
             asked: Vec::new(),
             gmail: HashMap::from([("m1".to_string(), body("Hello"))]),
@@ -766,7 +776,16 @@ impl Effects for FakeWindow {
                 })
                 .collect()
         });
-        Box::pin(async move { bodies })
+        let held = self.with(|screen| match screen.asked.len() {
+            2 => screen.folded_hold.take(),
+            _ => None,
+        });
+        Box::pin(async move {
+            if let Some(held) = held {
+                let _ = held.await;
+            }
+            bodies
+        })
     }
 
     /// Cleans on a thread of its own, as the window cleans on a worker,
@@ -802,6 +821,12 @@ impl Effects for FakeWindow {
         bodies: Vec<(String, Arc<MessageBody>)>,
     ) -> Answer<'_, InlinePictures> {
         self.reached(Step::Images);
+        let held = self.with(|screen| {
+            let mut ids: Vec<String> = bodies.iter().map(|(id, _)| id.clone()).collect();
+            ids.sort();
+            screen.pictures_asked.push(ids);
+            screen.pictures_hold.take()
+        });
         let found = self.with(|screen| {
             bodies
                 .into_iter()
@@ -811,7 +836,12 @@ impl Effects for FakeWindow {
                 })
                 .collect()
         });
-        Box::pin(async move { found })
+        Box::pin(async move {
+            if let Some(held) = held {
+                let _ = held.await;
+            }
+            found
+        })
     }
 
     fn thumbnails(
