@@ -30,6 +30,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - In a narrow window, the holiday greeting shows its whole Turn Off button. The button was cut to "…".
 - When a newsletter's page needs you to finish leaving the list, Open Page opens the page Penguin Mail loaded. The page could name another address before.
 - A message no longer fails to open with "The server asked Penguin Mail to wait" when the server only asks for a second or two. Penguin Mail waits and asks again.
+- A Gmail account connected through Google's own service stays within the limits Google publishes. Its first sync and large exports can take longer.
 - Add to Calendar for a file with several events adds all of them on an Outlook account, not only the first.
 - On a Mac, denying Penguin Mail a keychain item asks you to sign in again instead of retrying every few minutes.
 - On a Mac, signing and encryption find gpg from Homebrew, MacPorts or GPG Suite when Penguin Mail was opened from the Finder.

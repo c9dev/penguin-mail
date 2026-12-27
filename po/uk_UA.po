@@ -18328,7 +18328,7 @@ msgstr ""
 "Penguin Mail з'єднується із серверами календарів і контактів лише через "
 "HTTPS."
 
-#: sync/src/services/google/mod.rs:918
+#: sync/src/services/google/mod.rs:922
 msgid "Gmail rules do not support this sender domain condition."
 msgstr "Правила Gmail не підтримують цю умову щодо домену відправника."
 

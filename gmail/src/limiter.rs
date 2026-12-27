@@ -35,28 +35,31 @@ pub fn priority() -> Priority {
 }
 
 /// Units a background call leaves in the bucket for the user, as a share of
-/// the burst. Gmail's burst is 250 units, so backfill stops at 100 left and
-/// a `batchModify` the user asked for finds budget without waiting.
+/// the burst. Of 1,500 units backfill leaves 600, enough for a screenful of
+/// search results and a message without waiting.
 const BACKGROUND_RESERVE: f64 = 0.4;
 
 /// How often a background call that stood aside looks again. Short enough
 /// that backfill picks up where it left off once the user's call has gone.
 const BACKGROUND_RECHECK: Duration = Duration::from_millis(100);
 
+/// The least a call waits for units before it looks again.
+const SHORTEST_WAIT: Duration = Duration::from_millis(1);
+
 /// What a refusal does to the rate: Gmail's limit is a moving average, and
 /// an account that answers 429 is telling us this pace is too fast for it
 /// right now, whatever the table says.
 const SLOW_DOWN: f64 = 0.5;
 
-/// The slowest an account goes, in units a second. Four metadata fetches a
+/// The slowest an account goes, in units a second. One metadata fetch a
 /// second still finishes a mailbox, just later.
 const MIN_RATE: f64 = 20.0;
 
 /// How much of the rate comes back each second once calls succeed again.
-/// From the floor to a full 200 takes about two minutes.
+/// From the floor to the full pace takes about half a minute.
 const RECOVERY: f64 = 1.5;
 
-/// Token bucket over Gmail quota units. Gmail allows 250 units per user per second.
+/// Token bucket over Gmail quota units. Gmail allows 6,000 units per user per minute.
 #[derive(Debug)]
 pub struct QuotaLimiter {
     /// The pace this account may keep when nothing refuses it.
@@ -67,6 +70,9 @@ pub struct QuotaLimiter {
     bucket: std::sync::Mutex<Bucket>,
     /// Foreground calls inside `acquire` right now.
     waiting: AtomicUsize,
+    /// Held by the background call whose turn it is, so a small call never
+    /// keeps taking what a larger one waits for.
+    turn: tokio::sync::Mutex<()>,
 }
 
 #[derive(Debug)]
@@ -101,6 +107,7 @@ impl QuotaLimiter {
                 rate: units_per_second,
             }),
             waiting: AtomicUsize::new(0),
+            turn: tokio::sync::Mutex::new(()),
         }
     }
 
@@ -124,28 +131,31 @@ impl QuotaLimiter {
         bucket.rate
     }
 
-    /// 200 units per second with a 250 unit burst, under Gmail's per-user limit.
+    /// 70 units a second with a 1,500 unit burst: at most 5,700 in any
+    /// minute, under Gmail's 6,000 for each user of a project.
     pub fn gmail() -> Self {
-        Self::new(200.0, 250.0)
+        Self::new(70.0, 1500.0)
     }
 
-    /// What Gmail itself allows one account: 250 units a second. The
+    /// What Gmail itself allows one account: 6,000 units in a minute that
+    /// starts with a full burst. The
     /// in-memory Gmail measures its callers against this and answers 429
     /// past it, as Gmail does.
     pub fn gmail_server() -> Self {
-        Self::new(250.0, 250.0)
+        Self::new(75.0, 1500.0)
     }
 
     /// The whole project's budget. Google gives an OAuth client 1,200,000
     /// units a minute across every account it signs in, so six accounts
-    /// spending their own 200 a second stay well inside it.
+    /// spending their own 70 a second stay well inside it.
     pub fn project() -> Self {
         Self::new(20_000.0, 20_000.0)
     }
 
     /// Waits until `units` are available, then spends them. A foreground
     /// call takes what is there; a background call leaves the reserve
-    /// behind and stands aside while a foreground call is waiting.
+    /// behind and stands aside while a foreground call is waiting. Background
+    /// calls go in the order they asked.
     pub async fn acquire(&self, units: u32, priority: Priority) {
         let units = f64::from(units);
         assert!(
@@ -156,6 +166,10 @@ impl QuotaLimiter {
         let _waiting = match priority {
             Priority::Foreground => Some(self.waiting()),
             Priority::Background => None,
+        };
+        let _turn = match priority {
+            Priority::Foreground => None,
+            Priority::Background => Some(self.turn.lock().await),
         };
         // A background call may not dip into the reserve, unless the call
         // itself is larger than what the bucket holds beyond it.
@@ -175,7 +189,9 @@ impl QuotaLimiter {
                 let short = ((units + floor) - bucket.tokens).max(0.0);
                 match stand_aside {
                     true => BACKGROUND_RECHECK,
-                    false => Duration::from_secs_f64(short / bucket.rate),
+                    // A shortfall of a rounding error is a wait of nothing,
+                    // which would spin here.
+                    false => Duration::from_secs_f64(short / bucket.rate).max(SHORTEST_WAIT),
                 }
             };
             tokio::time::sleep(wait).await;
@@ -275,6 +291,10 @@ impl AccountQuota {
 
     /// Waits until both buckets hold `units`, then spends them.
     pub async fn acquire(&self, units: u32, priority: Priority) {
+        // Calendar and Drive calls cost Gmail nothing, so nothing holds them.
+        if units == 0 {
+            return;
+        }
         self.project.acquire(units, priority).await;
         self.account.acquire(units, priority).await;
     }

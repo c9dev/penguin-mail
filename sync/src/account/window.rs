@@ -114,7 +114,7 @@ impl AccountSync {
 
     /// Lists the window again once the server has lost its place, and fetches only what changed in the gap. A full
     /// bootstrap would fetch every message again: 300 messages cost over
-    /// 900 units that way, even with nothing changed.
+    /// 3,600 units that way, even with nothing changed.
     ///
     /// It lists the window's ids at 500 a page, then the ids carrying each
     /// label, and compares that with the labels the store holds. A message

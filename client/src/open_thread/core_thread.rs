@@ -30,8 +30,8 @@ use crate::translation;
 use crate::wanted::Answer;
 use crate::{pgp, smime};
 
-/// Bodies fetched at once when a thread opens. Each one is a 5-unit Gmail
-/// call and an account may spend 250 units a second.
+/// Bodies fetched at once when a thread opens. Each one is a 60-unit Gmail
+/// call and an account may spend 6,000 units a minute.
 pub const BODY_FETCHES: usize = 10;
 
 /// The core, as the thread run reads and fetches through it.
@@ -126,7 +126,7 @@ impl CoreThread {
                 return Vec::new();
             };
             // A long thread would otherwise fire one Gmail call per message
-            // at once, and 30 of them at 5 units each is most of a second's
+            // at once, and 30 of them at 60 units each is most of 20 seconds'
             // budget. An IMAP account fetches the small bodies together.
             let asked = message_ids.clone();
             let fetched = self

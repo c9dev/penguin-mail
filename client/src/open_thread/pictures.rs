@@ -3,7 +3,7 @@
 //! every frontend, and the choice of pictures for the attachment rows,
 //! which each frontend shrinks its own way.
 //!
-//! Gmail charges 5 units for each attachment and a conversation is often
+//! Gmail charges 20 units for each attachment and a conversation is often
 //! opened again, so [`Inline`] keeps what it fetched, the most recently
 //! used first, up to a number of bytes rather than a number of pictures:
 //! one inline photo can be 5 MB and a row's picture a few kilobytes. An
@@ -34,7 +34,7 @@ pub const INLINE_LIMIT: i64 = 5 * 1024 * 1024;
 /// Past this the thumbnail costs more to fetch than it earns.
 pub const THUMBNAIL_LIMIT: i64 = 8 * 1024 * 1024;
 
-/// Pictures fetched at once. Each is a 5 unit Gmail call, and the bodies
+/// Pictures fetched at once. Each is a 20 unit Gmail call, and the bodies
 /// of the same thread may be arriving beside them.
 pub const FETCHES: usize = 6;
 

@@ -251,7 +251,9 @@ impl<H: Host> NewMail<H> {
         let ran = self
             .core
             .call(async move {
-                let raw = mail.export_message(account_id, &message.id).await?;
+                // Nobody is waiting on it, so what a person asked for goes first.
+                let raw =
+                    mailrs_sync::background(mail.export_message(account_id, &message.id)).await?;
                 let facts = Facts::of(Event::NewMail, &message, &account, &mailbox);
                 Ok::<_, anyhow::Error>(
                     super::run(&action, &raw, &facts, &folder(), TIMEOUT, leave).await,

@@ -18210,7 +18210,7 @@ msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr ""
 "Penguin Mail solo accede a servidores de calendario y contactos por HTTPS."
 
-#: sync/src/services/google/mod.rs:918
+#: sync/src/services/google/mod.rs:922
 msgid "Gmail rules do not support this sender domain condition."
 msgstr ""
 "Las reglas de Gmail no admiten esta condición de dominio del remitente."

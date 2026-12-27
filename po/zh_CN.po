@@ -17331,7 +17331,7 @@ msgstr "请输入该用户名的密码。"
 msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr "Penguin Mail 仅通过 HTTPS 连接至日历及联系人服务器。"
 
-#: sync/src/services/google/mod.rs:918
+#: sync/src/services/google/mod.rs:922
 msgid "Gmail rules do not support this sender domain condition."
 msgstr "Gmail 规则不支持此发件人域名条件。"
 

@@ -17673,7 +17673,7 @@ msgstr "해당 사용자 이름의 비밀번호를 입력하세요."
 msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr "Penguin Mail은 HTTPS로만 캘린더 및 연락처 서버에 연결합니다."
 
-#: sync/src/services/google/mod.rs:918
+#: sync/src/services/google/mod.rs:922
 msgid "Gmail rules do not support this sender domain condition."
 msgstr "Gmail 규칙은 이 발신자 도메인 조건을 지원하지 않습니다."
 

@@ -39,9 +39,13 @@ use crate::api::{DraftRef, GmailApi, SavedDraft};
 use crate::{BackendError, MailOp};
 
 /// Page size for window listings, whose every id costs a metadata fetch
-/// after it. A page of 100 is about two and a half seconds of an
-/// account's budget, which is what paces backfill.
+/// after it.
 pub const LIST_PAGE_SIZE: u32 = 100;
+
+/// [`LIST_PAGE_SIZE`] for Gmail: 40 messages cost about 800 units, so the
+/// first page fits in what a full budget gives background work, and a later
+/// one keeps new mail waiting for about 12 seconds.
+const WINDOW_PAGE_SIZE: u32 = 40;
 
 /// Page size for a listing that needs only ids, such as the inbox check.
 /// Gmail's most, for the same 5 units a call as a page of 100.
@@ -359,7 +363,7 @@ impl<G: GmailApi> MailBackend for Google<G> {
     async fn backfill(&self, days: i64, cursor: Option<&str>) -> Result<Backfill, BackendError> {
         match paced(
             self.gmail
-                .list_messages(&fetch::window_query(days), cursor, LIST_PAGE_SIZE),
+                .list_messages(&fetch::window_query(days), cursor, WINDOW_PAGE_SIZE),
         )
         .await
         {

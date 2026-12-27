@@ -103,9 +103,10 @@ impl AccountSync {
     }
 
     /// The messages as they arrived, each under its store id: what a
-    /// carry sends to the other account.
+    /// carry sends to the other account. A carry of many messages runs for
+    /// minutes, so anything else the person does meanwhile goes first.
     pub(crate) async fn fetch_raw(&self, ids: &[String]) -> Result<Vec<RawMessage>, SyncError> {
-        self.mail.fetch_raw(ids).await
+        crate::background(self.mail.fetch_raw(ids)).await
     }
 
     /// Lands `bytes` as this account's own message: filed where `at`
