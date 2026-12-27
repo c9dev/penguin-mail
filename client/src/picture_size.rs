@@ -161,10 +161,11 @@ fn pixels(bytes: &[u8], depth: u8) -> Option<u64> {
 /// says nothing of them, and drawing it decodes each at its full size.
 /// `None` when one of them, or the SVG, cannot be read.
 fn embedded_pixels(svg: &str, depth: u8) -> Option<u64> {
-    if !reads_as_ascii(svg) {
+    // A DTD can put the picture together from parts, or grow a short file
+    // into a very long one. Hardly any SVG declares something there.
+    if !reads_as_ascii(svg) || svg.contains("<!ENTITY") || svg.contains("<!ATTLIST") {
         return None;
     }
-    // An entity can hold the picture, so the DTD is read as well.
     let options = roxmltree::ParsingOptions {
         allow_dtd: true,
         ..Default::default()
@@ -173,7 +174,6 @@ fn embedded_pixels(svg: &str, depth: u8) -> Option<u64> {
     document
         .descendants()
         .flat_map(|node| node.attributes())
-        .filter(|attribute| attribute.name() == "href")
         .filter_map(|attribute| data_of(attribute.value()))
         .try_fold(0_u64, |sum, data| {
             sum.checked_add(pixels(&data?, depth + 1)?)
@@ -189,20 +189,21 @@ fn reads_as_ascii(xml: &str) -> bool {
         .and_then(|rest| rest.split("?>").next())
         .unwrap_or("")
         .to_ascii_lowercase();
-    let Some((_, encoding)) = declaration.split_once("encoding") else {
-        return true;
-    };
-    let encoding =
-        encoding.trim_start_matches(|c: char| c.is_ascii_whitespace() || "='\"".contains(c));
-    ["utf-8", "utf8", "us-ascii", "iso-8859-", "windows-125"]
-        .iter()
-        .any(|known| encoding.starts_with(known))
+    declaration.split("encoding").skip(1).all(|encoding| {
+        let name =
+            encoding.trim_start_matches(|c: char| c.is_ascii_whitespace() || "='\"".contains(c));
+        ["utf-8", "utf8", "us-ascii", "iso-8859-", "windows-125"]
+            .iter()
+            .any(|known| name.starts_with(known))
+    })
 }
 
 /// What a `data:` address holds: `None` for another address, `Some(None)`
 /// for data that cannot be read. The type it gives is left out, since a
 /// decoder goes by the bytes.
 fn data_of(address: &str) -> Option<Option<Vec<u8>>> {
+    // An address is read without the tabs and line ends in it.
+    let address = address.replace(['\t', '\n', '\r'], "");
     let address = address.trim();
     let scheme = address.get(..5)?;
     if !scheme.eq_ignore_ascii_case("data:") {
@@ -215,7 +216,10 @@ fn data_of(address: &str) -> Option<Option<Vec<u8>>> {
     if !kind.trim_end().to_ascii_lowercase().ends_with("base64") {
         return Some(Some(data));
     }
-    data.retain(|byte| !byte.is_ascii_whitespace() && *byte != b'=');
+    data.retain(|byte| !byte.is_ascii_whitespace());
+    while data.last() == Some(&b'=') {
+        data.pop();
+    }
     Some(STANDARD_NO_PAD.decode(data).ok())
 }
 
@@ -475,11 +479,18 @@ mod tests {
         assert!(!passes(image(&format!("data:image/png,{percent}"))));
         assert!(!passes(image(&data(image(&huge).as_bytes()))), "an SVG in an SVG");
         assert!(passes(image(&data(image(&small).as_bytes()))));
+        assert!(!passes(image(&huge.replace("data:", "da&#10;ta:"))));
+        assert!(!passes(image(&format!("&#9;{huge}"))));
+        assert!(!passes(svg(&format!(r#"<image HREF="{huge}"/>"#))));
         let entity = format!(r#"<!DOCTYPE svg [<!ENTITY a "{huge}">]>{}"#, image("&a;"));
         assert!(!passes(entity));
         assert!(!passes(format!(
             r#"<?xml version="1.0" encoding="UTF-7"?>{}"#,
             image("+AGQ-ata:image/png;base64,")
+        )));
+        assert!(!passes(format!(
+            r#"<?xml version="1.0 encoding=utf-8" encoding="UTF-7"?>{}"#,
+            image("#a")
         )));
 
         // Twelve that would each pass.
@@ -490,6 +501,7 @@ mod tests {
         // What cannot be read is refused, and what other programs write is not.
         assert!(!passes(image("data:image/png;base64,!!")));
         assert!(!passes(image("data:image/png")));
+        assert!(!passes(image(&huge.replace(',', ",iVBORw==="))));
         assert!(!passes("<svg><g>".into()));
         let mut around = image(&small);
         for _ in 0..4 {
