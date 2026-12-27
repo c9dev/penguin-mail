@@ -3138,27 +3138,27 @@ msgstr "Okunmadı İşaretle (U)"
 msgid "Task Added"
 msgstr "Görev eklendi"
 
-#: app/src/ui/conversation.rs:2254
+#: app/src/ui/conversation.rs:2257
 msgid "This message is from a mailing list"
 msgstr "Bu ileti bir posta listesinden geliyor"
 
-#: app/src/ui/conversation.rs:2259 app/src/ui/unsubscribe.rs:114
+#: app/src/ui/conversation.rs:2262 app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "Abonelikten Çık"
 
-#: app/src/ui/conversation.rs:2264
+#: app/src/ui/conversation.rs:2267
 msgid "Hide for This Sender"
 msgstr "Bu Gönderen İçin Gizle"
 
-#: app/src/ui/conversation.rs:2270
+#: app/src/ui/conversation.rs:2273
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Bu Gönderen İçin Posta Listesi Bildirimini Gizle"
 
-#: app/src/ui/conversation.rs:2332
+#: app/src/ui/conversation.rs:2335
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2349 app/src/ui/window/message_menu.rs:88
+#: app/src/ui/conversation.rs:2352 app/src/ui/window/message_menu.rs:88
 msgid "Clear Flag"
 msgstr "Bayrağı Temizle"
 

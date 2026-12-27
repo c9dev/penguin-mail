@@ -3152,27 +3152,27 @@ msgstr "Marcar como não lida (U)"
 msgid "Task Added"
 msgstr "Tarefa adicionada"
 
-#: app/src/ui/conversation.rs:2254
+#: app/src/ui/conversation.rs:2257
 msgid "This message is from a mailing list"
 msgstr "Esta mensagem vem de uma lista de distribuição"
 
-#: app/src/ui/conversation.rs:2259 app/src/ui/unsubscribe.rs:114
+#: app/src/ui/conversation.rs:2262 app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "Cancelar subscrição"
 
-#: app/src/ui/conversation.rs:2264
+#: app/src/ui/conversation.rs:2267
 msgid "Hide for This Sender"
 msgstr "Ocultar para este remetente"
 
-#: app/src/ui/conversation.rs:2270
+#: app/src/ui/conversation.rs:2273
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Ocultar o aviso de lista de distribuição para este remetente"
 
-#: app/src/ui/conversation.rs:2332
+#: app/src/ui/conversation.rs:2335
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2349 app/src/ui/window/message_menu.rs:88
+#: app/src/ui/conversation.rs:2352 app/src/ui/window/message_menu.rs:88
 msgid "Clear Flag"
 msgstr "Retirar a marca"
 

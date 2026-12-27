@@ -3107,27 +3107,27 @@ msgstr "읽지 않음으로 표시(U)"
 msgid "Task Added"
 msgstr "할 일 추가됨"
 
-#: app/src/ui/conversation.rs:2254
+#: app/src/ui/conversation.rs:2257
 msgid "This message is from a mailing list"
 msgstr "메일링 리스트에서 보낸 메시지입니다"
 
-#: app/src/ui/conversation.rs:2259 app/src/ui/unsubscribe.rs:114
+#: app/src/ui/conversation.rs:2262 app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "구독 해지"
 
-#: app/src/ui/conversation.rs:2264
+#: app/src/ui/conversation.rs:2267
 msgid "Hide for This Sender"
 msgstr "이 보낸 사람에게는 숨기기"
 
-#: app/src/ui/conversation.rs:2270
+#: app/src/ui/conversation.rs:2273
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "이 보낸 사람의 메일링 리스트 안내 숨기기"
 
-#: app/src/ui/conversation.rs:2332
+#: app/src/ui/conversation.rs:2335
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color}(Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2349 app/src/ui/window/message_menu.rs:88
+#: app/src/ui/conversation.rs:2352 app/src/ui/window/message_menu.rs:88
 msgid "Clear Flag"
 msgstr "깃발 지우기"
 

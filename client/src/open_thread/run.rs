@@ -793,11 +793,8 @@ impl ThreadRun {
             .unwrap_or_default();
         let (fresh, early) =
             futures::join!(self.whole_thread(wanted, account_id, thread_id), async {
-                let fetched = self.fetch_bodies(wanted, account_id, known).await?;
-                if fetched {
-                    self.mark_read_on_display(wanted, &mut marked);
-                }
-                Some(fetched)
+                self.fetch_bodies(wanted, account_id, known, &mut marked)
+                    .await
             },);
         let (Some(fresh), Some(early)) = (fresh, early) else {
             return;
@@ -805,7 +802,10 @@ impl ThreadRun {
         let Some(missing) = wanted.on_screen(|effects| effects.messages_arrived(fresh)) else {
             return;
         };
-        let Some(late) = self.fetch_bodies(wanted, account_id, missing).await else {
+        let Some(late) = self
+            .fetch_bodies(wanted, account_id, missing, &mut marked)
+            .await
+        else {
             return;
         };
         // A thread read before has every body in the store. Asking Gmail
@@ -839,10 +839,42 @@ impl ThreadRun {
         Some(fresh.unwrap_or_default())
     }
 
-    /// Fetches the bodies of `message_ids`, cleans their HTML and puts
-    /// them on the page. Answers whether any were asked for; `None` once
-    /// the reader has left the thread.
+    /// Fetches the bodies of `message_ids`, the open messages first, so a
+    /// long thread does not keep the reader waiting for the folded ones.
+    /// Answers whether any were asked for; `None` once the reader has left
+    /// the thread.
     async fn fetch_bodies(
+        &self,
+        wanted: &Want<'_>,
+        account_id: AccountId,
+        message_ids: Vec<String>,
+        marked: &mut HashSet<String>,
+    ) -> Option<bool> {
+        // Nothing is open yet when the store lacks the thread.
+        if message_ids.is_empty() {
+            return Some(false);
+        }
+        let (open, folded) = wanted
+            .on_screen(|_| {
+                self.thread(|thread| {
+                    message_ids
+                        .into_iter()
+                        .partition(|id| thread.expanded.contains(id))
+                })
+            })
+            .flatten()?;
+        let first = self.fetch_together(wanted, account_id, open).await?;
+        if first {
+            // The reader may leave before the folded ones come.
+            self.mark_read_on_display(wanted, marked);
+        }
+        let rest = self.fetch_together(wanted, account_id, folded).await?;
+        Some(first || rest)
+    }
+
+    /// Fetches the bodies of `message_ids`, cleans their HTML and puts
+    /// them on the page at once. Answers as [`Self::fetch_bodies`] does.
+    async fn fetch_together(
         &self,
         wanted: &Want<'_>,
         account_id: AccountId,

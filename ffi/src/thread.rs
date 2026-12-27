@@ -998,6 +998,20 @@ impl View {
             }]),
             None => self.render(),
         }
+        self.offer_images();
+    }
+
+    /// Offers the pictures of the open messages to Swift, when the offer
+    /// changed.
+    fn offer_images(&self) {
+        let offer = self.find(|open| {
+            (!open.images_allowed && open.has_remote_images())
+                .then(|| ImageOffer::from(open.images_asked()))
+        });
+        if self.offered.borrow().as_ref() != Some(&offer) {
+            self.offered.replace(Some(offer.clone()));
+            self.sink.offer_images(offer);
+        }
     }
 
     fn redraw(&self) {
@@ -1014,12 +1028,10 @@ impl View {
             let mut open = self.open.borrow_mut();
             let Some(open) = open.as_mut() else { return };
             let page = open.page(&self.theme.borrow());
-            let offer = (!open.images_allowed && open.has_remote_images())
-                .then(|| ImageOffer::from(open.images_asked()));
             let seal = open.card().map(SealData::of);
-            (page, offer, attachments(open), open.images_allowed, seal)
+            (page, attachments(open), open.images_allowed, seal)
         };
-        let (page, offer, listed, allowed, seal) = drawn;
+        let (page, listed, allowed, seal) = drawn;
         match page {
             Page::Whole(document) => self.sink.whole(document.html(""), BASE_URL.into(), allowed),
             Page::Patch(patch) if patch.is_empty() => {}
@@ -1033,10 +1045,7 @@ impl View {
                     .collect(),
             ),
         }
-        if self.offered.borrow().as_ref() != Some(&offer) {
-            self.offered.replace(Some(offer.clone()));
-            self.sink.offer_images(offer);
-        }
+        self.offer_images();
         if self.sealed.borrow().as_ref() != Some(&seal) {
             self.sealed.replace(Some(seal.clone()));
             self.sink.seal(seal);
