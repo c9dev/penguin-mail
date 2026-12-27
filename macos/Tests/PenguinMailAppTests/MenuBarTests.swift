@@ -334,6 +334,30 @@ struct MenuBarTests {
         try await until("the row to leave") { !model.rows.contains { $0.key == first } }
     }
 
+    @Test func theLetterLOpensTheLabelsAndVMovesTheMail() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let settings = try await mail.openSettings()
+        _ = try await settings.setChoice(key: "shortcut-preset", index: 1)
+        defer { Task { _ = try? await settings.setChoice(key: "shortcut-preset", index: 0) } }
+        model.select(mailbox: .unified(standard: .inbox))
+        try await until("the inbox rows") { model.rows.count > 2 }
+        let first = model.rows[0].key
+        model.select(thread: first)
+        try await until("the conversation") { model.page != nil }
+        #expect(model.letter(press(37, "l"), typing: false))
+        try await until("the picker for L") { model.filing != nil }
+        #expect(model.selection == first)
+        model.endFiling()
+        // V is Move to: what is picked takes the mail out of the Inbox.
+        #expect(model.letter(press(9, "v"), typing: false))
+        try await until("the picker for V") { model.filing?.data != nil }
+        let picker = try #require(model.filing)
+        await picker.search("Receipts")
+        await picker.createAndApply()
+        try await until("the row to leave") { !model.rows.contains { $0.key == first } }
+    }
+
     @Test func aLetterInTheSearchFieldTypes() async throws {
         let (model, mail) = try await opened()
         defer { model.stop(); mail.close() }

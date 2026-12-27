@@ -73,6 +73,8 @@ pub enum LetterAction {
     Search,
     SelectAll,
     Undo,
+    /// Opens the picker of folders and labels as Move to.
+    MoveTo,
     /// Go to the mailbox named `mailbox`: "inbox", "starred", "sent" and
     /// so on, as the table names them.
     GoTo {
@@ -300,6 +302,7 @@ fn action_of(name: &str, argument: Option<Argument>) -> Option<LetterAction> {
         "win.search" => LetterAction::Search,
         "win.select-all" => LetterAction::SelectAll,
         "win.undo" => LetterAction::Undo,
+        "win.move-to" => LetterAction::MoveTo,
         "win.go-to" => match argument {
             Some(Argument::Text(mailbox)) => LetterAction::GoTo {
                 mailbox: mailbox.to_string(),
@@ -561,5 +564,28 @@ async fn mark_read(owned: &Rc<crate::owner::Owned>) -> String {
             &[("reason", reason)],
         ),
         None => String::new(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use mailrs_client::settings::ShortcutPreset;
+
+    use super::*;
+
+    /// A letter with no answer goes on to the list, which jumps to the
+    /// row that starts with it.
+    #[test]
+    fn every_letter_key_has_an_answer() {
+        for key in lines_for(ShortcutPreset::Gmail).flat_map(|line| line.keys) {
+            if key.letter {
+                assert!(
+                    action_of(key.action, key.argument).is_some(),
+                    "{} runs {}",
+                    key.trigger,
+                    key.action
+                );
+            }
+        }
     }
 }

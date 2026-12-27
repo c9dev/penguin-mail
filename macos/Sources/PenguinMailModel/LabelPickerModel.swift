@@ -32,15 +32,21 @@ public final class LabelPickerModel: Identifiable {
     }
 
     /// Opens the picker for `keys` picked from `mailbox`: of labels or
-    /// folders, or of an Outlook account's tags when `tags`.
+    /// folders, or of an Outlook account's tags when `tags`. With `moving` a
+    /// label also takes the mail out of `mailbox`.
     public static func open(
-        mail: PenguinMail, keys: [ThreadKey], from mailbox: MailboxKey, tags: Bool = false
+        mail: PenguinMail, keys: [ThreadKey], from mailbox: MailboxKey, tags: Bool = false,
+        moving: Bool = false
     ) async -> LabelPickerModel? {
-        let opened = tags
-            ? try? await mail.openTagPicker(keys: keys, from: mailbox)
-            : try? await mail.openLabelPicker(keys: keys, from: mailbox)
-        guard let handle = opened else { return nil }
-        return LabelPickerModel(handle: handle)
+        let opened: LabelPickerHandle?
+        if tags {
+            opened = try? await mail.openTagPicker(keys: keys, from: mailbox)
+        } else if moving {
+            opened = try? await mail.openMovePicker(keys: keys, from: mailbox)
+        } else {
+            opened = try? await mail.openLabelPicker(keys: keys, from: mailbox)
+        }
+        return opened.map { LabelPickerModel(handle: $0) }
     }
 
     /// Asks Rust for the rows.

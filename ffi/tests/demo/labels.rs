@@ -149,6 +149,68 @@ fn labeling_a_demo_gmail_thread_adds_and_removes_the_label() {
     }
 }
 
+fn until_gone(running: &mut Running, row: &ThreadKey, from: &MailboxKey) {
+    let mut shown = Shown::open(running);
+    shown.list.show(from.clone());
+    shown.until(running, "the mail to leave", |s| {
+        s.showing() == Some(from) && s.set_rows() > 0 && s.rows.iter().all(|r| key(r) != *row)
+    });
+}
+
+/// Gmail's V, for a label made in the picker and for one picked: the label
+/// goes on and the mail leaves the Inbox. Labels alone leaves it there.
+#[test]
+fn move_to_on_a_label_account_takes_the_mail_out_of_the_inbox() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mail = Arc::clone(&running.mail);
+        let (account, inbox, row) = account_filing(&mut running, true);
+        let (labels, _) = open(&mut running, vec![row.clone()], inbox.clone());
+        let stayed = running
+            .wait(
+                60,
+                async move { labels.create_and_apply("Travel".into()).await },
+            )
+            .unwrap();
+        assert!(!stayed.move_on, "{mode:?}: {stayed:?}");
+        let data = until_marked(&mut running, &row, &inbox, "Travel", PickMarkKind::On);
+        let travel = data.rows.iter().find(|r| r.name == "Travel").unwrap();
+
+        let picker = running
+            .wait(
+                30,
+                Arc::clone(&mail).open_move_picker(vec![row.clone()], inbox.clone()),
+            )
+            .unwrap();
+        let moved = running
+            .wait(60, async move {
+                picker.create_and_apply("Receipts".into()).await
+            })
+            .unwrap();
+        assert!(moved.move_on && moved.undo.is_some(), "{mode:?}: {moved:?}");
+        until_gone(&mut running, &row, &inbox);
+
+        let (_, next) = first_row(&mut running, account);
+        assert_ne!(next, row, "{mode:?}");
+        let picker = running
+            .wait(
+                30,
+                Arc::clone(&mail).open_move_picker(vec![next.clone()], inbox.clone()),
+            )
+            .unwrap();
+        let id = travel.id.clone();
+        let moved = running
+            .wait(60, async move { picker.pick(id, None).await })
+            .unwrap();
+        assert!(
+            moved.outcome.move_on && moved.outcome.undo.is_some(),
+            "{mode:?}: {moved:?}"
+        );
+        until_gone(&mut running, &next, &inbox);
+    }
+}
+
 #[test]
 fn moving_a_demo_imap_message_moves_it() {
     let _demo = demo_lock();

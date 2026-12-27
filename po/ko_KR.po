@@ -16920,15 +16920,15 @@ msgstr "날짜로 이동…"
 msgid "Allow Categorize Sender"
 msgstr "발신자 분류 허용"
 
-#: ffi/src/commands.rs:200
+#: ffi/src/commands.rs:202
 msgid "Make Text Bigger"
 msgstr "글자 크게"
 
-#: ffi/src/commands.rs:201
+#: ffi/src/commands.rs:203
 msgid "Make Text Smaller"
 msgstr "글자 작게"
 
-#: ffi/src/commands.rs:202
+#: ffi/src/commands.rs:204
 msgid "Normal Text Size"
 msgstr "기본 글자 크기"
 

@@ -17442,15 +17442,15 @@ msgstr "Vai alla data…"
 msgid "Allow Categorize Sender"
 msgstr "Consenti di assegnare categorie al mittente"
 
-#: ffi/src/commands.rs:200
+#: ffi/src/commands.rs:202
 msgid "Make Text Bigger"
 msgstr "Ingrandisci testo"
 
-#: ffi/src/commands.rs:201
+#: ffi/src/commands.rs:203
 msgid "Make Text Smaller"
 msgstr "Riduci testo"
 
-#: ffi/src/commands.rs:202
+#: ffi/src/commands.rs:204
 msgid "Normal Text Size"
 msgstr "Dimensione normale del testo"
 

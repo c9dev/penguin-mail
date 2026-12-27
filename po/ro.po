@@ -17640,15 +17640,15 @@ msgstr "Mergi la dată…"
 msgid "Allow Categorize Sender"
 msgstr "Permite clasificarea expeditorului"
 
-#: ffi/src/commands.rs:200
+#: ffi/src/commands.rs:202
 msgid "Make Text Bigger"
 msgstr "Mărește textul"
 
-#: ffi/src/commands.rs:201
+#: ffi/src/commands.rs:203
 msgid "Make Text Smaller"
 msgstr "Micșorează textul"
 
-#: ffi/src/commands.rs:202
+#: ffi/src/commands.rs:204
 msgid "Normal Text Size"
 msgstr "Dimensiune normală a textului"
 

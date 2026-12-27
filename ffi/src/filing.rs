@@ -9,8 +9,11 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Weak};
 
 use futures::future::LocalBoxFuture;
-use mailrs_client::filing::picker::{self, Choice, Input, Mark, Picker, filing_choice, shown_name};
+use mailrs_client::filing::picker::{
+    self, Choice, Input, Mark, Picker, filing_choice, move_choice, shown_name,
+};
 use mailrs_client::offered::{Filing, offers_for};
+use mailrs_client::press::Press;
 use mailrs_domain::translate::{gettext, with_reason};
 use mailrs_domain::{AccountId, Label, LabelKind, Target};
 use mailrs_sync::{MailAction, NewLabels};
@@ -35,12 +38,21 @@ type Holding = std::convert::Infallible;
 
 static NEXT_PICKER: AtomicU64 = AtomicU64::new(0);
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PickerKind {
+    /// Labels or folders, whichever the account files by.
+    File,
+    /// The same rows, where a label also takes the mail out of the mailbox
+    /// it is shown in.
+    Move,
+    /// An Outlook account's tags.
+    Tags,
+}
+
 pub(crate) struct OpenPicker {
     keys: Vec<ThreadKey>,
     from: MailboxKey,
-    /// The Tags picker, of an Outlook account's tags, rather than labels
-    /// or folders.
-    tags: bool,
+    kind: PickerKind,
     closed: Cell<bool>,
     /// The picker as `rows` last worked it out.
     picker: RefCell<Option<Picker>>,
@@ -153,7 +165,19 @@ impl PenguinMail {
         keys: Vec<ThreadKey>,
         from: MailboxKey,
     ) -> Result<Arc<LabelPickerHandle>, FfiError> {
-        self.open_label_picker_with(keys, from, false, None).await
+        self.open_label_picker_with(keys, from, PickerKind::File, None)
+            .await
+    }
+
+    /// Opens the picker as Move to, which on an account with labels also
+    /// takes the mail out of `from`.
+    pub async fn open_move_picker(
+        self: Arc<Self>,
+        keys: Vec<ThreadKey>,
+        from: MailboxKey,
+    ) -> Result<Arc<LabelPickerHandle>, FfiError> {
+        self.open_label_picker_with(keys, from, PickerKind::Move, None)
+            .await
     }
 
     /// Opens the Tags picker for `keys`, picked from `from`: the tags of
@@ -163,7 +187,8 @@ impl PenguinMail {
         keys: Vec<ThreadKey>,
         from: MailboxKey,
     ) -> Result<Arc<LabelPickerHandle>, FfiError> {
-        self.open_label_picker_with(keys, from, true, None).await
+        self.open_label_picker_with(keys, from, PickerKind::Tags, None)
+            .await
     }
 }
 
@@ -177,14 +202,15 @@ impl PenguinMail {
         from: MailboxKey,
         hold: Arc<dyn LabelPickerHold>,
     ) -> Result<Arc<LabelPickerHandle>, FfiError> {
-        self.open_label_picker_with(keys, from, false, Some(hold)).await
+        self.open_label_picker_with(keys, from, PickerKind::File, Some(hold))
+            .await
     }
 
     async fn open_label_picker_with(
         self: Arc<Self>,
         keys: Vec<ThreadKey>,
         from: MailboxKey,
-        tags: bool,
+        kind: PickerKind,
         hold: Option<Holding>,
     ) -> Result<Arc<LabelPickerHandle>, FfiError> {
         let key = NEXT_PICKER.fetch_add(1, Ordering::Relaxed);
@@ -197,7 +223,7 @@ impl PenguinMail {
                     Rc::new(OpenPicker {
                         keys,
                         from,
-                        tags,
+                        kind,
                         closed: Cell::new(false),
                         picker: RefCell::default(),
                         #[cfg(feature = "fake")]
@@ -319,7 +345,7 @@ impl LabelPickerHandle {
                     act_do(
                         owned,
                         listener,
-                        Do::Press(mailrs_client::press::Press::Label(triage)),
+                        Do::Press(Press::Label(triage)),
                         open.keys.clone(),
                         open.from.clone(),
                     )
@@ -449,11 +475,17 @@ async fn work_out(owned: &Rc<Owned>, open: &OpenPicker) -> Result<Picker, FfiErr
         unique.dedup();
         unique.len() > 1
     };
-    let carried = carried(owned, &targets, &labels, across && !open.tags).await;
+    let carried = carried(
+        owned,
+        &targets,
+        &labels,
+        across && open.kind != PickerKind::Tags,
+    )
+    .await;
     let offers =
         |id: AccountId| offers_for(owned.core.account(id).as_ref().map(|sync| sync.services()));
     let labels_of = |id: AccountId| labels.get(&id).cloned().unwrap_or_default();
-    if open.tags {
+    if open.kind == PickerKind::Tags {
         return Ok(picker::tags(&accounts, targets.len(), &labels_of, &carried));
     }
     let hidden_of = |id: AccountId| {
@@ -473,6 +505,21 @@ async fn work_out(owned: &Rc<Owned>, open: &OpenPicker) -> Result<Picker, FfiErr
         from: &prepared.mailbox,
         carried: &carried,
     }))
+}
+
+/// What choosing the label or folder `id` does in this picker.
+fn press_for(
+    open: &OpenPicker,
+    filing: Filing,
+    account: AccountId,
+    id: &str,
+    name: &str,
+    applied: bool,
+) -> Press {
+    match open.kind {
+        PickerKind::Move => move_choice(filing, account, id, name, applied),
+        PickerKind::File | PickerKind::Tags => filing_choice(filing, id, name, applied),
+    }
 }
 
 async fn pick(
@@ -495,7 +542,17 @@ async fn pick(
     }
     if !worked.across {
         let applied = picker::choice(worked.filing, chosen.mark) == Choice::Remove;
-        let press = filing_choice(worked.filing, &chosen.id, &chosen.name.clone(), applied);
+        let Some(account) = open.keys.first().map(|key| key.account) else {
+            return Ok(LabelPickOutcome::default());
+        };
+        let press = press_for(
+            open,
+            worked.filing,
+            account,
+            &chosen.id,
+            &chosen.name,
+            applied,
+        );
         let outcome = act_do(
             Rc::clone(owned),
             listener,
@@ -621,7 +678,14 @@ async fn create_and_apply(
     if open.closed.get() {
         return Ok(ActOutcome::default());
     }
-    let press = filing_choice(filing, &label.id, &shown_name(&label.name), false);
+    let press = press_for(
+        open,
+        filing,
+        account,
+        &label.id,
+        &shown_name(&label.name),
+        false,
+    );
     act_do(
         Rc::clone(owned),
         listener,

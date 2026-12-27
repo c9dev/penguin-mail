@@ -168,7 +168,7 @@ enum RowMenu: Hashable {
         case .action(let action): await action.run(model, on: key)
         case .mute: await model.perform(.mute, on: key)
         case .remind: model.beginRemind(on: key)
-        case .moveTo: await model.beginFiling(on: key)
+        case .moveTo: await model.beginFiling(on: key, moving: true)
         case .deleteForever: await model.perform(.deleteForever, on: key)
         case .dismissFollowUp: await model.perform(.dismissFollowUp, on: key)
         case .flagColors, .divider: break

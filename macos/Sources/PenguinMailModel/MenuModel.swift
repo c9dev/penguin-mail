@@ -132,6 +132,7 @@ extension MainModel {
         case .markRead: await perform(.markRead)
         case .markUnread: await perform(.markUnread)
         case .toggleRead: await perform(flags(for: nil).unread ? .markRead : .markUnread)
+        case .label: await beginFiling()
         case .addTask: await conversation.beginTask()
         case .createRule: await createRule()
         case .unsubscribe: await conversation.unsubscribe()
@@ -179,6 +180,7 @@ extension MainModel {
             }
         case .selectAll: select(many: Set(rows.map(\.key)))
         case .undo: await undoLast()
+        case .moveTo: await beginFiling(moving: true)
         case .goTo(let name):
             if let key = Self.mailbox(named: name) { select(mailbox: key) }
         }
