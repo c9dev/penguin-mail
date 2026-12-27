@@ -197,6 +197,30 @@ async fn a_burst_of_change_events_reads_the_store_once() {
     assert_eq!(fake.calls(Call::Refreshing), 1);
 }
 
+/// A change that comes while a mailbox loads would put its few rows up as
+/// if they were the whole mailbox. The page may also have been read before
+/// the change, so the rows are read again once it is up.
+#[tokio::test]
+async fn a_change_before_the_first_page_waits_for_it() {
+    let (fake, run) = Fake::new();
+    fake.with(|s| s.store = vec![row("t1", 1), row("t2", 2)]);
+    let listed = fake.hold(Call::List);
+    run.change(show(inbox()));
+    let settled = fake.settle();
+    pin_mut!(settled);
+    assert!(poll!(&mut settled).is_pending());
+    let mut read = row("t2", 2);
+    read.subject = "Read since".into();
+    fake.with(|s| s.store[1] = read);
+    run.changed(vec![(1, "t2".into())]);
+    assert!(poll!(&mut settled).is_pending());
+    assert!(fake.ids().is_empty(), "one row stood for the mailbox");
+    listed.send(()).unwrap();
+    settled.await;
+    assert_eq!(fake.ids(), ["t1", "t2"]);
+    assert_eq!(fake.with(|s| s.rows[1].subject.clone()), "Read since");
+}
+
 /// A folder put on screen shows the spinner while the servers answer; the
 /// same folder listed again after a change keeps its rows up.
 #[tokio::test]
@@ -405,8 +429,9 @@ async fn a_late_failed_follow_does_not_report_against_another_mailbox() {
     );
 }
 
-/// The first page captured an empty store. A change event splices the
-/// fetched row before that page returns; follow success invalidates it.
+/// The first page captured an empty store, and a row was fetched before
+/// that page returned. The follow's success lists the mailbox again with
+/// the row in it, and the late empty page goes stale.
 #[tokio::test]
 async fn follow_success_keeps_a_late_empty_first_page_from_wiping_fetched_rows() {
     let (fake, run) = Fake::new();
@@ -426,8 +451,7 @@ async fn follow_success_keeps_a_late_empty_first_page_from_wiping_fetched_rows()
     });
     run.changed(vec![(1, "arrived".into())]);
     assert!(poll!(&mut settled).is_pending());
-    assert_eq!(fake.calls(Call::Replace), 1);
-    assert_eq!(fake.ids(), ["arrived"]);
+    assert!(fake.ids().is_empty(), "the row waits for a first page");
     followed.send(()).unwrap();
     assert!(poll!(&mut settled).is_pending());
     assert_eq!(fake.with(|s| s.pages.clone()), [["arrived"]]);
