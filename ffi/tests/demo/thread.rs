@@ -1663,6 +1663,15 @@ fn remote_images_stay_blocked_until_asked() {
             )),
             "{mode:?}: the page says pictures are blocked"
         );
+        // Folding the message takes the offer down, and opening it again
+        // brings it back.
+        let message = bank.messages.last().unwrap().clone();
+        open.thread.toggle(message.clone());
+        open.until(&mut running, "no offer for a folded message", |o| {
+            o.offer().is_none()
+        });
+        open.thread.toggle(message);
+        open.until(&mut running, "the offer again", |o| o.offer().is_some());
         let before = open.log.len();
         open.thread.load_images(offer);
         open.until(&mut running, "the page with pictures", |o| {

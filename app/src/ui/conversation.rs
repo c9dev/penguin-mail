@@ -2172,6 +2172,9 @@ impl ConversationView {
     /// takes its body out of layout. Shutting it at once would leave the
     /// fold no height to close from.
     fn show_message(&self, id: &str, expanded: bool) {
+        // The offer to load pictures covers the open messages alone.
+        let offer = self.read(|open| !open.images_allowed && open.has_remote_images());
+        self.banner.set_revealed(offer == Some(true));
         let id = script_id(id);
         let (add, remove) = match expanded {
             true => ("expanded", "'collapsed','shut'"),

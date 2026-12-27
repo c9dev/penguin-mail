@@ -793,11 +793,8 @@ impl ThreadRun {
             .unwrap_or_default();
         let (fresh, early) =
             futures::join!(self.whole_thread(wanted, account_id, thread_id), async {
-                let fetched = self.fetch_bodies(wanted, account_id, known).await?;
-                if fetched {
-                    self.mark_read_on_display(wanted, &mut marked);
-                }
-                Some(fetched)
+                self.fetch_bodies(wanted, account_id, known, &mut marked)
+                    .await
             },);
         let (Some(fresh), Some(early)) = (fresh, early) else {
             return;
@@ -805,7 +802,10 @@ impl ThreadRun {
         let Some(missing) = wanted.on_screen(|effects| effects.messages_arrived(fresh)) else {
             return;
         };
-        let Some(late) = self.fetch_bodies(wanted, account_id, missing).await else {
+        let Some(late) = self
+            .fetch_bodies(wanted, account_id, missing, &mut marked)
+            .await
+        else {
             return;
         };
         // A thread read before has every body in the store. Asking Gmail
@@ -848,6 +848,7 @@ impl ThreadRun {
         wanted: &Want<'_>,
         account_id: AccountId,
         message_ids: Vec<String>,
+        marked: &mut HashSet<String>,
     ) -> Option<bool> {
         // Nothing is open yet when the store lacks the thread.
         if message_ids.is_empty() {
@@ -863,6 +864,10 @@ impl ThreadRun {
             })
             .flatten()?;
         let first = self.fetch_together(wanted, account_id, open).await?;
+        if first {
+            // The reader may leave before the folded ones come.
+            self.mark_read_on_display(wanted, marked);
+        }
         let rest = self.fetch_together(wanted, account_id, folded).await?;
         Some(first || rest)
     }

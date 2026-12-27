@@ -663,11 +663,15 @@ impl OpenThread {
         Some((meta.id.clone(), prose))
     }
 
-    /// Whether a body the page drew loads anything from the web.
+    /// Whether an open message loads anything from the web. A folded one
+    /// does not count: the offer would push the page down for pictures the
+    /// reader cannot see.
     pub fn has_remote_images(&self) -> bool {
         self.messages.iter().any(|meta| {
-            self.cleaned_of(&meta.id)
-                .is_some_and(|cleaned| cleaned.remote)
+            self.expanded.contains(&meta.id)
+                && self
+                    .cleaned_of(&meta.id)
+                    .is_some_and(|cleaned| cleaned.remote)
         })
     }
 }
@@ -1439,6 +1443,17 @@ mod tests {
         let mut open = thread("<p>Hi</p><!-- <img src=\"https://tracker.example/p.gif\"> -->");
         open.page(&theme());
         assert!(!open.has_remote_images());
+    }
+
+    #[test]
+    fn a_folded_message_offers_no_remote_images_until_it_opens() {
+        let mut open = thread("<img src='https://news.example/a.png'>");
+        open.page(&theme());
+        assert!(open.has_remote_images());
+        assert!(!open.toggle("m1"));
+        assert!(!open.has_remote_images());
+        assert!(open.toggle("m1"));
+        assert!(open.has_remote_images());
     }
 
     #[test]

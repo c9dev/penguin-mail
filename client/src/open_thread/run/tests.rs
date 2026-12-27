@@ -144,6 +144,27 @@ async fn the_messages_on_show_come_before_the_folded_ones() {
     assert_eq!(patches(&window)[..2], [vec!["m3"], vec!["m1", "m2"]]);
 }
 
+/// The reader may leave before the folded messages come, and has read the
+/// open one by then.
+#[tokio::test]
+async fn an_open_message_is_marked_read_before_the_folded_ones_are_asked_for() {
+    let window = FakeWindow::new();
+    window.with(|screen| {
+        screen.delay = Some(0);
+        let earlier = meta("m0", false);
+        let body = screen.gmail["m1"].clone();
+        screen.gmail.insert("m0".to_string(), body);
+        screen.messages.insert(0, earlier.clone());
+        let stored = screen.stored.get_mut(THREAD).unwrap();
+        stored.messages.insert(0, earlier);
+    });
+    window.run().open(row(THREAD)).await;
+    let steps = window.steps();
+    let marked = steps.iter().position(|s| *s == Step::MarkRead).unwrap();
+    let folded = steps.iter().rposition(|s| *s == Step::Bodies).unwrap();
+    assert!(marked < folded, "{steps:?}");
+}
+
 /// The bodies the store lacked are asked for while the server is still
 /// answering about the thread, and go on the page before it has. What
 /// follows the bodies waits for the whole thread, and comes once.
