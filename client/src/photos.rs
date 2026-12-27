@@ -216,12 +216,13 @@ mod tests {
     fn a_photo_file_reads_with_its_kind() {
         let dir = tempfile::tempdir().unwrap();
         let png = dir.path().join("a.png");
-        std::fs::write(&png, [0x89, b'P', b'N', b'G', 1, 2, 3]).unwrap();
+        let header = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x08\0\0\0\x08";
+        std::fs::write(&png, header).unwrap();
         let photo = read(&png).unwrap();
         assert_eq!(photo.mime, "image/png");
-        assert_eq!(photo.bytes.len(), 7);
+        assert_eq!(photo.bytes, header);
         let jpeg = dir.path().join("b.jpg");
-        std::fs::write(&jpeg, [0xff, 0xd8, 0xff, 0xe0]).unwrap();
+        std::fs::write(&jpeg, b"\xff\xd8\xff\xc0\0\x11\x08\0\x08\0\x08").unwrap();
         assert_eq!(read(&jpeg).unwrap().mime, "image/jpeg");
     }
 

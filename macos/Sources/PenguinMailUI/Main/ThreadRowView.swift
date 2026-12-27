@@ -259,7 +259,7 @@ struct FaceView: View {
 
     var body: some View {
         Group {
-            if let face = faces.image(for: avatar), let image = NSImage(data: face.bytes) {
+            if let face = faces.image(for: avatar), let image = NSImage(sent: face.bytes) {
                 Image(nsImage: image).resizable().scaledToFill()
             } else {
                 ZStack {
