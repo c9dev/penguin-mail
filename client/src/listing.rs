@@ -714,7 +714,7 @@ impl ListingRun {
     /// Follows once per running account and mailbox. The follow can
     /// store mail after the first local page was read, so success starts
     /// a fresh listing and invalidates that page, even if its empty
-    /// answer is still on its way after a change event spliced new rows.
+    /// answer is still on its way.
     fn follow(self: &Rc<Self>, mailbox: Mailbox, account_id: AccountId, server_mailbox: String) {
         let key = (account_id, server_mailbox);
         let account = self.lists.account(account_id);
