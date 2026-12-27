@@ -10,9 +10,12 @@
 //! it (its 2.2 notes say so). The app decodes the three formats GDK reads
 //! on the spot, and the rest on a thread of its own, for [`WAIT`] at most.
 
+use std::cell::Cell;
+use std::rc::Rc;
 use std::time::Duration;
 
-use gtk::{gdk, glib};
+use gtk::prelude::*;
+use gtk::{gdk, gdk_pixbuf, glib};
 
 /// How long a picture may take to decode before the app gives up on it
 /// and leaves its placeholder.
@@ -31,7 +34,7 @@ pub fn decoded_in_process(bytes: &[u8]) -> bool {
 /// memory, or twice that with 16 bits a color. Photos from 48 and 50 megapixel phones pass.
 const MOST_PIXELS: u64 = 8192 * 8192;
 
-/// The width and height a PNG, JPEG, TIFF, GIF, BMP or WebP says it has,
+/// The width and height a PNG, JPEG, TIFF, GIF, BMP, WebP, HEIC or AVIF says it has,
 /// read from its header without decoding it. A small file can declare a
 /// picture of billions of pixels, which a decoder would try to allocate.
 pub fn declared_size(bytes: &[u8]) -> Option<(u32, u32)> {
@@ -69,6 +72,15 @@ pub fn declared_size(bytes: &[u8]) -> Option<(u32, u32)> {
     if bytes.starts_with(b"RIFF") && bytes.get(8..12)? == b"WEBP" {
         return webp_size(bytes);
     }
+    // HEIC and AVIF: the largest of the pictures in the file, each of which
+    // states its sides in a box of its own.
+    if bytes.get(4..8)? == b"ftyp" {
+        let long = |at: usize| Some(u32::from_be_bytes(bytes.get(at..at + 4)?.try_into().ok()?));
+        return (8..bytes.len())
+            .filter(|&at| bytes[at..].starts_with(b"ispe"))
+            .filter_map(|at| Some((long(at + 8)?, long(at + 12)?)))
+            .reduce(|a, b| (a.0.max(b.0), a.1.max(b.1)));
+    }
     None
 }
 
@@ -102,6 +114,11 @@ fn gif_size(bytes: &[u8]) -> Option<(u32, u32)> {
                 };
                 most = (most.0.max(width.into()), most.1.max(height.into()));
                 11 + table(flags)
+            }
+            // Some encoders leave a zero between blocks.
+            0 => {
+                at += 1;
+                continue;
             }
             0x3b => break,
             _ => return None,
@@ -137,14 +154,58 @@ fn webp_size(bytes: &[u8]) -> Option<(u32, u32)> {
 }
 
 /// Whether `bytes` are safe to hand to a decoder, which has no memory limit
-/// of its own. One whose size cannot be read passes only when a sandbox
-/// decodes it, which GDK's own formats never have and only Linux has for the
-/// others. An SVG is one: a few bytes of it can ask for any size.
+/// of its own: even one in a sandbox hands the pixels back to this process.
+/// A picture whose size cannot be read is refused. An SVG passes, since
+/// [`load`] learns its size before it is drawn.
 pub fn small_enough(bytes: &[u8]) -> bool {
     match declared_size(bytes) {
-        Some((width, height)) => u64::from(width) * u64::from(height) <= MOST_PIXELS,
-        None => cfg!(target_os = "linux") && !decoded_in_process(bytes),
+        Some((width, height)) => fits(width, height),
+        // A letter, `!` or `?` follows, or it may be a TGA of any size.
+        None => matches!(
+            bytes
+                .strip_prefix(b"\xef\xbb\xbf")
+                .unwrap_or(bytes)
+                .trim_ascii_start(),
+            [b'<', b'a'..=b'z' | b'A'..=b'Z' | b'!' | b'?', ..]
+        ),
     }
+}
+
+fn fits(width: u32, height: u32) -> bool {
+    u64::from(width) * u64::from(height) <= MOST_PIXELS
+}
+
+/// `bytes` as a texture, or `None` when they are too large a picture to
+/// decode or not one. Blocking, and for a format GDK does not decode itself
+/// without a limit in time: call it through [`off_thread`].
+pub fn load(bytes: &glib::Bytes) -> Option<gdk::Texture> {
+    if !small_enough(bytes) {
+        return None;
+    }
+    if decoded_in_process(bytes) {
+        return gdk::Texture::from_bytes(bytes).ok();
+    }
+    // The loader says the size it found before it makes room for it, which
+    // is the first anyone hears of an SVG's.
+    let loader = gdk_pixbuf::PixbufLoader::new();
+    let too_large = Rc::new(Cell::new(false));
+    loader.connect_size_prepared({
+        let too_large = Rc::clone(&too_large);
+        move |loader, width, height| {
+            if !fits(width.unsigned_abs(), height.unsigned_abs()) {
+                too_large.set(true);
+                loader.set_size(1, 1);
+            }
+        }
+    });
+    let written = loader.write(bytes);
+    // Closed whatever the write said, or the loader warns.
+    let closed = loader.close();
+    if written.is_err() || closed.is_err() || too_large.get() {
+        return None;
+    }
+    #[allow(deprecated)]
+    loader.pixbuf().map(|p| gdk::Texture::for_pixbuf(&p))
 }
 
 /// The sides in a JPEG's frame header, the first SOF segment before the
@@ -222,9 +283,7 @@ fn tiff_size(bytes: &[u8], big: bool) -> Option<(u32, u32)> {
 /// no other process and no unbounded wait. `None` for any other format,
 /// for a picture too large to decode, and for bytes that are not one.
 pub fn here(bytes: &glib::Bytes) -> Option<gdk::Texture> {
-    (decoded_in_process(bytes) && small_enough(bytes))
-        .then(|| gdk::Texture::from_bytes(bytes).ok())
-        .flatten()
+    decoded_in_process(bytes).then(|| load(bytes)).flatten()
 }
 
 /// `bytes` as a texture, decoded on the spot when GDK reads the format
@@ -232,15 +291,10 @@ pub fn here(bytes: &glib::Bytes) -> Option<gdk::Texture> {
 /// not a picture, when it is too large to decode, or when the decode takes
 /// longer than [`WAIT`].
 pub async fn decode(bytes: glib::Bytes) -> Option<gdk::Texture> {
-    if !small_enough(&bytes) {
-        return None;
-    }
     if decoded_in_process(&bytes) {
-        return gdk::Texture::from_bytes(&bytes).ok();
+        return load(&bytes);
     }
-    off_thread(WAIT, move || gdk::Texture::from_bytes(&bytes).ok())
-        .await
-        .flatten()
+    off_thread(WAIT, move || load(&bytes)).await.flatten()
 }
 
 /// What `work` returns, run on a new thread, or `None` once `wait` has
@@ -369,12 +423,15 @@ mod tests {
         assert_eq!(declared_size(&gif), Some((800, 600)));
 
         // gdk-pixbuf reads on past a stray byte and past an empty delay.
-        for broken in [b"\0".as_slice(), b"\x21\xf9\0\x01\0\0"] {
+        let after = |bytes: &[u8]| {
             let mut gif = b"GIF89a\x01\0\x01\0\0\0\0".to_vec();
-            gif.extend_from_slice(broken);
+            gif.extend_from_slice(bytes);
             gif.extend_from_slice(b"\x2c\0\0\0\0\x20\x03\x58\x02\0\x02\0\x3b");
-            assert_eq!(declared_size(&gif), None, "{broken:?}");
-        }
+            declared_size(&gif)
+        };
+        assert_eq!(after(b"\0"), Some((800, 600)));
+        assert_eq!(after(b"\x01"), None);
+        assert_eq!(after(b"\x21\xf9\0\x01\0\0"), None);
     }
 
     #[test]
@@ -389,10 +446,34 @@ mod tests {
         assert!(!small_enough(&png(12_000, 12_000)));
         assert!(small_enough(GIF));
         assert!(!small_enough(b"GIF89a\xff\xff\xff\xff"));
-        // GDK's own formats need a header that can be read.
+        let heic = |width: u32| {
+            let mut bytes = b"\0\0\0\x18ftypheic\0\0\0\x14ispe\0\0\0\0".to_vec();
+            bytes.extend_from_slice(&width.to_be_bytes());
+            bytes.extend_from_slice(&6048_u32.to_be_bytes());
+            bytes
+        };
+        assert!(small_enough(&heic(8064)));
+        assert!(!small_enough(&heic(80_640)));
+        // A size nobody can read is refused, but for an SVG's.
         assert!(!small_enough(PNG));
-        // An SVG passes only where a sandbox draws it.
-        assert_eq!(small_enough(b"<svg"), cfg!(target_os = "linux"));
+        assert!(!small_enough(b"\0\0\x01\0\x01\0"));
+        assert!(small_enough(b"\xef\xbb\xbf\n<svg"));
+        // A TGA whose first byte is the same.
+        assert!(!small_enough(b"<\0\x0a\0\0\0\0\0"));
+    }
+
+    #[test]
+    fn an_svg_that_asks_for_a_huge_size_is_not_drawn() {
+        let svg = |side: u32| {
+            let text = format!(
+                r#"<svg xmlns="http://www.w3.org/2000/svg" width="{side}" height="{side}"/>"#
+            );
+            load(&glib::Bytes::from_owned(text.into_bytes()))
+        };
+        // Where no loader draws SVG there is nothing to check.
+        let Some(small) = svg(24) else { return };
+        assert_eq!((small.width(), small.height()), (24, 24));
+        assert!(svg(30_000).is_none());
     }
 
     #[test]

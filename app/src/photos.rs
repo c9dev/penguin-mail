@@ -154,7 +154,7 @@ fn read_textures(files: Vec<(String, PathBuf)>) -> LocalBoxFuture<'static, Answe
                 Face::Decoded(texture) => Reply::of(texture.map(RowPhoto)),
                 Face::Elsewhere(bytes) => {
                     match texture::off_thread(texture::WAIT, move || {
-                        gdk::Texture::from_bytes(&bytes).ok().map(|t| shrunk(&t))
+                        texture::load(&bytes).map(|t| shrunk(&t))
                     })
                     .await
                     {
@@ -181,7 +181,7 @@ fn face_at(path: &Path) -> Face {
     if !texture::decoded_in_process(&bytes) {
         return Face::Elsewhere(bytes);
     }
-    Face::Decoded(gdk::Texture::from_bytes(&bytes).ok().map(|t| shrunk(&t)))
+    Face::Decoded(texture::load(&bytes).map(|t| shrunk(&t)))
 }
 
 /// `texture`, or a copy of it no longer than [`EDGE`] on either side.
@@ -244,9 +244,7 @@ fn read_uris(files: Vec<(String, PathBuf)>) -> LocalBoxFuture<'static, Answers<R
                 Page::Elsewhere(bytes) => {
                     let size = bytes.len();
                     match texture::off_thread(texture::WAIT, move || {
-                        let small = gdk::Texture::from_bytes(&bytes)
-                            .ok()
-                            .and_then(|t| shrunk_uri(&t, size));
+                        let small = texture::load(&bytes).and_then(|t| shrunk_uri(&t, size));
                         small.or_else(|| Some(uri_of("image/jpeg", &bytes)))
                     })
                     .await
@@ -281,9 +279,7 @@ fn page_at(path: &Path) -> Page {
     if !texture::decoded_in_process(&bytes) {
         return Page::Elsewhere(glib::Bytes::from_owned(bytes));
     }
-    let small = gdk::Texture::from_bytes(&glib::Bytes::from(&bytes))
-        .ok()
-        .and_then(|t| shrunk_uri(&t, bytes.len()));
+    let small = texture::load(&glib::Bytes::from(&bytes)).and_then(|t| shrunk_uri(&t, bytes.len()));
     Page::Uri(Some(small.unwrap_or_else(|| uri_of("image/jpeg", &bytes))))
 }
 
