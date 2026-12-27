@@ -114,7 +114,9 @@ body:
       description: |
         The app's lines from around the time it happened. On Linux, from
         `journalctl --user --since "10 minutes ago" | grep -i penguin`. On Windows, from
-        `%LOCALAPPDATA%\penguin-mail\logs\penguin-mail.log`. On a Mac, leave this empty.
+        `%LOCALAPPDATA%\penguin-mail\logs\penguin-mail.log`. If you have started the app
+        again since, attach `penguin-mail.1.log` from the same folder too. On a Mac, leave
+        this empty, or paste the crash report if macOS showed one.
         Penguin Mail masks email addresses in its log, but read the lines
         before pasting: a subject or a name can still show.
       render: text
