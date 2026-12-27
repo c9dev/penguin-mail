@@ -334,6 +334,25 @@ struct MenuBarTests {
         try await until("the row to leave") { !model.rows.contains { $0.key == first } }
     }
 
+    @Test func theLettersVAndLOpenTheLabels() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let settings = try await mail.openSettings()
+        _ = try await settings.setChoice(key: "shortcut-preset", index: 1)
+        defer { Task { _ = try? await settings.setChoice(key: "shortcut-preset", index: 0) } }
+        model.select(mailbox: .unified(standard: .inbox))
+        try await until("the inbox rows") { model.rows.count > 2 }
+        let first = model.rows[0].key
+        model.select(thread: first)
+        try await until("the conversation") { model.page != nil }
+        for key in [press(9, "v"), press(37, "l")] {
+            #expect(model.letter(key, typing: false))
+            try await until("the picker") { model.filing != nil }
+            #expect(model.selection == first)
+            model.endFiling()
+        }
+    }
+
     @Test func aLetterInTheSearchFieldTypes() async throws {
         let (model, mail) = try await opened()
         defer { model.stop(); mail.close() }

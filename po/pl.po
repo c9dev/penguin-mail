@@ -17544,15 +17544,15 @@ msgstr "Przejdź do daty…"
 msgid "Allow Categorize Sender"
 msgstr "Zezwól na przypisywanie nadawcy do kategorii"
 
-#: ffi/src/commands.rs:200
+#: ffi/src/commands.rs:202
 msgid "Make Text Bigger"
 msgstr "Powiększ tekst"
 
-#: ffi/src/commands.rs:201
+#: ffi/src/commands.rs:203
 msgid "Make Text Smaller"
 msgstr "Pomniejsz tekst"
 
-#: ffi/src/commands.rs:202
+#: ffi/src/commands.rs:204
 msgid "Normal Text Size"
 msgstr "Zwykły rozmiar tekstu"
 

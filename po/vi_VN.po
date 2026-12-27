@@ -16961,15 +16961,15 @@ msgstr "Đi tới ngày…"
 msgid "Allow Categorize Sender"
 msgstr "Cho phép phân loại người gửi"
 
-#: ffi/src/commands.rs:200
+#: ffi/src/commands.rs:202
 msgid "Make Text Bigger"
 msgstr "Phóng to chữ"
 
-#: ffi/src/commands.rs:201
+#: ffi/src/commands.rs:203
 msgid "Make Text Smaller"
 msgstr "Thu nhỏ chữ"
 
-#: ffi/src/commands.rs:202
+#: ffi/src/commands.rs:204
 msgid "Normal Text Size"
 msgstr "Cỡ chữ bình thường"
 

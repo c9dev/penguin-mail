@@ -17042,15 +17042,15 @@ msgstr "日付へ移動…"
 msgid "Allow Categorize Sender"
 msgstr "差出人のカテゴリ設定を許可"
 
-#: ffi/src/commands.rs:200
+#: ffi/src/commands.rs:202
 msgid "Make Text Bigger"
 msgstr "文字を大きくする"
 
-#: ffi/src/commands.rs:201
+#: ffi/src/commands.rs:203
 msgid "Make Text Smaller"
 msgstr "文字を小さくする"
 
-#: ffi/src/commands.rs:202
+#: ffi/src/commands.rs:204
 msgid "Normal Text Size"
 msgstr "標準の文字サイズ"
 
