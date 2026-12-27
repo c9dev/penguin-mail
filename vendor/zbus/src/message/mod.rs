@@ -17,7 +17,11 @@ mod builder;
 pub use builder::Builder;
 
 mod field_code;
+#[cfg(not(fuzzing))]
 pub(crate) use field_code::FieldCode;
+// Public for the `header` fuzz target, a crate of its own. `cargo fuzz` sets `fuzzing`.
+#[cfg(fuzzing)]
+pub use field_code::FieldCode;
 
 mod fields;
 pub(crate) use fields::Fields;
@@ -50,12 +54,6 @@ impl Sequence {
     /// A sequence number that is higher than any other; used by errors that terminate a stream.
     #[cfg(feature = "comms")]
     pub(crate) const LAST: Self = Self { recv_seq: u64::MAX };
-
-    /// The position itself, which is 1 for the first message that a connection received.
-    #[cfg(all(target_os = "linux", feature = "handover"))]
-    pub(crate) fn get(self) -> u64 {
-        self.recv_seq
-    }
 }
 
 /// A D-Bus Message.
@@ -223,11 +221,11 @@ impl Message {
     /// in `fds` for the messages after it. Only the header tells how many the message takes, which
     /// is why this takes them out of `fds`, rather than be given exactly those of the message.
     ///
-    /// The message is checked as a connection checks the messages that it receives: its whole
-    /// header, its protocol version, the fields that its type requires, and the padding after the
-    /// header. The bytes must also end where the header says, and `fds` hold at least as many file
-    /// descriptors as the header counts. The body is not checked against its signature:
-    /// [`Body::validate`] does that.
+    /// The message is checked as a connection checks the messages that it receives: its header, its
+    /// protocol version, the fields that its type requires, and the padding after the header. The
+    /// bytes must also end where the header says, and `fds` hold at least as many file descriptors
+    /// as the header counts. The body is not checked against its signature, nor are the values of
+    /// header fields that zbus doesn't know, which it ignores: [`Body::validate`] checks both.
     ///
     /// The message keeps the allocation of `bytes`. It is at receive position 0
     /// ([`Message::recv_position`]), as no connection received it.
@@ -336,10 +334,10 @@ impl Message {
     /// The message, at position `recv_seq` of those that a connection received.
     ///
     /// The position is set on the message itself, unless a clone of it is held elsewhere, such as
-    /// by the sender of one that came over a channel, or by a stream of a connection that was
-    /// handed over. That clone keeps its own position, so the message is then a new one, which
-    /// shares the bytes and the file descriptors of this one, and what was parsed of them.
-    #[cfg(any(feature = "p2p", all(target_os = "linux", feature = "handover")))]
+    /// by the sender of one that came over a channel. That clone keeps its own position, so the
+    /// message is then a new one, which shares the bytes and the file descriptors of this one, and
+    /// what was parsed of them.
+    #[cfg(feature = "p2p")]
     pub(crate) fn at_position(mut self, recv_seq: u64) -> Self {
         if let Some(inner) = Arc::get_mut(&mut self.inner) {
             inner.recv_seq = Sequence { recv_seq };
@@ -436,8 +434,8 @@ impl Message {
         self.inner.recv_seq
     }
 
-    /// Check the body against its signature, as [`Body::validate`] does, without making a [`Body`]
-    /// of it, which takes more than a check of a small body does.
+    /// Check the body, and the header fields that zbus ignores, as [`Body::validate`] does, without
+    /// making a [`Body`], which takes more than a check of a small body does.
     pub(crate) fn validate_body(&self) -> Result<()> {
         let bytes = self.inner.bytes.bytes();
         let quick_fields = self.quick_fields();
@@ -446,6 +444,10 @@ impl Message {
         // Without file descriptors, a signature can't have them.
         #[cfg(not(unix))]
         let fds = 0;
+        // The parser checked the known fields already, and few messages have others.
+        if quick_fields.unknown() {
+            parser::validate_header(bytes, fds)?;
+        }
 
         parser::validate_body(
             &bytes[self.inner.body_offset..],
@@ -1267,6 +1269,17 @@ mod tests {
         }
     }
 
+    /// The value of a header field that zbus doesn't know is only checked along with the body.
+    #[test]
+    fn validating_unknown_header_fields() {
+        // An object path, and one that isn't.
+        for (path, valid) in [(b'/', true), (b'a', false)] {
+            let msg = received_with(&[10, 1, b'o', 0, 1, 0, 0, 0, path, 0], &[]);
+
+            assert_eq!(msg.body().validate().is_ok(), valid);
+        }
+    }
+
     /// A body is sent as the values that it holds, one after the other, and read back with the
     /// signature of what it was built from: a structure that is the whole body is its fields, but
     /// a body of one structure stays one.
@@ -1450,11 +1463,19 @@ mod tests {
     /// A little-endian method call to `/` of member `m`, as received, with `body` under
     /// `signature`.
     fn received(signature: &[u8], body: &[u8]) -> Message {
+        let mut field = vec![8, 1, b'g', 0, u8::try_from(signature.len()).unwrap()];
+        field.extend(signature);
+        field.push(0);
+
+        received_with(&field, body)
+    }
+
+    /// A little-endian method call to `/` of member `m`, as received, with `field` as the bytes of
+    /// the last field of its header, and with `body`.
+    fn received_with(field: &[u8], body: &[u8]) -> Message {
         let mut fields = vec![1, 1, b'o', 0, 1, 0, 0, 0, b'/', 0, 0, 0, 0, 0, 0, 0];
         fields.extend([3, 1, b's', 0, 1, 0, 0, 0, b'm', 0, 0, 0, 0, 0, 0, 0]);
-        fields.extend([8, 1, b'g', 0, u8::try_from(signature.len()).unwrap()]);
-        fields.extend(signature);
-        fields.push(0);
+        fields.extend(field);
 
         let mut bytes = vec![b'l', 1, 0, 1];
         bytes.extend(u32::try_from(body.len()).unwrap().to_le_bytes());

@@ -17237,11 +17237,11 @@ msgstr "無法要求伺服器釋出這封郵件。"
 #. The keychain would not give the password up: the person clicked
 #. Deny, or the other app's owner declined. Reading it again would
 #. ask the same question, so only a new sign-in helps.
-#: sync/src/passwords.rs:23
+#: sync/src/passwords.rs:25
 msgid "The keychain would not give Penguin Mail this account’s password."
 msgstr "鑰匙圈未向 Penguin Mail 提供此帳號的密碼。"
 
-#: sync/src/passwords.rs:29
+#: sync/src/passwords.rs:31
 msgid "The keyring refused: {reason}"
 msgstr "鑰匙圈拒絕操作：{reason}"
 
