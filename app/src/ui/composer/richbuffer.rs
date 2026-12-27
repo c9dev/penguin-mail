@@ -417,6 +417,16 @@ pub fn install(buffer: &gtk::TextBuffer) {
             reshade(&buffer, style.is_dark());
         }
     });
+    // Text has one kind. A paste from this buffer puts the copied tag on
+    // top of the one typing gave it, so the tag put on last wins.
+    buffer.connect_apply_tag(|buffer, tag, start, end| {
+        let Some(name) = tag.name().filter(|name| BLOCKS.contains(&name.as_str())) else {
+            return;
+        };
+        for other in BLOCKS.iter().filter(|other| **other != name) {
+            buffer.remove_tag_by_name(other, start, end);
+        }
+    });
     let table = buffer.tag_table();
     let add = |tag: gtk::TextTag| table.add(&tag);
     add(gtk::TextTag::builder().name("bold").weight(700).build());
@@ -1005,9 +1015,18 @@ pub fn set_kind(buffer: &gtk::TextBuffer, line: i32, kind: BlockKind) {
     };
     // The marker is new text and carries no quote of its own.
     let quote = quote_at(buffer, line);
-    // Out with the old marker, so a bullet does not keep a number.
+    // Out with the old marker, so a bullet does not keep a number. One that
+    // fits stays: it has its number, and no new step of Undo is made.
     let text_at = text_start(buffer, line);
-    if text_at.offset() > start.offset() {
+    let old = buffer.text(&start, &text_at, false);
+    let fits = match kind {
+        BlockKind::Bullet => old == "• ",
+        BlockKind::Numbered => old
+            .strip_suffix(". ")
+            .is_some_and(|number| number.parse::<usize>().is_ok()),
+        _ => false,
+    };
+    if !fits && text_at.offset() > start.offset() {
         let (mut from, mut to) = (start, text_at);
         buffer.delete(&mut from, &mut to);
     }
@@ -1019,7 +1038,7 @@ pub fn set_kind(buffer: &gtk::TextBuffer, line: i32, kind: BlockKind) {
         }
     }
     set_table_shape(buffer, line, None, &[]);
-    if let Some(marker) = marker_text(kind, 1) {
+    if let Some(marker) = marker_text(kind, 1).filter(|_| !fits) {
         let mut at = buffer
             .iter_at_line(line)
             .unwrap_or_else(|| buffer.end_iter());
@@ -1092,6 +1111,11 @@ pub fn tidy_markers(buffer: &gtk::TextBuffer, first: i32, last: i32) {
             let mut to = from;
             to.forward_to_tag_toggle(Some(&marker));
             buffer.delete(&mut from, &mut to);
+        }
+        // Words pasted onto a line take the line's kind, which is the one
+        // that goes out.
+        if let Some((start, end)) = line_bounds(buffer, line) {
+            buffer.apply_tag_by_name(block_tag(kind_of(&start)), &start, &end);
         }
         let unmarked = buffer
             .iter_at_line(line)

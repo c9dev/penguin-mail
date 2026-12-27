@@ -20,6 +20,13 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- List items, headings and code you copy and paste inside a message go out as what they look like. A pasted bullet could reach the reader as a plain line.
+- Backspace works again after you delete the whole of a list item with Shift+Home or Ctrl+A.
+- A numbered list keeps counting right after the assistant rewrites part of it, and after you redo an unfolded quote.
+- A picture in a code block reaches the reader as a picture, not as its description.
+- A picture in text you copy inside a message is pasted with it.
+- Typing no longer does nothing when the cursor lands inside a bullet or a number.
+- A table you type keeps the cells that reach past its header row.
 - On Linux, a malformed message from another program on your computer could cut Penguin Mail off from the desktop. The tray icon stopped answering, and saved passwords could not be read until a restart. Penguin Mail now ignores the parts of such a message it does not know (RUSTSEC-2026-0724).
 - A mailbox you switch to no longer shows a few of its messages for a moment, as if they were all of it, before the rest.
 - A picture of more than 67 million pixels is no longer decoded for its thumbnail, for Quick Look, for a contact or in the composer. A 400 KB file could take 400 MB of memory, and a larger one several gigabytes, as soon as you opened the message. The same holds for an SVG with such a picture inside it, and for a file whose size cannot be read. Quick Look hands these to your desktop's own viewer, and one in a message you write still goes out.

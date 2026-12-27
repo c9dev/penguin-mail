@@ -8,6 +8,8 @@
 //! beside it, and the Markdown a writer can switch to all come from one
 //! place and are covered by unit tests.
 
+use std::borrow::Cow;
+
 use mailrs_mime::html::{self, Piece, Tag as HtmlTag};
 use pulldown_cmark::{Alignment, CodeBlockKind, Event, HeadingLevel, Options, Parser, Tag, TagEnd};
 use serde::{Deserialize, Serialize};
@@ -752,6 +754,7 @@ impl RichBody {
     /// command and every draft written as Markdown come in through.
     /// Nested lists flatten to one level.
     pub fn from_markdown(markdown: &str) -> RichBody {
+        let markdown = &*widen_tables(markdown);
         let mut builder = Builder::default();
         let options = Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TABLES;
         for (event, range) in Parser::new_ext(markdown, options).into_offset_iter() {
@@ -940,6 +943,44 @@ fn table_separator(blocks: &[Block], start: usize, columns: usize) -> String {
     format!("| {} |", marks.join(" | "))
 }
 
+/// `markdown` with each table's header as wide as its widest row. The
+/// parser drops the cells past the header, words the writer typed.
+pub(crate) fn widen_tables(markdown: &str) -> Cow<'_, str> {
+    let mut lines: Vec<String> = Vec::new();
+    for (event, range) in Parser::new_ext(markdown, Options::ENABLE_TABLES).into_offset_iter() {
+        let Event::Start(Tag::Table(columns)) = event else {
+            continue;
+        };
+        let first = markdown[..range.start].matches('\n').count();
+        let count = markdown[range].trim_end().split('\n').count();
+        let widest = markdown
+            .split('\n')
+            .skip(first)
+            .take(count)
+            .filter_map(crate::compose::cells_in)
+            .max()
+            .unwrap_or(0);
+        if widest <= columns.len() {
+            continue;
+        }
+        if lines.is_empty() {
+            lines = markdown.split('\n').map(String::from).collect();
+        }
+        for (index, cell) in [(first, "  |"), (first + 1, " --- |")] {
+            let line = &mut lines[index];
+            line.truncate(line.trim_end().len());
+            if !line.ends_with('|') || line.ends_with("\\|") {
+                line.push_str(" |");
+            }
+            line.push_str(&cell.repeat(widest - columns.len()));
+        }
+    }
+    match lines.is_empty() {
+        true => Cow::Borrowed(markdown),
+        false => Cow::Owned(lines.join("\n")),
+    }
+}
+
 /// The CSS a run's font, size, color and highlight write, when it has any.
 fn color_css(style: &Style) -> Option<String> {
     let rules: Vec<String> = [
@@ -1099,7 +1140,15 @@ fn blocks_to_html(blocks: &[Block], depth: u8) -> String {
                 out.push_str(&format!("</{list}>"));
             }
             BlockKind::Code => {
-                let text: Vec<String> = group.iter().map(|b| escape(&b.text())).collect();
+                // The words go in bare, and a picture as a picture.
+                let line = |block: &Block| -> String {
+                    let piece = |span: &Span| match span.image {
+                        Some(_) => spans_to_html(std::slice::from_ref(span)),
+                        None => escape(&span.text),
+                    };
+                    block.spans.iter().map(piece).collect()
+                };
+                let text: Vec<String> = group.iter().map(line).collect();
                 out.push_str(&format!(
                     "<pre style=\"{PRE}\"><code>{}</code></pre>",
                     text.join("\n")
@@ -4324,5 +4373,33 @@ mod tests {
         assert!(RichBody::default().is_empty());
         assert!(RichBody::from_markdown("   \n\n").is_empty());
         assert!(!RichBody::from_markdown("hi").is_empty());
+    }
+
+    #[test]
+    fn a_picture_in_a_code_block_goes_out_as_a_picture() {
+        let body = RichBody {
+            blocks: vec![Block::new(
+                BlockKind::Code,
+                vec![Span::plain("x < 1 "), Span::image("a cat", "cid:p@x")],
+            )],
+        };
+        let html = body.to_html();
+        assert!(html.contains("x &lt; 1 <img"), "{html}");
+        assert!(html.contains("cid:p@x"), "{html}");
+        assert_eq!(RichBody::from_html(&html), body);
+    }
+
+    #[test]
+    fn a_table_row_wider_than_its_header_keeps_every_cell() {
+        for markdown in [
+            "| a | b |\n|---|---|\n| 1 | 2 | 3 |",
+            "a | b\n---|---\n1 | 2 | 3",
+            "> | a | b |\n> |---|---|\n> | 1 | 2 | 3 |",
+        ] {
+            let html = crate::compose::markdown_to_html(markdown);
+            assert!(html.contains(">3</td>"), "{markdown:?}: {html}");
+            let html = RichBody::from_markdown(markdown).to_html();
+            assert!(html.contains(">3</td>"), "{markdown:?}: {html}");
+        }
     }
 }

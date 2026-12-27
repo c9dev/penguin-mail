@@ -1495,7 +1495,7 @@ fn unshapeable_tables_as_prose(raw: &[String], delimiters: &[bool], tables: &mut
 /// parser keeps or drops, so the cells are what the shape check compares.
 /// `None` when an escaped pipe carries more than one backslash, which the
 /// row escape refuses too.
-fn cells_in(row: &str) -> Option<usize> {
+pub(crate) fn cells_in(row: &str) -> Option<usize> {
     // The quote marks come off first: they are not the row's own edges, and
     // a leading pipe parts an empty first piece only once they are gone.
     let (_, row) = quote_prefix(row);
@@ -2301,7 +2301,8 @@ pub use mailrs_mime::html::html_to_text;
 /// would in any other mail client, and styles are inline because many mail
 /// clients drop `<style>` blocks.
 pub fn markdown_to_html(markdown: &str) -> String {
-    let events = Parser::new_ext(markdown, MARKDOWN).map(|event| match event {
+    let markdown = richtext::widen_tables(markdown);
+    let events = Parser::new_ext(&markdown, MARKDOWN).map(|event| match event {
         Event::SoftBreak => Event::HardBreak,
         other => other,
     });
