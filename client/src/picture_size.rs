@@ -238,30 +238,23 @@ fn quick_to_read(svg: &str) -> bool {
     if svg.matches("xmlns").count() > MOST_NAMESPACES {
         return false;
     }
-    let mut from = 0;
-    for part in svg.split_inclusive("xmlns") {
-        from += part.len();
-        // Up to the next one, so that the text is searched once.
-        let next = svg[from..].split("xmlns").next().unwrap_or("");
-        let within = part.strip_suffix("xmlns").unwrap_or(part);
-        // Some names have the word in them: "http://sun.com/xmlns/staroffice".
-        let in_a_name =
-            within.ends_with(|c: char| c.is_ascii_alphanumeric() || "/:.-_".contains(c));
-        let Some(at) = next.find(['"', '\'']).filter(|_| !in_a_name) else {
-            continue;
-        };
-        let name = &svg.as_bytes()[from + at..];
-        if !name[1..].iter().take(LONGEST_NAMESPACE + 1).any(|byte| *byte == name[0]) {
-            return false;
-        }
-    }
     let mut all = 0;
     // No value holds a `<`, so all attributes of an element are in one part.
     svg.split('<').all(|part| {
-        let (mut here, mut before) = (0, b' ');
-        for byte in part.bytes().filter(|byte| !byte.is_ascii_whitespace()) {
-            here += usize::from(before == b'=' && matches!(byte, b'"' | b'\''));
-            before = byte;
+        let (mut here, mut rest) = (0, part);
+        while let Some(at) = rest.find(['"', '\'']) {
+            let (name, value) = rest.split_at(at);
+            let (quote, value) = value.split_at(1);
+            let Some((value, after)) = value.split_once(quote) else {
+                break;
+            };
+            rest = after;
+            if name.trim_ascii_end().ends_with('=') {
+                here += 1;
+                if name.contains("xmlns") && value.len() > LONGEST_NAMESPACE {
+                    return false;
+                }
+            }
         }
         all += here;
         here <= MOST_ON_ONE && all <= MOST_ATTRIBUTES
@@ -807,6 +800,8 @@ mod tests {
         assert!(!small_enough(named(&"b".repeat(1000)).as_bytes()));
         assert!(!small_enough(named(&"b\"xmlns".repeat(100)).as_bytes()));
         assert!(!small_enough(named(&"/xmlns".repeat(100)).as_bytes()));
+        let odd = format!("<a xmlns:axmlns='{}'/>", "b".repeat(1000));
+        assert!(!small_enough(drawing(&odd).as_bytes()));
         // LibreOffice writes this one.
         assert!(small_enough(
             drawing(&format!(
