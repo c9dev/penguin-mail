@@ -61,6 +61,8 @@ pub struct Claimed {
     pub message_id: String,
     pub opening: Engine,
     pub body: MessageBody,
+    /// The conversation's [`engine_turn`](crate::open_thread::OpenThread).
+    pub turn: Rc<futures::lock::Mutex<()>>,
 }
 
 /// What the run reads from the window. Every method answers from what the
@@ -116,14 +118,19 @@ impl Engines {
 
     /// Checks or opens every protected message of the thread on screen,
     /// newest first and one at a time, and puts what the engine said above
-    /// each. One engine call at a time keeps to one pinentry at a time. A
+    /// each. One engine call at a time keeps to one pinentry at a time, so
+    /// a run for messages that arrived later waits for the one before. A
     /// thread that has been through this keeps the answers, so redrawing
     /// never asks again.
     pub async fn run(&self) {
         let claimed = self.desk.claim(self.desk.installed());
-        let Some(target) = claimed.first().map(|claimed| claimed.target.clone()) else {
+        let Some((target, turn)) = claimed
+            .first()
+            .map(|claimed| (claimed.target.clone(), Rc::clone(&claimed.turn)))
+        else {
             return;
         };
+        let _turn = turn.lock().await;
         let wanted = Wanted::new(&*self.desk as &dyn Screen, &*self.effects, target);
         for claimed in claimed {
             // The reader opened something else while an earlier message
@@ -143,6 +150,7 @@ impl Engines {
             message_id,
             opening,
             body,
+            ..
         } = claimed;
         let account_id = target.account_id;
         if let Some(read) =

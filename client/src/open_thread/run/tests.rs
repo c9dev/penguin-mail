@@ -1,7 +1,7 @@
 //! The thread run, headless. Each test drives `ThreadRun` the way the
 //! window does and checks what the ports were asked for.
 
-use mailrs_domain::Target;
+use mailrs_domain::{MessageBody, Target};
 
 use super::fake::{
     ACCOUNT, ELSEWHERE, FakeWindow, Step, THREAD, body, html_body, ics, invited, loose, loose_with,
@@ -163,6 +163,179 @@ async fn an_open_message_is_marked_read_before_the_folded_ones_are_asked_for() {
     let marked = steps.iter().position(|s| *s == Step::MarkRead).unwrap();
     let folded = steps.iter().rposition(|s| *s == Step::Bodies).unwrap();
     assert!(marked < folded, "{steps:?}");
+}
+
+/// A window on two messages, the last one open with `last` in it and the
+/// first one folded, whose body stays away until the sender is used.
+fn folded_held(
+    first: MessageBody,
+    last: MessageBody,
+) -> (
+    std::rc::Rc<FakeWindow>,
+    futures::channel::oneshot::Sender<()>,
+) {
+    let window = FakeWindow::new();
+    let (release, held) = futures::channel::oneshot::channel();
+    window.with(|screen| {
+        screen.folded_hold = Some(held);
+        screen.gmail.insert("m1".to_string(), last);
+        screen.gmail.insert("m0".to_string(), first);
+        let earlier = meta("m0", false);
+        screen.messages.insert(0, earlier.clone());
+        let stored = screen.stored.get_mut(THREAD).unwrap();
+        stored.messages.insert(0, earlier);
+    });
+    (window, release)
+}
+
+/// The message on show gets its pictures, its card and its engine run
+/// while the folded ones are still on their way.
+#[tokio::test]
+async fn what_the_open_message_carries_does_not_wait_for_the_folded_ones() {
+    let last = MessageBody {
+        calendar: Some(ics()),
+        ..with_inline_picture()
+    };
+    let (window, release) = folded_held(body("Hello"), last);
+    window.with(|screen| screen.invitation = Ok(Some(opened_invitation())));
+    let run = window.run();
+    futures::join!(run.open(row(THREAD)), async {
+        until(&window, Step::OnCalendar).await;
+        until(&window, Step::ImagesArrived).await;
+        for step in [Step::ImagesArrived, Step::OnCalendar, Step::Engines] {
+            assert!(window.took(step), "{step:?} in {:?}", window.steps());
+        }
+        assert_eq!(patches(&window).iter().filter(|p| **p == ["m0"]).count(), 0);
+        let _ = release.send(());
+    });
+    assert_eq!(patches(&window).iter().filter(|p| **p == ["m0"]).count(), 1);
+    // The folded message brought no invitation, so the card stays as it is.
+    let steps = window.steps();
+    let read = steps.iter().filter(|s| **s == Step::OpenInvitation).count();
+    assert_eq!(read, 1, "{steps:?}");
+}
+
+/// The folded message's pictures are asked for once it is here, and the
+/// open one's are not asked for again while they are still coming.
+#[tokio::test]
+async fn pictures_on_their_way_are_not_asked_for_twice() {
+    let (window, release) = folded_held(with_inline_picture(), with_inline_picture());
+    let (pictures, held) = futures::channel::oneshot::channel();
+    window.with(|screen| screen.pictures_hold = Some(held));
+    let run = window.run();
+    futures::join!(run.open(row(THREAD)), async {
+        until(&window, Step::Images).await;
+        let _ = release.send(());
+        for _ in 0..1000 {
+            if window.with(|s| s.pictures_asked.len()) > 1 {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(1)).await;
+        }
+        let _ = pictures.send(());
+    });
+    assert_eq!(
+        window.with(|s| s.pictures_asked.clone()),
+        [vec!["m1".to_string()], vec!["m0".to_string()]]
+    );
+}
+
+/// Lets the folded message through once Translate is on offer, with the
+/// person's press on it in between.
+async fn press_translate_then(window: &FakeWindow, release: futures::channel::oneshot::Sender<()>) {
+    for _ in 0..1000 {
+        if window.with(|s| matches!(s.cards.last(), Some(Card::Offered { .. }))) {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(1)).await;
+    }
+    window.with(|screen| screen.cards.push(Card::Working));
+    let _ = release.send(());
+}
+
+/// The person can press Translate before the folded messages are here,
+/// and their arrival leaves the card at work.
+#[tokio::test]
+async fn folded_messages_leave_the_translation_card_alone() {
+    let (window, release) = folded_held(body("Hello"), portuguese());
+    let run = window.run();
+    futures::join!(
+        run.open(row(THREAD)),
+        press_translate_then(&window, release)
+    );
+    let last = window.with(|s| s.cards.last().cloned());
+    assert_eq!(last, Some(Card::Working));
+}
+
+/// The same with the open message already in the store.
+#[tokio::test]
+async fn folded_messages_leave_a_stored_message_s_card_alone() {
+    let (window, release) = folded_held(body("Hello"), portuguese());
+    window.with(|screen| {
+        // The folded body is the first and only fetch.
+        screen.asked.push(Vec::new());
+        let stored = screen.stored.get_mut(THREAD).unwrap();
+        stored.bodies.insert("m1".to_string(), portuguese());
+    });
+    let run = window.run();
+    futures::join!(
+        run.open(row(THREAD)),
+        press_translate_then(&window, release)
+    );
+    let last = window.with(|s| s.cards.last().cloned());
+    assert_eq!(last, Some(Card::Working));
+}
+
+/// The server's answer can leave out the message whose card is up.
+#[tokio::test]
+async fn a_message_the_server_took_away_takes_its_card_along() {
+    let (window, _folded) = folded_held(body("Hello"), portuguese());
+    let (release, held) = futures::channel::oneshot::channel();
+    window.with(|screen| {
+        screen.ensure_hold = Some(held);
+        // Only the open message's body is missing.
+        let stored = screen.stored.get_mut(THREAD).unwrap();
+        stored.bodies.insert("m0".to_string(), body("Hello"));
+        screen.messages.retain(|meta| meta.id == "m0");
+    });
+    let run = window.run();
+    futures::join!(
+        run.open(row(THREAD)),
+        press_translate_then(&window, release)
+    );
+    let cards = window.with(|s| s.cards.clone());
+    assert!(cards.contains(&Card::Working), "{cards:?}");
+    assert_eq!(cards.last(), Some(&Card::Hidden));
+}
+
+/// The same with every body in the store, so nothing is fetched.
+#[tokio::test]
+async fn a_refresh_without_the_translated_message_takes_its_card_down() {
+    let (window, release) = folded_held(body("Hello"), portuguese());
+    let _ = release.send(());
+    let run = window.run();
+    run.open(row(THREAD)).await;
+    let last = window.with(|s| s.cards.last().cloned());
+    assert!(matches!(last, Some(Card::Offered { .. })), "{last:?}");
+    window.with(|screen| screen.messages.retain(|meta| meta.id == "m0"));
+    run.refresh().await;
+    let last = window.with(|s| s.cards.last().cloned());
+    assert_eq!(last, Some(Card::Hidden));
+}
+
+/// A folded message can bring the invitation, after the open one was read
+/// and had none.
+#[tokio::test]
+async fn an_invitation_in_a_folded_message_gets_its_card() {
+    let (window, release) = folded_held(invited(), body("Hello"));
+    window.with(|screen| screen.invitation = Ok(Some(opened_invitation())));
+    let run = window.run();
+    futures::join!(run.open(row(THREAD)), async {
+        until(&window, Step::Engines).await;
+        assert!(!window.took(Step::OpenInvitation));
+        let _ = release.send(());
+    });
+    assert!(window.took(Step::OpenInvitation), "{:?}", window.steps());
 }
 
 /// The bodies the store lacked are asked for while the server is still
@@ -752,9 +925,13 @@ async fn a_decrypted_body_reads_the_invitation_and_the_language_again() {
     let window = FakeWindow::new();
     window.run().open(row(THREAD)).await;
     window.with(|screen| screen.steps.clear());
+    let inside = MessageBody {
+        calendar: Some(ics()),
+        ..portuguese()
+    };
     window
         .run()
-        .engine_answered(target(None), "m1".to_string(), opened(invited()))
+        .engine_answered(target(None), "m1".to_string(), opened(inside))
         .await;
     let steps = window.steps();
     assert!(steps.contains(&Step::Card));
@@ -762,6 +939,66 @@ async fn a_decrypted_body_reads_the_invitation_and_the_language_again() {
     // The claim is made; asking the engine again would do nothing.
     assert!(!steps.contains(&Step::Engines));
     assert!(window.open(|open| open.card().is_some()).unwrap_or(false));
+}
+
+/// The body the signature covers replaces a translated one, and the
+/// translation goes with it.
+#[tokio::test]
+async fn a_checked_body_offers_its_translation_again() {
+    let window = FakeWindow::with_body(portuguese());
+    let run = window.run();
+    run.open(row(THREAD)).await;
+    run.translate().await;
+    let last = window.with(|s| s.cards.last().cloned());
+    assert!(matches!(last, Some(Card::Done { .. })), "{last:?}");
+    run.engine_answered(target(None), "m1".to_string(), opened(portuguese()))
+        .await;
+    let last = window.with(|s| s.cards.last().cloned());
+    assert!(matches!(last, Some(Card::Offered { .. })), "{last:?}");
+}
+
+/// The body can be replaced while the model works on the old one.
+#[tokio::test]
+async fn a_translation_of_a_replaced_body_is_never_called_done() {
+    let window = FakeWindow::with_body(portuguese());
+    let run = window.run();
+    run.open(row(THREAD)).await;
+    window.with(|screen| {
+        screen.moves_on = Some(Step::Translate);
+        screen.moving = |open| {
+            let fresh = ("m1".to_string(), Ok(std::sync::Arc::new(portuguese())));
+            open.take_bodies(vec![fresh], Default::default());
+        };
+    });
+    run.translate().await;
+    let cards = window.with(|s| s.cards.clone());
+    assert!(
+        !cards.iter().any(|card| matches!(card, Card::Done { .. })),
+        "{cards:?}"
+    );
+    assert!(
+        matches!(cards.last(), Some(Card::Offered { .. })),
+        "{cards:?}"
+    );
+}
+
+/// The message can also be deleted elsewhere meanwhile.
+#[tokio::test]
+async fn a_translation_of_a_message_that_is_gone_leaves_no_card() {
+    let (window, release) = folded_held(body("Hello"), portuguese());
+    let _ = release.send(());
+    let run = window.run();
+    run.open(row(THREAD)).await;
+    window.with(|screen| {
+        screen.moves_on = Some(Step::Translate);
+        screen.moving = |open| {
+            open.replace_messages(vec![meta("m0", false)]);
+        };
+    });
+    run.translate().await;
+    let cards = window.with(|s| s.cards.clone());
+    assert!(cards.contains(&Card::Working), "{cards:?}");
+    assert_eq!(cards.last(), Some(&Card::Hidden));
 }
 
 #[tokio::test]

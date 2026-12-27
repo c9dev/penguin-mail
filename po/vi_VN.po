@@ -12669,11 +12669,11 @@ msgstr ""
 "Xác nhận đã đọc có thể đã được gửi nên Penguin Mail sẽ không gửi lại: "
 "{reason}"
 
-#: client/src/open_thread/run/translation.rs:160
+#: client/src/open_thread/run/translation.rs:193
 msgid "The model sent nothing back to put in the message."
 msgstr "Mô hình không trả về nội dung để đưa vào thư."
 
-#: client/src/open_thread/run/translation.rs:164
+#: client/src/open_thread/run/translation.rs:197
 msgid "The model could not translate this: {reason}"
 msgstr "Mô hình không thể dịch nội dung này: {reason}"
 

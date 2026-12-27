@@ -88,7 +88,7 @@ impl View {
     pub(crate) fn translated(&self, message_id: String, translation: Translation) {
         let (from, cut) = (translation.from, translation.cut);
         let kept = self.change(|open| open.take_translation(message_id, translation));
-        if kept.is_none() {
+        if kept != Some(true) {
             return;
         }
         self.translation_card(&Card::Done {

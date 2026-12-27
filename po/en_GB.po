@@ -11756,11 +11756,11 @@ msgstr "The receipt was not sent, and you can try again: {reason}"
 msgid "The receipt may have gone out, so Penguin Mail will not send it again: {reason}"
 msgstr "The receipt may have gone out, so Penguin Mail will not send it again: {reason}"
 
-#: client/src/open_thread/run/translation.rs:160
+#: client/src/open_thread/run/translation.rs:193
 msgid "The model sent nothing back to put in the message."
 msgstr "The model sent nothing back to put in the message."
 
-#: client/src/open_thread/run/translation.rs:164
+#: client/src/open_thread/run/translation.rs:197
 msgid "The model could not translate this: {reason}"
 msgstr "The model could not translate this: {reason}"
 

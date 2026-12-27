@@ -29,6 +29,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use crate::loose::loose_id;
+use futures::channel::oneshot;
 use mailrs_domain::invitation::{Invitation, Method};
 use mailrs_domain::{
     AccountId, EpochMillis, FlagColor, MessageBody, MessageMeta, Target, ThreadSummary,
@@ -56,7 +57,7 @@ mod tests;
 mod translation;
 
 pub use receipt::ReceiptCard;
-pub use translation::Card;
+pub use translation::{Card, Offer};
 
 /// What the store holds for a thread: its messages, oldest first, and the
 /// bodies already fetched, by message id.
@@ -370,10 +371,13 @@ pub trait Effects {
 pub enum Event {
     /// The stored copy went on screen.
     Shown,
+    /// The bodies of the messages on show arrived, and the rest of the
+    /// thread may still be on its way.
+    OpenArrived,
     /// Gmail's bodies arrived.
     BodiesArrived,
-    /// Gmail's copy of the thread arrived, and the store already held a
-    /// body for every message in it.
+    /// Gmail's copy of the thread arrived, and brought no body beyond
+    /// those already read.
     NothingMissing,
     /// The engine opened an encrypted message, whose body replaced the
     /// ciphertext.
@@ -415,8 +419,9 @@ impl Stale {
     pub fn after(event: Event) -> Stale {
         match event {
             // The store keeps bodies and no pictures, so a thread read
-            // before asks for them as it goes on screen.
-            Event::Shown => Stale {
+            // before asks for them as it goes on screen. Bodies that just
+            // came are cleaned already.
+            Event::Shown | Event::OpenArrived => Stale {
                 translation: true,
                 protection: true,
                 invitation: true,
@@ -436,9 +441,12 @@ impl Stale {
                 receipt: true,
                 bookings: true,
             },
-            // The stored copy brought the bodies, and what they carry was
-            // brought up to date when it went on screen.
+            // What the bodies carry was brought up to date when they went
+            // on screen. The server's answer can still take away a message
+            // whose card is up.
             Event::NothingMissing => Stale {
+                translation: true,
+                invitation: true,
                 thumbnails: true,
                 unread: true,
                 ..Stale::default()
@@ -483,6 +491,14 @@ pub struct ThreadRun {
 }
 
 type Want<'a> = Wanted<'a, dyn Effects>;
+
+/// How far [`ThreadRun::complete`] has got.
+struct Progress {
+    /// The messages marked read so far.
+    marked: HashSet<String>,
+    /// Says once that the messages on show have their bodies.
+    open_arrived: Option<oneshot::Sender<()>>,
+}
 
 impl ThreadRun {
     pub fn new(desk: Rc<dyn Desk>, effects: Rc<dyn Effects>) -> ThreadRun {
@@ -784,7 +800,23 @@ impl ThreadRun {
     /// page as soon as they come. A message the answer adds has its body
     /// asked for afterwards. An immediate read mark can go out while the
     /// server is still answering if an unread body is already on screen.
-    async fn complete(&self, wanted: &Want<'_>, mut marked: HashSet<String>) {
+    ///
+    /// What the messages on show carry does not wait for the folded ones
+    /// or for the server's answer about the thread.
+    async fn complete(&self, wanted: &Want<'_>, marked: HashSet<String>) {
+        let (open_arrived, arrived) = oneshot::channel();
+        let progress = Progress {
+            marked,
+            open_arrived: Some(open_arrived),
+        };
+        futures::join!(self.complete_thread(wanted, progress), async {
+            if arrived.await.is_ok() {
+                self.follow(wanted, Event::OpenArrived).await;
+            }
+        });
+    }
+
+    async fn complete_thread(&self, wanted: &Want<'_>, mut progress: Progress) {
         let target = wanted.target().clone();
         let (account_id, thread_id) = (target.account_id, target.thread_id.clone());
         let known = wanted
@@ -793,7 +825,7 @@ impl ThreadRun {
             .unwrap_or_default();
         let (fresh, early) =
             futures::join!(self.whole_thread(wanted, account_id, thread_id), async {
-                self.fetch_bodies(wanted, account_id, known, &mut marked)
+                self.fetch_bodies(wanted, account_id, known, &mut progress)
                     .await
             },);
         let (Some(fresh), Some(early)) = (fresh, early) else {
@@ -803,7 +835,7 @@ impl ThreadRun {
             return;
         };
         let Some(late) = self
-            .fetch_bodies(wanted, account_id, missing, &mut marked)
+            .fetch_bodies(wanted, account_id, missing, &mut progress)
             .await
         else {
             return;
@@ -811,7 +843,7 @@ impl ThreadRun {
         // A thread read before has every body in the store. Asking Gmail
         // for none of them and drawing the page again would cost a whole
         // reload and put the reader back at the top.
-        self.mark_read_on_display(wanted, &mut marked);
+        self.mark_read_on_display(wanted, &mut progress.marked);
         let event = match early || late {
             true => Event::BodiesArrived,
             false => Event::NothingMissing,
@@ -841,14 +873,14 @@ impl ThreadRun {
 
     /// Fetches the bodies of `message_ids`, the open messages first, so a
     /// long thread does not keep the reader waiting for the folded ones.
-    /// Answers whether any were asked for; `None` once the reader has left
-    /// the thread.
+    /// Answers whether any came that [`Event::OpenArrived`] did not cover;
+    /// `None` once the reader has left the thread.
     async fn fetch_bodies(
         &self,
         wanted: &Want<'_>,
         account_id: AccountId,
         message_ids: Vec<String>,
-        marked: &mut HashSet<String>,
+        progress: &mut Progress,
     ) -> Option<bool> {
         // Nothing is open yet when the store lacks the thread.
         if message_ids.is_empty() {
@@ -863,17 +895,21 @@ impl ThreadRun {
                 })
             })
             .flatten()?;
-        let first = self.fetch_together(wanted, account_id, open).await?;
-        if first {
+        let mut uncovered = self.fetch_together(wanted, account_id, open).await?;
+        if uncovered {
             // The reader may leave before the folded ones come.
-            self.mark_read_on_display(wanted, marked);
+            self.mark_read_on_display(wanted, &mut progress.marked);
+            if let Some(open_arrived) = progress.open_arrived.take() {
+                uncovered = open_arrived.send(()).is_err();
+            }
         }
         let rest = self.fetch_together(wanted, account_id, folded).await?;
-        Some(first || rest)
+        Some(uncovered || rest)
     }
 
     /// Fetches the bodies of `message_ids`, cleans their HTML and puts
-    /// them on the page at once. Answers as [`Self::fetch_bodies`] does.
+    /// them on the page at once. Answers whether any were asked for; `None`
+    /// once the reader has left the thread.
     async fn fetch_together(
         &self,
         wanted: &Want<'_>,
@@ -913,8 +949,7 @@ impl ThreadRun {
             self.clean(wanted).await;
         }
         if stale.translation {
-            let card = self.translation_offer();
-            wanted.on_screen(|effects| effects.translation_card(card));
+            self.offer_translation(wanted);
         }
         if stale.protection {
             wanted.on_screen(|effects| effects.start_engines());
@@ -1065,7 +1100,9 @@ impl ThreadRun {
             if !self.desk.viewed() {
                 return;
             }
-            let unseen = self.thread(|thread| thread.unseen.take()).unwrap_or_default();
+            let unseen = self
+                .thread(|thread| thread.unseen.take())
+                .unwrap_or_default();
             for target in unseen {
                 effects.mark_read(target);
             }
@@ -1075,8 +1112,14 @@ impl ThreadRun {
     /// Fetches the pictures the bodies name by `cid:`. Their text is on
     /// screen already, and the page waits for these in place.
     async fn images(&self, wanted: &Want<'_>) {
-        let Some(Some(bodies)) = wanted.on_screen(|_| self.thread(OpenThread::wanting_images))
-        else {
+        let Some(Some(bodies)) = wanted.on_screen(|_| {
+            self.thread(|thread| {
+                let mut asked = thread.inline_asked.borrow_mut();
+                let mut bodies = thread.wanting_images();
+                bodies.retain(|(id, _)| asked.insert(id.clone()));
+                bodies
+            })
+        }) else {
             return;
         };
         if bodies.is_empty() {
@@ -1123,11 +1166,18 @@ impl ThreadRun {
     }
 
     /// Reads the invitation in the thread and puts it on the card, or
-    /// takes the card down when the thread carries none.
+    /// takes the card down when the thread carries none. One read before
+    /// keeps its card as it is.
     async fn invitation(&self, wanted: &Want<'_>) {
         let Some(found) = wanted.on_screen(|_| self.invitation_on_screen()) else {
             return;
         };
+        let known = self.thread(|open| {
+            open.invitation_read.replace(Some(found.clone())) == Some(found.clone())
+        });
+        if known == Some(true) {
+            return;
+        }
         let Some((message_id, ics)) = found else {
             wanted.on_screen(|effects| effects.show_invitation(None));
             return;
@@ -1166,6 +1216,7 @@ impl ThreadRun {
             }),
             Err(err) => {
                 tracing::info!(error = %err, "could not read the invitation");
+                self.thread(|open| open.invitation_read.take());
                 None
             }
         };

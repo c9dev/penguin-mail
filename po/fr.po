@@ -13088,11 +13088,11 @@ msgstr ""
 "L’accusé de lecture est peut-être parti, donc Penguin Mail ne le renverra "
 "pas : {reason}"
 
-#: client/src/open_thread/run/translation.rs:160
+#: client/src/open_thread/run/translation.rs:193
 msgid "The model sent nothing back to put in the message."
 msgstr "Le modèle n’a rien renvoyé à mettre dans le message."
 
-#: client/src/open_thread/run/translation.rs:164
+#: client/src/open_thread/run/translation.rs:197
 msgid "The model could not translate this: {reason}"
 msgstr "Le modèle n’a pas pu traduire ceci : {reason}"
 

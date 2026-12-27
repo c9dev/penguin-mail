@@ -13120,13 +13120,13 @@ msgstr ""
 "Die Lesebestätigung wurde vielleicht schon gesendet, daher sendet Penguin "
 "Mail sie nicht noch einmal: {reason}"
 
-#: client/src/open_thread/run/translation.rs:160
+#: client/src/open_thread/run/translation.rs:193
 msgid "The model sent nothing back to put in the message."
 msgstr ""
 "Das Modell hat nichts zurückgegeben, was in die Nachricht eingefügt werden "
 "könnte."
 
-#: client/src/open_thread/run/translation.rs:164
+#: client/src/open_thread/run/translation.rs:197
 msgid "The model could not translate this: {reason}"
 msgstr "Das Modell konnte dies nicht übersetzen: {reason}"
 

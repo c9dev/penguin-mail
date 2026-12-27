@@ -3,8 +3,8 @@
 
 use mailrs_domain::Protection;
 
-use super::Installed;
-use super::fake::{ELSEWHERE, FakeWindow, Step, body, opened, signed, thread, with_bodies};
+use super::fake::{ELSEWHERE, FakeWindow, Step, body, meta, opened, signed, thread, with_bodies};
+use super::{Engines, Installed};
 use crate::protection::Read;
 
 #[tokio::test]
@@ -227,6 +227,46 @@ async fn a_run_that_starts_mid_pinentry_puts_up_no_second_one() {
         ]
     );
     assert_eq!(window.0.borrow().answers.len(), 1);
+}
+
+/// A folded message can arrive while the person types the passphrase for
+/// the open one, and its own call waits its turn.
+#[tokio::test]
+async fn a_message_that_arrives_mid_pinentry_waits_for_it() {
+    let window = FakeWindow::showing(thread(Some(Protection::Encrypted)));
+    let (release, held) = futures::channel::oneshot::channel();
+    window.with(|screen| screen.holds = Some(held));
+    let (first, second) = (window.engines(), window.engines());
+    tokio::join!(first.run(), second_message(&window, second), async {
+        for _ in 0..20 {
+            tokio::task::yield_now().await;
+        }
+        let _ = release.send(());
+    });
+    assert_eq!(
+        window.steps(),
+        [
+            Step::Claim,
+            Step::Fetch,
+            Step::Ask,
+            Step::Claim,
+            Step::Answered,
+            Step::Fetch,
+            Step::Ask,
+            Step::Answered
+        ]
+    );
+}
+
+/// Puts an older encrypted message in the thread and runs `engines`.
+async fn second_message(window: &FakeWindow, engines: Engines) {
+    window.with(|screen| {
+        let open = screen.open.as_mut().unwrap();
+        open.messages.insert(0, meta("m0"));
+        let sealed = std::sync::Arc::new(body(Some(Protection::Encrypted)));
+        open.bodies.insert("m0".to_string(), Ok(sealed));
+    });
+    engines.run().await;
 }
 
 #[tokio::test]

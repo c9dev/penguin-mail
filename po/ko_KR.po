@@ -12637,11 +12637,11 @@ msgid ""
 "{reason}"
 msgstr "수신 확인이 이미 발송되었을 수 있어 다시 보내지 않습니다: {reason}"
 
-#: client/src/open_thread/run/translation.rs:160
+#: client/src/open_thread/run/translation.rs:193
 msgid "The model sent nothing back to put in the message."
 msgstr "모델이 메시지에 넣을 내용을 보내지 않았습니다."
 
-#: client/src/open_thread/run/translation.rs:164
+#: client/src/open_thread/run/translation.rs:197
 msgid "The model could not translate this: {reason}"
 msgstr "모델이 번역할 수 없습니다: {reason}"
 

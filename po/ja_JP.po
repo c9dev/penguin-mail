@@ -12714,11 +12714,11 @@ msgid ""
 "{reason}"
 msgstr "すでに開封通知を送信した可能性があるため、再送しません: {reason}"
 
-#: client/src/open_thread/run/translation.rs:160
+#: client/src/open_thread/run/translation.rs:193
 msgid "The model sent nothing back to put in the message."
 msgstr "モデルからメッセージに挿入する内容が返されませんでした。"
 
-#: client/src/open_thread/run/translation.rs:164
+#: client/src/open_thread/run/translation.rs:197
 msgid "The model could not translate this: {reason}"
 msgstr "モデルで翻訳できませんでした: {reason}"
 

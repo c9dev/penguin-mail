@@ -13085,11 +13085,11 @@ msgstr ""
 "Уведомление могло уйти, поэтому Penguin Mail не будет отправлять его "
 "повторно: {reason}"
 
-#: client/src/open_thread/run/translation.rs:160
+#: client/src/open_thread/run/translation.rs:193
 msgid "The model sent nothing back to put in the message."
 msgstr "Модель не вернула ничего, что можно вставить в сообщение."
 
-#: client/src/open_thread/run/translation.rs:164
+#: client/src/open_thread/run/translation.rs:197
 msgid "The model could not translate this: {reason}"
 msgstr "Модели не удалось это перевести: {reason}"
 
