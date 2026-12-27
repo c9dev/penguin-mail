@@ -62,6 +62,7 @@ pub mod page_crash;
 pub mod permission;
 pub mod pgp;
 pub mod photos;
+pub mod picture_size;
 pub mod preferences;
 pub mod press;
 pub mod protection;

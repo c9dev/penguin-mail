@@ -12982,7 +12982,7 @@ msgstr "此郵件過大，無法開啟。"
 msgid "gpg failed: {reason}"
 msgstr "gpg 失敗：{reason}"
 
-#: client/src/photos.rs:113
+#: client/src/photos.rs:116
 msgid "Choose an image smaller than 16 MB with no more than 32 million pixels."
 msgstr "請選擇小於 16 MB 且不超過 3200 萬像素的圖片。"
 

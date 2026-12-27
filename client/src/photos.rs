@@ -77,6 +77,9 @@ pub fn read(path: &Path) -> Option<Photo> {
         return None;
     }
     let bytes = std::fs::read(path).ok()?;
+    if !crate::picture_size::small_enough(&bytes) {
+        return None;
+    }
     Some(Photo {
         mime: mime_of(&bytes)?,
         bytes,
@@ -183,6 +186,18 @@ mod tests {
     }
 
     #[test]
+    fn a_photo_file_that_says_it_is_huge_is_not_read() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("a.png");
+        let mut png = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\x01\0\0\0\x01\0".to_vec();
+        std::fs::write(&path, &png).unwrap();
+        assert_eq!(read(&path).unwrap().mime, "image/png");
+        png[16..20].copy_from_slice(&u32::MAX.to_be_bytes());
+        std::fs::write(&path, &png).unwrap();
+        assert!(read(&path).is_none());
+    }
+
+    #[test]
     fn only_contacts_whose_file_exists_are_kept_in_lower_case() {
         let dir = tempfile::tempdir().unwrap();
         std::fs::write(dir.path().join("a.png"), b"x").unwrap();
@@ -201,12 +216,13 @@ mod tests {
     fn a_photo_file_reads_with_its_kind() {
         let dir = tempfile::tempdir().unwrap();
         let png = dir.path().join("a.png");
-        std::fs::write(&png, [0x89, b'P', b'N', b'G', 1, 2, 3]).unwrap();
+        let header = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x08\0\0\0\x08";
+        std::fs::write(&png, header).unwrap();
         let photo = read(&png).unwrap();
         assert_eq!(photo.mime, "image/png");
-        assert_eq!(photo.bytes.len(), 7);
+        assert_eq!(photo.bytes, header);
         let jpeg = dir.path().join("b.jpg");
-        std::fs::write(&jpeg, [0xff, 0xd8, 0xff, 0xe0]).unwrap();
+        std::fs::write(&jpeg, b"\xff\xd8\xff\xc0\0\x11\x08\0\x08\0\x08").unwrap();
         assert_eq!(read(&jpeg).unwrap().mime, "image/jpeg");
     }
 

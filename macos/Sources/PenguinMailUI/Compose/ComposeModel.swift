@@ -301,7 +301,7 @@ public final class ComposeModel {
             fields.sending = { [weak self] in self?.account }
         }
         for file in draft.attachments {
-            if let id = file.contentId, let image = NSImage(data: file.data) {
+            if let id = file.contentId, let image = NSImage(sent: file.data) {
                 body.images["cid:\(id)"] = image
             }
         }
@@ -1311,7 +1311,7 @@ public final class ComposeModel {
     @discardableResult
     private func put(picture data: Data, named name: String) -> Bool {
         guard takesEdits, let made = mail.inlinePicture(filename: name, data: data),
-            let image = NSImage(data: data)
+            let image = NSImage(sent: data)
         else { return false }
         let source = "cid:\(made.cid)"
         attachments.append(
@@ -1343,7 +1343,7 @@ public final class ComposeModel {
                 } else {
                     data = try? await self.mail.webPicture(src: source, inQuote: false)
                 }
-                guard !self.stopped, self.format == .rich, let data, let image = NSImage(data: data)
+                guard !self.stopped, self.format == .rich, let data, let image = NSImage(sent: data)
                 else { return }
                 self.body.images[source] = image
                 self.body.showPictures()

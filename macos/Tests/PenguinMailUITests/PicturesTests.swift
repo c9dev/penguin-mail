@@ -55,6 +55,22 @@ struct PicturesTests {
         return (mail, model)
     }
 
+    @Test func aPictureThatSaysItIsHugeIsNotOpened() throws {
+        func svg(_ side: Int) -> Data {
+            Data(
+                "<svg xmlns='http://www.w3.org/2000/svg' width='\(side)' height='\(side)'><rect width='9' height='9'/></svg>"
+                    .utf8)
+        }
+        #expect(NSImage(sent: svg(64)) != nil)
+        #expect(NSImage(sent: svg(30_000)) == nil)
+        #expect(try #require(NSImage(data: svg(30_000))).pngData == nil)
+        var small = png()
+        #expect(NSImage(sent: small) != nil)
+        // The width in the PNG's own header.
+        small.replaceSubrange(16..<20, with: [0x7f, 0xff, 0xff, 0xff])
+        #expect(NSImage(sent: small) == nil)
+    }
+
     @Test func aPickedPictureGoesIntoTheBodyAndTheAttachments() async throws {
         let (mail, model) = try await opened(html: "")
         defer { model.stop(); mail.close() }

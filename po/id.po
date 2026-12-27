@@ -13529,7 +13529,7 @@ msgstr "Pesan ini terlalu besar untuk dibuka."
 msgid "gpg failed: {reason}"
 msgstr "gpg gagal: {reason}"
 
-#: client/src/photos.rs:113
+#: client/src/photos.rs:116
 msgid "Choose an image smaller than 16 MB with no more than 32 million pixels."
 msgstr "Pilih gambar di bawah 16 MB dengan paling banyak 32 juta piksel."
 

@@ -13499,7 +13499,7 @@ msgstr "Bu ileti açılamayacak kadar büyük."
 msgid "gpg failed: {reason}"
 msgstr "gpg başarısız oldu: {reason}"
 
-#: client/src/photos.rs:113
+#: client/src/photos.rs:116
 msgid "Choose an image smaller than 16 MB with no more than 32 million pixels."
 msgstr "16 MB'tan küçük ve en fazla 32 milyon pikselli bir görüntü seçin."
 

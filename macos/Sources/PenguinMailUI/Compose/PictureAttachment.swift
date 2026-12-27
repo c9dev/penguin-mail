@@ -1,4 +1,5 @@
 import AppKit
+import PenguinMailFFI
 
 /// A picture in the body: an image drawn in the line, which is called by
 /// its alt text to VoiceOver and to Rust.
@@ -34,9 +35,26 @@ enum PictureAttachment {
 }
 
 extension NSImage {
-    /// The picture as PNG data.
+    /// A picture someone sent, or nil when it is none or too large to draw.
+    convenience init?(sent data: Data) {
+        guard pictureSmallEnough(bytes: data) else { return nil }
+        self.init(data: data)
+        guard fitsInMemory else { return nil }
+    }
+
+    /// Whether it can be drawn at its own size, up to the 8192 by
+    /// 8192 pixels Rust allows. An SVG says its size only once it is open.
+    private var fitsInMemory: Bool {
+        representations.allSatisfy { rep in
+            let wide = rep.pixelsWide > 0 ? Double(rep.pixelsWide) : rep.size.width
+            let high = rep.pixelsHigh > 0 ? Double(rep.pixelsHigh) : rep.size.height
+            return wide * high <= 8192 * 8192
+        }
+    }
+
+    /// The picture as PNG data, or nil when it is too large to draw.
     var pngData: Data? {
-        guard let tiff = tiffRepresentation, let bitmap = NSBitmapImageRep(data: tiff) else { return nil }
+        guard fitsInMemory, let tiff = tiffRepresentation, let bitmap = NSBitmapImageRep(data: tiff) else { return nil }
         return bitmap.representation(using: .png, properties: [:])
     }
 }

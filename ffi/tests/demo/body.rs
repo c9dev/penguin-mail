@@ -230,11 +230,14 @@ fn a_picture_from_a_file_is_described_by_its_name() {
     );
 }
 
+/// The header of a PNG 8 pixels a side.
+const SMALL_PNG: &[u8] = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x08\0\0\0\x08";
+
 #[test]
 fn a_quoted_picture_is_never_fetched() {
     let _demo = demo_lock();
     let mut running = Running::open(BOTH[0]);
-    let url = serve_once("image/png", b"\x89PNG\r\n\x1a\nrest".to_vec(), None);
+    let url = serve_once("image/png", SMALL_PNG.to_vec(), None);
     let mail = Arc::clone(&running.mail);
     let asked = running
         .wait(30, mail.web_picture(url.clone(), true))
@@ -250,7 +253,7 @@ fn a_quoted_picture_is_never_fetched() {
 fn a_picture_on_the_writers_own_network_is_never_asked_for() {
     let _demo = demo_lock();
     let mut running = Running::open(BOTH[0]);
-    let url = serve_once("image/png", b"\x89PNG\r\n\x1a\nrest".to_vec(), None);
+    let url = serve_once("image/png", SMALL_PNG.to_vec(), None);
     // A mail link can put any address in a body, so the composer asks no
     // machine of the writer's own for it.
     mailrs_client::compose::web_picture::ALLOW_PRIVATE

@@ -3,6 +3,7 @@
 //! windows keep the words; these say what they become.
 
 use mailrs_client::compose::{self, pictures, web_picture};
+use mailrs_client::picture_size::small_enough;
 use mailrs_client::richtext::{
     Align, Block, BlockKind, Font, RichBody, SIZES, Span, Style, TableRow, choices, hex_color,
     parse_color,
@@ -500,7 +501,8 @@ impl PenguinMail {
                     })
                     .await
                     .ok()
-                    .flatten())
+                    .flatten()
+                    .filter(|bytes| small_enough(bytes)))
             })
         })
         .await?

@@ -138,7 +138,7 @@ pub use compose::{
     AttachmentFile, BodyLinkData, DraftData, EditedDraft, FromRowData, Identity, LaterChoice,
     LockedData, QuitOutcome, RedirectData, ReplyKindData, SavedDraftData, SendAnswer,
     SendListener, SendOutcome, SendQuestion, SendQuestionKind, SendWhenData, WritingFormat,
-    file_size, files_line, new_body_link, quit_patience_seconds, redirect_line, scheduled_line,
+    file_size, files_line, new_body_link, picture_small_enough, quit_patience_seconds, redirect_line, scheduled_line,
 };
 pub use compose::{
     WritingItem, WritingMenu, WritingReview, WritingStop, writing_apply_problem,

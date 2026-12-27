@@ -13753,7 +13753,7 @@ msgstr "Acest mesaj este prea mare pentru a fi deschis."
 msgid "gpg failed: {reason}"
 msgstr "gpg a eșuat: {reason}"
 
-#: client/src/photos.rs:113
+#: client/src/photos.rs:116
 msgid "Choose an image smaller than 16 MB with no more than 32 million pixels."
 msgstr ""
 "Alege o imagine mai mică de 16 MB, cu cel mult 32 de milioane de pixeli."
