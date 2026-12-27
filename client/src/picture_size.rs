@@ -1,6 +1,9 @@
 //! How large a picture says it is, read from its first bytes, so that no
 //! app hands its decoder a small file that takes gigabytes to draw.
 
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD_NO_PAD;
+
 /// The most pixels a picture may have and still be decoded: 256 MB of
 /// memory, or twice that with 16 bits a color. Photos from 48 and 50 megapixel phones pass.
 const MOST_PIXELS: u64 = 8192 * 8192;
@@ -126,20 +129,113 @@ fn webp_size(bytes: &[u8]) -> Option<(u32, u32)> {
 
 /// Whether `bytes` are safe to hand to a decoder, which has no memory limit
 /// of its own: even one in a sandbox hands the pixels back to this process.
-/// A picture whose size cannot be read is refused. An SVG passes, since
-/// each app learns its size when it draws it.
+/// A picture whose size cannot be read is refused. For an SVG that is the
+/// size of the pictures inside it, since each app learns the SVG's own when
+/// it draws it.
 pub fn small_enough(bytes: &[u8]) -> bool {
-    match declared_size(bytes) {
-        Some((width, height)) => fits(width, height),
-        // A letter, `!` or `?` follows, or it may be a TGA of any size.
-        None => matches!(
-            bytes
-                .strip_prefix(b"\xef\xbb\xbf")
-                .unwrap_or(bytes)
-                .trim_ascii_start(),
-            [b'<', b'a'..=b'z' | b'A'..=b'Z' | b'!' | b'?', ..]
-        ),
+    pixels(bytes, 0).is_some_and(|pixels| pixels <= MOST_PIXELS)
+}
+
+/// How many pixels a decoder makes room for, as far as `bytes` say, or
+/// `None` where they do not. `depth` counts the SVGs around this one.
+fn pixels(bytes: &[u8], depth: u8) -> Option<u64> {
+    if let Some((width, height)) = declared_size(bytes) {
+        return Some(u64::from(width) * u64::from(height));
     }
+    let text = bytes
+        .strip_prefix(b"\xef\xbb\xbf")
+        .unwrap_or(bytes)
+        .trim_ascii_start();
+    // A letter, `!` or `?` follows, or it may be a TGA of any size.
+    let svg = matches!(
+        text,
+        [b'<', b'a'..=b'z' | b'A'..=b'Z' | b'!' | b'?', ..]
+    );
+    if !svg || depth > 2 {
+        return None;
+    }
+    embedded_pixels(&String::from_utf8_lossy(text), depth)
+}
+
+/// The pixels of all the pictures an SVG holds in its own text. Its header
+/// says nothing of them, and drawing it decodes each at its full size.
+/// `None` when one of them, or the SVG, cannot be read.
+fn embedded_pixels(svg: &str, depth: u8) -> Option<u64> {
+    if !reads_as_ascii(svg) {
+        return None;
+    }
+    // An entity can hold the picture, so the DTD is read as well.
+    let options = roxmltree::ParsingOptions {
+        allow_dtd: true,
+        ..Default::default()
+    };
+    let document = roxmltree::Document::parse_with_options(svg, options).ok()?;
+    document
+        .descendants()
+        .flat_map(|node| node.attributes())
+        .filter(|attribute| attribute.name() == "href")
+        .filter_map(|attribute| data_of(attribute.value()))
+        .try_fold(0_u64, |sum, data| {
+            sum.checked_add(pixels(&data?, depth + 1)?)
+        })
+}
+
+/// Whether an XML declaration names an encoding that leaves ASCII as it is,
+/// or none. In another, such as UTF-7, `data:` can be spelled in a way that
+/// only the decoder reads.
+fn reads_as_ascii(xml: &str) -> bool {
+    let declaration = xml
+        .strip_prefix("<?xml")
+        .and_then(|rest| rest.split("?>").next())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    let Some((_, encoding)) = declaration.split_once("encoding") else {
+        return true;
+    };
+    let encoding =
+        encoding.trim_start_matches(|c: char| c.is_ascii_whitespace() || "='\"".contains(c));
+    ["utf-8", "utf8", "us-ascii", "iso-8859-", "windows-125"]
+        .iter()
+        .any(|known| encoding.starts_with(known))
+}
+
+/// What a `data:` address holds: `None` for another address, `Some(None)`
+/// for data that cannot be read. The type it gives is left out, since a
+/// decoder goes by the bytes.
+fn data_of(address: &str) -> Option<Option<Vec<u8>>> {
+    let address = address.trim();
+    let scheme = address.get(..5)?;
+    if !scheme.eq_ignore_ascii_case("data:") {
+        return None;
+    }
+    let Some((kind, data)) = address[5..].split_once(',') else {
+        return Some(None);
+    };
+    let mut data = percent_decoded(data);
+    if !kind.trim_end().to_ascii_lowercase().ends_with("base64") {
+        return Some(Some(data));
+    }
+    data.retain(|byte| !byte.is_ascii_whitespace() && *byte != b'=');
+    Some(STANDARD_NO_PAD.decode(data).ok())
+}
+
+fn percent_decoded(text: &str) -> Vec<u8> {
+    let digit = |byte: Option<&u8>| char::from(*byte?).to_digit(16);
+    let bytes = text.as_bytes();
+    let (mut out, mut at) = (Vec::with_capacity(bytes.len()), 0);
+    while let Some(&byte) = bytes.get(at) {
+        match (byte, digit(bytes.get(at + 1)), digit(bytes.get(at + 2))) {
+            (b'%', Some(high), Some(low)) => {
+                out.push((high * 16 + low) as u8);
+                at += 3;
+            }
+            _ => {
+                out.push(byte);
+                at += 1;
+            }
+        }
+    }
+    out
 }
 
 /// Whether a picture of these sides is within [`MOST_PIXELS`].
@@ -220,6 +316,8 @@ fn tiff_size(bytes: &[u8], big: bool) -> Option<(u32, u32)> {
 
 #[cfg(test)]
 mod tests {
+    use base64::engine::general_purpose::STANDARD;
+
     use super::*;
 
     const PNG: &[u8] = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR";
@@ -344,8 +442,67 @@ mod tests {
         // A size nobody can read is refused, but for an SVG's.
         assert!(!small_enough(PNG));
         assert!(!small_enough(b"\0\0\x01\0\x01\0"));
-        assert!(small_enough(b"\xef\xbb\xbf\n<svg"));
+        assert!(small_enough(b"\xef\xbb\xbf\n<svg/>"));
         // A TGA whose first byte is the same.
         assert!(!small_enough(b"<\0\x0a\0\0\0\0\0"));
+    }
+
+    #[test]
+    fn the_pictures_inside_an_svg_count() {
+        let png = |side: u32| [PNG, &side.to_be_bytes(), &side.to_be_bytes()].concat();
+        let data = |bytes: &[u8]| format!("data:image/png;base64,{}", STANDARD.encode(bytes));
+        let svg = |inside: &str| {
+            format!(
+                r#"<svg xmlns="http://www.w3.org/2000/svg" xmlns:x="http://www.w3.org/1999/xlink">{inside}</svg>"#
+            )
+        };
+        let image = |address: &str| svg(&format!(r#"<image href="{address}"/>"#));
+        let passes = |svg: String| small_enough(svg.as_bytes());
+        let (small, huge) = (data(&png(100)), data(&png(20_000)));
+
+        assert!(passes(svg("<rect/>")));
+        assert!(passes(image(&small)));
+        assert!(passes(image("#a")));
+        assert!(passes(image("https://example.org/a.png")));
+        assert!(!passes(image(&huge)));
+
+        // Each way macOS was seen to draw the picture all the same.
+        assert!(!passes(svg(&format!(r#"<image x:href="{huge}"/>"#))));
+        assert!(!passes(image(&huge.replace("image/png", "text/plain"))));
+        assert!(!passes(image(&huge.replace("image/png", ""))));
+        assert!(!passes(image(&huge.replace("base64,", "base64, \n"))));
+        let percent: String = png(20_000).iter().map(|b| format!("%{b:02X}")).collect();
+        assert!(!passes(image(&format!("data:image/png,{percent}"))));
+        assert!(!passes(image(&data(image(&huge).as_bytes()))), "an SVG in an SVG");
+        assert!(passes(image(&data(image(&small).as_bytes()))));
+        let entity = format!(r#"<!DOCTYPE svg [<!ENTITY a "{huge}">]>{}"#, image("&a;"));
+        assert!(!passes(entity));
+        assert!(!passes(format!(
+            r#"<?xml version="1.0" encoding="UTF-7"?>{}"#,
+            image("+AGQ-ata:image/png;base64,")
+        )));
+
+        // Twelve that would each pass.
+        let large = format!(r#"<image href="{}"/>"#, data(&png(8000)));
+        assert!(passes(svg(&large)));
+        assert!(!passes(svg(&large.repeat(12))));
+
+        // What cannot be read is refused, and what other programs write is not.
+        assert!(!passes(image("data:image/png;base64,!!")));
+        assert!(!passes(image("data:image/png")));
+        assert!(!passes("<svg><g>".into()));
+        let mut around = image(&small);
+        for _ in 0..4 {
+            around = image(&data(around.as_bytes()));
+        }
+        assert!(!passes(around), "too many SVGs in one another");
+        let latin = [
+            br#"<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg><title>caf"#
+                .as_slice(),
+            b"\xe9</title></svg>",
+        ];
+        assert!(small_enough(&latin.concat()));
     }
 }
