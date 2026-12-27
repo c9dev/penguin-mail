@@ -119,6 +119,31 @@ async fn until(window: &FakeWindow, step: Step) {
     }
 }
 
+/// A long conversation opens on its last message with the older ones
+/// folded, so the reader waits for the messages they can see and not for
+/// every one.
+#[tokio::test]
+async fn the_messages_on_show_come_before_the_folded_ones() {
+    let window = FakeWindow::new();
+    window.with(|screen| {
+        for id in ["m2", "m3"] {
+            let later = meta(id, false);
+            let body = screen.gmail["m1"].clone();
+            screen.gmail.insert(id.to_string(), body);
+            screen.messages.push(later.clone());
+            screen.stored.get_mut(THREAD).unwrap().messages.push(later);
+        }
+        screen.messages[0] = meta("m1", false);
+        screen.stored.get_mut(THREAD).unwrap().messages[0] = meta("m1", false);
+    });
+    window.run().open(row(THREAD)).await;
+    assert_eq!(
+        window.with(|s| s.asked.clone()),
+        [vec!["m3".to_string()], vec!["m1".into(), "m2".into()]]
+    );
+    assert_eq!(patches(&window)[..2], [vec!["m3"], vec!["m1", "m2"]]);
+}
+
 /// The bodies the store lacked are asked for while the server is still
 /// answering about the thread, and go on the page before it has. What
 /// follows the bodies waits for the whole thread, and comes once.

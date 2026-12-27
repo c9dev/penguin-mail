@@ -839,10 +839,37 @@ impl ThreadRun {
         Some(fresh.unwrap_or_default())
     }
 
-    /// Fetches the bodies of `message_ids`, cleans their HTML and puts
-    /// them on the page. Answers whether any were asked for; `None` once
-    /// the reader has left the thread.
+    /// Fetches the bodies of `message_ids`, the open messages first, so a
+    /// long thread does not keep the reader waiting for the folded ones.
+    /// Answers whether any were asked for; `None` once the reader has left
+    /// the thread.
     async fn fetch_bodies(
+        &self,
+        wanted: &Want<'_>,
+        account_id: AccountId,
+        message_ids: Vec<String>,
+    ) -> Option<bool> {
+        // Nothing is open yet when the store lacks the thread.
+        if message_ids.is_empty() {
+            return Some(false);
+        }
+        let (open, folded) = wanted
+            .on_screen(|_| {
+                self.thread(|thread| {
+                    message_ids
+                        .into_iter()
+                        .partition(|id| thread.expanded.contains(id))
+                })
+            })
+            .flatten()?;
+        let first = self.fetch_together(wanted, account_id, open).await?;
+        let rest = self.fetch_together(wanted, account_id, folded).await?;
+        Some(first || rest)
+    }
+
+    /// Fetches the bodies of `message_ids`, cleans their HTML and puts
+    /// them on the page at once. Answers as [`Self::fetch_bodies`] does.
+    async fn fetch_together(
         &self,
         wanted: &Want<'_>,
         account_id: AccountId,
