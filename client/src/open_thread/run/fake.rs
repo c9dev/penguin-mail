@@ -1149,9 +1149,12 @@ impl Effects for FakeWindow {
             cut: translation.cut,
             shown: true,
         };
-        self.change(Step::Translated, |open| {
+        let kept = self.change(Step::Translated, |open| {
             open.take_translation(message_id, translation)
         });
+        if !kept {
+            return;
+        }
         self.with(|screen| screen.cards.push(card));
         self.draw();
     }

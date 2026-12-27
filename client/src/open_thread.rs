@@ -748,14 +748,16 @@ impl OpenThread {
     }
 
     /// One message's translation, which the page shows in place of what
-    /// arrived.
-    pub fn take_translation(&mut self, message_id: String, translation: Translation) {
+    /// arrived. False when the message has another body now than the one
+    /// translated, and the translation is dropped.
+    pub fn take_translation(&mut self, message_id: String, translation: Translation) -> bool {
         let current = self.bodies.get(&message_id).is_some_and(
             |body| matches!(body, Ok(body) if Arc::ptr_eq(body, &translation.arrived)),
         );
         if current {
             self.translations.insert(message_id, translation);
         }
+        current
     }
 
     /// What the engine made of the protected message: the mark for the
@@ -783,6 +785,8 @@ impl OpenThread {
         // only part of it is what was signed.
         self.cleaned.remove(&message_id);
         self.translations.remove(&message_id);
+        // The card may still say the message is translated.
+        self.offered.take();
         self.bodies.insert(message_id.clone(), Ok(Arc::new(body)));
         let pictures = queued::pictures(self, &message_id, &read.files);
         self.replace_images(&message_id, pictures);

@@ -442,8 +442,11 @@ impl Stale {
                 bookings: true,
             },
             // What the bodies carry was brought up to date when they went
-            // on screen.
+            // on screen. The server's answer can still take away a message
+            // whose card is up.
             Event::NothingMissing => Stale {
+                translation: true,
+                invitation: true,
                 thumbnails: true,
                 unread: true,
                 ..Stale::default()
@@ -845,13 +848,7 @@ impl ThreadRun {
             true => Event::BodiesArrived,
             false => Event::NothingMissing,
         };
-        let mut stale = Stale::after(event);
-        // The server's answer can take away a message whose cards went up
-        // while it was on its way.
-        let covered = progress.open_arrived.is_none();
-        stale.translation |= covered;
-        stale.invitation |= covered;
-        self.bring_up_to_date(wanted, stale).await;
+        self.follow(wanted, event).await;
     }
 
     /// Asks the server for the whole thread and reads back the messages

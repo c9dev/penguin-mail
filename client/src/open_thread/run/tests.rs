@@ -308,6 +308,21 @@ async fn a_message_the_server_took_away_takes_its_card_along() {
     assert_eq!(cards.last(), Some(&Card::Hidden));
 }
 
+/// The same with every body in the store, so nothing is fetched.
+#[tokio::test]
+async fn a_refresh_without_the_translated_message_takes_its_card_down() {
+    let (window, release) = folded_held(body("Hello"), portuguese());
+    let _ = release.send(());
+    let run = window.run();
+    run.open(row(THREAD)).await;
+    let last = window.with(|s| s.cards.last().cloned());
+    assert!(matches!(last, Some(Card::Offered { .. })), "{last:?}");
+    window.with(|screen| screen.messages.retain(|meta| meta.id == "m0"));
+    run.refresh().await;
+    let last = window.with(|s| s.cards.last().cloned());
+    assert_eq!(last, Some(Card::Hidden));
+}
+
 /// A folded message can bring the invitation, after the open one was read
 /// and had none.
 #[tokio::test]
@@ -924,6 +939,42 @@ async fn a_decrypted_body_reads_the_invitation_and_the_language_again() {
     // The claim is made; asking the engine again would do nothing.
     assert!(!steps.contains(&Step::Engines));
     assert!(window.open(|open| open.card().is_some()).unwrap_or(false));
+}
+
+/// The body the signature covers replaces a translated one, and the
+/// translation goes with it.
+#[tokio::test]
+async fn a_checked_body_offers_its_translation_again() {
+    let window = FakeWindow::with_body(portuguese());
+    let run = window.run();
+    run.open(row(THREAD)).await;
+    run.translate().await;
+    let last = window.with(|s| s.cards.last().cloned());
+    assert!(matches!(last, Some(Card::Done { .. })), "{last:?}");
+    run.engine_answered(target(None), "m1".to_string(), opened(portuguese()))
+        .await;
+    let last = window.with(|s| s.cards.last().cloned());
+    assert!(matches!(last, Some(Card::Offered { .. })), "{last:?}");
+}
+
+/// The body can be replaced while the model works on the old one.
+#[tokio::test]
+async fn a_translation_of_a_replaced_body_is_never_called_done() {
+    let window = FakeWindow::with_body(portuguese());
+    let run = window.run();
+    run.open(row(THREAD)).await;
+    window.with(|screen| {
+        screen.moves_on = Some(Step::Translate);
+        screen.moving = |open| {
+            open.take_engine_answer("m1".to_string(), opened(portuguese()));
+        };
+    });
+    run.translate().await;
+    let cards = window.with(|s| s.cards.clone());
+    assert!(
+        !cards.iter().any(|card| matches!(card, Card::Done { .. })),
+        "{cards:?}"
+    );
 }
 
 #[tokio::test]
