@@ -208,3 +208,31 @@ async fn no_minute_spends_more_than_gmail_allows() {
         "{spent} units in a minute"
     );
 }
+
+#[tokio::test(start_paused = true)]
+async fn a_large_background_call_gets_its_turn_among_small_ones() {
+    let limiter = Arc::new(QuotaLimiter::gmail());
+    limiter.acquire(1500, Priority::Background).await;
+    // A backfill's fetches, ten at once and without end.
+    let backfill: Vec<_> = (0..10)
+        .map(|_| {
+            let limiter = Arc::clone(&limiter);
+            tokio::spawn(async move {
+                loop {
+                    limiter.acquire(20, Priority::Background).await;
+                }
+            })
+        })
+        .collect();
+    tokio::time::sleep(Duration::from_secs(10)).await;
+
+    let start = Instant::now();
+    let export = limiter.acquire(60, Priority::Background);
+    tokio::time::timeout(Duration::from_secs(30), export)
+        .await
+        .expect("the export never got its turn");
+
+    let waited = start.elapsed();
+    assert!(waited < Duration::from_secs(5), "waited {waited:?}");
+    backfill.iter().for_each(|task| task.abort());
+}

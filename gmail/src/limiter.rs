@@ -70,6 +70,9 @@ pub struct QuotaLimiter {
     bucket: std::sync::Mutex<Bucket>,
     /// Foreground calls inside `acquire` right now.
     waiting: AtomicUsize,
+    /// Held by the background call whose turn it is, so a small call never
+    /// keeps taking what a larger one waits for.
+    turn: tokio::sync::Mutex<()>,
 }
 
 #[derive(Debug)]
@@ -104,6 +107,7 @@ impl QuotaLimiter {
                 rate: units_per_second,
             }),
             waiting: AtomicUsize::new(0),
+            turn: tokio::sync::Mutex::new(()),
         }
     }
 
@@ -150,7 +154,8 @@ impl QuotaLimiter {
 
     /// Waits until `units` are available, then spends them. A foreground
     /// call takes what is there; a background call leaves the reserve
-    /// behind and stands aside while a foreground call is waiting.
+    /// behind and stands aside while a foreground call is waiting. Background
+    /// calls go in the order they asked.
     pub async fn acquire(&self, units: u32, priority: Priority) {
         let units = f64::from(units);
         assert!(
@@ -161,6 +166,10 @@ impl QuotaLimiter {
         let _waiting = match priority {
             Priority::Foreground => Some(self.waiting()),
             Priority::Background => None,
+        };
+        let _turn = match priority {
+            Priority::Foreground => None,
+            Priority::Background => Some(self.turn.lock().await),
         };
         // A background call may not dip into the reserve, unless the call
         // itself is larger than what the bucket holds beyond it.
