@@ -9,6 +9,8 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{Account, AccountId, Provider};
+#[cfg(all(not(windows), not(feature = "packaging-flatpak")))]
+use mailrs_gmail::keyring;
 use mailrs_gmail::{KeyringTokenStore, MemoryTokenStore, TokenStore};
 use mailrs_store::services::ServiceKind;
 
@@ -123,7 +125,7 @@ impl KeyringPasswords {
 
     #[cfg(all(not(windows), not(feature = "packaging-flatpak")))]
     fn entry(&self, user: &str) -> Result<keyring::Entry, PasswordError> {
-        keyring::Entry::new(&self.service, user).map_err(keyring_error)
+        keyring::entry(&self.service, user).map_err(keyring_error)
     }
 }
 

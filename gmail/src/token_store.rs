@@ -2,6 +2,8 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 
 use crate::GmailError;
+#[cfg(all(not(windows), not(feature = "packaging-flatpak")))]
+use crate::keyring;
 
 /// Where refresh tokens live, keyed by account email. Implementations may
 /// block, so async callers run them in `spawn_blocking`.
@@ -36,7 +38,7 @@ impl KeyringTokenStore {
 
     #[cfg(all(not(windows), not(feature = "packaging-flatpak")))]
     fn entry(&self, email: &str) -> Result<keyring::Entry, GmailError> {
-        keyring::Entry::new(&self.service, email).map_err(keyring_error)
+        keyring::entry(&self.service, email).map_err(keyring_error)
     }
 }
 
