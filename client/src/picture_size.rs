@@ -8,6 +8,21 @@ use base64::engine::general_purpose::STANDARD_NO_PAD;
 /// memory, or twice that with 16 bits a color. Photos from 48 and 50 megapixel phones pass.
 const MOST_PIXELS: u64 = 8192 * 8192;
 
+/// The most nodes an SVG may have and still be read for the pictures in
+/// it, about 40 MB of memory. A detailed map has some 100,000.
+const MOST_NODES: u32 = 500_000;
+
+/// The most attributes in one SVG, about 80 MB of memory.
+const MOST_ATTRIBUTES: usize = 1_000_000;
+
+/// The most attributes on one element. The parser compares each with all
+/// the others.
+const MOST_ON_ONE: usize = 250;
+
+/// The most namespaces an SVG may declare. The parser copies all of them
+/// for each element that declares one more.
+const MOST_NAMESPACES: usize = 1000;
+
 /// The width and height a PNG, JPEG, TIFF, GIF, BMP, WebP, HEIC or AVIF says it has,
 /// read from its header without decoding it. A small file can declare a
 /// picture of billions of pixels, which a decoder would try to allocate.
@@ -147,10 +162,7 @@ fn pixels(bytes: &[u8], depth: u8) -> Option<u64> {
         .unwrap_or(bytes)
         .trim_ascii_start();
     // A letter, `!` or `?` follows, or it may be a TGA of any size.
-    let svg = matches!(
-        text,
-        [b'<', b'a'..=b'z' | b'A'..=b'Z' | b'!' | b'?', ..]
-    );
+    let svg = matches!(text, [b'<', b'a'..=b'z' | b'A'..=b'Z' | b'!' | b'?', ..]);
     if !svg || depth > 2 {
         return None;
     }
@@ -166,18 +178,157 @@ fn embedded_pixels(svg: &str, depth: u8) -> Option<u64> {
     if !reads_as_ascii(svg) || svg.contains("<!ENTITY") || svg.contains("<!ATTLIST") {
         return None;
     }
+    if !quick_to_read(svg) {
+        return None;
+    }
     let options = roxmltree::ParsingOptions {
         allow_dtd: true,
+        nodes_limit: MOST_NODES,
         ..Default::default()
     };
     let document = roxmltree::Document::parse_with_options(svg, options).ok()?;
-    document
-        .descendants()
-        .flat_map(|node| node.attributes())
-        .filter_map(|attribute| data_of(attribute.value()))
-        .try_fold(0_u64, |sum, data| {
-            sum.checked_add(pixels(&data?, depth + 1)?)
-        })
+    let mut sum = 0_u64;
+    let mut add = |data: &[u8]| {
+        sum = sum.checked_add(drawn_pixels(data, depth + 1)?)?;
+        Some(())
+    };
+    for node in document.descendants() {
+        // A style sheet of its own can hold any styling, `&` any letter.
+        if let Some(sheet) = node.pi().filter(|pi| pi.target == "xml-stylesheet") {
+            let sheet = sheet.value.unwrap_or("").to_ascii_lowercase();
+            if sheet.contains('&') || sheet.replace(['\t', '\n', '\r'], "").contains("data:") {
+                return None;
+            }
+        }
+        if node.tag_name().name().eq_ignore_ascii_case("style") {
+            let text = node.children().filter(|child| child.is_text());
+            let css: String = text.filter_map(|child| child.text()).collect();
+            for data in css_data(&css) {
+                add(&data?)?;
+            }
+        }
+        for attribute in node.attributes() {
+            let data = data_of(attribute.value());
+            let address = ["href", "src", "base"]
+                .iter()
+                .any(|name| attribute.name().eq_ignore_ascii_case(name));
+            if address {
+                if let Some(data) = data {
+                    add(&data?)?;
+                }
+                continue;
+            }
+            // Animation can move the value to an address. It may also be a
+            // label that says "Data: 2024", so what cannot be read passes.
+            data.flatten().and_then(|data| add(&data));
+            for data in css_data(attribute.value()) {
+                add(&data?)?;
+            }
+        }
+    }
+    Some(sum)
+}
+
+/// Whether the parser gets through an SVG without much time or memory.
+fn quick_to_read(svg: &str) -> bool {
+    if svg.matches("xmlns").count() > MOST_NAMESPACES {
+        return false;
+    }
+    let mut all = 0;
+    // No value holds a `<`, so all attributes of an element are in one part.
+    svg.split('<').all(|part| {
+        let (mut here, mut before) = (0, b' ');
+        for byte in part.bytes().filter(|byte| !byte.is_ascii_whitespace()) {
+            here += usize::from(before == b'=' && matches!(byte, b'"' | b'\''));
+            before = byte;
+        }
+        all += here;
+        here <= MOST_ON_ONE && all <= MOST_ATTRIBUTES
+    })
+}
+
+/// The pixels of what a `data:` address in an SVG holds. A font has none.
+fn drawn_pixels(data: &[u8], depth: u8) -> Option<u64> {
+    let font = [
+        &b"wOF2"[..],
+        b"wOFF",
+        b"OTTO",
+        b"true",
+        b"ttcf",
+        b"\0\x01\0\0",
+    ]
+    .iter()
+    .any(|magic| data.starts_with(magic));
+    if font { Some(0) } else { pixels(data, depth) }
+}
+
+/// What the `data:` addresses in some CSS hold, `None` for one that cannot
+/// be read and where `@import` may bring in more CSS from one. An address
+/// stands in quotes or right after a bracket.
+fn css_data(css: &str) -> Vec<Option<Vec<u8>>> {
+    if !css.contains(['(', '"', '\'', '\\']) {
+        return Vec::new();
+    }
+    let css = css_unescaped(css).replace(['\t', '\n', '\r'], "");
+    let lower = css.to_ascii_lowercase();
+    if lower.contains("@import") && lower.contains("data:") {
+        return vec![None];
+    }
+    let (mut found, mut at) = (Vec::new(), 0);
+    while let Some(start) = lower[at..].find("data:").map(|next| at + next) {
+        at = start + "data:".len();
+        let end = match css[..start].trim_end_matches(|c| c <= ' ').chars().last() {
+            Some('(') => ')',
+            Some(quote @ ('"' | '\'')) => quote,
+            _ => continue,
+        };
+        let length = css[start..].find(end);
+        // One inside another may be a comment that hides the real one, and
+        // an escape inside may be a bracket that the nested SVG reads.
+        let Some(length) = length.filter(|length| {
+            let inside = &lower[at..start + length];
+            !inside.contains("data:") && !inside.contains(char::REPLACEMENT_CHARACTER)
+        }) else {
+            return vec![None];
+        };
+        at = start + length;
+        found.push(data_of(&css[start..at]).flatten());
+    }
+    found
+}
+
+/// CSS with its escapes read: `\72` is an `r`, and a line end after a
+/// backslash is nothing. An escaped quote or bracket ends no address, so it
+/// becomes a letter that no address can hold.
+fn css_unescaped(css: &str) -> String {
+    let mut out = String::with_capacity(css.len());
+    let mut rest = css.chars().peekable();
+    while let Some(c) = rest.next() {
+        if c != '\\' {
+            out.push(c);
+            continue;
+        }
+        let (mut code, mut digits) = (0, 0);
+        while digits < 6
+            && let Some(digit) = rest.peek().and_then(|c| c.to_digit(16))
+        {
+            code = code * 16 + digit;
+            digits += 1;
+            rest.next();
+        }
+        let escaped = if digits > 0 {
+            rest.next_if(|c| c.is_ascii_whitespace());
+            char::from_u32(code)
+        } else {
+            rest.next()
+        };
+        match escaped {
+            None | Some('"' | '\'' | '(' | ')') => out.push(char::REPLACEMENT_CHARACTER),
+            Some('\n') if digits == 0 => {}
+            Some(c) => out.push(c),
+        }
+    }
+    out
 }
 
 /// Whether an XML declaration names an encoding that leaves ASCII as it is,
@@ -192,9 +343,16 @@ fn reads_as_ascii(xml: &str) -> bool {
     declaration.split("encoding").skip(1).all(|encoding| {
         let name =
             encoding.trim_start_matches(|c: char| c.is_ascii_whitespace() || "='\"".contains(c));
-        ["utf-8", "utf8", "us-ascii", "iso-8859-", "windows-125"]
-            .iter()
-            .any(|known| name.starts_with(known))
+        [
+            "utf-8",
+            "utf8",
+            "ascii",
+            "us-ascii",
+            "iso-8859-",
+            "windows-125",
+        ]
+        .iter()
+        .any(|known| name.starts_with(known))
     })
 }
 
@@ -204,11 +362,16 @@ fn reads_as_ascii(xml: &str) -> bool {
 fn data_of(address: &str) -> Option<Option<Vec<u8>>> {
     // An address is read without the tabs and line ends in it.
     let address = address.replace(['\t', '\n', '\r'], "");
-    let address = address.trim();
+    let address = address.trim_matches(|c| c <= ' ');
     let scheme = address.get(..5)?;
     if !scheme.eq_ignore_ascii_case("data:") {
         return None;
     }
+    // `#p` at the end names a part of what the address holds.
+    let address = match address.rsplit_once('#') {
+        Some((whole, part)) if !part.contains(['<', '>', '%']) => whole,
+        _ => address,
+    };
     let Some((kind, data)) = address[5..].split_once(',') else {
         return Some(None);
     };
@@ -477,7 +640,10 @@ mod tests {
         assert!(!passes(image(&huge.replace("base64,", "base64, \n"))));
         let percent: String = png(20_000).iter().map(|b| format!("%{b:02X}")).collect();
         assert!(!passes(image(&format!("data:image/png,{percent}"))));
-        assert!(!passes(image(&data(image(&huge).as_bytes()))), "an SVG in an SVG");
+        assert!(
+            !passes(image(&data(image(&huge).as_bytes()))),
+            "an SVG in an SVG"
+        );
         assert!(passes(image(&data(image(&small).as_bytes()))));
         assert!(!passes(image(&huge.replace("data:", "da&#10;ta:"))));
         assert!(!passes(image(&format!("&#9;{huge}"))));
@@ -516,5 +682,122 @@ mod tests {
             b"\xe9</title></svg>",
         ];
         assert!(small_enough(&latin.concat()));
+        // Python's XML writers name it like this.
+        assert!(passes(
+            "<?xml version='1.0' encoding='ASCII'?><svg/>".into()
+        ));
+    }
+
+    fn png_of(side: u32) -> Vec<u8> {
+        [PNG, &side.to_be_bytes(), &side.to_be_bytes()].concat()
+    }
+
+    fn data_url(bytes: &[u8]) -> String {
+        format!("data:image/png;base64,{}", STANDARD.encode(bytes))
+    }
+
+    fn drawing(inside: &str) -> String {
+        format!(r#"<svg xmlns="http://www.w3.org/2000/svg">{inside}</svg>"#)
+    }
+
+    #[test]
+    fn a_picture_in_the_styling_of_an_svg_counts() {
+        let passes = |inside: &str| small_enough(drawing(inside).as_bytes());
+        let (small, huge) = (data_url(&png_of(100)), data_url(&png_of(20_000)));
+        assert!(passes(&format!(r#"<rect fill="url({small})"/>"#)));
+        assert!(passes(&format!(r#"<rect fill="url({small}#p)"/>"#)));
+        assert!(passes(&format!("<style>a{{fill:url('{small}')}}</style>")));
+        for inside in [
+            format!(r#"<rect fill="url({huge}#p)"/>"#),
+            format!(r#"<rect style="filter: URL( '{huge}' )"/>"#),
+            format!("<style>a{{fill:url(\"{huge}\")}}</style>"),
+            // CSS escapes, a line that goes on, and a comment that parts the text.
+            format!(
+                r"<style>a{{fill:u\72l({})}}</style>",
+                huge.replace("data", r"d\61 ta")
+            ),
+            format!(
+                "<style>a{{fill:url('{}')}}</style>",
+                huge.replace("data", "da\\\nta")
+            ),
+            format!(r"<style>a{{fill:url('\1 {huge}')}}</style>"),
+            format!(
+                "<style>a{{fill:url({})}}</style>",
+                huge.replace("data", "da<!-- -->ta")
+            ),
+            format!("<style>a{{fill:url({small})}} b{{fill:url({huge})}}</style>"),
+            format!("<style>a{{fill:url({huge}</style>"),
+            // Words before it that look like a small address or a font.
+            format!(r#"<rect style="data:x,;fill:url({huge}#p)"/>"#),
+            format!(r#"<style>/* "data:,wOF2 */ a{{fill:url({huge}#p)}} /* " */</style>"#),
+            format!(r"<style>a{{fill:url('data:,wOF2\' {huge}')}}</style>"),
+            r#"<style>@import "data:text/css,true{}";</style>"#.into(),
+            format!(
+                r#"<style>a{{fill:url("data:image/svg+xml,&lt;svg>&lt;a fill='url\(d%61ta:{}%23p)'/>&lt;/svg>#p")}}</style>"#,
+                huge.trim_start_matches("data:")
+            ),
+            format!(
+                "<style>@import '{}';</style>",
+                data_url(b"a{fill:red}").replace("image/png", "text/css")
+            ),
+        ] {
+            assert!(!passes(&inside), "{inside}");
+        }
+        let sheet = format!(r#"<?xml-stylesheet href="{huge}"?>{}"#, drawing(""));
+        assert!(!small_enough(sheet.as_bytes()));
+        let sheet = format!(r#"<?xml-stylesheet href="a.css"?>{}"#, drawing(""));
+        assert!(small_enough(sheet.as_bytes()));
+    }
+
+    #[test]
+    fn an_svg_with_a_font_or_words_like_an_address_passes() {
+        for inside in [
+            r#"<rect aria-label="Data: 2024"/>"#,
+            r#"<rect aria-label="data: a, b"/>"#,
+            "<text>data: 2024</text>",
+            r#"<style>@import "a.css";</style>"#,
+            r#"<style>/* data: */ a{content:"my data: x"}</style>"#,
+            "<style>@font-face{src:url(data:font/woff2;base64,d09GMgABAAA=)}</style>",
+            r##"<rect fill="url(#a)"/>"##,
+            // Patterns are often written like this.
+            r#"<style>a{fill:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect fill='url(%23a)'/%3E%3C/svg%3E")}</style>"#,
+        ] {
+            assert!(small_enough(drawing(inside).as_bytes()), "{inside}");
+        }
+    }
+
+    /// The check reads the whole file, so it needs limits of its own.
+    #[test]
+    fn an_svg_that_is_too_much_work_to_read_is_refused() {
+        assert!(small_enough(drawing(&"<a/>".repeat(100_000)).as_bytes()));
+        assert!(!small_enough(drawing(&"<a/>".repeat(1_000_000)).as_bytes()));
+        let attributes = |count: usize| {
+            let all: String = (0..count).map(|n| format!(r#" a{n}="""#)).collect();
+            drawing(&format!("<a{all}/>"))
+        };
+        assert!(small_enough(attributes(200).as_bytes()));
+        assert!(!small_enough(attributes(20_000).as_bytes()));
+        let namespaces: String = (0..200).map(|n| format!(r#" xmlns:a{n}="b""#)).collect();
+        assert!(small_enough(
+            drawing(&format!("<a{namespaces}/>")).as_bytes()
+        ));
+        let many = format!("<a{namespaces}/>").repeat(6);
+        assert!(!small_enough(drawing(&many).as_bytes()));
+        let long = format!("<style>{}</style>", r#"a{font-family:"b"}"#.repeat(1000));
+        assert!(small_enough(drawing(&long).as_bytes()));
+        // One address starts inside the other, all the way.
+        let nested = format!("<style>{}</style>", "url(data:".repeat(200_000));
+        assert!(!small_enough(drawing(&nested).as_bytes()));
+    }
+
+    #[test]
+    fn an_svg_that_gets_an_address_from_its_dtd_is_refused() {
+        let huge = data_url(&png_of(20_000));
+        let dtd = format!(r#"<!DOCTYPE svg [<!ATTLIST image href CDATA "{huge}">]>"#);
+        let svg = format!("{dtd}{}", drawing("<image/>"));
+        assert!(!small_enough(svg.as_bytes()));
+        // The parser would put the entity in; one made of parts it may not.
+        let svg = format!(r#"<!DOCTYPE svg [<!ENTITY a "x">]>{}"#, drawing(""));
+        assert!(!small_enough(svg.as_bytes()));
     }
 }
