@@ -966,7 +966,8 @@ async fn a_translation_of_a_replaced_body_is_never_called_done() {
     window.with(|screen| {
         screen.moves_on = Some(Step::Translate);
         screen.moving = |open| {
-            open.take_engine_answer("m1".to_string(), opened(portuguese()));
+            let fresh = ("m1".to_string(), Ok(std::sync::Arc::new(portuguese())));
+            open.take_bodies(vec![fresh], Default::default());
         };
     });
     run.translate().await;
@@ -975,6 +976,29 @@ async fn a_translation_of_a_replaced_body_is_never_called_done() {
         !cards.iter().any(|card| matches!(card, Card::Done { .. })),
         "{cards:?}"
     );
+    assert!(
+        matches!(cards.last(), Some(Card::Offered { .. })),
+        "{cards:?}"
+    );
+}
+
+/// The message can also be deleted elsewhere meanwhile.
+#[tokio::test]
+async fn a_translation_of_a_message_that_is_gone_leaves_no_card() {
+    let (window, release) = folded_held(body("Hello"), portuguese());
+    let _ = release.send(());
+    let run = window.run();
+    run.open(row(THREAD)).await;
+    window.with(|screen| {
+        screen.moves_on = Some(Step::Translate);
+        screen.moving = |open| {
+            open.replace_messages(vec![meta("m0", false)]);
+        };
+    });
+    run.translate().await;
+    let cards = window.with(|s| s.cards.clone());
+    assert!(cards.contains(&Card::Working), "{cards:?}");
+    assert_eq!(cards.last(), Some(&Card::Hidden));
 }
 
 #[tokio::test]

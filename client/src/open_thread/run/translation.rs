@@ -247,5 +247,7 @@ impl ThreadRun {
             shown: true,
         };
         wanted.on_screen(|effects| effects.translated(message_id, translation));
+        // The message can have a new body by now, or be gone.
+        self.put_up(&wanted, self.translation_offer());
     }
 }

@@ -944,10 +944,7 @@ impl ThreadRun {
 
     /// Brings up to date whatever `event` left stale.
     async fn follow(&self, wanted: &Want<'_>, event: Event) {
-        self.bring_up_to_date(wanted, Stale::after(event)).await;
-    }
-
-    async fn bring_up_to_date(&self, wanted: &Want<'_>, stale: Stale) {
+        let stale = Stale::after(event);
         if stale.cleaning {
             self.clean(wanted).await;
         }
