@@ -23,6 +23,10 @@ const MOST_ON_ONE: usize = 250;
 /// for each element that declares one more.
 const MOST_NAMESPACES: usize = 1000;
 
+/// The longest name of a namespace, in bytes. The parser compares those of
+/// two attributes that are otherwise called the same.
+const LONGEST_NAMESPACE: usize = 200;
+
 /// The width and height a PNG, JPEG, TIFF, GIF, BMP, WebP, HEIC or AVIF says it has,
 /// read from its header without decoding it. A small file can declare a
 /// picture of billions of pixels, which a decoder would try to allocate.
@@ -233,6 +237,23 @@ fn embedded_pixels(svg: &str, depth: u8) -> Option<u64> {
 fn quick_to_read(svg: &str) -> bool {
     if svg.matches("xmlns").count() > MOST_NAMESPACES {
         return false;
+    }
+    let mut from = 0;
+    for part in svg.split_inclusive("xmlns") {
+        from += part.len();
+        // Up to the next one, so that the text is searched once.
+        let next = svg[from..].split("xmlns").next().unwrap_or("");
+        let within = part.strip_suffix("xmlns").unwrap_or(part);
+        // Some names have the word in them: "http://sun.com/xmlns/staroffice".
+        let in_a_name =
+            within.ends_with(|c: char| c.is_ascii_alphanumeric() || "/:.-_".contains(c));
+        let Some(at) = next.find(['"', '\'']).filter(|_| !in_a_name) else {
+            continue;
+        };
+        let name = &svg.as_bytes()[from + at..];
+        if !name[1..].iter().take(LONGEST_NAMESPACE + 1).any(|byte| *byte == name[0]) {
+            return false;
+        }
     }
     let mut all = 0;
     // No value holds a `<`, so all attributes of an element are in one part.
@@ -780,6 +801,19 @@ mod tests {
         let namespaces: String = (0..200).map(|n| format!(r#" xmlns:a{n}="b""#)).collect();
         assert!(small_enough(
             drawing(&format!("<a{namespaces}/>")).as_bytes()
+        ));
+        let named = |name: &str| drawing(&format!("<a xmlns:a='{name}'/>"));
+        assert!(small_enough(named(&"b".repeat(100)).as_bytes()));
+        assert!(!small_enough(named(&"b".repeat(1000)).as_bytes()));
+        assert!(!small_enough(named(&"b\"xmlns".repeat(100)).as_bytes()));
+        assert!(!small_enough(named(&"/xmlns".repeat(100)).as_bytes()));
+        // LibreOffice writes this one.
+        assert!(small_enough(
+            drawing(&format!(
+                r#"<a xmlns:p="http://sun.com/xmlns/staroffice/presentation">{}</a>"#,
+                "b".repeat(1000)
+            ))
+            .as_bytes()
         ));
         let many = format!("<a{namespaces}/>").repeat(6);
         assert!(!small_enough(drawing(&many).as_bytes()));
