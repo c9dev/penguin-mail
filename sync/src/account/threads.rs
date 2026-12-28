@@ -126,6 +126,7 @@ impl AccountSync {
         let mut answer = answer?;
         let found = answer.whole.pop();
         let thread = thread_id.to_string();
+        let raw = Arc::clone(&self.raw);
         self.db
             .write(move |c| {
                 let cursor = accounts::sync_cursor(c, account_id)?;
@@ -144,6 +145,11 @@ impl AccountSync {
                                 continue;
                             }
                             changed |= stored.is_none_or(|stored| differs(stored, meta, local));
+                            if stored.is_some_and(MessageMeta::is_draft) && !meta.is_draft() {
+                                raw.lock()
+                                    .unwrap_or_else(PoisonError::into_inner)
+                                    .drop_message(account_id, &meta.id);
+                            }
                             changes.push(answer.placing.upsert(account_id, meta, cursor.sync_gen));
                         }
                         // A message of a local thread that the server no

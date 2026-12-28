@@ -1447,6 +1447,29 @@ UPDATE threads SET received_at = COALESCE((
 CREATE INDEX threads_by_draft_order ON threads(draft_at DESC, account_id, id) WHERE draft_at > 0;
 CREATE INDEX threads_by_received_order ON threads(received_at DESC, account_id, id);
 "#,
+    // Outlook sends a draft under the id it had, and Sent kept the text and
+    // files stored while it was a draft. Those are read again on the next
+    // opening, and so are the ones a refetch marked as having files that
+    // the kept text does not list.
+    r#"
+CREATE TEMP TABLE sent_as_draft AS
+SELECT m.account_id, m.id, m.thread_id FROM messages m
+JOIN accounts a ON a.id = m.account_id AND a.provider = 'microsoft'
+WHERE EXISTS (SELECT 1 FROM message_mailboxes l JOIN mailboxes b ON b.key = l.mailbox
+              WHERE l.account_id = m.account_id AND l.message_id = m.id AND b.role = 'sent')
+AND (EXISTS (SELECT 1 FROM message_keywords k WHERE k.account_id = m.account_id
+             AND k.message_id = m.id AND k.keyword = '$draft')
+     OR (m.has_attachments
+         AND EXISTS (SELECT 1 FROM bodies t WHERE t.account_id = m.account_id AND t.message_id = m.id)
+         AND NOT EXISTS (SELECT 1 FROM attachments f
+         WHERE f.account_id = m.account_id AND f.message_id = m.id)));
+DELETE FROM attachments WHERE (account_id, message_id) IN (SELECT account_id, id FROM sent_as_draft);
+DELETE FROM bodies WHERE (account_id, message_id) IN (SELECT account_id, id FROM sent_as_draft);
+UPDATE threads SET whole = 0 WHERE (account_id, id) IN (SELECT account_id, thread_id FROM sent_as_draft);
+DELETE FROM message_keywords WHERE keyword = '$draft'
+AND (account_id, message_id) IN (SELECT account_id, id FROM sent_as_draft);
+DROP TABLE sent_as_draft;
+"#,
 ];
 
 /// How long the copy taken before a migration stays once the store has
