@@ -16,11 +16,14 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - A long conversation shows the messages that are open first, without waiting for the older, folded ones. Their pictures, invitation and other cards, and the opening of an encrypted message, no longer wait either.
 - The offer to load pictures from the web counts the messages you have open. A folded one brings it up when you open it.
 - The list of folders or labels in a rule, and in Run Rule Now, has a search. It finds words anywhere in a name, and Enter takes the first match. The calendar's list of time zones searches the same way, so "lisbon" finds Europe/Lisbon.
+- A right-click on a mailbox, folder or smart mailbox in the sidebar has Add to Favorites and Remove from Favorites. Before, only Customize Mailboxes in the main menu could do it.
 - Choosing Other under AI Language starts with an empty name instead of the language you had.
 - On a Mac, the AI skills list says that scripts cannot run there, instead of asking you to install a Linux package.
 
 ### Fixed
 
+- The Flagged row keeps its orange flag after you change your Favorites. It turned black.
+- In a menu with a single item, such as Remove from VIPs, the Up and Down keys stay in the menu. They moved to the list behind it, so Enter did nothing.
 - A message whose text is already on this computer shows at once, and its pictures from the web fill in as they arrive. The window stayed black or kept the message before until the last picture was in, which could take 15 seconds. This came with 1.1.2.
 - On Linux, a malformed message from another program on your computer could cut Penguin Mail off from the desktop. The tray icon stopped answering, and saved passwords could not be read until a restart. Penguin Mail now ignores the parts of such a message it does not know (RUSTSEC-2026-0724).
 - A mailbox you switch to no longer shows a few of its messages for a moment, as if they were all of it, before the rest.
