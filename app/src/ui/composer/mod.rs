@@ -350,7 +350,7 @@ pub struct Composer {
     template_items: gio::Menu,
     remember: Rc<dyn Fn(Remembered)>,
     base: RefCell<Draft>,
-    attachments: RefCell<Vec<OutgoingAttachment>>,
+    attachments: Rc<RefCell<Vec<OutgoingAttachment>>>,
     /// See [`Composer::stays`].
     stays: Cell<u32>,
     /// An input method is composing a word in the body.
@@ -704,6 +704,7 @@ impl Composer {
         body.set_vexpand(true);
         name(&body, &gettext("Message"));
         let editor = Editor::new(&body, format);
+        let kept_files = Rc::clone(&editor.files);
         editor.set_defaults(compose_defaults.clone());
         let preview = WebView::sealed();
         let stack = gtk::Stack::builder()
@@ -921,7 +922,10 @@ impl Composer {
             template_items,
             remember,
             base: RefCell::new(draft),
-            attachments: RefCell::new(attachments),
+            attachments: {
+                kept_files.replace(attachments);
+                kept_files
+            },
             focused: RefCell::new(None),
             stays: Cell::new(0),
             composing: Rc::new(Cell::new(false)),
@@ -1076,6 +1080,12 @@ impl Composer {
         self.body.buffer().connect_changed(move |_| mark());
         let mark = mark_dirty.clone();
         self.editor.connect_described(mark);
+        let weak = Rc::downgrade(self);
+        self.editor.connect_files(move || {
+            if let Some(c) = weak.upgrade() {
+                c.refresh_files();
+            }
+        });
         let weak = Rc::downgrade(self);
         self.body.buffer().connect_cursor_position_notify(move |_| {
             if let Some(c) = weak.upgrade() {
