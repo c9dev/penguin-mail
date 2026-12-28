@@ -22,7 +22,7 @@ use super::count_badge::CountBadge;
 use super::{FolderLook, Mailbox, Standard, describe};
 use keys::ListKey;
 use mailrs_client::format::{LABEL_COLORS, label_color_name};
-use mailrs_client::format::{PALETTE, account_color_index, palette_name};
+use mailrs_client::format::{PALETTE, account_color_index, account_label, palette_name};
 use mailrs_client::offered::Filing;
 use mailrs_client::settings::{SidebarLayout, Space};
 use sections::{Place, Section};
@@ -1423,8 +1423,8 @@ impl Sidebar {
         self.rows.borrow_mut().clear();
         self.headings.borrow_mut().clear();
         if extras.sidebar.visible("section:favorites", true) {
-            self.list
-                .append(&section_title(&Section::Favorites.title()));
+            let title = section_title(&Section::Favorites.title());
+            self.list.append(&title);
             if let Some(favorites) = &extras.sidebar.favorites {
                 let choices = mailbox_choices(accounts, &extras.smart, vips);
                 for favorite in favorites {
@@ -1438,13 +1438,49 @@ impl Sidebar {
                         } else {
                             &favorite.name
                         };
-                        self.add_mailbox(
+                        let label = match &choice.mailbox {
+                            Mailbox::Label {
+                                account_id,
+                                label_id,
+                                ..
+                            } => accounts
+                                .iter()
+                                .filter(|(account, _)| account.id == *account_id)
+                                .find_map(|(_, all)| all.iter().find(|l| l.id == *label_id)),
+                            _ => None,
+                        };
+                        let icon = match label {
+                            Some(label) if label.kind == mailrs_domain::LabelKind::Tag => {
+                                "penguin-mail-tag-symbolic"
+                            }
+                            Some(label) => label_icon(offers(label.account_id)),
+                            None => choice.icon,
+                        };
+                        let row = self.add_mailbox(
                             choice.mailbox.clone(),
                             name,
-                            choice.icon,
+                            icon,
                             0,
                             Some(&favorite.key),
                         );
+                        if let Some(color) =
+                            label.and_then(|l| l.color.as_deref()).and_then(css_hex)
+                            && let Some(icon) = row.child().and_then(|c| c.first_child())
+                        {
+                            icon.add_css_class(&format!("label-color-{color}"));
+                        }
+                        // Two accounts each have a Sent, so the row says
+                        // whose it is.
+                        if accounts.len() > 1
+                            && let Some(id) = choice.mailbox.account()
+                        {
+                            let whose = format!("{name}, {}", account_label(id).full);
+                            row.set_tooltip_text(Some(&whose));
+                            super::name(&row, &whose);
+                            if let Some(row) = self.rows.borrow_mut().last_mut() {
+                                row.name = whose;
+                            }
+                        }
                         if favorite.key == "all:flagged" {
                             self.add_place(Place::FlagColors, vips);
                         }
@@ -1454,6 +1490,9 @@ impl Sidebar {
                 for &place in sections::LAYOUT[0].1 {
                     self.add_place(place, vips);
                 }
+            }
+            if self.rows.borrow().is_empty() {
+                self.list.remove(&title);
             }
         }
         if extras.sidebar.visible("section:mailboxes", true) {
@@ -2444,7 +2483,7 @@ pub fn mailbox_choices(
                     label_id: label.id.clone(),
                     name: label.name.replace('/', " › "),
                 },
-                label.name.clone(),
+                label.name.replace('/', " › "),
                 "folder-symbolic",
             );
         }

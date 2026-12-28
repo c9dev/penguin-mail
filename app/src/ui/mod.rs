@@ -432,7 +432,23 @@ pub fn labelled_by(widget: &impl IsA<gtk::Widget>, label: &impl IsA<gtk::Widget>
 /// accessible tree, so a screen reader hears a menu item with no name.
 /// GTK builds an item again when the model changes, as when Mute turns
 /// into Unmute, and the new item comes without a name.
+///
+/// It also keeps Up and Down in a menu with one item to stand on. GTK
+/// looks for the next one, finds none, and moves the focus to the list
+/// behind the open menu.
 pub fn name_menu_items(menu: &gtk::PopoverMenu) {
+    let keys = gtk::EventControllerKey::new();
+    keys.connect_key_pressed(|keys, key, _, _| {
+        let arrow = matches!(
+            key,
+            gdk::Key::Up | gdk::Key::KP_Up | gdk::Key::Down | gdk::Key::KP_Down
+        );
+        match keys.widget() {
+            Some(menu) if arrow && items_to_stand_on(&menu) < 2 => glib::Propagation::Stop,
+            _ => glib::Propagation::Proceed,
+        }
+    });
+    menu.add_controller(keys);
     let watched = Rc::new(RefCell::new(Vec::new()));
     menu.connect_map(move |menu| {
         name_model_buttons(menu.upcast_ref());
@@ -543,6 +559,20 @@ fn name_model_buttons(widget: &gtk::Widget) -> usize {
         child = item.next_sibling();
     }
     named
+}
+
+/// How many items under `widget` are in sight and can take the focus.
+fn items_to_stand_on(widget: &gtk::Widget) -> usize {
+    let mut count = 0;
+    let mut child = widget.first_child();
+    while let Some(item) = child {
+        count += usize::from(
+            item.type_().name() == "GtkModelButton" && item.is_mapped() && item.is_sensitive(),
+        );
+        count += items_to_stand_on(&item);
+        child = item.next_sibling();
+    }
+    count
 }
 
 /// Names every row a `ComboRow` shows after the text it shows, both the

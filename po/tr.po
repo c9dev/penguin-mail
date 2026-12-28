@@ -1687,8 +1687,8 @@ msgid "Only people who can change this calendar see the details"
 msgstr "Yalnızca bu takvimi değiştirebilen kişiler ayrıntıları görebilir"
 
 #: app/src/ui/calendar/editor.rs:2125 app/src/ui/calendar/manage.rs:335
-#: app/src/ui/calendar/sidebar.rs:1246 app/src/ui/sidebar.rs:2621
-#: app/src/ui/sidebar.rs:2997 app/src/ui/tasks/menus.rs:201
+#: app/src/ui/calendar/sidebar.rs:1246 app/src/ui/sidebar.rs:2660
+#: app/src/ui/sidebar.rs:3036 app/src/ui/tasks/menus.rs:201
 #: app/src/ui/tasks/side.rs:175
 msgid "Color"
 msgstr "Renk"
@@ -1996,7 +1996,7 @@ msgstr "{account} için Erişim Ver"
 msgid "Sign in again to {account}"
 msgstr "{account} hesabında yeniden oturum aç"
 
-#: app/src/ui/calendar/sidebar.rs:1018 app/src/ui/sidebar.rs:3002
+#: app/src/ui/calendar/sidebar.rs:1018 app/src/ui/sidebar.rs:3041
 msgid "Sign In Again…"
 msgstr "Yeniden Oturum Aç…"
 
@@ -2004,15 +2004,15 @@ msgstr "Yeniden Oturum Aç…"
 msgid "Contacts Server…"
 msgstr "Kişiler Sunucusu…"
 
-#: app/src/ui/calendar/sidebar.rs:1020 app/src/ui/sidebar.rs:3010
+#: app/src/ui/calendar/sidebar.rs:1020 app/src/ui/sidebar.rs:3049
 msgid "Remove Account…"
 msgstr "Hesabı Kaldır…"
 
-#: app/src/ui/calendar/sidebar.rs:1034 app/src/ui/sidebar.rs:3017
+#: app/src/ui/calendar/sidebar.rs:1034 app/src/ui/sidebar.rs:3056
 msgid "Account options"
 msgstr "Hesap seçenekleri"
 
-#: app/src/ui/calendar/sidebar.rs:1039 app/src/ui/sidebar.rs:3022
+#: app/src/ui/calendar/sidebar.rs:1039 app/src/ui/sidebar.rs:3061
 msgid "Options for {account}"
 msgstr "{account} seçenekleri"
 
@@ -2048,13 +2048,13 @@ msgstr "Özgün Renk"
 msgid "Refresh"
 msgstr "Yenile"
 
-#: app/src/ui/calendar/sidebar.rs:1251 app/src/ui/sidebar.rs:2609
-#: app/src/ui/sidebar.rs:2987
+#: app/src/ui/calendar/sidebar.rs:1251 app/src/ui/sidebar.rs:2648
+#: app/src/ui/sidebar.rs:3026
 msgid "Rename…"
 msgstr "Yeniden Adlandır…"
 
-#: app/src/ui/calendar/sidebar.rs:1252 app/src/ui/sidebar.rs:2500
-#: app/src/ui/sidebar.rs:2637
+#: app/src/ui/calendar/sidebar.rs:1252 app/src/ui/sidebar.rs:2539
+#: app/src/ui/sidebar.rs:2676
 msgid "Delete…"
 msgstr "Sil…"
 
@@ -2255,7 +2255,7 @@ msgid "Choose a Time…"
 msgstr "Zaman Seç…"
 
 #: app/src/ui/composer/mod.rs:475 app/src/ui/composer/mod.rs:2445
-#: app/src/ui/sidebar.rs:1815 app/src/ui/sidebar.rs:2371
+#: app/src/ui/sidebar.rs:1854 app/src/ui/sidebar.rs:2410
 msgid "Send Later"
 msgstr "Daha Sonra Gönder"
 
@@ -2629,7 +2629,7 @@ msgstr "Diğer e-posta"
 msgid "Phone"
 msgstr "Telefon"
 
-#: app/src/ui/contact_card.rs:179 app/src/ui/sidebar.rs:1776
+#: app/src/ui/contact_card.rs:179 app/src/ui/sidebar.rs:1815
 msgid "Remove from VIPs"
 msgstr "VIP'lerden Kaldır"
 
@@ -2862,7 +2862,7 @@ msgid "Find Again"
 msgstr "Tekrar Bul"
 
 #: app/src/ui/contacts_prefs.rs:177 app/src/ui/conversation.rs:541
-#: app/src/ui/queued.rs:60 app/src/ui/sidebar.rs:2493
+#: app/src/ui/queued.rs:60 app/src/ui/sidebar.rs:2532
 msgid "Edit…"
 msgstr "Düzenle…"
 
@@ -3073,8 +3073,8 @@ msgstr "İşaret Etiketleri…"
 msgid "Add Task…"
 msgstr "Görev ekle…"
 
-#: app/src/ui/conversation.rs:577 app/src/ui/sidebar.rs:1824
-#: app/src/ui/sidebar.rs:2377 app/src/ui/window/reminders.rs:28
+#: app/src/ui/conversation.rs:577 app/src/ui/sidebar.rs:1863
+#: app/src/ui/sidebar.rs:2416 app/src/ui/window/reminders.rs:28
 #: app/src/ui/window/reminders.rs:33
 msgid "Remind Me"
 msgstr "Bana Hatırlat"
@@ -5067,7 +5067,7 @@ msgstr "Gönderim Yaptığınız Adresler"
 msgid "Add Address"
 msgstr "Adres Ekle"
 
-#: app/src/ui/sender_prefs.rs:104 app/src/ui/sidebar.rs:2888
+#: app/src/ui/sender_prefs.rs:104 app/src/ui/sidebar.rs:2927
 msgid "Signature…"
 msgstr "İmza…"
 
@@ -5128,48 +5128,48 @@ msgstr "Posta Kutuları"
 msgid "Calendars"
 msgstr "Takvimler"
 
-#: app/src/ui/sidebar.rs:1762 app/src/ui/sidebar.rs:1764
-#: app/src/ui/sidebar.rs:2394 app/src/ui/sidebar.rs:2396
+#: app/src/ui/sidebar.rs:1801 app/src/ui/sidebar.rs:1803
+#: app/src/ui/sidebar.rs:2433 app/src/ui/sidebar.rs:2435
 msgid "VIPs"
 msgstr "VIP'ler"
 
-#: app/src/ui/sidebar.rs:1806 app/src/ui/sidebar.rs:2365
+#: app/src/ui/sidebar.rs:1845 app/src/ui/sidebar.rs:2404
 msgid "Outbox"
 msgstr "Giden Kutusu"
 
-#: app/src/ui/sidebar.rs:1833 app/src/ui/sidebar.rs:2383
+#: app/src/ui/sidebar.rs:1872 app/src/ui/sidebar.rs:2422
 msgid "Follow Up"
 msgstr "Takip Et"
 
-#: app/src/ui/sidebar.rs:1886 app/src/ui/sidebar.rs:1888
+#: app/src/ui/sidebar.rs:1925 app/src/ui/sidebar.rs:1927
 msgid "Notifications muted"
 msgstr "Bildirimler sessizde"
 
-#: app/src/ui/sidebar.rs:1916 app/src/ui/window/customize_mailboxes.rs:327
+#: app/src/ui/sidebar.rs:1955 app/src/ui/window/customize_mailboxes.rs:327
 msgid "Add to Favorites"
 msgstr "Sık Kullanılanlara Ekle"
 
-#: app/src/ui/sidebar.rs:1917 app/src/ui/window/customize_mailboxes.rs:330
+#: app/src/ui/sidebar.rs:1956 app/src/ui/window/customize_mailboxes.rs:330
 msgid "Remove from Favorites"
 msgstr "Sık Kullanılanlardan Kaldır"
 
-#: app/src/ui/sidebar.rs:1930
+#: app/src/ui/sidebar.rs:1969
 msgid "Holds folders, not mail"
 msgstr "Posta değil, klasör içerir"
 
-#: app/src/ui/sidebar.rs:2174
+#: app/src/ui/sidebar.rs:2213
 msgid "Approximate unread message count from downloaded mail"
 msgstr "İndirilen postadan okunmamış ileti sayısı (yaklaşık)"
 
-#: app/src/ui/sidebar.rs:2177
+#: app/src/ui/sidebar.rs:2216
 msgid "Unread messages counted on the server"
 msgstr "Sunucuda sayılan okunmamış iletiler"
 
-#: app/src/ui/sidebar.rs:2180
+#: app/src/ui/sidebar.rs:2219
 msgid "Counting unread messages on the server…"
 msgstr "Sunucudaki okunmamış iletiler sayılıyor…"
 
-#: app/src/ui/sidebar.rs:2183
+#: app/src/ui/sidebar.rs:2222
 msgid ""
 "Unread count unavailable. The account may be offline or the server may not "
 "support these conditions."
@@ -5177,95 +5177,95 @@ msgstr ""
 "Okunmamış sayısı kullanılamıyor. Hesap çevrimdışı olabilir veya sunucu bu "
 "koşulları desteklemiyor olabilir."
 
-#: app/src/ui/sidebar.rs:2266
+#: app/src/ui/sidebar.rs:2305
 msgid "{mailbox}, {count} unread message"
 msgid_plural "{mailbox}, {count} unread messages"
 msgstr[0] "{mailbox}, {count} okunmamış ileti"
 msgstr[1] "{mailbox}, {count} okunmamış ileti"
 
-#: app/src/ui/sidebar.rs:2272
+#: app/src/ui/sidebar.rs:2311
 msgid "{mailbox}, {count} message"
 msgid_plural "{mailbox}, {count} messages"
 msgstr[0] "{mailbox}, {count} ileti"
 msgstr[1] "{mailbox}, {count} ileti"
 
-#: app/src/ui/sidebar.rs:2290
+#: app/src/ui/sidebar.rs:2329
 msgid "{account}, {count} unread message"
 msgid_plural "{account}, {count} unread messages"
 msgstr[0] "{account}, {count} okunmamış ileti"
 msgstr[1] "{account}, {count} okunmamış ileti"
 
-#: app/src/ui/sidebar.rs:2496 app/src/ui/sidebar.rs:2628
-#: app/src/ui/sidebar.rs:2998
+#: app/src/ui/sidebar.rs:2535 app/src/ui/sidebar.rs:2667
+#: app/src/ui/sidebar.rs:3037
 msgid "Move Up"
 msgstr "Yukarı Taşı"
 
-#: app/src/ui/sidebar.rs:2497 app/src/ui/sidebar.rs:2631
-#: app/src/ui/sidebar.rs:2999
+#: app/src/ui/sidebar.rs:2536 app/src/ui/sidebar.rs:2670
+#: app/src/ui/sidebar.rs:3038
 msgid "Move Down"
 msgstr "Aşağı Taşı"
 
-#: app/src/ui/sidebar.rs:2678
+#: app/src/ui/sidebar.rs:2717
 msgid "Mark All as Read"
 msgstr "Tümünü Okundu Olarak İşaretle"
 
-#: app/src/ui/sidebar.rs:2714
+#: app/src/ui/sidebar.rs:2753
 msgid "Unmute Notifications"
 msgstr "Bildirimlerin Sesini Aç"
 
-#: app/src/ui/sidebar.rs:2715
+#: app/src/ui/sidebar.rs:2754
 msgid "Mute Notifications"
 msgstr "Bildirimleri Sessize Al"
 
-#: app/src/ui/sidebar.rs:2727
+#: app/src/ui/sidebar.rs:2766
 msgid "Empty Trash…"
 msgstr "Çöp Kutusunu Boşalt…"
 
-#: app/src/ui/sidebar.rs:2728
+#: app/src/ui/sidebar.rs:2767
 msgid "Empty Junk…"
 msgstr "Gereksizi Boşalt…"
 
-#: app/src/ui/sidebar.rs:2887
+#: app/src/ui/sidebar.rs:2926
 msgid "Automatic Reply…"
 msgstr "Otomatik Yanıt…"
 
-#: app/src/ui/sidebar.rs:2889
+#: app/src/ui/sidebar.rs:2928
 msgid "Rules…"
 msgstr "Kurallar…"
 
-#: app/src/ui/sidebar.rs:2890 app/src/ui/window.rs:3873
+#: app/src/ui/sidebar.rs:2929 app/src/ui/window.rs:3873
 msgid "Hide My Email…"
 msgstr "E-postamı Gizle…"
 
-#: app/src/ui/sidebar.rs:2899
+#: app/src/ui/sidebar.rs:2938
 msgid "On this computer"
 msgstr "Bu bilgisayarda"
 
-#: app/src/ui/sidebar.rs:2907
+#: app/src/ui/sidebar.rs:2946
 msgid "On this computer. Show or hide this account's mailboxes"
 msgstr "Bu bilgisayarda. Bu hesabın posta kutularını göster veya gizle"
 
-#: app/src/ui/sidebar.rs:2908
+#: app/src/ui/sidebar.rs:2947
 msgid "Show or hide this account's mailboxes"
 msgstr "Bu hesabın posta kutularını göster veya gizle"
 
-#: app/src/ui/sidebar.rs:2979 app/src/ui/window.rs:3869
+#: app/src/ui/sidebar.rs:3018 app/src/ui/window.rs:3869
 msgid "Check for Mail"
 msgstr "Postaları Kontrol Et"
 
-#: app/src/ui/sidebar.rs:2984
+#: app/src/ui/sidebar.rs:3023
 msgid "Manage Folders…"
 msgstr "Klasörleri Yönet…"
 
-#: app/src/ui/sidebar.rs:3003
+#: app/src/ui/sidebar.rs:3042
 msgid "Switch to JMAP…"
 msgstr "JMAP'e Geç…"
 
-#: app/src/ui/sidebar.rs:3005
+#: app/src/ui/sidebar.rs:3044
 msgid "Messages That Will Not Download…"
 msgstr "İndirilemeyen İletiler…"
 
-#: app/src/ui/sidebar.rs:3717
+#: app/src/ui/sidebar.rs:3756
 msgid "99+"
 msgstr "99+"
 

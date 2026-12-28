@@ -371,6 +371,15 @@ pub fn set_favorite(settings: &Settings, key: &str, add: bool) -> Option<Change>
     let Some(Change::Sidebar(mut layout)) = apply(settings, &[], edit) else {
         return None;
     };
+    // Taking All Inboxes out showed it in Mailboxes. Adding it back undoes
+    // that, or it would stand in both.
+    if add
+        && places(&layout)
+            .iter()
+            .any(|place| place.key() == key && !shown_by_default(*place))
+    {
+        layout.shown.retain(|item| item != key);
+    }
     let in_sight = match add {
         true => Some("section:favorites"),
         false => places(&layout)
@@ -557,6 +566,11 @@ mod tests {
             rows.iter().find(|r| r.key == "all:flagged").unwrap().shown
         };
         assert!(flagged(&shown), "Flagged moves to Mailboxes");
+        let mut again = next.clone();
+        set_favorite(&next, "all:flagged", true)
+            .expect("a change")
+            .apply(&mut again);
+        assert!(!flagged(&sheet(&[], &again)), "Flagged stands in both");
         assert!(!flagged(&sheet(&[], &settings())));
     }
 }
