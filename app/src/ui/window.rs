@@ -4837,6 +4837,11 @@ impl MainWindow {
             if !seasonal.greeting_due(holiday, today) || !win.window.is_visible() {
                 return;
             }
+            // It would cover the choices on the first screen. A later start
+            // says it.
+            if win.stack.visible_child_name().as_deref() != Some("mail") {
+                return;
+            }
             let Some(app) = win.app.upgrade() else { return };
             if let Some(change) = mailrs_client::seasonal::Seasonal::greeted(holiday, today) {
                 app.change_settings(Change::Seasonal(change));

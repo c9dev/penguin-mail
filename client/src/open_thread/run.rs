@@ -1126,11 +1126,21 @@ impl ThreadRun {
             return;
         }
         let account_id = wanted.target().account_id;
-        if let Some(found) = wanted
+        let prefix = |id: &str| self.thread(|thread| thread.picture_prefix(id));
+        let asked: HashMap<String, _> = bodies
+            .iter()
+            .map(|(id, _)| (id.clone(), prefix(id)))
+            .collect();
+        if let Some(mut found) = wanted
             .wait(|effects| effects.inline_images(account_id, bodies))
             .await
         {
-            wanted.on_screen(|effects| effects.images_arrived(found));
+            wanted.on_screen(|effects| {
+                // A draft may have gone out meanwhile: the sent copy asks
+                // for its own.
+                found.retain(|id, _| asked.get(id) == Some(&prefix(id)));
+                effects.images_arrived(found);
+            });
         }
     }
 

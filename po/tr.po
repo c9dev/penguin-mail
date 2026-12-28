@@ -718,7 +718,7 @@ msgid "Detach"
 msgstr "Ayır"
 
 #: app/src/ui/assistant.rs:118 app/src/ui/key_import.rs:184
-#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5124
+#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5129
 #: app/src/ui/window/cards.rs:375
 msgid "Close"
 msgstr "Kapat"
@@ -6238,23 +6238,23 @@ msgstr "{account} hesabının takvimi ve kişileri bağlandı."
 msgid "Open a message from the person first"
 msgstr "Önce bu kişiden gelen bir iletiyi açın"
 
-#: app/src/ui/window.rs:5006
+#: app/src/ui/window.rs:5011
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail yeni dili yeniden başlatıldıktan sonra gösterir"
 
-#: app/src/ui/window.rs:5008 app/src/update/mod.rs:78
+#: app/src/ui/window.rs:5013 app/src/update/mod.rs:78
 msgid "Restart"
 msgstr "Yeniden Başlat"
 
-#: app/src/ui/window.rs:5073
+#: app/src/ui/window.rs:5078
 msgid "Show Rules"
 msgstr "Kuralları Göster"
 
-#: app/src/ui/window.rs:5099
+#: app/src/ui/window.rs:5104
 msgid "Messages That Will Not Download"
 msgstr "İndirilemeyen İletiler"
 
-#: app/src/ui/window.rs:5101
+#: app/src/ui/window.rs:5106
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."

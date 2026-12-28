@@ -728,7 +728,7 @@ msgid "Detach"
 msgstr "Αποκόλληση"
 
 #: app/src/ui/assistant.rs:118 app/src/ui/key_import.rs:184
-#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5124
+#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5129
 #: app/src/ui/window/cards.rs:375
 msgid "Close"
 msgstr "Κλείσιμο"
@@ -6336,23 +6336,23 @@ msgstr "Το ημερολόγιο και οι επαφές του {account} εί
 msgid "Open a message from the person first"
 msgstr "Ανοίξτε πρώτα ένα μήνυμα από το άτομο"
 
-#: app/src/ui/window.rs:5006
+#: app/src/ui/window.rs:5011
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Το Penguin Mail θα εμφανίσει τη νέα γλώσσα μετά από επανεκκίνηση"
 
-#: app/src/ui/window.rs:5008 app/src/update/mod.rs:78
+#: app/src/ui/window.rs:5013 app/src/update/mod.rs:78
 msgid "Restart"
 msgstr "Επανεκκίνηση"
 
-#: app/src/ui/window.rs:5073
+#: app/src/ui/window.rs:5078
 msgid "Show Rules"
 msgstr "Εμφάνιση κανόνων"
 
-#: app/src/ui/window.rs:5099
+#: app/src/ui/window.rs:5104
 msgid "Messages That Will Not Download"
 msgstr "Μηνύματα που δεν γίνεται λήψη τους"
 
-#: app/src/ui/window.rs:5101
+#: app/src/ui/window.rs:5106
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
