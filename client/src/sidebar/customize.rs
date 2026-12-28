@@ -359,6 +359,43 @@ pub fn apply(
     Some(Change::Sidebar(layout))
 }
 
+/// Adds the mailbox `key` to the favorites or takes it out, for the menu
+/// of a sidebar row. The mailbox stays in sight: an added one shows a
+/// hidden Favorites section, and one taken out goes back to Mailboxes if
+/// it showed only among the favorites, as All Inboxes does.
+pub fn set_favorite(settings: &Settings, key: &str, add: bool) -> Option<Change> {
+    let edit = match add {
+        true => Edit::Favorite(key.into()),
+        false => Edit::Unfavorite(key.into()),
+    };
+    let Some(Change::Sidebar(mut layout)) = apply(settings, &[], edit) else {
+        return None;
+    };
+    // Taking All Inboxes out showed it in Mailboxes. Adding it back undoes
+    // that, or it would stand in both.
+    if add
+        && places(&layout)
+            .iter()
+            .any(|place| place.key() == key && !shown_by_default(*place))
+    {
+        layout.shown.retain(|item| item != key);
+    }
+    let in_sight = match add {
+        true => Some("section:favorites"),
+        false => places(&layout)
+            .iter()
+            .any(|place| place.key() == key && !shown_by_default(*place))
+            .then_some(key),
+    };
+    if let Some(key) = in_sight
+        && !layout.visible(key, add)
+    {
+        layout.hidden.retain(|item| item != key);
+        layout.shown.push(key.into());
+    }
+    Some(Change::Sidebar(layout))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -501,5 +538,39 @@ mod tests {
                 step: 1
             })
         );
+    }
+
+    #[test]
+    fn a_favorite_from_a_menu_shows_a_hidden_favorites_section() {
+        let hidden = changed(&settings(), Edit::Show("section:favorites".into(), false));
+        let mut next = hidden.clone();
+        set_favorite(&hidden, "all:sent", true)
+            .expect("a change")
+            .apply(&mut next);
+        let shown = sheet(&[], &next);
+        assert!(shown.favorites_shown);
+        assert_eq!(shown.favorites.last().unwrap().key, "all:sent");
+        assert!(set_favorite(&next, "all:sent", true).is_none());
+    }
+
+    #[test]
+    fn a_favorite_removed_from_a_menu_stays_in_the_sidebar() {
+        let mut next = settings();
+        set_favorite(&settings(), "all:flagged", false)
+            .expect("a change")
+            .apply(&mut next);
+        let shown = sheet(&[], &next);
+        assert!(shown.favorites.iter().all(|f| f.key != "all:flagged"));
+        let flagged = |sheet: &Sheet| {
+            let rows = &sheet.groups[0].rows;
+            rows.iter().find(|r| r.key == "all:flagged").unwrap().shown
+        };
+        assert!(flagged(&shown), "Flagged moves to Mailboxes");
+        let mut again = next.clone();
+        set_favorite(&next, "all:flagged", true)
+            .expect("a change")
+            .apply(&mut again);
+        assert!(!flagged(&sheet(&[], &again)), "Flagged stands in both");
+        assert!(!flagged(&sheet(&[], &settings())));
     }
 }
