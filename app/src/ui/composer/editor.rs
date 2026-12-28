@@ -59,10 +59,13 @@ fn place_at(view: &gtk::TextView, x: i32, y: i32) -> gtk::TextIter {
     while above(&at) && view.forward_display_line(&mut next) && next.line() == at.line() {
         at = next;
     }
-    if x > view.iter_location(&at).x() {
-        view.forward_display_line_end(&mut at);
+    let mut end = at;
+    if !end.ends_line() {
+        view.forward_display_line_end(&mut end);
     }
-    at
+    // The start is on the right of a line in a right-to-left script.
+    let away = |at: &gtk::TextIter| (view.cursor_locations(Some(at)).0.x() - x).abs();
+    if away(&end) < away(&at) { end } else { at }
 }
 
 /// The body read out once, in the two forms a draft keeps.
@@ -736,7 +739,11 @@ impl Editor {
         let Some(copied) = COPIED.with_borrow(Option::clone) else {
             return false;
         };
-        if !self.needs_help_with(&copied)
+        // GTK's own paste keeps styles between buffers that share their
+        // tags, but no pictures.
+        let whole = copied.pictures.is_empty() && copied.tags == self.buffer.tag_table();
+        if whole
+            || !self.takes_rich()
             || copied.content.is_none()
             || self.view.clipboard().content() != copied.content
         {
@@ -746,11 +753,8 @@ impl Editor {
         true
     }
 
-    /// Whether GTK would lose part of `copied` on its way in here.
-    fn needs_help_with(&self, copied: &Copied) -> bool {
-        self.format.get() == ComposeFormat::Rich
-            && self.view.is_editable()
-            && (!copied.pictures.is_empty() || copied.tags != self.buffer.tag_table())
+    fn takes_rich(&self) -> bool {
+        self.format.get() == ComposeFormat::Rich && self.view.is_editable()
     }
 
     /// Puts `copied` in as [`Editor::place`] does, with this composer's own
@@ -778,25 +782,38 @@ impl Editor {
         }
     }
 
-    /// Adds `files` to the message. One whose id names another file here,
-    /// as "image001.png" can in two replies, gets an id of its own.
+    /// Adds `files` to the message, but for the pictures it has already.
+    /// One whose id names another file here, as "image001.png" can in two
+    /// replies, gets an id of its own.
     fn take_files(&self, files: Vec<OutgoingAttachment>, pictures: &mut [(i32, KeptPicture)]) {
         let mut own = self.files.borrow_mut();
+        let mut ids = Vec::new();
         for mut file in files {
-            match own.iter().find(|f| f.content_id == file.content_id) {
-                Some(here) if here.data == file.data => continue,
-                Some(_) => {
-                    let cid = pictures::new_cid();
-                    for (_, picture) in pictures.iter_mut() {
-                        if cid_of(&picture.src) == file.content_id.as_deref() {
-                            picture.src = format!("cid:{cid}");
-                        }
-                    }
-                    file.content_id = Some(cid);
+            let Some(old) = file.content_id.take() else {
+                continue;
+            };
+            let same = own.iter().filter(|f| f.data == file.data);
+            let new = match same.filter_map(|f| f.content_id.clone()).next() {
+                Some(here) => here,
+                None => {
+                    let taken = own.iter().any(|f| f.content_id.as_ref() == Some(&old));
+                    let new = match taken {
+                        true => pictures::new_cid(),
+                        false => old.clone(),
+                    };
+                    file.content_id = Some(new.clone());
+                    own.push(file);
+                    new
                 }
-                None => {}
+            };
+            ids.push((old, new));
+        }
+        for (_, picture) in pictures {
+            let cid = cid_of(&picture.src);
+            let new = ids.iter().find(|(old, _)| cid == Some(old));
+            if let Some((_, new)) = new {
+                picture.src = format!("cid:{new}");
             }
-            own.push(file);
         }
     }
 
@@ -805,8 +822,8 @@ impl Editor {
         self.on_files.replace(Some(Box::new(told)));
     }
 
-    /// Takes a drag of rich text that GTK would drop pictures or styles
-    /// from, and leaves every other one to the view.
+    /// Takes a drag of rich text from a composer, which GTK would drop as
+    /// plain text, and leaves every other one to the view.
     fn accept_drags(self: &Rc<Self>) {
         let target = gtk::DropTarget::new(
             gtk::TextBuffer::static_type(),
@@ -818,16 +835,17 @@ impl Editor {
             let Some(editor) = weak.upgrade() else {
                 return false;
             };
-            dragged_from(drop)
-                .and_then(|from| from.selected())
-                .is_some_and(|dragged| editor.needs_help_with(&dragged))
+            let rich = |from: Rc<Editor>| from.format.get() == ComposeFormat::Rich;
+            editor.takes_rich() && dragged_from(drop).is_some_and(rich)
         });
         let weak = Rc::downgrade(self);
         target.connect_motion(move |target, _, _| {
             let moves = target
                 .current_drop()
                 .zip(weak.upgrade())
-                .is_some_and(|(drop, editor)| editor.moves(&drop));
+                .is_some_and(|(drop, editor)| {
+                    editor.moves(&drop) || !drop.actions().contains(gdk::DragAction::COPY)
+                });
             match moves {
                 true => gdk::DragAction::MOVE,
                 false => gdk::DragAction::COPY,
@@ -858,7 +876,8 @@ impl Editor {
     }
 
     /// Text dragged inside one composer moves, unless Ctrl is held. From
-    /// one message to another it is copied, so neither loses anything.
+    /// one message to another it is copied, and with Shift held GTK then
+    /// takes it out of the first.
     fn moves(&self, drop: &gdk::Drop) -> bool {
         drop.actions().contains(gdk::DragAction::MOVE)
             && dragged_from(drop).is_some_and(|from| from.buffer == self.buffer)
@@ -3003,6 +3022,83 @@ pub(super) mod checks {
             sources,
             [format!("cid:{}", files[1].content_id.clone().unwrap())]
         );
+        view.emit_paste_clipboard();
+        settle();
+        assert_eq!(to.files.borrow().len(), 2);
+    }
+
+    fn every_style_reaches_another_composer() {
+        let mut body = RichBody::from_markdown("one\n\ntwo\n\n| a |\n|---|\n| 1 |");
+        body.blocks[0].spans[0].style = Style {
+            color: Some([0x1a, 0x5f, 0xb4]),
+            highlight: Some([0xf9, 0xf0, 0x6b]),
+            font: Some(Font::ALL[1]),
+            size: Some(18),
+            ..Style::default()
+        };
+        body.blocks[2].quote = 7;
+        body.blocks[2].spans[0].link = Some("https://example.com".into());
+        let (_from_view, from) = opened("");
+        from.fill("", Some(&body), &[]);
+        let written = from.rich();
+        let (_to_view, to) = opened("");
+        select(&from, 0, from.buffer.end_iter().offset());
+        assert!(to.drop_in(&from, &to.buffer.start_iter(), false));
+        assert_eq!(to.rich(), written);
+        // They look the same too: a link in a deep quote stays blue.
+        let looks = |editor: &Editor| {
+            let mut looks = Vec::new();
+            editor.buffer.tag_table().foreach(|tag| {
+                let name = tag.name().unwrap_or_default().to_string();
+                let color = tag.foreground_rgba().map(|c| c.to_string());
+                let back = tag.background_rgba().map(|c| c.to_string());
+                looks.push((name, color, back, tag.left_margin(), tag.style()));
+            });
+            looks.sort_by(|a, b| a.0.cmp(&b.0));
+            looks
+        };
+        assert_eq!(looks(&to), looks(&from));
+        let rank = |name: &str| to.buffer.tag_table().lookup(name).unwrap().priority();
+        let link = richbuffer::link_tag(&to.buffer, "https://example.com");
+        assert!(link.priority() > rank("quote7"));
+        // Inside one message too, GTK's own drop would leave plain text.
+        let (_view, editor) = opened("**bold** x");
+        select(&editor, 0, 4);
+        assert!(editor.drop_in(&editor, &editor.buffer.end_iter(), true));
+        assert_eq!(editor.markdown().trim(), "x**bold**");
+    }
+
+    fn a_drop_beside_the_text_goes_to_the_nearest_place() {
+        let (view, editor) = opened("");
+        let long = "word ".repeat(40);
+        let hebrew = "\u{5d0}\u{5d1}\u{5d2}";
+        editor.buffer.set_text(&format!("ab\n\n{long}\n{hebrew}"));
+        view.set_wrap_mode(gtk::WrapMode::WordChar);
+        let window = gtk::Window::builder()
+            .default_width(400)
+            .default_height(400)
+            .child(&view)
+            .build();
+        window.present();
+        crate::ui::composer::fixes::spin(std::time::Duration::from_millis(300));
+        let line = |at: i32| editor.buffer.iter_at_line(at).unwrap();
+        let middle = |at: &gtk::TextIter| {
+            let shown = view.iter_location(at);
+            shown.y() + shown.height() / 2
+        };
+        let place = |x: i32, y: i32| place_at(&view, x, y).offset();
+        assert_eq!(place(390, middle(&line(0))), 2);
+        assert_eq!(place(390, middle(&line(1))), 3);
+        // The end of the first row of a wrapped line, not of the line.
+        let mut row = line(2);
+        assert!(view.forward_display_line(&mut row));
+        let end = place(399, middle(&line(2)));
+        assert!((row.offset() - 1..=row.offset()).contains(&end), "{end}");
+        // A line of Hebrew starts on the right.
+        let (start, end) = (line(3).offset(), editor.buffer.end_iter().offset());
+        assert_eq!(place(399, middle(&line(3))), start);
+        assert_eq!(place(1, middle(&line(3))), end);
+        window.destroy();
     }
 
     fn a_dragged_picture_is_not_lost() {
@@ -3194,6 +3290,14 @@ pub(super) mod checks {
             (
                 "styles and pictures reach another composer",
                 styles_and_pictures_reach_another_composer,
+            ),
+            (
+                "every style reaches another composer",
+                every_style_reaches_another_composer,
+            ),
+            (
+                "a drop beside the text goes to the nearest place",
+                a_drop_beside_the_text_goes_to_the_nearest_place,
             ),
             (
                 "a dragged picture is not lost",

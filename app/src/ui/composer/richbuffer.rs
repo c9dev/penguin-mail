@@ -739,25 +739,33 @@ fn is_body_tag(tag: &gtk::TextTag) -> bool {
     })
 }
 
-/// The tag `buffer` has under the name of `tag`, a body tag of another
-/// buffer, made with its look the first time.
+/// The tag of `buffer` that means what `tag`, a body tag of another
+/// buffer, means there.
 pub fn same_tag(buffer: &gtk::TextBuffer, tag: &gtk::TextTag) -> gtk::TextTag {
     let name = tag.name().expect("body tags have names");
     if let Some(tag) = buffer.tag_table().lookup(&name) {
         return tag;
     }
-    let own = gtk::TextTag::new(Some(&name));
-    for look in ["foreground", "background", "family", "size", "underline"] {
-        if tag.property::<bool>(&format!("{look}-set")) {
-            let look = match look {
-                "foreground" | "background" => &format!("{look}-rgba"),
-                _ => look,
-            };
-            own.set_property_from_value(look, &tag.property_value(look));
-        }
-    }
-    buffer.tag_table().add(&own);
-    own
+    let made = if let Some(url) = name.strip_prefix(LINK) {
+        Some(link_tag(buffer, url))
+    } else if let Some(hex) = name.strip_prefix(COLOR) {
+        parse_color(hex).map(|color| color_tag(buffer, color))
+    } else if let Some(hex) = name.strip_prefix(HIGHLIGHT) {
+        parse_color(hex).map(|color| highlight_tag(buffer, color))
+    } else if let Some(family) = name.strip_prefix(FONT) {
+        let font = Font::ALL.into_iter().find(|font| font.name() == family);
+        font.map(|font| font_tag(buffer, font))
+    } else if let Some(points) = name.strip_prefix(SIZE) {
+        points.parse().ok().map(|points| size_tag(buffer, points))
+    } else {
+        quote_depth(&name).and_then(|depth| quote_tag(buffer, depth))
+    };
+    // The rest are table tags, which have a name and no look.
+    made.unwrap_or_else(|| {
+        let tag = gtk::TextTag::new(Some(&name));
+        buffer.tag_table().add(&tag);
+        tag
+    })
 }
 
 /// The body's tags on the text from `from` to `to`, as runs: a length in

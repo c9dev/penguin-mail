@@ -364,7 +364,7 @@ msgstr "再試行"
 #: app/src/ui/add_account.rs:4421 app/src/ui/assistant_mcp_prefs.rs:326
 #: app/src/ui/calendar/editor.rs:206 app/src/ui/calendar/manage.rs:228
 #: app/src/ui/calendar/manage.rs:360 app/src/ui/calendar/manage.rs:408
-#: app/src/ui/calendar/manage.rs:462 app/src/ui/composer/editor.rs:552
+#: app/src/ui/calendar/manage.rs:462 app/src/ui/composer/editor.rs:555
 #: app/src/ui/composer/mod.rs:2690 app/src/ui/composer/mod.rs:3183
 #: app/src/ui/composer/mod.rs:3682 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1024
@@ -907,7 +907,7 @@ msgid "Test"
 msgstr "テスト"
 
 #: app/src/ui/assistant_mcp_prefs.rs:320 app/src/ui/calendar/editor.rs:202
-#: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:552
+#: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:555
 #: app/src/ui/composer/mod.rs:3682 app/src/ui/contacts/editor.rs:468
 #: app/src/ui/contacts/editor.rs:545 app/src/ui/dav_edit.rs:77
 #: app/src/ui/message_actions.rs:360 app/src/ui/rules.rs:694
@@ -2157,15 +2157,15 @@ msgstr ""
 msgid "Could not paste the image"
 msgstr "画像を貼り付けられませんでした"
 
-#: app/src/ui/composer/editor.rs:509
+#: app/src/ui/composer/editor.rs:512
 msgid "Describe Picture…"
 msgstr "画像の説明…"
 
-#: app/src/ui/composer/editor.rs:540
+#: app/src/ui/composer/editor.rs:543
 msgid "Describe Picture"
 msgstr "画像の説明"
 
-#: app/src/ui/composer/editor.rs:542
+#: app/src/ui/composer/editor.rs:545
 msgid ""
 "Screen readers read these words in place of the picture, and they show where "
 "the picture does not load."
@@ -2173,15 +2173,15 @@ msgstr ""
 "スクリーンリーダーは画像の代わりにこの説明を読み上げます。画像を読み込めない"
 "場合にも表示します。"
 
-#: app/src/ui/composer/editor.rs:546 app/src/ui/composer/editor.rs:550
+#: app/src/ui/composer/editor.rs:549 app/src/ui/composer/editor.rs:553
 msgid "Description"
 msgstr "説明"
 
-#: app/src/ui/composer/editor.rs:1249
+#: app/src/ui/composer/editor.rs:1268
 msgid "The signature has changed. Select the text you want AI to edit."
 msgstr "署名が変更されました。AIで編集するテキストを選択してください。"
 
-#: app/src/ui/composer/editor.rs:1293
+#: app/src/ui/composer/editor.rs:1312
 msgid "Select text without inline images to edit with AI."
 msgstr "AIで編集するには、インライン画像を含まないテキストを選択してください。"
 
