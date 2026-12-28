@@ -641,7 +641,8 @@ public final class MainModel {
                 try? await Task.sleep(for: wait)
                 guard !Task.isCancelled, let self, !self.closed else { return }
             } while self?.toast != nil
-            guard let self, let greeting = await season.greeting(), !closed else { return }
+            // Asking counts as saying it, and the welcome hides the toast.
+            guard let self, !needsWelcome, let greeting = await season.greeting(), !closed else { return }
             say(
                 greeting.line,
                 button: ToastButton(title: greeting.button, holiday: greeting.holiday) { [weak self] in

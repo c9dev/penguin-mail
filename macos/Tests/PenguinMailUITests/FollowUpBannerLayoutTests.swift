@@ -34,30 +34,6 @@ struct FollowUpBannerLayoutTests {
         return last
     }
 
-    func report(_ when: String, _ host: NSView, _ window: NSWindow, _ model: MainModel) {
-        print("MEASURE", when, "least", host.fittingSize, "window", window.frame, "min", window.minSize,
-            window.contentMinSize, "screen", window.screen?.visibleFrame as Any, "dress", model.season.dress != nil,
-            "card", model.next.card != nil, "bands", model.storageBands.count, "banners", model.banners.count)
-        func walk(_ view: NSView, _ depth: Int) {
-            let fit = view.fittingSize.height
-            if fit > 150, depth < 40 {
-                print("MEASURE", when, String(repeating: " ", count: depth), type(of: view), "fit", view.fittingSize,
-                    "frame", view.frame)
-            }
-            view.subviews.forEach { walk($0, depth + 1) }
-        }
-        walk(host, 0)
-        for part in [("list", NSHostingView(rootView: AnyView(ThreadList(model: model)))),
-            ("sidebar", NSHostingView(rootView: AnyView(Sidebar(model: model)))),
-            ("foot", NSHostingView(rootView: AnyView(SidebarFoot(model: model, penguin: true)))),
-            ("assistant", NSHostingView(rootView: AnyView(AssistantPane(model: model.assistant)))),
-        ] {
-            part.1.frame.size = CGSize(width: 260, height: 700)
-            part.1.layoutSubtreeIfNeeded()
-            print("MEASURE", when, "part", part.0, part.1.fittingSize)
-        }
-    }
-
     @Test func theBannerKeepsTheWindowsLeastHeight() async throws {
         let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
         let model = MainModel(mail: mail)
@@ -77,14 +53,15 @@ struct FollowUpBannerLayoutTests {
             if model.followUpBanner != nil { model.followUpBanner = nil }
             return model.sidebar != nil && model.categoryBar != nil && !model.rows.isEmpty
         }
-        report("without", host, window, model)
         let with = try await settled(host, in: window) {
             if model.followUpBanner != line { model.followUpBanner = line }
             return true
         }
-        report("with", host, window, model)
         let added = with.least - without.least
         #expect(added < 100, "the banner adds a line or three, not \(added) pt")
+        // The demo shows a storage band too. The app asks for 480 itself, and
+        // a small screen has little more than 600.
+        #expect(with.least <= 560, "the notices leave the least height to the app")
         #expect(with.window == without.window, "the window keeps its size")
     }
 }
