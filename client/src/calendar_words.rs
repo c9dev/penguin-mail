@@ -906,7 +906,7 @@ fn utc_date(at: EpochMillis) -> Option<NaiveDate> {
     utc(at).map(|at| at.date_naive())
 }
 
-fn local_date<Z: TimeZone>(at: EpochMillis, zone: &Z) -> NaiveDate {
+pub(crate) fn local_date<Z: TimeZone>(at: EpochMillis, zone: &Z) -> NaiveDate {
     utc(at)
         .map(|at| at.with_timezone(zone).date_naive())
         .unwrap_or_else(|| NaiveDate::from_ymd_opt(1970, 1, 1).expect("a valid date"))

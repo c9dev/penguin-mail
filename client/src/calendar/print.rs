@@ -7,6 +7,7 @@ use chrono::{Datelike, Days, Months, NaiveDate, TimeZone};
 use mailrs_domain::calendar::Occurrence;
 use mailrs_domain::translate::{date_locale, fill, gettext};
 
+use super::block::{AnswerState, answer_state};
 use super::editor::{first_letter, weekday_name};
 use super::grid::in_strip;
 use super::month::grid_days;
@@ -14,9 +15,11 @@ use super::range::{Range, ViewKind};
 use crate::calendar_words as words;
 use crate::richtext::escape;
 
-/// The longest notes the page takes. Two lines hold about 80 characters,
-/// and the style sheet cuts what is left over.
-const MOST_NOTES: usize = 200;
+/// The longest title and notes the page takes. The style sheet cuts the
+/// notes to two lines, which hold about 80 characters.
+const MOST_LETTERS: usize = 200;
+
+const DAY: i64 = 24 * 60 * 60 * 1000;
 
 /// The points of height the rows of boxes share on Letter, the shorter of
 /// the two common papers.
@@ -59,6 +62,7 @@ li{display:grid;grid-template-columns:66pt minmax(0,1fr);column-gap:7pt;padding-
 .long li{break-inside:avoid}\
 time{font-variant-numeric:tabular-nums}\
 .title{font-weight:600;overflow-wrap:anywhere}\
+.off time,.off .title{text-decoration:line-through}\
 .more{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;\
 font-weight:400;font-size:8.5pt;line-height:11.5pt;color:#444}";
 
@@ -129,9 +133,9 @@ fn shares(heights: [f64; 3]) -> [f64; 3] {
 }
 
 /// What each of the seven days from `first` holds: its date, then its
-/// events, all-day ones first. An all-day event is on every day it covers,
-/// and a timed one only on the day it starts, or on the first day when it
-/// began before the week.
+/// events, all-day ones first. An event of a day or longer is on every day
+/// it covers. A shorter one is only on the day it starts, past midnight or
+/// not, or on the first day when it began before the week.
 fn days<Z: TimeZone>(occurrences: &[Occurrence], first: NaiveDate, zone: &Z) -> [Piece; 7]
 where
     Z::Offset: std::fmt::Display,
@@ -139,19 +143,20 @@ where
     let mut sorted: Vec<&Occurrence> = occurrences.iter().collect();
     sorted.sort_by_key(|o| (!in_strip(o, zone), o.start));
     std::array::from_fn(|day| {
-        let date = words::full_date_words(first + Days::new(day as u64));
         let day = day as i64;
         let mut events = String::new();
         // The box's own space and its date.
         let mut height = 34.0;
         for o in &sorted {
             let (start, end) = grid_days(o, first, zone);
-            let here = match in_strip(o, zone) {
+            let long = in_strip(o, zone) || o.end - o.start >= DAY;
+            let here = match long {
                 true => (start..end).contains(&day),
                 false => start.max(0) == day && end > 0,
             };
             if here {
-                let piece = event(o, zone);
+                let date = first + Days::new(day as u64);
+                let piece = event(o, date, start < day, zone);
                 events.push_str(&piece.html);
                 height += piece.height;
             }
@@ -159,39 +164,77 @@ where
         Piece {
             html: format!(
                 "<div class=\"day\"><h2>{}</h2><ul>{events}</ul></div>",
-                escape(&date)
+                escape(&words::full_date_words(first + Days::new(day as u64)))
             ),
             height,
         }
     })
 }
 
-/// One event: when, its title, its place, and the start of its notes. Its
-/// height goes by how many letters a line usually takes.
-fn event<Z: TimeZone>(o: &Occurrence, zone: &Z) -> Piece
+/// When an event is on `date`: "All day", its start and end, or, on a day
+/// after the one it `began`, only the end. The date of an end past midnight
+/// is left out unless the event lasts a day or longer.
+fn time_words<Z: TimeZone>(o: &Occurrence, date: NaiveDate, began: bool, zone: &Z) -> String
 where
     Z::Offset: std::fmt::Display,
 {
-    let lines = |text: &str, letters: usize| text.chars().count().div_ceil(letters);
-    let title = words::title_words(&o.event);
-    let mut height = 4.0 + 14.0 * lines(&title, 26) as f64;
+    let clock = |at| words::clock_words(at, zone);
+    if began && !in_strip(o, zone) {
+        let last = date + Days::new(1);
+        return match words::local_date(o.end, zone) >= last {
+            true => gettext("All day"),
+            false => fill(&gettext("until {time}"), &[("time", &clock(o.end))]),
+        };
+    }
+    if in_strip(o, zone) || o.end - o.start >= DAY {
+        return words::agenda_span_words(o, zone);
+    }
+    fill(
+        &gettext("{start}–{end}"),
+        &[("start", &clock(o.start)), ("end", &clock(o.end))],
+    )
+}
+
+/// How many lines `text` takes at about `letters` a line. A Chinese,
+/// Japanese or Korean letter is as wide as two others.
+fn lines(text: &str, letters: usize) -> usize {
+    let wide = |letter| if letter >= '\u{2e80}' { 2 } else { 1 };
+    text.chars().map(wide).sum::<usize>().div_ceil(letters)
+}
+
+/// One event on `date`: when, its title, its place, and the start of its
+/// notes. One declined or cancelled is struck through, as on screen.
+fn event<Z: TimeZone>(o: &Occurrence, date: NaiveDate, began: bool, zone: &Z) -> Piece
+where
+    Z::Offset: std::fmt::Display,
+{
+    let off = match answer_state(&o.event) {
+        AnswerState::Declined | AnswerState::Cancelled => " class=\"off\"",
+        _ => "",
+    };
+    let time = time_words(o, date, began, zone);
+    let title: String = words::title_words(&o.event)
+        .chars()
+        .take(MOST_LETTERS)
+        .collect();
+    let mut beside = 14.0 * lines(&title, 26) as f64;
     let notes = mailrs_mime::notes::text(&o.event.description);
     let notes = notes.split_whitespace().collect::<Vec<_>>().join(" ");
-    let notes: String = notes.chars().take(MOST_NOTES).collect();
+    let notes: String = notes.chars().take(MOST_LETTERS).collect();
     let mut more = String::new();
     for text in [o.event.place.trim(), &notes] {
         if !text.is_empty() {
             more.push_str(&format!("<span class=\"more\">{}</span>", escape(text)));
-            height += 11.5 * lines(text, 34).min(2) as f64;
+            beside += 11.5 * lines(text, 34).min(2) as f64;
         }
     }
     Piece {
         html: format!(
-            "<li><time>{}</time><span class=\"title\">{}{more}</span></li>",
-            escape(&words::agenda_span_words(o, zone)),
+            "<li{off}><time>{}</time><span class=\"title\">{}{more}</span></li>",
+            escape(&time),
             escape(&title),
         ),
-        height,
+        height: 4.0 + beside.max(14.0 * lines(&time, 11) as f64),
     }
 }
 
@@ -311,6 +354,62 @@ mod tests {
         assert_eq!(on("Night shift", &[night]), [0]);
     }
 
+    /// The time beside `title` on each day that has it.
+    fn times(title: &str, o: Occurrence) -> Vec<String> {
+        days(&[o], monday(), &Utc)
+            .iter()
+            .filter(|day| day.html.contains(title))
+            .filter_map(|day| {
+                let (_, rest) = day.html.split_once("<time>")?;
+                Some(rest.split_once("</time>")?.0.to_string())
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_timed_event_of_several_days_is_on_each_and_says_when_it_ends() {
+        let fair = occurrence("Fair", false, at(1, 9), at(3, 17));
+        assert_eq!(on("Fair", std::slice::from_ref(&fair)), [1, 2, 3]);
+        assert_eq!(times("Fair", fair)[1..], ["All day", "until 17:00"]);
+        // It ends as Thursday does, so Friday has none of it.
+        let fair = occurrence("Fair", false, at(1, 9), at(4, 0));
+        assert_eq!(times("Fair", fair)[1..], ["All day", "All day"]);
+    }
+
+    #[test]
+    fn a_short_event_past_midnight_says_its_times_and_no_date() {
+        let party = occurrence("Party", false, at(3, 20), at(4, 1));
+        assert_eq!(times("Party", party), ["20:00–01:00"]);
+        let night = occurrence("Shift", false, at(0, 0) - 7_200_000, at(0, 6));
+        assert_eq!(times("Shift", night), ["until 06:00"]);
+    }
+
+    #[test]
+    fn a_declined_or_cancelled_event_is_struck_through() {
+        use mailrs_domain::calendar::Status;
+        use mailrs_domain::invitation::Answer;
+        let mut o = occurrence("Lesson", false, at(0, 18), at(0, 19));
+        let off = |o: &Occurrence| {
+            event(o, monday(), false, &Utc)
+                .html
+                .contains("class=\"off\"")
+        };
+        assert!(!off(&o));
+        Arc::make_mut(&mut o.event).status = Status::Cancelled;
+        assert!(off(&o));
+        let event = Arc::make_mut(&mut o.event);
+        event.status = Status::default();
+        event.my_answer = Some(Answer::No);
+        assert!(off(&o));
+    }
+
+    #[test]
+    fn a_very_long_title_is_cut() {
+        let o = occurrence(&"é".repeat(20_000), false, at(0, 9), at(0, 10));
+        let piece = event(&o, monday(), false, &Utc);
+        assert_eq!(piece.html.matches('é').count(), MOST_LETTERS);
+    }
+
     #[test]
     fn an_event_outside_the_week_is_on_no_day() {
         let ended = occurrence("Ended", false, at(0, 0) - 7_200_000, at(0, 0));
@@ -344,9 +443,16 @@ mod tests {
     #[test]
     fn long_notes_are_cut_and_empty_ones_take_no_line() {
         let mut o = occurrence("Call", false, at(0, 9), at(0, 10));
-        assert!(!event(&o, &Utc).html.contains("class=\"more\""));
+        assert!(
+            !event(&o, monday(), false, &Utc)
+                .html
+                .contains("class=\"more\"")
+        );
         Arc::make_mut(&mut o.event).description = "é".repeat(5000);
-        assert_eq!(event(&o, &Utc).html.matches('é').count(), MOST_NOTES);
+        assert_eq!(
+            event(&o, monday(), false, &Utc).html.matches('é').count(),
+            MOST_LETTERS
+        );
     }
 
     #[test]

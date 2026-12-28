@@ -9382,11 +9382,15 @@ msgstr "下一場 · {hours} 小時 {minutes} 分鐘後"
 msgid "{when}: {what}"
 msgstr "{when}：{what}"
 
-#: client/src/calendar/print.rs:81
+#: client/src/calendar/print.rs:85
 msgid "{first} – {last}"
 msgstr "{first} – {last}"
 
-#: client/src/calendar/print.rs:235
+#: client/src/calendar/print.rs:186
+msgid "until {time}"
+msgstr "至 {time}"
+
+#: client/src/calendar/print.rs:278
 msgid "%-d %B"
 msgstr "%B %-d 日"
 
@@ -14210,10 +14214,6 @@ msgstr "{time} 起"
 #: client/src/render/cards.rs:734
 msgid "Check-out"
 msgstr "退房"
-
-#: client/src/render/cards.rs:736
-msgid "until {time}"
-msgstr "至 {time}"
 
 #: client/src/render/cards.rs:745 client/src/render/cards.rs:1719
 msgid "Confirmation"

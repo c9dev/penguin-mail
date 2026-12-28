@@ -9847,11 +9847,15 @@ msgstr "Als Nächstes · in {hours} Std. {minutes} Min."
 msgid "{when}: {what}"
 msgstr "{when}: {what}"
 
-#: client/src/calendar/print.rs:81
+#: client/src/calendar/print.rs:85
 msgid "{first} – {last}"
 msgstr "{first} – {last}"
 
-#: client/src/calendar/print.rs:235
+#: client/src/calendar/print.rs:186
+msgid "until {time}"
+msgstr "bis {time}"
+
+#: client/src/calendar/print.rs:278
 msgid "%-d %B"
 msgstr "%-d. %B"
 
@@ -15087,10 +15091,6 @@ msgstr "ab {time}"
 #: client/src/render/cards.rs:734
 msgid "Check-out"
 msgstr "Check-out"
-
-#: client/src/render/cards.rs:736
-msgid "until {time}"
-msgstr "bis {time}"
 
 #: client/src/render/cards.rs:745 client/src/render/cards.rs:1719
 msgid "Confirmation"

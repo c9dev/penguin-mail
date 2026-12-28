@@ -9223,11 +9223,15 @@ msgstr ""
 msgid "{when}: {what}"
 msgstr ""
 
-#: client/src/calendar/print.rs:81
+#: client/src/calendar/print.rs:85
 msgid "{first} – {last}"
 msgstr ""
 
-#: client/src/calendar/print.rs:235
+#: client/src/calendar/print.rs:186
+msgid "until {time}"
+msgstr ""
+
+#: client/src/calendar/print.rs:278
 msgid "%-d %B"
 msgstr ""
 
@@ -14003,10 +14007,6 @@ msgstr ""
 
 #: client/src/render/cards.rs:734
 msgid "Check-out"
-msgstr ""
-
-#: client/src/render/cards.rs:736
-msgid "until {time}"
 msgstr ""
 
 #: client/src/render/cards.rs:745 client/src/render/cards.rs:1719

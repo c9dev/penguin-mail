@@ -9613,11 +9613,15 @@ msgstr "次の予定 · {hours} 時間 {minutes} 分後"
 msgid "{when}: {what}"
 msgstr "{when}: {what}"
 
-#: client/src/calendar/print.rs:81
+#: client/src/calendar/print.rs:85
 msgid "{first} – {last}"
 msgstr "{first} – {last}"
 
-#: client/src/calendar/print.rs:235
+#: client/src/calendar/print.rs:186
+msgid "until {time}"
+msgstr "{time}まで"
+
+#: client/src/calendar/print.rs:278
 msgid "%-d %B"
 msgstr "%-m月%-d日"
 
@@ -14586,10 +14590,6 @@ msgstr "{time}から"
 #: client/src/render/cards.rs:734
 msgid "Check-out"
 msgstr "チェックアウト"
-
-#: client/src/render/cards.rs:736
-msgid "until {time}"
-msgstr "{time}まで"
 
 #: client/src/render/cards.rs:745 client/src/render/cards.rs:1719
 msgid "Confirmation"

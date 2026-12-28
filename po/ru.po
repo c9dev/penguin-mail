@@ -9820,11 +9820,15 @@ msgstr "Далее · через {hours} ч {minutes} мин"
 msgid "{when}: {what}"
 msgstr "{when}: {what}"
 
-#: client/src/calendar/print.rs:81
+#: client/src/calendar/print.rs:85
 msgid "{first} – {last}"
 msgstr "{first} – {last}"
 
-#: client/src/calendar/print.rs:235
+#: client/src/calendar/print.rs:186
+msgid "until {time}"
+msgstr "до {time}"
+
+#: client/src/calendar/print.rs:278
 msgid "%-d %B"
 msgstr "%-d %B"
 
@@ -15052,10 +15056,6 @@ msgstr "с {time}"
 #: client/src/render/cards.rs:734
 msgid "Check-out"
 msgstr "Выезд"
-
-#: client/src/render/cards.rs:736
-msgid "until {time}"
-msgstr "до {time}"
 
 #: client/src/render/cards.rs:745 client/src/render/cards.rs:1719
 msgid "Confirmation"
