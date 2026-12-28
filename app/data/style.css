@@ -314,7 +314,6 @@ row.account-heading:hover .account-options,
 .composer-field text,
 .composer-field text:hover,
 .composer-field text:focus,
-.composer-field flowboxchild:hover,
 .composer-field .composer-from > button {
   background: none;
   box-shadow: none;
@@ -340,7 +339,7 @@ row.account-heading:hover .account-options,
 }
 /* A chip's pill and a plain field start at the same edge, so the column
    holds whether a row holds recipients or text. */
-.composer-field flowboxchild { padding: 0; min-height: 2em; }
+.recipient-slot { min-height: 2em; }
 .composer-field .recipient-chip { margin-top: 2px; margin-bottom: 2px; }
 /* A note under a row, not a row: its empty label holds only the column. */
 .composer-redirect > .composer-label { min-height: 0; }
@@ -352,7 +351,7 @@ row.account-heading:hover .account-options,
 .app-dark .invitation-menu-heading { opacity: 0.64; }
 .invitation-menu button { font-weight: 400; }
 .composer-body { font-size: 1.04em; line-height: 1.5; }
-.cc-toggle { font-size: 0.85em; opacity: 0.7; padding: 2px 8px; min-height: 20px; margin-top: calc(1.176em - 12px); }
+.cc-toggle { font-size: 0.85em; opacity: 0.7; padding: 2px 8px; min-height: 20px; margin-top: calc(1.176em - 10px); }
 /* Under the From row: the address a suffix or a masked address sends
    from, at 12.5px, and the "Masked" chip beside it, a 24 px capsule of
    12px bold accent text on a 7 % accent tint (the jmap-34 composer-masked
@@ -381,9 +380,9 @@ row.account-heading:hover .account-options,
 }
 .recipient-chip.invalid { background: alpha(@error_color, 0.18); color: var(--error-color); }
 .recipient-chip button { min-height: 20px; min-width: 20px; padding: 0; opacity: 0.7; }
-/* A chip the arrow keys reached. The child around it is square
+/* A chip the arrow keys reached. The slot around it is square
    and has no room of its own, so the ring goes on the pill. */
-flowboxchild:focus-visible > .recipient-chip {
+.recipient-slot:focus-visible > .recipient-chip {
   outline: 2px solid var(--accent-color); outline-offset: -2px;
   background: alpha(currentColor, 0.16);
 }

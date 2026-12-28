@@ -859,7 +859,7 @@ msgid "Edit {server}"
 msgstr "Modifier {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:138 app/src/ui/calendar/editor.rs:1840
-#: app/src/ui/composer/mod.rs:2817 app/src/ui/composer/recipients.rs:552
+#: app/src/ui/composer/mod.rs:2817 app/src/ui/composer/recipients.rs:553
 #: app/src/ui/contacts/editor.rs:704 app/src/ui/message_actions.rs:175
 #: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3569
 msgid "Remove"
@@ -2610,11 +2610,11 @@ msgstr "Convertir le Markdown en texte enrichi"
 msgid "Dismiss"
 msgstr "Ignorer"
 
-#: app/src/ui/composer/recipients.rs:557
+#: app/src/ui/composer/recipients.rs:558
 msgid "Remove {recipient}"
 msgstr "Retirer {recipient}"
 
-#: app/src/ui/composer/recipients.rs:572
+#: app/src/ui/composer/recipients.rs:574
 msgid "Press Delete to remove, or the Menu key to move"
 msgstr "Appuyez sur Suppr pour retirer ou sur la touche Menu pour déplacer"
 

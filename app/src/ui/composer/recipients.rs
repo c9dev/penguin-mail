@@ -28,11 +28,11 @@ pub struct Recipients {
     /// Whether an input method is composing a word in the entry.
     pub composing: Rc<Cell<bool>>,
     /// The entry's slot in the field, which outlives every rebuild.
-    holder: gtk::FlowBoxChild,
+    holder: adw::Bin,
     placeholder: String,
     addresses: RefCell<Vec<Address>>,
     /// One slot per address, in the same order, rebuilt with them.
-    chips: RefCell<Vec<gtk::FlowBoxChild>>,
+    chips: RefCell<Vec<adw::Bin>>,
     changed: RefCell<Option<Box<dyn Fn()>>>,
     /// Where Tab and Shift+Tab go from here. The field holds the focus
     /// itself, so it has to hand it on.
@@ -207,7 +207,7 @@ impl Recipients {
             .placeholder_text(placeholder)
             .hexpand(true)
             // Small enough to share a line with a chip in a 360 px
-            // composer; an empty field widens it in rebuild().
+            // composer; hexpand gives it the rest of its line.
             .width_chars(8)
             .max_width_chars(8)
             .has_frame(false)
@@ -225,7 +225,8 @@ impl Recipients {
         autocomplete::attach(&entry, contacts, Rc::clone(&sending));
         // The entry takes what is left of its line, so its placeholder is
         // never clipped.
-        let holder = gtk::FlowBoxChild::builder()
+        let holder = adw::Bin::builder()
+            .css_classes(["recipient-slot"])
             .accessible_role(gtk::AccessibleRole::Group)
             .child(&entry)
             .focusable(false)
@@ -561,7 +562,8 @@ impl Recipients {
             // Out of the Tab chain until an arrow key reaches it, and back
             // out once the focus moves on, so Tab still takes one press
             // to cross the field.
-            let holder = gtk::FlowBoxChild::builder()
+            let holder = adw::Bin::builder()
+                .css_classes(["recipient-slot"])
                 .accessible_role(gtk::AccessibleRole::Group)
                 .child(&chip)
                 .focusable(false)
@@ -905,6 +907,19 @@ impl Recipients {
                 return glib::Propagation::Proceed;
             }
             field.chip_key(index, key)
+        });
+        self.field.add_controller(keys);
+
+        // Up and Down stay in the field. Let go, they reach the window,
+        // which moves the focus to another row and leaves a half-typed
+        // address behind as a chip. Bubbling lets the suggestions and a
+        // chip's menu use them first.
+        let keys = gtk::EventControllerKey::new();
+        keys.connect_key_pressed(|_, key, _, _| match key {
+            gdk::Key::Up | gdk::Key::KP_Up | gdk::Key::Down | gdk::Key::KP_Down => {
+                glib::Propagation::Stop
+            }
+            _ => glib::Propagation::Proceed,
         });
         self.field.add_controller(keys);
 

@@ -755,7 +755,7 @@ msgid "Edit {server}"
 msgstr "Edit {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:138 app/src/ui/calendar/editor.rs:1840
-#: app/src/ui/composer/mod.rs:2817 app/src/ui/composer/recipients.rs:552
+#: app/src/ui/composer/mod.rs:2817 app/src/ui/composer/recipients.rs:553
 #: app/src/ui/contacts/editor.rs:704 app/src/ui/message_actions.rs:175
 #: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3569
 msgid "Remove"
@@ -2393,11 +2393,11 @@ msgstr "Turn the Markdown into rich text"
 msgid "Dismiss"
 msgstr "Dismiss"
 
-#: app/src/ui/composer/recipients.rs:557
+#: app/src/ui/composer/recipients.rs:558
 msgid "Remove {recipient}"
 msgstr "Remove {recipient}"
 
-#: app/src/ui/composer/recipients.rs:572
+#: app/src/ui/composer/recipients.rs:574
 msgid "Press Delete to remove, or the Menu key to move"
 msgstr "Press Delete to remove, or the Menu key to move"
 
