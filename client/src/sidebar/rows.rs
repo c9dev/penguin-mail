@@ -14,7 +14,7 @@ use mailrs_sync::{Mailbox, Offers};
 
 use super::sections::{self, LAYOUT, Place, Section};
 use super::tree::{label_rows, tag_rows};
-use crate::format::{PALETTE, account_color_index};
+use crate::format::{PALETTE, account_color_index, account_label};
 use crate::settings::Settings;
 use mailrs_sync::mailbox::Standard;
 
@@ -47,6 +47,9 @@ pub struct Count {
 pub struct Row {
     pub mailbox: Mailbox,
     pub title: String,
+    /// The account a favorite belongs to, shown after its title when there
+    /// are several accounts; empty otherwise.
+    pub account: String,
     /// What a screen reader says: the title with its count.
     pub spoken: String,
     /// 0 for the unified views, 1 for an account's mailboxes, and one more
@@ -191,7 +194,19 @@ pub fn rows(source: &Source, settings: &Settings, counts: &Counts) -> Sidebar {
                     } else {
                         favorite.name.clone()
                     };
-                    list.push(builder.row(mailbox, &name, icon, 0));
+                    // Two accounts each have a Sent, so the row says
+                    // whose it is.
+                    let whose = mailbox
+                        .account()
+                        .filter(|_| source.accounts.len() > 1)
+                        .map(account_label);
+                    let mut row = builder.row(mailbox.clone(), &name, icon, 0);
+                    if let Some(whose) = whose {
+                        let said = format!("{name}, {}", whose.full);
+                        row.spoken = builder.row(mailbox, &said, icon, 0).spoken;
+                        row.account = whose.short;
+                    }
+                    list.push(row);
                     if favorite.key == "all:flagged" {
                         list.extend(builder.place(Place::FlagColors));
                     }
@@ -313,6 +328,7 @@ impl Builder<'_> {
         Row {
             mailbox,
             title: name.to_string(),
+            account: String::new(),
             spoken,
             depth,
             icon,
@@ -723,6 +739,39 @@ mod tests {
             "the colors under Flagged come only while one is in use"
         );
         assert_eq!(rows[2].depth, 1, "a VIP nests under VIPs");
+    }
+
+    #[test]
+    fn a_favorite_says_whose_it_is_with_several_accounts() {
+        let both = vec![
+            (account(1, "ann@example.com"), Vec::new()),
+            (account(2, "ann@fernwood.example"), Vec::new()),
+        ];
+        crate::format::set_account_labels(crate::format::account_labels(&[
+            (1, "ann@example.com", None),
+            (2, "ann@fernwood.example", None),
+        ]));
+        let mut settings = Settings::default();
+        settings.sidebar.favorites = Some(
+            ["all:inbox", "account:ann@fernwood.example:sent"]
+                .map(|key| crate::settings::FavoriteMailbox {
+                    key: key.into(),
+                    name: String::new(),
+                })
+                .into(),
+        );
+        let rows = |accounts| {
+            built(&settings, &Counts::default(), accounts).sections[0]
+                .1
+                .clone()
+        };
+        let whose = rows(&both);
+        assert_eq!(whose[0].account, "", "All Inboxes is nobody's alone");
+        assert_eq!(whose[1].account, "Fernwood");
+        assert_eq!(whose[1].spoken, "Sent, ann@fernwood.example");
+        let alone = rows(&both[1..]);
+        assert_eq!(alone[1].account, "");
+        assert_eq!(alone[1].spoken, "Sent");
     }
 
     #[test]

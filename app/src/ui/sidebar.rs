@@ -1456,7 +1456,9 @@ impl Sidebar {
                         if accounts.len() > 1
                             && let Some(id) = choice.mailbox.account()
                         {
-                            let whose = format!("{name}, {}", account_label(id).full);
+                            let label = account_label(id);
+                            show_whose(&row, name, &label.short);
+                            let whose = format!("{name}, {}", label.full);
                             row.set_tooltip_text(Some(&whose));
                             super::name(&row, &whose);
                             if let Some(row) = self.rows.borrow_mut().last_mut() {
@@ -2334,6 +2336,43 @@ pub struct MailboxChoice {
     pub mailbox: Mailbox,
     pub name: String,
     pub icon: &'static str,
+}
+
+/// Puts the account's name after the mailbox's, smaller and dimmer. One
+/// label holds both, since GTK rounds the baselines of two labels apart.
+fn show_whose(row: &gtk::ListBoxRow, name: &str, account: &str) {
+    let label = row
+        .child()
+        .and_then(|content| content.first_child()?.next_sibling())
+        .and_downcast::<gtk::Label>();
+    let Some(label) = label else {
+        return;
+    };
+    label.set_label(&format!("{name}\u{2002}{account}"));
+    let start = name.len() as u32;
+    let dim = move |label: &gtk::Label, alpha: f64| {
+        let attributes = pango::AttrList::new();
+        for mut attribute in [
+            pango::Attribute::from(pango::AttrFloat::new_scale(0.9)),
+            pango::AttrInt::new_weight(pango::Weight::Normal).into(),
+            pango::AttrInt::new_foreground_alpha((alpha * f64::from(u16::MAX)) as u16).into(),
+        ] {
+            attribute.set_start_index(start);
+            attributes.insert(attribute);
+        }
+        label.set_attributes(Some(&attributes));
+    };
+    dim(&label, 0.7);
+    // The selected row's tint leaves too little contrast for dim text.
+    let label = label.downgrade();
+    row.connect_state_flags_changed(move |row, before| {
+        let selected = row.state_flags().contains(gtk::StateFlags::SELECTED);
+        if selected != before.contains(gtk::StateFlags::SELECTED)
+            && let Some(label) = label.upgrade()
+        {
+            dim(&label, if selected { 1.0 } else { 0.7 });
+        }
+    });
 }
 
 /// The icon a favorite wears and its colour as a hex code. A label looks

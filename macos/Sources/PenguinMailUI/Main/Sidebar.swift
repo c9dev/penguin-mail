@@ -155,6 +155,13 @@ struct SidebarRowView: View {
         Label {
             HStack(spacing: 4) {
                 Text(row.title)
+                    .lineLimit(1)
+                if !row.account.isEmpty {
+                    Text(row.account)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
                 if row.muted {
                     Image(systemName: "bell.slash")
                         .font(.caption)
