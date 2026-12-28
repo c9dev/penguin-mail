@@ -22,6 +22,8 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- In a very narrow window, the mail list and Contacts fit again. The close button was cut off, and "All Inboxes" was cut to three dots. Sort and Filter now sit at the foot of the list there, and Contacts puts Cancel and Delete on a row of their own while you select.
+- With the list set to Full Window Width, the category buttons show their names. They showed icons only, however wide the window.
 - In the composer, the labels From, To, Cc, Bcc and Subject line up with what stands beside them, and every row has the same height. Recipients follow one another instead of standing in columns.
 - In the menu of a recipient in the composer, the Down key reaches Move to Bcc. It stayed on the first item.
 - Pressing Enter with several list items selected no longer leaves a line without its bullet or number.

@@ -1939,7 +1939,10 @@ dialog.alert.short .failing-list { margin-top: 4px; }
    smaller and sits in the middle of the bar, so "All Inboxes" fits beside
    Search and the window's buttons at 360 px. New Message moves to the
    bar at the foot of the list. */
-.list-header-title .title.small { font-size: 1em; margin-top: 1px; }
+/* The bar leaves a gap on both sides of the title that its last letters
+   need at 360 px. */
+.list-header-title.alone { margin: 0 -8px; }
+.list-header-title .title.small { font-size: 1em; }
 button.bottom-new { min-height: 32px; padding: 0 16px; }
 
 /* Avatars without a photo: the flat hue of format::PALETTE that the

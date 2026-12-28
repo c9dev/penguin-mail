@@ -941,6 +941,24 @@ impl MainWindow {
                 list_off.set_narrow(false);
             });
             window.add_breakpoint(narrow);
+            // A window applies one breakpoint, the last that fits, so this
+            // one does the narrow one's work too.
+            let tight = adw::Breakpoint::new(
+                adw::BreakpointCondition::parse("max-width: 460sp").expect("valid breakpoint"),
+            );
+            let (calendar_on, calendar_off) = (Rc::clone(&calendar), Rc::clone(&calendar));
+            let (list_on, list_off) = (Rc::clone(&list), Rc::clone(&list));
+            tight.connect_apply(move |_| {
+                calendar_on.set_narrow(true);
+                list_on.set_narrow(true);
+                list_on.set_tight(true);
+            });
+            tight.connect_unapply(move |_| {
+                list_off.set_tight(false);
+                calendar_off.set_narrow(false);
+                list_off.set_narrow(false);
+            });
+            window.add_breakpoint(tight);
             // `MAILRS_DEMO_SIZE=WxH` sizes the demo's window for a
             // screenshot, where no window manager would.
             if app.core.demo
