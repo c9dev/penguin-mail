@@ -826,7 +826,7 @@ msgid "Edit {server}"
 msgstr "編輯 {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:138 app/src/ui/calendar/editor.rs:1840
-#: app/src/ui/composer/mod.rs:2817 app/src/ui/composer/recipients.rs:562
+#: app/src/ui/composer/mod.rs:2817 app/src/ui/composer/recipients.rs:553
 #: app/src/ui/contacts/editor.rs:704 app/src/ui/message_actions.rs:175
 #: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3569
 msgid "Remove"
@@ -2532,11 +2532,11 @@ msgstr "將 Markdown 轉為富文字"
 msgid "Dismiss"
 msgstr "關閉"
 
-#: app/src/ui/composer/recipients.rs:567
+#: app/src/ui/composer/recipients.rs:558
 msgid "Remove {recipient}"
 msgstr "移除 {recipient}"
 
-#: app/src/ui/composer/recipients.rs:581
+#: app/src/ui/composer/recipients.rs:574
 msgid "Press Delete to remove, or the Menu key to move"
 msgstr "按 Delete 移除，按選單鍵移動"
 
