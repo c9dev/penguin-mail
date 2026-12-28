@@ -739,6 +739,27 @@ fn is_body_tag(tag: &gtk::TextTag) -> bool {
     })
 }
 
+/// The tag `buffer` has under the name of `tag`, a body tag of another
+/// buffer, made with its look the first time.
+pub fn same_tag(buffer: &gtk::TextBuffer, tag: &gtk::TextTag) -> gtk::TextTag {
+    let name = tag.name().expect("body tags have names");
+    if let Some(tag) = buffer.tag_table().lookup(&name) {
+        return tag;
+    }
+    let own = gtk::TextTag::new(Some(&name));
+    for look in ["foreground", "background", "family", "size", "underline"] {
+        if tag.property::<bool>(&format!("{look}-set")) {
+            let look = match look {
+                "foreground" | "background" => &format!("{look}-rgba"),
+                _ => look,
+            };
+            own.set_property_from_value(look, &tag.property_value(look));
+        }
+    }
+    buffer.tag_table().add(&own);
+    own
+}
+
 /// The body's tags on the text from `from` to `to`, as runs: a length in
 /// characters and the tags over it.
 pub fn tag_runs(from: &gtk::TextIter, to: &gtk::TextIter) -> Vec<(i32, Vec<gtk::TextTag>)> {
