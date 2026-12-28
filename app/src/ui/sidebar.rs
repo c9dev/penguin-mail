@@ -363,8 +363,6 @@ pub struct Sidebar {
     headings: RefCell<Vec<Heading>>,
     /// What the rows were last built from, to see what a read changed.
     seen: RefCell<Option<diff::Seen>>,
-    /// The label colour rules of each account's block.
-    label_rules: RefCell<HashMap<AccountId, String>>,
     /// Where the next account row goes while a block is replaced in place.
     insert_at: Cell<Option<i32>>,
     /// Accounts whose sections the user expanded or collapsed.
@@ -687,7 +685,6 @@ impl Sidebar {
             unread: Cell::new(0),
             has_junk: RefCell::default(),
             seen: RefCell::default(),
-            label_rules: RefCell::default(),
             insert_at: Cell::default(),
             muted_inboxes: RefCell::default(),
             favorites: RefCell::default(),
@@ -1341,13 +1338,18 @@ impl Sidebar {
             diff::Change::Accounts(changed) => self.patch(accounts, extras, &changed, &offers),
             diff::Change::Everything => self.build_all(accounts, extras, &offers),
         }
-        let rules = self.label_rules.borrow();
-        let all: Vec<&str> = accounts
+        // Every label's colour, since a favorite wears it while the label's
+        // own row or account is hidden.
+        let colors: HashSet<String> = accounts
             .iter()
-            .filter_map(|(a, _)| rules.get(&a.id).map(String::as_str))
+            .flat_map(|(_, labels)| labels)
+            .filter_map(|label| css_hex(label.color.as_deref()?))
             .collect();
-        self.label_css.load_from_string(&all.concat());
-        drop(rules);
+        let rules: String = colors
+            .iter()
+            .map(|color| format!(".label-color-{color} {{ color: #{color}; }}\n"))
+            .collect();
+        self.label_css.load_from_string(&rules);
         self.select(selected);
         self.apply_expansion();
         self.muted.set(false);
@@ -1397,10 +1399,8 @@ impl Sidebar {
                 continue;
             };
             self.insert_at.set(Some(start));
-            let mut rules = String::new();
-            self.add_account(account, labels, extras, offers(*id), &mut rules);
+            self.add_account(account, labels, extras, offers(*id));
             self.insert_at.set(None);
-            self.label_rules.borrow_mut().insert(*id, rules);
         }
         // New rows came in at the end of the vectors, which follow the list.
         self.rows.borrow_mut().sort_by_key(|r| r.row.index());
@@ -1438,24 +1438,7 @@ impl Sidebar {
                         } else {
                             &favorite.name
                         };
-                        let label = match &choice.mailbox {
-                            Mailbox::Label {
-                                account_id,
-                                label_id,
-                                ..
-                            } => accounts
-                                .iter()
-                                .filter(|(account, _)| account.id == *account_id)
-                                .find_map(|(_, all)| all.iter().find(|l| l.id == *label_id)),
-                            _ => None,
-                        };
-                        let icon = match label {
-                            Some(label) if label.kind == mailrs_domain::LabelKind::Tag => {
-                                "penguin-mail-tag-symbolic"
-                            }
-                            Some(label) => label_icon(offers(label.account_id)),
-                            None => choice.icon,
-                        };
+                        let (icon, color) = favorite_look(choice, accounts, offers);
                         let row = self.add_mailbox(
                             choice.mailbox.clone(),
                             name,
@@ -1463,8 +1446,7 @@ impl Sidebar {
                             0,
                             Some(&favorite.key),
                         );
-                        if let Some(color) =
-                            label.and_then(|l| l.color.as_deref()).and_then(css_hex)
+                        if let Some(color) = color
                             && let Some(icon) = row.child().and_then(|c| c.first_child())
                         {
                             icon.add_css_class(&format!("label-color-{color}"));
@@ -1545,13 +1527,9 @@ impl Sidebar {
             self.list.append(&section_title(&Section::Accounts.title()));
         }
         let show_accounts = extras.sidebar.visible("section:accounts", true);
-        let mut rules: HashMap<AccountId, String> = HashMap::new();
         for (account, labels) in accounts.iter().filter(|_| show_accounts) {
-            let mut mine = String::new();
-            self.add_account(account, labels, extras, offers(account.id), &mut mine);
-            rules.insert(account.id, mine);
+            self.add_account(account, labels, extras, offers(account.id));
         }
-        *self.label_rules.borrow_mut() = rules;
     }
 
     /// Adds a heading or mailbox row at the end of the list, or at the
@@ -1567,14 +1545,12 @@ impl Sidebar {
     }
 
     /// Adds one account's block: its heading, its mailboxes and its labels.
-    /// The CSS its label colours need goes into `rules`.
     fn add_account(
         self: &Rc<Self>,
         account: &Account,
         labels: &[Label],
         extras: &Extras,
         account_offers: Offers,
-        rules: &mut String,
     ) {
         let root = format!("account:{}", account.email.to_ascii_lowercase());
         if !extras.sidebar.visible(&root, true) {
@@ -1653,7 +1629,7 @@ impl Sidebar {
                 .collect();
         }
         let rows = label_rows(labels, &order);
-        let mut add_labels = |under| {
+        let add_labels = |under| {
             for entry in rows.iter().filter(|row| row.under == under) {
                 let label = entry.label;
                 if !extras
@@ -1682,7 +1658,6 @@ impl Sidebar {
                     && let Some(icon) = row.child().and_then(|c| c.first_child())
                 {
                     let class = format!("label-color-{color}");
-                    rules.push_str(&format!(".{class} {{ color: #{color}; }}\n"));
                     icon.add_css_class(&class);
                 }
                 let moves = tree::moves(&rows, &label.id);
@@ -1771,7 +1746,6 @@ impl Sidebar {
                 && let Some(icon) = row.child().and_then(|c| c.first_child())
             {
                 let class = format!("label-color-{color}");
-                rules.push_str(&format!(".{class} {{ color: #{color}; }}\n"));
                 icon.add_css_class(&class);
             }
         }
@@ -2360,6 +2334,33 @@ pub struct MailboxChoice {
     pub mailbox: Mailbox,
     pub name: String,
     pub icon: &'static str,
+}
+
+/// The icon a favorite wears and its colour as a hex code. A label looks
+/// as it does under its account.
+fn favorite_look(
+    choice: &MailboxChoice,
+    accounts: &[(Account, Vec<Label>)],
+    offers: impl Fn(AccountId) -> Offers,
+) -> (&'static str, Option<String>) {
+    let Mailbox::Label {
+        account_id,
+        label_id,
+        ..
+    } = &choice.mailbox
+    else {
+        return (choice.icon, None);
+    };
+    let label = accounts
+        .iter()
+        .filter(|(account, _)| account.id == *account_id)
+        .find_map(|(_, labels)| labels.iter().find(|label| label.id == *label_id));
+    let icon = match label {
+        Some(label) if label.kind == mailrs_domain::LabelKind::Tag => "penguin-mail-tag-symbolic",
+        _ => label_icon(offers(*account_id)),
+    };
+    let color = label.and_then(|label| css_hex(label.color.as_deref()?));
+    (icon, color)
 }
 
 /// Every mailbox a person may put in Favorites. Account addresses make

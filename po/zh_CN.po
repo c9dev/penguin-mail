@@ -1505,7 +1505,7 @@ msgstr "次数"
 
 #: app/src/ui/calendar/editor.rs:1233 app/src/ui/calendar/editor.rs:1319
 #: app/src/ui/contacts_prefs.rs:30 app/src/ui/contacts_prefs.rs:309
-#: app/src/ui/preferences/google_route.rs:228 app/src/ui/sidebar.rs:475
+#: app/src/ui/preferences/google_route.rs:228 app/src/ui/sidebar.rs:473
 msgid "Calendar"
 msgstr "日历"
 
@@ -1637,8 +1637,8 @@ msgid "Only people who can change this calendar see the details"
 msgstr "仅有可更改此日历的人能查看详细数据"
 
 #: app/src/ui/calendar/editor.rs:2125 app/src/ui/calendar/manage.rs:335
-#: app/src/ui/calendar/sidebar.rs:1246 app/src/ui/sidebar.rs:2660
-#: app/src/ui/sidebar.rs:3036 app/src/ui/tasks/menus.rs:201
+#: app/src/ui/calendar/sidebar.rs:1246 app/src/ui/sidebar.rs:2661
+#: app/src/ui/sidebar.rs:3037 app/src/ui/tasks/menus.rs:201
 #: app/src/ui/tasks/side.rs:175
 msgid "Color"
 msgstr "颜色"
@@ -1879,8 +1879,8 @@ msgid "Birthdays"
 msgstr "生日"
 
 #: app/src/ui/calendar/sidebar.rs:335 app/src/ui/calendar/sidebar.rs:339
-#: app/src/ui/calendar/task_lane.rs:39 app/src/ui/sidebar.rs:481
-#: app/src/ui/sidebar.rs:974 app/src/ui/tasks/make.rs:85
+#: app/src/ui/calendar/task_lane.rs:39 app/src/ui/sidebar.rs:479
+#: app/src/ui/sidebar.rs:971 app/src/ui/tasks/make.rs:85
 #: app/src/ui/tasks/mod.rs:131
 msgid "Tasks"
 msgstr "任务"
@@ -1944,7 +1944,7 @@ msgstr "授予 {account} 访问权限"
 msgid "Sign in again to {account}"
 msgstr "重新登录 {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1018 app/src/ui/sidebar.rs:3041
+#: app/src/ui/calendar/sidebar.rs:1018 app/src/ui/sidebar.rs:3042
 msgid "Sign In Again…"
 msgstr "重新登录…"
 
@@ -1952,15 +1952,15 @@ msgstr "重新登录…"
 msgid "Contacts Server…"
 msgstr "联系人服务器…"
 
-#: app/src/ui/calendar/sidebar.rs:1020 app/src/ui/sidebar.rs:3049
+#: app/src/ui/calendar/sidebar.rs:1020 app/src/ui/sidebar.rs:3050
 msgid "Remove Account…"
 msgstr "移除账号…"
 
-#: app/src/ui/calendar/sidebar.rs:1034 app/src/ui/sidebar.rs:3056
+#: app/src/ui/calendar/sidebar.rs:1034 app/src/ui/sidebar.rs:3057
 msgid "Account options"
 msgstr "账号选项"
 
-#: app/src/ui/calendar/sidebar.rs:1039 app/src/ui/sidebar.rs:3061
+#: app/src/ui/calendar/sidebar.rs:1039 app/src/ui/sidebar.rs:3062
 msgid "Options for {account}"
 msgstr "{account} 的选项"
 
@@ -1996,13 +1996,13 @@ msgstr "原始颜色"
 msgid "Refresh"
 msgstr "刷新"
 
-#: app/src/ui/calendar/sidebar.rs:1251 app/src/ui/sidebar.rs:2648
-#: app/src/ui/sidebar.rs:3026
+#: app/src/ui/calendar/sidebar.rs:1251 app/src/ui/sidebar.rs:2649
+#: app/src/ui/sidebar.rs:3027
 msgid "Rename…"
 msgstr "重命名…"
 
-#: app/src/ui/calendar/sidebar.rs:1252 app/src/ui/sidebar.rs:2539
-#: app/src/ui/sidebar.rs:2676
+#: app/src/ui/calendar/sidebar.rs:1252 app/src/ui/sidebar.rs:2540
+#: app/src/ui/sidebar.rs:2677
 msgid "Delete…"
 msgstr "删除…"
 
@@ -2199,7 +2199,7 @@ msgid "Choose a Time…"
 msgstr "选择时间…"
 
 #: app/src/ui/composer/mod.rs:475 app/src/ui/composer/mod.rs:2445
-#: app/src/ui/sidebar.rs:1854 app/src/ui/sidebar.rs:2410
+#: app/src/ui/sidebar.rs:1828 app/src/ui/sidebar.rs:2411
 msgid "Send Later"
 msgstr "定时发送"
 
@@ -2572,7 +2572,7 @@ msgstr "其他电子邮件"
 msgid "Phone"
 msgstr "电话"
 
-#: app/src/ui/contact_card.rs:179 app/src/ui/sidebar.rs:1815
+#: app/src/ui/contact_card.rs:179 app/src/ui/sidebar.rs:1789
 msgid "Remove from VIPs"
 msgstr "从 VIP 移除"
 
@@ -2670,8 +2670,8 @@ msgstr "无法保存联系人：{reason}"
 #: app/src/ui/contacts/mod.rs:151 app/src/ui/contacts/mod.rs:207
 #: app/src/ui/contacts_prefs.rs:249 app/src/ui/contacts_prefs.rs:257
 #: app/src/ui/contacts_prefs.rs:262 app/src/ui/contacts_prefs.rs:271
-#: app/src/ui/preferences/google_route.rs:232 app/src/ui/sidebar.rs:487
-#: app/src/ui/sidebar.rs:960 app/src/ui/window.rs:3870
+#: app/src/ui/preferences/google_route.rs:232 app/src/ui/sidebar.rs:485
+#: app/src/ui/sidebar.rs:957 app/src/ui/window.rs:3870
 msgid "Contacts"
 msgstr "联系人"
 
@@ -2804,7 +2804,7 @@ msgid "Find Again"
 msgstr "再次寻找"
 
 #: app/src/ui/contacts_prefs.rs:177 app/src/ui/conversation.rs:541
-#: app/src/ui/queued.rs:60 app/src/ui/sidebar.rs:2532
+#: app/src/ui/queued.rs:60 app/src/ui/sidebar.rs:2533
 msgid "Edit…"
 msgstr "编辑…"
 
@@ -3011,8 +3011,8 @@ msgstr "类别…"
 msgid "Add Task…"
 msgstr "添加任务…"
 
-#: app/src/ui/conversation.rs:577 app/src/ui/sidebar.rs:1863
-#: app/src/ui/sidebar.rs:2416 app/src/ui/window/reminders.rs:28
+#: app/src/ui/conversation.rs:577 app/src/ui/sidebar.rs:1837
+#: app/src/ui/sidebar.rs:2417 app/src/ui/window/reminders.rs:28
 #: app/src/ui/window/reminders.rs:33
 msgid "Remind Me"
 msgstr "提醒我"
@@ -3596,11 +3596,11 @@ msgstr "侧边栏显示您订阅的文件夹。收件箱和邮件归入的文件
 msgid "Folders of {account}"
 msgstr "{account} 的文件夹"
 
-#: app/src/ui/manage_folders.rs:202 app/src/ui/sidebar.rs:1269
+#: app/src/ui/manage_folders.rs:202 app/src/ui/sidebar.rs:1266
 msgid "Hide the folders in {folder}"
 msgstr "隐藏 {folder} 中的文件夹"
 
-#: app/src/ui/manage_folders.rs:203 app/src/ui/sidebar.rs:1268
+#: app/src/ui/manage_folders.rs:203 app/src/ui/sidebar.rs:1265
 msgid "Show the folders in {folder}"
 msgstr "显示 {folder} 中的文件夹"
 
@@ -4932,7 +4932,7 @@ msgstr "发件地址"
 msgid "Add Address"
 msgstr "添加地址"
 
-#: app/src/ui/sender_prefs.rs:104 app/src/ui/sidebar.rs:2927
+#: app/src/ui/sender_prefs.rs:104 app/src/ui/sidebar.rs:2928
 msgid "Signature…"
 msgstr "签名…"
 
@@ -4978,152 +4978,152 @@ msgstr "请输入有效且尚未加入列表的地址。"
 msgid "Stop the message from going out"
 msgstr "停止发送邮件"
 
-#: app/src/ui/sidebar.rs:471 app/src/ui/thread_list.rs:522
+#: app/src/ui/sidebar.rs:469 app/src/ui/thread_list.rs:522
 msgid "Mail"
 msgstr "邮件"
 
-#: app/src/ui/sidebar.rs:571 app/src/ui/sidebar.rs:1008
+#: app/src/ui/sidebar.rs:569 app/src/ui/sidebar.rs:1005
 #: app/src/ui/window/customize_mailboxes.rs:516
 msgid "Mailboxes"
 msgstr "邮箱"
 
-#: app/src/ui/sidebar.rs:997
+#: app/src/ui/sidebar.rs:994
 msgid "Calendars"
 msgstr "日历"
 
-#: app/src/ui/sidebar.rs:1801 app/src/ui/sidebar.rs:1803
-#: app/src/ui/sidebar.rs:2433 app/src/ui/sidebar.rs:2435
+#: app/src/ui/sidebar.rs:1775 app/src/ui/sidebar.rs:1777
+#: app/src/ui/sidebar.rs:2434 app/src/ui/sidebar.rs:2436
 msgid "VIPs"
 msgstr "VIP"
 
-#: app/src/ui/sidebar.rs:1845 app/src/ui/sidebar.rs:2404
+#: app/src/ui/sidebar.rs:1819 app/src/ui/sidebar.rs:2405
 msgid "Outbox"
 msgstr "发件箱"
 
-#: app/src/ui/sidebar.rs:1872 app/src/ui/sidebar.rs:2422
+#: app/src/ui/sidebar.rs:1846 app/src/ui/sidebar.rs:2423
 msgid "Follow Up"
 msgstr "跟进"
 
-#: app/src/ui/sidebar.rs:1925 app/src/ui/sidebar.rs:1927
+#: app/src/ui/sidebar.rs:1899 app/src/ui/sidebar.rs:1901
 msgid "Notifications muted"
 msgstr "通知已静音"
 
-#: app/src/ui/sidebar.rs:1955 app/src/ui/window/customize_mailboxes.rs:327
+#: app/src/ui/sidebar.rs:1929 app/src/ui/window/customize_mailboxes.rs:327
 msgid "Add to Favorites"
 msgstr "添加到收藏夹"
 
-#: app/src/ui/sidebar.rs:1956 app/src/ui/window/customize_mailboxes.rs:330
+#: app/src/ui/sidebar.rs:1930 app/src/ui/window/customize_mailboxes.rs:330
 msgid "Remove from Favorites"
 msgstr "从收藏夹移除"
 
-#: app/src/ui/sidebar.rs:1969
+#: app/src/ui/sidebar.rs:1943
 msgid "Holds folders, not mail"
 msgstr "存放文件夹，不存放邮件"
 
-#: app/src/ui/sidebar.rs:2213
+#: app/src/ui/sidebar.rs:2187
 msgid "Approximate unread message count from downloaded mail"
 msgstr "根据已下载邮件估算的未读邮件数"
 
-#: app/src/ui/sidebar.rs:2216
+#: app/src/ui/sidebar.rs:2190
 msgid "Unread messages counted on the server"
 msgstr "在服务器上统计的未读邮件"
 
-#: app/src/ui/sidebar.rs:2219
+#: app/src/ui/sidebar.rs:2193
 msgid "Counting unread messages on the server…"
 msgstr "正在服务器上统计未读邮件…"
 
-#: app/src/ui/sidebar.rs:2222
+#: app/src/ui/sidebar.rs:2196
 msgid ""
 "Unread count unavailable. The account may be offline or the server may not "
 "support these conditions."
 msgstr "无法获取未读数。账号可能处于离线状态，或服务器不支持这些条件。"
 
-#: app/src/ui/sidebar.rs:2305
+#: app/src/ui/sidebar.rs:2279
 msgid "{mailbox}, {count} unread message"
 msgid_plural "{mailbox}, {count} unread messages"
 msgstr[0] "{mailbox}，{count} 封未读邮件"
 
-#: app/src/ui/sidebar.rs:2311
+#: app/src/ui/sidebar.rs:2285
 msgid "{mailbox}, {count} message"
 msgid_plural "{mailbox}, {count} messages"
 msgstr[0] "{mailbox}，{count} 封邮件"
 
-#: app/src/ui/sidebar.rs:2329
+#: app/src/ui/sidebar.rs:2303
 msgid "{account}, {count} unread message"
 msgid_plural "{account}, {count} unread messages"
 msgstr[0] "{account}，{count} 封未读邮件"
 
-#: app/src/ui/sidebar.rs:2535 app/src/ui/sidebar.rs:2667
-#: app/src/ui/sidebar.rs:3037
+#: app/src/ui/sidebar.rs:2536 app/src/ui/sidebar.rs:2668
+#: app/src/ui/sidebar.rs:3038
 msgid "Move Up"
 msgstr "上移"
 
-#: app/src/ui/sidebar.rs:2536 app/src/ui/sidebar.rs:2670
-#: app/src/ui/sidebar.rs:3038
+#: app/src/ui/sidebar.rs:2537 app/src/ui/sidebar.rs:2671
+#: app/src/ui/sidebar.rs:3039
 msgid "Move Down"
 msgstr "下移"
 
-#: app/src/ui/sidebar.rs:2717
+#: app/src/ui/sidebar.rs:2718
 msgid "Mark All as Read"
 msgstr "全部标记为已读"
 
-#: app/src/ui/sidebar.rs:2753
+#: app/src/ui/sidebar.rs:2754
 msgid "Unmute Notifications"
 msgstr "取消静音通知"
 
-#: app/src/ui/sidebar.rs:2754
+#: app/src/ui/sidebar.rs:2755
 msgid "Mute Notifications"
 msgstr "静音通知"
 
-#: app/src/ui/sidebar.rs:2766
+#: app/src/ui/sidebar.rs:2767
 msgid "Empty Trash…"
 msgstr "清空回收站…"
 
-#: app/src/ui/sidebar.rs:2767
+#: app/src/ui/sidebar.rs:2768
 msgid "Empty Junk…"
 msgstr "清空垃圾邮件…"
 
-#: app/src/ui/sidebar.rs:2926
+#: app/src/ui/sidebar.rs:2927
 msgid "Automatic Reply…"
 msgstr "自动回复…"
 
-#: app/src/ui/sidebar.rs:2928
+#: app/src/ui/sidebar.rs:2929
 msgid "Rules…"
 msgstr "规则…"
 
-#: app/src/ui/sidebar.rs:2929 app/src/ui/window.rs:3873
+#: app/src/ui/sidebar.rs:2930 app/src/ui/window.rs:3873
 msgid "Hide My Email…"
 msgstr "隐藏电子邮件地址…"
 
-#: app/src/ui/sidebar.rs:2938
+#: app/src/ui/sidebar.rs:2939
 msgid "On this computer"
 msgstr "在此电脑上"
 
-#: app/src/ui/sidebar.rs:2946
+#: app/src/ui/sidebar.rs:2947
 msgid "On this computer. Show or hide this account's mailboxes"
 msgstr "在此电脑上。显示或隐藏此账号的邮箱"
 
-#: app/src/ui/sidebar.rs:2947
+#: app/src/ui/sidebar.rs:2948
 msgid "Show or hide this account's mailboxes"
 msgstr "显示或隐藏此账号的邮箱"
 
-#: app/src/ui/sidebar.rs:3018 app/src/ui/window.rs:3869
+#: app/src/ui/sidebar.rs:3019 app/src/ui/window.rs:3869
 msgid "Check for Mail"
 msgstr "检查邮件"
 
-#: app/src/ui/sidebar.rs:3023
+#: app/src/ui/sidebar.rs:3024
 msgid "Manage Folders…"
 msgstr "管理文件夹…"
 
-#: app/src/ui/sidebar.rs:3042
+#: app/src/ui/sidebar.rs:3043
 msgid "Switch to JMAP…"
 msgstr "切换至 JMAP…"
 
-#: app/src/ui/sidebar.rs:3044
+#: app/src/ui/sidebar.rs:3045
 msgid "Messages That Will Not Download…"
 msgstr "无法下载的邮件…"
 
-#: app/src/ui/sidebar.rs:3756
+#: app/src/ui/sidebar.rs:3757
 msgid "99+"
 msgstr "99+"
 
