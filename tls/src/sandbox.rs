@@ -10,7 +10,8 @@ use std::path::Path;
 use std::process::Command;
 
 /// Makes every later connection trust what the computer trusts. Outside a
-/// Flatpak, and when the list cannot be read, nothing changes.
+/// Flatpak nothing changes. When the list cannot be read, the runtime's own
+/// list counts.
 ///
 /// # Safety
 ///
