@@ -31,7 +31,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - A picture in a code block reaches the reader as a picture, not as its description.
 - A picture in text you copy inside a message is pasted with it.
 - Text you copy from one message you are writing into another keeps its lists, headings, links and pictures. It arrived as plain text, without the pictures.
-- Dragging a picture to another place in the message, or into another message, no longer loses it.
+- Dragging a picture to another place in the message, or into another message, no longer loses it. Words you drag keep their styles.
 - Typing no longer does nothing when the cursor lands inside a bullet or a number.
 - A table you type keeps the cells that reach past its header row.
 - The Flagged row keeps its orange flag after you change your Favorites. It turned black.
