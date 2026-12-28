@@ -370,7 +370,7 @@ msgstr "Coba Lagi"
 #: app/src/ui/calendar/manage.rs:462 app/src/ui/composer/editor.rs:491
 #: app/src/ui/composer/mod.rs:2680 app/src/ui/composer/mod.rs:3173
 #: app/src/ui/composer/mod.rs:3672 app/src/ui/confirm.rs:29
-#: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1071
+#: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1080
 #: app/src/ui/contacts/person.rs:552 app/src/ui/contacts/person.rs:723
 #: app/src/ui/message_actions.rs:366 app/src/ui/preferences/keyboard.rs:166
 #: app/src/ui/rules.rs:701 app/src/ui/rules.rs:909 app/src/ui/rules/run.rs:118
@@ -1669,7 +1669,7 @@ msgstr "Tidak ada zona waktu yang cocok."
 #: app/src/ui/calendar/editor.rs:2093 app/src/ui/composer/mod.rs:500
 #: app/src/ui/rules/run.rs:70 app/src/ui/tasks/mod.rs:160
 #: app/src/ui/tasks/mod.rs:164 app/src/ui/thread_list.rs:513
-#: app/src/ui/thread_list.rs:519 app/src/ui/thread_list.rs:1698
+#: app/src/ui/thread_list.rs:519 app/src/ui/thread_list.rs:1722
 msgid "More"
 msgstr "Lainnya"
 
@@ -2246,7 +2246,7 @@ msgstr "Minta Konfirmasi Baca"
 #: app/src/ui/composer/mod.rs:455 app/src/ui/composer/mod.rs:816
 #: app/src/ui/composer/mod.rs:1877 app/src/ui/contact_card.rs:167
 #: app/src/ui/contacts/person.rs:300 app/src/ui/contacts/person.rs:305
-#: app/src/ui/contacts/person.rs:308 app/src/ui/thread_list.rs:699
+#: app/src/ui/contacts/person.rs:308 app/src/ui/thread_list.rs:700
 msgid "New Message"
 msgstr "Pesan Baru"
 
@@ -2417,7 +2417,7 @@ msgstr "Akun tersebut tidak terhubung."
 msgid "Save as Draft?"
 msgstr "Simpan sebagai Draf?"
 
-#: app/src/ui/composer/mod.rs:2679 app/src/ui/contacts/mod.rs:1324
+#: app/src/ui/composer/mod.rs:2679 app/src/ui/contacts/mod.rs:1335
 #: app/src/ui/mod.rs:340
 msgid "Discard"
 msgstr "Buang"
@@ -2615,7 +2615,7 @@ msgstr "Tambahkan ke Kamus"
 msgid "Ignore"
 msgstr "Abaikan"
 
-#: app/src/ui/contact_card.rs:43 app/src/ui/contacts/mod.rs:240
+#: app/src/ui/contact_card.rs:43 app/src/ui/contacts/mod.rs:244
 msgid "Contact"
 msgstr "Kontak"
 
@@ -2680,13 +2680,13 @@ msgstr "Detail"
 msgid "Unsaved changes"
 msgstr "Perubahan belum disimpan"
 
-#: app/src/ui/contacts/editor.rs:499 app/src/ui/contacts/mod.rs:225
+#: app/src/ui/contacts/editor.rs:499 app/src/ui/contacts/mod.rs:229
 #: app/src/ui/contacts/person.rs:168 app/src/ui/preferences/dialog.rs:53
 #: app/src/ui/preferences/dialog.rs:56
 msgid "Back"
 msgstr "Kembali"
 
-#: app/src/ui/contacts/editor.rs:516 app/src/ui/contacts/mod.rs:1120
+#: app/src/ui/contacts/editor.rs:516 app/src/ui/contacts/mod.rs:1131
 msgid "New contact"
 msgstr "Kontak baru"
 
@@ -2726,7 +2726,7 @@ msgstr "Hapus {name} dari {account}"
 msgid "Could not save the contact: {reason}"
 msgstr "Kontak tidak dapat disimpan: {reason}"
 
-#: app/src/ui/contacts/mod.rs:171 app/src/ui/contacts/mod.rs:234
+#: app/src/ui/contacts/mod.rs:173 app/src/ui/contacts/mod.rs:238
 #: app/src/ui/contacts_prefs.rs:249 app/src/ui/contacts_prefs.rs:257
 #: app/src/ui/contacts_prefs.rs:262 app/src/ui/contacts_prefs.rs:271
 #: app/src/ui/preferences/google_route.rs:232 app/src/ui/sidebar.rs:485
@@ -2734,50 +2734,50 @@ msgstr "Kontak tidak dapat disimpan: {reason}"
 msgid "Contacts"
 msgstr "Kontak"
 
-#: app/src/ui/contacts/mod.rs:214 app/src/ui/contacts/side.rs:115
+#: app/src/ui/contacts/mod.rs:218 app/src/ui/contacts/side.rs:115
 msgid "Turn Off Contacts"
 msgstr "Matikan Kontak"
 
-#: app/src/ui/contacts/mod.rs:298 app/src/ui/contacts/mod.rs:303
+#: app/src/ui/contacts/mod.rs:302 app/src/ui/contacts/mod.rs:307
 #: app/src/ui/tasks/mod.rs:167 app/src/ui/tasks/mod.rs:172
 msgid "Show Lists"
 msgstr "Tampilkan Daftar"
 
-#: app/src/ui/contacts/mod.rs:467
+#: app/src/ui/contacts/mod.rs:472
 msgid "Selected"
 msgstr "Dipilih"
 
-#: app/src/ui/contacts/mod.rs:712
+#: app/src/ui/contacts/mod.rs:717
 msgid "Could not load contacts: {reason}"
 msgstr "Tidak dapat memuat kontak: {reason}"
 
-#: app/src/ui/contacts/mod.rs:898
+#: app/src/ui/contacts/mod.rs:903
 msgid "Turn On"
 msgstr "Aktifkan"
 
-#: app/src/ui/contacts/mod.rs:1062
+#: app/src/ui/contacts/mod.rs:1071
 msgid "{count} selected"
 msgid_plural "{count} selected"
 msgstr[0] "{count} dipilih"
 msgstr[1] "{count} dipilih"
 
-#: app/src/ui/contacts/mod.rs:1079
+#: app/src/ui/contacts/mod.rs:1088
 msgid "Delete {count}"
 msgstr "Hapus {count}"
 
-#: app/src/ui/contacts/mod.rs:1107
+#: app/src/ui/contacts/mod.rs:1118
 msgid "Select several contacts"
 msgstr "Pilih beberapa kontak"
 
-#: app/src/ui/contacts/mod.rs:1319
+#: app/src/ui/contacts/mod.rs:1330
 msgid "Discard Contact Changes?"
 msgstr "Buang Perubahan Kontak?"
 
-#: app/src/ui/contacts/mod.rs:1320
+#: app/src/ui/contacts/mod.rs:1331
 msgid "Your changes have not been saved to the account."
 msgstr "Perubahan Anda belum disimpan ke akun."
 
-#: app/src/ui/contacts/mod.rs:1323 app/src/ui/mod.rs:339
+#: app/src/ui/contacts/mod.rs:1334 app/src/ui/mod.rs:339
 msgid "Keep Editing"
 msgstr "Lanjutkan Mengedit"
 

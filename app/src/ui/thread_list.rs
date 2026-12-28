@@ -675,6 +675,7 @@ impl ThreadList {
         if self.narrow.replace(narrow) == narrow {
             return;
         }
+        let focus = self.focused();
         let layout = super::narrow_header::header_layout(narrow);
         self.show_subtitle();
         match layout.small_title {
@@ -723,6 +724,20 @@ impl ThreadList {
             self.header.pack_end(&self.sorting.button);
         }
         self.toolbar.set_reveal_bottom_bars(layout.new_below);
+        self.focus_again(focus);
+    }
+
+    fn focused(&self) -> Option<gtk::Widget> {
+        self.toolbar.root()?.focus()
+    }
+
+    /// Gives the keyboard focus back to `before` if moving it took it away.
+    fn focus_again(&self, before: Option<gtk::Widget>) {
+        if let Some(before) = before
+            && self.focused().as_ref() != Some(&before)
+        {
+            before.grab_focus();
+        }
     }
 
     /// Moves Sort and Filter to the bottom bar in a window too narrow for
@@ -733,6 +748,7 @@ impl ThreadList {
         if tight == (sort.parent().as_ref() == Some(self.tools.upcast_ref())) {
             return;
         }
+        let focus = self.focused();
         if tight {
             self.header.remove(sort);
             self.header.remove(filter);
@@ -748,6 +764,7 @@ impl ThreadList {
             self.header.pack_end(filter);
             self.header.pack_end(sort);
         }
+        self.focus_again(focus);
     }
 
     pub fn set_show_accounts(&self, show: bool) {
@@ -1669,6 +1686,10 @@ pub(crate) mod checks {
             }
             found
         };
+        let window = gtk::Window::builder().child(&list.page).build();
+        window.present();
+        let on_sort = || list.sorting.button.focus_child().is_some();
+        assert!(list.sorting.button.grab_focus() && on_sort());
         let header = list.header.upcast_ref::<gtk::Widget>();
         let wide = buttons(header);
         assert_eq!(wide.len(), 5);
@@ -1676,9 +1697,12 @@ pub(crate) mod checks {
         list.set_tight(true);
         assert_eq!(buttons(header), [2, 1]);
         assert_eq!(buttons(list.bottom.upcast_ref()), [4, 3, 0]);
+        assert!(on_sort());
         list.set_tight(false);
         list.set_narrow(false);
         assert_eq!(buttons(header), wide);
+        assert!(on_sort());
+        window.close();
     }
 
     pub(crate) fn run() {

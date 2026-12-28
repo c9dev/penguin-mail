@@ -101,6 +101,8 @@ pub struct Contacts {
     pub sidebar: gtk::Widget,
     pub(super) side_box: gtk::Box,
     pub(super) head: gtk::Box,
+    /// Holds `head` and `pick_row`.
+    top: gtk::Box,
     /// Select's Cancel and Delete, in a window too narrow for them in the
     /// head.
     pick_row: gtk::Box,
@@ -200,14 +202,16 @@ impl Contacts {
             .orientation(gtk::Orientation::Vertical)
             .css_classes(["cts-list"])
             .build();
-        list_pane.append(&parts::draggable(&head));
         let pick_row = gtk::Box::builder()
             .homogeneous(true)
             .spacing(8)
             .css_classes(["cts-searchrow"])
             .visible(false)
             .build();
-        list_pane.append(&pick_row);
+        let top = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        top.append(&parts::draggable(&head));
+        top.append(&pick_row);
+        list_pane.append(&top);
         list_pane.append(&search_row);
         list_pane.append(&list_stack);
         let footer = gtk::Button::builder()
@@ -309,6 +313,7 @@ impl Contacts {
             sidebar: sidebar.upcast(),
             side_box,
             head,
+            top,
             pick_row,
             tight: Cell::new(false),
             search_row,
@@ -981,7 +986,7 @@ impl Contacts {
 
     /// Draws the list head again, keeping the keyboard where it was.
     fn draw_head(self: &Rc<Self>, list: &List, count: usize, picking: Option<usize>, query: &str) {
-        let holder = self.head.upcast_ref::<gtk::Widget>();
+        let holder = self.top.upcast_ref::<gtk::Widget>();
         let at = parts::focus_path(holder);
         self.draw_head_now(list, count, picking, query);
         // Select's Cancel and Delete need the room at phone width.
@@ -1042,8 +1047,12 @@ impl Contacts {
                     .orientation(gtk::Orientation::Vertical)
                     .hexpand(true)
                     .build();
-                heading.append(&parts::label(&title, &["cts-h2"]));
-                heading.append(&parts::label(&sub, &["cts-count"]));
+                // The title or the line under it can be a long address.
+                for (text, class) in [(&title, "cts-h2"), (&sub, "cts-count")] {
+                    let label = parts::label(text, &[class]);
+                    label.set_ellipsize(gtk::pango::EllipsizeMode::End);
+                    heading.append(&label);
+                }
                 self.head.append(&heading);
                 self.head.add_css_class("accounthead");
             }
@@ -1092,17 +1101,19 @@ impl Contacts {
             return;
         }
         let title = parts::label(&title, &["cts-h2"]);
+        self.head.append(&title);
         if tight {
             title.set_ellipsize(gtk::pango::EllipsizeMode::End);
+            title.set_hexpand(true);
+        } else {
+            if !sub.is_empty() {
+                let count = parts::label(&sub, &["cts-count"]);
+                count.set_ellipsize(gtk::pango::EllipsizeMode::End);
+                count.set_wrap(false);
+                self.head.append(&count);
+            }
+            self.head.append(&gtk::Box::builder().hexpand(true).build());
         }
-        self.head.append(&title);
-        if !sub.is_empty() && !tight {
-            let count = parts::label(&sub, &["cts-count"]);
-            count.set_ellipsize(gtk::pango::EllipsizeMode::End);
-            count.set_wrap(false);
-            self.head.append(&count);
-        }
-        self.head.append(&gtk::Box::builder().hexpand(true).build());
         if self.picks_here() && count > 0 {
             let select = parts::icon_button("ok", &gettext("Select several contacts"), &[]);
             let w = weak.clone();

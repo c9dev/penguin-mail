@@ -371,7 +371,7 @@ msgstr "Tekrar Dene"
 #: app/src/ui/calendar/manage.rs:462 app/src/ui/composer/editor.rs:491
 #: app/src/ui/composer/mod.rs:2680 app/src/ui/composer/mod.rs:3173
 #: app/src/ui/composer/mod.rs:3672 app/src/ui/confirm.rs:29
-#: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1071
+#: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1080
 #: app/src/ui/contacts/person.rs:552 app/src/ui/contacts/person.rs:723
 #: app/src/ui/message_actions.rs:366 app/src/ui/preferences/keyboard.rs:166
 #: app/src/ui/rules.rs:701 app/src/ui/rules.rs:909 app/src/ui/rules/run.rs:118
@@ -1670,7 +1670,7 @@ msgstr "Eşleşen saat dilimi yok."
 #: app/src/ui/calendar/editor.rs:2093 app/src/ui/composer/mod.rs:500
 #: app/src/ui/rules/run.rs:70 app/src/ui/tasks/mod.rs:160
 #: app/src/ui/tasks/mod.rs:164 app/src/ui/thread_list.rs:513
-#: app/src/ui/thread_list.rs:519 app/src/ui/thread_list.rs:1698
+#: app/src/ui/thread_list.rs:519 app/src/ui/thread_list.rs:1722
 msgid "More"
 msgstr "Diğer"
 
@@ -2246,7 +2246,7 @@ msgstr "Okundu Bildirimi İste"
 #: app/src/ui/composer/mod.rs:455 app/src/ui/composer/mod.rs:816
 #: app/src/ui/composer/mod.rs:1877 app/src/ui/contact_card.rs:167
 #: app/src/ui/contacts/person.rs:300 app/src/ui/contacts/person.rs:305
-#: app/src/ui/contacts/person.rs:308 app/src/ui/thread_list.rs:699
+#: app/src/ui/contacts/person.rs:308 app/src/ui/thread_list.rs:700
 msgid "New Message"
 msgstr "Yeni İleti"
 
@@ -2416,7 +2416,7 @@ msgstr "Bu hesap bağlı değil."
 msgid "Save as Draft?"
 msgstr "Taslak Olarak Kaydedilsin mi?"
 
-#: app/src/ui/composer/mod.rs:2679 app/src/ui/contacts/mod.rs:1324
+#: app/src/ui/composer/mod.rs:2679 app/src/ui/contacts/mod.rs:1335
 #: app/src/ui/mod.rs:340
 msgid "Discard"
 msgstr "Vazgeç"
@@ -2613,7 +2613,7 @@ msgstr "Sözlüğe Ekle"
 msgid "Ignore"
 msgstr "Yoksay"
 
-#: app/src/ui/contact_card.rs:43 app/src/ui/contacts/mod.rs:240
+#: app/src/ui/contact_card.rs:43 app/src/ui/contacts/mod.rs:244
 msgid "Contact"
 msgstr "Kişi"
 
@@ -2678,13 +2678,13 @@ msgstr "Ayrıntılar"
 msgid "Unsaved changes"
 msgstr "Kaydedilmemiş değişiklikler"
 
-#: app/src/ui/contacts/editor.rs:499 app/src/ui/contacts/mod.rs:225
+#: app/src/ui/contacts/editor.rs:499 app/src/ui/contacts/mod.rs:229
 #: app/src/ui/contacts/person.rs:168 app/src/ui/preferences/dialog.rs:53
 #: app/src/ui/preferences/dialog.rs:56
 msgid "Back"
 msgstr "Geri"
 
-#: app/src/ui/contacts/editor.rs:516 app/src/ui/contacts/mod.rs:1120
+#: app/src/ui/contacts/editor.rs:516 app/src/ui/contacts/mod.rs:1131
 msgid "New contact"
 msgstr "Yeni kişi"
 
@@ -2724,7 +2724,7 @@ msgstr "{name} kişisini {account} hesabından sil"
 msgid "Could not save the contact: {reason}"
 msgstr "Kişi kaydedilemedi: {reason}"
 
-#: app/src/ui/contacts/mod.rs:171 app/src/ui/contacts/mod.rs:234
+#: app/src/ui/contacts/mod.rs:173 app/src/ui/contacts/mod.rs:238
 #: app/src/ui/contacts_prefs.rs:249 app/src/ui/contacts_prefs.rs:257
 #: app/src/ui/contacts_prefs.rs:262 app/src/ui/contacts_prefs.rs:271
 #: app/src/ui/preferences/google_route.rs:232 app/src/ui/sidebar.rs:485
@@ -2732,50 +2732,50 @@ msgstr "Kişi kaydedilemedi: {reason}"
 msgid "Contacts"
 msgstr "Kişiler"
 
-#: app/src/ui/contacts/mod.rs:214 app/src/ui/contacts/side.rs:115
+#: app/src/ui/contacts/mod.rs:218 app/src/ui/contacts/side.rs:115
 msgid "Turn Off Contacts"
 msgstr "Kişileri kapat"
 
-#: app/src/ui/contacts/mod.rs:298 app/src/ui/contacts/mod.rs:303
+#: app/src/ui/contacts/mod.rs:302 app/src/ui/contacts/mod.rs:307
 #: app/src/ui/tasks/mod.rs:167 app/src/ui/tasks/mod.rs:172
 msgid "Show Lists"
 msgstr "Listeleri Göster"
 
-#: app/src/ui/contacts/mod.rs:467
+#: app/src/ui/contacts/mod.rs:472
 msgid "Selected"
 msgstr "Seçili"
 
-#: app/src/ui/contacts/mod.rs:712
+#: app/src/ui/contacts/mod.rs:717
 msgid "Could not load contacts: {reason}"
 msgstr "Kişiler yüklenemedi: {reason}"
 
-#: app/src/ui/contacts/mod.rs:898
+#: app/src/ui/contacts/mod.rs:903
 msgid "Turn On"
 msgstr "Aç"
 
-#: app/src/ui/contacts/mod.rs:1062
+#: app/src/ui/contacts/mod.rs:1071
 msgid "{count} selected"
 msgid_plural "{count} selected"
 msgstr[0] "{count} seçili"
 msgstr[1] "{count} seçili"
 
-#: app/src/ui/contacts/mod.rs:1079
+#: app/src/ui/contacts/mod.rs:1088
 msgid "Delete {count}"
 msgstr "{count} kişiyi sil"
 
-#: app/src/ui/contacts/mod.rs:1107
+#: app/src/ui/contacts/mod.rs:1118
 msgid "Select several contacts"
 msgstr "Birden çok kişi seç"
 
-#: app/src/ui/contacts/mod.rs:1319
+#: app/src/ui/contacts/mod.rs:1330
 msgid "Discard Contact Changes?"
 msgstr "Kişideki Değişiklikler Atılsın mı?"
 
-#: app/src/ui/contacts/mod.rs:1320
+#: app/src/ui/contacts/mod.rs:1331
 msgid "Your changes have not been saved to the account."
 msgstr "Değişiklikleriniz hesaba kaydedilmedi."
 
-#: app/src/ui/contacts/mod.rs:1323 app/src/ui/mod.rs:339
+#: app/src/ui/contacts/mod.rs:1334 app/src/ui/mod.rs:339
 msgid "Keep Editing"
 msgstr "Düzenlemeye Devam Et"
 
