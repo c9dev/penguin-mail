@@ -1112,11 +1112,6 @@ pub fn tidy_markers(buffer: &gtk::TextBuffer, first: i32, last: i32) {
             to.forward_to_tag_toggle(Some(&marker));
             buffer.delete(&mut from, &mut to);
         }
-        // Words pasted onto a line take the line's kind, which is the one
-        // that goes out.
-        if let Some((start, end)) = line_bounds(buffer, line) {
-            buffer.apply_tag_by_name(block_tag(kind_of(&start)), &start, &end);
-        }
         let unmarked = buffer
             .iter_at_line(line)
             .is_some_and(|start| text_start(buffer, line) == start);
@@ -1124,6 +1119,27 @@ pub fn tidy_markers(buffer: &gtk::TextBuffer, first: i32, last: i32) {
             set_kind(buffer, line, BlockKind::Bullet);
         }
     }
+}
+
+/// Gives text just put in from `from` to `to` the kind of the line it
+/// joined, which is the one that goes out. A paste brings the kind it was
+/// copied with, and the lines it brought whole keep it. Only new text is
+/// tagged: Undo takes it out again and could not give old tags back.
+pub fn join_line(buffer: &gtk::TextBuffer, from: &gtk::TextIter, to: &gtk::TextIter) {
+    let Some((start, end)) = line_bounds(buffer, from.line()) else {
+        return;
+    };
+    let until = if *to < end { *to } else { end };
+    // Words put ahead of the line's own take the kind of the words after
+    // them. A copied item brings a marker and keeps its kind.
+    let own = if *from > start {
+        start
+    } else if until < end && !is_marker(from) {
+        until
+    } else {
+        return;
+    };
+    buffer.apply_tag_by_name(block_tag(kind_of(&own)), from, &until);
 }
 
 /// Takes the marker's tag off text just put in from `from` to `to`, which

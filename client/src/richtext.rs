@@ -945,40 +945,84 @@ fn table_separator(blocks: &[Block], start: usize, columns: usize) -> String {
 
 /// `markdown` with each table's header as wide as its widest row. The
 /// parser drops the cells past the header, words the writer typed.
+///
+/// The parser says where each header and row lies, so one pass does it and
+/// a line may end however the parser lets it. Widening adds empty cells to
+/// every other row, and a sender's text can be quoted into a reply, so the
+/// cells added to a message stay within half its length in bytes, about
+/// what a table of that size could hold.
+///
+/// shortcut: a table past that budget keeps the parser's cut; show it as
+/// text if someone ever writes one.
 pub(crate) fn widen_tables(markdown: &str) -> Cow<'_, str> {
-    let mut lines: Vec<String> = Vec::new();
+    let mut budget = markdown.len() / 2;
+    let mut additions: Vec<(usize, String)> = Vec::new();
+    let mut head = 0..0;
+    let mut cells = Vec::new();
+    let mut columns = 0;
     for (event, range) in Parser::new_ext(markdown, Options::ENABLE_TABLES).into_offset_iter() {
-        let Event::Start(Tag::Table(columns)) = event else {
-            continue;
-        };
-        let first = markdown[..range.start].matches('\n').count();
-        let count = markdown[range].trim_end().split('\n').count();
-        let widest = markdown
-            .split('\n')
-            .skip(first)
-            .take(count)
-            .filter_map(crate::compose::cells_in)
-            .max()
-            .unwrap_or(0);
-        if widest <= columns.len() {
-            continue;
-        }
-        if lines.is_empty() {
-            lines = markdown.split('\n').map(String::from).collect();
-        }
-        for (index, cell) in [(first, "  |"), (first + 1, " --- |")] {
-            let line = &mut lines[index];
-            line.truncate(line.trim_end().len());
-            if !line.ends_with('|') || line.ends_with("\\|") {
-                line.push_str(" |");
+        match event {
+            Event::Start(Tag::Table(alignments)) => {
+                columns = alignments.len();
+                cells.clear();
             }
-            line.push_str(&cell.repeat(widest - columns.len()));
+            Event::Start(tag @ (Tag::TableHead | Tag::TableRow)) => {
+                let row = markdown[range.clone()].trim_end();
+                cells.push(crate::compose::cells_in(row).unwrap_or(0));
+                if tag == Tag::TableHead {
+                    head = range;
+                }
+            }
+            Event::End(TagEnd::Table) => {
+                let widest = cells.iter().copied().max().unwrap_or(0);
+                if widest <= columns {
+                    continue;
+                }
+                let added = cells
+                    .iter()
+                    .fold(0, |sum: usize, row| sum.saturating_add(widest - row));
+                let Some(left) = budget.checked_sub(added) else {
+                    continue;
+                };
+                budget = left;
+                // The delimiter is the line after the header's.
+                let delimiter = markdown[head.end..]
+                    .find(['\r', '\n'])
+                    .map_or(markdown.len(), |at| head.end + at);
+                for (start, end, cell) in [
+                    (head.start, head.end, "  |"),
+                    (head.end, delimiter, " --- |"),
+                ] {
+                    let row = markdown[start..end].trim_end();
+                    let mut padding = String::new();
+                    if !ends_with_pipe(row) {
+                        padding.push_str(" |");
+                    }
+                    padding.push_str(&cell.repeat(widest - columns));
+                    additions.push((start + row.len(), padding));
+                }
+            }
+            _ => {}
         }
     }
-    match lines.is_empty() {
-        true => Cow::Borrowed(markdown),
-        false => Cow::Owned(lines.join("\n")),
+    if additions.is_empty() {
+        return Cow::Borrowed(markdown);
     }
+    let mut widened = String::new();
+    let mut copied = 0;
+    for (at, padding) in additions {
+        widened.push_str(&markdown[copied..at]);
+        widened.push_str(&padding);
+        copied = at;
+    }
+    widened.push_str(&markdown[copied..]);
+    Cow::Owned(widened)
+}
+
+/// Whether `row` ends with a pipe that closes a cell, not an escaped one.
+fn ends_with_pipe(row: &str) -> bool {
+    row.strip_suffix('|')
+        .is_some_and(|rest| rest.chars().rev().take_while(|c| *c == '\\').count() % 2 == 0)
 }
 
 /// The CSS a run's font, size, color and highlight write, when it has any.
@@ -4401,5 +4445,54 @@ mod tests {
             let html = RichBody::from_markdown(markdown).to_html();
             assert!(html.contains(">3</td>"), "{markdown:?}: {html}");
         }
+    }
+
+    /// The cells of each row of `markdown`'s HTML, table by table.
+    fn sent_rows(markdown: &str) -> Vec<usize> {
+        let html = crate::compose::markdown_to_html(markdown);
+        let cells = |row: &str| row.matches("<td").count() + row.matches("<th ").count();
+        html.split("</tr>")
+            .map(cells)
+            .filter(|cells| *cells > 0)
+            .collect()
+    }
+
+    #[test]
+    fn a_table_is_widened_however_its_lines_end_and_wherever_it_sits() {
+        for (markdown, cells) in [
+            ("| a | b |\r|---|---|\r| 1 | 2 |", 2),
+            ("Hi\n\n| a | b |\r|---|---|\r| 1 | 2 | 3 |\r\rbye\nnow", 3),
+            ("| a | b |\r\n|---|---|\r\n| 1 | 2 |\r\n", 2),
+            ("| a | b |\r\n|---|---|\r\n| 1 | 2 | 3 |\r\n", 3),
+            ("- | a | b |\n  |---|---|\n  | 1 | 2 |", 2),
+            ("1. | a | b |\n   |---|---|\n   | 1 | 2 | 3 |", 3),
+            ("> - | a | b |\n>   |---|---|\n>   | 1 | 2 |", 2),
+            ("| a | b \\|\n|---|---|\n| 1 | 2 | 3 |", 3),
+        ] {
+            assert_eq!(sent_rows(markdown), [cells, cells], "{markdown:?}");
+            let body = RichBody::from_markdown(markdown);
+            let row = body.blocks.iter().find(|b| b.kind == BlockKind::TableRow);
+            assert_eq!(row.unwrap().table_cells().len(), cells, "{markdown:?}");
+        }
+    }
+
+    #[test]
+    fn many_small_tables_are_widened_in_one_pass() {
+        let markdown = "| a | b |\n|---|---|\n| 1 | 2 | 3 |\n\n".repeat(20_000);
+        let widened = widen_tables(&markdown);
+        assert_eq!(widened.matches("| a | b |  |").count(), 20_000);
+        assert_eq!(widened.matches("|---|---| --- |").count(), 20_000);
+    }
+
+    #[test]
+    fn one_very_wide_row_does_not_multiply_the_message() {
+        let markdown = format!(
+            "| a |\n|---|\n|{}\n{}",
+            " x |".repeat(1_000),
+            "| 1 |\n".repeat(1_000)
+        );
+        assert_eq!(widen_tables(&markdown), markdown.as_str());
+        let html = crate::compose::markdown_to_html(&markdown);
+        assert!(html.len() < 40 * markdown.len(), "{}", html.len());
     }
 }

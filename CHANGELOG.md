@@ -20,6 +20,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- Pressing Enter with several list items selected no longer leaves a line without its bullet or number.
 - List items, headings and code you copy and paste inside a message go out as what they look like. A pasted bullet could reach the reader as a plain line.
 - Backspace works again after you delete the whole of a list item with Shift+Home or Ctrl+A.
 - A numbered list keeps counting right after the assistant rewrites part of it, and after you redo an unfolded quote.
