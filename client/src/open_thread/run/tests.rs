@@ -1539,6 +1539,26 @@ async fn inline_pictures_for_a_thread_the_reader_left_go_nowhere() {
     assert!(!window.took(Step::ImagesArrived));
 }
 
+/// A draft can go out while its pictures are on their way. Those are the
+/// draft's, and the sent copy may name others.
+#[tokio::test]
+async fn pictures_asked_for_before_the_message_changed_are_dropped() {
+    let window = FakeWindow::with_body(with_inline_picture());
+    let (pictures, held) = futures::channel::oneshot::channel();
+    window.with(|screen| screen.pictures_hold = Some(held));
+    let run = window.run();
+    futures::join!(run.open(row(THREAD)), async {
+        until(&window, Step::Images).await;
+        window.with(|screen| {
+            let open = screen.open.as_mut().expect("a thread on screen");
+            open.image_versions.insert("m1".into(), 1);
+        });
+        let _ = pictures.send(());
+    });
+    let served = window.open(|open| open.picture("m1", 1, "logo@kites"));
+    assert!(matches!(served, Some(Served::Waiting)));
+}
+
 /// A body with no picture to name asks for none.
 #[tokio::test]
 async fn a_body_that_names_no_picture_fetches_none() {

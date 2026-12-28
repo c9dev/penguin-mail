@@ -697,8 +697,8 @@ impl OpenThread {
             .collect()
     }
 
-    /// Drops the bodies of drafts that `fresh` says have gone out, which
-    /// may have changed on the way, and answers whether there were any.
+    /// Drops what came from the bodies of drafts that `fresh` says have gone
+    /// out, which may have changed on the way, and answers whether there were any.
     fn forget_sent_drafts(&mut self, fresh: &[MessageMeta]) -> bool {
         let sent: Vec<&String> = self
             .messages
@@ -713,6 +713,13 @@ impl OpenThread {
             self.asked.remove(*id);
             self.opened_files.remove(*id);
             self.translations.remove(*id);
+            // It may name more pictures than the draft did. A new version
+            // makes the page ask for each again.
+            self.inline_images.remove(*id);
+            self.inline_asked.get_mut().remove(*id);
+            *self.image_versions.entry(id.to_string()).or_insert(0) += 1;
+            // The card may still say the message is translated.
+            self.offered.take();
         }
         !sent.is_empty()
     }
@@ -978,6 +985,9 @@ mod tests {
             };
             open.bodies.insert("m1".into(), Ok(early.into()));
             open.asked.insert("m1".into());
+            open.inline_images.insert("m1".into(), HashMap::new());
+            open.inline_asked.get_mut().insert("m1".into());
+            let address = open.picture_prefix("m1");
             assert!(!open.replace_messages(vec![draft.clone()]));
             assert!(open.bodies.contains_key("m1"), "still a draft");
             let sent = message("m1", false);
@@ -988,6 +998,11 @@ mod tests {
             }
             assert_eq!(open.missing_bodies(), ["m1"]);
             assert!(open.asked.is_empty(), "an encrypted one is opened again");
+            assert!(
+                open.inline_images.is_empty() && open.inline_asked.get_mut().is_empty(),
+                "its pictures are fetched again"
+            );
+            assert_ne!(open.picture_prefix("m1"), address);
         }
     }
 
