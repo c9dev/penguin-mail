@@ -231,7 +231,7 @@ msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: неизвестный параметр {option}"
 
 #: app/src/main.rs:318 app/src/main.rs:589 app/src/ui/about.rs:125
-#: app/src/ui/window.rs:914
+#: app/src/ui/window.rs:916
 msgid "Penguin Mail"
 msgstr "Penguin Mail"
 
@@ -289,7 +289,7 @@ msgstr "О программе Penguin Mail"
 
 #: app/src/ui/add_account.rs:525 app/src/ui/notices.rs:117
 #: app/src/ui/sandbox_setup.rs:129 app/src/ui/sandbox_setup.rs:136
-#: app/src/ui/window.rs:901
+#: app/src/ui/window.rs:903
 msgid "Copy Command"
 msgstr "Скопировать команду"
 
@@ -726,7 +726,7 @@ msgid "Detach"
 msgstr "Открепить"
 
 #: app/src/ui/assistant.rs:118 app/src/ui/key_import.rs:184
-#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5113
+#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5118
 #: app/src/ui/window/cards.rs:375
 msgid "Close"
 msgstr "Закрыть"
@@ -859,7 +859,7 @@ msgstr "Изменить {server}"
 #: app/src/ui/assistant_mcp_prefs.rs:138 app/src/ui/calendar/editor.rs:1840
 #: app/src/ui/composer/mod.rs:2827 app/src/ui/composer/recipients.rs:553
 #: app/src/ui/contacts/editor.rs:704 app/src/ui/message_actions.rs:175
-#: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3595
+#: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3599
 msgid "Remove"
 msgstr "Убрать"
 
@@ -3844,7 +3844,7 @@ msgid "Steps look different?"
 msgstr "Шаги выглядят иначе?"
 
 #: app/src/ui/own_project.rs:761 app/src/ui/preferences/google_route.rs:208
-#: app/src/ui/window.rs:2383
+#: app/src/ui/window.rs:2387
 msgid "Open Google Cloud"
 msgstr "Открыть Google Cloud"
 
@@ -6133,72 +6133,72 @@ msgstr ""
 msgid "Only Reply to My Contacts"
 msgstr "Отвечать только моим контактам"
 
-#: app/src/ui/window.rs:304
+#: app/src/ui/window.rs:306
 msgid "Could not load mail: {reason}"
 msgstr "Не удалось загрузить почту: {reason}"
 
-#: app/src/ui/window.rs:314
+#: app/src/ui/window.rs:316
 msgid "Added {account}. Downloading mail…"
 msgstr "Учётная запись {account} добавлена. Загрузка почты…"
 
-#: app/src/ui/window.rs:318 app/src/ui/window.rs:3175
+#: app/src/ui/window.rs:320 app/src/ui/window.rs:3179
 msgid "{account} is signed in again."
 msgstr "Вход в {account} снова выполнен."
 
-#: app/src/ui/window.rs:912
+#: app/src/ui/window.rs:914
 msgid "Penguin Mail (Demo)"
 msgstr "Penguin Mail (демо)"
 
-#: app/src/ui/window.rs:1451
+#: app/src/ui/window.rs:1453
 msgid "Could not read accounts: {reason}"
 msgstr "Не удалось прочитать учётные записи: {reason}"
 
-#: app/src/ui/window.rs:1716
+#: app/src/ui/window.rs:1718
 msgid "Could not keep the certificate"
 msgstr "Не удалось сохранить сертификат"
 
-#: app/src/ui/window.rs:2274
+#: app/src/ui/window.rs:2278
 msgid "Could not delete the mail: {reason}"
 msgstr "Не удалось удалить почту: {reason}"
 
-#: app/src/ui/window.rs:2381
+#: app/src/ui/window.rs:2385
 msgid "Turn On the {service}"
 msgstr "Включите {service}"
 
-#: app/src/ui/window.rs:2586 app/src/ui/window.rs:2589
+#: app/src/ui/window.rs:2590 app/src/ui/window.rs:2593
 msgid "Move to Inbox"
 msgstr "Переместить во «Входящие»"
 
-#: app/src/ui/window.rs:2766
+#: app/src/ui/window.rs:2770
 msgid "Search all folders"
 msgstr "Искать во всех папках"
 
-#: app/src/ui/window.rs:2953
+#: app/src/ui/window.rs:2957
 msgid "Add an account to reply or forward"
 msgstr "Добавьте учётную запись, чтобы отвечать или пересылать"
 
-#: app/src/ui/window.rs:3332
+#: app/src/ui/window.rs:3336
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr "Эта сборка Penguin Mail собрана без входа в Microsoft."
 
-#: app/src/ui/window.rs:3347 app/src/ui/window.rs:3359
+#: app/src/ui/window.rs:3351 app/src/ui/window.rs:3363
 msgid "Continue in your browser"
 msgstr "Продолжите в браузере"
 
-#: app/src/ui/window.rs:3410
+#: app/src/ui/window.rs:3414
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "Эта копия Penguin Mail собрана без входа через Google."
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3413
+#: app/src/ui/window.rs:3417
 msgid "Set up your own Google project"
 msgstr "Настроить собственный проект Google"
 
-#: app/src/ui/window.rs:3432
+#: app/src/ui/window.rs:3436
 msgid "Get a Release"
 msgstr "Скачать выпуск"
 
-#: app/src/ui/window.rs:3556
+#: app/src/ui/window.rs:3560
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -6206,23 +6206,23 @@ msgstr ""
 "Не удалось проверить, есть ли на сервере сообщения для отложенной отправки, "
 "поэтому {account} остаётся: {reason}"
 
-#: app/src/ui/window.rs:3574
+#: app/src/ui/window.rs:3578
 msgid "Could not check for unsent messages, so {account} stays: {reason}"
 msgstr ""
 "Не удалось проверить неотправленные сообщения, поэтому {account} остаётся: "
 "{reason}"
 
-#: app/src/ui/window.rs:3592
+#: app/src/ui/window.rs:3596
 msgid "Remove {account}?"
 msgstr "Удалить {account}?"
 
-#: app/src/ui/window.rs:3610
+#: app/src/ui/window.rs:3614
 msgid "Could not save its unsent messages, so {account} stays: {reason}"
 msgstr ""
 "Не удалось сохранить неотправленные сообщения, поэтому {account} остаётся: "
 "{reason}"
 
-#: app/src/ui/window.rs:3622
+#: app/src/ui/window.rs:3624
 msgid "Remove Anyway"
 msgstr "Всё равно удалить"
 
@@ -6287,23 +6287,23 @@ msgstr "Календарь и контакты для {account} подключе
 msgid "Open a message from the person first"
 msgstr "Сначала откройте сообщение от этого человека"
 
-#: app/src/ui/window.rs:4995
+#: app/src/ui/window.rs:5000
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail покажет новый язык после перезапуска"
 
-#: app/src/ui/window.rs:4997 app/src/update/mod.rs:78
+#: app/src/ui/window.rs:5002 app/src/update/mod.rs:78
 msgid "Restart"
 msgstr "Перезапустить"
 
-#: app/src/ui/window.rs:5062
+#: app/src/ui/window.rs:5067
 msgid "Show Rules"
 msgstr "Показать правила"
 
-#: app/src/ui/window.rs:5088
+#: app/src/ui/window.rs:5093
 msgid "Messages That Will Not Download"
 msgstr "Сообщения, которые не загружаются"
 
-#: app/src/ui/window.rs:5090
+#: app/src/ui/window.rs:5095
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."

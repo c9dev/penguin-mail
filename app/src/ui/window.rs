@@ -297,7 +297,9 @@ fn mark(applied: bool) -> Mark {
     }
 }
 
-use mailrs_client::press::words::{deleted_forever as deleted_forever_message, vip_changed as vip_message};
+use mailrs_client::press::words::{
+    deleted_forever as deleted_forever_message, vip_changed as vip_message,
+};
 
 /// What a mailbox that would not load says.
 fn load_failed(err: &impl std::fmt::Display) -> String {
@@ -1962,7 +1964,9 @@ impl MainWindow {
                 let summaries: Vec<mailrs_domain::ThreadSummary> =
                     rows.iter().map(|row| (**row).clone()).collect();
                 self.conversation
-                    .show_many(&mailrs_client::listing::selected::many(&summaries, threading));
+                    .show_many(&mailrs_client::listing::selected::many(
+                        &summaries, threading,
+                    ));
             }
             Picked::None => self.conversation.leave(),
         }
@@ -3616,12 +3620,8 @@ impl MainWindow {
                 };
                 this.scheduled_changed();
                 if let Some(lines) = mailrs_client::offered::left_behind_lines(&left) {
-                    let question = confirm(
-                        &title,
-                        &lines,
-                        &gettext("Remove Anyway"),
-                        Tone::Destructive,
-                    );
+                    let question =
+                        confirm(&title, &lines, &gettext("Remove Anyway"), Tone::Destructive);
                     if !question.ask(&this.window).await {
                         return;
                     }
@@ -4824,6 +4824,11 @@ impl MainWindow {
                 return;
             };
             if !seasonal.greeting_due(holiday, today) || !win.window.is_visible() {
+                return;
+            }
+            // It would cover the choices on the first screen. A later start
+            // says it.
+            if win.stack.visible_child_name().as_deref() != Some("mail") {
                 return;
             }
             let Some(app) = win.app.upgrade() else { return };
