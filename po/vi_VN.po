@@ -17169,8 +17169,8 @@ msgstr "Hiện trong Danh bạ"
 msgid "Add Shared Mailbox…"
 msgstr "Thêm hộp thư dùng chung…"
 
-#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:34
-#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:35
+#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:37
+#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:38
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "Ẩn cảnh báo dung lượng đến lần khởi động sau"
 

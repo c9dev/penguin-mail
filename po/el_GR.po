@@ -17877,8 +17877,8 @@ msgstr "Εμφάνιση στις Επαφές"
 msgid "Add Shared Mailbox…"
 msgstr "Προσθήκη κοινόχρηστου γραμματοκιβωτίου…"
 
-#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:34
-#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:35
+#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:37
+#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:38
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "Απόκρυψη προειδοποίησης χώρου έως την επόμενη εκκίνηση"
 

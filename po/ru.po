@@ -17774,8 +17774,8 @@ msgstr "Показать в контактах"
 msgid "Add Shared Mailbox…"
 msgstr "Добавить общий почтовый ящик…"
 
-#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:34
-#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:35
+#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:37
+#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:38
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "Скрыть предупреждение о хранилище до следующего запуска"
 

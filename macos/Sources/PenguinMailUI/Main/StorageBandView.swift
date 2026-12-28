@@ -23,8 +23,11 @@ struct StorageBandView: View {
                     Spacer(minLength: 0)
                     Button(tr("Review Storage"), action: review)
                 }
+                // Five lines at most, for the reason the follow-up banner
+                // has three: the narrowest list must not set the window's
+                // least height.
                 VStack(alignment: .leading, spacing: 6) {
-                    words.fixedSize(horizontal: false, vertical: true)
+                    words.lineLimit(1...5).help(band.line)
                     Button(tr("Review Storage"), action: review)
                 }
             }
