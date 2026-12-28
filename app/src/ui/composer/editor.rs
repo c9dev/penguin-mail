@@ -1240,6 +1240,8 @@ impl Editor {
         // Enter replaces the selection, as it does anywhere else in the text.
         buffer.delete_selection(true, true);
         let line = buffer.iter_at_mark(&buffer.get_insert()).line();
+        // It cannot delete a marker, so the next item's can join this line.
+        richbuffer::tidy_markers(buffer, line, line);
         if richbuffer::is_empty_line(buffer, line) {
             richbuffer::set_kind(buffer, line, BlockKind::Paragraph);
         } else {
@@ -1247,7 +1249,7 @@ impl Editor {
             // marker, and a break there makes a line with no marker.
             let mut at = buffer.iter_at_mark(&buffer.get_insert());
             let text = richbuffer::text_start(buffer, line);
-            if at.starts_line() && at < text {
+            if at < text {
                 buffer.place_cursor(&text);
                 at = text;
             }
@@ -2826,10 +2828,12 @@ pub(super) mod checks {
     /// The selection ends ahead of the next marker, which stays behind the
     /// break.
     fn enter_over_an_items_end_keeps_one_marker_a_line() {
-        let (_view, editor) = opened("- qa\n- qb");
-        select(&editor, 2, 5);
-        assert!(editor.enter());
-        assert_eq!(editor.source(), "\u{2022} \n\u{2022} qb");
+        for from in [0, 2] {
+            let (_view, editor) = opened("- qa\n- qb");
+            select(&editor, from, 5);
+            assert!(editor.enter());
+            assert_eq!(editor.source(), "\u{2022} \n\u{2022} qb", "{from}");
+        }
     }
 
     pub fn run() {
