@@ -308,7 +308,7 @@ impl AccountSync {
     /// nothing. An account with no mail runs no loop to say how it is
     /// doing, and the window reads what a started account offers when it
     /// hears of it.
-    pub(crate) async fn restate(&self) -> Result<(), SyncError> {
+    pub async fn restate(&self) -> Result<(), SyncError> {
         let account_id = self.account_id;
         let kept = self
             .db

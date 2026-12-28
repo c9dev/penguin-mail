@@ -228,20 +228,20 @@ msgstr ""
 "  FICHIER.ics    ouvrir un fichier d’agenda pour ajouter ses événements à un "
 "agenda"
 
-#: app/src/main.rs:285
+#: app/src/main.rs:290
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail : option inconnue {option}"
 
-#: app/src/main.rs:313 app/src/main.rs:584 app/src/ui/about.rs:125
-#: app/src/ui/window.rs:914
+#: app/src/main.rs:318 app/src/main.rs:589 app/src/ui/about.rs:125
+#: app/src/ui/window.rs:916
 msgid "Penguin Mail"
 msgstr "Penguin Mail"
 
-#: app/src/main.rs:569
+#: app/src/main.rs:574
 msgid "Penguin Mail Could Not Start"
 msgstr "Penguin Mail n’a pas pu démarrer"
 
-#: app/src/main.rs:574
+#: app/src/main.rs:579
 msgid "Report a Problem"
 msgstr "Signaler un problème"
 
@@ -285,13 +285,13 @@ msgstr "Rechercher des mises à jour"
 msgid "Icon sets and their licenses"
 msgstr "Jeux d’icônes et leurs licences"
 
-#: app/src/ui/about.rs:287 app/src/ui/window.rs:3915
+#: app/src/ui/about.rs:287 app/src/ui/window.rs:3926
 msgid "About Penguin Mail"
 msgstr "À propos de Penguin Mail"
 
 #: app/src/ui/add_account.rs:525 app/src/ui/notices.rs:117
 #: app/src/ui/sandbox_setup.rs:129 app/src/ui/sandbox_setup.rs:136
-#: app/src/ui/window.rs:901
+#: app/src/ui/window.rs:903
 msgid "Copy Command"
 msgstr "Copier la commande"
 
@@ -397,8 +397,8 @@ msgid "Cancel"
 msgstr "Annuler"
 
 #: app/src/ui/add_account.rs:1110 app/src/ui/add_account.rs:1265
-#: app/src/ui/add_account.rs:1929 app/src/ui/add_account.rs:3243
-#: app/src/ui/add_account.rs:3323 app/src/ui/add_account.rs:3772
+#: app/src/ui/add_account.rs:1929 app/src/ui/add_account.rs:3242
+#: app/src/ui/add_account.rs:3322 app/src/ui/add_account.rs:3771
 #: app/src/ui/add_account.rs:3941 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
 #: app/src/ui/notices.rs:145
@@ -448,7 +448,7 @@ msgstr "Paramètres du serveur"
 msgid "Incoming"
 msgstr "Entrant"
 
-#: app/src/ui/add_account.rs:1203 app/src/ui/add_account.rs:3381
+#: app/src/ui/add_account.rs:1203 app/src/ui/add_account.rs:3380
 msgid "Outgoing"
 msgstr "Sortant"
 
@@ -619,7 +619,7 @@ msgid "Leave the user name empty to sign in with your address."
 msgstr ""
 "Laissez le nom d’utilisateur vide pour vous connecter avec votre adresse."
 
-#: app/src/ui/add_account.rs:1793 app/src/ui/add_account.rs:3695
+#: app/src/ui/add_account.rs:1793 app/src/ui/add_account.rs:3694
 msgid "Use These Settings"
 msgstr "Utiliser ces paramètres"
 
@@ -640,8 +640,8 @@ msgstr ""
 "Un serveur CalDAV, comme Nextcloud. S’il utilise la validation en deux "
 "étapes, créez un mot de passe d’application pour Penguin Mail."
 
-#: app/src/ui/add_account.rs:1860 app/src/ui/calendar/sidebar.rs:1183
-#: app/src/ui/calendar/sidebar.rs:1194
+#: app/src/ui/add_account.rs:1860 app/src/ui/calendar/sidebar.rs:1205
+#: app/src/ui/calendar/sidebar.rs:1216
 msgid "Add Calendar"
 msgstr "Ajouter un agenda"
 
@@ -664,24 +664,24 @@ msgstr ""
 "sous la forme DOMAIN\\user si votre entreprise se connecte ainsi ; laissez-"
 "le vide pour utiliser votre adresse e-mail."
 
-#: app/src/ui/add_account.rs:3235 app/src/ui/add_account.rs:3318
-#: app/src/ui/add_account.rs:3830 app/src/ui/add_account.rs:3935
+#: app/src/ui/add_account.rs:3234 app/src/ui/add_account.rs:3317
+#: app/src/ui/add_account.rs:3829 app/src/ui/add_account.rs:3935
 #: app/src/ui/add_account.rs:4829 app/src/ui/gmail_password_page.rs:261
 msgid "Signing In…"
 msgstr "Connexion…"
 
 #. The folder scan and the sandbox test read the disk and start a
 #. program, so they run off the window's thread.
-#: app/src/ui/add_account.rs:3673 app/src/ui/assistant_skills_prefs.rs:48
+#: app/src/ui/add_account.rs:3672 app/src/ui/assistant_skills_prefs.rs:48
 msgid "Looking Up…"
 msgstr "Recherche…"
 
-#: app/src/ui/add_account.rs:3749 app/src/ui/add_account.rs:4050
+#: app/src/ui/add_account.rs:3748 app/src/ui/add_account.rs:4050
 msgid "Could not sign in"
 msgstr "Connexion impossible"
 
-#: app/src/ui/add_account.rs:3771 app/src/ui/add_account.rs:3876
-#: app/src/ui/calendar/sidebar.rs:997 app/src/ui/notices.rs:140
+#: app/src/ui/add_account.rs:3770 app/src/ui/add_account.rs:3876
+#: app/src/ui/calendar/sidebar.rs:1002 app/src/ui/notices.rs:140
 msgid "Sign In Again"
 msgstr "Se reconnecter"
 
@@ -723,13 +723,13 @@ msgstr ""
 msgid "Choose a Model"
 msgstr "Choisir un modèle"
 
-#: app/src/ui/assistant.rs:117 app/src/ui/window.rs:4036
-#: app/src/ui/window.rs:4037
+#: app/src/ui/assistant.rs:117 app/src/ui/window.rs:4047
+#: app/src/ui/window.rs:4048
 msgid "Detach"
 msgstr "Détacher"
 
 #: app/src/ui/assistant.rs:118 app/src/ui/key_import.rs:184
-#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5113
+#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5124
 #: app/src/ui/window/cards.rs:375
 msgid "Close"
 msgstr "Fermer"
@@ -861,7 +861,7 @@ msgstr "Modifier {server}"
 #: app/src/ui/assistant_mcp_prefs.rs:138 app/src/ui/calendar/editor.rs:1840
 #: app/src/ui/composer/mod.rs:2827 app/src/ui/composer/recipients.rs:553
 #: app/src/ui/contacts/editor.rs:704 app/src/ui/message_actions.rs:175
-#: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3595
+#: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3606
 msgid "Remove"
 msgstr "Supprimer"
 
@@ -928,7 +928,7 @@ msgstr "Tester"
 #: app/src/ui/assistant_mcp_prefs.rs:320 app/src/ui/calendar/editor.rs:202
 #: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:555
 #: app/src/ui/composer/mod.rs:3682 app/src/ui/contacts/editor.rs:468
-#: app/src/ui/contacts/editor.rs:545 app/src/ui/dav_edit.rs:77
+#: app/src/ui/contacts/editor.rs:545 app/src/ui/dav_edit.rs:78
 #: app/src/ui/message_actions.rs:360 app/src/ui/rules.rs:694
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:310 app/src/ui/templates.rs:220
@@ -1708,7 +1708,7 @@ msgid "Only people who can change this calendar see the details"
 msgstr "Seules les personnes pouvant modifier cet agenda voient les détails"
 
 #: app/src/ui/calendar/editor.rs:2125 app/src/ui/calendar/manage.rs:335
-#: app/src/ui/calendar/sidebar.rs:1247 app/src/ui/sidebar.rs:2752
+#: app/src/ui/calendar/sidebar.rs:1269 app/src/ui/sidebar.rs:2752
 #: app/src/ui/sidebar.rs:3128 app/src/ui/tasks/menus.rs:201
 #: app/src/ui/tasks/side.rs:175
 msgid "Color"
@@ -1852,7 +1852,7 @@ msgstr "%a"
 #: app/src/ui/calendar/mod.rs:2407 app/src/ui/composer/mod.rs:1708
 #: app/src/ui/rules/run.rs:280 app/src/ui/theme_gallery.rs:465
 #: app/src/ui/undo_lane.rs:31 app/src/ui/undo_lane.rs:69
-#: app/src/ui/window.rs:4399 app/src/ui/window/cards.rs:132
+#: app/src/ui/window.rs:4410 app/src/ui/window/cards.rs:132
 #: app/src/ui/window/in_flight.rs:80 app/src/ui/window/scheduled.rs:99
 msgid "Undo"
 msgstr "Annuler"
@@ -1987,111 +1987,115 @@ msgstr "Non connecté"
 msgid "The server refused the password"
 msgstr "Le serveur a refusé le mot de passe"
 
-#: app/src/ui/calendar/sidebar.rs:806
+#: app/src/ui/calendar/sidebar.rs:809
 msgid "Show or hide this account's calendars"
 msgstr "Afficher ou masquer les agendas de ce compte"
 
-#: app/src/ui/calendar/sidebar.rs:898
+#: app/src/ui/calendar/sidebar.rs:901
 msgid "Calendar options"
 msgstr "Options de l’agenda"
 
-#: app/src/ui/calendar/sidebar.rs:903
+#: app/src/ui/calendar/sidebar.rs:906
 msgid "Options for {calendar}"
 msgstr "Options de {calendar}"
 
-#: app/src/ui/calendar/sidebar.rs:946 app/src/ui/contacts_prefs.rs:341
+#: app/src/ui/calendar/sidebar.rs:949 app/src/ui/contacts_prefs.rs:341
 #: app/src/ui/preferences/google_route.rs:345
 msgid "Connect"
 msgstr "Connecter"
 
-#: app/src/ui/calendar/sidebar.rs:953 app/src/ui/contacts_prefs.rs:347
+#: app/src/ui/calendar/sidebar.rs:956 app/src/ui/contacts_prefs.rs:347
 #: app/src/ui/preferences/google_route.rs:229
 msgid "Connect the calendar for {account}"
 msgstr "Connecter l’agenda de {account}"
 
-#: app/src/ui/calendar/sidebar.rs:975 app/src/ui/contacts_prefs.rs:434
+#: app/src/ui/calendar/sidebar.rs:978 app/src/ui/contacts_prefs.rs:434
 msgid "Grant Access for {account}"
 msgstr "Accorder l’accès pour {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1006
+#: app/src/ui/calendar/sidebar.rs:1011
 msgid "Sign in again to {account}"
 msgstr "Se reconnecter à {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1019 app/src/ui/sidebar.rs:3133
+#: app/src/ui/calendar/sidebar.rs:1022 app/src/ui/notices.rs:154
+msgid "Review Certificate"
+msgstr "Examiner le certificat"
+
+#: app/src/ui/calendar/sidebar.rs:1041 app/src/ui/sidebar.rs:3133
 msgid "Sign In Again…"
 msgstr "Se reconnecter…"
 
-#: app/src/ui/calendar/sidebar.rs:1020
+#: app/src/ui/calendar/sidebar.rs:1042
 msgid "Contacts Server…"
 msgstr "Serveur de contacts…"
 
-#: app/src/ui/calendar/sidebar.rs:1021 app/src/ui/sidebar.rs:3141
+#: app/src/ui/calendar/sidebar.rs:1043 app/src/ui/sidebar.rs:3141
 msgid "Remove Account…"
 msgstr "Supprimer le compte…"
 
-#: app/src/ui/calendar/sidebar.rs:1035 app/src/ui/sidebar.rs:3148
+#: app/src/ui/calendar/sidebar.rs:1057 app/src/ui/sidebar.rs:3148
 msgid "Account options"
 msgstr "Options du compte"
 
-#: app/src/ui/calendar/sidebar.rs:1040 app/src/ui/sidebar.rs:3153
+#: app/src/ui/calendar/sidebar.rs:1062 app/src/ui/sidebar.rs:3153
 msgid "Options for {account}"
 msgstr "Options de {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1159
+#: app/src/ui/calendar/sidebar.rs:1181
 msgid "New Calendar…"
 msgstr "Nouvel agenda…"
 
-#: app/src/ui/calendar/sidebar.rs:1160
+#: app/src/ui/calendar/sidebar.rs:1182
 msgid "Subscribe to Calendar…"
 msgstr "S’abonner à un agenda…"
 
-#: app/src/ui/calendar/sidebar.rs:1161
+#: app/src/ui/calendar/sidebar.rs:1183
 msgid "Holiday Calendars…"
 msgstr "Agendas des jours fériés…"
 
-#: app/src/ui/calendar/sidebar.rs:1214
+#: app/src/ui/calendar/sidebar.rs:1236
 msgid "Hide from the List"
 msgstr "Masquer de la liste"
 
-#: app/src/ui/calendar/sidebar.rs:1219
+#: app/src/ui/calendar/sidebar.rs:1241
 msgid "Unmute Reminders"
 msgstr "Réactiver les rappels"
 
-#: app/src/ui/calendar/sidebar.rs:1220
+#: app/src/ui/calendar/sidebar.rs:1242
 msgid "Mute Reminders"
 msgstr "Couper les rappels"
 
-#: app/src/ui/calendar/sidebar.rs:1239
+#: app/src/ui/calendar/sidebar.rs:1261
 msgid "Original Color"
 msgstr "Couleur d’origine"
 
-#: app/src/ui/calendar/sidebar.rs:1251 app/src/ui/window.rs:3876
+#: app/src/ui/calendar/sidebar.rs:1273 app/src/ui/window.rs:3887
 msgid "Refresh"
 msgstr "Actualiser"
 
-#: app/src/ui/calendar/sidebar.rs:1252 app/src/ui/sidebar.rs:2740
+#: app/src/ui/calendar/sidebar.rs:1274 app/src/ui/sidebar.rs:2740
 #: app/src/ui/sidebar.rs:3118
 msgid "Rename…"
 msgstr "Renommer…"
 
-#: app/src/ui/calendar/sidebar.rs:1253 app/src/ui/sidebar.rs:2631
+#: app/src/ui/calendar/sidebar.rs:1275 app/src/ui/sidebar.rs:2631
 #: app/src/ui/sidebar.rs:2768
 msgid "Delete…"
 msgstr "Supprimer…"
 
-#: app/src/ui/calendar/sidebar.rs:1256 app/src/ui/conversation.rs:604
+#: app/src/ui/calendar/sidebar.rs:1278 app/src/ui/conversation.rs:604
 msgid "Unsubscribe…"
 msgstr "Se désabonner…"
 
-#: app/src/ui/calendar/sidebar.rs:1283
+#: app/src/ui/calendar/sidebar.rs:1305
 msgid "Show {calendar}"
 msgstr "Afficher {calendar}"
 
-#: app/src/ui/calendar/sidebar.rs:1302
+#: app/src/ui/calendar/sidebar.rs:1324
 msgid "Hidden Calendars"
 msgstr "Agendas masqués"
 
-#: app/src/ui/calendar/sidebar.rs:1322
+#: app/src/ui/calendar/sidebar.rs:1344
 msgid "{count} hidden calendar"
 msgid_plural "{count} hidden calendars"
 msgstr[0] "{count} agenda masqué"
@@ -2749,7 +2753,7 @@ msgstr "Impossible d’enregistrer le contact : {reason}"
 #: app/src/ui/contacts_prefs.rs:249 app/src/ui/contacts_prefs.rs:257
 #: app/src/ui/contacts_prefs.rs:262 app/src/ui/contacts_prefs.rs:271
 #: app/src/ui/preferences/google_route.rs:232 app/src/ui/sidebar.rs:488
-#: app/src/ui/sidebar.rs:1002 app/src/ui/window.rs:3896
+#: app/src/ui/sidebar.rs:1002 app/src/ui/window.rs:3907
 msgid "Contacts"
 msgstr "Contacts"
 
@@ -2955,7 +2959,7 @@ msgid "Export…"
 msgstr "Exporter…"
 
 #: app/src/ui/conversation.rs:175 app/src/ui/conversation.rs:599
-#: app/src/ui/window.rs:3906
+#: app/src/ui/window.rs:3917
 msgid "Customize Toolbar…"
 msgstr "Personnaliser la barre d'outils…"
 
@@ -3495,7 +3499,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Autoriser Masquer mon adresse"
 
-#: app/src/ui/hide_my_email.rs:592 app/src/ui/window.rs:4132
+#: app/src/ui/hide_my_email.rs:592 app/src/ui/window.rs:4143
 msgid "Add an account first"
 msgstr "Ajoutez d’abord un compte"
 
@@ -3772,10 +3776,6 @@ msgstr "Comptes en ligne"
 msgid "Certificate Needs Review"
 msgstr "Certificat à vérifier"
 
-#: app/src/ui/notices.rs:154
-msgid "Review Certificate"
-msgstr "Examiner le certificat"
-
 #: app/src/ui/notices.rs:163
 msgid "Permission Needed"
 msgstr "Autorisation requise"
@@ -3851,7 +3851,7 @@ msgid "Steps look different?"
 msgstr "Les étapes sont différentes ?"
 
 #: app/src/ui/own_project.rs:761 app/src/ui/preferences/google_route.rs:208
-#: app/src/ui/window.rs:2383
+#: app/src/ui/window.rs:2394
 msgid "Open Google Cloud"
 msgstr "Ouvrir Google Cloud"
 
@@ -4206,7 +4206,7 @@ msgstr ""
 "Une notification avant chaque événement, aux moments définis par l’événement "
 "ou son agenda"
 
-#: app/src/ui/preferences.rs:566 app/src/ui/window.rs:3880
+#: app/src/ui/preferences.rs:566 app/src/ui/window.rs:3891
 msgid "Show Declined Events"
 msgstr "Afficher les événements refusés"
 
@@ -4653,7 +4653,7 @@ msgstr "Ce compte"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:3913
+#: app/src/ui/window.rs:3924
 msgid "Preferences"
 msgstr "Préférences"
 
@@ -5296,7 +5296,7 @@ msgstr "Réponse automatique…"
 msgid "Rules…"
 msgstr "Règles…"
 
-#: app/src/ui/sidebar.rs:3021 app/src/ui/window.rs:3899
+#: app/src/ui/sidebar.rs:3021 app/src/ui/window.rs:3910
 msgid "Hide My Email…"
 msgstr "Masquer mon adresse…"
 
@@ -5313,7 +5313,7 @@ msgstr ""
 msgid "Show or hide this account's mailboxes"
 msgstr "Afficher ou masquer les boîtes aux lettres de ce compte"
 
-#: app/src/ui/sidebar.rs:3110 app/src/ui/window.rs:3895
+#: app/src/ui/sidebar.rs:3110 app/src/ui/window.rs:3906
 msgid "Check for Mail"
 msgstr "Relever le courrier"
 
@@ -6150,73 +6150,73 @@ msgstr ""
 msgid "Only Reply to My Contacts"
 msgstr "Ne répondre qu’à mes contacts"
 
-#: app/src/ui/window.rs:304
+#: app/src/ui/window.rs:306
 msgid "Could not load mail: {reason}"
 msgstr "Impossible de charger le courrier : {reason}"
 
-#: app/src/ui/window.rs:314
+#: app/src/ui/window.rs:316
 msgid "Added {account}. Downloading mail…"
 msgstr "{account} ajouté. Téléchargement du courrier…"
 
-#: app/src/ui/window.rs:318 app/src/ui/window.rs:3175
+#: app/src/ui/window.rs:320 app/src/ui/window.rs:3186
 msgid "{account} is signed in again."
 msgstr "{account} est de nouveau connecté."
 
-#: app/src/ui/window.rs:912
+#: app/src/ui/window.rs:914
 msgid "Penguin Mail (Demo)"
 msgstr "Penguin Mail (démo)"
 
-#: app/src/ui/window.rs:1451
+#: app/src/ui/window.rs:1453
 msgid "Could not read accounts: {reason}"
 msgstr "Impossible de lire les comptes : {reason}"
 
-#: app/src/ui/window.rs:1716
+#: app/src/ui/window.rs:1725
 msgid "Could not keep the certificate"
 msgstr "Impossible de conserver le certificat"
 
-#: app/src/ui/window.rs:2274
+#: app/src/ui/window.rs:2285
 msgid "Could not delete the mail: {reason}"
 msgstr "Impossible de supprimer le courrier : {reason}"
 
-#: app/src/ui/window.rs:2381
+#: app/src/ui/window.rs:2392
 msgid "Turn On the {service}"
 msgstr "Activer {service}"
 
-#: app/src/ui/window.rs:2586 app/src/ui/window.rs:2589
+#: app/src/ui/window.rs:2597 app/src/ui/window.rs:2600
 msgid "Move to Inbox"
 msgstr "Déplacer vers la boîte de réception"
 
-#: app/src/ui/window.rs:2766
+#: app/src/ui/window.rs:2777
 msgid "Search all folders"
 msgstr "Rechercher dans tous les dossiers"
 
-#: app/src/ui/window.rs:2953
+#: app/src/ui/window.rs:2964
 msgid "Add an account to reply or forward"
 msgstr "Ajoutez un compte pour répondre ou transférer"
 
-#: app/src/ui/window.rs:3332
+#: app/src/ui/window.rs:3343
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr ""
 "Cette version de Penguin Mail a été compilée sans la connexion Microsoft."
 
-#: app/src/ui/window.rs:3347 app/src/ui/window.rs:3359
+#: app/src/ui/window.rs:3358 app/src/ui/window.rs:3370
 msgid "Continue in your browser"
 msgstr "Continuez dans votre navigateur"
 
-#: app/src/ui/window.rs:3410
+#: app/src/ui/window.rs:3421
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "Cette version de Penguin Mail a été compilée sans la connexion Google."
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3413
+#: app/src/ui/window.rs:3424
 msgid "Set up your own Google project"
 msgstr "Configurer votre propre projet Google"
 
-#: app/src/ui/window.rs:3432
+#: app/src/ui/window.rs:3443
 msgid "Get a Release"
 msgstr "Obtenir une version publiée"
 
-#: app/src/ui/window.rs:3556
+#: app/src/ui/window.rs:3567
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -6224,105 +6224,105 @@ msgstr ""
 "Impossible de vérifier les messages que le serveur garde pour un envoi "
 "ultérieur, donc {account} reste : {reason}"
 
-#: app/src/ui/window.rs:3574
+#: app/src/ui/window.rs:3585
 msgid "Could not check for unsent messages, so {account} stays: {reason}"
 msgstr ""
 "Impossible de vérifier les messages non envoyés, {account} reste donc : "
 "{reason}"
 
-#: app/src/ui/window.rs:3592
+#: app/src/ui/window.rs:3603
 msgid "Remove {account}?"
 msgstr "Supprimer {account} ?"
 
-#: app/src/ui/window.rs:3610
+#: app/src/ui/window.rs:3621
 msgid "Could not save its unsent messages, so {account} stays: {reason}"
 msgstr ""
 "Impossible d’enregistrer ses messages non envoyés, {account} reste donc : "
 "{reason}"
 
-#: app/src/ui/window.rs:3622
+#: app/src/ui/window.rs:3631
 msgid "Remove Anyway"
 msgstr "Supprimer quand même"
 
-#: app/src/ui/window.rs:3637
+#: app/src/ui/window.rs:3644
 msgid "Could not remove {account}: {reason}"
 msgstr "Impossible de supprimer {account} : {reason}"
 
-#: app/src/ui/window.rs:3889 app/src/ui/window.rs:3989
+#: app/src/ui/window.rs:3900 app/src/ui/window.rs:4000
 msgid "Assistant"
 msgstr "Assistant"
 
-#: app/src/ui/window.rs:3897
+#: app/src/ui/window.rs:3908
 msgid "Add Account…"
 msgstr "Ajouter un compte…"
 
-#: app/src/ui/window.rs:3898
+#: app/src/ui/window.rs:3909
 msgid "New Smart Mailbox…"
 msgstr "Nouvelle boîte intelligente…"
 
-#: app/src/ui/window.rs:3910
+#: app/src/ui/window.rs:3921
 msgid "Customize Mailboxes…"
 msgstr "Personnaliser les boîtes…"
 
-#: app/src/ui/window.rs:3914 app/src/ui/window/shortcuts.rs:231
+#: app/src/ui/window.rs:3925 app/src/ui/window/shortcuts.rs:231
 msgid "Keyboard Shortcuts"
 msgstr "Raccourcis clavier"
 
-#: app/src/ui/window.rs:3916
+#: app/src/ui/window.rs:3927
 msgid "Donate"
 msgstr "Faire un don"
 
-#: app/src/ui/window.rs:3917
+#: app/src/ui/window.rs:3928
 msgid "Quit"
 msgstr "Quitter"
 
-#: app/src/ui/window.rs:3923 app/src/ui/window.rs:3925
+#: app/src/ui/window.rs:3934 app/src/ui/window.rs:3936
 msgid "Main Menu"
 msgstr "Menu principal"
 
-#: app/src/ui/window.rs:4001 app/src/ui/window.rs:4002
+#: app/src/ui/window.rs:4012 app/src/ui/window.rs:4013
 msgid "Dock"
 msgstr "Ancrer"
 
-#: app/src/ui/window.rs:4082
+#: app/src/ui/window.rs:4093
 msgid "Open a conversation first."
 msgstr "Ouvrez d'abord une conversation."
 
-#: app/src/ui/window.rs:4133
+#: app/src/ui/window.rs:4144
 msgid "Add a mail account first"
 msgstr "Ajoutez d’abord un compte de courrier"
 
-#: app/src/ui/window.rs:4561
+#: app/src/ui/window.rs:4572
 msgid "The message did not load, so there is nothing to reply to yet"
 msgstr ""
 "Le message n’a pas été chargé, il n’y a donc encore rien à qui répondre"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4673
+#: app/src/ui/window.rs:4684
 msgid "The calendar and contacts of {account} are connected."
 msgstr "L’agenda et les contacts de {account} sont connectés."
 
-#: app/src/ui/window.rs:4789
+#: app/src/ui/window.rs:4800
 msgid "Open a message from the person first"
 msgstr "Ouvrez d’abord un message de cette personne"
 
-#: app/src/ui/window.rs:4995
+#: app/src/ui/window.rs:5006
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail affiche la nouvelle langue après un redémarrage"
 
-#: app/src/ui/window.rs:4997 app/src/update/mod.rs:78
+#: app/src/ui/window.rs:5008 app/src/update/mod.rs:78
 msgid "Restart"
 msgstr "Redémarrer"
 
-#: app/src/ui/window.rs:5062
+#: app/src/ui/window.rs:5073
 msgid "Show Rules"
 msgstr "Afficher les règles"
 
-#: app/src/ui/window.rs:5088
+#: app/src/ui/window.rs:5099
 msgid "Messages That Will Not Download"
 msgstr "Messages qui ne se téléchargent pas"
 
-#: app/src/ui/window.rs:5090
+#: app/src/ui/window.rs:5101
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -6928,7 +6928,7 @@ msgstr ""
 msgid "That does not look like an Exchange server address."
 msgstr "Cela ne ressemble pas à l’adresse d’un serveur Exchange."
 
-#: client/src/add_account.rs:872 client/src/add_account.rs:1430
+#: client/src/add_account.rs:872 client/src/add_account.rs:1448
 msgid "Could not sign in: {reason}"
 msgstr "Connexion impossible : {reason}"
 
@@ -6977,7 +6977,7 @@ msgstr ""
 "Activez IMAP dans les paramètres de votre messagerie, puis choisissez Se "
 "connecter."
 
-#: client/src/add_account.rs:931
+#: client/src/add_account.rs:931 client/src/add_account.rs:1484
 msgid "The certificate of {host} is not trusted."
 msgstr "Le certificat de {host} n’est pas approuvé."
 
@@ -7066,7 +7066,7 @@ msgstr "Impossible de joindre {host}"
 msgid "Your password was not sent."
 msgstr "Votre mot de passe n’a pas été envoyé."
 
-#: client/src/add_account.rs:1075 client/src/add_account.rs:2147
+#: client/src/add_account.rs:1075 client/src/add_account.rs:2169
 msgid "{provider} refused the password"
 msgstr "{provider} a refusé le mot de passe"
 
@@ -7079,7 +7079,7 @@ msgstr ""
 "votre compte en ligne. Créez-en un, collez-le ci-dessus, puis choisissez Se "
 "connecter."
 
-#: client/src/add_account.rs:1090 client/src/add_account.rs:2148
+#: client/src/add_account.rs:1090 client/src/add_account.rs:2170
 msgid "Check the password, then choose Sign In."
 msgstr "Vérifiez le mot de passe, puis choisissez Se connecter."
 
@@ -7107,11 +7107,11 @@ msgstr "Saisissez le nom du serveur entrant."
 msgid "Type the outgoing server's name."
 msgstr "Saisissez le nom du serveur sortant."
 
-#: client/src/add_account.rs:1431
+#: client/src/add_account.rs:1449
 msgid "Could not add the calendar: {reason}"
 msgstr "Impossible d’ajouter l’agenda : {reason}"
 
-#: client/src/add_account.rs:1446
+#: client/src/add_account.rs:1464
 msgid ""
 "To see this server's calendars there, open Preferences, then Accounts, open "
 "that account, and type this server's address under Calendar, Contacts and "
@@ -7121,7 +7121,7 @@ msgstr ""
 "ouvrez ce compte et saisissez l’adresse de ce serveur sous Serveurs "
 "d’agenda, de contacts et de règles."
 
-#: client/src/add_account.rs:1459
+#: client/src/add_account.rs:1477
 msgid ""
 "The server did not take that user name and password. Where it uses two-step "
 "sign-in, it needs an app password."
@@ -7130,7 +7130,7 @@ msgstr ""
 "utilise la validation en deux étapes, il demande un mot de passe "
 "d’application."
 
-#: client/src/add_account.rs:1463
+#: client/src/add_account.rs:1481
 msgid ""
 "Penguin Mail could not reach that server. Check the address and your "
 "connection."
@@ -7138,26 +7138,26 @@ msgstr ""
 "Penguin Mail n’a pas pu joindre ce serveur. Vérifiez l’adresse et votre "
 "connexion."
 
-#: client/src/add_account.rs:1468
+#: client/src/add_account.rs:1490
 msgid "No calendar was found at that address."
 msgstr "Aucun agenda n’a été trouvé à cette adresse."
 
-#: client/src/add_account.rs:1489
+#: client/src/add_account.rs:1511
 msgid "Mail is downloading. You can close this window."
 msgstr ""
 "Le courrier est en cours de téléchargement. Vous pouvez fermer cette fenêtre."
 
-#: client/src/add_account.rs:1490 client/src/add_account.rs:1528
+#: client/src/add_account.rs:1512 client/src/add_account.rs:1550
 msgid "Your mail is here."
 msgstr "Votre courrier est arrivé."
 
-#: client/src/add_account.rs:1499
+#: client/src/add_account.rs:1521
 msgid "Filters, aliases and the automatic reply aren't available this way."
 msgstr ""
 "Les filtres, les alias et la réponse automatique ne sont pas disponibles de "
 "cette façon."
 
-#: client/src/add_account.rs:1513
+#: client/src/add_account.rs:1535
 msgid ""
 "Your organization did not allow one of the permissions Penguin Mail asked "
 "for, so this feature stays off:"
@@ -7171,7 +7171,7 @@ msgstr[1] ""
 "Votre organisation n’a pas autorisé {count} des permissions demandées par "
 "Penguin Mail, ces fonctionnalités restent donc désactivées :"
 
-#: client/src/add_account.rs:1520
+#: client/src/add_account.rs:1542
 msgid "You left one box unticked on Google's page, so this feature stays off:"
 msgid_plural ""
 "You left {count} boxes unticked on Google's page, so these features stay off:"
@@ -7182,11 +7182,11 @@ msgstr[1] ""
 "Vous avez laissé {count} cases décochées sur la page de Google, ces "
 "fonctionnalités restent donc désactivées :"
 
-#: client/src/add_account.rs:1527
+#: client/src/add_account.rs:1549
 msgid "Mail is downloading."
 msgstr "Le courrier est en cours de téléchargement."
 
-#: client/src/add_account.rs:1547
+#: client/src/add_account.rs:1569
 msgid ""
 "Newest mail comes first. Older mail keeps coming in the background, even "
 "with the window closed."
@@ -7194,12 +7194,12 @@ msgstr ""
 "Le courrier le plus récent arrive en premier. Le courrier plus ancien "
 "continue d’arriver en arrière-plan, même fenêtre fermée."
 
-#: client/src/add_account.rs:1550
+#: client/src/add_account.rs:1572
 msgid "Penguin Mail keeps checking for new mail, even with the window closed."
 msgstr ""
 "Penguin Mail continue de vérifier le nouveau courrier, même fenêtre fermée."
 
-#: client/src/add_account.rs:1561
+#: client/src/add_account.rs:1583
 msgid ""
 "Penguin Mail downloads the server's mail into Inbox and keeps checking in "
 "the background, even with the window closed. Mail stays on the server."
@@ -7208,7 +7208,7 @@ msgstr ""
 "continue de vérifier en arrière-plan, même fenêtre fermée. Le courrier reste "
 "sur le serveur."
 
-#: client/src/add_account.rs:1564
+#: client/src/add_account.rs:1586
 msgid ""
 "Penguin Mail downloads the server's mail into Inbox and keeps checking in "
 "the background, even with the window closed. It removes each message from "
@@ -7218,7 +7218,7 @@ msgstr ""
 "continue de vérifier en arrière-plan, même fenêtre fermée. Il supprime "
 "chaque message du serveur après l’avoir téléchargé."
 
-#: client/src/add_account.rs:1567
+#: client/src/add_account.rs:1589
 msgid ""
 "Penguin Mail downloads the server's mail into Inbox and keeps checking in "
 "the background, even with the window closed. It removes each message from "
@@ -7236,29 +7236,29 @@ msgstr[1] ""
 "continue de vérifier en arrière-plan, même fenêtre fermée. Il supprime "
 "chaque message du serveur {days} jours après l’avoir téléchargé."
 
-#: client/src/add_account.rs:1583
+#: client/src/add_account.rs:1605
 msgid "Penguin Mail needs the password for {address} again."
 msgstr "Penguin Mail a de nouveau besoin du mot de passe de {address}."
 
-#: client/src/add_account.rs:1592
+#: client/src/add_account.rs:1614
 msgid "Choose Sign In With Browser to sign in to {address} again."
 msgstr "Choisissez Se connecter avec le navigateur pour reconnecter {address}."
 
-#: client/src/add_account.rs:1601
+#: client/src/add_account.rs:1623
 msgid "Sign in again through the browser to keep {account} syncing"
 msgstr ""
 "Reconnectez-vous avec le navigateur pour continuer la synchronisation de "
 "{account}"
 
-#: client/src/add_account.rs:1602
+#: client/src/add_account.rs:1624
 msgid "Sign in again to keep {account} syncing"
 msgstr "Reconnectez-vous pour continuer la synchronisation de {account}"
 
-#: client/src/add_account.rs:1732
+#: client/src/add_account.rs:1754
 msgid "API Token"
 msgstr "Jeton d’API"
 
-#: client/src/add_account.rs:1751
+#: client/src/add_account.rs:1773
 msgid ""
 "Make an API token in {provider}'s settings with this access: {access}. Paste "
 "it here."
@@ -7266,44 +7266,44 @@ msgstr ""
 "Créez un jeton d’API dans les paramètres de {provider} avec cet accès : "
 "{access}. Collez-le ici."
 
-#: client/src/add_account.rs:1756
+#: client/src/add_account.rs:1778
 msgid "Make an API token in {provider}'s settings and paste it here."
 msgstr ""
 "Créez un jeton d’API dans les paramètres de {provider} et collez-le ici."
 
-#: client/src/add_account.rs:1763
+#: client/src/add_account.rs:1785
 msgid "Tokens need a plan above {plan}."
 msgstr "Les jetons demandent une offre supérieure à {plan}."
 
-#: client/src/add_account.rs:1769 client/src/add_account/post.rs:447
+#: client/src/add_account.rs:1791 client/src/add_account/post.rs:447
 msgid "{provider} signs in with an API token"
 msgstr "{provider} se connecte avec un jeton d’API"
 
-#: client/src/add_account.rs:1779 client/src/add_account/post.rs:455
+#: client/src/add_account.rs:1801 client/src/add_account/post.rs:455
 msgid "How to Make a Token"
 msgstr "Comment créer un jeton"
 
-#: client/src/add_account.rs:1789
+#: client/src/add_account.rs:1811
 msgid "Sign in to {provider}"
 msgstr "Se connecter à {provider}"
 
-#: client/src/add_account.rs:1793 client/src/add_account/pages.rs:166
+#: client/src/add_account.rs:1815 client/src/add_account/pages.rs:166
 msgid "Sign in to {domain}"
 msgstr "Se connecter à {domain}"
 
-#: client/src/add_account.rs:1802
+#: client/src/add_account.rs:1824
 msgid "The JMAP server you gave."
 msgstr "Le serveur JMAP que vous avez indiqué."
 
-#: client/src/add_account.rs:1806
+#: client/src/add_account.rs:1828
 msgid "Penguin Mail found {provider}'s JMAP server."
 msgstr "Penguin Mail a trouvé le serveur JMAP de {provider}."
 
-#: client/src/add_account.rs:1810
+#: client/src/add_account.rs:1832
 msgid "Penguin Mail found a JMAP server for {domain}."
 msgstr "Penguin Mail a trouvé un serveur JMAP pour {domain}."
 
-#: client/src/add_account.rs:1829
+#: client/src/add_account.rs:1851
 msgid ""
 "{host} is outside {domain}. Your token goes there only after you check the "
 "box."
@@ -7311,7 +7311,7 @@ msgstr ""
 "{host} est en dehors de {domain}. Votre jeton n’y est envoyé qu’après avoir "
 "coché la case."
 
-#: client/src/add_account.rs:1832
+#: client/src/add_account.rs:1854
 msgid ""
 "{host} is outside {domain}. Your password goes there only after you check "
 "the box."
@@ -7319,132 +7319,132 @@ msgstr ""
 "{host} est en dehors de {domain}. Votre mot de passe n’y est envoyé qu’après "
 "avoir coché la case."
 
-#: client/src/add_account.rs:1835
+#: client/src/add_account.rs:1857
 msgid "Use {host}"
 msgstr "Utiliser {host}"
 
-#: client/src/add_account.rs:1844
+#: client/src/add_account.rs:1866
 msgid "Sign in with an app password over IMAP and SMTP"
 msgstr "Se connecter avec un mot de passe d’application par IMAP et SMTP"
 
-#: client/src/add_account.rs:1846
+#: client/src/add_account.rs:1868
 msgid "Sign in with your password over IMAP and SMTP"
 msgstr "Se connecter avec votre mot de passe par IMAP et SMTP"
 
-#: client/src/add_account.rs:1874
+#: client/src/add_account.rs:1896
 msgid "Enter the server's address or its JMAP session URL."
 msgstr "Saisissez l’adresse du serveur ou son URL de session JMAP."
 
-#: client/src/add_account.rs:1886
+#: client/src/add_account.rs:1908
 msgid "Penguin Mail reaches JMAP servers over HTTPS only."
 msgstr "Penguin Mail n’accède aux serveurs JMAP qu’en HTTPS."
 
-#: client/src/add_account.rs:2031
+#: client/src/add_account.rs:2053
 msgid "Sign in on {provider}'s own page instead of making a token."
 msgstr "Connectez-vous sur la page de {provider} au lieu de créer un jeton."
 
-#: client/src/add_account.rs:2039
+#: client/src/add_account.rs:2061
 msgid "Masked Email needs an API token."
 msgstr "Masked Email nécessite un jeton d’API."
 
-#: client/src/add_account.rs:2056
+#: client/src/add_account.rs:2078
 msgid "Sign in to {provider} if it asks."
 msgstr "Connectez-vous à {provider} s’il le demande."
 
-#: client/src/add_account.rs:2059
+#: client/src/add_account.rs:2081
 msgid "Read what Penguin Mail asks for and allow it."
 msgstr "Lisez ce que demande Penguin Mail et autorisez-le."
 
-#: client/src/add_account.rs:2084
+#: client/src/add_account.rs:2106
 msgid "{provider} refused the sign-in"
 msgstr "{provider} a refusé la connexion"
 
-#: client/src/add_account.rs:2085
+#: client/src/add_account.rs:2107
 msgid "Choose Sign In With Browser to try again."
 msgstr "Choisissez Se connecter avec le navigateur pour réessayer."
 
-#: client/src/add_account.rs:2088
+#: client/src/add_account.rs:2110
 msgid "The sign-in was declined"
 msgstr "La connexion a été refusée"
 
-#: client/src/add_account.rs:2090
+#: client/src/add_account.rs:2112
 msgid "Choose Sign In With Browser and allow access on {provider}'s page."
 msgstr ""
 "Choisissez Se connecter avec le navigateur et autorisez l’accès sur la page "
 "de {provider}."
 
-#: client/src/add_account.rs:2095 client/src/add_account.rs:2191
+#: client/src/add_account.rs:2117 client/src/add_account.rs:2213
 msgid "{provider} does not answer"
 msgstr "{provider} ne répond pas"
 
-#: client/src/add_account.rs:2096
+#: client/src/add_account.rs:2118
 msgid "Check your connection, then choose Sign In With Browser."
 msgstr ""
 "Vérifiez votre connexion, puis choisissez Se connecter avec le navigateur."
 
-#: client/src/add_account.rs:2100
+#: client/src/add_account.rs:2122
 msgid "Wait a minute, then choose Sign In With Browser."
 msgstr "Patientez une minute, puis choisissez Se connecter avec le navigateur."
 
-#: client/src/add_account.rs:2107 client/src/add_account.rs:2208
+#: client/src/add_account.rs:2129 client/src/add_account.rs:2230
 msgid "{provider} gave an answer Penguin Mail cannot use. Try again later."
 msgstr ""
 "{provider} a donné une réponse que Penguin Mail ne peut pas utiliser. "
 "Réessayez plus tard."
 
-#: client/src/add_account.rs:2143
+#: client/src/add_account.rs:2165
 msgid "{provider} refused the token"
 msgstr "{provider} a refusé le jeton"
 
-#: client/src/add_account.rs:2144
+#: client/src/add_account.rs:2166
 msgid "Check the token and the access it was made with, then choose Sign In."
 msgstr ""
 "Vérifiez le jeton et l’accès avec lequel il a été créé, puis choisissez Se "
 "connecter."
 
-#: client/src/add_account.rs:2153
+#: client/src/add_account.rs:2175
 msgid "The token holds a character that cannot be sent"
 msgstr "Le jeton contient un caractère impossible à envoyer"
 
-#: client/src/add_account.rs:2154
+#: client/src/add_account.rs:2176
 msgid "The password holds a character that cannot be sent"
 msgstr "Le mot de passe contient un caractère impossible à envoyer"
 
-#: client/src/add_account.rs:2156
+#: client/src/add_account.rs:2178
 msgid "Paste it again without the line break, then choose Sign In."
 msgstr ""
 "Collez-le de nouveau sans le saut de ligne, puis choisissez Se connecter."
 
-#: client/src/add_account.rs:2160
+#: client/src/add_account.rs:2182
 msgid "No JMAP server at {host}"
 msgstr "Aucun serveur JMAP à {host}"
 
-#: client/src/add_account.rs:2164
+#: client/src/add_account.rs:2186
 msgid "Check the session URL in Server Settings, or use IMAP instead."
 msgstr ""
 "Vérifiez l’URL de session dans Paramètres du serveur, ou utilisez IMAP."
 
-#: client/src/add_account.rs:2165
+#: client/src/add_account.rs:2187
 msgid "Check the session URL in Server Settings."
 msgstr "Vérifiez l’URL de session dans Paramètres du serveur."
 
-#: client/src/add_account.rs:2169
+#: client/src/add_account.rs:2191
 msgid "{provider} offers no mail over JMAP"
 msgstr "{provider} ne propose pas le courrier par JMAP"
 
-#: client/src/add_account.rs:2171
+#: client/src/add_account.rs:2193
 msgid "Use IMAP for this account instead."
 msgstr "Utilisez IMAP pour ce compte."
 
-#: client/src/add_account.rs:2172
+#: client/src/add_account.rs:2194
 msgid "Choose IMAP in Server Settings to add this account."
 msgstr "Choisissez IMAP dans Paramètres du serveur pour ajouter ce compte."
 
-#: client/src/add_account.rs:2179
+#: client/src/add_account.rs:2201
 msgid "{host} sends the sign-in elsewhere"
 msgstr "{host} renvoie la connexion ailleurs"
 
-#: client/src/add_account.rs:2184
+#: client/src/add_account.rs:2206
 msgid ""
 "It tried to pass your sign-in on to {other}, and Penguin Mail refused. If "
 "you trust {other}, enter its session URL in Server Settings."
@@ -7453,15 +7453,15 @@ msgstr ""
 "refusé. Si vous faites confiance à {other}, saisissez son URL de session "
 "dans Paramètres du serveur."
 
-#: client/src/add_account.rs:2192
+#: client/src/add_account.rs:2214
 msgid "Check your connection, then choose Sign In."
 msgstr "Vérifiez votre connexion, puis choisissez Se connecter."
 
-#: client/src/add_account.rs:2196
+#: client/src/add_account.rs:2218
 msgid "Wait a minute, then choose Sign In."
 msgstr "Patientez une minute, puis choisissez Se connecter."
 
-#: client/src/add_account.rs:2205
+#: client/src/add_account.rs:2227
 msgid ""
 "{provider} gave an answer Penguin Mail cannot use. Try again later, or use "
 "IMAP instead."
@@ -9673,44 +9673,44 @@ msgstr ""
 msgid "Subscriptions"
 msgstr "Abonnements"
 
-#: client/src/calendar/list.rs:464
+#: client/src/calendar/list.rs:476
 msgid "{address}. You can only read this calendar"
 msgstr "{address}. Vous ne pouvez que lire cet agenda"
 
-#: client/src/calendar/list.rs:476
+#: client/src/calendar/list.rs:488
 msgid "Subscription. You can only read this calendar. {reason}"
 msgstr "Abonnement. Vous pouvez seulement lire ce calendrier. {reason}"
 
-#: client/src/calendar/list.rs:479
+#: client/src/calendar/list.rs:491
 msgid "Subscription. You can only read this calendar"
 msgstr "Abonnement. Vous pouvez seulement lire ce calendrier"
 
-#: client/src/calendar/list.rs:486
+#: client/src/calendar/list.rs:498
 msgid "Subscribe to Calendar Link…"
 msgstr "S’abonner à un lien de calendrier…"
 
-#: client/src/calendar/list.rs:492
+#: client/src/calendar/list.rs:504
 msgid "Without an Account"
 msgstr "Sans compte"
 
-#: client/src/calendar/list.rs:525
+#: client/src/calendar/list.rs:537
 msgid "No Calendars Yet"
 msgstr "Aucun agenda pour le moment"
 
-#: client/src/calendar/list.rs:526
+#: client/src/calendar/list.rs:538
 msgid "Subscribe to a public calendar by its link, or add a calendar account."
 msgstr ""
 "Abonnez-vous à un agenda public avec son lien, ou ajoutez un compte d'agenda."
 
-#: client/src/calendar/list.rs:529
+#: client/src/calendar/list.rs:541
 msgid "Connect your Google calendar"
 msgstr "Connectez votre agenda Google"
 
-#: client/src/calendar/list.rs:530
+#: client/src/calendar/list.rs:542
 msgid "Your browser opens once so you can allow it."
 msgstr "Votre navigateur s'ouvre une fois pour que vous puissiez l'autoriser."
 
-#: client/src/calendar/list.rs:541
+#: client/src/calendar/list.rs:553
 msgid "Connect {account}"
 msgstr "Connecter {account}"
 
@@ -10232,11 +10232,11 @@ msgstr ""
 "Courrier de {sender} déplacé vers {category}, mais impossible de trier le "
 "nouveau courrier : {reason}"
 
-#: client/src/certificate.rs:24
+#: client/src/certificate.rs:25
 msgid "This Server’s Certificate Changed"
 msgstr "Le certificat de ce serveur a changé"
 
-#: client/src/certificate.rs:27
+#: client/src/certificate.rs:28
 msgid ""
 "{server} shows a different certificate from the one you accepted. A server "
 "shows a new one when it renews its certificate. Someone between you and the "
@@ -10250,11 +10250,11 @@ msgstr ""
 "place et lire votre courrier. Vérifiez l’empreinte auprès de la personne qui "
 "gère le serveur avant de l’accepter."
 
-#: client/src/certificate.rs:34
+#: client/src/certificate.rs:35
 msgid "Review This Certificate"
 msgstr "Examiner ce certificat"
 
-#: client/src/certificate.rs:37
+#: client/src/certificate.rs:38
 msgid ""
 "{server} shows a certificate your computer does not trust. If it is not your "
 "server’s certificate, someone between you and the server could read your "
@@ -10266,66 +10266,66 @@ msgstr ""
 "placé entre vous et le serveur pourrait lire votre courrier. Vérifiez "
 "l’empreinte auprès de la personne qui gère le serveur avant de l’accepter."
 
-#: client/src/certificate.rs:48
+#: client/src/certificate.rs:49
 msgid ""
 "No authority your computer trusts issued it, or the server signed it itself."
 msgstr ""
 "Aucune autorité approuvée par votre ordinateur ne l’a émis, ou le serveur "
 "l’a signé lui-même."
 
-#: client/src/certificate.rs:51 client/src/certificate.rs:67
+#: client/src/certificate.rs:52 client/src/certificate.rs:68
 msgid "It does not cover the name {host}."
 msgstr "Il ne couvre pas le nom {host}."
 
-#: client/src/certificate.rs:54
+#: client/src/certificate.rs:55
 msgid "It has expired."
 msgstr "Il a expiré."
 
-#: client/src/certificate.rs:55
+#: client/src/certificate.rs:56
 msgid "It is not valid yet."
 msgstr "Il n’est pas encore valide."
 
-#: client/src/certificate.rs:56
+#: client/src/certificate.rs:57
 msgid "Your computer refused it."
 msgstr "Votre ordinateur l’a refusé."
 
-#: client/src/certificate.rs:72
+#: client/src/certificate.rs:73
 msgid "Why it was refused"
 msgstr "Raison du refus"
 
-#: client/src/certificate.rs:74
+#: client/src/certificate.rs:75
 msgid "Fingerprint you accepted"
 msgstr "Empreinte que vous avez acceptée"
 
-#: client/src/certificate.rs:76
+#: client/src/certificate.rs:77
 msgid "Fingerprint now (SHA-256)"
 msgstr "Empreinte actuelle (SHA-256)"
 
-#: client/src/certificate.rs:82
+#: client/src/certificate.rs:83
 msgid "Fingerprint (SHA-256)"
 msgstr "Empreinte (SHA-256)"
 
-#: client/src/certificate.rs:89
+#: client/src/certificate.rs:90
 msgid "Names it covers"
 msgstr "Noms couverts"
 
-#: client/src/certificate.rs:93
+#: client/src/certificate.rs:94
 msgid "{issuer} (the server signed it itself)"
 msgstr "{issuer} (le serveur l’a signé lui-même)"
 
-#: client/src/certificate.rs:99
+#: client/src/certificate.rs:100
 msgid "Issued by"
 msgstr "Émis par"
 
-#: client/src/certificate.rs:101
+#: client/src/certificate.rs:102
 msgid "Valid"
 msgstr "Valide"
 
-#: client/src/certificate.rs:121
+#: client/src/certificate.rs:128
 msgid "Review the server’s certificate to keep syncing"
 msgstr "Examinez le certificat du serveur pour continuer la synchronisation"
 
-#: client/src/certificate.rs:127
+#: client/src/certificate.rs:134
 msgid "{address} needs you to review its server’s certificate."
 msgstr "{address} attend que vous examiniez le certificat de son serveur."
 
@@ -11218,44 +11218,44 @@ msgstr ""
 "Penguin Mail n’a pas pu mettre à jour son stockage de courrier et a conservé "
 "l’ancien."
 
-#: client/src/core.rs:1183 client/src/core.rs:1253 client/src/core.rs:1326
-#: client/src/core.rs:1482 client/src/core.rs:1505 client/src/core.rs:1555
-#: client/src/core.rs:1607 client/src/core.rs:1703 client/src/core.rs:2013
+#: client/src/core.rs:1190 client/src/core.rs:1260 client/src/core.rs:1333
+#: client/src/core.rs:1489 client/src/core.rs:1512 client/src/core.rs:1562
+#: client/src/core.rs:1614 client/src/core.rs:1710 client/src/core.rs:2022
 msgid "Demo mode cannot add real accounts."
 msgstr "Le mode démo ne peut pas ajouter de vrais comptes."
 
-#: client/src/core.rs:1909 client/src/core.rs:1958
+#: client/src/core.rs:1916 client/src/core.rs:1967
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "Ce compte ne conserve aucun mot de passe qu’un serveur de calendrier ou de "
 "contacts accepte."
 
-#: client/src/core.rs:2079
+#: client/src/core.rs:2088
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Supprimez les boîtes partagées de ce compte avant de supprimer son compte de "
 "connexion."
 
-#: client/src/core.rs:2137
+#: client/src/core.rs:2146
 msgid "Removed {account}"
 msgstr "{account} supprimé"
 
-#: client/src/core.rs:2139
+#: client/src/core.rs:2148
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
 msgstr ""
 "{account} supprimé, mais impossible d’effacer sa connexion enregistrée : "
 "{reason}"
 
-#: client/src/core.rs:2302 client/src/core.rs:2399
+#: client/src/core.rs:2311 client/src/core.rs:2408
 msgid "The demo cannot switch accounts."
 msgstr "Le mode démo ne peut pas faire basculer de comptes."
 
-#: client/src/core.rs:2356
+#: client/src/core.rs:2365
 msgid "The demo cannot connect a calendar."
 msgstr "La démonstration ne peut pas connecter d’agenda."
 
-#: client/src/core.rs:2419
+#: client/src/core.rs:2428
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Abandon après cinq minutes d’attente du navigateur."
 
@@ -17571,7 +17571,7 @@ msgstr "Taille de texte normale"
 msgid "This conversation has no draft."
 msgstr "Cette conversation n’a pas de brouillon."
 
-#: ffi/src/settings/servers.rs:110
+#: ffi/src/settings/servers.rs:118
 msgid "That account is gone."
 msgstr "Ce compte n’existe plus."
 
@@ -17913,7 +17913,7 @@ msgid_plural "{accounts} will get new labels."
 msgstr[0] "{accounts} recevra une nouvelle étiquette."
 msgstr[1] "{accounts} recevront de nouvelles étiquettes."
 
-#: sync/src/calendar_copy.rs:1221
+#: sync/src/calendar_copy.rs:1230
 msgid ""
 "this account's calendars moved to another server, which does not have this "
 "event"
@@ -17921,20 +17921,20 @@ msgstr ""
 "les agendas de ce compte sont passés sur un autre serveur, qui n’a pas cet "
 "événement"
 
-#: sync/src/calendar_copy.rs:1442 sync/src/calendar_copy.rs:1619
-#: sync/src/calendar_copy.rs:1676
+#: sync/src/calendar_copy.rs:1451 sync/src/calendar_copy.rs:1628
+#: sync/src/calendar_copy.rs:1685
 msgid "deleted elsewhere"
 msgstr "supprimé ailleurs"
 
-#: sync/src/calendar_copy.rs:1450
+#: sync/src/calendar_copy.rs:1459
 msgid "the calendar is gone"
 msgstr "l’agenda n’existe plus"
 
-#: sync/src/calendar_copy.rs:1508
+#: sync/src/calendar_copy.rs:1517
 msgid "The server could not take this request."
 msgstr "Le serveur n’a pas pu accepter cette demande."
 
-#: sync/src/calendar_copy.rs:2519
+#: sync/src/calendar_copy.rs:2528
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"

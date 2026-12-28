@@ -9,6 +9,9 @@
 //! the handshake signature checks still running. Any other certificate on
 //! a pinned server fails again, with the pinned fingerprint attached.
 
+#[cfg(target_os = "linux")]
+pub mod sandbox;
+
 use std::error::Error;
 use std::fmt;
 use std::sync::{Arc, RwLock};

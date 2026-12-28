@@ -3,9 +3,14 @@
 //! keeps the ones that answer; Swift draws the sheet and sends what was
 //! typed.
 
-use futures::future::LocalBoxFuture;
-use mailrs_client::preferences::typed_servers::{self, Group, Typed};
+use std::sync::Arc;
 
+use futures::future::LocalBoxFuture;
+use mailrs_client::add_account::refused_dav_certificate;
+use mailrs_client::preferences::typed_servers::{self, Group, Typed};
+use mailrs_sync::certificate::{self, Part};
+
+use crate::setup::{CertificateReview, civil, review_of};
 use crate::{FfiError, PenguinMail};
 
 use super::account_of;
@@ -66,6 +71,9 @@ impl From<TypedServerInput> for Typed {
 pub enum TypedServersOutcome {
     /// Every changed server answered and is kept.
     Done,
+    /// A server shows a certificate the system refused. Once the person
+    /// accepts it through `accept_certificate`, the same call works.
+    Certificate { review: CertificateReview },
     /// A server was not taken. The ones before it are kept.
     Said { words: String },
 }
@@ -114,9 +122,16 @@ impl PenguinMail {
                     let wanted =
                         typed_servers::wanted(&found, &held, calendar.into(), contacts.into());
                     for server in wanted {
-                        if let Err(err) =
-                            typed_servers::keep(&owned.core, &found, server).await
-                        {
+                        if let Err(err) = typed_servers::keep(&owned.core, &found, server).await {
+                            if let Some(issue) = refused_dav_certificate(&err) {
+                                certificate::note(account, Part::Typed, Arc::clone(&issue));
+                                return TypedServersOutcome::Certificate {
+                                    review: review_of(
+                                        mailrs_client::certificate::review(&issue, civil),
+                                        &issue,
+                                    ),
+                                };
+                            }
                             return TypedServersOutcome::Said {
                                 words: typed_servers::problem(&err),
                             };

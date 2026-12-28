@@ -6,9 +6,9 @@
 use std::rc::Rc;
 
 use futures::future::LocalBoxFuture;
-use mailrs_client::add_account::{self, JmapProposal};
 use mailrs_client::add_account::browser::{self, BackTo, BrowserEnded, Flow, Preflight};
 use mailrs_client::add_account::post::{self, Browser, BrowserWords};
+use mailrs_client::add_account::{self, JmapProposal};
 use mailrs_client::own_project::{self, Step};
 use mailrs_client::permission::Permission;
 use mailrs_client::route_choice::{self, Platform, Ready, Route};
@@ -1013,19 +1013,27 @@ impl PenguinMail {
         self.run(
             move |owned| -> LocalBoxFuture<'static, Result<(), FfiError>> {
                 Box::pin(async move {
-                    let Some(issue) = mailrs_sync::certificate::pending(account) else {
-                        return Ok(());
+                    let Some(issue) = mailrs_sync::certificate::named(account, &pin) else {
+                        // Nothing waits any more, or the server shows another.
+                        return match mailrs_sync::certificate::pending(account) {
+                            None => Ok(()),
+                            Some(_) => Err(FfiError::failed(
+                                "the server's certificate changed since it was reviewed",
+                            )),
+                        };
                     };
-                    if mailrs_tls::to_hex(&issue.fingerprint()) != pin {
-                        return Err(FfiError::failed(
-                            "the server's certificate changed since it was reviewed",
-                        ));
-                    }
                     owned
                         .core
                         .accept_certificate(account, &issue)
                         .await
-                        .map_err(FfiError::failed)
+                        .map_err(FfiError::failed)?;
+                    // The address books wait up to an hour unless asked.
+                    // Nothing here waits for that read.
+                    let reading = Rc::clone(&owned);
+                    owned.tasks.spawner().spawn(Box::pin(async move {
+                        reading.read_contacts(false).await;
+                    }));
+                    Ok(())
                 })
             },
         )

@@ -693,6 +693,7 @@ fn entering_server_settings_guesses_for_the_address_typed() {
 
 #[test]
 fn only_the_certificate_that_was_reviewed_is_accepted() {
+    use mailrs_sync::certificate::Part;
     use mailrs_tls::{CertIssue, Reason};
     let _demo = demo_lock();
     for mode in BOTH {
@@ -708,7 +709,7 @@ fn only_the_certificate_that_was_reviewed_is_accepted() {
             reason: Reason::UnknownIssuer,
             pinned: None,
         });
-        mailrs_sync::certificate::note(id, Arc::clone(&shown));
+        mailrs_sync::certificate::note(id, Part::Mail, Arc::clone(&shown));
         let mail = Arc::clone(&running.mail);
         let review = running
             .wait(30, mail.certificate_review(id))
@@ -718,6 +719,7 @@ fn only_the_certificate_that_was_reviewed_is_accepted() {
         // The server shows another certificate before the person answers.
         mailrs_sync::certificate::note(
             id,
+            Part::Mail,
             Arc::new(CertIssue {
                 der: vec![9, 9, 9],
                 ..(*shown).clone()
@@ -734,6 +736,31 @@ fn only_the_certificate_that_was_reviewed_is_accepted() {
             "the new certificate still waits for its own review"
         );
         mailrs_sync::certificate::clear(id);
+
+        // The account's mail works and its contacts server shows one.
+        let waits = |running: &mut Running| {
+            let banners = running
+                .wait(30, Arc::clone(&running.mail).banners())
+                .unwrap();
+            banners
+                .iter()
+                .any(|b| b.account == id && b.fix == mailrs_ffi::FixKind::ReviewCertificate)
+        };
+        // The demo's own read of its contacts, as it starts, ends the wait.
+        let mut seen = false;
+        for _ in 0..20 {
+            mailrs_sync::certificate::note(id, Part::Contacts, Arc::clone(&shown));
+            seen = waits(&mut running);
+            if seen {
+                break;
+            }
+        }
+        assert!(seen, "a refused contacts server shows the notice");
+        let mail = Arc::clone(&running.mail);
+        running
+            .wait(30, mail.accept_certificate(id, review.pin))
+            .unwrap();
+        assert!(!waits(&mut running), "the notice goes once it is accepted");
     }
 }
 

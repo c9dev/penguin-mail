@@ -3110,8 +3110,7 @@ impl Dialog {
         );
         page.password.set_title(&words.field_title);
         crate::ui::name(&page.password, &words.field_title);
-        page.dav_password
-            .set_visible(words.asks_dav_password);
+        page.dav_password.set_visible(words.asks_dav_password);
         match &words.hint {
             Some(advice) => page.hint.show(
                 "advice",
@@ -3832,6 +3831,7 @@ impl Dialog {
         glib::spawn_future_local(async move {
             let ended = add_account::run::calendar(
                 &*this.core,
+                &Asks(Rc::clone(&this)),
                 this.again.as_ref(),
                 (&server, &user, &password),
                 || this.asking.wants(ticket),

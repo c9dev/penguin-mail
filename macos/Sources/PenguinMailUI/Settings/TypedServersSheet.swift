@@ -56,6 +56,11 @@ struct TypedServersSheet: View {
         }
         .frame(width: 480)
         .onDisappear { model.close() }
+        // A certificate the servers wait on shows over the sheet.
+        .sheet(
+            item: Binding(
+                get: { model.certificate }, set: { if $0 == nil { model.certificate?.cancel() } })
+        ) { CertificateSheet(question: $0) }
     }
 }
 

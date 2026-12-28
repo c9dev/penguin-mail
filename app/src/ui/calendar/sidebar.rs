@@ -710,6 +710,9 @@ impl CalendarSidebar {
             if account.needs_sign_in() {
                 body.append(&dim_line(&gettext("The server refused the password")));
                 body.append(&sign_in_row(account));
+            } else if account.needs_certificate() {
+                body.append(&dim_line(&mailrs_client::certificate::waiting_line()));
+                body.append(&certificate_row(account));
             }
             let title = account.title();
             let folded = self
@@ -944,7 +947,7 @@ impl CalendarSidebar {
     fn connect_row(&self, account_id: AccountId, account: &str) -> gtk::Button {
         let button = gtk::Button::builder()
             .label(gettext("Connect"))
-            .css_classes(["flat"])
+            .css_classes(["flat", "calendar-fix"])
             .halign(gtk::Align::Start)
             .build();
         crate::ui::name(
@@ -965,7 +968,7 @@ impl CalendarSidebar {
     fn grant_row(&self, account_id: AccountId, label: &str, account: Option<&str>) -> gtk::Button {
         let button = gtk::Button::builder()
             .label(label)
-            .css_classes(["flat"])
+            .css_classes(["flat", "calendar-fix"])
             .halign(gtk::Align::Start)
             .build();
         if let Some(account) = account {
@@ -985,6 +988,8 @@ impl CalendarSidebar {
 
 /// The window's action that signs an account in again, taking its id.
 const SIGN_IN_AGAIN: &str = "win.account-reconnect";
+/// The window's action that shows the certificate an account waits on.
+const REVIEW_CERTIFICATE: &str = "win.account-certificate";
 /// The window's action that types the address book beside the account.
 const CONTACTS_SERVER: &str = "win.account-contacts-server";
 /// The window's action that asks before removing an account.
@@ -995,7 +1000,7 @@ const REMOVE_ACCOUNT: &str = "win.account-remove";
 fn sign_in_row(account: &SidebarAccount) -> gtk::Button {
     let button = gtk::Button::builder()
         .label(gettext("Sign In Again"))
-        .css_classes(["flat"])
+        .css_classes(["flat", "calendar-fix"])
         .halign(gtk::Align::Start)
         .action_name(SIGN_IN_AGAIN)
         .action_target(&account.id.to_variant())
@@ -1006,6 +1011,23 @@ fn sign_in_row(account: &SidebarAccount) -> gtk::Button {
             &gettext("Sign in again to {account}"),
             &[("account", &account.address)],
         ),
+    );
+    button
+}
+
+/// Review Certificate under a calendar account whose server shows one
+/// nobody accepted.
+fn certificate_row(account: &SidebarAccount) -> gtk::Button {
+    let button = gtk::Button::builder()
+        .label(gettext("Review Certificate"))
+        .css_classes(["flat", "calendar-fix"])
+        .halign(gtk::Align::Start)
+        .action_name(REVIEW_CERTIFICATE)
+        .action_target(&account.id.to_variant())
+        .build();
+    crate::ui::name(
+        &button,
+        &mailrs_client::certificate::banner_title(&account.address),
     );
     button
 }
