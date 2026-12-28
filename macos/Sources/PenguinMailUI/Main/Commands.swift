@@ -281,12 +281,14 @@ struct MainToolbar: ToolbarContent {
             }
         }
         ToolbarSpacer(.fixed, placement: .primaryAction)
-        ToolbarItem(placement: .primaryAction) {
-            AddTaskButton(
-                conversation: model.conversation,
-                enabled: model.commands.states.isEmpty ? model.hasTarget : model.commands.isOn(.addTask))
+        if model.menu.command(.addTask) != nil {
+            ToolbarItem(placement: .primaryAction) {
+                AddTaskButton(
+                    conversation: model.conversation,
+                    enabled: model.commands.states.isEmpty ? model.hasTarget : model.commands.isOn(.addTask))
+            }
+            ToolbarSpacer(.fixed, placement: .primaryAction)
         }
-        ToolbarSpacer(.fixed, placement: .primaryAction)
         // Summarize and Explain beside the assistant that answers them: a
         // row of their own over the conversation took a line of its mail.
         ToolbarItemGroup(placement: .primaryAction) {
@@ -321,8 +323,10 @@ struct MessageToolbar: ToolbarContent {
             ForEach([MainAction.reply, .replyAll, .forward]) { button($0) }
         }
         ToolbarItem(placement: .primaryAction) { button(.flag) }
-        ToolbarItem(placement: .primaryAction) {
-            AddTaskButton(conversation: model.conversation, enabled: true)
+        if model.taskMenu?.command(.addTask) != nil {
+            ToolbarItem(placement: .primaryAction) {
+                AddTaskButton(conversation: model.conversation, enabled: true)
+            }
         }
         if model.canAnalyze {
             ToolbarItemGroup(placement: .primaryAction) {

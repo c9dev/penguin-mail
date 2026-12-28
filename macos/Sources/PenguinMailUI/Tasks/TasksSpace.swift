@@ -13,7 +13,7 @@ struct TasksSpace: View {
         let tasks = model.tasks
         NavigationSplitView {
             TasksSidebar(model: model)
-                .navigationSplitViewColumnWidth(min: 246, ideal: 250, max: 320)
+                .spaceColumnWidth(model.spaces)
         } detail: {
             TasksContent(tasks: tasks, palette: model.listLook?.palette ?? [])
         }

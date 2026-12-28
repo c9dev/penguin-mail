@@ -65,6 +65,10 @@ impl Clock for HandClock {
 struct Delay(Duration);
 
 impl SendSettings for Delay {
+    fn tasks_enabled(&self) -> bool {
+        true
+    }
+
     fn undo_delay(&self) -> Duration {
         self.0
     }

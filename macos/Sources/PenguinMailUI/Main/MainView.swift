@@ -65,7 +65,7 @@ public struct MainView: View {
     private var mailSpace: some View {
         NavigationSplitView(columnVisibility: $visibility) {
             Sidebar(model: model)
-                .navigationSplitViewColumnWidth(min: 246, ideal: 250, max: 320)
+                .spaceColumnWidth(model.spaces)
         } content: {
             ThreadList(model: model)
                 .navigationSplitViewColumnWidth(min: 260, ideal: 340, max: 480)

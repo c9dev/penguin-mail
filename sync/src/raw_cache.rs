@@ -72,6 +72,15 @@ impl RawCache {
         self.entries.push_back(((account, id), bytes));
     }
 
+    /// Drops one message, whose bytes on the server are now others.
+    pub fn drop_message(&mut self, account: AccountId, id: &str) {
+        if let Some(at) = self.position(account, id)
+            && let Some((_, old)) = self.entries.remove(at)
+        {
+            self.used -= old.len();
+        }
+    }
+
     /// Drops everything an account holds, as it stops.
     pub fn forget(&mut self, account: AccountId) {
         self.entries.retain(|((a, _), _)| *a != account);

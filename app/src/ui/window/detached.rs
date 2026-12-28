@@ -64,6 +64,7 @@ impl MainWindow {
         }
         view.set_zoom(self.settings_with(|s| s.text_size.zoom()));
         view.set_hidden_lists(self.settings_with(|s| s.hidden_list_notices.clone()));
+        view.set_tasks_enabled(self.settings_with(|s| s.tasks_enabled));
         view.set_toolbar(self.settings_with(|s| s.toolbar.clone()).as_deref());
         let toasts = adw::ToastOverlay::new();
         toasts.set_child(Some(&view.page));
@@ -216,6 +217,7 @@ impl MainWindow {
         let offers = self.offers(account_id);
         let scene = Scene {
             space: Space::Mail,
+            tasks_enabled: self.settings_with(|s| s.tasks_enabled),
             mailbox: mailbox.clone(),
             detached: true,
             open: Some(offers),

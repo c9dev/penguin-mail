@@ -927,6 +927,10 @@ pub(crate) struct OwnSendSettings {
 }
 
 impl SendSettings for OwnSendSettings {
+    fn tasks_enabled(&self) -> bool {
+        self.settings.settings().tasks_enabled
+    }
+
     fn undo_delay(&self) -> Duration {
         Duration::from_secs(self.settings.settings().undo_send.seconds().into())
     }

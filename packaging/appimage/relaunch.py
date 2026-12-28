@@ -224,6 +224,25 @@ class Pointer:
             time.sleep(0.05)
         time.sleep(0.5)
 
+    def reveal(self, node):
+        """Turns the wheel until no ancestor cuts off the bottom of `node`."""
+        def extents(of):
+            return of.get_extents(Atspi.CoordType.WINDOW)
+
+        for _ in range(60):
+            box, edge, over = extents(node), sys.maxsize, node.get_parent()
+            while over and over.get_role_name() != "application":
+                view = extents(over)
+                edge, over = min(edge, view.y + view.height), over.get_parent()
+            if box.y + box.height <= edge:
+                return
+            self.xtst.XTestFakeMotionEvent(self.dpy, -1, box.x + box.width // 2, edge - 60, 0)
+            for pressed in (1, 0):
+                self.xtst.XTestFakeButtonEvent(self.dpy, 5, pressed, 0)
+            self.x11.XFlush(self.dpy)
+            time.sleep(0.3)
+        fail(f"{node.get_name()!r} did not scroll into view")
+
     def key(self, keysym):
         code = self.x11.XKeysymToKeycode(self.dpy, keysym)
         for pressed in (1, 0):
@@ -309,6 +328,7 @@ say(f"login item: PASS ({line})")
 pointer.click(element(named("list item", "Appearance"), "the Appearance page"))
 language = element(lambda n: n.get_role_name() in ("combo box", "list item", "button")
                    and (n.get_name() or "").startswith("Language"), "the Language row")
+pointer.reveal(language)
 pointer.click(language)
 # GTK creates only the rows near the visible part of this list. Moving
 # down reveals languages below the popup's initial viewport.

@@ -9,13 +9,30 @@ use super::harness;
 #[test]
 fn no_outside_tool_says_that_someone_approves_or_names_a_tool_it_lacks() {
     let (requests, _kept) = async_channel::unbounded();
-    let specs = crate::assistant::external::host(requests).specs();
+    let specs =
+        crate::assistant::external::host(requests, std::sync::Arc::new(true.into())).specs();
     assert_eq!(specs.len(), crate::assistant::external::TOOLS.len());
     for spec in specs {
         let text = &spec.description;
         assert!(!text.contains("approve"), "{}: {text}", spec.name);
         assert!(!text.contains("undo takes"), "{}: {text}", spec.name);
     }
+}
+
+#[tokio::test]
+async fn turning_tasks_off_takes_its_tools_from_a_client_that_listed_them() {
+    let (requests, _kept) = async_channel::unbounded();
+    let on = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true));
+    let host = crate::assistant::external::host(requests, on.clone());
+    let lists = |name: &str| host.specs().iter().any(|spec| spec.name == name);
+    assert!(lists("create_task"));
+    on.store(false, std::sync::atomic::Ordering::Relaxed);
+    assert!(!lists("create_task") && lists("create_event"));
+
+    let h = harness().await;
+    h.desk.0.borrow_mut().settings.tasks_enabled = false;
+    let refused = h.run("create_task", json!({"title": "Pay the bill"})).await;
+    assert_eq!(refused, Err("There is no tool called create_task.".into()));
 }
 
 #[tokio::test]

@@ -75,6 +75,8 @@ pub trait Clock {
 
 /// What the person chose that sending reads each time it sends.
 pub trait SendSettings {
+    /// Whether a reply may finish a task linked to the conversation.
+    fn tasks_enabled(&self) -> bool;
     /// Their Undo Send delay. Zero sends at once.
     fn undo_delay(&self) -> Duration;
     /// `draft` with the signature of the address it comes from.
@@ -780,7 +782,7 @@ impl Sending {
     /// window: a Send Later reply goes out with none open too. The notices
     /// say so and offer Undo.
     async fn answered(&self, replies: Vec<Replied>) {
-        if replies.is_empty() {
+        if replies.is_empty() || !self.settings.tasks_enabled() {
             return;
         }
         let today = chrono::Local::now().date_naive();

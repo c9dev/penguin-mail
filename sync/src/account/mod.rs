@@ -234,6 +234,15 @@ impl AccountSync {
             .get(self.account_id, message_id)
     }
 
+    /// Drops the bytes kept of a draft that has gone out, which the server
+    /// may have changed on the way.
+    pub(super) fn forget_raw(&self, message_id: &str) {
+        self.raw
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .drop_message(self.account_id, message_id);
+    }
+
     /// Whether `message_id` goes by the raw path: a stored message whose
     /// reported size is known and under the limit. Anything else goes by
     /// its structure, so an unknown size never downloads a large file.

@@ -683,6 +683,10 @@ impl Tasks {
         let Some(app) = self.app.upgrade() else {
             return;
         };
+        if !app.settings_with(|s| s.tasks_enabled) {
+            (self.hooks.due_changed)(0);
+            return;
+        }
         let weak = Rc::downgrade(self);
         glib::spawn_future_local(async move {
             let today = Local::now().date_naive();

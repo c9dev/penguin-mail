@@ -481,6 +481,10 @@ impl MessageMeta {
         self.has_keyword(keyword::FLAGGED)
     }
 
+    pub fn is_draft(&self) -> bool {
+        self.has_keyword(keyword::DRAFT)
+    }
+
     pub fn is_muted(&self) -> bool {
         self.has_keyword(keyword::MUTED)
     }

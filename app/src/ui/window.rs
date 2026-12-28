@@ -47,7 +47,7 @@ use mailrs_client::press::aftermath::{Cause, covers, leaves, some_stayed};
 use mailrs_client::press::reach::Reach;
 use mailrs_client::press::triage;
 use mailrs_client::press::{self, Press, PressEffects, Pressed, Question};
-use mailrs_client::settings::{Change, Effect, Settings};
+use mailrs_client::settings::{Change, Effect, Settings, Space};
 use mailrs_client::tasks::from_mail::FromMail;
 use mailrs_client::unread::Counted;
 
@@ -1136,6 +1136,10 @@ impl MainWindow {
         let logos = app.logos();
         window.list.set_logos(Rc::clone(&logos));
         let settings = window.settings();
+        window.sidebar.set_tasks_enabled(settings.tasks_enabled);
+        window
+            .conversation
+            .set_tasks_enabled(settings.tasks_enabled);
         window.conversation.set_toolbar(settings.toolbar.as_deref());
         window.list.set_pull_to_refresh(settings.pull_to_refresh);
         mailrs_client::booking_reader::apply(&settings, window.core.demo);
@@ -4449,6 +4453,10 @@ impl MainWindow {
     pub(super) fn refresh_task_strips(self: &Rc<Self>) {
         let strips = self.conversation.task_strips.clone();
         let band = self.conversation.task_band.clone();
+        if !self.settings_with(|s| s.tasks_enabled) {
+            band.set_visible(false);
+            return;
+        }
         let Some((account_id, thread_id)) = self
             .conversation
             .read(|open| (open.account_id, open.thread_id.clone()))
@@ -4471,7 +4479,7 @@ impl MainWindow {
                 })
                 .await;
             let Ok((tasks, lists)) = found else { return };
-            if !this.conversation.is_showing(&target) {
+            if !this.settings_with(|s| s.tasks_enabled) || !this.conversation.is_showing(&target) {
                 return;
             }
             while let Some(child) = strips.first_child() {
@@ -4489,10 +4497,16 @@ impl MainWindow {
 
     /// Marks the list rows of conversations that have a task still open.
     pub(super) fn refresh_task_marks(self: &Rc<Self>) {
+        if !self.settings_with(|s| s.tasks_enabled) {
+            self.list.set_tasked(Default::default());
+            return;
+        }
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             let found = this.core.read(mailrs_store::tasks::open_threads).await;
-            if let Ok(found) = found {
+            if let Ok(found) = found
+                && this.settings_with(|s| s.tasks_enabled)
+            {
                 this.list.set_tasked(found.into_iter().collect());
             }
         });
@@ -4501,6 +4515,9 @@ impl MainWindow {
     /// Opens the New Task popover for the newest message of `view`, filled
     /// from what the message says. A bill or a deadline gives its date.
     pub(super) fn add_task_from(self: &Rc<Self>, view: &Rc<ConversationView>) {
+        if !self.settings_with(|s| s.tasks_enabled) {
+            return;
+        }
         let Some((account_id, thread_id, only)) = view.read(|open| {
             (
                 open.account_id,
@@ -4908,6 +4925,19 @@ impl MainWindow {
                 self.assistant.refresh();
                 self.offer_summary();
                 self.sync_assistant_toggle();
+            }
+            Effect::Tasks => {
+                if !settings.tasks_enabled && self.space() == Space::Tasks {
+                    self.show_space(mailrs_client::offered::home_space(&self.accounts()));
+                }
+                self.sidebar.set_tasks_enabled(settings.tasks_enabled);
+                for view in self.views() {
+                    view.set_tasks_enabled(settings.tasks_enabled);
+                }
+                self.follow_gates();
+                self.tasks.refresh_badge();
+                self.refresh_task_marks();
+                self.refresh_task_strips();
             }
             Effect::Toolbar => {
                 for view in self.views() {

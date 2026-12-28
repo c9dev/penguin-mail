@@ -25,11 +25,13 @@ struct CalendarSidebar: View {
                         get: { bar.birthdays }, set: { on in Task { await side.birthdays(on: on) } })
                 )
                 .accessibilityLabel(tr("Birthdays"))
-                Toggle(
-                    tr("Tasks"),
-                    isOn: Binding(get: { bar.tasks }, set: { on in Task { await side.tasks(on: on) } })
-                )
-                .accessibilityLabel(tr("Tasks"))
+                if bar.tasksEnabled {
+                    Toggle(
+                        tr("Tasks"),
+                        isOn: Binding(get: { bar.tasks }, set: { on in Task { await side.tasks(on: on) } })
+                    )
+                    .accessibilityLabel(tr("Tasks"))
+                }
                 if let title = bar.hiddenTitle {
                     HiddenCalendarsMenu(title: title, hidden: bar.hidden, side: side)
                 }
