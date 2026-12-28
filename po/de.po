@@ -373,7 +373,7 @@ msgstr "Erneut versuchen"
 #: app/src/ui/add_account.rs:4421 app/src/ui/assistant_mcp_prefs.rs:326
 #: app/src/ui/calendar/editor.rs:206 app/src/ui/calendar/manage.rs:228
 #: app/src/ui/calendar/manage.rs:360 app/src/ui/calendar/manage.rs:408
-#: app/src/ui/calendar/manage.rs:462 app/src/ui/composer/editor.rs:463
+#: app/src/ui/calendar/manage.rs:462 app/src/ui/composer/editor.rs:479
 #: app/src/ui/composer/mod.rs:2680 app/src/ui/composer/mod.rs:3173
 #: app/src/ui/composer/mod.rs:3672 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1024
@@ -923,7 +923,7 @@ msgid "Test"
 msgstr "Testen"
 
 #: app/src/ui/assistant_mcp_prefs.rs:320 app/src/ui/calendar/editor.rs:202
-#: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:463
+#: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:479
 #: app/src/ui/composer/mod.rs:3672 app/src/ui/contacts/editor.rs:468
 #: app/src/ui/contacts/editor.rs:545 app/src/ui/dav_edit.rs:77
 #: app/src/ui/message_actions.rs:360 app/src/ui/rules.rs:694
@@ -2187,15 +2187,15 @@ msgstr ""
 msgid "Could not paste the image"
 msgstr "Das Bild konnte nicht eingefügt werden"
 
-#: app/src/ui/composer/editor.rs:420
+#: app/src/ui/composer/editor.rs:436
 msgid "Describe Picture…"
 msgstr "Bild beschreiben …"
 
-#: app/src/ui/composer/editor.rs:451
+#: app/src/ui/composer/editor.rs:467
 msgid "Describe Picture"
 msgstr "Bild beschreiben"
 
-#: app/src/ui/composer/editor.rs:453
+#: app/src/ui/composer/editor.rs:469
 msgid ""
 "Screen readers read these words in place of the picture, and they show where "
 "the picture does not load."
@@ -2203,16 +2203,16 @@ msgstr ""
 "Bildschirmleser lesen diesen Text anstelle des Bildes vor, und er wird "
 "angezeigt, wo das Bild nicht geladen wird."
 
-#: app/src/ui/composer/editor.rs:457 app/src/ui/composer/editor.rs:461
+#: app/src/ui/composer/editor.rs:473 app/src/ui/composer/editor.rs:477
 msgid "Description"
 msgstr "Beschreibung"
 
-#: app/src/ui/composer/editor.rs:1015
+#: app/src/ui/composer/editor.rs:1025
 msgid "The signature has changed. Select the text you want AI to edit."
 msgstr ""
 "Die Signatur wurde geändert. Wähle den Text aus, den die KI bearbeiten soll."
 
-#: app/src/ui/composer/editor.rs:1059
+#: app/src/ui/composer/editor.rs:1069
 msgid "Select text without inline images to edit with AI."
 msgstr "Wähle zum Bearbeiten mit KI Text ohne eingebettete Bilder aus."
 
