@@ -364,7 +364,7 @@ msgstr "再試行"
 #: app/src/ui/add_account.rs:4421 app/src/ui/assistant_mcp_prefs.rs:326
 #: app/src/ui/calendar/editor.rs:206 app/src/ui/calendar/manage.rs:228
 #: app/src/ui/calendar/manage.rs:360 app/src/ui/calendar/manage.rs:408
-#: app/src/ui/calendar/manage.rs:462 app/src/ui/composer/editor.rs:404
+#: app/src/ui/calendar/manage.rs:462 app/src/ui/composer/editor.rs:463
 #: app/src/ui/composer/mod.rs:2680 app/src/ui/composer/mod.rs:3173
 #: app/src/ui/composer/mod.rs:3672 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1024
@@ -907,7 +907,7 @@ msgid "Test"
 msgstr "テスト"
 
 #: app/src/ui/assistant_mcp_prefs.rs:320 app/src/ui/calendar/editor.rs:202
-#: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:404
+#: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:463
 #: app/src/ui/composer/mod.rs:3672 app/src/ui/contacts/editor.rs:468
 #: app/src/ui/contacts/editor.rs:545 app/src/ui/dav_edit.rs:77
 #: app/src/ui/message_actions.rs:360 app/src/ui/rules.rs:694
@@ -2157,15 +2157,15 @@ msgstr ""
 msgid "Could not paste the image"
 msgstr "画像を貼り付けられませんでした"
 
-#: app/src/ui/composer/editor.rs:361
+#: app/src/ui/composer/editor.rs:420
 msgid "Describe Picture…"
 msgstr "画像の説明…"
 
-#: app/src/ui/composer/editor.rs:392
+#: app/src/ui/composer/editor.rs:451
 msgid "Describe Picture"
 msgstr "画像の説明"
 
-#: app/src/ui/composer/editor.rs:394
+#: app/src/ui/composer/editor.rs:453
 msgid ""
 "Screen readers read these words in place of the picture, and they show where "
 "the picture does not load."
@@ -2173,15 +2173,15 @@ msgstr ""
 "スクリーンリーダーは画像の代わりにこの説明を読み上げます。画像を読み込めない"
 "場合にも表示します。"
 
-#: app/src/ui/composer/editor.rs:398 app/src/ui/composer/editor.rs:402
+#: app/src/ui/composer/editor.rs:457 app/src/ui/composer/editor.rs:461
 msgid "Description"
 msgstr "説明"
 
-#: app/src/ui/composer/editor.rs:917
+#: app/src/ui/composer/editor.rs:1015
 msgid "The signature has changed. Select the text you want AI to edit."
 msgstr "署名が変更されました。AIで編集するテキストを選択してください。"
 
-#: app/src/ui/composer/editor.rs:961
+#: app/src/ui/composer/editor.rs:1059
 msgid "Select text without inline images to edit with AI."
 msgstr "AIで編集するには、インライン画像を含まないテキストを選択してください。"
 
@@ -10113,7 +10113,7 @@ msgstr "転送メッセージを削除しました"
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "このメッセージへの返信は {sender} ではなく {address} に送られます。"
 
-#: client/src/compose.rs:846 client/src/compose.rs:5969
+#: client/src/compose.rs:846 client/src/compose.rs:5970
 msgid "Add at least one recipient."
 msgstr "宛先を少なくとも一つ追加してください。"
 
@@ -10158,11 +10158,11 @@ msgstr "{date}、{sender} は書きました:"
 msgid "{sender} wrote:"
 msgstr "{sender} は書きました:"
 
-#: client/src/compose.rs:2591
+#: client/src/compose.rs:2592
 msgid "Penguin Mail could not put the message together."
 msgstr "メッセージを組み立てられませんでした。"
 
-#: client/src/compose.rs:2615
+#: client/src/compose.rs:2616
 msgid "The list did not give one address to write to."
 msgstr "メーリングリストの送信先アドレスを特定できませんでした。"
 

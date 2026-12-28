@@ -375,7 +375,7 @@ msgstr "Spróbuj ponownie"
 #: app/src/ui/add_account.rs:4421 app/src/ui/assistant_mcp_prefs.rs:326
 #: app/src/ui/calendar/editor.rs:206 app/src/ui/calendar/manage.rs:228
 #: app/src/ui/calendar/manage.rs:360 app/src/ui/calendar/manage.rs:408
-#: app/src/ui/calendar/manage.rs:462 app/src/ui/composer/editor.rs:404
+#: app/src/ui/calendar/manage.rs:462 app/src/ui/composer/editor.rs:463
 #: app/src/ui/composer/mod.rs:2680 app/src/ui/composer/mod.rs:3173
 #: app/src/ui/composer/mod.rs:3672 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1024
@@ -922,7 +922,7 @@ msgid "Test"
 msgstr "Sprawdź"
 
 #: app/src/ui/assistant_mcp_prefs.rs:320 app/src/ui/calendar/editor.rs:202
-#: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:404
+#: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:463
 #: app/src/ui/composer/mod.rs:3672 app/src/ui/contacts/editor.rs:468
 #: app/src/ui/contacts/editor.rs:545 app/src/ui/dav_edit.rs:77
 #: app/src/ui/message_actions.rs:360 app/src/ui/rules.rs:694
@@ -2184,15 +2184,15 @@ msgstr "Szkic się zmienił. Zamknij to okno i spróbuj ponownie."
 msgid "Could not paste the image"
 msgstr "Nie udało się wkleić obrazu"
 
-#: app/src/ui/composer/editor.rs:361
+#: app/src/ui/composer/editor.rs:420
 msgid "Describe Picture…"
 msgstr "Opisz obraz…"
 
-#: app/src/ui/composer/editor.rs:392
+#: app/src/ui/composer/editor.rs:451
 msgid "Describe Picture"
 msgstr "Opisz obraz"
 
-#: app/src/ui/composer/editor.rs:394
+#: app/src/ui/composer/editor.rs:453
 msgid ""
 "Screen readers read these words in place of the picture, and they show where "
 "the picture does not load."
@@ -2200,15 +2200,15 @@ msgstr ""
 "Czytniki ekranu odczytują te słowa zamiast obrazu. Opis pojawia się też, gdy "
 "obraz się nie wczyta."
 
-#: app/src/ui/composer/editor.rs:398 app/src/ui/composer/editor.rs:402
+#: app/src/ui/composer/editor.rs:457 app/src/ui/composer/editor.rs:461
 msgid "Description"
 msgstr "Opis"
 
-#: app/src/ui/composer/editor.rs:917
+#: app/src/ui/composer/editor.rs:1015
 msgid "The signature has changed. Select the text you want AI to edit."
 msgstr "Podpis się zmienił. Zaznacz tekst, który AI ma edytować."
 
-#: app/src/ui/composer/editor.rs:961
+#: app/src/ui/composer/editor.rs:1059
 msgid "Select text without inline images to edit with AI."
 msgstr "Zaznacz tekst bez osadzonych obrazów, aby edytować go za pomocą AI."
 
@@ -10338,7 +10338,7 @@ msgid "Replies to this message go to {address}, not to {sender}."
 msgstr ""
 "Odpowiedzi na tę wiadomość trafią na adres {address}, a nie do {sender}."
 
-#: client/src/compose.rs:846 client/src/compose.rs:5969
+#: client/src/compose.rs:846 client/src/compose.rs:5970
 msgid "Add at least one recipient."
 msgstr "Dodaj co najmniej jednego odbiorcę."
 
@@ -10384,11 +10384,11 @@ msgstr "Dnia {date}, {sender} pisze:"
 msgid "{sender} wrote:"
 msgstr "{sender} pisze:"
 
-#: client/src/compose.rs:2591
+#: client/src/compose.rs:2592
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail nie mógł złożyć wiadomości."
 
-#: client/src/compose.rs:2615
+#: client/src/compose.rs:2616
 msgid "The list did not give one address to write to."
 msgstr "Lista nie podała jednego adresu do napisania wiadomości."
 

@@ -356,7 +356,7 @@ msgstr "重试"
 #: app/src/ui/add_account.rs:4421 app/src/ui/assistant_mcp_prefs.rs:326
 #: app/src/ui/calendar/editor.rs:206 app/src/ui/calendar/manage.rs:228
 #: app/src/ui/calendar/manage.rs:360 app/src/ui/calendar/manage.rs:408
-#: app/src/ui/calendar/manage.rs:462 app/src/ui/composer/editor.rs:404
+#: app/src/ui/calendar/manage.rs:462 app/src/ui/composer/editor.rs:463
 #: app/src/ui/composer/mod.rs:2680 app/src/ui/composer/mod.rs:3173
 #: app/src/ui/composer/mod.rs:3672 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1024
@@ -892,7 +892,7 @@ msgid "Test"
 msgstr "测试"
 
 #: app/src/ui/assistant_mcp_prefs.rs:320 app/src/ui/calendar/editor.rs:202
-#: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:404
+#: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:463
 #: app/src/ui/composer/mod.rs:3672 app/src/ui/contacts/editor.rs:468
 #: app/src/ui/contacts/editor.rs:545 app/src/ui/dav_edit.rs:77
 #: app/src/ui/message_actions.rs:360 app/src/ui/rules.rs:694
@@ -2116,29 +2116,29 @@ msgstr "草稿已更改。请关闭此对话框后重试。"
 msgid "Could not paste the image"
 msgstr "无法粘贴图片"
 
-#: app/src/ui/composer/editor.rs:361
+#: app/src/ui/composer/editor.rs:420
 msgid "Describe Picture…"
 msgstr "描述图片…"
 
-#: app/src/ui/composer/editor.rs:392
+#: app/src/ui/composer/editor.rs:451
 msgid "Describe Picture"
 msgstr "描述图片"
 
-#: app/src/ui/composer/editor.rs:394
+#: app/src/ui/composer/editor.rs:453
 msgid ""
 "Screen readers read these words in place of the picture, and they show where "
 "the picture does not load."
 msgstr "屏幕阅读器会读出这些文本以代替图片；图片未加载时，也会显示这些文本。"
 
-#: app/src/ui/composer/editor.rs:398 app/src/ui/composer/editor.rs:402
+#: app/src/ui/composer/editor.rs:457 app/src/ui/composer/editor.rs:461
 msgid "Description"
 msgstr "说明"
 
-#: app/src/ui/composer/editor.rs:917
+#: app/src/ui/composer/editor.rs:1015
 msgid "The signature has changed. Select the text you want AI to edit."
 msgstr "签名已更改。请选择希望 AI 编辑的文字。"
 
-#: app/src/ui/composer/editor.rs:961
+#: app/src/ui/composer/editor.rs:1059
 msgid "Select text without inline images to edit with AI."
 msgstr "请选择不含内嵌图片的文字以使用 AI 编辑。"
 
@@ -9871,7 +9871,7 @@ msgstr "已移除转发的邮件"
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "对此邮件的回复将发送到 {address}，而不是 {sender}。"
 
-#: client/src/compose.rs:846 client/src/compose.rs:5969
+#: client/src/compose.rs:846 client/src/compose.rs:5970
 msgid "Add at least one recipient."
 msgstr "请至少添加一位收件人。"
 
@@ -9915,11 +9915,11 @@ msgstr "{date}，{sender} 写道："
 msgid "{sender} wrote:"
 msgstr "{sender} 写道："
 
-#: client/src/compose.rs:2591
+#: client/src/compose.rs:2592
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail 无法组成这封邮件。"
 
-#: client/src/compose.rs:2615
+#: client/src/compose.rs:2616
 msgid "The list did not give one address to write to."
 msgstr "此邮件列表未提供唯一的收件地址。"
 

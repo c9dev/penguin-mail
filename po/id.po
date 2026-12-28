@@ -367,7 +367,7 @@ msgstr "Coba Lagi"
 #: app/src/ui/add_account.rs:4421 app/src/ui/assistant_mcp_prefs.rs:326
 #: app/src/ui/calendar/editor.rs:206 app/src/ui/calendar/manage.rs:228
 #: app/src/ui/calendar/manage.rs:360 app/src/ui/calendar/manage.rs:408
-#: app/src/ui/calendar/manage.rs:462 app/src/ui/composer/editor.rs:404
+#: app/src/ui/calendar/manage.rs:462 app/src/ui/composer/editor.rs:463
 #: app/src/ui/composer/mod.rs:2680 app/src/ui/composer/mod.rs:3173
 #: app/src/ui/composer/mod.rs:3672 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1024
@@ -913,7 +913,7 @@ msgid "Test"
 msgstr "Uji"
 
 #: app/src/ui/assistant_mcp_prefs.rs:320 app/src/ui/calendar/editor.rs:202
-#: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:404
+#: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:463
 #: app/src/ui/composer/mod.rs:3672 app/src/ui/contacts/editor.rs:468
 #: app/src/ui/contacts/editor.rs:545 app/src/ui/dav_edit.rs:77
 #: app/src/ui/message_actions.rs:360 app/src/ui/rules.rs:694
@@ -2169,15 +2169,15 @@ msgstr "Draf telah berubah. Tutup dialog ini dan coba lagi."
 msgid "Could not paste the image"
 msgstr "Tidak dapat menempelkan gambar"
 
-#: app/src/ui/composer/editor.rs:361
+#: app/src/ui/composer/editor.rs:420
 msgid "Describe Picture…"
 msgstr "Deskripsikan Gambar…"
 
-#: app/src/ui/composer/editor.rs:392
+#: app/src/ui/composer/editor.rs:451
 msgid "Describe Picture"
 msgstr "Deskripsikan Gambar"
 
-#: app/src/ui/composer/editor.rs:394
+#: app/src/ui/composer/editor.rs:453
 msgid ""
 "Screen readers read these words in place of the picture, and they show where "
 "the picture does not load."
@@ -2185,16 +2185,16 @@ msgstr ""
 "Pembaca layar membacakan kata-kata ini sebagai pengganti gambar, dan teks "
 "ini muncul jika gambar tidak dimuat."
 
-#: app/src/ui/composer/editor.rs:398 app/src/ui/composer/editor.rs:402
+#: app/src/ui/composer/editor.rs:457 app/src/ui/composer/editor.rs:461
 msgid "Description"
 msgstr "Deskripsi"
 
-#: app/src/ui/composer/editor.rs:917
+#: app/src/ui/composer/editor.rs:1015
 msgid "The signature has changed. Select the text you want AI to edit."
 msgstr ""
 "Tanda tangan telah berubah. Pilih teks yang ingin Anda sunting dengan AI."
 
-#: app/src/ui/composer/editor.rs:961
+#: app/src/ui/composer/editor.rs:1059
 msgid "Select text without inline images to edit with AI."
 msgstr "Pilih teks tanpa gambar sebaris untuk disunting dengan AI."
 
@@ -10237,7 +10237,7 @@ msgstr "Pesan yang diteruskan dihapus"
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "Balasan untuk pesan ini dikirim ke {address}, bukan ke {sender}."
 
-#: client/src/compose.rs:846 client/src/compose.rs:5969
+#: client/src/compose.rs:846 client/src/compose.rs:5970
 msgid "Add at least one recipient."
 msgstr "Tambahkan setidaknya satu penerima."
 
@@ -10283,11 +10283,11 @@ msgstr "Pada {date}, {sender} menulis:"
 msgid "{sender} wrote:"
 msgstr "{sender} menulis:"
 
-#: client/src/compose.rs:2591
+#: client/src/compose.rs:2592
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail tidak dapat menyusun pesan."
 
-#: client/src/compose.rs:2615
+#: client/src/compose.rs:2616
 msgid "The list did not give one address to write to."
 msgstr "Daftar tidak menyediakan satu alamat tujuan."
 
