@@ -199,6 +199,33 @@ impl Mailbox {
         }
     }
 
+    /// Whether the list mixes folders, so each of its rows says which one
+    /// the mail is in. A list of one folder says it in its title, and the
+    /// lists of mail waiting on something say that instead.
+    pub fn shows_folders(&self) -> bool {
+        let marked = |which: &Standard| match which {
+            Standard::Flagged | Standard::Muted => true,
+            Standard::Inbox | Standard::Sent | Standard::Drafts => false,
+        };
+        match self {
+            Mailbox::Search { .. }
+            | Mailbox::Flag(_)
+            | Mailbox::Vips { .. }
+            | Mailbox::Smart(_)
+            | Mailbox::Set { .. } => true,
+            Mailbox::Unified(which) | Mailbox::Standard { which, .. } => marked(which),
+            Mailbox::Folder { folder, .. } => match folder {
+                Folder::AllMail => true,
+                Folder::Archive | Folder::Junk | Folder::Trash => false,
+            },
+            Mailbox::Label { .. }
+            | Mailbox::Scheduled
+            | Mailbox::Outbox
+            | Mailbox::Reminders
+            | Mailbox::FollowUp => false,
+        }
+    }
+
     /// The one account this mailbox belongs to, or `None` for a unified one.
     pub fn account(&self) -> Option<AccountId> {
         match self {
@@ -1751,6 +1778,14 @@ impl<A: Accounts> Mailboxes<A> {
         let more = rows.len() < limit && !listing.complete(limit);
         let notices = listing.notices.clone();
         *self.remote.lock().expect("remote listing poisoned") = Some(listing);
+        // Read on every listing, so a move shows in the folder a row names.
+        rows = self
+            .db
+            .read(move |c| {
+                threads::add_mailboxes(c, &mut rows)?;
+                Ok(rows)
+            })
+            .await?;
         // With several accounts the rows the second page fetches sort above
         // rows the first one gave, so the whole merged list answers, as
         // `browse_unified` does, and the window replaces what it holds. One
@@ -2394,6 +2429,7 @@ fn row_of(hit: &MessageMeta, alone: bool) -> ThreadSummary {
         scheduled: false,
         held: false,
         recipient,
+        mailboxes: Box::default(),
     };
     name_recipients(std::slice::from_mut(&mut row));
     row

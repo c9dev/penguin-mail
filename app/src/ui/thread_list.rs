@@ -16,6 +16,7 @@ use std::rc::Rc;
 use crate::ui::safe_popover::safe_popup_at;
 use adw::prelude::*;
 use gtk::{gdk, gio, glib, graphene};
+use mailrs_client::listing::places::Folders;
 use mailrs_client::press::aftermath::covers;
 use mailrs_domain::{AccountId, Target, ThreadSummary};
 
@@ -161,6 +162,8 @@ pub struct ThreadList {
     /// The rows of the drag in progress.
     dragged: Rc<RefCell<Vec<Row>>>,
     show_accounts: Rc<Cell<bool>>,
+    show_folders: Rc<Cell<bool>>,
+    folders: Rc<RefCell<Folders>>,
     appearance: Rc<Cell<Appearance>>,
     /// The local day the on-screen dates were drawn against. A slow tick
     /// compares against this and notices midnight passing while the list
@@ -196,6 +199,8 @@ impl ThreadList {
         let store = gio::ListStore::new::<glib::BoxedAnyObject>();
         let selection = gtk::MultiSelection::new(Some(store.clone()));
         let show_accounts = Rc::new(Cell::new(true));
+        let show_folders: Rc<Cell<bool>> = Rc::default();
+        let folders: Rc<RefCell<Folders>> = Rc::default();
         let rows: Rc<RefCell<Vec<Row>>> = Rc::new(RefCell::new(Vec::new()));
         let row_popover = gtk::PopoverMenu::from_model(None::<&gio::MenuModel>);
         super::name_menu_items(&row_popover);
@@ -273,6 +278,7 @@ impl ThreadList {
         let list_width: Rc<Cell<i32>> = Rc::default();
         let row_width = Rc::clone(&list_width);
         let shown = Rc::clone(&show_accounts);
+        let (mixed, filed) = (Rc::clone(&show_folders), Rc::clone(&folders));
         let vips: Rc<RefCell<HashSet<String>>> = Rc::new(RefCell::new(HashSet::new()));
         let starred_people = Rc::clone(&vips);
         let tasked: Rc<RefCell<HashSet<(AccountId, String)>>> = Rc::default();
@@ -333,7 +339,11 @@ impl ThreadList {
             let task = with_tasks
                 .borrow()
                 .contains(&(thread.account_id, thread.id.clone()));
-            row.bind(&thread, shown.get(), vip, avatar, show_protection);
+            let places = match mixed.get() {
+                true => filed.borrow().of(&thread),
+                false => Vec::new(),
+            };
+            row.bind(&thread, shown.get(), vip, avatar, show_protection, &places);
             row.set_task(task);
             row.set_list_width(row_width.get());
             row.set_appearance(&thread, lines, density, bold, bold_senders);
@@ -557,6 +567,8 @@ impl ThreadList {
             kept: RefCell::new(Kept::default()),
             dragged,
             show_accounts,
+            show_folders,
+            folders,
             appearance,
             day: Cell::new(chrono::Local::now().date_naive()),
             vips,
@@ -694,6 +706,24 @@ impl ThreadList {
     pub fn set_show_accounts(&self, show: bool) {
         if self.show_accounts.replace(show) != show {
             // Rebind every row so account dots appear or disappear.
+            self.rebind();
+        }
+    }
+
+    /// Has each row say which folder its mail is in, for a list that mixes
+    /// them.
+    pub fn set_show_folders(&self, show: bool) {
+        if self.show_folders.replace(show) != show {
+            self.rebind();
+        }
+    }
+
+    /// The accounts' folders as their labels now name them.
+    pub fn set_folders(&self, folders: Folders) {
+        // A rename leaves the rows as they were, so only a rebind draws it.
+        let changed = *self.folders.borrow() != folders;
+        if changed {
+            self.folders.replace(folders);
             self.rebind();
         }
     }

@@ -156,6 +156,13 @@ row.account-heading { transition: background-color 120ms ease, color 120ms ease;
    win. */
 .app-dark .thread-row .snippet,
 .app-dark .thread-row .date { opacity: 0.6; }
+/* The folder a row names, in a list that mixes folders: the preview's
+   size and strength, on selected and dark rows too. */
+.thread-row .places { font-size: 0.93em; opacity: 0.75; }
+.thread-row .places.joined { margin-top: -2px; }
+.thread-row .compact-place { font-size: 0.86em; opacity: 0.75; margin: 0 2px; }
+.app-dark .thread-row .places,
+.app-dark .thread-row .compact-place { opacity: 0.6; }
 .thread-row .unread.date { opacity: 1; color: var(--accent-color); }
 .thread-row:not(.normal-unread) .unread.date { font-weight: 700; }
 .thread-row .count {

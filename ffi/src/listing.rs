@@ -875,6 +875,8 @@ impl Shared {
             settings: &settings,
             now: chrono::Local::now(),
             several_accounts: self.accounts.borrow().len() > 1,
+            // The Mac app draws no folder line yet.
+            folders: None,
         };
         let mailbox = self.run.borrow().upgrade().map(|run| run.mailbox());
         rows.into_iter()

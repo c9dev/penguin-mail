@@ -7,6 +7,7 @@ use mailrs_domain::security::Level;
 use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{FlagColor, ThreadSummary};
 
+use super::places::{Folders, Place};
 use crate::booking_words;
 use crate::format::{account_color_index, account_label, avatar_hue, initials, relative_date};
 use crate::security_words::{self, protection_word};
@@ -18,6 +19,9 @@ pub struct RowContext<'a> {
     pub now: DateTime<Local>,
     /// More than one account's mail is in the list, so each row says whose.
     pub several_accounts: bool,
+    /// The accounts' folders, for a list whose rows say which one the mail
+    /// is in ([`mailrs_sync::Mailbox::shows_folders`]).
+    pub folders: Option<&'a Folders>,
 }
 
 /// A row's face: the hue its initials sit on, the initials, and the
@@ -73,6 +77,8 @@ pub struct Shown {
     pub booking: Option<BookingLine>,
     /// The flag's color for a flagged row.
     pub flag: Option<FlagColor>,
+    /// The folders the row names, all of them.
+    pub places: Vec<Place>,
 }
 
 /// Whose face the row shows, as a name and an address: the recipient on
@@ -132,6 +138,26 @@ pub fn one_line(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
+/// How many lines of preview a row has room for, out of the `wanted` the
+/// settings ask for. A booking's facts take one. So does the line that
+/// names a folder, where the preview has two to give; a preview of one
+/// line or none keeps it and the row grows.
+pub fn preview_lines(wanted: i32, booking: bool, folder: bool) -> i32 {
+    (wanted - i32::from(booking) - i32::from(folder && wanted == 2)).max(0)
+}
+
+/// `described` with the folders the row names after it.
+pub fn with_places(described: String, places: &[Place]) -> String {
+    if places.is_empty() {
+        return described;
+    }
+    let names: Vec<&str> = places.iter().map(|p| p.name.as_str()).collect();
+    fill(
+        &gettext("{row}, in {folders}"),
+        &[("row", &described), ("folders", &names.join(", "))],
+    )
+}
+
 /// `described` with the wrapper's word and the shield's summary after it
 /// while the marks are on.
 pub fn with_protection(described: String, thread: &ThreadSummary, on: bool) -> String {
@@ -161,7 +187,11 @@ pub fn shown(thread: &ThreadSummary, context: &RowContext) -> Shown {
     } else {
         settings.preview_lines.count()
     };
-    let lines = (wanted - i32::from(brief.is_some())).max(0);
+    let places = context
+        .folders
+        .map(|folders| folders.of(thread))
+        .unwrap_or_default();
+    let lines = preview_lines(wanted, brief.is_some(), !places.is_empty());
     let lines = if thread.snippet.trim().is_empty() {
         0
     } else {
@@ -203,6 +233,7 @@ pub fn shown(thread: &ThreadSummary, context: &RowContext) -> Shown {
         Some(brief) => format!("{}, {described}", booking_words::spoken_lead(brief, today)),
         None => described,
     };
+    let described = with_places(described, &places);
     let level = security_words::level(thread).filter(|_| settings.show_protection);
     Shown {
         person: name.to_owned(),
@@ -246,6 +277,7 @@ pub fn shown(thread: &ThreadSummary, context: &RowContext) -> Shown {
         flag: thread
             .starred
             .then(|| thread.flag_color.unwrap_or(FlagColor::Red)),
+        places,
     }
 }
 
@@ -267,6 +299,7 @@ mod tests {
             settings,
             now: now(),
             several_accounts,
+            folders: None,
         }
     }
 
@@ -296,6 +329,43 @@ mod tests {
             held_lines("The server has not sent this message yet."),
             ("The server has not sent this message yet.", None)
         );
+    }
+
+    #[test]
+    fn the_folder_line_takes_the_second_preview_line() {
+        assert_eq!(preview_lines(2, false, true), 1);
+        assert_eq!(preview_lines(2, false, false), 2);
+        // A booking's facts and the folder take both.
+        assert_eq!(preview_lines(2, true, true), 0);
+        // One line or none keeps what it had, and the folder is added.
+        assert_eq!(preview_lines(1, false, true), 1);
+        assert_eq!(preview_lines(0, false, true), 0);
+        assert_eq!(preview_lines(1, true, true), 0);
+    }
+
+    #[test]
+    fn a_row_shows_and_says_its_folder_in_a_list_that_mixes_them() {
+        let listed = [mailrs_domain::Label {
+            role: None,
+            account_id: 0,
+            id: "L".into(),
+            name: "Travel".into(),
+            kind: mailrs_domain::LabelKind::User,
+            color: None,
+        }];
+        let folders = Folders::new([(0, listed.as_slice(), true)]);
+        let settings = Settings::default();
+        let mut row = received();
+        row.mailboxes = Box::from(["L".to_string()]);
+        let quiet = shown(&row, &context(&settings, false));
+        assert_eq!((quiet.places.len(), quiet.snippet_lines), (0, 2));
+        let mixed = RowContext {
+            folders: Some(&folders),
+            ..context(&settings, false)
+        };
+        let filed = shown(&row, &mixed);
+        assert_eq!((filed.places.len(), filed.snippet_lines), (1, 1));
+        assert!(filed.spoken.ends_with(", in Travel"), "{}", filed.spoken);
     }
 
     #[test]

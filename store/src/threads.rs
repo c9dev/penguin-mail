@@ -1133,7 +1133,26 @@ const COLUMNS: &str = "t.account_id, t.id, t.last_message_at, t.subject, t.snipp
                                      AND sf.message_id = sm.id AND sb.role = 'sent') \
                              OR lower(sm.from_addr) = (SELECT lower(email) FROM accounts \
                                                        WHERE id = t.account_id)) \
-                        ORDER BY sm.id DESC LIMIT 1)";
+                        ORDER BY sm.id DESC LIMIT 1), \
+                       CASE WHEN EXISTS (SELECT 1 FROM messages am WHERE am.account_id = t.account_id \
+                            AND am.thread_id = t.id AND NOT EXISTS (SELECT 1 FROM message_mailboxes af \
+                                CROSS JOIN mailboxes ab ON ab.key = af.mailbox \
+                                WHERE af.account_id = am.account_id AND af.message_id = am.id \
+                                AND ab.role IN ('inbox', 'sent', 'drafts', 'junk', 'trash'))) \
+                            THEN char(31) ELSE '' END || \
+                       COALESCE((SELECT group_concat(mb.id, char(31)) FROM thread_mailboxes tm \
+                                 CROSS JOIN mailboxes mb ON mb.key = tm.mailbox \
+                                 WHERE tm.account_id = t.account_id AND tm.thread_id = t.id \
+                                 AND tm.listed = 1), '')";
+
+/// The mailbox ids of a row, as the two list queries join them.
+fn mailbox_ids(row: &Row<'_>, index: usize) -> rusqlite::Result<Box<[String]>> {
+    let joined: String = row.get(index)?;
+    Ok(match joined.is_empty() {
+        true => Box::default(),
+        false => joined.split('\u{1f}').map(str::to_owned).collect(),
+    })
+}
 
 fn flag_color(row: &Row<'_>, index: usize) -> rusqlite::Result<Option<FlagColor>> {
     Ok(row
@@ -1168,6 +1187,7 @@ fn to_summary(row: &Row<'_>) -> rusqlite::Result<ThreadSummary> {
         scheduled: false,
         held: false,
         recipient: first_recipient(row, 18)?,
+        mailboxes: mailbox_ids(row, 19)?,
     })
 }
 
@@ -1250,6 +1270,7 @@ pub fn decorate_rows(
                         row.booking,
                         row.protection,
                         row.security,
+                        row.mailboxes,
                     ),
                 );
             }
@@ -1258,9 +1279,10 @@ pub fn decorate_rows(
             .iter_mut()
             .filter(|r| r.account_id == account_id && r.message_id.is_some() == messages)
         {
-            if let Some((color, invitation, booking, protection, security)) =
+            if let Some((color, invitation, booking, protection, security, mailboxes)) =
                 decorated.get(row.message_id.as_ref().unwrap_or(&row.id))
             {
+                row.mailboxes = mailboxes.clone();
                 row.flag_color = *color;
                 row.invitation = *invitation;
                 row.booking = booking.clone();
@@ -1268,6 +1290,30 @@ pub fn decorate_rows(
                 row.security = *security;
             }
         }
+    }
+    Ok(())
+}
+
+/// Gives rows a server listed the mailboxes the store files their mail in,
+/// and nothing else of the store's. A row whose mail the store does not
+/// hold keeps none.
+pub fn add_mailboxes(conn: &Connection, rows: &mut [ThreadSummary]) -> Result<()> {
+    let mut thread = conn.prepare_cached(&format!(
+        "SELECT {COLUMNS} FROM threads t WHERE t.account_id = ?1 AND t.id = ?2"
+    ))?;
+    let mut message = conn.prepare_cached(&format!(
+        "SELECT {MESSAGE_COLUMNS} FROM messages m WHERE m.account_id = ?1 AND m.id = ?2"
+    ))?;
+    for row in rows {
+        let found = match &row.message_id {
+            Some(id) => message
+                .query_row(params![row.account_id, id], to_message_row)
+                .optional()?,
+            None => thread
+                .query_row(params![row.account_id, row.id], to_summary)
+                .optional()?,
+        };
+        row.mailboxes = found.map(|found| found.mailboxes).unwrap_or_default();
     }
     Ok(())
 }
@@ -1405,7 +1451,15 @@ const MESSAGE_COLUMNS: &str = "m.account_id, m.thread_id, m.id, m.date, m.subjec
                        ON sb.key = sf.mailbox WHERE sf.account_id = m.account_id \
                        AND sf.message_id = m.id AND sb.role = 'sent') \
           OR lower(m.from_addr) = (SELECT lower(email) FROM accounts WHERE id = m.account_id) \
-     THEN m.to_addrs END";
+     THEN m.to_addrs END, \
+     CASE WHEN NOT EXISTS (SELECT 1 FROM message_mailboxes af CROSS JOIN mailboxes ab \
+                           ON ab.key = af.mailbox WHERE af.account_id = m.account_id \
+                           AND af.message_id = m.id \
+                           AND ab.role IN ('inbox', 'sent', 'drafts', 'junk', 'trash')) \
+          THEN char(31) ELSE '' END || \
+     COALESCE((SELECT group_concat(mb.id, char(31)) FROM message_mailboxes mm \
+               CROSS JOIN mailboxes mb ON mb.key = mm.mailbox \
+               WHERE mm.account_id = m.account_id AND mm.message_id = m.id), '')";
 
 fn to_message_row(row: &Row<'_>) -> rusqlite::Result<ThreadSummary> {
     Ok(ThreadSummary {
@@ -1434,6 +1488,7 @@ fn to_message_row(row: &Row<'_>) -> rusqlite::Result<ThreadSummary> {
         scheduled: false,
         held: false,
         recipient: first_recipient(row, 17)?,
+        mailboxes: mailbox_ids(row, 18)?,
     })
 }
 

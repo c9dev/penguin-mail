@@ -551,6 +551,13 @@ pub struct ThreadSummary {
     /// The thread carries Gmail's mute label, so replies skip the inbox.
     #[serde(default)]
     pub muted: bool,
+    /// The server ids of the mailboxes the row's mail sits in, with no
+    /// names, to keep a row small. An empty string among them says some of
+    /// that mail is outside the Inbox, Sent, Drafts, Junk and Trash, which
+    /// is what Gmail's Archive lists. Empty altogether when the store does
+    /// not hold the mail.
+    #[serde(default, skip_serializing_if = "<[String]>::is_empty")]
+    pub mailboxes: Box<[String]>,
     /// The flag colour chosen here for a starred row, if one was.
     #[serde(default)]
     pub flag_color: Option<FlagColor>,

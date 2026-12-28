@@ -693,3 +693,65 @@ fn last_received_leaves_a_conversation_where_it_was_when_you_reply() {
     assert_eq!(ids(sorted("SENT", SortBy::Received)), ["t1", "t4"]);
     assert_eq!(sorted("DRAFT", SortBy::Received)[0].last_message_at, 950);
 }
+
+/// The ids of a row's mailboxes, sorted, the empty one included.
+fn filed(row: &ThreadSummary) -> Vec<String> {
+    let mut ids = row.mailboxes.to_vec();
+    ids.sort();
+    ids
+}
+
+#[test]
+fn a_row_carries_the_mailboxes_of_its_mail() {
+    let conn = open_in_memory().unwrap();
+    let a = accounts::insert_account(&conn, "a@example.com", 0).unwrap();
+    list_gmail_roles(&conn, a);
+    store(
+        &conn,
+        &[
+            meta(a, "m1", "mixed", 100, &["INBOX", "Label_1"]),
+            meta(a, "m2", "mixed", 200, &["SENT"]),
+            meta(a, "m3", "archived", 300, &[]),
+            meta(a, "m4", "binned", 400, &["TRASH", "Label_1"]),
+        ],
+    );
+    let get = |id: &str| threads::get_thread(&conn, a, id).unwrap().unwrap();
+    assert_eq!(filed(&get("mixed")), ["INBOX", "Label_1", "SENT"]);
+    // Stored and in nothing: the Archive's mail, and not the same as unknown.
+    assert_eq!(filed(&get("archived")), [""]);
+    // The label's list leaves the trashed thread out, so its row says Trash.
+    assert_eq!(filed(&get("binned")), ["TRASH"]);
+
+    let every = ThreadFilter::everything().in_account(a);
+    let messages = threads::list_messages(&conn, &every, 0, 10).unwrap();
+    let message = |id: &str| {
+        let row = messages.iter().find(|r| r.message_id.as_deref() == Some(id));
+        filed(row.expect("listed"))
+    };
+    assert_eq!(message("m1"), ["INBOX", "Label_1"]);
+    assert_eq!(message("m3"), [""]);
+
+    // Rows a server listed get the ids, and none where the store has no mail.
+    let mut listed = vec![
+        ThreadSummary {
+            account_id: a,
+            id: "mixed".into(),
+            ..ThreadSummary::default()
+        },
+        ThreadSummary {
+            account_id: a,
+            id: "gone".into(),
+            ..ThreadSummary::default()
+        },
+        ThreadSummary {
+            account_id: a,
+            id: "mixed".into(),
+            message_id: Some("m2".into()),
+            ..ThreadSummary::default()
+        },
+    ];
+    threads::add_mailboxes(&conn, &mut listed).unwrap();
+    assert_eq!(filed(&listed[0]), ["INBOX", "Label_1", "SENT"]);
+    assert!(listed[1].mailboxes.is_empty());
+    assert_eq!(filed(&listed[2]), ["SENT"]);
+}

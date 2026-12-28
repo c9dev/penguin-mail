@@ -11,7 +11,10 @@ use mailrs_domain::{FlagColor, Protection, ThreadSummary};
 
 use super::security_marks::{self, protection_word};
 pub use mailrs_client::listing::row::person;
-use mailrs_client::listing::row::{display_name, held_lines, one_line, spoken, with_protection};
+use mailrs_client::listing::places::{NAMED, Place};
+use mailrs_client::listing::row::{
+    display_name, held_lines, one_line, preview_lines, spoken, with_places, with_protection,
+};
 
 use mailrs_client::booking_words;
 use mailrs_client::format::{PALETTE, account_color_index, relative_date};
@@ -30,6 +33,22 @@ fn booking_of(thread: &ThreadSummary) -> Option<&mailrs_domain::booking::Brief> 
         .booking
         .as_deref()
         .filter(|_| SHOW_BOOKINGS.load(std::sync::atomic::Ordering::Relaxed))
+}
+
+/// One folder as a row draws it: its icon and its name.
+pub struct PlaceMark {
+    pub root: gtk::Box,
+    pub icon: gtk::Image,
+    pub name: gtk::Label,
+}
+
+impl PlaceMark {
+    fn set(&self, icon: &str, name: &str, tooltip: &str) {
+        self.icon.set_icon_name(Some(icon));
+        // Plain text: a folder's name can hold "&" and "<".
+        self.name.set_text(name);
+        self.root.set_tooltip_text(Some(tooltip));
+    }
 }
 
 mod imp {
@@ -73,6 +92,17 @@ mod imp {
         pub held: OnceCell<gtk::Box>,
         /// The held row's second line, under the hour it goes.
         pub note: OnceCell<gtk::Label>,
+        /// The line under the preview that names the folders the mail is
+        /// in, in a list that mixes them: two, then how many more.
+        pub places: OnceCell<gtk::Box>,
+        pub marks: OnceCell<[super::PlaceMark; super::NAMED]>,
+        pub more: OnceCell<gtk::Label>,
+        /// A compact row's one folder, before the time.
+        pub chip: OnceCell<super::PlaceMark>,
+        /// The flag and the date, which fade out under the row's buttons.
+        pub dated: OnceCell<gtk::Box>,
+        /// What the last bind was told the folders are.
+        pub filed: RefCell<Vec<super::Place>>,
         /// The calendar mark beside the subject, on while an open message
         /// of the thread carried a live invitation.
         pub invite: OnceCell<gtk::Image>,
@@ -209,8 +239,14 @@ mod imp {
                 .spacing(6)
                 .halign(gtk::Align::End)
                 .build();
-            when.append(&star);
-            when.append(&date);
+            let chip = place_mark();
+            chip.root.add_css_class("compact-place");
+            chip.root.set_visible(false);
+            let dated = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+            dated.append(&star);
+            dated.append(&date);
+            when.append(&chip.root);
+            when.append(&dated);
             let trash_button = row_button("user-trash-symbolic", &gettext("Move to Trash"));
             trash_button.add_css_class("trash");
             let flag_button = row_button("penguin-mail-flag-outline-symbolic", &gettext("Flag"));
@@ -287,11 +323,24 @@ mod imp {
             note.set_lines(2);
             note.set_visible(false);
 
+            let places = gtk::Box::builder()
+                .spacing(12)
+                .visible(false)
+                .css_classes(["places"])
+                .build();
+            let marks: [super::PlaceMark; super::NAMED] = std::array::from_fn(|_| place_mark());
+            for mark in &marks {
+                places.append(&mark.root);
+            }
+            let more = gtk::Label::new(None);
+            places.append(&more);
+
             content.append(&top);
             content.append(&middle);
             content.append(&facts);
             content.append(&snippet);
             content.append(&note);
+            content.append(&places);
             row.append(&dot);
             row.append(&avatar);
             row.append(&content);
@@ -320,6 +369,11 @@ mod imp {
             let _ = self.snippet.set(snippet);
             let _ = self.held.set(held);
             let _ = self.note.set(note);
+            let _ = self.places.set(places);
+            let _ = self.marks.set(marks);
+            let _ = self.more.set(more);
+            let _ = self.chip.set(chip);
+            let _ = self.dated.set(dated);
             let _ = self.end.set(end);
             let _ = self.trash_button.set(trash_button);
             let _ = self.flag_button.set(flag_button);
@@ -336,6 +390,15 @@ mod imp {
             .width_chars(1)
             .css_classes([class])
             .build()
+    }
+
+    fn place_mark() -> super::PlaceMark {
+        let root = gtk::Box::builder().spacing(5).build();
+        let icon = gtk::Image::builder().pixel_size(14).build();
+        let name = text_label("place");
+        root.append(&icon);
+        root.append(&name);
+        super::PlaceMark { root, icon, name }
     }
 
     /// A small flat button that shows with the pointer. It takes no
@@ -545,7 +608,7 @@ impl ThreadRow {
         let weak = self.downgrade();
         let target = adw::CallbackAnimationTarget::new(move |shown| {
             let Some(row) = weak.upgrade() else { return };
-            let when = row.imp().end.get().and_then(|end| end.child());
+            let when = row.imp().dated.get();
             if let (Some(when), Some(buttons)) = (when, row.row_buttons()) {
                 when.set_opacity(1.0 - shown);
                 buttons.set_opacity(shown);
@@ -589,6 +652,7 @@ impl ThreadRow {
             self.add_css_class("normal-unread");
         }
         let snippet = self.imp().snippet.get().expect("snippet exists");
+        let filed = !self.imp().filed.borrow().is_empty();
         // Queued rows use this space for send times and failures, not previews.
         let count = if thread.scheduled || mailrs_sync::mailbox::outbox_id(&thread.id).is_some() {
             2
@@ -597,9 +661,21 @@ impl ThreadRow {
         };
         // The booking's facts take one of the preview's lines, as the
         // mockup draws, and show even when the preview is off.
-        let count = count.saturating_sub(i32::from(booking_of(thread).is_some()));
+        // The line naming a folder takes one too, under the preview; a
+        // compact row names it before the time instead.
+        let count = preview_lines(count, booking_of(thread).is_some(), !compact && filed);
         snippet.set_lines(count.max(1));
-        snippet.set_visible(!compact && count > 0 && !thread.snippet.trim().is_empty());
+        let previewed = !compact && count > 0 && !thread.snippet.trim().is_empty();
+        snippet.set_visible(previewed);
+        let places = self.imp().places.get().expect("places exist");
+        places.set_visible(!compact && filed);
+        // Closes the column's spacing, so the line stands where the
+        // preview's next line would.
+        match previewed {
+            true => places.add_css_class("joined"),
+            false => places.remove_css_class("joined"),
+        }
+        self.fit_place();
         let imp = self.imp();
         let sender = imp.sender.get().expect("sender exists");
         if compact {
@@ -626,19 +702,22 @@ impl ThreadRow {
             imp.avatar.get().expect("avatar exists").set_visible(false);
         }
         if count == 0 {
-            self.set_spoken(&with_booking(
-                thread,
-                with_protection(
-                    spoken(
-                        thread.unread,
-                        thread.invitation,
-                        &thread.from,
-                        &thread.subject,
-                        "",
-                    ),
+            self.set_spoken(&with_places(
+                with_booking(
                     thread,
-                    self.imp().secure_on.get(),
+                    with_protection(
+                        spoken(
+                            thread.unread,
+                            thread.invitation,
+                            &thread.from,
+                            &thread.subject,
+                            "",
+                        ),
+                        thread,
+                        self.imp().secure_on.get(),
+                    ),
                 ),
+                &self.imp().filed.borrow(),
             ));
         }
     }
@@ -648,7 +727,53 @@ impl ThreadRow {
     pub fn set_list_width(&self, width: i32) {
         if self.imp().list_width.replace(width) != width && self.imp().compact.get() {
             self.fit_sender();
+            self.fit_place();
         }
+    }
+
+    /// Shows a compact row's folder in the room the sender, the marks and
+    /// the date leave, or hides it where the subject would be squeezed out.
+    fn fit_place(&self) {
+        let imp = self.imp();
+        let chip = imp.chip.get().expect("folder mark exists");
+        if !imp.compact.get() || imp.filed.borrow().is_empty() {
+            return chip.root.set_visible(false);
+        }
+        let metrics = chip.name.pango_context().metrics(None, None);
+        let wide = metrics
+            .approximate_char_width()
+            .max(metrics.approximate_digit_width());
+        let char_width = (wide / pango::SCALE).max(6);
+        let list = imp.list_width.get();
+        if list == 0 {
+            chip.name.set_max_width_chars(-1);
+            return chip.root.set_visible(true);
+        }
+        let marks = [
+            imp.account.get().map(|w| w.upcast_ref::<gtk::Widget>()),
+            imp.vip.get().map(|w| w.upcast_ref()),
+            imp.clip.get().map(|w| w.upcast_ref()),
+            imp.mute.get().map(|w| w.upcast_ref()),
+            imp.dated.get().map(|w| w.upcast_ref()),
+            imp.task.get().map(|w| w.upcast_ref()),
+            imp.invite.get().map(|w| w.upcast_ref()),
+            imp.secure.get().map(|w| w.upcast_ref()),
+            imp.auth.get().map(|w| w.upcast_ref()),
+            imp.booking.get().map(|w| w.upcast_ref()),
+            imp.count.get().map(|w| w.upcast_ref()),
+        ];
+        let taken: i32 = marks
+            .into_iter()
+            .flatten()
+            .filter(|w| w.get_visible())
+            .map(|w| w.measure(gtk::Orientation::Horizontal, -1).1 + 6)
+            .sum();
+        let sender = imp.sender.get().expect("sender exists").width_request();
+        let room = place_room(list, COMPACT_CHROME + sender + taken);
+        // The icon, its gap and at least a few letters.
+        let text = room - PLACE_ICON;
+        chip.name.set_max_width_chars(text / char_width);
+        chip.root.set_visible(text >= 3 * char_width);
     }
 
     /// A third of what is left of the row once its fixed parts are gone,
@@ -716,7 +841,9 @@ impl ThreadRow {
         vip: bool,
         avatar: Avatar,
         show_protection: bool,
+        places: &[Place],
     ) {
+        self.set_places(places);
         let imp = self.imp();
         imp.secure_on.set(show_protection);
         let face = imp.avatar.get().expect("avatar exists");
@@ -902,7 +1029,39 @@ impl ThreadRow {
                 show_protection,
             ),
         );
-        self.set_spoken(&described);
+        self.set_spoken(&with_places(described, places));
+    }
+
+    /// Writes the folders into the row, or clears what the last row left.
+    fn set_places(&self, places: &[Place]) {
+        let imp = self.imp();
+        imp.filed.replace(places.to_vec());
+        let marks = imp.marks.get().expect("folder marks exist");
+        for (at, mark) in marks.iter().enumerate() {
+            let place = places.get(at);
+            mark.root.set_visible(place.is_some());
+            match place {
+                Some(place) => mark.set(place.icon, &place.name, &place.path),
+                None => mark.set("", "", ""),
+            }
+        }
+        let rest = places.get(NAMED..).unwrap_or_default();
+        let paths = |places: &[Place]| {
+            let paths: Vec<&str> = places.iter().map(|p| p.path.as_str()).collect();
+            paths.join("\n")
+        };
+        let more = imp.more.get().expect("count of more exists");
+        more.set_visible(!rest.is_empty());
+        more.set_text(&format!("+{}", rest.len()));
+        more.set_tooltip_text(Some(&paths(rest)));
+        let chip = imp.chip.get().expect("folder mark exists");
+        match places.first() {
+            Some(first) => chip.set(first.icon, &first.leaf, &paths(places)),
+            None => chip.set("", "", ""),
+        }
+        // `set_appearance` decides which of the two shows.
+        chip.root.set_visible(false);
+        imp.places.get().expect("places exist").set_visible(false);
     }
 
     fn set_spoken(&self, described: &str) {
@@ -936,6 +1095,21 @@ const COMPACT_SENDER: i32 = 16;
 const COMPACT_SENDER_LEAST: i32 = 7;
 /// What a compact row spends on its dot, marks and date, in pixels.
 const COMPACT_FIXED: i32 = 110;
+
+/// What a compact row spends around its line: its margins, its padding,
+/// the unread dot and the text's margin.
+const COMPACT_CHROME: i32 = 56;
+/// The least a compact row leaves its subject before the folder goes.
+const SUBJECT_LEAST: i32 = 80;
+/// A folder's icon, the gap after it, and the room either side of the pair.
+const PLACE_ICON: i32 = 14 + 5 + 2 * 2 + 6;
+
+/// The most a compact row gives its folder, in a list `list_width` wide
+/// with `taken` pixels of it spoken for: a third, or what is left beside
+/// the least of a subject.
+fn place_room(list_width: i32, taken: i32) -> i32 {
+    (list_width / 3).min(list_width - taken - SUBJECT_LEAST)
+}
 
 /// The width in pixels of a compact row's sender in a list `list_width`
 /// wide, given a digit's width. An unknown width (0) gets the most.
@@ -989,7 +1163,7 @@ pub(crate) fn check_appearance() {
         PreviewLines::One,
         PreviewLines::None,
     ] {
-        row.bind(&thread, false, false, Avatar::Hidden, false);
+        row.bind(&thread, false, false, Avatar::Hidden, false, &[]);
         row.set_appearance(&thread, lines, ListDensity::Comfortable, false, false);
         assert!(row.has_css_class("unread"));
         assert!(row.has_css_class("normal-unread"));
@@ -1026,7 +1200,7 @@ pub(crate) fn check_appearance() {
         snippet: "Your reference is K7QX2M.".into(),
         ..Default::default()
     };
-    row.bind(&booked, false, false, Avatar::Hidden, false);
+    row.bind(&booked, false, false, Avatar::Hidden, false, &[]);
     row.set_appearance(
         &booked,
         PreviewLines::Two,
@@ -1053,7 +1227,7 @@ pub(crate) fn check_appearance() {
         item.accessible_label().starts_with("Stay, "),
         "the row says its kind first"
     );
-    row.bind(&thread, false, false, Avatar::Hidden, false);
+    row.bind(&thread, false, false, Avatar::Hidden, false, &[]);
     assert!(!imp.booking.get().unwrap().is_visible());
     assert!(!imp.facts.get().unwrap().is_visible());
     // The shield sums the sender checks: off with the setting, off while
@@ -1065,9 +1239,9 @@ pub(crate) fn check_appearance() {
         ..Security::default()
     });
     let shield = imp.auth.get().unwrap();
-    row.bind(&thread, false, false, Avatar::Hidden, false);
+    row.bind(&thread, false, false, Avatar::Hidden, false, &[]);
     assert!(!shield.is_visible());
-    row.bind(&thread, false, false, Avatar::Hidden, true);
+    row.bind(&thread, false, false, Avatar::Hidden, true, &[]);
     assert!(shield.is_visible() && shield.has_css_class("auth-partial"));
     assert!(
         shield
@@ -1078,16 +1252,16 @@ pub(crate) fn check_appearance() {
         dmarc: Some(false),
         ..Security::default()
     });
-    row.bind(&thread, false, false, Avatar::Hidden, true);
+    row.bind(&thread, false, false, Avatar::Hidden, true, &[]);
     assert!(shield.has_css_class("auth-warning") && !shield.has_css_class("auth-partial"));
     thread.security = None;
-    row.bind(&thread, false, false, Avatar::Hidden, true);
+    row.bind(&thread, false, false, Avatar::Hidden, true, &[]);
     assert!(!shield.is_visible());
     for unread in [false, true] {
         thread.unread = unread;
         for bold_unread in [false, true] {
             for bold_senders in [true, false] {
-                row.bind(&thread, false, false, Avatar::Initials, false);
+                row.bind(&thread, false, false, Avatar::Initials, false, &[]);
                 row.set_appearance(
                     &thread,
                     PreviewLines::Two,
@@ -1099,13 +1273,13 @@ pub(crate) fn check_appearance() {
                 assert_eq!(row.has_css_class("normal-unread"), !bold_unread);
                 assert_eq!(row.has_css_class("unread"), unread);
                 assert!(row.imp().avatar.get().unwrap().is_visible());
-                row.bind(&thread, false, false, Avatar::Hidden, false);
+                row.bind(&thread, false, false, Avatar::Hidden, false, &[]);
                 assert!(!row.imp().avatar.get().unwrap().is_visible());
             }
         }
     }
     thread.snippet.clear();
-    row.bind(&thread, false, false, Avatar::Hidden, false);
+    row.bind(&thread, false, false, Avatar::Hidden, false, &[]);
     row.set_appearance(
         &thread,
         PreviewLines::Two,
@@ -1117,7 +1291,7 @@ pub(crate) fn check_appearance() {
     assert!(!row.has_css_class("normal-unread"));
     thread.scheduled = true;
     thread.snippet = "Sends tomorrow".into();
-    row.bind(&thread, false, false, Avatar::Hidden, false);
+    row.bind(&thread, false, false, Avatar::Hidden, false, &[]);
     row.set_appearance(
         &thread,
         PreviewLines::None,
@@ -1130,7 +1304,7 @@ pub(crate) fn check_appearance() {
     thread.scheduled = false;
     thread.id = mailrs_sync::mailbox::outbox_row(1);
     thread.snippet = "Sending failed, retrying later".into();
-    row.bind(&thread, false, false, Avatar::Hidden, false);
+    row.bind(&thread, false, false, Avatar::Hidden, false, &[]);
     row.set_appearance(
         &thread,
         PreviewLines::None,
@@ -1153,7 +1327,7 @@ pub(crate) fn check_appearance() {
         starred: true,
         ..Default::default()
     };
-    row.bind(&thread, false, false, Avatar::Initials, false);
+    row.bind(&thread, false, false, Avatar::Initials, false, &[]);
     let said = spoken(true, true, "Ada", "Plans & dates", "See you\nthen");
     row.set_appearance(
         &thread,
@@ -1213,11 +1387,75 @@ pub(crate) fn check_appearance() {
     assert!(imp.snippet.get().unwrap().is_visible());
     assert!(imp.sender.get().unwrap().tooltip_text().is_none());
 
+    // The folder line: a row is recycled, so each bind writes or clears it,
+    // and a name is plain text however it reads.
+    let place = |name: &str| {
+        let listed = [mailrs_domain::Label {
+            role: None,
+            account_id: 0,
+            id: "L".into(),
+            name: name.to_string(),
+            kind: mailrs_domain::LabelKind::User,
+            color: None,
+        }];
+        let filed = ThreadSummary {
+            mailboxes: Box::from(["L".to_string()]),
+            ..Default::default()
+        };
+        mailrs_client::listing::places::Folders::new([(0, listed.as_slice(), false)]).of(&filed)
+    };
+    let odd = place("R&D <new>");
+    let (line, marks) = (imp.places.get().unwrap(), imp.marks.get().unwrap());
+    let comfortable = |places: &[mailrs_client::listing::places::Place]| {
+        row.bind(&thread, false, false, Avatar::Hidden, false, places);
+        row.set_appearance(
+            &thread,
+            PreviewLines::Two,
+            ListDensity::Comfortable,
+            true,
+            false,
+        );
+    };
+    comfortable(&odd);
+    assert!(line.get_visible() && marks[0].root.get_visible());
+    assert!(!marks[1].root.get_visible() && !imp.more.get().unwrap().get_visible());
+    assert_eq!(marks[0].name.text(), "R&D <new>");
+    assert_eq!(marks[0].root.tooltip_text().as_deref(), Some("R&D <new>"));
+    assert_eq!(imp.snippet.get().unwrap().lines(), 1);
+    assert!(item.accessible_label().ends_with(", in R&D <new>"));
+    row.set_appearance(
+        &thread,
+        PreviewLines::None,
+        ListDensity::Comfortable,
+        true,
+        false,
+    );
+    assert!(line.get_visible());
+    assert!(item.accessible_label().ends_with(", in R&D <new>"));
+    let chip = imp.chip.get().unwrap();
+    row.set_appearance(
+        &thread,
+        PreviewLines::Two,
+        ListDensity::Compact,
+        true,
+        false,
+    );
+    assert!(!line.get_visible() && chip.root.get_visible());
+    assert_eq!(chip.name.text(), "R&D <new>");
+    row.set_list_width(150);
+    assert!(!chip.root.get_visible(), "no room beside the subject");
+    row.set_list_width(0);
+    comfortable(&[]);
+    assert!(!line.get_visible() && !chip.root.get_visible());
+    assert_eq!(imp.snippet.get().unwrap().lines(), 2);
+    assert!(!item.accessible_label().contains("R&D"));
+
     // The buttons under the pointer: none until asked for, never a Tab
     // stop, in the date's place, and the flag says what it will do.
     let (trash, flag) = row.buttons();
     let (end, buttons) = (imp.end.get().unwrap(), row.row_buttons().unwrap());
-    let when = end.child().unwrap();
+    assert!(end.child().is_some());
+    let when = imp.dated.get().unwrap();
     assert!(!buttons.is_visible());
     assert!(!trash.is_focusable() && !flag.is_focusable());
     let only_flag = RowButtons {
@@ -1233,7 +1471,7 @@ pub(crate) fn check_appearance() {
     let mut thread = thread;
     for (starred, said) in [(true, "Unflag"), (false, "Flag")] {
         thread.starred = starred;
-        row.bind(&thread, false, false, Avatar::Hidden, false);
+        row.bind(&thread, false, false, Avatar::Hidden, false, &[]);
         assert_eq!(flag.tooltip_text().as_deref(), Some(said));
         assert_eq!(flag.has_css_class("flag-red"), starred);
     }
@@ -1241,7 +1479,15 @@ pub(crate) fn check_appearance() {
 
 #[cfg(test)]
 mod tests {
-    use super::{address_floor_markup, sender_markup, sender_room};
+    use super::{address_floor_markup, place_room, sender_markup, sender_room};
+
+    #[test]
+    fn a_compact_folder_takes_a_third_at_most_and_leaves_the_subject_room() {
+        assert_eq!(place_room(600, 200), 200);
+        // Narrow: what is left beside the least of a subject.
+        assert_eq!(place_room(360, 230), 50);
+        assert!(place_room(360, 320) < 0);
+    }
 
     #[test]
     fn a_compact_sender_takes_a_third_of_the_row_within_its_limits() {
