@@ -2581,18 +2581,26 @@ pub(super) mod checks {
         assert_eq!(pictures(&editor), 1);
         editor.buffer.redo();
         assert_eq!(pictures(&editor), 2);
-        // Cut and pasted over an unfolded history, the lines keep the kinds
-        // they were copied with, not the history's.
-        let (view, editor) = opened("- soup");
+        // Pasted where an unfolded history once stood, the lines keep the
+        // kinds they were copied with, not the history's.
+        let (view, editor) = opened("hi");
         editor.append_history(&Unfolding {
             markdown: "> 1. a".into(),
             rich: RichBody::from_markdown("1. a"),
         });
+        // Markers and all, so that nothing is left where the history was.
+        let wipe = |editor: &Editor| {
+            let (mut from, mut to) = editor.buffer.bounds();
+            editor.buffer.delete(&mut from, &mut to);
+        };
+        wipe(&editor);
+        editor.insert_body(&RichBody::from_markdown("- x\n- y\n- z"));
         cursor_at(&editor, line_end_offset(&editor, 0));
         editor.insert_image("p@x", "a cat", &png());
         let before = editor.rich();
         select(&editor, 0, editor.buffer.end_iter().offset());
-        view.emit_cut_clipboard();
+        view.emit_copy_clipboard();
+        wipe(&editor);
         view.emit_paste_clipboard();
         crate::ui::composer::fixes::spin(std::time::Duration::from_millis(100));
         assert_eq!(editor.rich(), before);
