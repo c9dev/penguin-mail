@@ -748,7 +748,7 @@ async fn a_refused_certificate_beside_working_mail_is_told_once() {
     for _ in 0..2 {
         assert!(copy.refresh(ID, now).await.is_err());
     }
-    assert_eq!((told(), pending(ID)), (1, Some(issue)));
+    assert_eq!((told(), pending(ID)), (1, Some(issue.clone())));
     assert_eq!(book.refresh_stale(&[ID], now).await.unwrap().failed, [ID]);
     assert_eq!(told(), 1);
 
@@ -758,4 +758,11 @@ async fn a_refused_certificate_beside_working_mail_is_told_once() {
     book.refresh_stale(&[ID], now).await.unwrap();
     assert!(!waits_beside_mail(ID));
     assert_eq!(told(), 2);
+
+    // The list was read a moment ago and is not due, so the change shows
+    // in the read of the calendar itself.
+    dav.refuse_certificate(Some(issue));
+    assert!(copy.refresh(ID, now + 60_000).await.is_err());
+    assert!(waits_beside_mail(ID));
+    crate::certificate::clear(ID);
 }

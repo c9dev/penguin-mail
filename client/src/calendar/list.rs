@@ -97,9 +97,7 @@ impl SidebarAccount {
     /// A calendar account one of whose servers shows a certificate nobody
     /// accepted, asked here for the same reason.
     pub fn needs_certificate(&self) -> bool {
-        self.calendar_only()
-            && (self.state == AccountState::NeedsCertificate
-                || mailrs_sync::certificate::waits_beside_mail(self.id))
+        self.calendar_only() && self.state == AccountState::NeedsCertificate
     }
 }
 
@@ -140,7 +138,13 @@ pub fn sidebar_accounts(
                 subscribes: offers.subscriptions,
                 provider: account.provider,
                 mail_off: account.mail_off,
-                state: account.state,
+                // The state follows the calendar; the contacts beside it
+                // can wait on a certificate of their own.
+                state: match account.state {
+                    AccountState::NeedsReauth => AccountState::NeedsReauth,
+                    _ if crate::certificate::waits(account) => AccountState::NeedsCertificate,
+                    state => state,
+                },
                 problems: HashMap::new(),
             }
         })
@@ -1092,6 +1096,38 @@ mod tests {
         assert_eq!(hidden[2].reach, CalendarReach::Calendars(Vec::new()));
         assert_eq!(hidden[2].hidden, vec![calendar("personal")]);
         assert!(shows_heading(&hidden[2]), "Sign In Again stays reachable");
+    }
+
+    #[test]
+    fn a_calendar_account_whose_contacts_wait_for_a_review_is_drawn_again() {
+        use mailrs_sync::certificate::{Part, note, settle};
+        // Which certificates wait is kept for the whole process.
+        const ID: i64 = 78_001;
+        let read = || {
+            let account = Account {
+                provider: Provider::CalDav,
+                ..account(ID, "dana@cloud.example.org")
+            };
+            let held = vec![calendar("family")];
+            sidebar_accounts(
+                &[(account, Offers::EVERYTHING, Withheld::NONE, held)],
+                |_| None,
+            )
+        };
+        let before = read();
+        let issue = mailrs_tls::CertIssue {
+            host: "book.example.org".into(),
+            port: 443,
+            der: vec![1],
+            reason: mailrs_tls::Reason::UnknownIssuer,
+            pinned: None,
+        };
+        note(ID, Part::Contacts, std::sync::Arc::new(issue));
+        let waiting = read();
+        assert!(waiting[0].needs_certificate());
+        assert_ne!(waiting, before, "the sidebar redraws a list that changed");
+        settle(ID, Part::Contacts);
+        assert_eq!(read(), before);
     }
 
     #[test]

@@ -947,7 +947,7 @@ impl CalendarSidebar {
     fn connect_row(&self, account_id: AccountId, account: &str) -> gtk::Button {
         let button = gtk::Button::builder()
             .label(gettext("Connect"))
-            .css_classes(["flat"])
+            .css_classes(["flat", "calendar-fix"])
             .halign(gtk::Align::Start)
             .build();
         crate::ui::name(
@@ -968,7 +968,7 @@ impl CalendarSidebar {
     fn grant_row(&self, account_id: AccountId, label: &str, account: Option<&str>) -> gtk::Button {
         let button = gtk::Button::builder()
             .label(label)
-            .css_classes(["flat"])
+            .css_classes(["flat", "calendar-fix"])
             .halign(gtk::Align::Start)
             .build();
         if let Some(account) = account {
@@ -1000,7 +1000,7 @@ const REMOVE_ACCOUNT: &str = "win.account-remove";
 fn sign_in_row(account: &SidebarAccount) -> gtk::Button {
     let button = gtk::Button::builder()
         .label(gettext("Sign In Again"))
-        .css_classes(["flat"])
+        .css_classes(["flat", "calendar-fix"])
         .halign(gtk::Align::Start)
         .action_name(SIGN_IN_AGAIN)
         .action_target(&account.id.to_variant())
@@ -1020,7 +1020,7 @@ fn sign_in_row(account: &SidebarAccount) -> gtk::Button {
 fn certificate_row(account: &SidebarAccount) -> gtk::Button {
     let button = gtk::Button::builder()
         .label(gettext("Review Certificate"))
-        .css_classes(["flat"])
+        .css_classes(["flat", "calendar-fix"])
         .halign(gtk::Align::Start)
         .action_name(REVIEW_CERTIFICATE)
         .action_target(&account.id.to_variant())

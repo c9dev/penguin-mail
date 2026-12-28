@@ -352,9 +352,9 @@ pub enum SignedIn {
 /// A certificate the system refused, as the review sheet reads it.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct CertificateReview {
-    /// The certificate's SHA-256 fingerprint in hex, which an answer to
-    /// this review names, so a different certificate is never accepted in
-    /// its place.
+    /// The server and its certificate's SHA-256 fingerprint, which an
+    /// answer to this review names, so a different certificate or server
+    /// is never accepted in its place.
     pub pin: String,
     pub heading: String,
     pub body: String,
@@ -498,7 +498,7 @@ impl OpenSetup {
 
 pub(crate) fn review_of(review: certificate::Review, issue: &CertIssue) -> CertificateReview {
     CertificateReview {
-        pin: mailrs_tls::to_hex(&issue.fingerprint()),
+        pin: mailrs_sync::certificate::name(issue),
         heading: review.heading,
         body: review.body,
         rows: review

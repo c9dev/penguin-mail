@@ -9408,45 +9408,45 @@ msgstr "Nơi làm việc. Google Calendar thiết lập nên bạn chỉ có th�
 msgid "Subscriptions"
 msgstr "Đăng ký"
 
-#: client/src/calendar/list.rs:472
+#: client/src/calendar/list.rs:476
 msgid "{address}. You can only read this calendar"
 msgstr "{address}. Bạn chỉ có thể đọc lịch này"
 
-#: client/src/calendar/list.rs:484
+#: client/src/calendar/list.rs:488
 msgid "Subscription. You can only read this calendar. {reason}"
 msgstr "Đăng ký. Bạn chỉ có thể đọc lịch này. {reason}"
 
-#: client/src/calendar/list.rs:487
+#: client/src/calendar/list.rs:491
 msgid "Subscription. You can only read this calendar"
 msgstr "Đăng ký. Bạn chỉ có thể đọc lịch này"
 
-#: client/src/calendar/list.rs:494
+#: client/src/calendar/list.rs:498
 msgid "Subscribe to Calendar Link…"
 msgstr "Đăng ký liên kết lịch…"
 
-#: client/src/calendar/list.rs:500
+#: client/src/calendar/list.rs:504
 msgid "Without an Account"
 msgstr "Không có tài khoản"
 
-#: client/src/calendar/list.rs:533
+#: client/src/calendar/list.rs:537
 msgid "No Calendars Yet"
 msgstr "Chưa có lịch nào"
 
-#: client/src/calendar/list.rs:534
+#: client/src/calendar/list.rs:538
 msgid "Subscribe to a public calendar by its link, or add a calendar account."
 msgstr ""
 "Đăng ký một lịch công khai bằng liên kết của nó, hoặc thêm một tài khoản "
 "lịch."
 
-#: client/src/calendar/list.rs:537
+#: client/src/calendar/list.rs:541
 msgid "Connect your Google calendar"
 msgstr "Kết nối lịch Google của bạn"
 
-#: client/src/calendar/list.rs:538
+#: client/src/calendar/list.rs:542
 msgid "Your browser opens once so you can allow it."
 msgstr "Trình duyệt sẽ mở một lần để bạn cho phép."
 
-#: client/src/calendar/list.rs:549
+#: client/src/calendar/list.rs:553
 msgid "Connect {account}"
 msgstr "Kết nối {account}"
 
@@ -10894,40 +10894,40 @@ msgstr "Penguin Mail không thể cập nhật kho thư và đã giữ lại kho
 
 #: client/src/core.rs:1188 client/src/core.rs:1258 client/src/core.rs:1331
 #: client/src/core.rs:1487 client/src/core.rs:1510 client/src/core.rs:1560
-#: client/src/core.rs:1612 client/src/core.rs:1708 client/src/core.rs:2023
+#: client/src/core.rs:1612 client/src/core.rs:1708 client/src/core.rs:2020
 msgid "Demo mode cannot add real accounts."
 msgstr "Chế độ minh họa không thể thêm tài khoản thật."
 
-#: client/src/core.rs:1914 client/src/core.rs:1968
+#: client/src/core.rs:1914 client/src/core.rs:1965
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "Tài khoản này không lưu mật khẩu dùng được cho máy chủ lịch hoặc danh bạ."
 
-#: client/src/core.rs:2089
+#: client/src/core.rs:2086
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Xóa các hộp thư dùng chung của tài khoản này trước khi xóa tài khoản dùng để "
 "đăng nhập."
 
-#: client/src/core.rs:2147
+#: client/src/core.rs:2144
 msgid "Removed {account}"
 msgstr "Đã xóa {account}"
 
-#: client/src/core.rs:2149
+#: client/src/core.rs:2146
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
 msgstr ""
 "Đã xóa {account}, nhưng không thể xóa thông tin đăng nhập đã lưu: {reason}"
 
-#: client/src/core.rs:2312 client/src/core.rs:2409
+#: client/src/core.rs:2309 client/src/core.rs:2406
 msgid "The demo cannot switch accounts."
 msgstr "Chế độ minh họa không thể chuyển tài khoản."
 
-#: client/src/core.rs:2366
+#: client/src/core.rs:2363
 msgid "The demo cannot connect a calendar."
 msgstr "Bản demo không thể kết nối lịch."
 
-#: client/src/core.rs:2429
+#: client/src/core.rs:2426
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Đã ngừng chờ trình duyệt sau năm phút."
 
@@ -17320,27 +17320,27 @@ msgid "{accounts} will get a new label."
 msgid_plural "{accounts} will get new labels."
 msgstr[0] "{accounts} sẽ nhận các nhãn mới."
 
-#: sync/src/calendar_copy.rs:1228
+#: sync/src/calendar_copy.rs:1230
 msgid ""
 "this account's calendars moved to another server, which does not have this "
 "event"
 msgstr ""
 "lịch của tài khoản này đã chuyển sang máy chủ khác không có sự kiện này"
 
-#: sync/src/calendar_copy.rs:1449 sync/src/calendar_copy.rs:1626
-#: sync/src/calendar_copy.rs:1683
+#: sync/src/calendar_copy.rs:1451 sync/src/calendar_copy.rs:1628
+#: sync/src/calendar_copy.rs:1685
 msgid "deleted elsewhere"
 msgstr "đã xóa ở nơi khác"
 
-#: sync/src/calendar_copy.rs:1457
+#: sync/src/calendar_copy.rs:1459
 msgid "the calendar is gone"
 msgstr "lịch không còn tồn tại"
 
-#: sync/src/calendar_copy.rs:1515
+#: sync/src/calendar_copy.rs:1517
 msgid "The server could not take this request."
 msgstr "Máy chủ không thể nhận yêu cầu này."
 
-#: sync/src/calendar_copy.rs:2526
+#: sync/src/calendar_copy.rs:2528
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"

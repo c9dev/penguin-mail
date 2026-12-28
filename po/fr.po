@@ -9673,44 +9673,44 @@ msgstr ""
 msgid "Subscriptions"
 msgstr "Abonnements"
 
-#: client/src/calendar/list.rs:472
+#: client/src/calendar/list.rs:476
 msgid "{address}. You can only read this calendar"
 msgstr "{address}. Vous ne pouvez que lire cet agenda"
 
-#: client/src/calendar/list.rs:484
+#: client/src/calendar/list.rs:488
 msgid "Subscription. You can only read this calendar. {reason}"
 msgstr "Abonnement. Vous pouvez seulement lire ce calendrier. {reason}"
 
-#: client/src/calendar/list.rs:487
+#: client/src/calendar/list.rs:491
 msgid "Subscription. You can only read this calendar"
 msgstr "Abonnement. Vous pouvez seulement lire ce calendrier"
 
-#: client/src/calendar/list.rs:494
+#: client/src/calendar/list.rs:498
 msgid "Subscribe to Calendar Link…"
 msgstr "S’abonner à un lien de calendrier…"
 
-#: client/src/calendar/list.rs:500
+#: client/src/calendar/list.rs:504
 msgid "Without an Account"
 msgstr "Sans compte"
 
-#: client/src/calendar/list.rs:533
+#: client/src/calendar/list.rs:537
 msgid "No Calendars Yet"
 msgstr "Aucun agenda pour le moment"
 
-#: client/src/calendar/list.rs:534
+#: client/src/calendar/list.rs:538
 msgid "Subscribe to a public calendar by its link, or add a calendar account."
 msgstr ""
 "Abonnez-vous à un agenda public avec son lien, ou ajoutez un compte d'agenda."
 
-#: client/src/calendar/list.rs:537
+#: client/src/calendar/list.rs:541
 msgid "Connect your Google calendar"
 msgstr "Connectez votre agenda Google"
 
-#: client/src/calendar/list.rs:538
+#: client/src/calendar/list.rs:542
 msgid "Your browser opens once so you can allow it."
 msgstr "Votre navigateur s'ouvre une fois pour que vous puissiez l'autoriser."
 
-#: client/src/calendar/list.rs:549
+#: client/src/calendar/list.rs:553
 msgid "Connect {account}"
 msgstr "Connecter {account}"
 
@@ -11220,42 +11220,42 @@ msgstr ""
 
 #: client/src/core.rs:1188 client/src/core.rs:1258 client/src/core.rs:1331
 #: client/src/core.rs:1487 client/src/core.rs:1510 client/src/core.rs:1560
-#: client/src/core.rs:1612 client/src/core.rs:1708 client/src/core.rs:2023
+#: client/src/core.rs:1612 client/src/core.rs:1708 client/src/core.rs:2020
 msgid "Demo mode cannot add real accounts."
 msgstr "Le mode démo ne peut pas ajouter de vrais comptes."
 
-#: client/src/core.rs:1914 client/src/core.rs:1968
+#: client/src/core.rs:1914 client/src/core.rs:1965
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "Ce compte ne conserve aucun mot de passe qu’un serveur de calendrier ou de "
 "contacts accepte."
 
-#: client/src/core.rs:2089
+#: client/src/core.rs:2086
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Supprimez les boîtes partagées de ce compte avant de supprimer son compte de "
 "connexion."
 
-#: client/src/core.rs:2147
+#: client/src/core.rs:2144
 msgid "Removed {account}"
 msgstr "{account} supprimé"
 
-#: client/src/core.rs:2149
+#: client/src/core.rs:2146
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
 msgstr ""
 "{account} supprimé, mais impossible d’effacer sa connexion enregistrée : "
 "{reason}"
 
-#: client/src/core.rs:2312 client/src/core.rs:2409
+#: client/src/core.rs:2309 client/src/core.rs:2406
 msgid "The demo cannot switch accounts."
 msgstr "Le mode démo ne peut pas faire basculer de comptes."
 
-#: client/src/core.rs:2366
+#: client/src/core.rs:2363
 msgid "The demo cannot connect a calendar."
 msgstr "La démonstration ne peut pas connecter d’agenda."
 
-#: client/src/core.rs:2429
+#: client/src/core.rs:2426
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Abandon après cinq minutes d’attente du navigateur."
 
@@ -17913,7 +17913,7 @@ msgid_plural "{accounts} will get new labels."
 msgstr[0] "{accounts} recevra une nouvelle étiquette."
 msgstr[1] "{accounts} recevront de nouvelles étiquettes."
 
-#: sync/src/calendar_copy.rs:1228
+#: sync/src/calendar_copy.rs:1230
 msgid ""
 "this account's calendars moved to another server, which does not have this "
 "event"
@@ -17921,20 +17921,20 @@ msgstr ""
 "les agendas de ce compte sont passés sur un autre serveur, qui n’a pas cet "
 "événement"
 
-#: sync/src/calendar_copy.rs:1449 sync/src/calendar_copy.rs:1626
-#: sync/src/calendar_copy.rs:1683
+#: sync/src/calendar_copy.rs:1451 sync/src/calendar_copy.rs:1628
+#: sync/src/calendar_copy.rs:1685
 msgid "deleted elsewhere"
 msgstr "supprimé ailleurs"
 
-#: sync/src/calendar_copy.rs:1457
+#: sync/src/calendar_copy.rs:1459
 msgid "the calendar is gone"
 msgstr "l’agenda n’existe plus"
 
-#: sync/src/calendar_copy.rs:1515
+#: sync/src/calendar_copy.rs:1517
 msgid "The server could not take this request."
 msgstr "Le serveur n’a pas pu accepter cette demande."
 
-#: sync/src/calendar_copy.rs:2526
+#: sync/src/calendar_copy.rs:2528
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"

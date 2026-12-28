@@ -9225,43 +9225,43 @@ msgstr "工作地点。由 Google 日历设置，仅能在该处更改。"
 msgid "Subscriptions"
 msgstr "订阅"
 
-#: client/src/calendar/list.rs:472
+#: client/src/calendar/list.rs:476
 msgid "{address}. You can only read this calendar"
 msgstr "{address}。此为只读日历"
 
-#: client/src/calendar/list.rs:484
+#: client/src/calendar/list.rs:488
 msgid "Subscription. You can only read this calendar. {reason}"
 msgstr "订阅。你只能阅读此日历。{reason}"
 
-#: client/src/calendar/list.rs:487
+#: client/src/calendar/list.rs:491
 msgid "Subscription. You can only read this calendar"
 msgstr "订阅。你只能阅读此日历"
 
-#: client/src/calendar/list.rs:494
+#: client/src/calendar/list.rs:498
 msgid "Subscribe to Calendar Link…"
 msgstr "订阅日历链接…"
 
-#: client/src/calendar/list.rs:500
+#: client/src/calendar/list.rs:504
 msgid "Without an Account"
 msgstr "无账户"
 
-#: client/src/calendar/list.rs:533
+#: client/src/calendar/list.rs:537
 msgid "No Calendars Yet"
 msgstr "还没有日历"
 
-#: client/src/calendar/list.rs:534
+#: client/src/calendar/list.rs:538
 msgid "Subscribe to a public calendar by its link, or add a calendar account."
 msgstr "通过链接订阅公开日历，或添加日历账户。"
 
-#: client/src/calendar/list.rs:537
+#: client/src/calendar/list.rs:541
 msgid "Connect your Google calendar"
 msgstr "连接你的 Google 日历"
 
-#: client/src/calendar/list.rs:538
+#: client/src/calendar/list.rs:542
 msgid "Your browser opens once so you can allow it."
 msgstr "浏览器会打开一次，供你授权。"
 
-#: client/src/calendar/list.rs:549
+#: client/src/calendar/list.rs:553
 msgid "Connect {account}"
 msgstr "连接 {account}"
 
@@ -10666,36 +10666,36 @@ msgstr "Penguin Mail 无法更新邮件数据库，已保留旧数据库。"
 
 #: client/src/core.rs:1188 client/src/core.rs:1258 client/src/core.rs:1331
 #: client/src/core.rs:1487 client/src/core.rs:1510 client/src/core.rs:1560
-#: client/src/core.rs:1612 client/src/core.rs:1708 client/src/core.rs:2023
+#: client/src/core.rs:1612 client/src/core.rs:1708 client/src/core.rs:2020
 msgid "Demo mode cannot add real accounts."
 msgstr "演示模式无法添加真实账号。"
 
-#: client/src/core.rs:1914 client/src/core.rs:1968
+#: client/src/core.rs:1914 client/src/core.rs:1965
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr "此账号没有保存日历或联系人服务器接受的密码。"
 
-#: client/src/core.rs:2089
+#: client/src/core.rs:2086
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr "请先移除此账户的共享邮箱，再移除用于登录的账户。"
 
-#: client/src/core.rs:2147
+#: client/src/core.rs:2144
 msgid "Removed {account}"
 msgstr "已移除 {account}"
 
-#: client/src/core.rs:2149
+#: client/src/core.rs:2146
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
 msgstr "已移除 {account}，但无法删除保存的登录数据：{reason}"
 
-#: client/src/core.rs:2312 client/src/core.rs:2409
+#: client/src/core.rs:2309 client/src/core.rs:2406
 msgid "The demo cannot switch accounts."
 msgstr "演示模式无法切换账号。"
 
-#: client/src/core.rs:2366
+#: client/src/core.rs:2363
 msgid "The demo cannot connect a calendar."
 msgstr "演示模式下无法连接日历。"
 
-#: client/src/core.rs:2429
+#: client/src/core.rs:2426
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "已等待浏览器五分钟，停止等待。"
 
@@ -16956,26 +16956,26 @@ msgid "{accounts} will get a new label."
 msgid_plural "{accounts} will get new labels."
 msgstr[0] "将为 {accounts} 添加标签。"
 
-#: sync/src/calendar_copy.rs:1228
+#: sync/src/calendar_copy.rs:1230
 msgid ""
 "this account's calendars moved to another server, which does not have this "
 "event"
 msgstr "此账号的日历已移到另一台服务器，那里没有这个活动"
 
-#: sync/src/calendar_copy.rs:1449 sync/src/calendar_copy.rs:1626
-#: sync/src/calendar_copy.rs:1683
+#: sync/src/calendar_copy.rs:1451 sync/src/calendar_copy.rs:1628
+#: sync/src/calendar_copy.rs:1685
 msgid "deleted elsewhere"
 msgstr "已在其他地方删除"
 
-#: sync/src/calendar_copy.rs:1457
+#: sync/src/calendar_copy.rs:1459
 msgid "the calendar is gone"
 msgstr "日历已不存在"
 
-#: sync/src/calendar_copy.rs:1515
+#: sync/src/calendar_copy.rs:1517
 msgid "The server could not take this request."
 msgstr "服务器无法接受此请求。"
 
-#: sync/src/calendar_copy.rs:2526
+#: sync/src/calendar_copy.rs:2528
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"

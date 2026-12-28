@@ -767,6 +767,8 @@ impl<A: Accounts> CalendarCopy<A> {
                         .expect("copy poisoned")
                         .insert((account_id, entry.id.clone()));
                 }
+                // The person has to be asked, so the refresh fails with it.
+                Err(err @ SyncError::Backend(BackendError::Certificate(_))) => return Err(err),
                 Err(err) if !matches!(err, SyncError::Store(_)) => {
                     tracing::warn!(account = account_id, calendar = entry.id, %err, "could not read a calendar");
                 }

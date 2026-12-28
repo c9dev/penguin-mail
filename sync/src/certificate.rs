@@ -49,6 +49,11 @@ pub(crate) async fn heard(
     part: Part,
     failed: Option<&SyncError>,
 ) {
+    // A read may end after its account was removed, and the next account
+    // may take the id.
+    let Some(sync) = accounts.account(account) else {
+        return;
+    };
     let news = match failed {
         None => settle(account, part),
         Some(SyncError::Backend(BackendError::Certificate(issue))) => {
@@ -56,10 +61,7 @@ pub(crate) async fn heard(
         }
         Some(_) => false,
     };
-    if news
-        && let Some(sync) = accounts.account(account)
-        && let Err(err) = sync.restate().await
-    {
+    if news && let Err(err) = sync.restate().await {
         tracing::warn!(account, error = %err, "could not say how the account is doing");
     }
 }
@@ -73,14 +75,19 @@ pub fn pending(account: AccountId) -> Option<Arc<CertIssue>> {
     })
 }
 
-/// The certificate with this SHA-256 fingerprint in hex, when `account`
-/// waits on it.
-pub fn named(account: AccountId, sha256: &str) -> Option<Arc<CertIssue>> {
+/// What a review calls its certificate: the server and the SHA-256
+/// fingerprint. One certificate often serves several ports of a home
+/// server, and a yes counts for the one that was shown.
+pub fn name(issue: &CertIssue) -> String {
+    let sha256 = mailrs_tls::to_hex(&issue.fingerprint());
+    format!("{}:{}:{sha256}", issue.host, issue.port)
+}
+
+/// The certificate [`name`] calls `named`, when `account` waits on it.
+pub fn named(account: AccountId, named: &str) -> Option<Arc<CertIssue>> {
     with(|all| {
         all.iter()
-            .find(|((id, _), issue)| {
-                *id == account && mailrs_tls::to_hex(&issue.fingerprint()) == sha256
-            })
+            .find(|((id, _), issue)| *id == account && name(issue) == named)
             .map(|(_, issue)| Arc::clone(issue))
     })
 }
@@ -140,9 +147,11 @@ mod tests {
         note(id, Part::Typed, issue("typed.example"));
         assert_eq!(pending(id), None);
         assert!(!waits_beside_mail(id));
-        let sha256 = mailrs_tls::to_hex(&issue("typed.example").fingerprint());
-        assert_eq!(named(id, &sha256), Some(issue("typed.example")));
+        // The same certificate on another server is another question.
+        note(id, Part::Mail, issue("mail.example"));
+        let typed = name(&issue("typed.example"));
+        assert_eq!(named(id, &typed), Some(issue("typed.example")));
         clear(id);
-        assert_eq!(named(id, &sha256), None);
+        assert_eq!(named(id, &typed), None);
     }
 }
