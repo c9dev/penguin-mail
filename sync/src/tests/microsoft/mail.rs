@@ -1,7 +1,7 @@
-use mailrs_domain::mailbox::keyword::{FLAGGED, SEEN};
+use mailrs_domain::mailbox::keyword::{DRAFT, FLAGGED, SEEN};
 use mailrs_domain::{ChangeEvent, MailboxKind, Role, category};
 
-use super::outlook;
+use super::{Outlook, outlook};
 use crate::fake::FakeMail;
 use crate::{MailBackend, now_millis};
 
@@ -645,4 +645,62 @@ async fn a_flag_set_elsewhere_in_an_opened_own_folder_arrives() {
     h.sync.services().mail.check_now();
     h.look().await;
     assert!(h.held(&id).await.keywords.contains(&FLAGGED.to_string()));
+}
+
+/// A stored and opened draft that Outlook then finished with a picture and
+/// sent, under the same id.
+async fn sent_elsewhere(h: &Outlook) -> String {
+    let (drafts, sent) = (h.fake.folder_id("drafts"), h.fake.folder_id("sentitems"));
+    let id = h.fake.deliver(&drafts, fresh());
+    let last = h.fake.deliver(
+        &sent,
+        FakeMail {
+            text: "Here is the photo.",
+            files: vec![("photo.jpg", "image/jpeg", vec![7; 64])],
+            ..fresh()
+        },
+    );
+    let last = h.fake.with(|s| {
+        s.messages.get_mut(&id).unwrap().message.is_draft = Some(true);
+        s.messages.remove(&last).unwrap()
+    });
+    h.bootstrap_all().await;
+    let early = h.sync.body_with_delivery(&id).await.unwrap();
+    assert!(early.attachments.is_empty());
+    assert_eq!(h.held(&id).await.keywords, [DRAFT]);
+    h.fake.with(|s| {
+        let held = s.messages.get_mut(&id).unwrap();
+        (held.raw, held.files) = (last.raw, last.files);
+        held.message.has_attachments = Some(true);
+        held.message.is_draft = Some(false);
+    });
+    h.fake.move_message(&id, &sent);
+    id
+}
+
+async fn assert_final(h: &Outlook, id: &str) {
+    let held = h.held(id).await;
+    assert_eq!(held.mailboxes, [h.fake.folder_id("sentitems")]);
+    assert!(!held.keywords.contains(&DRAFT.to_string()), "{held:?}");
+    let body = h.sync.body_with_delivery(id).await.unwrap();
+    assert!(body.text.unwrap_or_default().contains("Here is the photo."));
+    assert_eq!(body.attachments.len(), 1);
+    assert_eq!(body.attachments[0].filename, "photo.jpg");
+}
+
+/// Issue 553: Sent kept the draft it had stored, without its attachment.
+#[tokio::test]
+async fn a_draft_sent_elsewhere_shows_what_went_out() {
+    let h = outlook().await;
+    let id = sent_elsewhere(&h).await;
+    h.look().await;
+    assert_final(&h, &id).await;
+}
+
+#[tokio::test]
+async fn opening_the_conversation_first_shows_what_went_out_too() {
+    let h = outlook().await;
+    let id = sent_elsewhere(&h).await;
+    h.sync.ensure_thread(&format!("conv-{id}")).await.unwrap();
+    assert_final(&h, &id).await;
 }

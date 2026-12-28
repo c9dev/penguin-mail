@@ -1,5 +1,6 @@
 //! Message bodies, cached separately from metadata and evicted least recently read first.
 
+use mailrs_domain::mailbox::keyword;
 use mailrs_domain::security::Security;
 use mailrs_domain::{AccountId, Attachment, EpochMillis, MessageBody, Protection};
 use rusqlite::{Connection, OptionalExtension, params};
@@ -145,6 +146,25 @@ fn put_body_at(
             a.attachment_id,
             a.content_id
         ])?;
+    }
+    Ok(())
+}
+
+/// Drops the cached body and attachment list of a message stored as a
+/// draft, for one that has gone out since. Outlook sends a draft under the
+/// id it had, so what was cached may lack the last words and files.
+pub(crate) fn forget_draft(
+    conn: &Connection,
+    account_id: AccountId,
+    message_id: &str,
+) -> Result<()> {
+    for table in ["attachments", "bodies"] {
+        conn.prepare_cached(&format!(
+            "DELETE FROM {table} WHERE account_id = ?1 AND message_id = ?2 \
+             AND EXISTS (SELECT 1 FROM message_keywords k WHERE k.account_id = ?1 \
+             AND k.message_id = ?2 AND k.keyword = ?3)"
+        ))?
+        .execute(params![account_id, message_id, keyword::DRAFT])?;
     }
     Ok(())
 }

@@ -4,6 +4,7 @@
 use std::collections::{BTreeSet, HashMap};
 use std::ops::RangeInclusive;
 
+use mailrs_domain::mailbox::keyword;
 use mailrs_domain::{ChangeEvent, EpochMillis, Location, Membership, MessageMeta, Role};
 use mailrs_store::messages::Change;
 use mailrs_store::{accounts, labels, messages, remote_refs};
@@ -224,7 +225,7 @@ impl AccountSync {
                         }
                         RemoteChange::Gained {
                             id, memberships, ..
-                        } if stored.contains(id) => {
+                        } if stored.contains(id) && !fetched.contains_key(id) => {
                             batch.extend(
                                 memberships.iter().map(|m| Change::of(id, m.clone(), true)),
                             );
@@ -494,6 +495,7 @@ impl AccountSync {
     ) -> Result<(HashMap<String, MessageMeta>, Placing), SyncError> {
         let account_id = self.account_id;
         let inbox = self.mail.mailbox_for(Role::Inbox).map(Membership::Mailbox);
+        let drafts = self.mail.mailbox_for(Role::Drafts).map(Membership::Mailbox);
         // Each change names the message's thread, so several new messages
         // of one conversation share a thread fetch.
         let want = |id: &String, thread_id: &String| Want {
@@ -512,7 +514,7 @@ impl AccountSync {
         // the store. Otherwise only a move into the inbox from outside the
         // window counts.
         let restates = self.mail.capabilities().restates;
-        let arriving: Vec<Want> = changes
+        let arriving: Vec<(Want, bool)> = changes
             .iter()
             .filter_map(|change| match change {
                 RemoteChange::Gained {
@@ -524,18 +526,31 @@ impl AccountSync {
                     other => inbox.as_ref() == Some(other),
                 }) =>
                 {
-                    Some(want(id, thread_id))
+                    let in_drafts = drafts.as_ref().is_none_or(|d| memberships.contains(d));
+                    Some((want(id, thread_id), in_drafts))
                 }
                 _ => None,
             })
             .collect();
         if !arriving.is_empty() {
-            let candidates: Vec<String> = arriving.iter().map(|w| w.id.clone()).collect();
+            let candidates: Vec<String> = arriving.iter().map(|(w, _)| w.id.clone()).collect();
             let known = self
                 .db
-                .read(move |c| messages::existing_ids(c, account_id, &candidates))
+                .read(move |c| messages::memberships_of(c, account_id, &candidates))
                 .await?;
-            wanted.extend(arriving.into_iter().filter(|w| !known.contains(&w.id)));
+            for (want, in_drafts) in arriving {
+                // Outlook sends a draft under the id it had, so one that left
+                // Drafts is read again for its last words and files.
+                if let Some(held) = known.get(&want.id) {
+                    let sent =
+                        restates && !in_drafts && held.keywords.iter().any(|k| k == keyword::DRAFT);
+                    if !sent {
+                        continue;
+                    }
+                    self.forget_raw(&want.id);
+                }
+                wanted.push(want);
+            }
         }
         let fetched = self.fetch(wanted).await?;
         let metas = fetched

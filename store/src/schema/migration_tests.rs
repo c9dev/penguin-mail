@@ -1542,7 +1542,7 @@ fn an_old_store_reads_every_account_as_holding_no_online_accounts_id() {
 fn the_wrapper_of_a_cached_body_moves_onto_its_message() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 13]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 14]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO messages (account_id, id, thread_id, from_addr, to_addrs, cc_addrs, subject, date, snippet, size, has_attachments, sync_gen)
@@ -1575,7 +1575,7 @@ fn the_wrapper_of_a_cached_body_moves_onto_its_message() {
 fn events_filed_before_the_sync_mark_count_as_filed_from_version_zero() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 11]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 12]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO bookings (id, account_id, kind, sender, reference, state, source, verified, body, brief, version_at)
@@ -1598,7 +1598,7 @@ fn events_filed_before_the_sync_mark_count_as_filed_from_version_zero() {
 fn threads_get_the_date_of_their_newest_sent_message() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 7]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 8]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO mailboxes (key, account_id, id, name, kind, role) VALUES
@@ -1665,7 +1665,7 @@ fn opening_repairs_the_sent_date_of_threads_a_downgrade_left_at_zero() {
 fn the_subscriptions_migration_keeps_existing_calendars_and_cascades_a_removal() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 6]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 7]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO calendars (account_id, id, name, color, access, zone, is_primary)
@@ -1755,7 +1755,7 @@ fn rows(conn: &Connection, table: &str) -> i64 {
 fn migration_83_lets_two_accounts_share_an_address_and_keeps_everything_else() {
     let mut conn = Connection::open_in_memory().unwrap();
     configure(&conn).unwrap();
-    migrate(&mut conn, &MIGRATIONS[..MIGRATIONS.len() - 5]).unwrap();
+    migrate(&mut conn, &MIGRATIONS[..MIGRATIONS.len() - 6]).unwrap();
     conn.execute_batch(BEFORE_MAIL_OFF).unwrap();
     let before = accounts_dump(&conn);
     let columns_before: Vec<String> = conn
@@ -1872,13 +1872,13 @@ fn deleting_the_account_a_choice_names_clears_the_choice() {
     );
 }
 
-/// The second to last migration adds the task tables to a store that already holds
+/// Migration 85 adds the task tables to a store that already holds
 /// accounts and mail, and leaves them alone.
 #[test]
 fn the_task_tables_arrive_beside_the_mail_already_stored() {
     let mut conn = Connection::open_in_memory().unwrap();
     configure(&conn).unwrap();
-    migrate(&mut conn, &MIGRATIONS[..MIGRATIONS.len() - 3]).unwrap();
+    migrate(&mut conn, &MIGRATIONS[..MIGRATIONS.len() - 4]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');",
     )
@@ -1938,6 +1938,48 @@ fn threads_get_the_dates_of_their_newest_draft_and_received_message() {
         dates(&conn),
         [(50, 90, 50, "from me".into()), (70, 70, 70, "new".into())]
     );
+}
+
+/// Sent Outlook mail stored as the draft it was, or healed by half, is read
+/// again; mail that is right, and mail of other servers, stays.
+#[test]
+fn sent_outlook_mail_kept_as_a_draft_is_read_again() {
+    let mut conn = Connection::open_in_memory().unwrap();
+    configure(&conn).unwrap();
+    migrate(&mut conn, &MIGRATIONS[..87]).unwrap();
+    conn.execute_batch(
+        "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@outlook.com', 0, 'microsoft'), (2, 'me@example.com', 0, 'imap');
+         INSERT INTO mailboxes (key, account_id, id, name, kind, role) VALUES
+             (1, 1, 'S', 'Sent', 'folder', 'sent'), (2, 1, 'D', 'Drafts', 'folder', 'drafts'), (3, 2, 'S', 'Sent', 'folder', 'sent');
+         INSERT INTO messages (account_id, id, thread_id, to_addrs, cc_addrs, subject, date, snippet, size, has_attachments, sync_gen) VALUES
+             (1, 'stale', 't1', '[]', '[]', '', 1, '', 1, 0, 1), (1, 'half', 't2', '[]', '[]', '', 1, '', 1, 1, 1),
+             (1, 'right', 't3', '[]', '[]', '', 1, '', 1, 1, 1), (1, 'plain', 't4', '[]', '[]', '', 1, '', 1, 0, 1),
+             (1, 'draft', 't5', '[]', '[]', '', 1, '', 1, 0, 1), (2, 'stale', 't6', '[]', '[]', '', 1, '', 1, 0, 1);
+         INSERT INTO message_mailboxes (account_id, message_id, mailbox) VALUES
+             (1, 'stale', 1), (1, 'half', 1), (1, 'right', 1), (1, 'plain', 1), (1, 'draft', 2), (2, 'stale', 3);
+         INSERT INTO message_keywords (account_id, message_id, keyword) VALUES
+             (1, 'stale', '$draft'), (1, 'draft', '$draft'), (2, 'stale', '$draft');
+         INSERT INTO bodies (account_id, message_id, size, fetched_at, accessed_at) SELECT account_id, id, 1, 1, 1 FROM messages;
+         INSERT INTO attachments (account_id, message_id, part_id, filename, mime_type, size) VALUES (1, 'right', '2', 'a.jpg', 'image/jpeg', 1);
+         INSERT INTO threads (account_id, id, last_message_at, subject, snippet, from_display, message_count, unread, starred, has_attachments, whole)
+             SELECT account_id, thread_id, 1, '', '', '', 1, 0, 0, 0, 1 FROM messages;",
+    )
+    .unwrap();
+    migrate(&mut conn, MIGRATIONS).unwrap();
+    let names = |sql: &str| -> Vec<String> {
+        let mut found = conn.prepare(sql).unwrap();
+        let rows = found.query_map([], |r| r.get(0)).unwrap();
+        rows.collect::<Result<_, _>>().unwrap()
+    };
+    assert_eq!(
+        names("SELECT account_id || message_id FROM bodies ORDER BY 1"),
+        ["1draft", "1plain", "1right", "2stale"]
+    );
+    assert_eq!(
+        names("SELECT id FROM threads WHERE NOT whole ORDER BY 1"),
+        ["t1", "t2"]
+    );
+    assert_eq!(names("SELECT filename FROM attachments"), ["a.jpg"]);
 }
 
 #[test]

@@ -12,6 +12,7 @@ use mailrs_domain::{
 };
 use rusqlite::{Connection, OptionalExtension, params};
 
+use crate::bodies;
 use crate::deletion::{self, Cause};
 use crate::threading::{self, Links};
 use crate::{Result, StoreError};
@@ -170,6 +171,9 @@ pub fn apply(conn: &Connection, account_id: AccountId, changes: &[Change]) -> Re
     for change in changes {
         match change {
             Change::Upsert { meta, generation } => {
+                if !meta.is_draft() {
+                    bodies::forget_draft(conn, account_id, &meta.id)?;
+                }
                 upsert_message(conn, meta, *generation, false)?;
                 touched.threads.insert(meta.thread_id.clone());
             }
