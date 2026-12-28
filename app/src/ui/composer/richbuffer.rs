@@ -739,6 +739,35 @@ fn is_body_tag(tag: &gtk::TextTag) -> bool {
     })
 }
 
+/// The tag of `buffer` that means what `tag`, a body tag of another
+/// buffer, means there.
+pub fn same_tag(buffer: &gtk::TextBuffer, tag: &gtk::TextTag) -> gtk::TextTag {
+    let name = tag.name().expect("body tags have names");
+    if let Some(tag) = buffer.tag_table().lookup(&name) {
+        return tag;
+    }
+    let made = if let Some(url) = name.strip_prefix(LINK) {
+        Some(link_tag(buffer, url))
+    } else if let Some(hex) = name.strip_prefix(COLOR) {
+        parse_color(hex).map(|color| color_tag(buffer, color))
+    } else if let Some(hex) = name.strip_prefix(HIGHLIGHT) {
+        parse_color(hex).map(|color| highlight_tag(buffer, color))
+    } else if let Some(family) = name.strip_prefix(FONT) {
+        let font = Font::ALL.into_iter().find(|font| font.name() == family);
+        font.map(|font| font_tag(buffer, font))
+    } else if let Some(points) = name.strip_prefix(SIZE) {
+        points.parse().ok().map(|points| size_tag(buffer, points))
+    } else {
+        quote_depth(&name).and_then(|depth| quote_tag(buffer, depth))
+    };
+    // The rest are table tags, which have a name and no look.
+    made.unwrap_or_else(|| {
+        let tag = gtk::TextTag::new(Some(&name));
+        buffer.tag_table().add(&tag);
+        tag
+    })
+}
+
 /// The body's tags on the text from `from` to `to`, as runs: a length in
 /// characters and the tags over it.
 pub fn tag_runs(from: &gtk::TextIter, to: &gtk::TextIter) -> Vec<(i32, Vec<gtk::TextTag>)> {
@@ -1121,9 +1150,9 @@ pub fn tidy_markers(buffer: &gtk::TextBuffer, first: i32, last: i32) {
     }
 }
 
-/// Gives text just put in from `from` to `to` the kind of the line it
-/// joined, which is the one that goes out. A paste brings the kind it was
-/// copied with, and the lines it brought whole keep it. Only new text is
+/// Gives text just put in from `from` to `to` the kind, quote and alignment
+/// of the line it joined, which go out by its first character. A paste brings
+/// those it was copied with, and the lines it brought whole keep them. Only new text is
 /// tagged: Undo takes it out again and could not give old tags back.
 pub fn join_line(buffer: &gtk::TextBuffer, from: &gtk::TextIter, to: &gtk::TextIter) {
     let Some((start, end)) = line_bounds(buffer, from.line()) else {
@@ -1138,7 +1167,7 @@ pub fn join_line(buffer: &gtk::TextBuffer, from: &gtk::TextIter, to: &gtk::TextI
         (until < end && !is_marker(from)).then_some(until)
     };
     if let Some(own) = own {
-        buffer.apply_tag_by_name(block_tag(kind_of(&own)), from, &until);
+        take_shape(buffer, &own, from, &until);
     }
     // The last of several lines can end ahead of words too.
     if let Some((start, end)) = line_bounds(buffer, to.line())
@@ -1147,8 +1176,31 @@ pub fn join_line(buffer: &gtk::TextBuffer, from: &gtk::TextIter, to: &gtk::TextI
         && *to < end
         && !is_marker(&start)
     {
-        buffer.apply_tag_by_name(block_tag(kind_of(to)), &start, to);
+        take_shape(buffer, to, &start, to);
     }
+}
+
+/// Gives the text from `from` to `to` the kind, quote and alignment of `own`.
+fn take_shape(
+    buffer: &gtk::TextBuffer,
+    own: &gtk::TextIter,
+    from: &gtk::TextIter,
+    to: &gtk::TextIter,
+) {
+    let of_line = |tag: &gtk::TextTag| {
+        tag.name()
+            .is_some_and(|name| quote_depth(&name).is_some() || align_of(&name).is_some())
+    };
+    let kept = own.tags();
+    for tag in tag_runs(from, to).into_iter().flat_map(|(_, tags)| tags) {
+        if of_line(&tag) && !kept.contains(&tag) {
+            buffer.remove_tag(&tag, from, to);
+        }
+    }
+    for tag in kept.iter().filter(|tag| of_line(tag)) {
+        buffer.apply_tag(tag, from, to);
+    }
+    buffer.apply_tag_by_name(block_tag(kind_of(own)), from, to);
 }
 
 /// Takes the marker's tag off text just put in from `from` to `to`, which

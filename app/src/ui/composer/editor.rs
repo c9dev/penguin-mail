@@ -9,7 +9,7 @@
 //! touches a tag.
 
 use std::cell::{Cell, RefCell};
-use std::rc::Rc;
+use std::rc::{Rc, Weak};
 
 use crate::ui::safe_popover::{PopoverResult, safe_popup_at};
 use adw::prelude::*;
@@ -26,6 +26,47 @@ use mailrs_client::richtext::{Align, Block, BlockKind, Font, RichBody, Style, Ty
 use mailrs_client::settings::ComposeFormat;
 use mailrs_client::stray_markdown;
 use mailrs_client::templates;
+
+/// The id in a picture's `cid:` source.
+fn cid_of(src: &str) -> Option<&str> {
+    src.strip_prefix("cid:")
+}
+
+/// The composer whose selection `drop` holds.
+fn dragged_from(drop: &gdk::Drop) -> Option<Rc<Editor>> {
+    let content = drop.drag()?.content();
+    let value = content.value(gtk::TextBuffer::static_type()).ok()?;
+    let buffer = value.get::<gtk::TextBuffer>().ok()?;
+    OPEN.with_borrow(|open| {
+        open.iter()
+            .filter_map(Weak::upgrade)
+            .find(|editor| editor.buffer == buffer)
+    })
+}
+
+/// The place in the text nearest to a point, in buffer coordinates. GTK
+/// names one only for a point on the text itself.
+fn place_at(view: &gtk::TextView, x: i32, y: i32) -> gtk::TextIter {
+    if let Some(at) = view.iter_at_location(x, y) {
+        return at;
+    }
+    let (mut at, _) = view.line_at_y(y);
+    let above = |at: &gtk::TextIter| {
+        let shown = view.iter_location(at);
+        shown.y() + shown.height() <= y
+    };
+    let mut next = at;
+    while above(&at) && view.forward_display_line(&mut next) && next.line() == at.line() {
+        at = next;
+    }
+    let mut end = at;
+    if !end.ends_line() {
+        view.forward_display_line_end(&mut end);
+    }
+    // The start is on the right of a line in a right-to-left script.
+    let away = |at: &gtk::TextIter| (view.cursor_locations(Some(at)).0.x() - x).abs();
+    if away(&end) < away(&at) { end } else { at }
+}
 
 /// The body read out once, in the two forms a draft keeps.
 pub struct Written {
@@ -65,15 +106,50 @@ struct KeptPicture {
     alt: String,
 }
 
+/// Rich text as copied or dragged, for what GTK's own copy leaves out:
+/// pictures, and in another window every style, since each composer has
+/// tags of its own.
 #[derive(Clone)]
-/// A copy that held pictures, to paste in place of GTK's copy of it.
 struct Copied {
+    /// The tags `runs` are from, which tell one composer from another.
+    tags: gtk::TextTagTable,
     /// The text, with an object replacement character for each picture.
     text: String,
     runs: Vec<(i32, Vec<gtk::TextTag>)>,
     /// The pictures, each with its place in `text` in characters.
     pictures: Vec<(i32, KeptPicture)>,
+    /// The files behind those pictures that came with the message.
+    files: Vec<OutgoingAttachment>,
+    /// What the clipboard held once GTK had filled it.
     content: Option<gdk::ContentProvider>,
+}
+
+thread_local! {
+    /// The last rich text copied in any composer.
+    static COPIED: RefCell<Option<Copied>> = const { RefCell::new(None) };
+    /// The open composers, to find the one a drag comes from.
+    static OPEN: RefCell<Vec<Weak<Editor>>> = const { RefCell::new(Vec::new()) };
+    static WATCHED: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Lets go of the last copy once the clipboard holds something else, as it
+/// would only take memory. The watch outlives every composer: a copy can
+/// be pasted after the window it came from has closed.
+fn watch(clipboard: &gdk::Clipboard) {
+    if WATCHED.replace(true) {
+        return;
+    }
+    clipboard.connect_changed(|clipboard| {
+        // The content is unset while GTK fills the clipboard.
+        let stale = COPIED.with_borrow(|copied| {
+            copied.as_ref().is_some_and(|copied| {
+                copied.content.is_some() && clipboard.content() != copied.content
+            })
+        });
+        if stale {
+            COPIED.take();
+        }
+    });
 }
 
 pub struct Editor {
@@ -98,9 +174,11 @@ pub struct Editor {
     /// Pictures going into the body while [`Editor::place`] makes its step
     /// of Undo, each with the offset of the character that stands for it.
     placing: RefCell<Vec<(i32, KeptPicture)>>,
-    /// The last copy that held a picture, with what it put on the
-    /// clipboard. GTK's own copy of the text leaves pictures out.
-    copied: RefCell<Option<Copied>>,
+    /// The message's files, which the composer keeps: a picture pasted from
+    /// another window brings its own.
+    pub files: Rc<RefCell<Vec<OutgoingAttachment>>>,
+    /// Told when a picture from another window has brought a file.
+    on_files: RefCell<Option<Box<dyn Fn()>>>,
     /// Pictures to show again once the insertion under way is over, each
     /// with the offset of the bare character standing in for it.
     swaps: RefCell<Vec<(i32, KeptPicture)>>,
@@ -132,8 +210,6 @@ pub struct Editor {
     /// From where to where the edit under way put text in, as offsets, for
     /// [`richbuffer::join_line`] once a paste has brought its tags.
     arrived: Cell<Option<(i32, i32)>>,
-    /// The watch on the clipboard, which outlives this composer.
-    watch: RefCell<Option<glib::SignalHandlerId>>,
     /// True inside a user action. GTK may delete a selection there piece
     /// by piece, around text it may not touch, and a change of ours between
     /// two pieces moves the end it works towards: it never got there.
@@ -146,14 +222,6 @@ pub struct Editor {
     /// Times the styled body was read out of the buffer.
     #[cfg(test)]
     reads: Cell<usize>,
-}
-
-impl Drop for Editor {
-    fn drop(&mut self) {
-        if let Some(watch) = self.watch.take() {
-            self.view.clipboard().disconnect(watch);
-        }
-    }
 }
 
 impl Editor {
@@ -172,7 +240,8 @@ impl Editor {
             busy: Cell::new(false),
             removals: RefCell::new(Removals::default()),
             placing: RefCell::default(),
-            copied: RefCell::default(),
+            files: Rc::default(),
+            on_files: RefCell::new(None),
             swaps: RefCell::new(Vec::new()),
             describing: RefCell::new(None),
             on_described: RefCell::new(None),
@@ -182,7 +251,6 @@ impl Editor {
             history_was: Cell::new(None),
             touched: Cell::new(None),
             arrived: Cell::default(),
-            watch: RefCell::default(),
             renumber: Cell::new(None),
             acting: Cell::new(false),
             loosened: Cell::new(false),
@@ -192,6 +260,10 @@ impl Editor {
             reads: Cell::new(0),
         });
         editor.wire();
+        OPEN.with_borrow_mut(|open| {
+            open.retain(|editor| editor.strong_count() > 0);
+            open.push(Rc::downgrade(&editor));
+        });
         editor
     }
 
@@ -204,38 +276,30 @@ impl Editor {
             let weak = Rc::downgrade(self);
             self.view.connect_local(signal, false, move |_| {
                 if let Some(editor) = weak.upgrade() {
-                    editor.copy_pictures();
+                    editor.copy();
                 }
                 None
             });
             let weak = Rc::downgrade(self);
             self.view.connect_local(signal, true, move |_| {
-                if let Some(editor) = weak.upgrade()
-                    && let Some(copied) = editor.copied.borrow_mut().as_mut()
-                {
-                    copied.content = editor.view.clipboard().content();
+                if let Some(editor) = weak.upgrade() {
+                    let content = editor.view.clipboard().content();
+                    COPIED.with_borrow_mut(|copied| {
+                        if let Some(copied) = copied {
+                            copied.content = content;
+                        }
+                    });
                 }
                 None
             });
         }
-        // Once the clipboard holds something else, the kept pictures are
-        // only taking memory. The content is unset while GTK fills it.
-        let weak = Rc::downgrade(self);
-        let watch = self.view.clipboard().connect_changed(move |clipboard| {
-            let Some(editor) = weak.upgrade() else { return };
-            let stale = editor.copied.borrow().as_ref().is_some_and(|copied| {
-                copied.content.is_some() && clipboard.content() != copied.content
-            });
-            if stale {
-                editor.copied.replace(None);
-            }
-        });
-        self.watch.replace(Some(watch));
+        watch(&self.view.clipboard());
+        self.accept_drags();
         // Connected before the composer's own, which leaves a paste that
         // stopped here alone.
         let weak = Rc::downgrade(self);
         self.view.connect_paste_clipboard(move |view| {
-            if weak.upgrade().is_some_and(|editor| editor.paste_pictures()) {
+            if weak.upgrade().is_some_and(|editor| editor.paste()) {
                 view.stop_signal_emission_by_name("paste-clipboard");
             }
         });
@@ -640,38 +704,205 @@ impl Editor {
         self.busy.set(false);
     }
 
-    fn copy_pictures(&self) {
-        let Some((start, end)) = self.buffer.selection_bounds() else {
-            return;
-        };
-        self.copied.replace(None);
+    /// The selected rich text, or `None` with nothing selected or in
+    /// Markdown.
+    fn selected(&self) -> Option<Copied> {
+        let (start, end) = self.buffer.selection_bounds()?;
+        if self.format.get() != ComposeFormat::Rich {
+            return None;
+        }
         let text = self.buffer.slice(&start, &end, true).to_string();
         let pictures = self.pictures_in(start.offset(), &text);
-        if self.format.get() == ComposeFormat::Rich && !pictures.is_empty() {
-            self.copied.replace(Some(Copied {
-                text,
-                runs: richbuffer::tag_runs(&start, &end),
-                pictures,
-                content: None,
-            }));
+        let shown = |file: &&OutgoingAttachment| {
+            let cid = file.content_id.as_deref();
+            cid.is_some_and(|cid| pictures.iter().any(|(_, p)| cid_of(&p.src) == Some(cid)))
+        };
+        Some(Copied {
+            tags: self.buffer.tag_table(),
+            files: self.files.borrow().iter().filter(shown).cloned().collect(),
+            runs: richbuffer::tag_runs(&start, &end),
+            text,
+            pictures,
+            content: None,
+        })
+    }
+
+    fn copy(&self) {
+        if self.buffer.has_selection() {
+            COPIED.set(self.selected());
         }
     }
 
-    /// Pastes the last copy with its pictures, while the clipboard still
-    /// holds it. False when the view's own paste should run.
-    fn paste_pictures(&self) -> bool {
-        let Some(copied) = self.copied.borrow().clone() else {
+    /// Pastes the last copy with its pictures and styles, while the
+    /// clipboard still holds it. False when the view's own paste should run.
+    fn paste(&self) -> bool {
+        let Some(copied) = COPIED.with_borrow(Option::clone) else {
             return false;
         };
-        if self.format.get() != ComposeFormat::Rich
-            || !self.view.is_editable()
+        // GTK's own paste keeps styles between buffers that share their
+        // tags, but no pictures.
+        let whole = copied.pictures.is_empty() && copied.tags == self.buffer.tag_table();
+        if whole
+            || !self.takes_rich()
             || copied.content.is_none()
             || self.view.clipboard().content() != copied.content
         {
             return false;
         }
-        self.place(&copied.text, &copied.runs, copied.pictures, true);
+        self.bring_in(copied, true, None);
+        true
+    }
+
+    fn takes_rich(&self) -> bool {
+        self.format.get() == ComposeFormat::Rich && self.view.is_editable()
+    }
+
+    /// Puts `copied` in as [`Editor::place`] does, with this composer's own
+    /// tags, and the files of its pictures when it is from another one.
+    fn bring_in(&self, copied: Copied, replaces_selection: bool, to: Option<&gtk::TextMark>) {
+        let Copied {
+            tags,
+            text,
+            mut runs,
+            mut pictures,
+            files,
+            ..
+        } = copied;
+        let from_elsewhere = tags != self.buffer.tag_table();
+        if from_elsewhere {
+            for tag in runs.iter_mut().flat_map(|(_, tags)| tags) {
+                *tag = richbuffer::same_tag(&self.buffer, tag);
+            }
+            self.take_files(files, &mut pictures);
+        }
+        self.place(&text, &runs, pictures, replaces_selection, to);
         self.view.scroll_mark_onscreen(&self.buffer.get_insert());
+        if from_elsewhere && let Some(told) = &*self.on_files.borrow() {
+            told();
+        }
+    }
+
+    /// Adds `files` to the message, but for the pictures it has already.
+    /// One whose id names another file here, as "image001.png" can in two
+    /// replies, gets an id of its own.
+    fn take_files(&self, files: Vec<OutgoingAttachment>, pictures: &mut [(i32, KeptPicture)]) {
+        let mut own = self.files.borrow_mut();
+        let mut ids = Vec::new();
+        for mut file in files {
+            let Some(old) = file.content_id.take() else {
+                continue;
+            };
+            let same = own.iter().filter(|f| f.data == file.data);
+            let new = match same.filter_map(|f| f.content_id.clone()).next() {
+                Some(here) => here,
+                None => {
+                    let taken = own.iter().any(|f| f.content_id.as_ref() == Some(&old));
+                    let new = match taken {
+                        true => pictures::new_cid(),
+                        false => old.clone(),
+                    };
+                    file.content_id = Some(new.clone());
+                    own.push(file);
+                    new
+                }
+            };
+            ids.push((old, new));
+        }
+        for (_, picture) in pictures {
+            let cid = cid_of(&picture.src);
+            let new = ids.iter().find(|(old, _)| cid == Some(old));
+            if let Some((_, new)) = new {
+                picture.src = format!("cid:{new}");
+            }
+        }
+    }
+
+    /// Runs `told` when a picture from another window has brought a file.
+    pub fn connect_files(&self, told: impl Fn() + 'static) {
+        self.on_files.replace(Some(Box::new(told)));
+    }
+
+    /// Takes a drag of rich text from a composer, which GTK would drop as
+    /// plain text, and leaves every other one to the view.
+    fn accept_drags(self: &Rc<Self>) {
+        let target = gtk::DropTarget::new(
+            gtk::TextBuffer::static_type(),
+            gdk::DragAction::COPY | gdk::DragAction::MOVE,
+        );
+        target.set_propagation_phase(gtk::PropagationPhase::Capture);
+        let weak = Rc::downgrade(self);
+        target.connect_accept(move |_, drop| {
+            let Some(editor) = weak.upgrade() else {
+                return false;
+            };
+            let rich = |from: Rc<Editor>| from.format.get() == ComposeFormat::Rich;
+            editor.takes_rich() && dragged_from(drop).is_some_and(rich)
+        });
+        let weak = Rc::downgrade(self);
+        target.connect_motion(move |target, _, _| {
+            let moves = target
+                .current_drop()
+                .zip(weak.upgrade())
+                .is_some_and(|(drop, editor)| {
+                    editor.moves(&drop) || !drop.actions().contains(gdk::DragAction::COPY)
+                });
+            match moves {
+                true => gdk::DragAction::MOVE,
+                false => gdk::DragAction::COPY,
+            }
+        });
+        let weak = Rc::downgrade(self);
+        target.connect_drop(move |target, _, x, y| {
+            let (Some(editor), Some(drop)) = (weak.upgrade(), target.current_drop()) else {
+                return false;
+            };
+            let Some(from) = dragged_from(&drop) else {
+                return false;
+            };
+            let (x, y) = editor.view.window_to_buffer_coords(
+                gtk::TextWindowType::Widget,
+                x as i32,
+                y as i32,
+            );
+            let at = place_at(&editor.view, x, y);
+            // The view shows where the drop would go by this mark, and hides
+            // it only after a drop of its own.
+            if let Some(mark) = editor.buffer.mark("gtk_drag_target") {
+                mark.set_visible(false);
+            }
+            editor.drop_in(&from, &at, editor.moves(&drop))
+        });
+        self.view.add_controller(target);
+    }
+
+    /// Text dragged inside one composer moves, unless Ctrl is held. From
+    /// one message to another it is copied, and with Shift held GTK then
+    /// takes it out of the first.
+    fn moves(&self, drop: &gdk::Drop) -> bool {
+        drop.actions().contains(gdk::DragAction::MOVE)
+            && dragged_from(drop).is_some_and(|from| from.buffer == self.buffer)
+    }
+
+    /// Puts what is selected in `from` at `at`, and takes it away from
+    /// where it was when it `moves`. GTK deletes the selection after a
+    /// move, and finds none left.
+    fn drop_in(&self, from: &Editor, at: &gtk::TextIter, moves: bool) -> bool {
+        let Some(dragged) = from.selected() else {
+            return false;
+        };
+        let onto_itself = from.buffer == self.buffer
+            && self
+                .buffer
+                .selection_bounds()
+                .is_some_and(|(start, end)| start <= *at && *at <= end);
+        if onto_itself {
+            return false;
+        }
+        let at = (*at).max(richbuffer::text_start(&self.buffer, at.line()));
+        let mark = self.buffer.create_mark(None, &at, true);
+        self.bring_in(dragged, moves, Some(&mark));
+        self.buffer.delete_mark(&mark);
+        self.view.grab_focus();
         true
     }
 
@@ -1736,11 +1967,14 @@ impl Editor {
             src: format!("cid:{cid}"),
             alt: alt.to_string(),
         };
-        self.place(&pictures::HELD.to_string(), &[], vec![(0, picture)], false);
+        let held = pictures::HELD.to_string();
+        self.place(&held, &[], vec![(0, picture)], false, None);
     }
 
     /// Puts `text` in at the cursor, tagged as `runs`, as one step of Undo,
-    /// with each of `pictures` at its place in it.
+    /// with each of `pictures` at its place in it. The selection goes first
+    /// when the text `replaces_selection`, and then the cursor goes `to` a
+    /// mark when there is one.
     ///
     /// GTK's undo history records no anchor going into the buffer, so an
     /// anchor put in plainly would outlast every Undo. Each picture goes in
@@ -1755,6 +1989,7 @@ impl Editor {
         runs: &[(i32, Vec<gtk::TextTag>)],
         pictures: Vec<(i32, KeptPicture)>,
         replaces_selection: bool,
+        to: Option<&gtk::TextMark>,
     ) {
         let buffer = &self.buffer;
         self.busy.set(true);
@@ -1766,6 +2001,9 @@ impl Editor {
         buffer.begin_user_action();
         if replaces_selection {
             buffer.delete_selection(true, true);
+        }
+        if let Some(to) = to {
+            buffer.place_cursor(&buffer.iter_at_mark(to));
         }
         let mut at = buffer.iter_at_mark(&buffer.get_insert());
         let offset = at.offset();
@@ -2726,10 +2964,198 @@ pub(super) mod checks {
         // The pictures go once the clipboard holds something else.
         select(&editor, 0, editor.buffer.end_iter().offset());
         view.emit_copy_clipboard();
-        assert!(editor.copied.borrow().is_some());
+        assert!(COPIED.with_borrow(Option::is_some));
         view.clipboard().set_text("other");
         crate::ui::composer::fixes::spin(std::time::Duration::from_millis(100));
-        assert!(editor.copied.borrow().is_none());
+        assert!(COPIED.with_borrow(Option::is_none));
+    }
+
+    fn styles_and_pictures_reach_another_composer() {
+        let file = |cid: &str, data: Vec<u8>| OutgoingAttachment {
+            filename: "cat.png".into(),
+            mime_type: "image/png".into(),
+            data: data.into(),
+            content_id: Some(cid.into()),
+        };
+        let settle = || crate::ui::composer::fixes::spin(std::time::Duration::from_millis(100));
+        let (view, from) =
+            opened("# Big\n\n- **a** [b](https://example.com)\n- c\n\n1. one\n2. two");
+        cursor_at(&from, line_end_offset(&from, 1));
+        from.insert_image("p@x", "a cat", &png());
+        from.files.borrow_mut().push(file("p@x", png()));
+        from.files.borrow_mut().push(file("other@x", vec![1]));
+        let written = from.rich();
+        select(&from, 0, from.buffer.end_iter().offset());
+        view.emit_copy_clipboard();
+        // Into an empty message, after the first one's window has closed.
+        drop((view, from));
+        let (view, to) = opened("");
+        let told = Rc::new(Cell::new(0));
+        let count = Rc::clone(&told);
+        to.connect_files(move || count.set(count.get() + 1));
+        view.emit_paste_clipboard();
+        settle();
+        assert_eq!(to.rich(), written);
+        assert_eq!(*to.files.borrow(), [file("p@x", png())]);
+        assert_eq!(told.get(), 1);
+        to.buffer.undo();
+        assert_eq!(to.source(), "");
+        to.buffer.redo();
+        assert_eq!(to.rich(), written);
+        // The same file is not added twice.
+        view.emit_paste_clipboard();
+        settle();
+        assert_eq!(to.files.borrow().len(), 1);
+        // Another file under the same id keeps it, and the picture that
+        // comes in goes by a new one.
+        let (view, to) = opened("");
+        to.files.borrow_mut().push(file("p@x", vec![2]));
+        view.emit_paste_clipboard();
+        settle();
+        let files = to.files.borrow().clone();
+        assert_eq!(files.len(), 2);
+        assert_eq!(files[0], file("p@x", vec![2]));
+        assert_ne!(files[1].content_id, files[0].content_id);
+        let shown = to.rich().blocks.into_iter().flat_map(|b| b.spans);
+        let sources: Vec<_> = shown.filter_map(|s| s.image).collect();
+        assert_eq!(
+            sources,
+            [format!("cid:{}", files[1].content_id.clone().unwrap())]
+        );
+        view.emit_paste_clipboard();
+        settle();
+        assert_eq!(to.files.borrow().len(), 2);
+    }
+
+    fn every_style_reaches_another_composer() {
+        let mut body = RichBody::from_markdown("one\n\ntwo\n\n| a |\n|---|\n| 1 |");
+        body.blocks[0].spans[0].style = Style {
+            color: Some([0x1a, 0x5f, 0xb4]),
+            highlight: Some([0xf9, 0xf0, 0x6b]),
+            font: Some(Font::ALL[1]),
+            size: Some(18),
+            ..Style::default()
+        };
+        body.blocks[2].quote = 7;
+        body.blocks[2].spans[0].link = Some("https://example.com".into());
+        let (_from_view, from) = opened("");
+        from.fill("", Some(&body), &[]);
+        let written = from.rich();
+        let (_to_view, to) = opened("");
+        select(&from, 0, from.buffer.end_iter().offset());
+        assert!(to.drop_in(&from, &to.buffer.start_iter(), false));
+        assert_eq!(to.rich(), written);
+        // They look the same too: a link in a deep quote stays blue.
+        let looks = |editor: &Editor| {
+            let mut looks = Vec::new();
+            editor.buffer.tag_table().foreach(|tag| {
+                let name = tag.name().unwrap_or_default().to_string();
+                let color = tag.foreground_rgba().map(|c| c.to_string());
+                let back = tag.background_rgba().map(|c| c.to_string());
+                looks.push((name, color, back, tag.left_margin(), tag.style()));
+            });
+            looks.sort_by(|a, b| a.0.cmp(&b.0));
+            looks
+        };
+        assert_eq!(looks(&to), looks(&from));
+        let rank = |name: &str| to.buffer.tag_table().lookup(name).unwrap().priority();
+        let link = richbuffer::link_tag(&to.buffer, "https://example.com");
+        assert!(link.priority() > rank("quote7"));
+        // Inside one message too, GTK's own drop would leave plain text.
+        let (_view, editor) = opened("**bold** x");
+        select(&editor, 0, 4);
+        assert!(editor.drop_in(&editor, &editor.buffer.end_iter(), true));
+        assert_eq!(editor.markdown().trim(), "x**bold**");
+    }
+
+    fn dropped_words_leave_the_line_its_quote_and_alignment() {
+        let mut body = RichBody::from_markdown("mine\n\n> theirs");
+        let theirs = body.blocks.len() - 1;
+        body.blocks[theirs].align = Align::Center;
+        let opened_with = || {
+            let (view, editor) = opened("");
+            editor.fill("", Some(&body), &[]);
+            (view, editor)
+        };
+        let line = |editor: &Editor, words: &str| {
+            let rich = editor.rich();
+            let block = rich.blocks.iter().find(|b| b.text() == words);
+            block.map(|b| (b.quote, b.align))
+        };
+        // A quoted word ahead of the writer's own line.
+        let (_view, editor) = opened_with();
+        let end = editor.buffer.end_iter().offset();
+        select(&editor, end - 3, end);
+        assert!(editor.drop_in(&editor, &editor.buffer.start_iter(), true));
+        assert_eq!(line(&editor, "irsmine"), Some((0, Align::Left)));
+        // The writer's word ahead of a quoted line.
+        let (_view, editor) = opened_with();
+        select(&editor, 0, 2);
+        let last = editor.buffer.line_count() - 1;
+        let to = editor.buffer.iter_at_line(last).unwrap();
+        assert!(editor.drop_in(&editor, &to, true));
+        assert_eq!(line(&editor, "mitheirs"), Some((1, Align::Center)));
+    }
+
+    fn a_drop_beside_the_text_goes_to_the_nearest_place() {
+        let (view, editor) = opened("");
+        let long = "word ".repeat(40);
+        let hebrew = "\u{5d0}\u{5d1}\u{5d2}";
+        editor.buffer.set_text(&format!("ab\n\n{long}\n{hebrew}"));
+        view.set_wrap_mode(gtk::WrapMode::WordChar);
+        let window = gtk::Window::builder()
+            .default_width(400)
+            .default_height(400)
+            .child(&view)
+            .build();
+        window.present();
+        crate::ui::composer::fixes::spin(std::time::Duration::from_millis(300));
+        let line = |at: i32| editor.buffer.iter_at_line(at).unwrap();
+        let middle = |at: &gtk::TextIter| {
+            let shown = view.iter_location(at);
+            shown.y() + shown.height() / 2
+        };
+        let place = |x: i32, y: i32| place_at(&view, x, y).offset();
+        assert_eq!(place(390, middle(&line(0))), 2);
+        assert_eq!(place(390, middle(&line(1))), 3);
+        // The end of the first row of a wrapped line, not of the line.
+        let mut row = line(2);
+        assert!(view.forward_display_line(&mut row));
+        let end = place(399, middle(&line(2)));
+        assert!((row.offset() - 1..=row.offset()).contains(&end), "{end}");
+        // A line of Hebrew starts on the right.
+        let (start, end) = (line(3).offset(), editor.buffer.end_iter().offset());
+        assert_eq!(place(399, middle(&line(3))), start);
+        assert_eq!(place(1, middle(&line(3))), end);
+        window.destroy();
+    }
+
+    fn a_dragged_picture_is_not_lost() {
+        let (_from_view, from) = opened("- see\n- end");
+        cursor_at(&from, line_end_offset(&from, 0));
+        from.insert_image("p@x", "a cat", &png());
+        let before = from.rich();
+        let pictured = |e: &Editor, line: usize| {
+            let spans = &e.rich().blocks[line].spans;
+            spans.iter().filter(|s| s.image.is_some()).count()
+        };
+        let end = line_end_offset(&from, 0);
+        select(&from, end - 1, end);
+        // Into another message it is copied.
+        let (_to_view, to) = opened("- x");
+        assert!(to.drop_in(&from, &to.buffer.start_iter(), false));
+        assert_eq!(pictured(&to, 0), 1);
+        assert_eq!(lines(&to)[0].0, BlockKind::Bullet);
+        assert_eq!(from.rich(), before);
+        // In its own message it moves, as one step of Undo.
+        select(&from, end - 1, end);
+        assert!(!from.drop_in(&from, &from.buffer.iter_at_offset(end), true));
+        let last = from.buffer.end_iter();
+        assert!(from.drop_in(&from, &last, true));
+        assert_eq!((pictured(&from, 0), pictured(&from, 1)), (0, 1));
+        assert!(!from.buffer.has_selection());
+        from.buffer.undo();
+        assert_eq!(from.rich(), before);
     }
 
     fn undo_after_joining_lines_gives_the_second_its_kind_back() {
@@ -2889,6 +3315,26 @@ pub(super) mod checks {
             (
                 "copied pictures keep their places",
                 copied_pictures_keep_their_places,
+            ),
+            (
+                "styles and pictures reach another composer",
+                styles_and_pictures_reach_another_composer,
+            ),
+            (
+                "every style reaches another composer",
+                every_style_reaches_another_composer,
+            ),
+            (
+                "dropped words leave the line its quote and alignment",
+                dropped_words_leave_the_line_its_quote_and_alignment,
+            ),
+            (
+                "a drop beside the text goes to the nearest place",
+                a_drop_beside_the_text_goes_to_the_nearest_place,
+            ),
+            (
+                "a dragged picture is not lost",
+                a_dragged_picture_is_not_lost,
             ),
             (
                 "undo after joining lines gives the second its kind back",
