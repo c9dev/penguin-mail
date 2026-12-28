@@ -10119,37 +10119,37 @@ msgstr "Another copy of Penguin Mail, or penguin-mail-cli sync, is syncing your 
 msgid "Penguin Mail could not update its mail store, and kept the old one."
 msgstr "Penguin Mail could not update its mail store, and kept the old one."
 
-#: client/src/core.rs:1188 client/src/core.rs:1258 client/src/core.rs:1331
-#: client/src/core.rs:1487 client/src/core.rs:1510 client/src/core.rs:1560
-#: client/src/core.rs:1612 client/src/core.rs:1708 client/src/core.rs:2020
+#: client/src/core.rs:1190 client/src/core.rs:1260 client/src/core.rs:1333
+#: client/src/core.rs:1489 client/src/core.rs:1512 client/src/core.rs:1562
+#: client/src/core.rs:1614 client/src/core.rs:1710 client/src/core.rs:2022
 msgid "Demo mode cannot add real accounts."
 msgstr "Demo mode cannot add real accounts."
 
-#: client/src/core.rs:1914 client/src/core.rs:1965
+#: client/src/core.rs:1916 client/src/core.rs:1967
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr "This account keeps no password a calendar or contacts server takes."
 
-#: client/src/core.rs:2086
+#: client/src/core.rs:2088
 msgid "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr "Remove this account's shared mailboxes before removing its sign-in account."
 
-#: client/src/core.rs:2144
+#: client/src/core.rs:2146
 msgid "Removed {account}"
 msgstr "Removed {account}"
 
-#: client/src/core.rs:2146
+#: client/src/core.rs:2148
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
 msgstr "Removed {account}, but could not delete its saved sign-in: {reason}"
 
-#: client/src/core.rs:2309 client/src/core.rs:2406
+#: client/src/core.rs:2311 client/src/core.rs:2408
 msgid "The demo cannot switch accounts."
 msgstr "The demo cannot switch accounts."
 
-#: client/src/core.rs:2363
+#: client/src/core.rs:2365
 msgid "The demo cannot connect a calendar."
 msgstr "The demo cannot connect a calendar."
 
-#: client/src/core.rs:2426
+#: client/src/core.rs:2428
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Gave up waiting for the browser after five minutes."
 

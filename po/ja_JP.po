@@ -10934,44 +10934,44 @@ msgstr ""
 msgid "Penguin Mail could not update its mail store, and kept the old one."
 msgstr "メールストアを更新できなかったため、以前のストアを残しました。"
 
-#: client/src/core.rs:1188 client/src/core.rs:1258 client/src/core.rs:1331
-#: client/src/core.rs:1487 client/src/core.rs:1510 client/src/core.rs:1560
-#: client/src/core.rs:1612 client/src/core.rs:1708 client/src/core.rs:2020
+#: client/src/core.rs:1190 client/src/core.rs:1260 client/src/core.rs:1333
+#: client/src/core.rs:1489 client/src/core.rs:1512 client/src/core.rs:1562
+#: client/src/core.rs:1614 client/src/core.rs:1710 client/src/core.rs:2022
 msgid "Demo mode cannot add real accounts."
 msgstr "デモモードでは実際のアカウントを追加できません。"
 
-#: client/src/core.rs:1914 client/src/core.rs:1965
+#: client/src/core.rs:1916 client/src/core.rs:1967
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "このアカウントには、カレンダーや連絡先のサーバーで使えるパスワードが保存され"
 "ていません。"
 
-#: client/src/core.rs:2086
+#: client/src/core.rs:2088
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "サインインに使うアカウントを削除する前に、そのアカウントの共有メールボックス"
 "を削除してください。"
 
-#: client/src/core.rs:2144
+#: client/src/core.rs:2146
 msgid "Removed {account}"
 msgstr "{account}を削除しました"
 
-#: client/src/core.rs:2146
+#: client/src/core.rs:2148
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
 msgstr ""
 "{account}を削除しましたが、保存したログイン情報を削除できませんでした: "
 "{reason}"
 
-#: client/src/core.rs:2309 client/src/core.rs:2406
+#: client/src/core.rs:2311 client/src/core.rs:2408
 msgid "The demo cannot switch accounts."
 msgstr "デモではアカウントを切り替えられません。"
 
-#: client/src/core.rs:2363
+#: client/src/core.rs:2365
 msgid "The demo cannot connect a calendar."
 msgstr "デモではカレンダーを接続できません。"
 
-#: client/src/core.rs:2426
+#: client/src/core.rs:2428
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "5 分経過したため、ブラウザーでの操作を待つのをやめました。"
 

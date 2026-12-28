@@ -1095,6 +1095,8 @@ impl Core {
             .await?;
         mailrs_sync::certificate::accepted(account_id, issue);
         self.poke(account_id);
+        // The calendar's next read is due now, not in a minute or more.
+        self.calendar_copy.permission_changed(account_id);
         // An account whose mail kept working changes no state, so the
         // windows hear here that the notice is over.
         if let Some(sync) = self.account(account_id) {
