@@ -274,6 +274,7 @@ pub(super) static MAIN_ACTIONS: &[(&str, WindowRun)] = &[
     // The menu's Refresh under the calendar section; disabled outside
     // it, alongside "show-declined-events" (`install_spaces`).
     ("refresh-calendar", |win| win.calendar.refresh_now()),
+    ("print-week", |win| win.calendar.print_week()),
     ("add-account", |win| win.add_account()),
     ("shortcuts", |win| win.show_shortcuts()),
     ("mute", |win| win.toggle_mute()),
@@ -518,6 +519,11 @@ impl MainWindow {
                     Some(Route::Calendar) => win.calendar.focus_search(),
                     Some(Route::Contacts) => win.contacts_page_key(name),
                     Some(Route::Tasks) => win.tasks.focus_search(),
+                    // The table is the Mac preview's too, which prints no
+                    // week, so it skips the key there.
+                    Some(Route::Skip) if *name == "print" && win.space() == Space::Calendar => {
+                        win.calendar.print_week();
+                    }
                     Some(Route::Skip) => {}
                 }
             });

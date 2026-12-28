@@ -80,7 +80,7 @@ pub fn table(scene: &Scene) -> Vec<Gate> {
         });
         gates.push(("tag", tags));
         gates.push(("dismiss-follow-up", scene.mailbox == Mailbox::FollowUp));
-        for name in ["show-declined-events", "refresh-calendar"] {
+        for name in ["show-declined-events", "refresh-calendar", "print-week"] {
             gates.push((name, scene.space == Space::Calendar));
         }
         gates.extend(crate::offered::account_actions(&scene.all));
@@ -287,6 +287,7 @@ mod tests {
             let main = table(&scene(space, &inbox, Offers::EVERYTHING, false));
             assert_eq!(on(&main, "refresh-calendar"), shown);
             assert_eq!(on(&main, "show-declined-events"), shown);
+            assert_eq!(on(&main, "print-week"), shown);
         }
     }
 

@@ -282,7 +282,7 @@ msgstr "Έλεγχος για ενημερώσεις"
 msgid "Icon sets and their licenses"
 msgstr "Σύνολα εικονιδίων και οι άδειές τους"
 
-#: app/src/ui/about.rs:287 app/src/ui/window.rs:3926
+#: app/src/ui/about.rs:287 app/src/ui/window.rs:3933
 msgid "About Penguin Mail"
 msgstr "Σχετικά με το Penguin Mail"
 
@@ -684,7 +684,7 @@ msgstr "Αδύνατη η σύνδεση"
 msgid "Sign In Again"
 msgstr "Νέα σύνδεση"
 
-#: app/src/ui/add_account.rs:4297 app/src/ui/window/shortcuts.rs:410
+#: app/src/ui/add_account.rs:4297 app/src/ui/window/shortcuts.rs:411
 msgid "Link copied"
 msgstr "Ο σύνδεσμος αντιγράφηκε"
 
@@ -722,13 +722,13 @@ msgstr ""
 msgid "Choose a Model"
 msgstr "Επιλογή μοντέλου"
 
-#: app/src/ui/assistant.rs:117 app/src/ui/window.rs:4047
-#: app/src/ui/window.rs:4048
+#: app/src/ui/assistant.rs:117 app/src/ui/window.rs:4054
+#: app/src/ui/window.rs:4055
 msgid "Detach"
 msgstr "Αποκόλληση"
 
 #: app/src/ui/assistant.rs:118 app/src/ui/key_import.rs:184
-#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5129
+#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5136
 #: app/src/ui/window/cards.rs:375
 msgid "Close"
 msgstr "Κλείσιμο"
@@ -1801,64 +1801,64 @@ msgstr "Προσθήκη αργιών: {region}"
 msgid "Could not add the holidays: {reason}"
 msgstr "Αδυναμία προσθήκης των αργιών: {reason}"
 
-#: app/src/ui/calendar/mod.rs:335
+#: app/src/ui/calendar/mod.rs:336
 msgid "Today"
 msgstr "Σήμερα"
 
-#: app/src/ui/calendar/mod.rs:362 app/src/ui/calendar/mod.rs:382
+#: app/src/ui/calendar/mod.rs:363 app/src/ui/calendar/mod.rs:383
 msgid "View"
 msgstr "Προβολή"
 
-#: app/src/ui/calendar/mod.rs:397 app/src/ui/calendar/mod.rs:405
+#: app/src/ui/calendar/mod.rs:398 app/src/ui/calendar/mod.rs:406
 msgid "New Event (N)"
 msgstr "Νέο συμβάν (N)"
 
-#: app/src/ui/calendar/mod.rs:402
+#: app/src/ui/calendar/mod.rs:403
 msgid "New Focus Time or Out of Office"
 msgstr "Νέος χρόνος συγκέντρωσης ή εκτός γραφείου"
 
-#: app/src/ui/calendar/mod.rs:411 app/src/ui/calendar/mod.rs:413
+#: app/src/ui/calendar/mod.rs:412 app/src/ui/calendar/mod.rs:414
 msgid "Search the Calendar (Ctrl+F)"
 msgstr "Αναζήτηση στο ημερολόγιο (Ctrl+F)"
 
-#: app/src/ui/calendar/mod.rs:416 app/src/ui/calendar/mod.rs:419
+#: app/src/ui/calendar/mod.rs:417 app/src/ui/calendar/mod.rs:420
 msgid "Show Calendars"
 msgstr "Εμφάνιση ημερολογίων"
 
-#: app/src/ui/calendar/mod.rs:425 app/src/ui/calendar/mod.rs:429
+#: app/src/ui/calendar/mod.rs:426 app/src/ui/calendar/mod.rs:430
 #: app/src/ui/conversation.rs:532 app/src/ui/conversation.rs:536
 msgid "Assistant (Ctrl+J)"
 msgstr "Βοηθός (Ctrl+J)"
 
-#: app/src/ui/calendar/mod.rs:462 app/src/ui/calendar/mod.rs:464
+#: app/src/ui/calendar/mod.rs:463 app/src/ui/calendar/mod.rs:465
 msgid "Search the Calendar"
 msgstr "Αναζήτηση στο ημερολόγιο"
 
-#: app/src/ui/calendar/mod.rs:531
+#: app/src/ui/calendar/mod.rs:532
 msgid "Loading older events"
 msgstr "Φόρτωση παλαιότερων συμβάντων"
 
-#: app/src/ui/calendar/mod.rs:1003
+#: app/src/ui/calendar/mod.rs:1004
 msgid "Go to date"
 msgstr "Μετάβαση σε ημερομηνία"
 
-#: app/src/ui/calendar/mod.rs:1595
+#: app/src/ui/calendar/mod.rs:1596
 msgid "All-day events"
 msgstr "Ολοήμερα συμβάντα"
 
-#: app/src/ui/calendar/mod.rs:1597
+#: app/src/ui/calendar/mod.rs:1598
 msgid "All-day"
 msgstr "Ολοήμερα"
 
-#: app/src/ui/calendar/mod.rs:1933 app/src/ui/calendar/mod.rs:3270
+#: app/src/ui/calendar/mod.rs:1934 app/src/ui/calendar/mod.rs:3271
 #: app/src/ui/preferences.rs:1607
 msgid "%a"
 msgstr "%a"
 
-#: app/src/ui/calendar/mod.rs:2407 app/src/ui/composer/mod.rs:1708
+#: app/src/ui/calendar/mod.rs:2408 app/src/ui/composer/mod.rs:1708
 #: app/src/ui/rules/run.rs:280 app/src/ui/theme_gallery.rs:465
 #: app/src/ui/undo_lane.rs:31 app/src/ui/undo_lane.rs:69
-#: app/src/ui/window.rs:4410 app/src/ui/window/cards.rs:132
+#: app/src/ui/window.rs:4417 app/src/ui/window/cards.rs:132
 #: app/src/ui/window/in_flight.rs:80 app/src/ui/window/scheduled.rs:99
 msgid "Undo"
 msgstr "Αναίρεση"
@@ -1928,6 +1928,14 @@ msgstr "Άνοιγμα της πρόσκλησης στην Αλληλογραφ
 #: app/src/ui/calendar/popover.rs:800
 msgid "Your answer"
 msgstr "Η απάντησή σας"
+
+#: app/src/ui/calendar/print.rs:43
+msgid "Could not print the week: {reason}"
+msgstr "Δεν ήταν δυνατή η εκτύπωση της εβδομάδας: {reason}"
+
+#: app/src/ui/calendar/print.rs:83
+msgid "Print"
+msgstr "Εκτύπωση"
 
 #: app/src/ui/calendar/quick.rs:147
 msgid "Add title"
@@ -2765,7 +2773,7 @@ msgstr "Δεν ήταν δυνατή η αποθήκευση της επαφής
 #: app/src/ui/contacts_prefs.rs:249 app/src/ui/contacts_prefs.rs:257
 #: app/src/ui/contacts_prefs.rs:262 app/src/ui/contacts_prefs.rs:271
 #: app/src/ui/preferences/google_route.rs:232 app/src/ui/sidebar.rs:488
-#: app/src/ui/sidebar.rs:1002 app/src/ui/window.rs:3907
+#: app/src/ui/sidebar.rs:1002 app/src/ui/window.rs:3914
 msgid "Contacts"
 msgstr "Επαφές"
 
@@ -2958,6 +2966,7 @@ msgstr "Προώθηση"
 
 #: app/src/ui/conversation.rs:170 app/src/ui/conversation.rs:465
 #: app/src/ui/conversation.rs:587 app/src/ui/toolbar/customize.rs:27
+#: app/src/ui/window.rs:3896
 msgid "Print…"
 msgstr "Εκτύπωση…"
 
@@ -2971,7 +2980,7 @@ msgid "Export…"
 msgstr "Εξαγωγή…"
 
 #: app/src/ui/conversation.rs:175 app/src/ui/conversation.rs:599
-#: app/src/ui/window.rs:3917
+#: app/src/ui/window.rs:3924
 msgid "Customize Toolbar…"
 msgstr "Προσαρμογή γραμμής εργαλείων…"
 
@@ -3515,7 +3524,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Να επιτραπεί το Hide My Email"
 
-#: app/src/ui/hide_my_email.rs:592 app/src/ui/window.rs:4143
+#: app/src/ui/hide_my_email.rs:592 app/src/ui/window.rs:4150
 msgid "Add an account first"
 msgstr "Προσθέστε πρώτα έναν λογαριασμό"
 
@@ -4676,7 +4685,7 @@ msgstr "Αυτός ο λογαριασμός"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:3924
+#: app/src/ui/window.rs:3931
 msgid "Preferences"
 msgstr "Προτιμήσεις"
 
@@ -5324,7 +5333,7 @@ msgstr "Αυτόματη απάντηση…"
 msgid "Rules…"
 msgstr "Κανόνες…"
 
-#: app/src/ui/sidebar.rs:3021 app/src/ui/window.rs:3910
+#: app/src/ui/sidebar.rs:3021 app/src/ui/window.rs:3917
 msgid "Hide My Email…"
 msgstr "Hide My Email…"
 
@@ -5342,7 +5351,7 @@ msgstr ""
 msgid "Show or hide this account's mailboxes"
 msgstr "Εμφάνιση ή απόκρυψη των γραμματοκιβωτίων αυτού του λογαριασμού"
 
-#: app/src/ui/sidebar.rs:3110 app/src/ui/window.rs:3906
+#: app/src/ui/sidebar.rs:3110 app/src/ui/window.rs:3913
 msgid "Check for Mail"
 msgstr "Έλεγχος για αλληλογραφία"
 
@@ -6279,80 +6288,80 @@ msgstr "Αφαίρεση παρ' όλα αυτά"
 msgid "Could not remove {account}: {reason}"
 msgstr "Δεν ήταν δυνατή η αφαίρεση του {account}: {reason}"
 
-#: app/src/ui/window.rs:3900 app/src/ui/window.rs:4000
+#: app/src/ui/window.rs:3907 app/src/ui/window.rs:4007
 msgid "Assistant"
 msgstr "Βοηθός"
 
-#: app/src/ui/window.rs:3908
+#: app/src/ui/window.rs:3915
 msgid "Add Account…"
 msgstr "Προσθήκη λογαριασμού…"
 
-#: app/src/ui/window.rs:3909
+#: app/src/ui/window.rs:3916
 msgid "New Smart Mailbox…"
 msgstr "Νέο έξυπνο γραμματοκιβώτιο…"
 
-#: app/src/ui/window.rs:3921
+#: app/src/ui/window.rs:3928
 msgid "Customize Mailboxes…"
 msgstr "Προσαρμογή γραμματοκιβωτίων…"
 
-#: app/src/ui/window.rs:3925 app/src/ui/window/shortcuts.rs:231
+#: app/src/ui/window.rs:3932 app/src/ui/window/shortcuts.rs:231
 msgid "Keyboard Shortcuts"
 msgstr "Συντομεύσεις πληκτρολογίου"
 
-#: app/src/ui/window.rs:3927
+#: app/src/ui/window.rs:3934
 msgid "Donate"
 msgstr "Δωρεά"
 
-#: app/src/ui/window.rs:3928
+#: app/src/ui/window.rs:3935
 msgid "Quit"
 msgstr "Έξοδος"
 
-#: app/src/ui/window.rs:3934 app/src/ui/window.rs:3936
+#: app/src/ui/window.rs:3941 app/src/ui/window.rs:3943
 msgid "Main Menu"
 msgstr "Κύριο μενού"
 
-#: app/src/ui/window.rs:4012 app/src/ui/window.rs:4013
+#: app/src/ui/window.rs:4019 app/src/ui/window.rs:4020
 msgid "Dock"
 msgstr "Προσάρτηση"
 
-#: app/src/ui/window.rs:4093
+#: app/src/ui/window.rs:4100
 msgid "Open a conversation first."
 msgstr "Ανοίξτε πρώτα μια συνομιλία."
 
-#: app/src/ui/window.rs:4144
+#: app/src/ui/window.rs:4151
 msgid "Add a mail account first"
 msgstr "Προσθέστε πρώτα έναν λογαριασμό αλληλογραφίας"
 
-#: app/src/ui/window.rs:4572
+#: app/src/ui/window.rs:4579
 msgid "The message did not load, so there is nothing to reply to yet"
 msgstr "Το μήνυμα δεν φορτώθηκε, οπότε δεν υπάρχει ακόμη κάτι να απαντήσετε"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4684
+#: app/src/ui/window.rs:4691
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Το ημερολόγιο και οι επαφές του {account} είναι συνδεδεμένα."
 
-#: app/src/ui/window.rs:4800
+#: app/src/ui/window.rs:4807
 msgid "Open a message from the person first"
 msgstr "Ανοίξτε πρώτα ένα μήνυμα από το άτομο"
 
-#: app/src/ui/window.rs:5011
+#: app/src/ui/window.rs:5018
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Το Penguin Mail θα εμφανίσει τη νέα γλώσσα μετά από επανεκκίνηση"
 
-#: app/src/ui/window.rs:5013 app/src/update/mod.rs:78
+#: app/src/ui/window.rs:5020 app/src/update/mod.rs:78
 msgid "Restart"
 msgstr "Επανεκκίνηση"
 
-#: app/src/ui/window.rs:5078
+#: app/src/ui/window.rs:5085
 msgid "Show Rules"
 msgstr "Εμφάνιση κανόνων"
 
-#: app/src/ui/window.rs:5104
+#: app/src/ui/window.rs:5111
 msgid "Messages That Will Not Download"
 msgstr "Μηνύματα που δεν γίνεται λήψη τους"
 
-#: app/src/ui/window.rs:5106
+#: app/src/ui/window.rs:5113
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -6588,7 +6597,7 @@ msgstr "το μήνυμα δεν υπάρχει πια"
 msgid "Could not open the reply: {reason}"
 msgstr "Δεν ήταν δυνατό το άνοιγμα της απάντησης: {reason}"
 
-#: app/src/ui/window/message_menu.rs:224 app/src/ui/window/shortcuts.rs:419
+#: app/src/ui/window/message_menu.rs:224 app/src/ui/window/shortcuts.rs:420
 msgid "Copied {address}"
 msgstr "Αντιγράφηκε η διεύθυνση {address}"
 
@@ -6684,7 +6693,7 @@ msgstr "Άνοιγμα σελίδας"
 msgid "Checking for mail"
 msgstr "Έλεγχος για νέα αλληλογραφία"
 
-#: app/src/ui/window/shortcuts.rs:413
+#: app/src/ui/window/shortcuts.rs:414
 msgid "Link copied without trackers"
 msgstr "Ο σύνδεσμος αντιγράφηκε χωρίς ιχνηλάτες"
 
@@ -9859,29 +9868,37 @@ msgstr ""
 "Επίσημες αργίες από το Google Calendar, που προστίθενται στον λογαριασμό "
 "{account}."
 
-#: client/src/calendar/next.rs:92
+#: client/src/calendar/next.rs:88
 msgid "{title} · {start}"
 msgstr "{title} · {start}"
 
-#: client/src/calendar/next.rs:97
+#: client/src/calendar/next.rs:93
 msgid "Now · until {end}"
 msgstr "Τώρα · έως {end}"
 
-#: client/src/calendar/next.rs:107
+#: client/src/calendar/next.rs:103
 msgid "Next · in {minutes} min"
 msgstr "Επόμενο · σε {minutes} λεπ."
 
-#: client/src/calendar/next.rs:111
+#: client/src/calendar/next.rs:107
 msgid "Next · in {hours} h"
 msgstr "Επόμενο · σε {hours} ώρ."
 
-#: client/src/calendar/next.rs:115
+#: client/src/calendar/next.rs:111
 msgid "Next · in {hours} h {minutes} min"
 msgstr "Επόμενο · σε {hours} ώρ. {minutes} λεπ."
 
-#: client/src/calendar/next.rs:127
+#: client/src/calendar/next.rs:123
 msgid "{when}: {what}"
 msgstr "{when}: {what}"
+
+#: client/src/calendar/print.rs:81
+msgid "{first} – {last}"
+msgstr "{first} – {last}"
+
+#: client/src/calendar/print.rs:235
+msgid "%-d %B"
+msgstr "%-d %B"
 
 #: client/src/calendar/quick.rs:57
 msgid "{name}, {account}"
@@ -9894,10 +9911,6 @@ msgstr "%A %-d"
 #: client/src/calendar/range.rs:123 client/src/calendar/range.rs:154
 msgid "%B"
 msgstr "%b"
-
-#: client/src/calendar/range.rs:127
-msgid "{first} – {last}"
-msgstr "{first} – {last}"
 
 #: client/src/calendar/range.rs:133 client/src/calendar/range.rs:139
 msgid "%b"
@@ -10081,158 +10094,158 @@ msgstr ""
 msgid "%A %-d %B"
 msgstr "%A, %-d %B"
 
-#: client/src/calendar_words.rs:77
+#: client/src/calendar_words.rs:85
 msgid "{date} · {start}–{end}"
 msgstr "{date} · {start}–{end}"
 
-#: client/src/calendar_words.rs:100 client/src/calendar_words.rs:182
-#: client/src/calendar_words.rs:508
+#: client/src/calendar_words.rs:108 client/src/calendar_words.rs:190
+#: client/src/calendar_words.rs:516
 msgid "{date} {time}"
 msgstr "{date} {time}"
 
-#: client/src/calendar_words.rs:125
+#: client/src/calendar_words.rs:133
 msgid "{date} · All day"
 msgstr "{date} · Ολοήμερο"
 
-#: client/src/calendar_words.rs:172
+#: client/src/calendar_words.rs:180
 msgid "{title}, {days}, all day, {calendar}"
 msgstr "{title}, {days}, ολοήμερο, {calendar}"
 
-#: client/src/calendar_words.rs:226
+#: client/src/calendar_words.rs:234
 msgid "{place} · {calendar}"
 msgstr "{place} · {calendar}"
 
-#: client/src/calendar_words.rs:268
+#: client/src/calendar_words.rs:276
 msgid "{yes} of {count} said yes"
 msgid_plural "{yes} of {count} said yes"
 msgstr[0] "{yes} από {count} αποδέχτηκαν"
 msgstr[1] "{yes} από {count} αποδέχτηκαν"
 
-#: client/src/calendar_words.rs:284 client/src/calendar_words.rs:747
+#: client/src/calendar_words.rs:292 client/src/calendar_words.rs:755
 msgid "{name}, organizer"
 msgstr "{name}, διοργανωτής"
 
-#: client/src/calendar_words.rs:288
+#: client/src/calendar_words.rs:296
 msgid "{organizer} · {answers}"
 msgstr "{organizer} · {answers}"
 
-#: client/src/calendar_words.rs:300
+#: client/src/calendar_words.rs:308
 msgid "Could not undo, so the change stays: {reason}"
 msgstr "Δεν ήταν δυνατή η αναίρεση, οπότε η αλλαγή παραμένει: {reason}"
 
-#: client/src/calendar_words.rs:355
+#: client/src/calendar_words.rs:363
 msgid "Google Meet"
 msgstr "Google Meet"
 
-#: client/src/calendar_words.rs:356
+#: client/src/calendar_words.rs:364
 msgid "Microsoft Teams"
 msgstr "Microsoft Teams"
 
-#: client/src/calendar_words.rs:358
+#: client/src/calendar_words.rs:366
 msgid "Jitsi Meet"
 msgstr "Jitsi Meet"
 
-#: client/src/calendar_words.rs:359
+#: client/src/calendar_words.rs:367
 msgid "Webex"
 msgstr "Webex"
 
-#: client/src/calendar_words.rs:360
+#: client/src/calendar_words.rs:368
 msgid "Whereby"
 msgstr "Whereby"
 
-#: client/src/calendar_words.rs:401
+#: client/src/calendar_words.rs:409
 msgid "Join with Google Meet"
 msgstr "Συμμετοχή με Google Meet"
 
-#: client/src/calendar_words.rs:402
+#: client/src/calendar_words.rs:410
 msgid "Join {service}"
 msgstr "Συμμετοχή στο {service}"
 
-#: client/src/calendar_words.rs:403
+#: client/src/calendar_words.rs:411
 msgid "Join Call"
 msgstr "Συμμετοχή στην κλήση"
 
-#: client/src/calendar_words.rs:416
+#: client/src/calendar_words.rs:424
 msgid "Open {place} in Maps"
 msgstr "Άνοιγμα του {place} στους Χάρτες"
 
-#: client/src/calendar_words.rs:431
+#: client/src/calendar_words.rs:439
 msgid "{count} more"
 msgid_plural "{count} more"
 msgstr[0] "{count} ακόμη"
 msgstr[1] "{count} ακόμη"
 
-#: client/src/calendar_words.rs:442
+#: client/src/calendar_words.rs:450
 msgid "{count} more event on {date}"
 msgid_plural "{count} more events on {date}"
 msgstr[0] "{count} ακόμη συμβάν στις {date}"
 msgstr[1] "{count} ακόμη συμβάντα στις {date}"
 
-#: client/src/calendar_words.rs:457
+#: client/src/calendar_words.rs:465
 msgid "{date}, has events"
 msgstr "{date}, έχει συμβάντα"
 
-#: client/src/calendar_words.rs:476
+#: client/src/calendar_words.rs:484
 msgid "Offline, last updated {time}"
 msgstr "Εκτός σύνδεσης, τελευταία ενημέρωση {time}"
 
-#: client/src/calendar_words.rs:513
+#: client/src/calendar_words.rs:521
 msgid "{weekday} {time}"
 msgstr "{weekday} {time}"
 
-#: client/src/calendar_words.rs:542
+#: client/src/calendar_words.rs:550
 msgid "{day}, {time}"
 msgstr "{day}, {time}"
 
-#: client/src/calendar_words.rs:570
+#: client/src/calendar_words.rs:578
 msgid "Open the invitation for “{title}” in Mail"
 msgstr "Άνοιγμα της πρόσκλησης για «{title}» στην Αλληλογραφία"
 
-#: client/src/calendar_words.rs:582
+#: client/src/calendar_words.rs:590
 msgid "At the start"
 msgstr "Κατά την έναρξη"
 
-#: client/src/calendar_words.rs:584
+#: client/src/calendar_words.rs:592
 msgid "{count} week before"
 msgid_plural "{count} weeks before"
 msgstr[0] "{count} εβδομάδα πριν"
 msgstr[1] "{count} εβδομάδες πριν"
 
-#: client/src/calendar_words.rs:590
+#: client/src/calendar_words.rs:598
 msgid "{count} day before"
 msgid_plural "{count} days before"
 msgstr[0] "{count} ημέρα πριν"
 msgstr[1] "{count} ημέρες πριν"
 
-#: client/src/calendar_words.rs:596
+#: client/src/calendar_words.rs:604
 msgid "{count} hour before"
 msgid_plural "{count} hours before"
 msgstr[0] "{count} ώρα πριν"
 msgstr[1] "{count} ώρες πριν"
 
-#: client/src/calendar_words.rs:602
+#: client/src/calendar_words.rs:610
 msgid "{count} minute before"
 msgid_plural "{count} minutes before"
 msgstr[0] "{count} λεπτό πριν"
 msgstr[1] "{count} λεπτά πριν"
 
-#: client/src/calendar_words.rs:621
+#: client/src/calendar_words.rs:629
 msgid "Every weekday"
 msgstr "Κάθε εργάσιμη ημέρα"
 
-#: client/src/calendar_words.rs:626
+#: client/src/calendar_words.rs:634
 msgid "A rule set in another app"
 msgstr "Κανόνας ορισμένος σε άλλη εφαρμογή"
 
-#: client/src/calendar_words.rs:709
+#: client/src/calendar_words.rs:717
 msgid "Organizer"
 msgstr "Διοργανωτής"
 
-#: client/src/calendar_words.rs:721
+#: client/src/calendar_words.rs:729
 msgid "No answer yet"
 msgstr "Καμία απάντηση ακόμη"
 
-#: client/src/calendar_words.rs:874
+#: client/src/calendar_words.rs:882
 msgid "{time} {city}"
 msgstr "{time} {city}"
 
@@ -16579,10 +16592,6 @@ msgstr "Άνοιγμα του μενού του εστιασμένου μηνύ�
 msgid "Open in a new window"
 msgstr "Άνοιγμα σε νέο παράθυρο"
 
-#: client/src/shortcuts/table.rs:418
-msgid "Print"
-msgstr "Εκτύπωση"
-
 #: client/src/shortcuts/table.rs:423
 msgid "View source"
 msgstr "Προβολή πηγαίου κώδικα"
@@ -17437,10 +17446,6 @@ msgstr "Μια ημερομηνία χρειάζεται ετικέτα και �
 #: domain/src/contact.rs:106
 msgid "Contact photos must be PNG images no larger than 512 KB."
 msgstr "Οι φωτογραφίες επαφών πρέπει να είναι εικόνες PNG έως 512 KB."
-
-#: domain/src/contact.rs:146
-msgid "%-d %B"
-msgstr "%-d %B"
 
 #: domain/src/contact.rs:162
 msgid "{date} · {age} year old"

@@ -264,7 +264,7 @@ msgstr "檢查更新"
 msgid "Icon sets and their licenses"
 msgstr "圖示集及其授權"
 
-#: app/src/ui/about.rs:287 app/src/ui/window.rs:3926
+#: app/src/ui/about.rs:287 app/src/ui/window.rs:3933
 msgid "About Penguin Mail"
 msgstr "關於 Penguin Mail"
 
@@ -656,7 +656,7 @@ msgstr "無法登入"
 msgid "Sign In Again"
 msgstr "重新登入"
 
-#: app/src/ui/add_account.rs:4297 app/src/ui/window/shortcuts.rs:410
+#: app/src/ui/add_account.rs:4297 app/src/ui/window/shortcuts.rs:411
 msgid "Link copied"
 msgstr "已複製連結"
 
@@ -692,13 +692,13 @@ msgstr "此伺服器無法區分郵件，因此 Penguin Mail 無法安全下載�
 msgid "Choose a Model"
 msgstr "選擇模型"
 
-#: app/src/ui/assistant.rs:117 app/src/ui/window.rs:4047
-#: app/src/ui/window.rs:4048
+#: app/src/ui/assistant.rs:117 app/src/ui/window.rs:4054
+#: app/src/ui/window.rs:4055
 msgid "Detach"
 msgstr "分離視窗"
 
 #: app/src/ui/assistant.rs:118 app/src/ui/key_import.rs:184
-#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5129
+#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5136
 #: app/src/ui/window/cards.rs:375
 msgid "Close"
 msgstr "關閉"
@@ -1724,64 +1724,64 @@ msgstr "新增 {region} 的假日"
 msgid "Could not add the holidays: {reason}"
 msgstr "無法新增假日：{reason}"
 
-#: app/src/ui/calendar/mod.rs:335
+#: app/src/ui/calendar/mod.rs:336
 msgid "Today"
 msgstr "今天"
 
-#: app/src/ui/calendar/mod.rs:362 app/src/ui/calendar/mod.rs:382
+#: app/src/ui/calendar/mod.rs:363 app/src/ui/calendar/mod.rs:383
 msgid "View"
 msgstr "檢視"
 
-#: app/src/ui/calendar/mod.rs:397 app/src/ui/calendar/mod.rs:405
+#: app/src/ui/calendar/mod.rs:398 app/src/ui/calendar/mod.rs:406
 msgid "New Event (N)"
 msgstr "新增活動（N）"
 
-#: app/src/ui/calendar/mod.rs:402
+#: app/src/ui/calendar/mod.rs:403
 msgid "New Focus Time or Out of Office"
 msgstr "新增專注時間或外出"
 
-#: app/src/ui/calendar/mod.rs:411 app/src/ui/calendar/mod.rs:413
+#: app/src/ui/calendar/mod.rs:412 app/src/ui/calendar/mod.rs:414
 msgid "Search the Calendar (Ctrl+F)"
 msgstr "搜尋行事曆（Ctrl+F）"
 
-#: app/src/ui/calendar/mod.rs:416 app/src/ui/calendar/mod.rs:419
+#: app/src/ui/calendar/mod.rs:417 app/src/ui/calendar/mod.rs:420
 msgid "Show Calendars"
 msgstr "顯示行事曆"
 
-#: app/src/ui/calendar/mod.rs:425 app/src/ui/calendar/mod.rs:429
+#: app/src/ui/calendar/mod.rs:426 app/src/ui/calendar/mod.rs:430
 #: app/src/ui/conversation.rs:532 app/src/ui/conversation.rs:536
 msgid "Assistant (Ctrl+J)"
 msgstr "助理（Ctrl+J）"
 
-#: app/src/ui/calendar/mod.rs:462 app/src/ui/calendar/mod.rs:464
+#: app/src/ui/calendar/mod.rs:463 app/src/ui/calendar/mod.rs:465
 msgid "Search the Calendar"
 msgstr "搜尋行事曆"
 
-#: app/src/ui/calendar/mod.rs:531
+#: app/src/ui/calendar/mod.rs:532
 msgid "Loading older events"
 msgstr "正在載入較舊的活動"
 
-#: app/src/ui/calendar/mod.rs:1003
+#: app/src/ui/calendar/mod.rs:1004
 msgid "Go to date"
 msgstr "跳至日期"
 
-#: app/src/ui/calendar/mod.rs:1595
+#: app/src/ui/calendar/mod.rs:1596
 msgid "All-day events"
 msgstr "全天活動"
 
-#: app/src/ui/calendar/mod.rs:1597
+#: app/src/ui/calendar/mod.rs:1598
 msgid "All-day"
 msgstr "全天"
 
-#: app/src/ui/calendar/mod.rs:1933 app/src/ui/calendar/mod.rs:3270
+#: app/src/ui/calendar/mod.rs:1934 app/src/ui/calendar/mod.rs:3271
 #: app/src/ui/preferences.rs:1607
 msgid "%a"
 msgstr "%a"
 
-#: app/src/ui/calendar/mod.rs:2407 app/src/ui/composer/mod.rs:1708
+#: app/src/ui/calendar/mod.rs:2408 app/src/ui/composer/mod.rs:1708
 #: app/src/ui/rules/run.rs:280 app/src/ui/theme_gallery.rs:465
 #: app/src/ui/undo_lane.rs:31 app/src/ui/undo_lane.rs:69
-#: app/src/ui/window.rs:4410 app/src/ui/window/cards.rs:132
+#: app/src/ui/window.rs:4417 app/src/ui/window/cards.rs:132
 #: app/src/ui/window/in_flight.rs:80 app/src/ui/window/scheduled.rs:99
 msgid "Undo"
 msgstr "復原"
@@ -1849,6 +1849,14 @@ msgstr "在郵件中開啟邀請"
 #: app/src/ui/calendar/popover.rs:800
 msgid "Your answer"
 msgstr "回覆"
+
+#: app/src/ui/calendar/print.rs:43
+msgid "Could not print the week: {reason}"
+msgstr "無法列印週曆：{reason}"
+
+#: app/src/ui/calendar/print.rs:83
+msgid "Print"
+msgstr "列印"
 
 #: app/src/ui/calendar/quick.rs:147
 msgid "Add title"
@@ -2675,7 +2683,7 @@ msgstr "無法儲存聯絡人：{reason}"
 #: app/src/ui/contacts_prefs.rs:249 app/src/ui/contacts_prefs.rs:257
 #: app/src/ui/contacts_prefs.rs:262 app/src/ui/contacts_prefs.rs:271
 #: app/src/ui/preferences/google_route.rs:232 app/src/ui/sidebar.rs:488
-#: app/src/ui/sidebar.rs:1002 app/src/ui/window.rs:3907
+#: app/src/ui/sidebar.rs:1002 app/src/ui/window.rs:3914
 msgid "Contacts"
 msgstr "聯絡人"
 
@@ -2862,6 +2870,7 @@ msgstr "轉寄"
 
 #: app/src/ui/conversation.rs:170 app/src/ui/conversation.rs:465
 #: app/src/ui/conversation.rs:587 app/src/ui/toolbar/customize.rs:27
+#: app/src/ui/window.rs:3896
 msgid "Print…"
 msgstr "列印…"
 
@@ -2875,7 +2884,7 @@ msgid "Export…"
 msgstr "匯出…"
 
 #: app/src/ui/conversation.rs:175 app/src/ui/conversation.rs:599
-#: app/src/ui/window.rs:3917
+#: app/src/ui/window.rs:3924
 msgid "Customize Toolbar…"
 msgstr "自訂工具列…"
 
@@ -3394,7 +3403,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "允許隱藏電子郵件地址"
 
-#: app/src/ui/hide_my_email.rs:592 app/src/ui/window.rs:4143
+#: app/src/ui/hide_my_email.rs:592 app/src/ui/window.rs:4150
 msgid "Add an account first"
 msgstr "請先新增帳號"
 
@@ -4478,7 +4487,7 @@ msgstr "這個帳號"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:3924
+#: app/src/ui/window.rs:3931
 msgid "Preferences"
 msgstr "偏好設定"
 
@@ -5098,7 +5107,7 @@ msgstr "自動回覆…"
 msgid "Rules…"
 msgstr "規則…"
 
-#: app/src/ui/sidebar.rs:3021 app/src/ui/window.rs:3910
+#: app/src/ui/sidebar.rs:3021 app/src/ui/window.rs:3917
 msgid "Hide My Email…"
 msgstr "隱藏電子郵件地址…"
 
@@ -5114,7 +5123,7 @@ msgstr "在此電腦上。顯示或隱藏此帳號的信箱"
 msgid "Show or hide this account's mailboxes"
 msgstr "顯示或隱藏此帳號的信箱"
 
-#: app/src/ui/sidebar.rs:3110 app/src/ui/window.rs:3906
+#: app/src/ui/sidebar.rs:3110 app/src/ui/window.rs:3913
 msgid "Check for Mail"
 msgstr "檢查郵件"
 
@@ -6021,80 +6030,80 @@ msgstr "仍要移除"
 msgid "Could not remove {account}: {reason}"
 msgstr "無法移除 {account}：{reason}"
 
-#: app/src/ui/window.rs:3900 app/src/ui/window.rs:4000
+#: app/src/ui/window.rs:3907 app/src/ui/window.rs:4007
 msgid "Assistant"
 msgstr "助理"
 
-#: app/src/ui/window.rs:3908
+#: app/src/ui/window.rs:3915
 msgid "Add Account…"
 msgstr "新增帳號…"
 
-#: app/src/ui/window.rs:3909
+#: app/src/ui/window.rs:3916
 msgid "New Smart Mailbox…"
 msgstr "新增智慧信箱…"
 
-#: app/src/ui/window.rs:3921
+#: app/src/ui/window.rs:3928
 msgid "Customize Mailboxes…"
 msgstr "自訂信箱…"
 
-#: app/src/ui/window.rs:3925 app/src/ui/window/shortcuts.rs:231
+#: app/src/ui/window.rs:3932 app/src/ui/window/shortcuts.rs:231
 msgid "Keyboard Shortcuts"
 msgstr "鍵盤快速鍵"
 
-#: app/src/ui/window.rs:3927
+#: app/src/ui/window.rs:3934
 msgid "Donate"
 msgstr "捐款"
 
-#: app/src/ui/window.rs:3928
+#: app/src/ui/window.rs:3935
 msgid "Quit"
 msgstr "結束"
 
-#: app/src/ui/window.rs:3934 app/src/ui/window.rs:3936
+#: app/src/ui/window.rs:3941 app/src/ui/window.rs:3943
 msgid "Main Menu"
 msgstr "主選單"
 
-#: app/src/ui/window.rs:4012 app/src/ui/window.rs:4013
+#: app/src/ui/window.rs:4019 app/src/ui/window.rs:4020
 msgid "Dock"
 msgstr "停駐"
 
-#: app/src/ui/window.rs:4093
+#: app/src/ui/window.rs:4100
 msgid "Open a conversation first."
 msgstr "請先開啟一段對話。"
 
-#: app/src/ui/window.rs:4144
+#: app/src/ui/window.rs:4151
 msgid "Add a mail account first"
 msgstr "請先新增郵件帳號"
 
-#: app/src/ui/window.rs:4572
+#: app/src/ui/window.rs:4579
 msgid "The message did not load, so there is nothing to reply to yet"
 msgstr "郵件未能載入，所以暫時沒有可回覆的內容"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4684
+#: app/src/ui/window.rs:4691
 msgid "The calendar and contacts of {account} are connected."
 msgstr "{account} 的行事曆和聯絡人已連接。"
 
-#: app/src/ui/window.rs:4800
+#: app/src/ui/window.rs:4807
 msgid "Open a message from the person first"
 msgstr "請先開啟此人的郵件"
 
-#: app/src/ui/window.rs:5011
+#: app/src/ui/window.rs:5018
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "重新啟動後，Penguin Mail 會顯示新的語言"
 
-#: app/src/ui/window.rs:5013 app/src/update/mod.rs:78
+#: app/src/ui/window.rs:5020 app/src/update/mod.rs:78
 msgid "Restart"
 msgstr "重新啟動"
 
-#: app/src/ui/window.rs:5078
+#: app/src/ui/window.rs:5085
 msgid "Show Rules"
 msgstr "顯示規則"
 
-#: app/src/ui/window.rs:5104
+#: app/src/ui/window.rs:5111
 msgid "Messages That Will Not Download"
 msgstr "無法下載的郵件"
 
-#: app/src/ui/window.rs:5106
+#: app/src/ui/window.rs:5113
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -6323,7 +6332,7 @@ msgstr "郵件已不存在"
 msgid "Could not open the reply: {reason}"
 msgstr "無法開啟回覆：{reason}"
 
-#: app/src/ui/window/message_menu.rs:224 app/src/ui/window/shortcuts.rs:419
+#: app/src/ui/window/message_menu.rs:224 app/src/ui/window/shortcuts.rs:420
 msgid "Copied {address}"
 msgstr "已複製 {address}"
 
@@ -6414,7 +6423,7 @@ msgstr "開啟頁面"
 msgid "Checking for mail"
 msgstr "正在檢查郵件"
 
-#: app/src/ui/window/shortcuts.rs:413
+#: app/src/ui/window/shortcuts.rs:414
 msgid "Link copied without trackers"
 msgstr "已複製不含追蹤參數的連結"
 
@@ -9349,29 +9358,37 @@ msgstr "已訂閱。Google 日曆擷取行事曆內容後，活動就會顯示�
 msgid "Public holidays from Google Calendar, added to {account}."
 msgstr "將 Google 日曆的國定假日加入 {account}。"
 
-#: client/src/calendar/next.rs:92
+#: client/src/calendar/next.rs:88
 msgid "{title} · {start}"
 msgstr "{title} · {start}"
 
-#: client/src/calendar/next.rs:97
+#: client/src/calendar/next.rs:93
 msgid "Now · until {end}"
 msgstr "現在 · 至 {end}"
 
-#: client/src/calendar/next.rs:107
+#: client/src/calendar/next.rs:103
 msgid "Next · in {minutes} min"
 msgstr "下一場 · {minutes} 分鐘後"
 
-#: client/src/calendar/next.rs:111
+#: client/src/calendar/next.rs:107
 msgid "Next · in {hours} h"
 msgstr "下一場 · {hours} 小時後"
 
-#: client/src/calendar/next.rs:115
+#: client/src/calendar/next.rs:111
 msgid "Next · in {hours} h {minutes} min"
 msgstr "下一場 · {hours} 小時 {minutes} 分鐘後"
 
-#: client/src/calendar/next.rs:127
+#: client/src/calendar/next.rs:123
 msgid "{when}: {what}"
 msgstr "{when}：{what}"
+
+#: client/src/calendar/print.rs:81
+msgid "{first} – {last}"
+msgstr "{first} – {last}"
+
+#: client/src/calendar/print.rs:235
+msgid "%-d %B"
+msgstr "%B %-d 日"
 
 #: client/src/calendar/quick.rs:57
 msgid "{name}, {account}"
@@ -9384,10 +9401,6 @@ msgstr "%-d 日（%A）"
 #: client/src/calendar/range.rs:123 client/src/calendar/range.rs:154
 msgid "%B"
 msgstr "%B"
-
-#: client/src/calendar/range.rs:127
-msgid "{first} – {last}"
-msgstr "{first} – {last}"
 
 #: client/src/calendar/range.rs:133 client/src/calendar/range.rs:139
 msgid "%b"
@@ -9562,151 +9575,151 @@ msgstr "Penguin Mail 沒有使用此行事曆的權限。請在 [偏好設定] �
 msgid "%A %-d %B"
 msgstr "%B %-d 日（%A）"
 
-#: client/src/calendar_words.rs:77
+#: client/src/calendar_words.rs:85
 msgid "{date} · {start}–{end}"
 msgstr "{date} · {start}–{end}"
 
-#: client/src/calendar_words.rs:100 client/src/calendar_words.rs:182
-#: client/src/calendar_words.rs:508
+#: client/src/calendar_words.rs:108 client/src/calendar_words.rs:190
+#: client/src/calendar_words.rs:516
 msgid "{date} {time}"
 msgstr "{date} {time}"
 
-#: client/src/calendar_words.rs:125
+#: client/src/calendar_words.rs:133
 msgid "{date} · All day"
 msgstr "{date} · 全天"
 
-#: client/src/calendar_words.rs:172
+#: client/src/calendar_words.rs:180
 msgid "{title}, {days}, all day, {calendar}"
 msgstr "{title}，{days}，全天，{calendar}"
 
-#: client/src/calendar_words.rs:226
+#: client/src/calendar_words.rs:234
 msgid "{place} · {calendar}"
 msgstr "{place} · {calendar}"
 
-#: client/src/calendar_words.rs:268
+#: client/src/calendar_words.rs:276
 msgid "{yes} of {count} said yes"
 msgid_plural "{yes} of {count} said yes"
 msgstr[0] "{yes} 位已接受，共 {count} 位"
 
-#: client/src/calendar_words.rs:284 client/src/calendar_words.rs:747
+#: client/src/calendar_words.rs:292 client/src/calendar_words.rs:755
 msgid "{name}, organizer"
 msgstr "{name}，主辦人"
 
-#: client/src/calendar_words.rs:288
+#: client/src/calendar_words.rs:296
 msgid "{organizer} · {answers}"
 msgstr "{organizer} · {answers}"
 
-#: client/src/calendar_words.rs:300
+#: client/src/calendar_words.rs:308
 msgid "Could not undo, so the change stays: {reason}"
 msgstr "無法復原，變更仍會保留：{reason}"
 
-#: client/src/calendar_words.rs:355
+#: client/src/calendar_words.rs:363
 msgid "Google Meet"
 msgstr "Google Meet"
 
-#: client/src/calendar_words.rs:356
+#: client/src/calendar_words.rs:364
 msgid "Microsoft Teams"
 msgstr "Microsoft Teams"
 
-#: client/src/calendar_words.rs:358
+#: client/src/calendar_words.rs:366
 msgid "Jitsi Meet"
 msgstr "Jitsi Meet"
 
-#: client/src/calendar_words.rs:359
+#: client/src/calendar_words.rs:367
 msgid "Webex"
 msgstr "Webex"
 
-#: client/src/calendar_words.rs:360
+#: client/src/calendar_words.rs:368
 msgid "Whereby"
 msgstr "Whereby"
 
-#: client/src/calendar_words.rs:401
+#: client/src/calendar_words.rs:409
 msgid "Join with Google Meet"
 msgstr "以 Google Meet 加入"
 
-#: client/src/calendar_words.rs:402
+#: client/src/calendar_words.rs:410
 msgid "Join {service}"
 msgstr "加入 {service}"
 
-#: client/src/calendar_words.rs:403
+#: client/src/calendar_words.rs:411
 msgid "Join Call"
 msgstr "加入通話"
 
-#: client/src/calendar_words.rs:416
+#: client/src/calendar_words.rs:424
 msgid "Open {place} in Maps"
 msgstr "在地圖中開啟 {place}"
 
-#: client/src/calendar_words.rs:431
+#: client/src/calendar_words.rs:439
 msgid "{count} more"
 msgid_plural "{count} more"
 msgstr[0] "還有 {count} 個"
 
-#: client/src/calendar_words.rs:442
+#: client/src/calendar_words.rs:450
 msgid "{count} more event on {date}"
 msgid_plural "{count} more events on {date}"
 msgstr[0] "還有 {count} 個活動安排在 {date}"
 
-#: client/src/calendar_words.rs:457
+#: client/src/calendar_words.rs:465
 msgid "{date}, has events"
 msgstr "{date}，有活動"
 
-#: client/src/calendar_words.rs:476
+#: client/src/calendar_words.rs:484
 msgid "Offline, last updated {time}"
 msgstr "離線，上次更新於 {time}"
 
-#: client/src/calendar_words.rs:513
+#: client/src/calendar_words.rs:521
 msgid "{weekday} {time}"
 msgstr "週{weekday} {time}"
 
-#: client/src/calendar_words.rs:542
+#: client/src/calendar_words.rs:550
 msgid "{day}, {time}"
 msgstr "{day}，{time}"
 
-#: client/src/calendar_words.rs:570
+#: client/src/calendar_words.rs:578
 msgid "Open the invitation for “{title}” in Mail"
 msgstr "在郵件中開啟「{title}」的邀請"
 
-#: client/src/calendar_words.rs:582
+#: client/src/calendar_words.rs:590
 msgid "At the start"
 msgstr "開始時"
 
-#: client/src/calendar_words.rs:584
+#: client/src/calendar_words.rs:592
 msgid "{count} week before"
 msgid_plural "{count} weeks before"
 msgstr[0] "{count} 週前"
 
-#: client/src/calendar_words.rs:590
+#: client/src/calendar_words.rs:598
 msgid "{count} day before"
 msgid_plural "{count} days before"
 msgstr[0] "{count} 天前"
 
-#: client/src/calendar_words.rs:596
+#: client/src/calendar_words.rs:604
 msgid "{count} hour before"
 msgid_plural "{count} hours before"
 msgstr[0] "{count} 小時前"
 
-#: client/src/calendar_words.rs:602
+#: client/src/calendar_words.rs:610
 msgid "{count} minute before"
 msgid_plural "{count} minutes before"
 msgstr[0] "{count} 分鐘前"
 
-#: client/src/calendar_words.rs:621
+#: client/src/calendar_words.rs:629
 msgid "Every weekday"
 msgstr "每個平日"
 
-#: client/src/calendar_words.rs:626
+#: client/src/calendar_words.rs:634
 msgid "A rule set in another app"
 msgstr "其他程式設定的規則"
 
-#: client/src/calendar_words.rs:709
+#: client/src/calendar_words.rs:717
 msgid "Organizer"
 msgstr "主辦人"
 
-#: client/src/calendar_words.rs:721
+#: client/src/calendar_words.rs:729
 msgid "No answer yet"
 msgstr "尚未回覆"
 
-#: client/src/calendar_words.rs:874
+#: client/src/calendar_words.rs:882
 msgid "{time} {city}"
 msgstr "{time} {city}"
 
@@ -15587,10 +15600,6 @@ msgstr "開啟焦點所在郵件的選單"
 msgid "Open in a new window"
 msgstr "在新視窗中開啟"
 
-#: client/src/shortcuts/table.rs:418
-msgid "Print"
-msgstr "列印"
-
 #: client/src/shortcuts/table.rs:423
 msgid "View source"
 msgstr "檢視原始碼"
@@ -16395,10 +16404,6 @@ msgstr "日期需要標籤與值。"
 #: domain/src/contact.rs:106
 msgid "Contact photos must be PNG images no larger than 512 KB."
 msgstr "聯絡人照片必須是不超過 512 KB 的 PNG 圖片。"
-
-#: domain/src/contact.rs:146
-msgid "%-d %B"
-msgstr "%B %-d 日"
 
 #: domain/src/contact.rs:162
 msgid "{date} · {age} year old"
