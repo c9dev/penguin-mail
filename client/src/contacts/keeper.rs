@@ -26,7 +26,7 @@ pub trait Ears {
     /// The banner for a switched-off API went up or came down: read
     /// [`Keeper::off`].
     fn banner(&self);
-    /// A read worked: the contacts shown, and the suggestions a composer
+    /// A read ended: the contacts shown, and the suggestions a composer
     /// offers, read again.
     fn changed(&self);
 }
@@ -66,7 +66,14 @@ impl<E: Ears> Keeper<E> {
                         self.ears.needs_permission(*account);
                     }
                 }
-                if self.off.borrow_mut().take().is_some() {
+                // A People API switched off in the Google Cloud project
+                // refuses before Google can ask for the permission, so the
+                // person has to hear what to turn on.
+                if let Some((service, url)) = refreshed.api_off {
+                    self.ears.api_off(&service, &url, ask);
+                    *self.off.borrow_mut() = Some((service, url));
+                    self.ears.banner();
+                } else if refreshed.failed.is_empty() && self.off.borrow_mut().take().is_some() {
                     self.ears.banner();
                 }
                 self.ears.changed();
@@ -78,17 +85,7 @@ impl<E: Ears> Keeper<E> {
                     );
                 }
             }
-            Err(err) => {
-                // A People API switched off in the Google Cloud project
-                // refuses before Google can ask for the permission, so the
-                // person has to hear what to turn on.
-                if let Some((service, url)) = crate::calendar::keeper::api_off(&err) {
-                    self.ears.api_off(&service, &url, ask);
-                    *self.off.borrow_mut() = Some((service, url));
-                    self.ears.banner();
-                }
-                tracing::warn!(error = %err, "could not read the address book");
-            }
+            Err(err) => tracing::warn!(error = %err, "could not read the address books"),
         }
     }
 }
@@ -98,7 +95,6 @@ mod tests {
     use std::cell::RefCell;
 
     use mailrs_sync::contacts::Refreshed;
-    use mailrs_sync::{BackendError, SyncError};
 
     use super::*;
 
@@ -106,6 +102,7 @@ mod tests {
     struct Books {
         calls: RefCell<Vec<Vec<AccountId>>>,
         refused: Vec<AccountId>,
+        failed: Vec<AccountId>,
         api_off: bool,
         brought: usize,
     }
@@ -113,18 +110,14 @@ mod tests {
     impl crate::settings::carry::Books for Books {
         async fn refresh_stale(&self, accounts: &[AccountId]) -> anyhow::Result<Refreshed> {
             self.calls.borrow_mut().push(accounts.to_vec());
-            if self.api_off {
-                return Err(anyhow::Error::new(SyncError::Backend(
-                    BackendError::ApiDisabled {
-                        service: "People API".into(),
-                        enable_url: "https://console.example/enable".into(),
-                    },
-                )));
-            }
             Ok(Refreshed {
                 contacts: self.brought,
                 photos: 0,
                 needs_permission: self.refused.clone(),
+                failed: self.failed.clone(),
+                api_off: self
+                    .api_off
+                    .then(|| ("People API".into(), "https://console.example/enable".into())),
             })
         }
 
@@ -194,6 +187,7 @@ mod tests {
         let heard: &'static Heard = Box::leak(Box::default());
         let keeper = Keeper::new(heard);
         let off = Books {
+            failed: vec![1],
             api_off: true,
             ..Books::default()
         };
@@ -202,7 +196,16 @@ mod tests {
             keeper.off(),
             Some(("People API".into(), "https://console.example/enable".into()))
         );
-        assert_eq!(*heard.said.borrow(), ["off People API true", "banner"]);
+        assert_eq!(
+            *heard.said.borrow(),
+            ["off People API true", "banner", "changed"]
+        );
+        let offline = Books {
+            failed: vec![1],
+            ..Books::default()
+        };
+        futures::executor::block_on(keeper.read(&offline, &[1], false));
+        assert!(keeper.off().is_some(), "a failed read says nothing of it");
         heard.said.borrow_mut().clear();
         futures::executor::block_on(keeper.read(&Books::default(), &[1], false));
         assert_eq!(keeper.off(), None);

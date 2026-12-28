@@ -215,20 +215,20 @@ msgstr ""
 "  mailto:...     --compose mailto:... と同じ\n"
 "  FILE.ics       カレンダーファイルを開いて予定をカレンダーに追加"
 
-#: app/src/main.rs:285
+#: app/src/main.rs:290
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: 不明なオプション {option}"
 
-#: app/src/main.rs:313 app/src/main.rs:584 app/src/ui/about.rs:125
+#: app/src/main.rs:318 app/src/main.rs:589 app/src/ui/about.rs:125
 #: app/src/ui/window.rs:914
 msgid "Penguin Mail"
 msgstr "Penguin Mail"
 
-#: app/src/main.rs:569
+#: app/src/main.rs:574
 msgid "Penguin Mail Could Not Start"
 msgstr "Penguin Mail を起動できませんでした"
 
-#: app/src/main.rs:574
+#: app/src/main.rs:579
 msgid "Report a Problem"
 msgstr "問題を報告"
 

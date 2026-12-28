@@ -135,6 +135,11 @@ fn main() -> glib::ExitCode {
     unsafe {
         libc::mallopt(libc::M_ARENA_MAX, 2);
     }
+    #[cfg(feature = "packaging-flatpak")]
+    // SAFETY: no other thread exists yet.
+    unsafe {
+        mailrs_tls::sandbox::trust_what_the_computer_trusts();
+    }
     // Automatic mode prints times in GNOME's own clock. Naming the
     // reader comes first, so no time is printed without it; GIO is
     // asked only when the first one is.

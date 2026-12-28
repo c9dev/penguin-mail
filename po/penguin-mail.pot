@@ -175,20 +175,20 @@ msgid ""
 "  FILE.ics       open a calendar file, to add its events to a calendar"
 msgstr ""
 
-#: app/src/main.rs:285
+#: app/src/main.rs:290
 msgid "penguin-mail: unknown option {option}"
 msgstr ""
 
-#: app/src/main.rs:313 app/src/main.rs:584 app/src/ui/about.rs:125
+#: app/src/main.rs:318 app/src/main.rs:589 app/src/ui/about.rs:125
 #: app/src/ui/window.rs:914
 msgid "Penguin Mail"
 msgstr ""
 
-#: app/src/main.rs:569
+#: app/src/main.rs:574
 msgid "Penguin Mail Could Not Start"
 msgstr ""
 
-#: app/src/main.rs:574
+#: app/src/main.rs:579
 msgid "Report a Problem"
 msgstr ""
 

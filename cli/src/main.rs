@@ -91,6 +91,11 @@ enum AccountCommand {
 }
 
 fn main() -> Result<()> {
+    #[cfg(feature = "packaging-flatpak")]
+    // SAFETY: no other thread exists yet.
+    unsafe {
+        mailrs_tls::sandbox::trust_what_the_computer_trusts();
+    }
     tokio::runtime::Builder::new_multi_thread()
         .thread_stack_size(mailrs_sync::WORKER_STACK)
         .enable_all()
