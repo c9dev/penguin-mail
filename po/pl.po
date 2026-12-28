@@ -18864,11 +18864,6 @@ msgstr "Oznacz jako pożądaną pocztę"
 msgid "Move to {folder}"
 msgstr "Przenieś do {folder}"
 
-#, fuzzy
-#~| msgid "All Tasks"
-#~ msgid "Enable Tasks"
-#~ msgstr "Wszystkie zadania"
-
 #~ msgid ""
 #~ "Lets Claude Desktop, Claude Code and other MCP apps on this computer "
 #~ "read, search, send, move and delete your mail, and change your calendar "

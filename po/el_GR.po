@@ -19053,11 +19053,6 @@ msgstr "Σήμανση ως μη ανεπιθύμητο"
 msgid "Move to {folder}"
 msgstr "Μετακίνηση σε {folder}"
 
-#, fuzzy
-#~| msgid "All Tasks"
-#~ msgid "Enable Tasks"
-#~ msgstr "Όλες οι εργασίες"
-
 #~ msgid ""
 #~ "Lets Claude Desktop, Claude Code and other MCP apps on this computer "
 #~ "read, search, send, move and delete your mail, and change your calendar "

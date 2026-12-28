@@ -18741,9 +18741,6 @@ msgstr "Marcar como não sendo spam"
 msgid "Move to {folder}"
 msgstr "Mover para {folder}"
 
-#~ msgid "Enable Tasks"
-#~ msgstr "Ativar tarefas"
-
 #~ msgid ""
 #~ "Lets Claude Desktop, Claude Code and other MCP apps on this computer "
 #~ "read, search, send, move and delete your mail, and change your calendar "

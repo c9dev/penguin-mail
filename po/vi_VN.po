@@ -18252,11 +18252,6 @@ msgstr "Đánh dấu không phải thư rác"
 msgid "Move to {folder}"
 msgstr "Chuyển vào {folder}"
 
-#, fuzzy
-#~| msgid "All Tasks"
-#~ msgid "Enable Tasks"
-#~ msgstr "Tất cả công việc"
-
 #~ msgid ""
 #~ "Lets Claude Desktop, Claude Code and other MCP apps on this computer "
 #~ "read, search, send, move and delete your mail, and change your calendar "

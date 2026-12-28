@@ -4078,7 +4078,7 @@ msgstr ""
 
 #: app/src/ui/preferences.rs:354
 msgid "Show Tasks"
-msgstr "Aufgaben zeigen"
+msgstr "Aufgaben anzeigen"
 
 #: app/src/ui/preferences.rs:355
 msgid "Your saved tasks are kept when this is off"
@@ -18959,11 +18959,6 @@ msgstr "Als kein Spam markieren"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "Nach {folder} verschieben"
-
-#, fuzzy
-#~| msgid "All Tasks"
-#~ msgid "Enable Tasks"
-#~ msgstr "Alle Aufgaben"
 
 #~ msgid ""
 #~ "Lets Claude Desktop, Claude Code and other MCP apps on this computer "

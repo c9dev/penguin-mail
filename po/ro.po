@@ -18983,11 +18983,6 @@ msgstr "Marchează ca nefiind spam"
 msgid "Move to {folder}"
 msgstr "Mută în {folder}"
 
-#, fuzzy
-#~| msgid "All Tasks"
-#~ msgid "Enable Tasks"
-#~ msgstr "Toate sarcinile"
-
 #~ msgid ""
 #~ "Lets Claude Desktop, Claude Code and other MCP apps on this computer "
 #~ "read, search, send, move and delete your mail, and change your calendar "

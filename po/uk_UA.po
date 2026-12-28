@@ -18882,11 +18882,6 @@ msgstr "Позначити як не спам"
 msgid "Move to {folder}"
 msgstr "Перемістити до {folder}"
 
-#, fuzzy
-#~| msgid "All Tasks"
-#~ msgid "Enable Tasks"
-#~ msgstr "Усі завдання"
-
 #~ msgid ""
 #~ "Lets Claude Desktop, Claude Code and other MCP apps on this computer "
 #~ "read, search, send, move and delete your mail, and change your calendar "

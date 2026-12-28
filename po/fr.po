@@ -18891,11 +18891,6 @@ msgstr "Marquer comme non indésirable"
 msgid "Move to {folder}"
 msgstr "Déplacer vers {folder}"
 
-#, fuzzy
-#~| msgid "All Tasks"
-#~ msgid "Enable Tasks"
-#~ msgstr "Toutes les tâches"
-
 #~ msgid ""
 #~ "Lets Claude Desktop, Claude Code and other MCP apps on this computer "
 #~ "read, search, send, move and delete your mail, and change your calendar "

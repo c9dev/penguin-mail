@@ -18595,11 +18595,6 @@ msgstr "Gereksiz değil işaretle"
 msgid "Move to {folder}"
 msgstr "{folder} klasörüne taşı"
 
-#, fuzzy
-#~| msgid "All Tasks"
-#~ msgid "Enable Tasks"
-#~ msgstr "Tüm görevler"
-
 #~ msgid ""
 #~ "Lets Claude Desktop, Claude Code and other MCP apps on this computer "
 #~ "read, search, send, move and delete your mail, and change your calendar "

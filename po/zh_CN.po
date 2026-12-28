@@ -17841,11 +17841,6 @@ msgstr "标记为非垃圾邮件"
 msgid "Move to {folder}"
 msgstr "移至 {folder}"
 
-#, fuzzy
-#~| msgid "All Tasks"
-#~ msgid "Enable Tasks"
-#~ msgstr "所有任务"
-
 #~ msgid ""
 #~ "Lets Claude Desktop, Claude Code and other MCP apps on this computer "
 #~ "read, search, send, move and delete your mail, and change your calendar "

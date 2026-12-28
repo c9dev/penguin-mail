@@ -18216,11 +18216,6 @@ msgstr "스팸 아님으로 표시"
 msgid "Move to {folder}"
 msgstr "{folder}(으)로 이동"
 
-#, fuzzy
-#~| msgid "All Tasks"
-#~ msgid "Enable Tasks"
-#~ msgstr "모든 할 일"
-
 #~ msgid ""
 #~ "Lets Claude Desktop, Claude Code and other MCP apps on this computer "
 #~ "read, search, send, move and delete your mail, and change your calendar "
