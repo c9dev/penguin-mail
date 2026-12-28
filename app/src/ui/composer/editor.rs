@@ -132,6 +132,8 @@ pub struct Editor {
     /// From where to where the edit under way put text in, as offsets, for
     /// [`richbuffer::join_line`] once a paste has brought its tags.
     arrived: Cell<Option<(i32, i32)>>,
+    /// The watch on the clipboard, which outlives this composer.
+    watch: RefCell<Option<glib::SignalHandlerId>>,
     /// True inside a user action. GTK may delete a selection there piece
     /// by piece, around text it may not touch, and a change of ours between
     /// two pieces moves the end it works towards: it never got there.
@@ -144,6 +146,14 @@ pub struct Editor {
     /// Times the styled body was read out of the buffer.
     #[cfg(test)]
     reads: Cell<usize>,
+}
+
+impl Drop for Editor {
+    fn drop(&mut self) {
+        if let Some(watch) = self.watch.take() {
+            self.view.clipboard().disconnect(watch);
+        }
+    }
 }
 
 impl Editor {
@@ -172,6 +182,7 @@ impl Editor {
             history_was: Cell::new(None),
             touched: Cell::new(None),
             arrived: Cell::default(),
+            watch: RefCell::default(),
             renumber: Cell::new(None),
             acting: Cell::new(false),
             loosened: Cell::new(false),
@@ -210,7 +221,7 @@ impl Editor {
         // Once the clipboard holds something else, the kept pictures are
         // only taking memory. The content is unset while GTK fills it.
         let weak = Rc::downgrade(self);
-        self.view.clipboard().connect_changed(move |clipboard| {
+        let watch = self.view.clipboard().connect_changed(move |clipboard| {
             let Some(editor) = weak.upgrade() else { return };
             let stale = editor.copied.borrow().as_ref().is_some_and(|copied| {
                 copied.content.is_some() && clipboard.content() != copied.content
@@ -219,6 +230,7 @@ impl Editor {
                 editor.copied.replace(None);
             }
         });
+        self.watch.replace(Some(watch));
         // Connected before the composer's own, which leaves a paste that
         // stopped here alone.
         let weak = Rc::downgrade(self);
@@ -2747,6 +2759,25 @@ pub(super) mod checks {
             lines(&editor)[0],
             (BlockKind::Heading(1), "bodyBig".to_string())
         );
+        editor.buffer.undo();
+        assert_eq!(editor.rich(), before);
+        // So does the last of several lines pasted there.
+        let (view, editor) = opened("ab\n\ncd\n\n# Big");
+        let before = editor.rich();
+        let big = editor.buffer.end_iter().offset() - 3;
+        let c = line_end_offset(&editor, 0) + 3;
+        copy_and_paste(&view, &editor, 1, c, big);
+        let line = editor.buffer.end_iter().line();
+        let mut at = editor.buffer.iter_at_line(line).unwrap();
+        while !at.ends_line() {
+            assert_eq!(
+                richbuffer::kind_of(&at),
+                BlockKind::Heading(1),
+                "{}",
+                at.offset()
+            );
+            at.forward_char();
+        }
         editor.buffer.undo();
         assert_eq!(editor.rich(), before);
     }

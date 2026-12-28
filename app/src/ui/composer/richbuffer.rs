@@ -1133,13 +1133,22 @@ pub fn join_line(buffer: &gtk::TextBuffer, from: &gtk::TextIter, to: &gtk::TextI
     // Words put ahead of the line's own take the kind of the words after
     // them. A copied item brings a marker and keeps its kind.
     let own = if *from > start {
-        start
-    } else if until < end && !is_marker(from) {
-        until
+        Some(start)
     } else {
-        return;
+        (until < end && !is_marker(from)).then_some(until)
     };
-    buffer.apply_tag_by_name(block_tag(kind_of(&own)), from, &until);
+    if let Some(own) = own {
+        buffer.apply_tag_by_name(block_tag(kind_of(&own)), from, &until);
+    }
+    // The last of several lines can end ahead of words too.
+    if let Some((start, end)) = line_bounds(buffer, to.line())
+        && to.line() > from.line()
+        && *to > start
+        && *to < end
+        && !is_marker(&start)
+    {
+        buffer.apply_tag_by_name(block_tag(kind_of(to)), &start, to);
+    }
 }
 
 /// Takes the marker's tag off text just put in from `from` to `to`, which
