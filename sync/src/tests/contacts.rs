@@ -75,7 +75,7 @@ async fn a_refresh_walks_every_page_and_downloads_each_photo_once() {
         Permitted::Done(Refreshed {
             contacts: 4,
             photos: 1,
-            needs_permission: Vec::new(),
+            ..Refreshed::default()
         })
     );
     let mara = b.book.card("MARA@example.org").await.unwrap().unwrap();
@@ -92,7 +92,7 @@ async fn a_refresh_walks_every_page_and_downloads_each_photo_once() {
         Permitted::Done(Refreshed {
             contacts: 0,
             photos: 0,
-            needs_permission: Vec::new(),
+            ..Refreshed::default()
         })
     );
     assert_eq!(
@@ -165,6 +165,35 @@ async fn an_account_without_the_permission_does_not_hold_up_the_rest() {
 }
 
 #[tokio::test]
+async fn an_account_that_fails_does_not_hold_up_the_rest() {
+    let h = harness().await;
+    let b = book(&h);
+    h.fake.with(|s| {
+        s.contacts = vec![person(
+            "people/c1",
+            "Mara Okafor",
+            &["mara@example.org"],
+            None,
+        )]
+    });
+    h.fake.fail_next(GmailError::ApiDisabled {
+        service: "People API".into(),
+        enable_url: "https://console.example/enable".into(),
+    });
+    let read = b
+        .book
+        .refresh_stale(&[h.account_id, h.account_id], crate::now_millis())
+        .await
+        .unwrap();
+    assert_eq!(read.contacts, 1);
+    assert_eq!(read.failed, vec![h.account_id]);
+    assert_eq!(
+        read.api_off,
+        Some(("People API".into(), "https://console.example/enable".into()))
+    );
+}
+
+#[tokio::test]
 async fn an_expired_sync_token_reads_the_whole_address_book_again() {
     let h = harness().await;
     let b = book(&h);
@@ -193,7 +222,7 @@ async fn an_expired_sync_token_reads_the_whole_address_book_again() {
         Permitted::Done(Refreshed {
             contacts: 1,
             photos: 0,
-            needs_permission: Vec::new(),
+            ..Refreshed::default()
         })
     );
     // Reading it all again replaces what the stale token would have kept.

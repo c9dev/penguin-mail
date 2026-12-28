@@ -45,6 +45,11 @@ pub struct Refreshed {
     /// Accounts whose contacts Google would not hand over until the person
     /// grants the permission. The rest were read regardless.
     pub needs_permission: Vec<AccountId>,
+    /// Accounts whose read failed, which the log explains.
+    pub failed: Vec<AccountId>,
+    /// The API one of them has switched off in its Google project, and the
+    /// page that turns it on.
+    pub api_off: Option<(String, String)>,
 }
 
 /// One contact as a card shows them.
@@ -111,7 +116,8 @@ impl<A: Accounts> ContactBook<A> {
     }
 
     /// Refreshes every account whose address book has aged out, and leaves
-    /// the rest alone. Reports what the refreshes added up to.
+    /// the rest alone. An account that fails holds up no other. Reports what
+    /// the refreshes added up to.
     pub async fn refresh_stale(
         &self,
         accounts: &[AccountId],
@@ -129,12 +135,23 @@ impl<A: Accounts> ContactBook<A> {
             if stored.is_some_and(|(_, at)| now.saturating_sub(at) < REFRESH_AFTER) {
                 continue;
             }
-            match self.refresh(*account_id).await? {
-                Permitted::Done(one) => {
+            match self.refresh(*account_id).await {
+                Ok(Permitted::Done(one)) => {
                     total.contacts += one.contacts;
                     total.photos += one.photos;
                 }
-                Permitted::NeedsPermission => total.needs_permission.push(*account_id),
+                Ok(Permitted::NeedsPermission) => total.needs_permission.push(*account_id),
+                Err(err) => {
+                    tracing::warn!(account = account_id, error = %err, "could not read the address book");
+                    total.failed.push(*account_id);
+                    if let SyncError::Backend(BackendError::ApiDisabled {
+                        service,
+                        enable_url,
+                    }) = err
+                    {
+                        total.api_off = Some((service, enable_url));
+                    }
+                }
             }
         }
         Ok(total)
