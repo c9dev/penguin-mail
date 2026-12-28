@@ -122,6 +122,16 @@ fn one_message_in_the_trash_is_in_the_trash_alone() {
 }
 
 #[test]
+fn a_conversation_partly_in_the_trash_says_where_the_rest_is() {
+    let gmail = folders(true);
+    let of = |ids: &[&str]| names(gmail.of(&row(ids)));
+    // The reply stays in Sent when the conversation goes to the Trash.
+    assert_eq!(of(&["SENT", "TRASH"]), ["Sent", "Trash"]);
+    assert_eq!(of(&["", "TRASH"]), ["Archive", "Trash"]);
+    assert_eq!(of(&["", "SENT", "TRASH"]), ["Archive", "Trash"]);
+}
+
+#[test]
 fn mail_waiting_to_go_out_names_no_folder() {
     let filed = folders(true);
     let waiting = |change: fn(&mut ThreadSummary)| {

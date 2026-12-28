@@ -17105,82 +17105,82 @@ msgstr "无法加载 {account} 的邮件：{reason}"
 msgid "Change the filters or load more messages if available."
 msgstr "请更改筛选条件，或在有更多邮件时继续加载。"
 
-#: sync/src/mailbox.rs:1237
+#: sync/src/mailbox.rs:1250
 msgid "This smart mailbox has no conditions"
 msgstr "此智能邮箱没有条件"
 
-#: sync/src/mailbox.rs:1863
+#: sync/src/mailbox.rs:1869
 msgid "Results for {account} come from the mail on this computer alone"
 msgstr "{account} 的结果仅来自此电脑上的邮件"
 
-#: sync/src/mailbox.rs:2071
+#: sync/src/mailbox.rs:2077
 msgid "Returns {when}"
 msgstr "于 {when} 移回"
 
-#: sync/src/mailbox.rs:2114 sync/src/mailbox.rs:2217
+#: sync/src/mailbox.rs:2120 sync/src/mailbox.rs:2223
 msgid "No recipients"
 msgstr "没有收件人"
 
-#: sync/src/mailbox.rs:2117 sync/src/mailbox.rs:2220 sync/src/mailbox.rs:2355
+#: sync/src/mailbox.rs:2123 sync/src/mailbox.rs:2226 sync/src/mailbox.rs:2361
 msgid "To {recipients}"
 msgstr "收件人：{recipients}"
 
-#: sync/src/mailbox.rs:2160
+#: sync/src/mailbox.rs:2166
 msgid "{count} unread · {category}"
 msgid_plural "{count} unread · {category}"
 msgstr[0] "{count} 封未读 · {category}"
 
-#: sync/src/mailbox.rs:2165
+#: sync/src/mailbox.rs:2171
 msgid "{count} unread"
 msgid_plural "{count} unread"
 msgstr[0] "{count} 封未读"
 
-#: sync/src/mailbox.rs:2172
+#: sync/src/mailbox.rs:2178
 msgid "Sent yesterday, no reply yet"
 msgstr "昨天发送，尚未收到回复"
 
-#: sync/src/mailbox.rs:2174
+#: sync/src/mailbox.rs:2180
 msgid "Sent {days} day ago, no reply yet"
 msgid_plural "Sent {days} days ago, no reply yet"
 msgstr[0] "{days} 天前发送，尚未收到回复"
 
-#: sync/src/mailbox.rs:2258
+#: sync/src/mailbox.rs:2264
 msgid "The server has not sent this message yet."
 msgstr "服务器尚未发送这封邮件。"
 
-#: sync/src/mailbox.rs:2259
+#: sync/src/mailbox.rs:2265
 msgid "Penguin Mail has not confirmed that the server took this message."
 msgstr "Penguin Mail 尚未确认服务器已收下这封邮件。"
 
-#: sync/src/mailbox.rs:2269
+#: sync/src/mailbox.rs:2275
 msgid "Sends {when}."
 msgstr "于 {when} 发送。"
 
-#: sync/src/mailbox.rs:2270
+#: sync/src/mailbox.rs:2276
 msgid "The server sends it even if Penguin Mail is closed."
 msgstr "即使 Penguin Mail 已关闭，服务器仍会发送。"
 
-#: sync/src/mailbox.rs:2272
+#: sync/src/mailbox.rs:2278
 msgid "Sends {when}"
 msgstr "于 {when} 发送"
 
-#: sync/src/mailbox.rs:2279
+#: sync/src/mailbox.rs:2285
 msgid "Check Sent. Penguin Mail could not confirm it went out."
 msgstr "请查看已发送。Penguin Mail 无法确认是否已发送。"
 
-#: sync/src/mailbox.rs:2282
+#: sync/src/mailbox.rs:2288
 msgid "Canceled in another app."
 msgstr "已在其他应用中取消。"
 
-#: sync/src/mailbox.rs:2284
+#: sync/src/mailbox.rs:2290
 msgid "Not sent"
 msgstr "未发送"
 
-#: sync/src/mailbox.rs:2291
+#: sync/src/mailbox.rs:2297
 msgid "{problem}. Trying again {when}"
 msgstr "{problem}。将于 {when} 重试"
 
-#: sync/src/mailbox.rs:2298
+#: sync/src/mailbox.rs:2304
 msgid "{problem}. Penguin Mail stopped trying"
 msgstr "{problem}。Penguin Mail 已停止重试"
 

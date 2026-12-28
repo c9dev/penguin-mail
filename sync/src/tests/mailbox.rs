@@ -129,6 +129,8 @@ async fn a_cached_first_page_uses_the_folders_own_mail_without_searching() {
     ] {
         let page = lists.cached_page(&mailbox, &scope, &view).await.unwrap();
         assert_eq!(ids(&page), ["t4"]);
+        let filed = page.rows[0].mailboxes.iter().any(|id| id == "Label_1");
+        assert!(filed, "{mailbox:?}: {:?}", page.rows[0].mailboxes);
         assert!(!page.more);
     }
     assert_eq!(h.fake.with(|s| s.searched.len()), searched);
@@ -1369,6 +1371,7 @@ async fn a_search_answers_from_the_store_first_without_asking_gmail() {
         .expect("the store answers");
 
     assert_eq!(ids(&found), ["k3", "k1"]);
+    assert!(found.rows.iter().all(|row| !row.mailboxes.is_empty()));
     assert_eq!(
         (found.title.as_str(), found.subtitle.as_str()),
         ("Search", "kite")

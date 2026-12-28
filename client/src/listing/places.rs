@@ -23,6 +23,14 @@ pub struct Place {
     rank: Rank,
 }
 
+impl Place {
+    /// The Inbox or a folder mail is filed in. Mail in the Trash is not all
+    /// of a conversation that a list without the Trash still shows.
+    fn is_home(&self) -> bool {
+        matches!(self.rank, Rank::Inbox | Rank::Filed)
+    }
+}
+
 /// How a place stands among the others of a row.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Rank {
@@ -30,7 +38,7 @@ enum Rank {
     Filed,
     /// The Trash and Junk.
     Bin,
-    /// Sent and Drafts, which give way to any other folder.
+    /// Sent and Drafts, which give way to the Inbox and to folders.
     Written,
 }
 
@@ -85,11 +93,11 @@ impl Folders {
         // The empty id: see `ThreadSummary::mailboxes`.
         let archived = account.labels
             && thread.mailboxes.iter().any(|id| id.is_empty())
-            && places.iter().all(|p| p.rank == Rank::Written);
+            && !places.iter().any(Place::is_home);
         if archived {
             places.push(role_place(Role::Archive).expect("Archive has a name"));
         }
-        if places.iter().any(|p| p.rank != Rank::Written) {
+        if places.iter().any(Place::is_home) {
             places.retain(|p| p.rank != Rank::Written);
         }
         places.sort_by_cached_key(|p| (p.rank != Rank::Inbox, p.name.to_lowercase()));

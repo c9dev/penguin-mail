@@ -1029,6 +1029,7 @@ impl<A: Accounts> Mailboxes<A> {
                 page.rows = summarize_search(hits, view.threading);
                 page.rows.retain(|row| view.filter.matches(row));
                 page.rows.truncate(page_size);
+                page.rows = self.filed(page.rows).await?;
             }
             _ => {}
         }
@@ -1106,6 +1107,7 @@ impl<A: Accounts> Mailboxes<A> {
         let mut rows = summarize_search(hits, view.threading);
         rows.retain(|row| view.filter.matches(row));
         rows.truncate(SEARCH_LIMIT);
+        let rows = self.filed(rows).await?;
         Ok(Listing {
             title: mailbox.title(),
             subtitle: query.to_string(),
@@ -1113,6 +1115,17 @@ impl<A: Accounts> Mailboxes<A> {
             rows,
             ..Listing::default()
         })
+    }
+
+    /// `rows` made from single messages, with the folders the store has
+    /// their mail in. Read on every listing, so a move shows in the folder
+    /// a row names.
+    async fn filed(&self, mut rows: Vec<ThreadSummary>) -> Result<Vec<ThreadSummary>, SyncError> {
+        let filed = self.db.read(move |c| {
+            threads::add_mailboxes(c, &mut rows)?;
+            Ok(rows)
+        });
+        Ok(filed.await?)
     }
 
     /// [`Mailboxes::list`], giving up on a server search once `stop` is
@@ -1778,14 +1791,6 @@ impl<A: Accounts> Mailboxes<A> {
         let more = rows.len() < limit && !listing.complete(limit);
         let notices = listing.notices.clone();
         *self.remote.lock().expect("remote listing poisoned") = Some(listing);
-        // Read on every listing, so a move shows in the folder a row names.
-        rows = self
-            .db
-            .read(move |c| {
-                threads::add_mailboxes(c, &mut rows)?;
-                Ok(rows)
-            })
-            .await?;
         // With several accounts the rows the second page fetches sort above
         // rows the first one gave, so the whole merged list answers, as
         // `browse_unified` does, and the window replaces what it holds. One
@@ -1794,6 +1799,7 @@ impl<A: Accounts> Mailboxes<A> {
         if !replace {
             rows = rows.split_off(from.min(rows.len()));
         }
+        let rows = self.filed(rows).await?;
         Ok(Listing {
             rows,
             notices,
