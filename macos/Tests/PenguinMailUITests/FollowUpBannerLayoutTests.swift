@@ -52,6 +52,7 @@ struct FollowUpBannerLayoutTests {
         let without = try await settled(host, in: window) {
             if model.followUpBanner != nil { model.followUpBanner = nil }
             return model.sidebar != nil && model.categoryBar != nil && !model.rows.isEmpty
+                && !model.storageBands.isEmpty
         }
         let with = try await settled(host, in: window) {
             if model.followUpBanner != line { model.followUpBanner = line }

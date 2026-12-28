@@ -27,7 +27,7 @@ struct StorageBandView: View {
                 // has three: the narrowest list must not set the window's
                 // least height.
                 VStack(alignment: .leading, spacing: 6) {
-                    words.lineLimit(1...5)
+                    words.lineLimit(1...5).help(band.line)
                     Button(tr("Review Storage"), action: review)
                 }
             }

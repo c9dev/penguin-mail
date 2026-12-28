@@ -87,6 +87,8 @@ struct ThreadList: View {
                         HStack {
                             Label(banner.title, systemImage: "exclamationmark.triangle")
                                 .foregroundStyle(.secondary)
+                                .lineLimit(1...5)
+                                .help(banner.title)
                             Spacer()
                             Button(banner.button) { model.press(banner) }
                         }
