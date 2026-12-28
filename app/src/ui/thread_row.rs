@@ -675,12 +675,13 @@ impl ThreadRow {
             true => places.add_css_class("joined"),
             false => places.remove_css_class("joined"),
         }
-        self.fit_place();
         let imp = self.imp();
         let sender = imp.sender.get().expect("sender exists");
         if compact {
             self.fit_sender();
         }
+        // After the sender has its width, which the folder's room is left of.
+        self.fit_place();
         sender.set_tooltip_text(
             (compact && !thread.from_email.is_empty()).then_some(&*thread.from_email),
         );
@@ -1099,7 +1100,7 @@ const COMPACT_FIXED: i32 = 110;
 /// What a compact row spends around its line: the list's padding, its own
 /// margins and padding, the unread dot, the text's margin, and the gaps
 /// either side of the subject.
-const COMPACT_CHROME: i32 = 80;
+const COMPACT_CHROME: i32 = 68;
 /// The least a compact row leaves its subject before the folder goes.
 const SUBJECT_LEAST: i32 = 80;
 /// A folder's icon, the gap after it, and the room either side of the pair.
@@ -1445,6 +1446,16 @@ pub(crate) fn check_appearance() {
     assert_eq!(chip.name.text(), "R&D <new>");
     row.set_list_width(150);
     assert!(!chip.root.get_visible(), "no room beside the subject");
+    // Turning compact gives the folder what a later change of width would:
+    // the sender has its width by then.
+    row.set_list_width(354);
+    for density in [ListDensity::Comfortable, ListDensity::Compact] {
+        row.set_appearance(&thread, PreviewLines::Two, density, true, false);
+    }
+    let first = chip.name.max_width_chars();
+    row.set_list_width(0);
+    row.set_list_width(354);
+    assert_eq!(chip.name.max_width_chars(), first);
     row.set_list_width(0);
     comfortable(&[]);
     assert!(!line.get_visible() && !chip.root.get_visible());
