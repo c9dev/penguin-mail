@@ -83,11 +83,7 @@ where
     Tz::Offset: Display,
 {
     let o = next.occurrence();
-    let title = if o.event.title.trim().is_empty() {
-        gettext("Untitled event")
-    } else {
-        o.event.title.clone()
-    };
+    let title = crate::calendar_words::title_words(&o.event);
     let what = fill(
         &gettext("{title} · {start}"),
         &[("title", &title), ("start", &clock_words(o.start, zone))],

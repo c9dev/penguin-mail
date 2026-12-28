@@ -285,7 +285,7 @@ msgstr "Rechercher des mises à jour"
 msgid "Icon sets and their licenses"
 msgstr "Jeux d’icônes et leurs licences"
 
-#: app/src/ui/about.rs:287 app/src/ui/window.rs:3926
+#: app/src/ui/about.rs:287 app/src/ui/window.rs:3933
 msgid "About Penguin Mail"
 msgstr "À propos de Penguin Mail"
 
@@ -685,7 +685,7 @@ msgstr "Connexion impossible"
 msgid "Sign In Again"
 msgstr "Se reconnecter"
 
-#: app/src/ui/add_account.rs:4297 app/src/ui/window/shortcuts.rs:410
+#: app/src/ui/add_account.rs:4297 app/src/ui/window/shortcuts.rs:411
 msgid "Link copied"
 msgstr "Lien copié"
 
@@ -723,13 +723,13 @@ msgstr ""
 msgid "Choose a Model"
 msgstr "Choisir un modèle"
 
-#: app/src/ui/assistant.rs:117 app/src/ui/window.rs:4047
-#: app/src/ui/window.rs:4048
+#: app/src/ui/assistant.rs:117 app/src/ui/window.rs:4054
+#: app/src/ui/window.rs:4055
 msgid "Detach"
 msgstr "Détacher"
 
 #: app/src/ui/assistant.rs:118 app/src/ui/key_import.rs:184
-#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5129
+#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5136
 #: app/src/ui/window/cards.rs:375
 msgid "Close"
 msgstr "Fermer"
@@ -1795,64 +1795,64 @@ msgstr "Ajouter les jours fériés : {region}"
 msgid "Could not add the holidays: {reason}"
 msgstr "Impossible d’ajouter les jours fériés : {reason}"
 
-#: app/src/ui/calendar/mod.rs:335
+#: app/src/ui/calendar/mod.rs:336
 msgid "Today"
 msgstr "Aujourd’hui"
 
-#: app/src/ui/calendar/mod.rs:362 app/src/ui/calendar/mod.rs:382
+#: app/src/ui/calendar/mod.rs:363 app/src/ui/calendar/mod.rs:383
 msgid "View"
 msgstr "Vue"
 
-#: app/src/ui/calendar/mod.rs:397 app/src/ui/calendar/mod.rs:405
+#: app/src/ui/calendar/mod.rs:398 app/src/ui/calendar/mod.rs:406
 msgid "New Event (N)"
 msgstr "Nouvel événement (N)"
 
-#: app/src/ui/calendar/mod.rs:402
+#: app/src/ui/calendar/mod.rs:403
 msgid "New Focus Time or Out of Office"
 msgstr "Nouveau temps de concentration ou absence du bureau"
 
-#: app/src/ui/calendar/mod.rs:411 app/src/ui/calendar/mod.rs:413
+#: app/src/ui/calendar/mod.rs:412 app/src/ui/calendar/mod.rs:414
 msgid "Search the Calendar (Ctrl+F)"
 msgstr "Rechercher dans l’agenda (Ctrl+F)"
 
-#: app/src/ui/calendar/mod.rs:416 app/src/ui/calendar/mod.rs:419
+#: app/src/ui/calendar/mod.rs:417 app/src/ui/calendar/mod.rs:420
 msgid "Show Calendars"
 msgstr "Afficher les agendas"
 
-#: app/src/ui/calendar/mod.rs:425 app/src/ui/calendar/mod.rs:429
+#: app/src/ui/calendar/mod.rs:426 app/src/ui/calendar/mod.rs:430
 #: app/src/ui/conversation.rs:532 app/src/ui/conversation.rs:536
 msgid "Assistant (Ctrl+J)"
 msgstr "Assistant (Ctrl+J)"
 
-#: app/src/ui/calendar/mod.rs:462 app/src/ui/calendar/mod.rs:464
+#: app/src/ui/calendar/mod.rs:463 app/src/ui/calendar/mod.rs:465
 msgid "Search the Calendar"
 msgstr "Rechercher dans l’agenda"
 
-#: app/src/ui/calendar/mod.rs:531
+#: app/src/ui/calendar/mod.rs:532
 msgid "Loading older events"
 msgstr "Chargement des événements plus anciens"
 
-#: app/src/ui/calendar/mod.rs:1003
+#: app/src/ui/calendar/mod.rs:1004
 msgid "Go to date"
 msgstr "Aller à la date"
 
-#: app/src/ui/calendar/mod.rs:1595
+#: app/src/ui/calendar/mod.rs:1596
 msgid "All-day events"
 msgstr "Événements sur toute la journée"
 
-#: app/src/ui/calendar/mod.rs:1597
+#: app/src/ui/calendar/mod.rs:1598
 msgid "All-day"
 msgstr "Journée"
 
-#: app/src/ui/calendar/mod.rs:1933 app/src/ui/calendar/mod.rs:3270
+#: app/src/ui/calendar/mod.rs:1934 app/src/ui/calendar/mod.rs:3271
 #: app/src/ui/preferences.rs:1607
 msgid "%a"
 msgstr "%a"
 
-#: app/src/ui/calendar/mod.rs:2407 app/src/ui/composer/mod.rs:1708
+#: app/src/ui/calendar/mod.rs:2408 app/src/ui/composer/mod.rs:1708
 #: app/src/ui/rules/run.rs:280 app/src/ui/theme_gallery.rs:465
 #: app/src/ui/undo_lane.rs:31 app/src/ui/undo_lane.rs:69
-#: app/src/ui/window.rs:4410 app/src/ui/window/cards.rs:132
+#: app/src/ui/window.rs:4417 app/src/ui/window/cards.rs:132
 #: app/src/ui/window/in_flight.rs:80 app/src/ui/window/scheduled.rs:99
 msgid "Undo"
 msgstr "Annuler"
@@ -1922,6 +1922,14 @@ msgstr "Ouvrir l’invitation dans le courrier"
 #: app/src/ui/calendar/popover.rs:800
 msgid "Your answer"
 msgstr "Votre réponse"
+
+#: app/src/ui/calendar/print.rs:43
+msgid "Could not print the week: {reason}"
+msgstr "Impossible d’imprimer la semaine : {reason}"
+
+#: app/src/ui/calendar/print.rs:83
+msgid "Print"
+msgstr "Imprimer"
 
 #: app/src/ui/calendar/quick.rs:147
 msgid "Add title"
@@ -2753,7 +2761,7 @@ msgstr "Impossible d’enregistrer le contact : {reason}"
 #: app/src/ui/contacts_prefs.rs:249 app/src/ui/contacts_prefs.rs:257
 #: app/src/ui/contacts_prefs.rs:262 app/src/ui/contacts_prefs.rs:271
 #: app/src/ui/preferences/google_route.rs:232 app/src/ui/sidebar.rs:488
-#: app/src/ui/sidebar.rs:1002 app/src/ui/window.rs:3907
+#: app/src/ui/sidebar.rs:1002 app/src/ui/window.rs:3914
 msgid "Contacts"
 msgstr "Contacts"
 
@@ -2946,6 +2954,7 @@ msgstr "Transférer"
 
 #: app/src/ui/conversation.rs:170 app/src/ui/conversation.rs:465
 #: app/src/ui/conversation.rs:587 app/src/ui/toolbar/customize.rs:27
+#: app/src/ui/window.rs:3896
 msgid "Print…"
 msgstr "Imprimer…"
 
@@ -2959,7 +2968,7 @@ msgid "Export…"
 msgstr "Exporter…"
 
 #: app/src/ui/conversation.rs:175 app/src/ui/conversation.rs:599
-#: app/src/ui/window.rs:3917
+#: app/src/ui/window.rs:3924
 msgid "Customize Toolbar…"
 msgstr "Personnaliser la barre d'outils…"
 
@@ -3499,7 +3508,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Autoriser Masquer mon adresse"
 
-#: app/src/ui/hide_my_email.rs:592 app/src/ui/window.rs:4143
+#: app/src/ui/hide_my_email.rs:592 app/src/ui/window.rs:4150
 msgid "Add an account first"
 msgstr "Ajoutez d’abord un compte"
 
@@ -4653,7 +4662,7 @@ msgstr "Ce compte"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:3924
+#: app/src/ui/window.rs:3931
 msgid "Preferences"
 msgstr "Préférences"
 
@@ -5296,7 +5305,7 @@ msgstr "Réponse automatique…"
 msgid "Rules…"
 msgstr "Règles…"
 
-#: app/src/ui/sidebar.rs:3021 app/src/ui/window.rs:3910
+#: app/src/ui/sidebar.rs:3021 app/src/ui/window.rs:3917
 msgid "Hide My Email…"
 msgstr "Masquer mon adresse…"
 
@@ -5313,7 +5322,7 @@ msgstr ""
 msgid "Show or hide this account's mailboxes"
 msgstr "Afficher ou masquer les boîtes aux lettres de ce compte"
 
-#: app/src/ui/sidebar.rs:3110 app/src/ui/window.rs:3906
+#: app/src/ui/sidebar.rs:3110 app/src/ui/window.rs:3913
 msgid "Check for Mail"
 msgstr "Relever le courrier"
 
@@ -6248,81 +6257,81 @@ msgstr "Supprimer quand même"
 msgid "Could not remove {account}: {reason}"
 msgstr "Impossible de supprimer {account} : {reason}"
 
-#: app/src/ui/window.rs:3900 app/src/ui/window.rs:4000
+#: app/src/ui/window.rs:3907 app/src/ui/window.rs:4007
 msgid "Assistant"
 msgstr "Assistant"
 
-#: app/src/ui/window.rs:3908
+#: app/src/ui/window.rs:3915
 msgid "Add Account…"
 msgstr "Ajouter un compte…"
 
-#: app/src/ui/window.rs:3909
+#: app/src/ui/window.rs:3916
 msgid "New Smart Mailbox…"
 msgstr "Nouvelle boîte intelligente…"
 
-#: app/src/ui/window.rs:3921
+#: app/src/ui/window.rs:3928
 msgid "Customize Mailboxes…"
 msgstr "Personnaliser les boîtes…"
 
-#: app/src/ui/window.rs:3925 app/src/ui/window/shortcuts.rs:231
+#: app/src/ui/window.rs:3932 app/src/ui/window/shortcuts.rs:231
 msgid "Keyboard Shortcuts"
 msgstr "Raccourcis clavier"
 
-#: app/src/ui/window.rs:3927
+#: app/src/ui/window.rs:3934
 msgid "Donate"
 msgstr "Faire un don"
 
-#: app/src/ui/window.rs:3928
+#: app/src/ui/window.rs:3935
 msgid "Quit"
 msgstr "Quitter"
 
-#: app/src/ui/window.rs:3934 app/src/ui/window.rs:3936
+#: app/src/ui/window.rs:3941 app/src/ui/window.rs:3943
 msgid "Main Menu"
 msgstr "Menu principal"
 
-#: app/src/ui/window.rs:4012 app/src/ui/window.rs:4013
+#: app/src/ui/window.rs:4019 app/src/ui/window.rs:4020
 msgid "Dock"
 msgstr "Ancrer"
 
-#: app/src/ui/window.rs:4093
+#: app/src/ui/window.rs:4100
 msgid "Open a conversation first."
 msgstr "Ouvrez d'abord une conversation."
 
-#: app/src/ui/window.rs:4144
+#: app/src/ui/window.rs:4151
 msgid "Add a mail account first"
 msgstr "Ajoutez d’abord un compte de courrier"
 
-#: app/src/ui/window.rs:4572
+#: app/src/ui/window.rs:4579
 msgid "The message did not load, so there is nothing to reply to yet"
 msgstr ""
 "Le message n’a pas été chargé, il n’y a donc encore rien à qui répondre"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4684
+#: app/src/ui/window.rs:4691
 msgid "The calendar and contacts of {account} are connected."
 msgstr "L’agenda et les contacts de {account} sont connectés."
 
-#: app/src/ui/window.rs:4800
+#: app/src/ui/window.rs:4807
 msgid "Open a message from the person first"
 msgstr "Ouvrez d’abord un message de cette personne"
 
-#: app/src/ui/window.rs:5011
+#: app/src/ui/window.rs:5018
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail affiche la nouvelle langue après un redémarrage"
 
-#: app/src/ui/window.rs:5013 app/src/update/mod.rs:78
+#: app/src/ui/window.rs:5020 app/src/update/mod.rs:78
 msgid "Restart"
 msgstr "Redémarrer"
 
-#: app/src/ui/window.rs:5078
+#: app/src/ui/window.rs:5085
 msgid "Show Rules"
 msgstr "Afficher les règles"
 
-#: app/src/ui/window.rs:5104
+#: app/src/ui/window.rs:5111
 msgid "Messages That Will Not Download"
 msgstr "Messages qui ne se téléchargent pas"
 
-#: app/src/ui/window.rs:5106
+#: app/src/ui/window.rs:5113
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -6556,7 +6565,7 @@ msgstr "le message n’existe plus"
 msgid "Could not open the reply: {reason}"
 msgstr "Impossible d'ouvrir la réponse : {reason}"
 
-#: app/src/ui/window/message_menu.rs:224 app/src/ui/window/shortcuts.rs:419
+#: app/src/ui/window/message_menu.rs:224 app/src/ui/window/shortcuts.rs:420
 msgid "Copied {address}"
 msgstr "{address} copiée"
 
@@ -6650,7 +6659,7 @@ msgstr "Ouvrir la page"
 msgid "Checking for mail"
 msgstr "Relève du courrier"
 
-#: app/src/ui/window/shortcuts.rs:413
+#: app/src/ui/window/shortcuts.rs:414
 msgid "Link copied without trackers"
 msgstr "Lien copié sans traceurs"
 
@@ -9809,29 +9818,41 @@ msgstr ""
 msgid "Public holidays from Google Calendar, added to {account}."
 msgstr "Jours fériés de Google Agenda, ajoutés à {account}."
 
-#: client/src/calendar/next.rs:92
+#: client/src/calendar/next.rs:88
 msgid "{title} · {start}"
 msgstr "{title} · {start}"
 
-#: client/src/calendar/next.rs:97
+#: client/src/calendar/next.rs:93
 msgid "Now · until {end}"
 msgstr "En cours · jusqu’à {end}"
 
-#: client/src/calendar/next.rs:107
+#: client/src/calendar/next.rs:103
 msgid "Next · in {minutes} min"
 msgstr "Ensuite · dans {minutes} min"
 
-#: client/src/calendar/next.rs:111
+#: client/src/calendar/next.rs:107
 msgid "Next · in {hours} h"
 msgstr "Ensuite · dans {hours} h"
 
-#: client/src/calendar/next.rs:115
+#: client/src/calendar/next.rs:111
 msgid "Next · in {hours} h {minutes} min"
 msgstr "Ensuite · dans {hours} h {minutes} min"
 
-#: client/src/calendar/next.rs:127
+#: client/src/calendar/next.rs:123
 msgid "{when}: {what}"
 msgstr "{when} : {what}"
+
+#: client/src/calendar/print.rs:85
+msgid "{first} – {last}"
+msgstr "{first} – {last}"
+
+#: client/src/calendar/print.rs:186
+msgid "until {time}"
+msgstr "jusqu’à {time}"
+
+#: client/src/calendar/print.rs:278
+msgid "%-d %B"
+msgstr "%-d %B"
 
 #: client/src/calendar/quick.rs:57
 msgid "{name}, {account}"
@@ -9844,10 +9865,6 @@ msgstr "%A %-d"
 #: client/src/calendar/range.rs:123 client/src/calendar/range.rs:154
 msgid "%B"
 msgstr "%B"
-
-#: client/src/calendar/range.rs:127
-msgid "{first} – {last}"
-msgstr "{first} – {last}"
 
 #: client/src/calendar/range.rs:133 client/src/calendar/range.rs:139
 msgid "%b"
@@ -10032,158 +10049,158 @@ msgstr ""
 msgid "%A %-d %B"
 msgstr "%A %-d %B"
 
-#: client/src/calendar_words.rs:77
+#: client/src/calendar_words.rs:85
 msgid "{date} · {start}–{end}"
 msgstr "{date} · {start}–{end}"
 
-#: client/src/calendar_words.rs:100 client/src/calendar_words.rs:182
-#: client/src/calendar_words.rs:508
+#: client/src/calendar_words.rs:108 client/src/calendar_words.rs:190
+#: client/src/calendar_words.rs:516
 msgid "{date} {time}"
 msgstr "{date} {time}"
 
-#: client/src/calendar_words.rs:125
+#: client/src/calendar_words.rs:133
 msgid "{date} · All day"
 msgstr "{date} · Toute la journée"
 
-#: client/src/calendar_words.rs:172
+#: client/src/calendar_words.rs:180
 msgid "{title}, {days}, all day, {calendar}"
 msgstr "{title}, {days}, toute la journée, {calendar}"
 
-#: client/src/calendar_words.rs:226
+#: client/src/calendar_words.rs:234
 msgid "{place} · {calendar}"
 msgstr "{place} · {calendar}"
 
-#: client/src/calendar_words.rs:268
+#: client/src/calendar_words.rs:276
 msgid "{yes} of {count} said yes"
 msgid_plural "{yes} of {count} said yes"
 msgstr[0] "{yes} sur {count} a dit oui"
 msgstr[1] "{yes} sur {count} ont dit oui"
 
-#: client/src/calendar_words.rs:284 client/src/calendar_words.rs:747
+#: client/src/calendar_words.rs:292 client/src/calendar_words.rs:755
 msgid "{name}, organizer"
 msgstr "{name}, organisateur"
 
-#: client/src/calendar_words.rs:288
+#: client/src/calendar_words.rs:296
 msgid "{organizer} · {answers}"
 msgstr "{organizer} · {answers}"
 
-#: client/src/calendar_words.rs:300
+#: client/src/calendar_words.rs:308
 msgid "Could not undo, so the change stays: {reason}"
 msgstr "Annulation impossible, la modification est donc conservée : {reason}"
 
-#: client/src/calendar_words.rs:355
+#: client/src/calendar_words.rs:363
 msgid "Google Meet"
 msgstr "Google Meet"
 
-#: client/src/calendar_words.rs:356
+#: client/src/calendar_words.rs:364
 msgid "Microsoft Teams"
 msgstr "Microsoft Teams"
 
-#: client/src/calendar_words.rs:358
+#: client/src/calendar_words.rs:366
 msgid "Jitsi Meet"
 msgstr "Jitsi Meet"
 
-#: client/src/calendar_words.rs:359
+#: client/src/calendar_words.rs:367
 msgid "Webex"
 msgstr "Webex"
 
-#: client/src/calendar_words.rs:360
+#: client/src/calendar_words.rs:368
 msgid "Whereby"
 msgstr "Whereby"
 
-#: client/src/calendar_words.rs:401
+#: client/src/calendar_words.rs:409
 msgid "Join with Google Meet"
 msgstr "Rejoindre avec Google Meet"
 
-#: client/src/calendar_words.rs:402
+#: client/src/calendar_words.rs:410
 msgid "Join {service}"
 msgstr "Rejoindre {service}"
 
-#: client/src/calendar_words.rs:403
+#: client/src/calendar_words.rs:411
 msgid "Join Call"
 msgstr "Rejoindre l’appel"
 
-#: client/src/calendar_words.rs:416
+#: client/src/calendar_words.rs:424
 msgid "Open {place} in Maps"
 msgstr "Ouvrir {place} dans Cartes"
 
-#: client/src/calendar_words.rs:431
+#: client/src/calendar_words.rs:439
 msgid "{count} more"
 msgid_plural "{count} more"
 msgstr[0] "{count} autre"
 msgstr[1] "{count} autres"
 
-#: client/src/calendar_words.rs:442
+#: client/src/calendar_words.rs:450
 msgid "{count} more event on {date}"
 msgid_plural "{count} more events on {date}"
 msgstr[0] "{count} autre événement le {date}"
 msgstr[1] "{count} autres événements le {date}"
 
-#: client/src/calendar_words.rs:457
+#: client/src/calendar_words.rs:465
 msgid "{date}, has events"
 msgstr "{date}, a des événements"
 
-#: client/src/calendar_words.rs:476
+#: client/src/calendar_words.rs:484
 msgid "Offline, last updated {time}"
 msgstr "Hors ligne, dernière mise à jour {time}"
 
-#: client/src/calendar_words.rs:513
+#: client/src/calendar_words.rs:521
 msgid "{weekday} {time}"
 msgstr "{weekday} {time}"
 
-#: client/src/calendar_words.rs:542
+#: client/src/calendar_words.rs:550
 msgid "{day}, {time}"
 msgstr "{day}, {time}"
 
-#: client/src/calendar_words.rs:570
+#: client/src/calendar_words.rs:578
 msgid "Open the invitation for “{title}” in Mail"
 msgstr "Ouvrir l’invitation pour « {title} » dans le courrier"
 
-#: client/src/calendar_words.rs:582
+#: client/src/calendar_words.rs:590
 msgid "At the start"
 msgstr "Au début"
 
-#: client/src/calendar_words.rs:584
+#: client/src/calendar_words.rs:592
 msgid "{count} week before"
 msgid_plural "{count} weeks before"
 msgstr[0] "{count} semaine avant"
 msgstr[1] "{count} semaines avant"
 
-#: client/src/calendar_words.rs:590
+#: client/src/calendar_words.rs:598
 msgid "{count} day before"
 msgid_plural "{count} days before"
 msgstr[0] "{count} jour avant"
 msgstr[1] "{count} jours avant"
 
-#: client/src/calendar_words.rs:596
+#: client/src/calendar_words.rs:604
 msgid "{count} hour before"
 msgid_plural "{count} hours before"
 msgstr[0] "{count} heure avant"
 msgstr[1] "{count} heures avant"
 
-#: client/src/calendar_words.rs:602
+#: client/src/calendar_words.rs:610
 msgid "{count} minute before"
 msgid_plural "{count} minutes before"
 msgstr[0] "{count} minute avant"
 msgstr[1] "{count} minutes avant"
 
-#: client/src/calendar_words.rs:621
+#: client/src/calendar_words.rs:629
 msgid "Every weekday"
 msgstr "Chaque jour de semaine"
 
-#: client/src/calendar_words.rs:626
+#: client/src/calendar_words.rs:634
 msgid "A rule set in another app"
 msgstr "Une règle définie dans une autre application"
 
-#: client/src/calendar_words.rs:709
+#: client/src/calendar_words.rs:717
 msgid "Organizer"
 msgstr "Organisateur"
 
-#: client/src/calendar_words.rs:721
+#: client/src/calendar_words.rs:729
 msgid "No answer yet"
 msgstr "Pas encore de réponse"
 
-#: client/src/calendar_words.rs:874
+#: client/src/calendar_words.rs:882
 msgid "{time} {city}"
 msgstr "{time} {city}"
 
@@ -15024,10 +15041,6 @@ msgstr "à partir de {time}"
 msgid "Check-out"
 msgstr "Départ"
 
-#: client/src/render/cards.rs:736
-msgid "until {time}"
-msgstr "jusqu’à {time}"
-
 #: client/src/render/cards.rs:745 client/src/render/cards.rs:1719
 msgid "Confirmation"
 msgstr "Confirmation"
@@ -16460,10 +16473,6 @@ msgstr "Ouvrir le menu du message actif"
 msgid "Open in a new window"
 msgstr "Ouvrir dans une nouvelle fenêtre"
 
-#: client/src/shortcuts/table.rs:418
-msgid "Print"
-msgstr "Imprimer"
-
 #: client/src/shortcuts/table.rs:423
 msgid "View source"
 msgstr "Afficher la source"
@@ -17313,10 +17322,6 @@ msgstr "Une date a besoin d’un libellé et d’une valeur."
 #: domain/src/contact.rs:106
 msgid "Contact photos must be PNG images no larger than 512 KB."
 msgstr "Les photos des contacts doivent être des images PNG de 512 Ko au plus."
-
-#: domain/src/contact.rs:146
-msgid "%-d %B"
-msgstr "%-d %B"
 
 #: domain/src/contact.rs:162
 msgid "{date} · {age} year old"

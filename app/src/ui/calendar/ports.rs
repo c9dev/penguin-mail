@@ -157,12 +157,7 @@ impl Effects for Ports {
         let Some(view) = self.view() else {
             return Box::pin(async { closed() });
         };
-        let birthdays = view.birthday_accounts();
-        // Cancelled events show beside declined ones, under the same switch.
-        let cancelled = view.settings_with(|s| s.show_declined_events);
-        let tasks = view.settings_with(|s| s.tasks_enabled && s.show_tasks_in_calendar);
-        CoreCalendar(Rc::clone(&view.core))
-            .occurrences(accounts, birthdays, cancelled, tasks, from, to)
+        view.occurrences(accounts, from, to)
     }
 
     fn sidebar(

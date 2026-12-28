@@ -285,9 +285,16 @@ impl WebView {
         self.view.set_background_color(color);
     }
 
-    /// Opens the print dialog for the page.
+    /// Opens the print dialog for the page, which need not be on screen.
+    /// The operation keeps the page until it has printed.
     pub fn print(&self, window: Option<&gtk::Window>) {
-        webkit::PrintOperation::new(&self.view).run_dialog(window);
+        let operation = webkit::PrintOperation::new(&self.view);
+        let printing = Printing::start(&self.view);
+        operation.connect_finished(move |_| {
+            let _ = &printing;
+        });
+        operation.connect_failed(|_, err| tracing::warn!("could not print the page: {err}"));
+        operation.run_dialog(window);
     }
 
     /// Stops the process that draws the page. It holds about 80 MB, and
@@ -383,6 +390,29 @@ struct Rest {
     /// Looks in a row that found nothing on screen.
     quiet: u32,
     watching: bool,
+    /// Pages being printed. One may be off screen, and the process has to
+    /// last until it is on paper.
+    printing: u32,
+}
+
+/// A page being printed, kept until this drops.
+struct Printing {
+    _view: webkit::WebView,
+}
+
+impl Printing {
+    fn start(view: &webkit::WebView) -> Printing {
+        REST.with(|rest| rest.borrow_mut().printing += 1);
+        Printing {
+            _view: view.clone(),
+        }
+    }
+}
+
+impl Drop for Printing {
+    fn drop(&mut self) {
+        REST.with(|rest| rest.borrow_mut().printing -= 1);
+    }
 }
 
 thread_local! {
@@ -435,7 +465,11 @@ impl Rest {
     /// One look at whether any page is on screen. Answers whether the
     /// process should end now, and starts counting again when it does.
     fn look(&mut self, drawn: bool) -> bool {
-        self.quiet = if drawn { 0 } else { self.quiet + 1 };
+        self.quiet = if drawn || self.printing > 0 {
+            0
+        } else {
+            self.quiet + 1
+        };
         let due = self.pages >= LARGE_AFTER_PAGES && self.quiet >= QUIET_LOOKS;
         if due {
             self.pages = 0;

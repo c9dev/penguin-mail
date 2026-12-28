@@ -29,6 +29,14 @@ pub fn full_date_words(date: NaiveDate) -> String {
         .to_string()
 }
 
+/// The event's title, or what stands for one it does not have.
+pub fn title_words(event: &mailrs_domain::calendar::Event) -> String {
+    match event.title.trim().is_empty() {
+        true => gettext("Untitled event"),
+        false => event.title.clone(),
+    }
+}
+
 /// "Monday 21": a day of the week on screen, which needs no month.
 pub fn day_words(date: NaiveDate) -> String {
     date.format_localized(&gettext("%A %-d"), date_locale())
@@ -898,7 +906,7 @@ fn utc_date(at: EpochMillis) -> Option<NaiveDate> {
     utc(at).map(|at| at.date_naive())
 }
 
-fn local_date<Z: TimeZone>(at: EpochMillis, zone: &Z) -> NaiveDate {
+pub(crate) fn local_date<Z: TimeZone>(at: EpochMillis, zone: &Z) -> NaiveDate {
     utc(at)
         .map(|at| at.with_timezone(zone).date_naive())
         .unwrap_or_else(|| NaiveDate::from_ymd_opt(1970, 1, 1).expect("a valid date"))

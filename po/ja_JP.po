@@ -272,7 +272,7 @@ msgstr "更新を確認"
 msgid "Icon sets and their licenses"
 msgstr "アイコンセットとそのライセンス"
 
-#: app/src/ui/about.rs:287 app/src/ui/window.rs:3926
+#: app/src/ui/about.rs:287 app/src/ui/window.rs:3933
 msgid "About Penguin Mail"
 msgstr "Penguin Mail について"
 
@@ -670,7 +670,7 @@ msgstr "ログインできませんでした"
 msgid "Sign In Again"
 msgstr "再ログイン"
 
-#: app/src/ui/add_account.rs:4297 app/src/ui/window/shortcuts.rs:410
+#: app/src/ui/add_account.rs:4297 app/src/ui/window/shortcuts.rs:411
 msgid "Link copied"
 msgstr "リンクをコピーしました"
 
@@ -707,13 +707,13 @@ msgstr ""
 msgid "Choose a Model"
 msgstr "モデルを選択"
 
-#: app/src/ui/assistant.rs:117 app/src/ui/window.rs:4047
-#: app/src/ui/window.rs:4048
+#: app/src/ui/assistant.rs:117 app/src/ui/window.rs:4054
+#: app/src/ui/window.rs:4055
 msgid "Detach"
 msgstr "切り離す"
 
 #: app/src/ui/assistant.rs:118 app/src/ui/key_import.rs:184
-#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5129
+#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5136
 #: app/src/ui/window/cards.rs:375
 msgid "Close"
 msgstr "閉じる"
@@ -1763,64 +1763,64 @@ msgstr "{region} の祝日を追加"
 msgid "Could not add the holidays: {reason}"
 msgstr "祝日を追加できませんでした: {reason}"
 
-#: app/src/ui/calendar/mod.rs:335
+#: app/src/ui/calendar/mod.rs:336
 msgid "Today"
 msgstr "今日"
 
-#: app/src/ui/calendar/mod.rs:362 app/src/ui/calendar/mod.rs:382
+#: app/src/ui/calendar/mod.rs:363 app/src/ui/calendar/mod.rs:383
 msgid "View"
 msgstr "表示"
 
-#: app/src/ui/calendar/mod.rs:397 app/src/ui/calendar/mod.rs:405
+#: app/src/ui/calendar/mod.rs:398 app/src/ui/calendar/mod.rs:406
 msgid "New Event (N)"
 msgstr "新しい予定（N）"
 
-#: app/src/ui/calendar/mod.rs:402
+#: app/src/ui/calendar/mod.rs:403
 msgid "New Focus Time or Out of Office"
 msgstr "新しい集中時間または不在"
 
-#: app/src/ui/calendar/mod.rs:411 app/src/ui/calendar/mod.rs:413
+#: app/src/ui/calendar/mod.rs:412 app/src/ui/calendar/mod.rs:414
 msgid "Search the Calendar (Ctrl+F)"
 msgstr "カレンダーを検索（Ctrl+F）"
 
-#: app/src/ui/calendar/mod.rs:416 app/src/ui/calendar/mod.rs:419
+#: app/src/ui/calendar/mod.rs:417 app/src/ui/calendar/mod.rs:420
 msgid "Show Calendars"
 msgstr "カレンダーを表示"
 
-#: app/src/ui/calendar/mod.rs:425 app/src/ui/calendar/mod.rs:429
+#: app/src/ui/calendar/mod.rs:426 app/src/ui/calendar/mod.rs:430
 #: app/src/ui/conversation.rs:532 app/src/ui/conversation.rs:536
 msgid "Assistant (Ctrl+J)"
 msgstr "アシスタント（Ctrl+J）"
 
-#: app/src/ui/calendar/mod.rs:462 app/src/ui/calendar/mod.rs:464
+#: app/src/ui/calendar/mod.rs:463 app/src/ui/calendar/mod.rs:465
 msgid "Search the Calendar"
 msgstr "カレンダーを検索"
 
-#: app/src/ui/calendar/mod.rs:531
+#: app/src/ui/calendar/mod.rs:532
 msgid "Loading older events"
 msgstr "古い予定を読み込み中"
 
-#: app/src/ui/calendar/mod.rs:1003
+#: app/src/ui/calendar/mod.rs:1004
 msgid "Go to date"
 msgstr "日付へ移動"
 
-#: app/src/ui/calendar/mod.rs:1595
+#: app/src/ui/calendar/mod.rs:1596
 msgid "All-day events"
 msgstr "終日の予定"
 
-#: app/src/ui/calendar/mod.rs:1597
+#: app/src/ui/calendar/mod.rs:1598
 msgid "All-day"
 msgstr "終日"
 
-#: app/src/ui/calendar/mod.rs:1933 app/src/ui/calendar/mod.rs:3270
+#: app/src/ui/calendar/mod.rs:1934 app/src/ui/calendar/mod.rs:3271
 #: app/src/ui/preferences.rs:1607
 msgid "%a"
 msgstr "%a"
 
-#: app/src/ui/calendar/mod.rs:2407 app/src/ui/composer/mod.rs:1708
+#: app/src/ui/calendar/mod.rs:2408 app/src/ui/composer/mod.rs:1708
 #: app/src/ui/rules/run.rs:280 app/src/ui/theme_gallery.rs:465
 #: app/src/ui/undo_lane.rs:31 app/src/ui/undo_lane.rs:69
-#: app/src/ui/window.rs:4410 app/src/ui/window/cards.rs:132
+#: app/src/ui/window.rs:4417 app/src/ui/window/cards.rs:132
 #: app/src/ui/window/in_flight.rs:80 app/src/ui/window/scheduled.rs:99
 msgid "Undo"
 msgstr "元に戻す"
@@ -1889,6 +1889,14 @@ msgstr "メールで招待を開く"
 #: app/src/ui/calendar/popover.rs:800
 msgid "Your answer"
 msgstr "自分の回答"
+
+#: app/src/ui/calendar/print.rs:43
+msgid "Could not print the week: {reason}"
+msgstr "週を印刷できませんでした: {reason}"
+
+#: app/src/ui/calendar/print.rs:83
+msgid "Print"
+msgstr "印刷"
 
 #: app/src/ui/calendar/quick.rs:147
 msgid "Add title"
@@ -2719,7 +2727,7 @@ msgstr "連絡先を保存できませんでした: {reason}"
 #: app/src/ui/contacts_prefs.rs:249 app/src/ui/contacts_prefs.rs:257
 #: app/src/ui/contacts_prefs.rs:262 app/src/ui/contacts_prefs.rs:271
 #: app/src/ui/preferences/google_route.rs:232 app/src/ui/sidebar.rs:488
-#: app/src/ui/sidebar.rs:1002 app/src/ui/window.rs:3907
+#: app/src/ui/sidebar.rs:1002 app/src/ui/window.rs:3914
 msgid "Contacts"
 msgstr "連絡先"
 
@@ -2908,6 +2916,7 @@ msgstr "転送"
 
 #: app/src/ui/conversation.rs:170 app/src/ui/conversation.rs:465
 #: app/src/ui/conversation.rs:587 app/src/ui/toolbar/customize.rs:27
+#: app/src/ui/window.rs:3896
 msgid "Print…"
 msgstr "印刷…"
 
@@ -2921,7 +2930,7 @@ msgid "Export…"
 msgstr "エクスポート…"
 
 #: app/src/ui/conversation.rs:175 app/src/ui/conversation.rs:599
-#: app/src/ui/window.rs:3917
+#: app/src/ui/window.rs:3924
 msgid "Customize Toolbar…"
 msgstr "ツールバーをカスタマイズ…"
 
@@ -3452,7 +3461,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "メールアドレスの非公開を許可"
 
-#: app/src/ui/hide_my_email.rs:592 app/src/ui/window.rs:4143
+#: app/src/ui/hide_my_email.rs:592 app/src/ui/window.rs:4150
 msgid "Add an account first"
 msgstr "先にアカウントを追加してください"
 
@@ -4570,7 +4579,7 @@ msgstr "このアカウント"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:3924
+#: app/src/ui/window.rs:3931
 msgid "Preferences"
 msgstr "設定"
 
@@ -5209,7 +5218,7 @@ msgstr "自動返信…"
 msgid "Rules…"
 msgstr "ルール…"
 
-#: app/src/ui/sidebar.rs:3021 app/src/ui/window.rs:3910
+#: app/src/ui/sidebar.rs:3021 app/src/ui/window.rs:3917
 msgid "Hide My Email…"
 msgstr "メールアドレスを非公開…"
 
@@ -5225,7 +5234,7 @@ msgstr "このコンピューター上。このアカウントのメールボッ
 msgid "Show or hide this account's mailboxes"
 msgstr "このアカウントのメールボックスを表示／非表示"
 
-#: app/src/ui/sidebar.rs:3110 app/src/ui/window.rs:3906
+#: app/src/ui/sidebar.rs:3110 app/src/ui/window.rs:3913
 msgid "Check for Mail"
 msgstr "メールを確認"
 
@@ -6147,80 +6156,80 @@ msgstr "確認せずに削除"
 msgid "Could not remove {account}: {reason}"
 msgstr "{account}を削除できませんでした: {reason}"
 
-#: app/src/ui/window.rs:3900 app/src/ui/window.rs:4000
+#: app/src/ui/window.rs:3907 app/src/ui/window.rs:4007
 msgid "Assistant"
 msgstr "アシスタント"
 
-#: app/src/ui/window.rs:3908
+#: app/src/ui/window.rs:3915
 msgid "Add Account…"
 msgstr "アカウントを追加…"
 
-#: app/src/ui/window.rs:3909
+#: app/src/ui/window.rs:3916
 msgid "New Smart Mailbox…"
 msgstr "新しいスマートメールボックス…"
 
-#: app/src/ui/window.rs:3921
+#: app/src/ui/window.rs:3928
 msgid "Customize Mailboxes…"
 msgstr "メールボックスをカスタマイズ…"
 
-#: app/src/ui/window.rs:3925 app/src/ui/window/shortcuts.rs:231
+#: app/src/ui/window.rs:3932 app/src/ui/window/shortcuts.rs:231
 msgid "Keyboard Shortcuts"
 msgstr "キーボードショートカット"
 
-#: app/src/ui/window.rs:3927
+#: app/src/ui/window.rs:3934
 msgid "Donate"
 msgstr "寄付"
 
-#: app/src/ui/window.rs:3928
+#: app/src/ui/window.rs:3935
 msgid "Quit"
 msgstr "終了"
 
-#: app/src/ui/window.rs:3934 app/src/ui/window.rs:3936
+#: app/src/ui/window.rs:3941 app/src/ui/window.rs:3943
 msgid "Main Menu"
 msgstr "メインメニュー"
 
-#: app/src/ui/window.rs:4012 app/src/ui/window.rs:4013
+#: app/src/ui/window.rs:4019 app/src/ui/window.rs:4020
 msgid "Dock"
 msgstr "Dock"
 
-#: app/src/ui/window.rs:4093
+#: app/src/ui/window.rs:4100
 msgid "Open a conversation first."
 msgstr "先に会話を開いてください。"
 
-#: app/src/ui/window.rs:4144
+#: app/src/ui/window.rs:4151
 msgid "Add a mail account first"
 msgstr "先にメールアカウントを追加してください"
 
-#: app/src/ui/window.rs:4572
+#: app/src/ui/window.rs:4579
 msgid "The message did not load, so there is nothing to reply to yet"
 msgstr "メッセージを読み込めなかったため、まだ返信する相手がありません"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4684
+#: app/src/ui/window.rs:4691
 msgid "The calendar and contacts of {account} are connected."
 msgstr "{account} のカレンダーと連絡先を接続しました。"
 
-#: app/src/ui/window.rs:4800
+#: app/src/ui/window.rs:4807
 msgid "Open a message from the person first"
 msgstr "先にその人からのメッセージを開いてください"
 
-#: app/src/ui/window.rs:5011
+#: app/src/ui/window.rs:5018
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "再起動後に新しい言語で表示します"
 
-#: app/src/ui/window.rs:5013 app/src/update/mod.rs:78
+#: app/src/ui/window.rs:5020 app/src/update/mod.rs:78
 msgid "Restart"
 msgstr "再起動"
 
-#: app/src/ui/window.rs:5078
+#: app/src/ui/window.rs:5085
 msgid "Show Rules"
 msgstr "ルールを表示"
 
-#: app/src/ui/window.rs:5104
+#: app/src/ui/window.rs:5111
 msgid "Messages That Will Not Download"
 msgstr "ダウンロードできないメッセージ"
 
-#: app/src/ui/window.rs:5106
+#: app/src/ui/window.rs:5113
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -6451,7 +6460,7 @@ msgstr "メッセージがありません"
 msgid "Could not open the reply: {reason}"
 msgstr "返信を開けませんでした: {reason}"
 
-#: app/src/ui/window/message_menu.rs:224 app/src/ui/window/shortcuts.rs:419
+#: app/src/ui/window/message_menu.rs:224 app/src/ui/window/shortcuts.rs:420
 msgid "Copied {address}"
 msgstr "{address}をコピーしました"
 
@@ -6543,7 +6552,7 @@ msgstr "ページを開く"
 msgid "Checking for mail"
 msgstr "新着メールを確認中"
 
-#: app/src/ui/window/shortcuts.rs:413
+#: app/src/ui/window/shortcuts.rs:414
 msgid "Link copied without trackers"
 msgstr "トラッカーなしでリンクをコピーしました"
 
@@ -9580,29 +9589,41 @@ msgstr ""
 msgid "Public holidays from Google Calendar, added to {account}."
 msgstr "Google カレンダーの祝日を {account} に追加します。"
 
-#: client/src/calendar/next.rs:92
+#: client/src/calendar/next.rs:88
 msgid "{title} · {start}"
 msgstr "{title} · {start}"
 
-#: client/src/calendar/next.rs:97
+#: client/src/calendar/next.rs:93
 msgid "Now · until {end}"
 msgstr "進行中 · {end} まで"
 
-#: client/src/calendar/next.rs:107
+#: client/src/calendar/next.rs:103
 msgid "Next · in {minutes} min"
 msgstr "次の予定 · {minutes} 分後"
 
-#: client/src/calendar/next.rs:111
+#: client/src/calendar/next.rs:107
 msgid "Next · in {hours} h"
 msgstr "次の予定 · {hours} 時間後"
 
-#: client/src/calendar/next.rs:115
+#: client/src/calendar/next.rs:111
 msgid "Next · in {hours} h {minutes} min"
 msgstr "次の予定 · {hours} 時間 {minutes} 分後"
 
-#: client/src/calendar/next.rs:127
+#: client/src/calendar/next.rs:123
 msgid "{when}: {what}"
 msgstr "{when}: {what}"
+
+#: client/src/calendar/print.rs:85
+msgid "{first} – {last}"
+msgstr "{first} – {last}"
+
+#: client/src/calendar/print.rs:186
+msgid "until {time}"
+msgstr "{time}まで"
+
+#: client/src/calendar/print.rs:278
+msgid "%-d %B"
+msgstr "%-m月%-d日"
 
 #: client/src/calendar/quick.rs:57
 msgid "{name}, {account}"
@@ -9615,10 +9636,6 @@ msgstr "%-d日 %A"
 #: client/src/calendar/range.rs:123 client/src/calendar/range.rs:154
 msgid "%B"
 msgstr "%-m月"
-
-#: client/src/calendar/range.rs:127
-msgid "{first} – {last}"
-msgstr "{first} – {last}"
 
 #: client/src/calendar/range.rs:133 client/src/calendar/range.rs:139
 msgid "%b"
@@ -9796,151 +9813,151 @@ msgstr ""
 msgid "%A %-d %B"
 msgstr "%-m月%-d日 %A"
 
-#: client/src/calendar_words.rs:77
+#: client/src/calendar_words.rs:85
 msgid "{date} · {start}–{end}"
 msgstr "{date} · {start}–{end}"
 
-#: client/src/calendar_words.rs:100 client/src/calendar_words.rs:182
-#: client/src/calendar_words.rs:508
+#: client/src/calendar_words.rs:108 client/src/calendar_words.rs:190
+#: client/src/calendar_words.rs:516
 msgid "{date} {time}"
 msgstr "{date} {time}"
 
-#: client/src/calendar_words.rs:125
+#: client/src/calendar_words.rs:133
 msgid "{date} · All day"
 msgstr "{date} · 終日"
 
-#: client/src/calendar_words.rs:172
+#: client/src/calendar_words.rs:180
 msgid "{title}, {days}, all day, {calendar}"
 msgstr "{title}、{days}、終日、{calendar}"
 
-#: client/src/calendar_words.rs:226
+#: client/src/calendar_words.rs:234
 msgid "{place} · {calendar}"
 msgstr "{place} · {calendar}"
 
-#: client/src/calendar_words.rs:268
+#: client/src/calendar_words.rs:276
 msgid "{yes} of {count} said yes"
 msgid_plural "{yes} of {count} said yes"
 msgstr[0] "{count} 人中 {yes} 人が参加"
 
-#: client/src/calendar_words.rs:284 client/src/calendar_words.rs:747
+#: client/src/calendar_words.rs:292 client/src/calendar_words.rs:755
 msgid "{name}, organizer"
 msgstr "{name}、主催者"
 
-#: client/src/calendar_words.rs:288
+#: client/src/calendar_words.rs:296
 msgid "{organizer} · {answers}"
 msgstr "{organizer} · {answers}"
 
-#: client/src/calendar_words.rs:300
+#: client/src/calendar_words.rs:308
 msgid "Could not undo, so the change stays: {reason}"
 msgstr "元に戻せなかったため、変更を保持します: {reason}"
 
-#: client/src/calendar_words.rs:355
+#: client/src/calendar_words.rs:363
 msgid "Google Meet"
 msgstr "Google Meet"
 
-#: client/src/calendar_words.rs:356
+#: client/src/calendar_words.rs:364
 msgid "Microsoft Teams"
 msgstr "Microsoft Teams"
 
-#: client/src/calendar_words.rs:358
+#: client/src/calendar_words.rs:366
 msgid "Jitsi Meet"
 msgstr "Jitsi Meet"
 
-#: client/src/calendar_words.rs:359
+#: client/src/calendar_words.rs:367
 msgid "Webex"
 msgstr "Webex"
 
-#: client/src/calendar_words.rs:360
+#: client/src/calendar_words.rs:368
 msgid "Whereby"
 msgstr "Whereby"
 
-#: client/src/calendar_words.rs:401
+#: client/src/calendar_words.rs:409
 msgid "Join with Google Meet"
 msgstr "Google Meet で参加"
 
-#: client/src/calendar_words.rs:402
+#: client/src/calendar_words.rs:410
 msgid "Join {service}"
 msgstr "{service}で参加"
 
-#: client/src/calendar_words.rs:403
+#: client/src/calendar_words.rs:411
 msgid "Join Call"
 msgstr "通話に参加"
 
-#: client/src/calendar_words.rs:416
+#: client/src/calendar_words.rs:424
 msgid "Open {place} in Maps"
 msgstr "{place} を地図で開く"
 
-#: client/src/calendar_words.rs:431
+#: client/src/calendar_words.rs:439
 msgid "{count} more"
 msgid_plural "{count} more"
 msgstr[0] "他 {count} 件"
 
-#: client/src/calendar_words.rs:442
+#: client/src/calendar_words.rs:450
 msgid "{count} more event on {date}"
 msgid_plural "{count} more events on {date}"
 msgstr[0] "{date} に他 {count} 件の予定"
 
-#: client/src/calendar_words.rs:457
+#: client/src/calendar_words.rs:465
 msgid "{date}, has events"
 msgstr "{date}、予定あり"
 
-#: client/src/calendar_words.rs:476
+#: client/src/calendar_words.rs:484
 msgid "Offline, last updated {time}"
 msgstr "オフライン、最終更新 {time}"
 
-#: client/src/calendar_words.rs:513
+#: client/src/calendar_words.rs:521
 msgid "{weekday} {time}"
 msgstr "{weekday} {time}"
 
-#: client/src/calendar_words.rs:542
+#: client/src/calendar_words.rs:550
 msgid "{day}, {time}"
 msgstr "{day}、{time}"
 
-#: client/src/calendar_words.rs:570
+#: client/src/calendar_words.rs:578
 msgid "Open the invitation for “{title}” in Mail"
 msgstr "「{title}」の招待をメールで開く"
 
-#: client/src/calendar_words.rs:582
+#: client/src/calendar_words.rs:590
 msgid "At the start"
 msgstr "開始時刻"
 
-#: client/src/calendar_words.rs:584
+#: client/src/calendar_words.rs:592
 msgid "{count} week before"
 msgid_plural "{count} weeks before"
 msgstr[0] "{count} 週間前"
 
-#: client/src/calendar_words.rs:590
+#: client/src/calendar_words.rs:598
 msgid "{count} day before"
 msgid_plural "{count} days before"
 msgstr[0] "{count} 日前"
 
-#: client/src/calendar_words.rs:596
+#: client/src/calendar_words.rs:604
 msgid "{count} hour before"
 msgid_plural "{count} hours before"
 msgstr[0] "{count} 時間前"
 
-#: client/src/calendar_words.rs:602
+#: client/src/calendar_words.rs:610
 msgid "{count} minute before"
 msgid_plural "{count} minutes before"
 msgstr[0] "{count} 分前"
 
-#: client/src/calendar_words.rs:621
+#: client/src/calendar_words.rs:629
 msgid "Every weekday"
 msgstr "平日毎日"
 
-#: client/src/calendar_words.rs:626
+#: client/src/calendar_words.rs:634
 msgid "A rule set in another app"
 msgstr "別のアプリで設定したルール"
 
-#: client/src/calendar_words.rs:709
+#: client/src/calendar_words.rs:717
 msgid "Organizer"
 msgstr "主催者"
 
-#: client/src/calendar_words.rs:721
+#: client/src/calendar_words.rs:729
 msgid "No answer yet"
 msgstr "未回答"
 
-#: client/src/calendar_words.rs:874
+#: client/src/calendar_words.rs:882
 msgid "{time} {city}"
 msgstr "{time} {city}"
 
@@ -14574,10 +14591,6 @@ msgstr "{time}から"
 msgid "Check-out"
 msgstr "チェックアウト"
 
-#: client/src/render/cards.rs:736
-msgid "until {time}"
-msgstr "{time}まで"
-
 #: client/src/render/cards.rs:745 client/src/render/cards.rs:1719
 msgid "Confirmation"
 msgstr "確認"
@@ -15983,10 +15996,6 @@ msgstr "フォーカス中のメッセージのメニューを開く"
 msgid "Open in a new window"
 msgstr "新しいウィンドウで開く"
 
-#: client/src/shortcuts/table.rs:418
-msgid "Print"
-msgstr "印刷"
-
 #: client/src/shortcuts/table.rs:423
 msgid "View source"
 msgstr "ソースを表示"
@@ -16820,10 +16829,6 @@ msgstr "日付にはラベルと値が必要です。"
 #: domain/src/contact.rs:106
 msgid "Contact photos must be PNG images no larger than 512 KB."
 msgstr "連絡先の写真は 512 KB 以下の PNG 画像にしてください。"
-
-#: domain/src/contact.rs:146
-msgid "%-d %B"
-msgstr "%-m月%-d日"
 
 #: domain/src/contact.rs:162
 msgid "{date} · {age} year old"

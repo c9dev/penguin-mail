@@ -36,6 +36,7 @@ pub mod month;
 pub(crate) mod pager;
 pub mod popover;
 mod ports;
+mod print;
 pub mod quick;
 pub mod scope;
 pub mod sidebar;

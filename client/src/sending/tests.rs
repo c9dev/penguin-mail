@@ -777,7 +777,10 @@ fn a_message_stored_after_the_quit_gave_up_goes_when_the_app_stays() {
     rig.sending.quitting.set(true);
     rig.sending
         .send(rig.draft("Late"), SendWhen::Now, Signature::AsWritten);
-    rig.until("it is held", |rig| rig.sending.holding() == 1);
+    // `holding` counts a message still being written too.
+    rig.until("it is held", |rig| {
+        rig.sending.holding() == 1 && !rig.sending.is_storing()
+    });
     // The restart failed, so the app is here to stay.
     rig.sending.quitting.set(false);
     rig.idle();

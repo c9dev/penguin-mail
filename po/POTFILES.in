@@ -85,6 +85,7 @@ app/src/ui/calendar/mod.rs
 app/src/ui/calendar/month.rs
 app/src/ui/calendar/popover.rs
 app/src/ui/calendar/ports.rs
+app/src/ui/calendar/print.rs
 app/src/ui/calendar/quick.rs
 app/src/ui/calendar/scope.rs
 app/src/ui/calendar/sidebar.rs
@@ -391,6 +392,7 @@ client/src/calendar/holidays.rs
 client/src/calendar/kinds.rs
 client/src/calendar/month.rs
 client/src/calendar/next.rs
+client/src/calendar/print.rs
 client/src/calendar/range.rs
 client/src/calendar/scope.rs
 client/src/calendar/shown.rs

@@ -3893,6 +3893,13 @@ impl MainWindow {
         );
         declined.set_attribute_value("hidden-when", Some(&"action-disabled".to_variant()));
         calendar.append_item(&declined);
+        let print = gio::MenuItem::new(Some(&gettext("Print…")), Some("win.print-week"));
+        print.set_attribute_value("hidden-when", Some(&"action-disabled".to_variant()));
+        print.set_attribute_value(
+            "accel",
+            Some(&crate::ui::primary_accelerator("<Primary>p").to_variant()),
+        );
+        calendar.append_item(&print);
         menu.append_section(None, &calendar);
         let first = gio::Menu::new();
         // The header in both spaces carries a button for this now (R12);
