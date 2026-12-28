@@ -859,7 +859,7 @@ struct SidebarTests {
         defer { model.stop(); mail.close() }
         model.select(mailbox: .unified(standard: .inbox))
         let group = SidebarRowData(
-            key: .label(account: 1, id: "group"), title: "Work", spoken: "Work", depth: 1,
+            key: .label(account: 1, id: "group"), title: "Work", account: "", spoken: "Work", depth: 1,
             icon: "folder-symbolic", color: nil, selectable: false, count: nil, muted: false, warning: false)
         model.select(row: group)
         #expect(model.mailbox == .unified(standard: .inbox), "a group holds only other folders")

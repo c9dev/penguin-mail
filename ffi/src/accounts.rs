@@ -763,6 +763,9 @@ pub struct CountData {
 pub struct SidebarRowData {
     pub key: MailboxKey,
     pub title: String,
+    /// The account a favorite belongs to, shown after its title when there
+    /// are several accounts; empty otherwise.
+    pub account: String,
     /// What a screen reader says: the title with its count.
     pub spoken: String,
     /// 0 for the unified views, 1 for an account's mailboxes, and one more
@@ -821,6 +824,7 @@ fn row_data(row: sidebar::rows::Row) -> Option<SidebarRowData> {
     Some(SidebarRowData {
         key: MailboxKey::of(&row.mailbox)?,
         title: row.title,
+        account: row.account,
         spoken: row.spoken,
         depth: row.depth,
         icon: row.icon,
@@ -859,6 +863,7 @@ async fn sidebar_of(
     let read = read(&owned.core, &settings)
         .await
         .map_err(FfiError::failed)?;
+    carry_words(&read.every, &settings);
     let offers: HashMap<AccountId, mailrs_sync::Offers> = read
         .visible
         .iter()
