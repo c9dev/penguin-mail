@@ -170,7 +170,7 @@ msgstr "Alıntılanan geçmiş daraltılmışken yanıtlama"
 msgid "The assistant beside your mail"
 msgstr "Postanızın yanındaki asistan"
 
-#: app/src/app.rs:619
+#: app/src/app.rs:624
 msgid "Could not mark all mail as read: {reason}"
 msgstr "Tüm postalar okundu olarak işaretlenemedi: {reason}"
 
@@ -2959,7 +2959,7 @@ msgstr "Resimleri Yükle"
 msgid "Archive"
 msgstr "Arşivle"
 
-#: app/src/ui/conversation.rs:379 app/src/ui/preferences.rs:201
+#: app/src/ui/conversation.rs:379 app/src/ui/preferences.rs:194
 #: app/src/ui/rules.rs:600
 msgid "Mark as Read"
 msgstr "Okundu İşaretle"
@@ -3861,60 +3861,54 @@ msgid "Inbox"
 msgstr "Gelen Kutusu"
 
 #: app/src/ui/preferences.rs:151
-#, fuzzy
-#| msgid "All Tasks"
-msgid "Enable Tasks"
-msgstr "Tüm görevler"
-
-#: app/src/ui/preferences.rs:158
 msgid "Group Messages into Conversations"
 msgstr "İletileri Yazışmalarda Grupla"
 
-#: app/src/ui/preferences.rs:160
+#: app/src/ui/preferences.rs:153
 msgid "Show a thread's replies together instead of one row per message"
 msgstr ""
 "Her ileti için ayrı satır yerine yazışmanın yanıtlarını birlikte göster"
 
-#: app/src/ui/preferences.rs:167
+#: app/src/ui/preferences.rs:160
 msgid "Group Inbox into Categories"
 msgstr "Gelen Kutusu'nu Kategorilerde Grupla"
 
-#: app/src/ui/preferences.rs:169
+#: app/src/ui/preferences.rs:162
 msgid ""
 "Sort the inbox into Primary, Updates, Promotions, and Social, as Gmail does"
 msgstr ""
 "Gelen kutusunu Gmail gibi Birincil, Güncellemeler, Tanıtımlar ve Sosyal "
 "olarak ayır"
 
-#: app/src/ui/preferences.rs:176
+#: app/src/ui/preferences.rs:169
 msgid "Pull to Check for Mail"
 msgstr "Postayı Denetlemek İçin Çek"
 
-#: app/src/ui/preferences.rs:178
+#: app/src/ui/preferences.rs:171
 msgid "Slowly pull past the top of the message list with a touchpad"
 msgstr "Dokunmatik yüzeyle ileti listesinin üstünün ötesine yavaşça çekin"
 
-#: app/src/ui/preferences.rs:185
+#: app/src/ui/preferences.rs:178
 msgid "Open the Inbox On"
 msgstr "Gelen Kutusu'nun Açılış Kategorisi"
 
-#: app/src/ui/preferences.rs:186
+#: app/src/ui/preferences.rs:179
 msgid "Which category the window starts on"
 msgstr "Pencerenin hangi kategoride başlayacağı"
 
-#: app/src/ui/preferences.rs:192
+#: app/src/ui/preferences.rs:185
 msgid "Suggest Follow-Ups"
 msgstr "Takip Öner"
 
-#: app/src/ui/preferences.rs:194
+#: app/src/ui/preferences.rs:187
 msgid "List mail you sent that has had no reply for three days"
 msgstr "Üç gündür yanıt almayan gönderilmiş postaları listele"
 
-#: app/src/ui/preferences.rs:208
+#: app/src/ui/preferences.rs:201
 msgid "Follow Navigation After Removing Mail"
 msgstr "Posta Kaldırıldıktan Sonra Gezinme Yönünü İzle"
 
-#: app/src/ui/preferences.rs:210
+#: app/src/ui/preferences.rs:203
 msgid ""
 "After deleting, archiving, or moving mail, select the neighbor in the "
 "direction you last moved"
@@ -3922,15 +3916,15 @@ msgstr ""
 "Postayı sildikten, arşivledikten veya taşıdıktan sonra son hareket yönündeki "
 "komşuyu seç"
 
-#: app/src/ui/preferences.rs:217
+#: app/src/ui/preferences.rs:210
 msgid "Bookings and Orders"
 msgstr "Rezervasyonlar ve Siparişler"
 
-#: app/src/ui/preferences.rs:221
+#: app/src/ui/preferences.rs:214
 msgid "Show Booking Cards"
 msgstr "Rezervasyon Kartlarını Göster"
 
-#: app/src/ui/preferences.rs:223
+#: app/src/ui/preferences.rs:216
 msgid ""
 "Show a card for a stay, a flight, an order, a bill or a code, and mark its "
 "mail in the list"
@@ -3938,11 +3932,11 @@ msgstr ""
 "Konaklama, uçuş, sipariş, fatura veya kod için bir kart göster ve postasını "
 "listede işaretle"
 
-#: app/src/ui/preferences.rs:233
+#: app/src/ui/preferences.rs:226
 msgid "Read Bookings With the Assistant"
 msgstr "Rezervasyonları Asistanla Oku"
 
-#: app/src/ui/preferences.rs:237
+#: app/src/ui/preferences.rs:230
 msgid ""
 "Sends mail that looks like a booking and has no booking details built in to "
 "{connection}, to fill in a card."
@@ -3950,15 +3944,15 @@ msgstr ""
 "Rezervasyona benzeyen ve yerleşik rezervasyon ayrıntıları olmayan iletileri "
 "bir kartı doldurmak için {connection} bağlantısına gönderir."
 
-#: app/src/ui/preferences.rs:248
+#: app/src/ui/preferences.rs:241
 msgid "Choose a model on the AI page first"
 msgstr "Önce Yapay Zekâ sayfasından bir model seçin"
 
-#: app/src/ui/preferences.rs:257
+#: app/src/ui/preferences.rs:250
 msgid "File Away Sign-in Alerts and Old Codes"
 msgstr "Oturum açma uyarılarını ve eski kodları arşivle"
 
-#: app/src/ui/preferences.rs:259
+#: app/src/ui/preferences.rs:252
 msgid ""
 "Archive a new sign-in alert and a code that has stopped working as they are "
 "read"
@@ -3966,23 +3960,23 @@ msgstr ""
 "Yeni bir oturum açma uyarısını ve geçerliliği biten bir kodu okunurken "
 "arşivle"
 
-#: app/src/ui/preferences.rs:266
+#: app/src/ui/preferences.rs:259
 msgid "Images and Receipts"
 msgstr "Resimler ve Bildirimler"
 
-#: app/src/ui/preferences.rs:270
+#: app/src/ui/preferences.rs:263
 msgid "Remote Images"
 msgstr "Uzak Resimler"
 
-#: app/src/ui/preferences.rs:272
+#: app/src/ui/preferences.rs:265
 msgid "Loading them can tell senders when you read their mail"
 msgstr "Yüklemek, gönderenlere postalarını ne zaman okuduğunuzu bildirebilir"
 
-#: app/src/ui/preferences.rs:280
+#: app/src/ui/preferences.rs:273
 msgid "Show Sender Logos"
 msgstr "Gönderen Logolarını Göster"
 
-#: app/src/ui/preferences.rs:282
+#: app/src/ui/preferences.rs:275
 msgid ""
 "Show a sender's logo, looked up once for each sender domain, for mail that "
 "passed the sender checks"
@@ -3990,62 +3984,70 @@ msgstr ""
 "Gönderen denetimlerini geçen iletiler için, gönderen alan adı başına bir kez "
 "aranan gönderen logosunu gösterir"
 
-#: app/src/ui/preferences.rs:289
+#: app/src/ui/preferences.rs:282
 msgid "Remove Trackers From Links"
 msgstr "Bağlantılardan izleyicileri kaldır"
 
-#: app/src/ui/preferences.rs:291
+#: app/src/ui/preferences.rs:284
 msgid "Open links without the tracking codes senders add to them"
 msgstr "Bağlantıları göndericilerin eklediği izleme kodları olmadan açar"
 
-#: app/src/ui/preferences.rs:298
+#: app/src/ui/preferences.rs:291
 msgid "Read Receipts"
 msgstr "Okundu Bildirimleri"
 
-#: app/src/ui/preferences.rs:300
+#: app/src/ui/preferences.rs:293
 msgid "When a sender asks to know you read their message"
 msgstr "Gönderen, iletisini okuduğunuzu öğrenmek istediğinde"
 
-#: app/src/ui/preferences.rs:307
+#: app/src/ui/preferences.rs:300
 msgid "Translation"
 msgstr "Çeviri"
 
-#: app/src/ui/preferences.rs:317
+#: app/src/ui/preferences.rs:310
 msgid "Appearance"
 msgstr "Görünüm"
 
-#: app/src/ui/preferences.rs:324
+#: app/src/ui/preferences.rs:317
 msgid "Style"
 msgstr "Stil"
 
-#: app/src/ui/preferences.rs:331
+#: app/src/ui/preferences.rs:324
 msgid "Text Size"
 msgstr "Metin Boyutu"
 
-#: app/src/ui/preferences.rs:338
+#: app/src/ui/preferences.rs:331
 msgid "Message Preview"
 msgstr "İleti Önizlemesi"
 
-#: app/src/ui/preferences.rs:339
+#: app/src/ui/preferences.rs:332
 msgid "Lines of message text below the subject"
 msgstr "Konunun altındaki ileti metni satırları"
 
-#: app/src/ui/preferences.rs:345
+#: app/src/ui/preferences.rs:338
 msgid "List Density"
 msgstr "Liste sıklığı"
 
-#: app/src/ui/preferences.rs:346
+#: app/src/ui/preferences.rs:339
 msgid "Compact shows a message on one line"
 msgstr "Sıkı, bir iletiyi tek satırda gösterir"
 
-#: app/src/ui/preferences.rs:352
+#: app/src/ui/preferences.rs:345
 msgid "List Layout"
 msgstr "Liste düzeni"
 
-#: app/src/ui/preferences.rs:354
+#: app/src/ui/preferences.rs:347
 msgid "Full window width shows the list alone until you open a message"
 msgstr ""
 "Pencerenin tam genişliği, bir ileti açana kadar yalnızca listeyi gösterir"
+
+#: app/src/ui/preferences.rs:354
+msgid "Show Tasks"
+msgstr "Görevleri Göster"
+
+#: app/src/ui/preferences.rs:355
+msgid "Your saved tasks are kept when this is off"
+msgstr "Bu kapalıyken kayıtlı görevleriniz korunur"
 
 #: app/src/ui/preferences.rs:361
 msgid "Bold Unread Messages"
@@ -5964,34 +5966,34 @@ msgstr "Sunucuda, {lines}"
 msgid "Labels or Move to Folder"
 msgstr "Etiketler veya Klasöre Taşı"
 
-#: app/src/ui/toolbar/customize.rs:118
+#: app/src/ui/toolbar/customize.rs:127
 #: app/src/ui/window/customize_mailboxes.rs:111
 #: app/src/ui/window/customize_mailboxes.rs:334
 msgid "Move {button} Up"
 msgstr "{button} Düğmesini Yukarı Taşı"
 
-#: app/src/ui/toolbar/customize.rs:122
+#: app/src/ui/toolbar/customize.rs:131
 #: app/src/ui/window/customize_mailboxes.rs:115
 #: app/src/ui/window/customize_mailboxes.rs:338
 msgid "Move {button} Down"
 msgstr "{button} Düğmesini Aşağı Taşı"
 
-#: app/src/ui/toolbar/customize.rs:182
+#: app/src/ui/toolbar/customize.rs:189
 msgid "Drag to Reorder Buttons"
 msgstr "Düğmeleri Yeniden Sıralamak İçin Sürükleyin"
 
-#: app/src/ui/toolbar/customize.rs:235
+#: app/src/ui/toolbar/customize.rs:242
 msgid "Choose buttons, then drag them or use the arrows to change their order."
 msgstr ""
 "Düğmeleri seçin, ardından sıralarını değiştirmek için sürükleyin veya okları "
 "kullanın."
 
-#: app/src/ui/toolbar/customize.rs:242
+#: app/src/ui/toolbar/customize.rs:249
 #: app/src/ui/window/customize_mailboxes.rs:847
 msgid "Restore Defaults"
 msgstr "Varsayılanları Geri Yükle"
 
-#: app/src/ui/toolbar/customize.rs:263
+#: app/src/ui/toolbar/customize.rs:270
 msgid "Customize Toolbar"
 msgstr "Araç Çubuğunu Özelleştir"
 
@@ -8278,7 +8280,7 @@ msgstr "Görev değiştiriliyor"
 msgid "Deleting a task"
 msgstr "Görev siliniyor"
 
-#: client/src/assistant/run/catalog.rs:1311 client/src/assistant/turn.rs:290
+#: client/src/assistant/run/catalog.rs:1316 client/src/assistant/turn.rs:290
 msgid "Working"
 msgstr "Çalışıyor"
 
@@ -18592,6 +18594,11 @@ msgstr "Gereksiz değil işaretle"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "{folder} klasörüne taşı"
+
+#, fuzzy
+#~| msgid "All Tasks"
+#~ msgid "Enable Tasks"
+#~ msgstr "Tüm görevler"
 
 #~ msgid ""
 #~ "Lets Claude Desktop, Claude Code and other MCP apps on this computer "

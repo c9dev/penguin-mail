@@ -328,9 +328,6 @@ impl Owned {
     /// check comes at midnight too, when the badge, Today, the strips and
     /// the calendar move on.
     async fn check_task_reminders(&self) -> Option<EpochMillis> {
-        if !self.settings.settings().tasks_enabled {
-            return None;
-        }
         let today = chrono::Local::now().date_naive();
         if self.tasks_day.replace(Some(today)).is_some_and(|day| day != today) {
             self.tasks_changed();

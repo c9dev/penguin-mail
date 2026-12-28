@@ -174,7 +174,7 @@ msgstr "Un răspuns în lucru, cu istoricul citat restrâns"
 msgid "The assistant beside your mail"
 msgstr "Asistentul lângă corespondență"
 
-#: app/src/app.rs:619
+#: app/src/app.rs:624
 msgid "Could not mark all mail as read: {reason}"
 msgstr "Nu s-a putut marca toată corespondența ca citită: {reason}"
 
@@ -2987,7 +2987,7 @@ msgstr "Încarcă imaginile"
 msgid "Archive"
 msgstr "Arhivează"
 
-#: app/src/ui/conversation.rs:379 app/src/ui/preferences.rs:201
+#: app/src/ui/conversation.rs:379 app/src/ui/preferences.rs:194
 #: app/src/ui/rules.rs:600
 msgid "Mark as Read"
 msgstr "Marchează ca citit"
@@ -3903,61 +3903,55 @@ msgid "Inbox"
 msgstr "Mesaje primite"
 
 #: app/src/ui/preferences.rs:151
-#, fuzzy
-#| msgid "All Tasks"
-msgid "Enable Tasks"
-msgstr "Toate sarcinile"
-
-#: app/src/ui/preferences.rs:158
 msgid "Group Messages into Conversations"
 msgstr "Grupează mesajele în conversații"
 
-#: app/src/ui/preferences.rs:160
+#: app/src/ui/preferences.rs:153
 msgid "Show a thread's replies together instead of one row per message"
 msgstr ""
 "Arată împreună răspunsurile unei conversații în loc de un rând pentru "
 "fiecare mesaj"
 
-#: app/src/ui/preferences.rs:167
+#: app/src/ui/preferences.rs:160
 msgid "Group Inbox into Categories"
 msgstr "Grupează Mesaje primite pe categorii"
 
-#: app/src/ui/preferences.rs:169
+#: app/src/ui/preferences.rs:162
 msgid ""
 "Sort the inbox into Primary, Updates, Promotions, and Social, as Gmail does"
 msgstr ""
 "Împarte Mesaje primite în Principal, Actualizări, Promoții și Social, ca "
 "Gmail"
 
-#: app/src/ui/preferences.rs:176
+#: app/src/ui/preferences.rs:169
 msgid "Pull to Check for Mail"
 msgstr "Trageți pentru a verifica poșta"
 
-#: app/src/ui/preferences.rs:178
+#: app/src/ui/preferences.rs:171
 msgid "Slowly pull past the top of the message list with a touchpad"
 msgstr "Trageți încet peste începutul listei de mesaje, cu touchpadul"
 
-#: app/src/ui/preferences.rs:185
+#: app/src/ui/preferences.rs:178
 msgid "Open the Inbox On"
 msgstr "Deschide Mesaje primite la"
 
-#: app/src/ui/preferences.rs:186
+#: app/src/ui/preferences.rs:179
 msgid "Which category the window starts on"
 msgstr "Categoria cu care pornește fereastra"
 
-#: app/src/ui/preferences.rs:192
+#: app/src/ui/preferences.rs:185
 msgid "Suggest Follow-Ups"
 msgstr "Sugerează urmăriri"
 
-#: app/src/ui/preferences.rs:194
+#: app/src/ui/preferences.rs:187
 msgid "List mail you sent that has had no reply for three days"
 msgstr "Listează mesajele trimise care nu au primit răspuns de trei zile"
 
-#: app/src/ui/preferences.rs:208
+#: app/src/ui/preferences.rs:201
 msgid "Follow Navigation After Removing Mail"
 msgstr "Urmează direcția de navigare după eliminarea mesajelor"
 
-#: app/src/ui/preferences.rs:210
+#: app/src/ui/preferences.rs:203
 msgid ""
 "After deleting, archiving, or moving mail, select the neighbor in the "
 "direction you last moved"
@@ -3965,15 +3959,15 @@ msgstr ""
 "După ștergerea, arhivarea sau mutarea mesajelor, selectează vecinul în "
 "ultima direcție de navigare"
 
-#: app/src/ui/preferences.rs:217
+#: app/src/ui/preferences.rs:210
 msgid "Bookings and Orders"
 msgstr "Rezervări și comenzi"
 
-#: app/src/ui/preferences.rs:221
+#: app/src/ui/preferences.rs:214
 msgid "Show Booking Cards"
 msgstr "Arată cardurile de rezervare"
 
-#: app/src/ui/preferences.rs:223
+#: app/src/ui/preferences.rs:216
 msgid ""
 "Show a card for a stay, a flight, an order, a bill or a code, and mark its "
 "mail in the list"
@@ -3981,11 +3975,11 @@ msgstr ""
 "Arată un card pentru o ședere, un zbor, o comandă, o factură sau un cod și "
 "marchează mesajul în listă"
 
-#: app/src/ui/preferences.rs:233
+#: app/src/ui/preferences.rs:226
 msgid "Read Bookings With the Assistant"
 msgstr "Citește rezervările cu asistentul"
 
-#: app/src/ui/preferences.rs:237
+#: app/src/ui/preferences.rs:230
 msgid ""
 "Sends mail that looks like a booking and has no booking details built in to "
 "{connection}, to fill in a card."
@@ -3993,15 +3987,15 @@ msgstr ""
 "Trimite către {connection} mesajele care arată ca o rezervare și nu au "
 "detalii de rezervare încorporate, pentru a completa un card."
 
-#: app/src/ui/preferences.rs:248
+#: app/src/ui/preferences.rs:241
 msgid "Choose a model on the AI page first"
 msgstr "Alegeți mai întâi un model pe pagina IA"
 
-#: app/src/ui/preferences.rs:257
+#: app/src/ui/preferences.rs:250
 msgid "File Away Sign-in Alerts and Old Codes"
 msgstr "Arhivează alertele de autentificare și codurile vechi"
 
-#: app/src/ui/preferences.rs:259
+#: app/src/ui/preferences.rs:252
 msgid ""
 "Archive a new sign-in alert and a code that has stopped working as they are "
 "read"
@@ -4009,23 +4003,23 @@ msgstr ""
 "Arhivează la citire o alertă nouă de autentificare și un cod care nu mai "
 "funcționează"
 
-#: app/src/ui/preferences.rs:266
+#: app/src/ui/preferences.rs:259
 msgid "Images and Receipts"
 msgstr "Imagini și confirmări"
 
-#: app/src/ui/preferences.rs:270
+#: app/src/ui/preferences.rs:263
 msgid "Remote Images"
 msgstr "Imagini la distanță"
 
-#: app/src/ui/preferences.rs:272
+#: app/src/ui/preferences.rs:265
 msgid "Loading them can tell senders when you read their mail"
 msgstr "Încărcarea lor le poate spune expeditorilor când le citiți mesajele"
 
-#: app/src/ui/preferences.rs:280
+#: app/src/ui/preferences.rs:273
 msgid "Show Sender Logos"
 msgstr "Afișează siglele expeditorilor"
 
-#: app/src/ui/preferences.rs:282
+#: app/src/ui/preferences.rs:275
 msgid ""
 "Show a sender's logo, looked up once for each sender domain, for mail that "
 "passed the sender checks"
@@ -4033,62 +4027,70 @@ msgstr ""
 "Afișează sigla unui expeditor, căutată o singură dată pentru fiecare domeniu "
 "de expeditor, pentru mesajele care au trecut verificările expeditorului"
 
-#: app/src/ui/preferences.rs:289
+#: app/src/ui/preferences.rs:282
 msgid "Remove Trackers From Links"
 msgstr "Elimină urmăritoarele din linkuri"
 
-#: app/src/ui/preferences.rs:291
+#: app/src/ui/preferences.rs:284
 msgid "Open links without the tracking codes senders add to them"
 msgstr "Deschide linkurile fără codurile de urmărire adăugate de expeditori"
 
-#: app/src/ui/preferences.rs:298
+#: app/src/ui/preferences.rs:291
 msgid "Read Receipts"
 msgstr "Confirmări de citire"
 
-#: app/src/ui/preferences.rs:300
+#: app/src/ui/preferences.rs:293
 msgid "When a sender asks to know you read their message"
 msgstr "Când un expeditor cere să știe că i-ați citit mesajul"
 
-#: app/src/ui/preferences.rs:307
+#: app/src/ui/preferences.rs:300
 msgid "Translation"
 msgstr "Traducere"
 
-#: app/src/ui/preferences.rs:317
+#: app/src/ui/preferences.rs:310
 msgid "Appearance"
 msgstr "Aspect"
 
-#: app/src/ui/preferences.rs:324
+#: app/src/ui/preferences.rs:317
 msgid "Style"
 msgstr "Stil"
 
-#: app/src/ui/preferences.rs:331
+#: app/src/ui/preferences.rs:324
 msgid "Text Size"
 msgstr "Dimensiunea textului"
 
-#: app/src/ui/preferences.rs:338
+#: app/src/ui/preferences.rs:331
 msgid "Message Preview"
 msgstr "Previzualizarea mesajelor"
 
-#: app/src/ui/preferences.rs:339
+#: app/src/ui/preferences.rs:332
 msgid "Lines of message text below the subject"
 msgstr "Rânduri din textul mesajului sub subiect"
 
-#: app/src/ui/preferences.rs:345
+#: app/src/ui/preferences.rs:338
 msgid "List Density"
 msgstr "Densitatea listei"
 
-#: app/src/ui/preferences.rs:346
+#: app/src/ui/preferences.rs:339
 msgid "Compact shows a message on one line"
 msgstr "Compactă afișează un mesaj pe un singur rând"
 
-#: app/src/ui/preferences.rs:352
+#: app/src/ui/preferences.rs:345
 msgid "List Layout"
 msgstr "Aspectul listei"
 
-#: app/src/ui/preferences.rs:354
+#: app/src/ui/preferences.rs:347
 msgid "Full window width shows the list alone until you open a message"
 msgstr ""
 "Lățimea întregii ferestre afișează doar lista până când deschideți un mesaj"
+
+#: app/src/ui/preferences.rs:354
+msgid "Show Tasks"
+msgstr "Arată sarcinile"
+
+#: app/src/ui/preferences.rs:355
+msgid "Your saved tasks are kept when this is off"
+msgstr "Sarcinile salvate se păstrează când opțiunea este dezactivată"
 
 #: app/src/ui/preferences.rs:361
 msgid "Bold Unread Messages"
@@ -6019,34 +6021,34 @@ msgstr "Pe server, {lines}"
 msgid "Labels or Move to Folder"
 msgstr "Etichete sau mutare în dosar"
 
-#: app/src/ui/toolbar/customize.rs:118
+#: app/src/ui/toolbar/customize.rs:127
 #: app/src/ui/window/customize_mailboxes.rs:111
 #: app/src/ui/window/customize_mailboxes.rs:334
 msgid "Move {button} Up"
 msgstr "Mută {button} în sus"
 
-#: app/src/ui/toolbar/customize.rs:122
+#: app/src/ui/toolbar/customize.rs:131
 #: app/src/ui/window/customize_mailboxes.rs:115
 #: app/src/ui/window/customize_mailboxes.rs:338
 msgid "Move {button} Down"
 msgstr "Mută {button} în jos"
 
-#: app/src/ui/toolbar/customize.rs:182
+#: app/src/ui/toolbar/customize.rs:189
 msgid "Drag to Reorder Buttons"
 msgstr "Trage pentru a reordona butoanele"
 
-#: app/src/ui/toolbar/customize.rs:235
+#: app/src/ui/toolbar/customize.rs:242
 msgid "Choose buttons, then drag them or use the arrows to change their order."
 msgstr ""
 "Alege butoanele, apoi trage-le sau folosește săgețile pentru a le schimba "
 "ordinea."
 
-#: app/src/ui/toolbar/customize.rs:242
+#: app/src/ui/toolbar/customize.rs:249
 #: app/src/ui/window/customize_mailboxes.rs:847
 msgid "Restore Defaults"
 msgstr "Restabilește valorile implicite"
 
-#: app/src/ui/toolbar/customize.rs:263
+#: app/src/ui/toolbar/customize.rs:270
 msgid "Customize Toolbar"
 msgstr "Personalizează bara de instrumente"
 
@@ -8376,7 +8378,7 @@ msgstr "Se modifică o sarcină"
 msgid "Deleting a task"
 msgstr "Se șterge o sarcină"
 
-#: client/src/assistant/run/catalog.rs:1311 client/src/assistant/turn.rs:290
+#: client/src/assistant/run/catalog.rs:1316 client/src/assistant/turn.rs:290
 msgid "Working"
 msgstr "Se lucrează"
 
@@ -18980,6 +18982,11 @@ msgstr "Marchează ca nefiind spam"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "Mută în {folder}"
+
+#, fuzzy
+#~| msgid "All Tasks"
+#~ msgid "Enable Tasks"
+#~ msgstr "Toate sarcinile"
 
 #~ msgid ""
 #~ "Lets Claude Desktop, Claude Code and other MCP apps on this computer "

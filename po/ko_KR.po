@@ -163,7 +163,7 @@ msgstr "이전 대화를 접어 둔 답장 작성 화면"
 msgid "The assistant beside your mail"
 msgstr "메일 옆의 도우미"
 
-#: app/src/app.rs:619
+#: app/src/app.rs:624
 msgid "Could not mark all mail as read: {reason}"
 msgstr "모든 메일을 읽음으로 표시할 수 없습니다: {reason}"
 
@@ -2927,7 +2927,7 @@ msgstr "이미지 불러오기"
 msgid "Archive"
 msgstr "보관"
 
-#: app/src/ui/conversation.rs:379 app/src/ui/preferences.rs:201
+#: app/src/ui/conversation.rs:379 app/src/ui/preferences.rs:194
 #: app/src/ui/rules.rs:600
 msgid "Mark as Read"
 msgstr "읽음으로 표시"
@@ -3824,72 +3824,66 @@ msgid "Inbox"
 msgstr "받은편지함"
 
 #: app/src/ui/preferences.rs:151
-#, fuzzy
-#| msgid "All Tasks"
-msgid "Enable Tasks"
-msgstr "모든 할 일"
-
-#: app/src/ui/preferences.rs:158
 msgid "Group Messages into Conversations"
 msgstr "메시지를 대화로 묶기"
 
-#: app/src/ui/preferences.rs:160
+#: app/src/ui/preferences.rs:153
 msgid "Show a thread's replies together instead of one row per message"
 msgstr "메시지별로 한 행씩 표시하는 대신 같은 대화의 답장을 함께 표시합니다"
 
-#: app/src/ui/preferences.rs:167
+#: app/src/ui/preferences.rs:160
 msgid "Group Inbox into Categories"
 msgstr "받은편지함을 카테고리별로 묶기"
 
-#: app/src/ui/preferences.rs:169
+#: app/src/ui/preferences.rs:162
 msgid ""
 "Sort the inbox into Primary, Updates, Promotions, and Social, as Gmail does"
 msgstr "Gmail처럼 받은편지함을 기본, 업데이트, 프로모션, 소셜로 분류합니다"
 
-#: app/src/ui/preferences.rs:176
+#: app/src/ui/preferences.rs:169
 msgid "Pull to Check for Mail"
 msgstr "당겨서 메일 확인"
 
-#: app/src/ui/preferences.rs:178
+#: app/src/ui/preferences.rs:171
 msgid "Slowly pull past the top of the message list with a touchpad"
 msgstr "터치패드로 메시지 목록의 맨 위를 지나 천천히 당기세요"
 
-#: app/src/ui/preferences.rs:185
+#: app/src/ui/preferences.rs:178
 msgid "Open the Inbox On"
 msgstr "처음 열 카테고리"
 
-#: app/src/ui/preferences.rs:186
+#: app/src/ui/preferences.rs:179
 msgid "Which category the window starts on"
 msgstr "창을 열 때 표시할 받은편지함 카테고리"
 
-#: app/src/ui/preferences.rs:192
+#: app/src/ui/preferences.rs:185
 msgid "Suggest Follow-Ups"
 msgstr "후속 조치 추천"
 
-#: app/src/ui/preferences.rs:194
+#: app/src/ui/preferences.rs:187
 msgid "List mail you sent that has had no reply for three days"
 msgstr "보낸 지 3일이 지나도 회신이 없는 메일을 표시합니다"
 
-#: app/src/ui/preferences.rs:208
+#: app/src/ui/preferences.rs:201
 msgid "Follow Navigation After Removing Mail"
 msgstr "메일 제거 후 탐색 방향 따르기"
 
-#: app/src/ui/preferences.rs:210
+#: app/src/ui/preferences.rs:203
 msgid ""
 "After deleting, archiving, or moving mail, select the neighbor in the "
 "direction you last moved"
 msgstr ""
 "메일을 삭제, 보관 또는 이동한 후 마지막으로 이동한 방향의 이웃 메일 선택"
 
-#: app/src/ui/preferences.rs:217
+#: app/src/ui/preferences.rs:210
 msgid "Bookings and Orders"
 msgstr "예약 및 주문"
 
-#: app/src/ui/preferences.rs:221
+#: app/src/ui/preferences.rs:214
 msgid "Show Booking Cards"
 msgstr "예약 카드 표시"
 
-#: app/src/ui/preferences.rs:223
+#: app/src/ui/preferences.rs:216
 msgid ""
 "Show a card for a stay, a flight, an order, a bill or a code, and mark its "
 "mail in the list"
@@ -3897,11 +3891,11 @@ msgstr ""
 "숙박, 항공편, 주문, 청구서, 코드의 카드를 표시하고 목록에서 해당 메일에 표시"
 "하기"
 
-#: app/src/ui/preferences.rs:233
+#: app/src/ui/preferences.rs:226
 msgid "Read Bookings With the Assistant"
 msgstr "도우미로 예약 읽기"
 
-#: app/src/ui/preferences.rs:237
+#: app/src/ui/preferences.rs:230
 msgid ""
 "Sends mail that looks like a booking and has no booking details built in to "
 "{connection}, to fill in a card."
@@ -3909,37 +3903,37 @@ msgstr ""
 "예약처럼 보이지만 예약 정보가 내장되지 않은 메일을 카드를 채우기 위해 "
 "{connection}(으)로 보냅니다."
 
-#: app/src/ui/preferences.rs:248
+#: app/src/ui/preferences.rs:241
 msgid "Choose a model on the AI page first"
 msgstr "먼저 AI 페이지에서 모델을 선택하세요"
 
-#: app/src/ui/preferences.rs:257
+#: app/src/ui/preferences.rs:250
 msgid "File Away Sign-in Alerts and Old Codes"
 msgstr "로그인 알림과 오래된 코드 보관하기"
 
-#: app/src/ui/preferences.rs:259
+#: app/src/ui/preferences.rs:252
 msgid ""
 "Archive a new sign-in alert and a code that has stopped working as they are "
 "read"
 msgstr "새 로그인 알림과 더 이상 쓸 수 없는 코드를 읽을 때 보관하기"
 
-#: app/src/ui/preferences.rs:266
+#: app/src/ui/preferences.rs:259
 msgid "Images and Receipts"
 msgstr "이미지 및 수신 확인"
 
-#: app/src/ui/preferences.rs:270
+#: app/src/ui/preferences.rs:263
 msgid "Remote Images"
 msgstr "외부 이미지"
 
-#: app/src/ui/preferences.rs:272
+#: app/src/ui/preferences.rs:265
 msgid "Loading them can tell senders when you read their mail"
 msgstr "불러오면 발신자가 메일을 읽은 시간을 알 수 있습니다"
 
-#: app/src/ui/preferences.rs:280
+#: app/src/ui/preferences.rs:273
 msgid "Show Sender Logos"
 msgstr "보낸 사람 로고 표시"
 
-#: app/src/ui/preferences.rs:282
+#: app/src/ui/preferences.rs:275
 msgid ""
 "Show a sender's logo, looked up once for each sender domain, for mail that "
 "passed the sender checks"
@@ -3947,61 +3941,69 @@ msgstr ""
 "보낸 사람 확인을 통과한 메시지에 보낸 사람의 로고를 표시합니다. 로고는 보낸 "
 "사람 도메인마다 한 번만 조회합니다"
 
-#: app/src/ui/preferences.rs:289
+#: app/src/ui/preferences.rs:282
 msgid "Remove Trackers From Links"
 msgstr "링크에서 추적 코드 제거"
 
-#: app/src/ui/preferences.rs:291
+#: app/src/ui/preferences.rs:284
 msgid "Open links without the tracking codes senders add to them"
 msgstr "보낸 사람이 추가한 추적 코드를 빼고 링크를 엽니다"
 
-#: app/src/ui/preferences.rs:298
+#: app/src/ui/preferences.rs:291
 msgid "Read Receipts"
 msgstr "수신 확인"
 
-#: app/src/ui/preferences.rs:300
+#: app/src/ui/preferences.rs:293
 msgid "When a sender asks to know you read their message"
 msgstr "발신자가 메시지를 읽었는지 확인을 요청할 때"
 
-#: app/src/ui/preferences.rs:307
+#: app/src/ui/preferences.rs:300
 msgid "Translation"
 msgstr "번역"
 
-#: app/src/ui/preferences.rs:317
+#: app/src/ui/preferences.rs:310
 msgid "Appearance"
 msgstr "모양"
 
-#: app/src/ui/preferences.rs:324
+#: app/src/ui/preferences.rs:317
 msgid "Style"
 msgstr "스타일"
 
-#: app/src/ui/preferences.rs:331
+#: app/src/ui/preferences.rs:324
 msgid "Text Size"
 msgstr "텍스트 크기"
 
-#: app/src/ui/preferences.rs:338
+#: app/src/ui/preferences.rs:331
 msgid "Message Preview"
 msgstr "메시지 미리 보기"
 
-#: app/src/ui/preferences.rs:339
+#: app/src/ui/preferences.rs:332
 msgid "Lines of message text below the subject"
 msgstr "제목 아래에 표시할 메시지 본문 줄 수"
 
-#: app/src/ui/preferences.rs:345
+#: app/src/ui/preferences.rs:338
 msgid "List Density"
 msgstr "목록 밀도"
 
-#: app/src/ui/preferences.rs:346
+#: app/src/ui/preferences.rs:339
 msgid "Compact shows a message on one line"
 msgstr "간결을 선택하면 메시지를 한 줄로 표시합니다"
 
-#: app/src/ui/preferences.rs:352
+#: app/src/ui/preferences.rs:345
 msgid "List Layout"
 msgstr "목록 레이아웃"
 
-#: app/src/ui/preferences.rs:354
+#: app/src/ui/preferences.rs:347
 msgid "Full window width shows the list alone until you open a message"
 msgstr "창 전체 너비를 선택하면 메시지를 열기 전까지 목록만 표시합니다"
+
+#: app/src/ui/preferences.rs:354
+msgid "Show Tasks"
+msgstr "할 일 표시"
+
+#: app/src/ui/preferences.rs:355
+msgid "Your saved tasks are kept when this is off"
+msgstr "꺼도 저장된 할 일은 그대로 유지됩니다"
 
 #: app/src/ui/preferences.rs:361
 msgid "Bold Unread Messages"
@@ -5893,32 +5895,32 @@ msgstr "서버에 있음, {lines}"
 msgid "Labels or Move to Folder"
 msgstr "라벨 또는 폴더로 이동"
 
-#: app/src/ui/toolbar/customize.rs:118
+#: app/src/ui/toolbar/customize.rs:127
 #: app/src/ui/window/customize_mailboxes.rs:111
 #: app/src/ui/window/customize_mailboxes.rs:334
 msgid "Move {button} Up"
 msgstr "{button} 위로 이동"
 
-#: app/src/ui/toolbar/customize.rs:122
+#: app/src/ui/toolbar/customize.rs:131
 #: app/src/ui/window/customize_mailboxes.rs:115
 #: app/src/ui/window/customize_mailboxes.rs:338
 msgid "Move {button} Down"
 msgstr "{button} 아래로 이동"
 
-#: app/src/ui/toolbar/customize.rs:182
+#: app/src/ui/toolbar/customize.rs:189
 msgid "Drag to Reorder Buttons"
 msgstr "끌어서 버튼 순서 변경"
 
-#: app/src/ui/toolbar/customize.rs:235
+#: app/src/ui/toolbar/customize.rs:242
 msgid "Choose buttons, then drag them or use the arrows to change their order."
 msgstr "버튼을 선택한 후 끌거나 화살표를 사용하여 순서를 변경하세요."
 
-#: app/src/ui/toolbar/customize.rs:242
+#: app/src/ui/toolbar/customize.rs:249
 #: app/src/ui/window/customize_mailboxes.rs:847
 msgid "Restore Defaults"
 msgstr "기본값 복원"
 
-#: app/src/ui/toolbar/customize.rs:263
+#: app/src/ui/toolbar/customize.rs:270
 msgid "Customize Toolbar"
 msgstr "도구 모음 사용자 지정"
 
@@ -8154,7 +8156,7 @@ msgstr "할 일 변경 중"
 msgid "Deleting a task"
 msgstr "할 일 삭제 중"
 
-#: client/src/assistant/run/catalog.rs:1311 client/src/assistant/turn.rs:290
+#: client/src/assistant/run/catalog.rs:1316 client/src/assistant/turn.rs:290
 msgid "Working"
 msgstr "작업 중"
 
@@ -18213,6 +18215,11 @@ msgstr "스팸 아님으로 표시"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "{folder}(으)로 이동"
+
+#, fuzzy
+#~| msgid "All Tasks"
+#~ msgid "Enable Tasks"
+#~ msgstr "모든 할 일"
 
 #~ msgid ""
 #~ "Lets Claude Desktop, Claude Code and other MCP apps on this computer "

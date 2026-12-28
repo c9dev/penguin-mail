@@ -166,7 +166,7 @@ msgstr "引用した履歴を折りたたんだ返信画面"
 msgid "The assistant beside your mail"
 msgstr "メールの横に表示したアシスタント"
 
-#: app/src/app.rs:619
+#: app/src/app.rs:624
 msgid "Could not mark all mail as read: {reason}"
 msgstr "すべてのメールを既読にできませんでした: {reason}"
 
@@ -2943,7 +2943,7 @@ msgstr "画像を読み込む"
 msgid "Archive"
 msgstr "アーカイブ"
 
-#: app/src/ui/conversation.rs:379 app/src/ui/preferences.rs:201
+#: app/src/ui/conversation.rs:379 app/src/ui/preferences.rs:194
 #: app/src/ui/rules.rs:600
 msgid "Mark as Read"
 msgstr "既読にする"
@@ -3846,71 +3846,65 @@ msgid "Inbox"
 msgstr "受信トレイ"
 
 #: app/src/ui/preferences.rs:151
-#, fuzzy
-#| msgid "All Tasks"
-msgid "Enable Tasks"
-msgstr "すべてのタスク"
-
-#: app/src/ui/preferences.rs:158
 msgid "Group Messages into Conversations"
 msgstr "メッセージをスレッドにまとめる"
 
-#: app/src/ui/preferences.rs:160
+#: app/src/ui/preferences.rs:153
 msgid "Show a thread's replies together instead of one row per message"
 msgstr "メッセージごとの行ではなく、同じスレッドの返信をまとめて表示します"
 
-#: app/src/ui/preferences.rs:167
+#: app/src/ui/preferences.rs:160
 msgid "Group Inbox into Categories"
 msgstr "受信トレイをカテゴリに分ける"
 
-#: app/src/ui/preferences.rs:169
+#: app/src/ui/preferences.rs:162
 msgid ""
 "Sort the inbox into Primary, Updates, Promotions, and Social, as Gmail does"
 msgstr "Gmailと同様に、メイン、新着情報、プロモーション、ソーシャルに分けます"
 
-#: app/src/ui/preferences.rs:176
+#: app/src/ui/preferences.rs:169
 msgid "Pull to Check for Mail"
 msgstr "引っ張ってメールを確認"
 
-#: app/src/ui/preferences.rs:178
+#: app/src/ui/preferences.rs:171
 msgid "Slowly pull past the top of the message list with a touchpad"
 msgstr "タッチパッドでメッセージ一覧の先頭を越えてゆっくり引っ張ります"
 
-#: app/src/ui/preferences.rs:185
+#: app/src/ui/preferences.rs:178
 msgid "Open the Inbox On"
 msgstr "起動時の受信トレイ"
 
-#: app/src/ui/preferences.rs:186
+#: app/src/ui/preferences.rs:179
 msgid "Which category the window starts on"
 msgstr "ウィンドウを開いたときに表示するカテゴリ"
 
-#: app/src/ui/preferences.rs:192
+#: app/src/ui/preferences.rs:185
 msgid "Suggest Follow-Ups"
 msgstr "フォローアップを提案"
 
-#: app/src/ui/preferences.rs:194
+#: app/src/ui/preferences.rs:187
 msgid "List mail you sent that has had no reply for three days"
 msgstr "送信から3日間返信がないメールを一覧に表示します"
 
-#: app/src/ui/preferences.rs:208
+#: app/src/ui/preferences.rs:201
 msgid "Follow Navigation After Removing Mail"
 msgstr "メールの削除・移動後に移動方向に従う"
 
-#: app/src/ui/preferences.rs:210
+#: app/src/ui/preferences.rs:203
 msgid ""
 "After deleting, archiving, or moving mail, select the neighbor in the "
 "direction you last moved"
 msgstr "削除、アーカイブ、移動後に、最後に移動した方向の隣のメールを選択する"
 
-#: app/src/ui/preferences.rs:217
+#: app/src/ui/preferences.rs:210
 msgid "Bookings and Orders"
 msgstr "予約と注文"
 
-#: app/src/ui/preferences.rs:221
+#: app/src/ui/preferences.rs:214
 msgid "Show Booking Cards"
 msgstr "予約カードを表示"
 
-#: app/src/ui/preferences.rs:223
+#: app/src/ui/preferences.rs:216
 msgid ""
 "Show a card for a stay, a flight, an order, a bill or a code, and mark its "
 "mail in the list"
@@ -3918,11 +3912,11 @@ msgstr ""
 "宿泊、フライト、注文、請求書、コードのカードを表示し、一覧でそのメールに印を"
 "付ける"
 
-#: app/src/ui/preferences.rs:233
+#: app/src/ui/preferences.rs:226
 msgid "Read Bookings With the Assistant"
 msgstr "アシスタントで予約を読み取る"
 
-#: app/src/ui/preferences.rs:237
+#: app/src/ui/preferences.rs:230
 msgid ""
 "Sends mail that looks like a booking and has no booking details built in to "
 "{connection}, to fill in a card."
@@ -3930,38 +3924,38 @@ msgstr ""
 "予約のように見え、予約情報が埋め込まれていないメールを {connection} に送り、"
 "カードを作成します。"
 
-#: app/src/ui/preferences.rs:248
+#: app/src/ui/preferences.rs:241
 msgid "Choose a model on the AI page first"
 msgstr "先に「AI」ページでモデルを選んでください"
 
-#: app/src/ui/preferences.rs:257
+#: app/src/ui/preferences.rs:250
 msgid "File Away Sign-in Alerts and Old Codes"
 msgstr "サインインの通知と古いコードをアーカイブする"
 
-#: app/src/ui/preferences.rs:259
+#: app/src/ui/preferences.rs:252
 msgid ""
 "Archive a new sign-in alert and a code that has stopped working as they are "
 "read"
 msgstr ""
 "新しいサインインの通知と、使えなくなったコードを、読んだときにアーカイブする"
 
-#: app/src/ui/preferences.rs:266
+#: app/src/ui/preferences.rs:259
 msgid "Images and Receipts"
 msgstr "画像と開封通知"
 
-#: app/src/ui/preferences.rs:270
+#: app/src/ui/preferences.rs:263
 msgid "Remote Images"
 msgstr "外部画像"
 
-#: app/src/ui/preferences.rs:272
+#: app/src/ui/preferences.rs:265
 msgid "Loading them can tell senders when you read their mail"
 msgstr "読み込むと、メールを読んだことが差出人に伝わる場合があります"
 
-#: app/src/ui/preferences.rs:280
+#: app/src/ui/preferences.rs:273
 msgid "Show Sender Logos"
 msgstr "送信者のロゴを表示"
 
-#: app/src/ui/preferences.rs:282
+#: app/src/ui/preferences.rs:275
 msgid ""
 "Show a sender's logo, looked up once for each sender domain, for mail that "
 "passed the sender checks"
@@ -3969,61 +3963,69 @@ msgstr ""
 "送信者ドメインごとに一度だけ取得した送信者のロゴを、送信者の確認に合格した"
 "メッセージに表示します"
 
-#: app/src/ui/preferences.rs:289
+#: app/src/ui/preferences.rs:282
 msgid "Remove Trackers From Links"
 msgstr "リンクからトラッカーを削除"
 
-#: app/src/ui/preferences.rs:291
+#: app/src/ui/preferences.rs:284
 msgid "Open links without the tracking codes senders add to them"
 msgstr "送信者が付けた追跡コードを除いてリンクを開きます"
 
-#: app/src/ui/preferences.rs:298
+#: app/src/ui/preferences.rs:291
 msgid "Read Receipts"
 msgstr "開封通知"
 
-#: app/src/ui/preferences.rs:300
+#: app/src/ui/preferences.rs:293
 msgid "When a sender asks to know you read their message"
 msgstr "差出人がメッセージの開封確認を求めた場合の動作"
 
-#: app/src/ui/preferences.rs:307
+#: app/src/ui/preferences.rs:300
 msgid "Translation"
 msgstr "翻訳"
 
-#: app/src/ui/preferences.rs:317
+#: app/src/ui/preferences.rs:310
 msgid "Appearance"
 msgstr "外観"
 
-#: app/src/ui/preferences.rs:324
+#: app/src/ui/preferences.rs:317
 msgid "Style"
 msgstr "スタイル"
 
-#: app/src/ui/preferences.rs:331
+#: app/src/ui/preferences.rs:324
 msgid "Text Size"
 msgstr "文字サイズ"
 
-#: app/src/ui/preferences.rs:338
+#: app/src/ui/preferences.rs:331
 msgid "Message Preview"
 msgstr "メッセージのプレビュー"
 
-#: app/src/ui/preferences.rs:339
+#: app/src/ui/preferences.rs:332
 msgid "Lines of message text below the subject"
 msgstr "件名の下に表示する本文の行数"
 
-#: app/src/ui/preferences.rs:345
+#: app/src/ui/preferences.rs:338
 msgid "List Density"
 msgstr "リストの密度"
 
-#: app/src/ui/preferences.rs:346
+#: app/src/ui/preferences.rs:339
 msgid "Compact shows a message on one line"
 msgstr "コンパクトでは1通を1行で表示します"
 
-#: app/src/ui/preferences.rs:352
+#: app/src/ui/preferences.rs:345
 msgid "List Layout"
 msgstr "リストのレイアウト"
 
-#: app/src/ui/preferences.rs:354
+#: app/src/ui/preferences.rs:347
 msgid "Full window width shows the list alone until you open a message"
 msgstr "ウィンドウ全体では、メッセージを開くまでリストだけを表示します"
+
+#: app/src/ui/preferences.rs:354
+msgid "Show Tasks"
+msgstr "タスクを表示"
+
+#: app/src/ui/preferences.rs:355
+msgid "Your saved tasks are kept when this is off"
+msgstr "オフにしても、保存したタスクは残ります"
 
 #: app/src/ui/preferences.rs:361
 msgid "Bold Unread Messages"
@@ -5930,32 +5932,32 @@ msgstr "サーバー上、{lines}"
 msgid "Labels or Move to Folder"
 msgstr "ラベルまたはフォルダーに移動"
 
-#: app/src/ui/toolbar/customize.rs:118
+#: app/src/ui/toolbar/customize.rs:127
 #: app/src/ui/window/customize_mailboxes.rs:111
 #: app/src/ui/window/customize_mailboxes.rs:334
 msgid "Move {button} Up"
 msgstr "{button} を上に移動"
 
-#: app/src/ui/toolbar/customize.rs:122
+#: app/src/ui/toolbar/customize.rs:131
 #: app/src/ui/window/customize_mailboxes.rs:115
 #: app/src/ui/window/customize_mailboxes.rs:338
 msgid "Move {button} Down"
 msgstr "{button} を下に移動"
 
-#: app/src/ui/toolbar/customize.rs:182
+#: app/src/ui/toolbar/customize.rs:189
 msgid "Drag to Reorder Buttons"
 msgstr "ドラッグしてボタンを並べ替え"
 
-#: app/src/ui/toolbar/customize.rs:235
+#: app/src/ui/toolbar/customize.rs:242
 msgid "Choose buttons, then drag them or use the arrows to change their order."
 msgstr "ボタンを選び、ドラッグするか矢印を使って順序を変更します。"
 
-#: app/src/ui/toolbar/customize.rs:242
+#: app/src/ui/toolbar/customize.rs:249
 #: app/src/ui/window/customize_mailboxes.rs:847
 msgid "Restore Defaults"
 msgstr "初期設定に戻す"
 
-#: app/src/ui/toolbar/customize.rs:263
+#: app/src/ui/toolbar/customize.rs:270
 msgid "Customize Toolbar"
 msgstr "ツールバーをカスタマイズ"
 
@@ -8219,7 +8221,7 @@ msgstr "タスクを変更中"
 msgid "Deleting a task"
 msgstr "タスクを削除中"
 
-#: client/src/assistant/run/catalog.rs:1311 client/src/assistant/turn.rs:290
+#: client/src/assistant/run/catalog.rs:1316 client/src/assistant/turn.rs:290
 msgid "Working"
 msgstr "処理中"
 
@@ -18355,6 +18357,11 @@ msgstr "迷惑メールではないとする"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "{folder}に移動"
+
+#, fuzzy
+#~| msgid "All Tasks"
+#~ msgid "Enable Tasks"
+#~ msgstr "すべてのタスク"
 
 #~ msgid ""
 #~ "Lets Claude Desktop, Claude Code and other MCP apps on this computer "

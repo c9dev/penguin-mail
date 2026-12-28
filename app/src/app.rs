@@ -205,8 +205,9 @@ pub struct App {
     /// The socket outside MCP clients call the tools through, while the
     /// setting is on.
     mcp_socket: RefCell<Option<mailrs_ai::bridge::Bridge>>,
-    /// Where those calls arrive, to run on the main window.
+    /// Whether those clients are offered the task tools.
     mcp_tasks_enabled: Arc<std::sync::atomic::AtomicBool>,
+    /// Where those calls arrive, to run on the main window.
     mcp_requests: async_channel::Sender<mailrs_client::assistant::ToolRequest>,
     _hold: gio::ApplicationHoldGuard,
 }
@@ -566,6 +567,10 @@ impl App {
         if effects.has(Effect::Tasks) {
             let enabled = self.settings_with(|s| s.tasks_enabled);
             self.task_reminders.set_enabled(enabled);
+            if !enabled {
+                let this = Rc::clone(self);
+                glib::spawn_future_local(async move { this.task_reminders.take_down().await });
+            }
             self.mcp_tasks_enabled
                 .store(enabled, std::sync::atomic::Ordering::Relaxed);
             self.check_event_reminders();

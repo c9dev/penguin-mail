@@ -291,6 +291,22 @@ mod tests {
     }
 
     #[test]
+    fn the_task_actions_go_with_tasks() {
+        for enabled in [true, false] {
+            let mut scene = scene(
+                Space::Mail,
+                &Mailbox::Unified(Standard::Inbox),
+                Offers::EVERYTHING,
+                false,
+            );
+            scene.tasks_enabled = enabled;
+            let gates = table(&scene);
+            assert_eq!(on(&gates, "add-task"), enabled);
+            assert_eq!(on(&gates, "show-tasks"), enabled);
+        }
+    }
+
+    #[test]
     fn tags_need_exactly_one_account_that_keeps_them() {
         let inbox = Mailbox::Unified(Standard::Inbox);
         let keeps = Offers {

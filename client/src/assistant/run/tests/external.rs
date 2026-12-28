@@ -20,6 +20,22 @@ fn no_outside_tool_says_that_someone_approves_or_names_a_tool_it_lacks() {
 }
 
 #[tokio::test]
+async fn turning_tasks_off_takes_its_tools_from_a_client_that_listed_them() {
+    let (requests, _kept) = async_channel::unbounded();
+    let on = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true));
+    let host = crate::assistant::external::host(requests, on.clone());
+    let lists = |name: &str| host.specs().iter().any(|spec| spec.name == name);
+    assert!(lists("create_task"));
+    on.store(false, std::sync::atomic::Ordering::Relaxed);
+    assert!(!lists("create_task") && lists("create_event"));
+
+    let h = harness().await;
+    h.desk.0.borrow_mut().settings.tasks_enabled = false;
+    let refused = h.run("create_task", json!({"title": "Pay the bill"})).await;
+    assert_eq!(refused, Err("There is no tool called create_task.".into()));
+}
+
+#[tokio::test]
 async fn an_outside_call_sends_without_asking_even_when_asking_is_on() {
     let mut h = harness().await;
     h.effects.asked.borrow_mut().approves = false;

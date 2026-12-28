@@ -6,7 +6,7 @@
 //! still open and due today.
 
 use std::cell::{Cell, RefCell};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::rc::Rc;
 
 use chrono::{Local, NaiveDate, TimeZone};
@@ -84,7 +84,6 @@ pub struct TaskReminders<P> {
     core: Rc<Core>,
     poster: P,
     enabled: Cell<bool>,
-    posted: RefCell<HashSet<i64>>,
     /// Tasks snoozed this run, and when each goes up again.
     snoozed: RefCell<HashMap<i64, EpochMillis>>,
     /// A check is under way. A second one would post the same task again
@@ -98,26 +97,37 @@ impl<P: Poster> TaskReminders<P> {
             core,
             poster,
             enabled: Cell::new(enabled),
-            posted: RefCell::default(),
             snoozed: RefCell::default(),
             checking: Cell::new(false),
         }
     }
 
-    /// Takes down this session's notices when Tasks is turned off.
+    /// Says whether Tasks is on. After turning it off,
+    /// [`TaskReminders::take_down`] clears what is on screen.
     pub fn set_enabled(&self, enabled: bool) {
         self.enabled.set(enabled);
-        if !enabled {
-            for id in self.posted.take() {
-                self.poster.withdraw(&notice_id(id));
-            }
+    }
+
+    /// Takes down every task's reminder, one from before a restart too,
+    /// unless Tasks came back on meanwhile.
+    pub async fn take_down(&self) {
+        let tasks = self.core.read(store::tasks).await.unwrap_or_default();
+        if self.enabled.get() {
+            return;
+        }
+        for task in tasks {
+            self.poster.withdraw(&notice_id(task.id));
         }
     }
 
     /// Posts the reminders due at `now` and says when to look again. A call
-    /// while a check runs answers nothing.
+    /// while a check runs answers nothing. With Tasks off none is due, and
+    /// midnight still comes, as the calendar moves on with this check.
     pub async fn check(&self, now: EpochMillis) -> Option<EpochMillis> {
-        if !self.enabled.get() || self.checking.replace(true) {
+        if !self.enabled.get() {
+            return reminders::plan(&[], &HashMap::new(), now, &Local).next;
+        }
+        if self.checking.replace(true) {
             return None;
         }
         let next = self.post_due(now).await;
@@ -144,7 +154,6 @@ impl<P: Poster> TaskReminders<P> {
                 self.poster.withdraw(&notice_id(id));
                 return None;
             }
-            self.posted.borrow_mut().insert(id);
             // A snooze pressed on the notice while it went up stays.
             if self.snoozed.borrow().get(&id) == snoozed.get(&id) {
                 self.snoozed.borrow_mut().remove(&id);
@@ -163,7 +172,6 @@ impl<P: Poster> TaskReminders<P> {
     /// Takes the reminder down and puts it up again in five minutes. The app
     /// checks again after it, for the next wake.
     pub fn snooze(&self, task: i64, now: EpochMillis) {
-        self.posted.borrow_mut().remove(&task);
         self.poster.withdraw(&notice_id(task));
         self.snoozed.borrow_mut().insert(task, now + SNOOZE);
     }
@@ -171,7 +179,6 @@ impl<P: Poster> TaskReminders<P> {
     /// Mark Done: takes the reminder down and ticks the task. `None` when it
     /// was done or gone already.
     pub async fn done(&self, task: i64, now: EpochMillis) -> Option<Said> {
-        self.posted.borrow_mut().remove(&task);
         self.poster.withdraw(&notice_id(task));
         let today = day_at(now)?;
         let ticked = self
@@ -194,7 +201,59 @@ fn day_at(now: EpochMillis) -> Option<NaiveDate> {
 
 #[cfg(test)]
 mod tests {
+    use futures::executor::block_on;
+
     use super::*;
+
+    #[derive(Default)]
+    struct Desk {
+        posted: RefCell<Vec<i64>>,
+        withdrawn: RefCell<Vec<String>>,
+    }
+
+    impl Poster for Rc<Desk> {
+        fn post(&self, notice: Notice) -> LocalBoxFuture<'_, bool> {
+            self.posted.borrow_mut().push(notice.task);
+            Box::pin(async { true })
+        }
+
+        fn withdraw(&self, id: &str) {
+            self.withdrawn.borrow_mut().push(id.to_string());
+        }
+    }
+
+    #[test]
+    fn off_posts_nothing_takes_the_rest_down_and_still_wakes_at_midnight() {
+        let core = Core::open(true).expect("the demo core opens");
+        let now = Local::now();
+        let id = block_on(core.write(move |c| {
+            let list = store::lists(c)?[0].id;
+            let mut task = store::Task::new(list, "Pay the bill", 0);
+            task.due = Some(now.date_naive());
+            task.remind = Some(chrono::NaiveTime::MIN);
+            store::save(c, &task)
+        }))
+        .expect("the task is written");
+        let desk = Rc::new(Desk::default());
+        let reminders = TaskReminders::new(core, Rc::clone(&desk), false);
+        let now = now.timestamp_millis();
+
+        let next = block_on(reminders.check(now)).expect("a next look");
+        assert!(desk.posted.borrow().is_empty());
+        assert_ne!(day_at(next), day_at(now), "midnight");
+        assert_eq!(day_at(next - 1), day_at(now), "midnight");
+
+        // It never posted this one: the run before it did.
+        block_on(reminders.take_down());
+        assert!(desk.withdrawn.borrow().contains(&notice_id(id)));
+
+        reminders.set_enabled(true);
+        desk.withdrawn.take();
+        block_on(reminders.take_down());
+        assert!(desk.withdrawn.borrow().is_empty(), "it is on again");
+        block_on(reminders.check(now));
+        assert!(desk.posted.borrow().contains(&id));
+    }
 
     #[test]
     fn a_reminder_is_named_for_its_task() {

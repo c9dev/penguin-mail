@@ -1284,6 +1284,11 @@ mod tests {
                 .iter()
                 .all(|tool| available(&tool.name, false))
         );
+        // The part of the prompt that stays names no tool that goes.
+        for tool in all.iter().filter(|tool| !available(&tool.name, false)) {
+            assert!(!crate::assistant::SYSTEM_PROMPT.contains(&tool.name));
+            assert!(crate::assistant::TASKS_PROMPT.contains(&tool.name));
+        }
         let mut names: Vec<&str> = all.iter().map(|t| t.name.as_str()).collect();
         names.sort();
         let count = names.len();

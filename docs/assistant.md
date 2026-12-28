@@ -56,7 +56,7 @@ It works with your tasks: it lists them, adds one on its own or from a
 message, changes its day, reminder, repeat, notes, checklist or list, and
 ticks it. "What do I need to do this week?" and "Remind me to pay this
 bill" both work. A change shows the same Undo as on the Tasks page.
-Turning off **Enable Tasks** in Reading preferences also removes these tools
+Turning off **Show Tasks** in Appearance preferences also removes these tools
 from the assistant and from Other AI Apps.
 
 It can run your rules on mail you already have, as Run Rule Now does. It

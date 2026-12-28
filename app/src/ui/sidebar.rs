@@ -3851,11 +3851,13 @@ pub(crate) mod checks {
         // toggles as they draw.
         let sidebar = Sidebar::new(|_| {}, |_| false, |_| {}, |_| {});
         sidebar.set_switch_visible(true);
+        let least = sidebar.switch_bin.width_request();
         sidebar.set_tasks_enabled(false);
         assert!(sidebar.switch.toggle_by_name("tasks").is_none());
-        assert!(measure_switch(false).2 < measure_switch(true).2);
+        assert!(sidebar.switch_bin.width_request() < least);
         sidebar.set_tasks_enabled(true);
         assert!(sidebar.switch.toggle_by_name("tasks").is_some());
+        assert_eq!(sidebar.switch_bin.width_request(), least);
         let window = adw::Window::new();
         window.set_content(Some(&sidebar.page));
         let menu = gtk::MenuButton::builder()

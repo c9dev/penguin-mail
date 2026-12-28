@@ -47,9 +47,6 @@ impl App {
     /// Posts the reminders that are due, tells the Tasks page the day may
     /// have turned, and says when to look again.
     pub(crate) async fn post_task_reminders(self: &Rc<Self>) -> Option<EpochMillis> {
-        if !self.settings_with(|s| s.tasks_enabled) {
-            return None;
-        }
         let next = self.task_reminders.check(now_millis()).await;
         let window = self.window.borrow().clone();
         if let Some(window) = window {

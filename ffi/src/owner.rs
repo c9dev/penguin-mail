@@ -598,8 +598,13 @@ impl Owned {
             mailrs_client::settings::carry::calendar_words(&settings);
         }
         if effects.has(Effect::Tasks) {
-            if let Some(reminders) = self.task_reminders.borrow().as_ref() {
+            if let Some(reminders) = self.task_reminders.borrow().clone() {
                 reminders.set_enabled(settings.tasks_enabled);
+                if !settings.tasks_enabled {
+                    self.tasks
+                        .spawner()
+                        .spawn(Box::pin(async move { reminders.take_down().await }));
+                }
             }
             self.listener.changed(EngineEvent::TasksChanged);
             self.spaces_changed();

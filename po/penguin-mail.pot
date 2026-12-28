@@ -137,7 +137,7 @@ msgstr ""
 msgid "The assistant beside your mail"
 msgstr ""
 
-#: app/src/app.rs:619
+#: app/src/app.rs:624
 msgid "Could not mark all mail as read: {reason}"
 msgstr ""
 
@@ -2834,7 +2834,7 @@ msgstr ""
 msgid "Archive"
 msgstr ""
 
-#: app/src/ui/conversation.rs:379 app/src/ui/preferences.rs:201
+#: app/src/ui/conversation.rs:379 app/src/ui/preferences.rs:194
 #: app/src/ui/rules.rs:600
 msgid "Mark as Read"
 msgstr ""
@@ -3711,174 +3711,178 @@ msgid "Inbox"
 msgstr ""
 
 #: app/src/ui/preferences.rs:151
-msgid "Enable Tasks"
-msgstr ""
-
-#: app/src/ui/preferences.rs:158
 msgid "Group Messages into Conversations"
 msgstr ""
 
-#: app/src/ui/preferences.rs:160
+#: app/src/ui/preferences.rs:153
 msgid "Show a thread's replies together instead of one row per message"
 msgstr ""
 
-#: app/src/ui/preferences.rs:167
+#: app/src/ui/preferences.rs:160
 msgid "Group Inbox into Categories"
 msgstr ""
 
-#: app/src/ui/preferences.rs:169
+#: app/src/ui/preferences.rs:162
 msgid ""
 "Sort the inbox into Primary, Updates, Promotions, and Social, as Gmail does"
 msgstr ""
 
-#: app/src/ui/preferences.rs:176
+#: app/src/ui/preferences.rs:169
 msgid "Pull to Check for Mail"
 msgstr ""
 
-#: app/src/ui/preferences.rs:178
+#: app/src/ui/preferences.rs:171
 msgid "Slowly pull past the top of the message list with a touchpad"
 msgstr ""
 
-#: app/src/ui/preferences.rs:185
+#: app/src/ui/preferences.rs:178
 msgid "Open the Inbox On"
 msgstr ""
 
-#: app/src/ui/preferences.rs:186
+#: app/src/ui/preferences.rs:179
 msgid "Which category the window starts on"
 msgstr ""
 
-#: app/src/ui/preferences.rs:192
+#: app/src/ui/preferences.rs:185
 msgid "Suggest Follow-Ups"
 msgstr ""
 
-#: app/src/ui/preferences.rs:194
+#: app/src/ui/preferences.rs:187
 msgid "List mail you sent that has had no reply for three days"
 msgstr ""
 
-#: app/src/ui/preferences.rs:208
+#: app/src/ui/preferences.rs:201
 msgid "Follow Navigation After Removing Mail"
 msgstr ""
 
-#: app/src/ui/preferences.rs:210
+#: app/src/ui/preferences.rs:203
 msgid ""
 "After deleting, archiving, or moving mail, select the neighbor in the "
 "direction you last moved"
 msgstr ""
 
-#: app/src/ui/preferences.rs:217
+#: app/src/ui/preferences.rs:210
 msgid "Bookings and Orders"
 msgstr ""
 
-#: app/src/ui/preferences.rs:221
+#: app/src/ui/preferences.rs:214
 msgid "Show Booking Cards"
 msgstr ""
 
-#: app/src/ui/preferences.rs:223
+#: app/src/ui/preferences.rs:216
 msgid ""
 "Show a card for a stay, a flight, an order, a bill or a code, and mark its "
 "mail in the list"
 msgstr ""
 
-#: app/src/ui/preferences.rs:233
+#: app/src/ui/preferences.rs:226
 msgid "Read Bookings With the Assistant"
 msgstr ""
 
-#: app/src/ui/preferences.rs:237
+#: app/src/ui/preferences.rs:230
 msgid ""
 "Sends mail that looks like a booking and has no booking details built in to "
 "{connection}, to fill in a card."
 msgstr ""
 
-#: app/src/ui/preferences.rs:248
+#: app/src/ui/preferences.rs:241
 msgid "Choose a model on the AI page first"
 msgstr ""
 
-#: app/src/ui/preferences.rs:257
+#: app/src/ui/preferences.rs:250
 msgid "File Away Sign-in Alerts and Old Codes"
 msgstr ""
 
-#: app/src/ui/preferences.rs:259
+#: app/src/ui/preferences.rs:252
 msgid ""
 "Archive a new sign-in alert and a code that has stopped working as they are "
 "read"
 msgstr ""
 
-#: app/src/ui/preferences.rs:266
+#: app/src/ui/preferences.rs:259
 msgid "Images and Receipts"
 msgstr ""
 
-#: app/src/ui/preferences.rs:270
+#: app/src/ui/preferences.rs:263
 msgid "Remote Images"
 msgstr ""
 
-#: app/src/ui/preferences.rs:272
+#: app/src/ui/preferences.rs:265
 msgid "Loading them can tell senders when you read their mail"
 msgstr ""
 
-#: app/src/ui/preferences.rs:280
+#: app/src/ui/preferences.rs:273
 msgid "Show Sender Logos"
 msgstr ""
 
-#: app/src/ui/preferences.rs:282
+#: app/src/ui/preferences.rs:275
 msgid ""
 "Show a sender's logo, looked up once for each sender domain, for mail that "
 "passed the sender checks"
 msgstr ""
 
-#: app/src/ui/preferences.rs:289
+#: app/src/ui/preferences.rs:282
 msgid "Remove Trackers From Links"
 msgstr ""
 
-#: app/src/ui/preferences.rs:291
+#: app/src/ui/preferences.rs:284
 msgid "Open links without the tracking codes senders add to them"
 msgstr ""
 
-#: app/src/ui/preferences.rs:298
+#: app/src/ui/preferences.rs:291
 msgid "Read Receipts"
 msgstr ""
 
-#: app/src/ui/preferences.rs:300
+#: app/src/ui/preferences.rs:293
 msgid "When a sender asks to know you read their message"
 msgstr ""
 
-#: app/src/ui/preferences.rs:307
+#: app/src/ui/preferences.rs:300
 msgid "Translation"
 msgstr ""
 
-#: app/src/ui/preferences.rs:317
+#: app/src/ui/preferences.rs:310
 msgid "Appearance"
 msgstr ""
 
-#: app/src/ui/preferences.rs:324
+#: app/src/ui/preferences.rs:317
 msgid "Style"
 msgstr ""
 
-#: app/src/ui/preferences.rs:331
+#: app/src/ui/preferences.rs:324
 msgid "Text Size"
 msgstr ""
 
-#: app/src/ui/preferences.rs:338
+#: app/src/ui/preferences.rs:331
 msgid "Message Preview"
 msgstr ""
 
-#: app/src/ui/preferences.rs:339
+#: app/src/ui/preferences.rs:332
 msgid "Lines of message text below the subject"
 msgstr ""
 
-#: app/src/ui/preferences.rs:345
+#: app/src/ui/preferences.rs:338
 msgid "List Density"
 msgstr ""
 
-#: app/src/ui/preferences.rs:346
+#: app/src/ui/preferences.rs:339
 msgid "Compact shows a message on one line"
 msgstr ""
 
-#: app/src/ui/preferences.rs:352
+#: app/src/ui/preferences.rs:345
 msgid "List Layout"
 msgstr ""
 
-#: app/src/ui/preferences.rs:354
+#: app/src/ui/preferences.rs:347
 msgid "Full window width shows the list alone until you open a message"
+msgstr ""
+
+#: app/src/ui/preferences.rs:354
+msgid "Show Tasks"
+msgstr ""
+
+#: app/src/ui/preferences.rs:355
+msgid "Your saved tasks are kept when this is off"
 msgstr ""
 
 #: app/src/ui/preferences.rs:361
@@ -5717,32 +5721,32 @@ msgstr ""
 msgid "Labels or Move to Folder"
 msgstr ""
 
-#: app/src/ui/toolbar/customize.rs:118
+#: app/src/ui/toolbar/customize.rs:127
 #: app/src/ui/window/customize_mailboxes.rs:111
 #: app/src/ui/window/customize_mailboxes.rs:334
 msgid "Move {button} Up"
 msgstr ""
 
-#: app/src/ui/toolbar/customize.rs:122
+#: app/src/ui/toolbar/customize.rs:131
 #: app/src/ui/window/customize_mailboxes.rs:115
 #: app/src/ui/window/customize_mailboxes.rs:338
 msgid "Move {button} Down"
 msgstr ""
 
-#: app/src/ui/toolbar/customize.rs:182
+#: app/src/ui/toolbar/customize.rs:189
 msgid "Drag to Reorder Buttons"
 msgstr ""
 
-#: app/src/ui/toolbar/customize.rs:235
+#: app/src/ui/toolbar/customize.rs:242
 msgid "Choose buttons, then drag them or use the arrows to change their order."
 msgstr ""
 
-#: app/src/ui/toolbar/customize.rs:242
+#: app/src/ui/toolbar/customize.rs:249
 #: app/src/ui/window/customize_mailboxes.rs:847
 msgid "Restore Defaults"
 msgstr ""
 
-#: app/src/ui/toolbar/customize.rs:263
+#: app/src/ui/toolbar/customize.rs:270
 msgid "Customize Toolbar"
 msgstr ""
 
@@ -7870,7 +7874,7 @@ msgstr ""
 msgid "Deleting a task"
 msgstr ""
 
-#: client/src/assistant/run/catalog.rs:1311 client/src/assistant/turn.rs:290
+#: client/src/assistant/run/catalog.rs:1316 client/src/assistant/turn.rs:290
 msgid "Working"
 msgstr ""
 

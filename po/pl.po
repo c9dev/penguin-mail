@@ -172,7 +172,7 @@ msgstr "Pisanie odpowiedzi ze zwiniętą historią rozmowy"
 msgid "The assistant beside your mail"
 msgstr "Asystent obok poczty"
 
-#: app/src/app.rs:619
+#: app/src/app.rs:624
 msgid "Could not mark all mail as read: {reason}"
 msgstr "Nie można oznaczyć całej poczty jako przeczytanej: {reason}"
 
@@ -2975,7 +2975,7 @@ msgstr "Wczytaj obrazy"
 msgid "Archive"
 msgstr "Archiwum"
 
-#: app/src/ui/conversation.rs:379 app/src/ui/preferences.rs:201
+#: app/src/ui/conversation.rs:379 app/src/ui/preferences.rs:194
 #: app/src/ui/rules.rs:600
 msgid "Mark as Read"
 msgstr "Oznacz jako przeczytane"
@@ -3883,60 +3883,54 @@ msgid "Inbox"
 msgstr "Skrzynka odbiorcza"
 
 #: app/src/ui/preferences.rs:151
-#, fuzzy
-#| msgid "All Tasks"
-msgid "Enable Tasks"
-msgstr "Wszystkie zadania"
-
-#: app/src/ui/preferences.rs:158
 msgid "Group Messages into Conversations"
 msgstr "Grupuj wiadomości w rozmowy"
 
-#: app/src/ui/preferences.rs:160
+#: app/src/ui/preferences.rs:153
 msgid "Show a thread's replies together instead of one row per message"
 msgstr ""
 "Pokazuj odpowiedzi w wątku razem zamiast osobnego wiersza dla każdej "
 "wiadomości"
 
-#: app/src/ui/preferences.rs:167
+#: app/src/ui/preferences.rs:160
 msgid "Group Inbox into Categories"
 msgstr "Grupuj skrzynkę odbiorczą w kategorie"
 
-#: app/src/ui/preferences.rs:169
+#: app/src/ui/preferences.rs:162
 msgid ""
 "Sort the inbox into Primary, Updates, Promotions, and Social, as Gmail does"
 msgstr ""
 "Sortuj skrzynkę na Główne, Aktualności, Oferty i Społeczności, tak jak Gmail"
 
-#: app/src/ui/preferences.rs:176
+#: app/src/ui/preferences.rs:169
 msgid "Pull to Check for Mail"
 msgstr "Pociągnij, aby sprawdzić pocztę"
 
-#: app/src/ui/preferences.rs:178
+#: app/src/ui/preferences.rs:171
 msgid "Slowly pull past the top of the message list with a touchpad"
 msgstr "Powoli pociągnij touchpadem poza początek listy wiadomości"
 
-#: app/src/ui/preferences.rs:185
+#: app/src/ui/preferences.rs:178
 msgid "Open the Inbox On"
 msgstr "Otwieraj skrzynkę odbiorczą w kategorii"
 
-#: app/src/ui/preferences.rs:186
+#: app/src/ui/preferences.rs:179
 msgid "Which category the window starts on"
 msgstr "Kategoria wyświetlana przy otwarciu okna"
 
-#: app/src/ui/preferences.rs:192
+#: app/src/ui/preferences.rs:185
 msgid "Suggest Follow-Ups"
 msgstr "Proponuj ponowienie kontaktu"
 
-#: app/src/ui/preferences.rs:194
+#: app/src/ui/preferences.rs:187
 msgid "List mail you sent that has had no reply for three days"
 msgstr "Wyświetlaj wysłane wiadomości bez odpowiedzi od trzech dni"
 
-#: app/src/ui/preferences.rs:208
+#: app/src/ui/preferences.rs:201
 msgid "Follow Navigation After Removing Mail"
 msgstr "Podążaj za kierunkiem nawigacji po usunięciu poczty"
 
-#: app/src/ui/preferences.rs:210
+#: app/src/ui/preferences.rs:203
 msgid ""
 "After deleting, archiving, or moving mail, select the neighbor in the "
 "direction you last moved"
@@ -3944,15 +3938,15 @@ msgstr ""
 "Po usunięciu, zarchiwizowaniu lub przeniesieniu poczty zaznacz sąsiednią "
 "wiadomość w ostatnim kierunku nawigacji"
 
-#: app/src/ui/preferences.rs:217
+#: app/src/ui/preferences.rs:210
 msgid "Bookings and Orders"
 msgstr "Rezerwacje i zamówienia"
 
-#: app/src/ui/preferences.rs:221
+#: app/src/ui/preferences.rs:214
 msgid "Show Booking Cards"
 msgstr "Pokazuj karty rezerwacji"
 
-#: app/src/ui/preferences.rs:223
+#: app/src/ui/preferences.rs:216
 msgid ""
 "Show a card for a stay, a flight, an order, a bill or a code, and mark its "
 "mail in the list"
@@ -3960,11 +3954,11 @@ msgstr ""
 "Pokazuj kartę dla pobytu, lotu, zamówienia, rachunku lub kodu i oznaczaj jej "
 "wiadomość na liście"
 
-#: app/src/ui/preferences.rs:233
+#: app/src/ui/preferences.rs:226
 msgid "Read Bookings With the Assistant"
 msgstr "Czytaj rezerwacje z asystentem"
 
-#: app/src/ui/preferences.rs:237
+#: app/src/ui/preferences.rs:230
 msgid ""
 "Sends mail that looks like a booking and has no booking details built in to "
 "{connection}, to fill in a card."
@@ -3972,38 +3966,38 @@ msgstr ""
 "Wysyła do {connection} wiadomości, które wyglądają jak rezerwacja i nie mają "
 "wbudowanych szczegółów rezerwacji, aby wypełnić kartę."
 
-#: app/src/ui/preferences.rs:248
+#: app/src/ui/preferences.rs:241
 msgid "Choose a model on the AI page first"
 msgstr "Najpierw wybierz model na stronie SI"
 
-#: app/src/ui/preferences.rs:257
+#: app/src/ui/preferences.rs:250
 msgid "File Away Sign-in Alerts and Old Codes"
 msgstr "Archiwizuj alerty logowania i stare kody"
 
-#: app/src/ui/preferences.rs:259
+#: app/src/ui/preferences.rs:252
 msgid ""
 "Archive a new sign-in alert and a code that has stopped working as they are "
 "read"
 msgstr ""
 "Archiwizuj po przeczytaniu nowy alert logowania i kod, który przestał działać"
 
-#: app/src/ui/preferences.rs:266
+#: app/src/ui/preferences.rs:259
 msgid "Images and Receipts"
 msgstr "Obrazy i potwierdzenia"
 
-#: app/src/ui/preferences.rs:270
+#: app/src/ui/preferences.rs:263
 msgid "Remote Images"
 msgstr "Obrazy zdalne"
 
-#: app/src/ui/preferences.rs:272
+#: app/src/ui/preferences.rs:265
 msgid "Loading them can tell senders when you read their mail"
 msgstr "Ich wczytanie może ujawnić nadawcy, kiedy czytasz jego pocztę"
 
-#: app/src/ui/preferences.rs:280
+#: app/src/ui/preferences.rs:273
 msgid "Show Sender Logos"
 msgstr "Pokazuj logo nadawców"
 
-#: app/src/ui/preferences.rs:282
+#: app/src/ui/preferences.rs:275
 msgid ""
 "Show a sender's logo, looked up once for each sender domain, for mail that "
 "passed the sender checks"
@@ -4011,62 +4005,70 @@ msgstr ""
 "Pokazuje logo nadawcy, pobierane raz dla każdej domeny nadawcy, przy "
 "wiadomościach, które przeszły kontrole nadawcy"
 
-#: app/src/ui/preferences.rs:289
+#: app/src/ui/preferences.rs:282
 msgid "Remove Trackers From Links"
 msgstr "Usuwaj śledzenie z linków"
 
-#: app/src/ui/preferences.rs:291
+#: app/src/ui/preferences.rs:284
 msgid "Open links without the tracking codes senders add to them"
 msgstr "Otwieraj linki bez kodów śledzących dodawanych przez nadawców"
 
-#: app/src/ui/preferences.rs:298
+#: app/src/ui/preferences.rs:291
 msgid "Read Receipts"
 msgstr "Potwierdzenia przeczytania"
 
-#: app/src/ui/preferences.rs:300
+#: app/src/ui/preferences.rs:293
 msgid "When a sender asks to know you read their message"
 msgstr "Gdy nadawca prosi o potwierdzenie przeczytania wiadomości"
 
-#: app/src/ui/preferences.rs:307
+#: app/src/ui/preferences.rs:300
 msgid "Translation"
 msgstr "Tłumaczenie"
 
-#: app/src/ui/preferences.rs:317
+#: app/src/ui/preferences.rs:310
 msgid "Appearance"
 msgstr "Wygląd"
 
-#: app/src/ui/preferences.rs:324
+#: app/src/ui/preferences.rs:317
 msgid "Style"
 msgstr "Styl"
 
-#: app/src/ui/preferences.rs:331
+#: app/src/ui/preferences.rs:324
 msgid "Text Size"
 msgstr "Rozmiar tekstu"
 
-#: app/src/ui/preferences.rs:338
+#: app/src/ui/preferences.rs:331
 msgid "Message Preview"
 msgstr "Podgląd wiadomości"
 
-#: app/src/ui/preferences.rs:339
+#: app/src/ui/preferences.rs:332
 msgid "Lines of message text below the subject"
 msgstr "Wiersze tekstu wiadomości pod tematem"
 
-#: app/src/ui/preferences.rs:345
+#: app/src/ui/preferences.rs:338
 msgid "List Density"
 msgstr "Gęstość listy"
 
-#: app/src/ui/preferences.rs:346
+#: app/src/ui/preferences.rs:339
 msgid "Compact shows a message on one line"
 msgstr "Zwarta pokazuje wiadomość w jednym wierszu"
 
-#: app/src/ui/preferences.rs:352
+#: app/src/ui/preferences.rs:345
 msgid "List Layout"
 msgstr "Układ listy"
 
-#: app/src/ui/preferences.rs:354
+#: app/src/ui/preferences.rs:347
 msgid "Full window width shows the list alone until you open a message"
 msgstr ""
 "Pełna szerokość okna pokazuje samą listę, dopóki nie otworzysz wiadomości"
+
+#: app/src/ui/preferences.rs:354
+msgid "Show Tasks"
+msgstr "Pokazuj zadania"
+
+#: app/src/ui/preferences.rs:355
+msgid "Your saved tasks are kept when this is off"
+msgstr "Zapisane zadania pozostają, gdy ta opcja jest wyłączona"
 
 #: app/src/ui/preferences.rs:361
 msgid "Bold Unread Messages"
@@ -5990,34 +5992,34 @@ msgstr "Na serwerze, {lines}"
 msgid "Labels or Move to Folder"
 msgstr "Etykiety lub przenieś do folderu"
 
-#: app/src/ui/toolbar/customize.rs:118
+#: app/src/ui/toolbar/customize.rs:127
 #: app/src/ui/window/customize_mailboxes.rs:111
 #: app/src/ui/window/customize_mailboxes.rs:334
 msgid "Move {button} Up"
 msgstr "Przenieś {button} w górę"
 
-#: app/src/ui/toolbar/customize.rs:122
+#: app/src/ui/toolbar/customize.rs:131
 #: app/src/ui/window/customize_mailboxes.rs:115
 #: app/src/ui/window/customize_mailboxes.rs:338
 msgid "Move {button} Down"
 msgstr "Przenieś {button} w dół"
 
-#: app/src/ui/toolbar/customize.rs:182
+#: app/src/ui/toolbar/customize.rs:189
 msgid "Drag to Reorder Buttons"
 msgstr "Przeciągnij, aby zmienić kolejność przycisków"
 
-#: app/src/ui/toolbar/customize.rs:235
+#: app/src/ui/toolbar/customize.rs:242
 msgid "Choose buttons, then drag them or use the arrows to change their order."
 msgstr ""
 "Wybierz przyciski, a następnie przeciągnij je lub użyj strzałek, aby zmienić "
 "kolejność."
 
-#: app/src/ui/toolbar/customize.rs:242
+#: app/src/ui/toolbar/customize.rs:249
 #: app/src/ui/window/customize_mailboxes.rs:847
 msgid "Restore Defaults"
 msgstr "Przywróć domyślne"
 
-#: app/src/ui/toolbar/customize.rs:263
+#: app/src/ui/toolbar/customize.rs:270
 msgid "Customize Toolbar"
 msgstr "Dostosuj pasek narzędzi"
 
@@ -8337,7 +8339,7 @@ msgstr "Zmienianie zadania"
 msgid "Deleting a task"
 msgstr "Usuwanie zadania"
 
-#: client/src/assistant/run/catalog.rs:1311 client/src/assistant/turn.rs:290
+#: client/src/assistant/run/catalog.rs:1316 client/src/assistant/turn.rs:290
 msgid "Working"
 msgstr "Praca w toku"
 
@@ -18861,6 +18863,11 @@ msgstr "Oznacz jako pożądaną pocztę"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "Przenieś do {folder}"
+
+#, fuzzy
+#~| msgid "All Tasks"
+#~ msgid "Enable Tasks"
+#~ msgstr "Wszystkie zadania"
 
 #~ msgid ""
 #~ "Lets Claude Desktop, Claude Code and other MCP apps on this computer "

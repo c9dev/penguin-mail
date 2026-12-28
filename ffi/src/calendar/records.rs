@@ -712,9 +712,11 @@ pub struct CalendarSidebarData {
     pub accounts: Vec<CalendarAccountData>,
     /// The Birthdays toggle, on or off.
     pub birthdays: bool,
-    /// The Tasks toggle, on or off.
+    /// Whether there is a Tasks toggle: Tasks can be turned off.
     #[uniffi(default = true)]
     pub tasks_enabled: bool,
+    /// The Tasks toggle, on or off.
+    #[uniffi(default = true)]
     pub tasks: bool,
     pub hidden_title: Option<String>,
     pub hidden: Vec<HiddenCalendarData>,

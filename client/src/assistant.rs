@@ -27,7 +27,7 @@ use mailrs_gmail::{KeyringTokenStore, TokenStore};
 
 pub use host::{Host, ToolRequest};
 pub use mailrs_ai::ToolOutcome;
-pub use prompt::SYSTEM_PROMPT;
+pub use prompt::{SYSTEM_PROMPT, TASKS_PROMPT};
 
 use crate::settings::{AiProvider, AiSettings, Feature};
 use mailrs_domain::translate::{fill, gettext};

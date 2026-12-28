@@ -152,12 +152,6 @@ pub fn reading(settings: &Settings) -> Vec<Group> {
             Some(gettext("Inbox")),
             vec![
                 switch(
-                    "tasks-enabled",
-                    gettext("Enable Tasks"),
-                    None,
-                    settings.tasks_enabled,
-                ),
-                switch(
                     "threading",
                     gettext("Group Messages into Conversations"),
                     Some(gettext(
@@ -300,6 +294,12 @@ pub fn appearance(settings: &Settings) -> Vec<Group> {
                 "Full window width shows the list alone until you open a message",
             )),
             settings.list_layout,
+        ),
+        switch(
+            "tasks-enabled",
+            gettext("Show Tasks"),
+            Some(gettext("Your saved tasks are kept when this is off")),
+            settings.tasks_enabled,
         ),
         switch(
             "bold-unread",
