@@ -62,7 +62,7 @@ fn now() -> i64 {
         .as_millis() as i64
 }
 
-/// The demo's call with Rita starts 15 to 20 minutes after the demo does,
+/// The demo's call with Rita starts 10 to 15 minutes after the demo does,
 /// and its calendar reminds ten minutes before.
 fn call(desktop: &Desktop) -> Option<ReminderNoticeData> {
     desktop
@@ -91,7 +91,8 @@ fn the_demos_call_reminds_ten_minutes_before() {
     for mode in BOTH {
         let mut w = window(mode);
         let desktop = desktop(&mut w, true);
-        check(&mut w, now());
+        // The reminder can be due as the demo starts, so look back a little.
+        check(&mut w, now() - 5 * MINUTE);
         assert!(call(&desktop).is_none(), "{mode:?}: not yet");
         check(&mut w, now() + 11 * MINUTE);
         let notice = call(&desktop).unwrap_or_else(|| panic!("{mode:?}: the call reminds"));
