@@ -1639,6 +1639,11 @@ impl Editor {
         if self.history_was.get() != Some(false) || self.history_present() != Some(true) {
             return;
         }
+        // The Redo inside [`Editor::place`] puts back what was just pasted,
+        // which already has its own tags.
+        if !self.placing.borrow().is_empty() {
+            return;
+        }
         let Some((start, rich)) = self.history_start.borrow().clone() else {
             return;
         };
@@ -2576,6 +2581,21 @@ pub(super) mod checks {
         assert_eq!(pictures(&editor), 1);
         editor.buffer.redo();
         assert_eq!(pictures(&editor), 2);
+        // Cut and pasted over an unfolded history, the lines keep the kinds
+        // they were copied with, not the history's.
+        let (view, editor) = opened("- soup");
+        editor.append_history(&Unfolding {
+            markdown: "> 1. a".into(),
+            rich: RichBody::from_markdown("1. a"),
+        });
+        cursor_at(&editor, line_end_offset(&editor, 0));
+        editor.insert_image("p@x", "a cat", &png());
+        let before = editor.rich();
+        select(&editor, 0, editor.buffer.end_iter().offset());
+        view.emit_cut_clipboard();
+        view.emit_paste_clipboard();
+        crate::ui::composer::fixes::spin(std::time::Duration::from_millis(100));
+        assert_eq!(editor.rich(), before);
     }
 
     /// Nothing can be typed inside a marker, so a cursor there swallowed
