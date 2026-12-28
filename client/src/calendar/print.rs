@@ -288,6 +288,7 @@ mod tests {
 
     use super::*;
     use crate::locale_time::set_first_weekday_for_test;
+    use mailrs_domain::calendar::clock::ClockFormat;
 
     /// Monday 28 December 2026, the first day of the week printed here.
     fn monday() -> NaiveDate {
@@ -356,6 +357,7 @@ mod tests {
 
     /// The time beside `title` on each day that has it.
     fn times(title: &str, o: Occurrence) -> Vec<String> {
+        crate::clock_format::set_preference(Some(ClockFormat::Hour24));
         days(&[o], monday(), &Utc)
             .iter()
             .filter(|day| day.html.contains(title))
