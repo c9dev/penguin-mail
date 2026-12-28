@@ -1475,7 +1475,11 @@ impl MainWindow {
         // Every folder, the hidden ones too: mail filed in one is still there.
         self.list
             .set_folders(Folders::new(data.iter().map(|(account, labels)| {
-                (account.id, labels.as_slice(), self.offers(account.id).labels)
+                (
+                    account.id,
+                    labels.as_slice(),
+                    self.offers(account.id).labels,
+                )
             })));
         self.listing.accounts_live(&live);
         let mailboxes = data

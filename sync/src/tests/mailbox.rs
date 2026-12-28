@@ -2491,7 +2491,11 @@ async fn all_mail_rows_carry_their_folders_and_follow_a_move() {
         folder: Folder::AllMail,
     };
     let filed = |listing: &Listing, thread: &str| {
-        let row = listing.rows.iter().find(|r| r.id == thread).expect("listed");
+        let row = listing
+            .rows
+            .iter()
+            .find(|r| r.id == thread)
+            .expect("listed");
         row.mailboxes.to_vec()
     };
     let lists = lists(&h);

@@ -10,8 +10,8 @@ use gtk::{glib, pango};
 use mailrs_domain::{FlagColor, Protection, ThreadSummary};
 
 use super::security_marks::{self, protection_word};
-pub use mailrs_client::listing::row::person;
 use mailrs_client::listing::places::{NAMED, Place};
+pub use mailrs_client::listing::row::person;
 use mailrs_client::listing::row::{
     display_name, held_lines, one_line, preview_lines, spoken, with_places, with_protection,
 };
@@ -773,7 +773,7 @@ impl ThreadRow {
         // The icon, its gap and at least a few letters.
         let text = room - PLACE_ICON;
         chip.name.set_max_width_chars(text / char_width);
-        chip.root.set_visible(text >= 3 * char_width);
+        chip.root.set_visible(text >= 4 * char_width);
     }
 
     /// A third of what is left of the row once its fixed parts are gone,
@@ -1096,9 +1096,10 @@ const COMPACT_SENDER_LEAST: i32 = 7;
 /// What a compact row spends on its dot, marks and date, in pixels.
 const COMPACT_FIXED: i32 = 110;
 
-/// What a compact row spends around its line: its margins, its padding,
-/// the unread dot and the text's margin.
-const COMPACT_CHROME: i32 = 56;
+/// What a compact row spends around its line: the list's padding, its own
+/// margins and padding, the unread dot, the text's margin, and the gaps
+/// either side of the subject.
+const COMPACT_CHROME: i32 = 80;
 /// The least a compact row leaves its subject before the folder goes.
 const SUBJECT_LEAST: i32 = 80;
 /// A folder's icon, the gap after it, and the room either side of the pair.

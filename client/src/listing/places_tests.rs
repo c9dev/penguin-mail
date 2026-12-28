@@ -105,7 +105,11 @@ fn archived_gmail_mail_with_no_label_says_archive() {
     assert_eq!(names(gmail.of(&row(&["", "t"]))), ["Travel"]);
     assert_eq!(names(gmail.of(&row(&["", "INBOX"]))), ["Inbox"]);
     assert_eq!(names(gmail.of(&row(&["SENT"]))), ["Sent"]);
-    assert_eq!(folders(false).of(&row(&[""])), [], "a folder account has one");
+    assert_eq!(
+        folders(false).of(&row(&[""])),
+        [],
+        "a folder account has one"
+    );
 }
 
 #[test]
@@ -127,5 +131,8 @@ fn mail_waiting_to_go_out_names_no_folder() {
     };
     assert_eq!(waiting(|row| row.scheduled = true), []);
     assert_eq!(waiting(|row| row.held = true), []);
-    assert_eq!(waiting(|row| row.id = mailrs_sync::mailbox::outbox_row(1)), []);
+    assert_eq!(
+        waiting(|row| row.id = mailrs_sync::mailbox::outbox_row(1)),
+        []
+    );
 }

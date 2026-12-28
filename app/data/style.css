@@ -159,7 +159,7 @@ row.account-heading { transition: background-color 120ms ease, color 120ms ease;
 /* The folder a row names, in a list that mixes folders: the preview's
    size and strength, on selected and dark rows too. */
 .thread-row .places { font-size: 0.93em; opacity: 0.75; }
-.thread-row .places.joined { margin-top: -2px; }
+.thread-row .places.joined { margin: -3px 0 1px; }
 .thread-row .compact-place { font-size: 0.86em; opacity: 0.75; margin: 0 2px; }
 .app-dark .thread-row .places,
 .app-dark .thread-row .compact-place { opacity: 0.6; }

@@ -725,7 +725,9 @@ fn a_row_carries_the_mailboxes_of_its_mail() {
     let every = ThreadFilter::everything().in_account(a);
     let messages = threads::list_messages(&conn, &every, 0, 10).unwrap();
     let message = |id: &str| {
-        let row = messages.iter().find(|r| r.message_id.as_deref() == Some(id));
+        let row = messages
+            .iter()
+            .find(|r| r.message_id.as_deref() == Some(id));
         filed(row.expect("listed"))
     };
     assert_eq!(message("m1"), ["INBOX", "Label_1"]);
