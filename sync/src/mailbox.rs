@@ -199,6 +199,33 @@ impl Mailbox {
         }
     }
 
+    /// Whether the list mixes folders, so each of its rows says which one
+    /// the mail is in. A list of one folder says it in its title, and the
+    /// lists of mail waiting on something say that instead.
+    pub fn shows_folders(&self) -> bool {
+        let marked = |which: &Standard| match which {
+            Standard::Flagged | Standard::Muted => true,
+            Standard::Inbox | Standard::Sent | Standard::Drafts => false,
+        };
+        match self {
+            Mailbox::Search { .. }
+            | Mailbox::Flag(_)
+            | Mailbox::Vips { .. }
+            | Mailbox::Smart(_)
+            | Mailbox::Set { .. } => true,
+            Mailbox::Unified(which) | Mailbox::Standard { which, .. } => marked(which),
+            Mailbox::Folder { folder, .. } => match folder {
+                Folder::AllMail => true,
+                Folder::Archive | Folder::Junk | Folder::Trash => false,
+            },
+            Mailbox::Label { .. }
+            | Mailbox::Scheduled
+            | Mailbox::Outbox
+            | Mailbox::Reminders
+            | Mailbox::FollowUp => false,
+        }
+    }
+
     /// The one account this mailbox belongs to, or `None` for a unified one.
     pub fn account(&self) -> Option<AccountId> {
         match self {
@@ -1002,6 +1029,7 @@ impl<A: Accounts> Mailboxes<A> {
                 page.rows = summarize_search(hits, view.threading);
                 page.rows.retain(|row| view.filter.matches(row));
                 page.rows.truncate(page_size);
+                page.rows = self.filed(page.rows).await?;
             }
             _ => {}
         }
@@ -1079,6 +1107,7 @@ impl<A: Accounts> Mailboxes<A> {
         let mut rows = summarize_search(hits, view.threading);
         rows.retain(|row| view.filter.matches(row));
         rows.truncate(SEARCH_LIMIT);
+        let rows = self.filed(rows).await?;
         Ok(Listing {
             title: mailbox.title(),
             subtitle: query.to_string(),
@@ -1086,6 +1115,17 @@ impl<A: Accounts> Mailboxes<A> {
             rows,
             ..Listing::default()
         })
+    }
+
+    /// `rows` made from single messages, with the folders the store has
+    /// their mail in. Read on every listing, so a move shows in the folder
+    /// a row names.
+    async fn filed(&self, mut rows: Vec<ThreadSummary>) -> Result<Vec<ThreadSummary>, SyncError> {
+        let filed = self.db.read(move |c| {
+            threads::add_mailboxes(c, &mut rows)?;
+            Ok(rows)
+        });
+        Ok(filed.await?)
     }
 
     /// [`Mailboxes::list`], giving up on a server search once `stop` is
@@ -1759,6 +1799,7 @@ impl<A: Accounts> Mailboxes<A> {
         if !replace {
             rows = rows.split_off(from.min(rows.len()));
         }
+        let rows = self.filed(rows).await?;
         Ok(Listing {
             rows,
             notices,
@@ -2394,6 +2435,7 @@ fn row_of(hit: &MessageMeta, alone: bool) -> ThreadSummary {
         scheduled: false,
         held: false,
         recipient,
+        mailboxes: Box::default(),
     };
     name_recipients(std::slice::from_mut(&mut row));
     row

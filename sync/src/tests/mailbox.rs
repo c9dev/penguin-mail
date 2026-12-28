@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use mailrs_domain::smart::{Condition, Field};
 use mailrs_domain::{
-    Account, AccountState, Category, FlagColor, Folder, SmartMailbox, ThreadSummary,
+    Account, AccountState, Category, FlagColor, Folder, MailSet, SmartMailbox, ThreadSummary,
 };
 use mailrs_store::outbox::{self, Queued};
 use mailrs_store::reminders::Reminder;
@@ -15,7 +15,7 @@ use mailrs_store::{flags, reminders};
 use super::{Connected, Harness, harness};
 use crate::fake::meta;
 use crate::mailbox::{Listing, Loaded, Mailbox, Mailboxes, Scope, Standard, Stop, View};
-use crate::now_millis;
+use crate::{TriageAction, now_millis};
 
 const DAY: i64 = 24 * 60 * 60 * 1000;
 
@@ -129,6 +129,8 @@ async fn a_cached_first_page_uses_the_folders_own_mail_without_searching() {
     ] {
         let page = lists.cached_page(&mailbox, &scope, &view).await.unwrap();
         assert_eq!(ids(&page), ["t4"]);
+        let filed = page.rows[0].mailboxes.iter().any(|id| id == "Label_1");
+        assert!(filed, "{mailbox:?}: {:?}", page.rows[0].mailboxes);
         assert!(!page.more);
     }
     assert_eq!(h.fake.with(|s| s.searched.len()), searched);
@@ -1369,6 +1371,7 @@ async fn a_search_answers_from_the_store_first_without_asking_gmail() {
         .expect("the store answers");
 
     assert_eq!(ids(&found), ["k3", "k1"]);
+    assert!(found.rows.iter().all(|row| !row.mailboxes.is_empty()));
     assert_eq!(
         (found.title.as_str(), found.subtitle.as_str()),
         ("Search", "kite")
@@ -2418,4 +2421,105 @@ async fn paging_junk_over_two_accounts_repeats_no_row_and_leaves_none_out() {
     unique.dedup();
     assert_eq!(unique.len(), shown.len(), "a row stands twice: {shown:?}");
     assert!(shown.contains(&"ta30".to_string()), "a row is missing");
+}
+
+#[test]
+fn the_lists_that_mix_folders_name_them_on_their_rows() {
+    let account_id = 1;
+    let of = |which| Mailbox::Standard { account_id, which };
+    let folder = |folder| Mailbox::Folder {
+        account_id: None,
+        folder,
+    };
+    let shown = [
+        folder(Folder::AllMail),
+        Mailbox::Search {
+            query: "kites".into(),
+            account_id: None,
+        },
+        Mailbox::Unified(Standard::Flagged),
+        of(Standard::Flagged),
+        Mailbox::Flag(FlagColor::Red),
+        Mailbox::Vips {
+            emails: Vec::new(),
+            name: "VIPs".into(),
+        },
+        Mailbox::Unified(Standard::Muted),
+        Mailbox::Set {
+            account_id,
+            set: MailSet::Unseen,
+            name: "Unread".into(),
+        },
+        Mailbox::Smart(SmartMailbox {
+            id: "kites".into(),
+            name: "Kites".into(),
+            account: None,
+            match_all: true,
+            conditions: Vec::new(),
+            unread_count: Default::default(),
+            trash_sent_without_asking: false,
+        }),
+    ];
+    for mailbox in shown {
+        assert!(mailbox.shows_folders(), "{mailbox:?}");
+    }
+    let hidden = [
+        Mailbox::Unified(Standard::Inbox),
+        of(Standard::Inbox),
+        of(Standard::Sent),
+        of(Standard::Drafts),
+        Mailbox::Label {
+            account_id,
+            label_id: "L1".into(),
+            name: "Bills".into(),
+        },
+        folder(Folder::Archive),
+        folder(Folder::Junk),
+        folder(Folder::Trash),
+        Mailbox::Outbox,
+        Mailbox::Scheduled,
+        Mailbox::Reminders,
+        Mailbox::FollowUp,
+    ];
+    for mailbox in hidden {
+        assert!(!mailbox.shows_folders(), "{mailbox:?}");
+    }
+}
+
+#[tokio::test]
+async fn all_mail_rows_carry_their_folders_and_follow_a_move() {
+    let h = seeded().await;
+    let all = Mailbox::Folder {
+        account_id: None,
+        folder: Folder::AllMail,
+    };
+    let filed = |listing: &Listing, thread: &str| {
+        let row = listing
+            .rows
+            .iter()
+            .find(|r| r.id == thread)
+            .expect("listed");
+        row.mailboxes.to_vec()
+    };
+    let lists = lists(&h);
+    let (scope, view) = (scope(&h), view());
+    let before = lists
+        .list(&all, &scope, &view, Loaded::nothing())
+        .await
+        .unwrap();
+    assert_eq!(filed(&before, "t2"), ["INBOX"]);
+    for action in [
+        TriageAction::AddLabel("Label_1".into()),
+        TriageAction::Archive,
+    ] {
+        h.sync.triage_thread("t2", &action).await.unwrap();
+    }
+    // The same reader, which keeps the search it ran.
+    let after = lists
+        .list(&all, &scope, &view, Loaded::nothing())
+        .await
+        .unwrap();
+    let mut moved = filed(&after, "t2");
+    moved.retain(|id| !id.is_empty());
+    assert_eq!(moved, ["Label_1"]);
 }

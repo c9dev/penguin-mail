@@ -328,7 +328,7 @@ fn written_samples() -> Vec<Sample> {
             from: ("Rota Rail", "tickets@rotarail.example"),
             subject: "Your train to Porto",
             minutes_ago: 20,
-            labels: &["INBOX"],
+            labels: &["INBOX", "Label_work"],
             text: "Your ticket R8K2XD is confirmed. Coach 5, seat 42.",
             html: Some(
                 r#"<html><body><p>Your ticket is confirmed. Show it with a photo ID.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"TrainReservation","reservationNumber":"R8K2XD","underName":{"@type":"Person","name":"Dana Reyes"},"url":"https://rotarail.example/tickets/R8K2XD","reservationFor":{"@type":"TrainTrip","trainNumber":"IC 521","provider":{"@type":"Organization","name":"Rota Rail"},"departureStation":{"@type":"TrainStation","name":"Lisboa Oriente"},"arrivalStation":{"@type":"TrainStation","name":"Porto Campanhã"},"departureTime":"{in:8}T08:30:00+00:00","arrivalTime":"{in:8}T11:35:00+00:00","departurePlatform":"4"},"reservedTicket":{"@type":"Ticket","ticketedSeat":{"@type":"Seat","seatSection":"5","seatNumber":"42"}}}</script></body></html>"#,
@@ -573,7 +573,7 @@ fn written_samples() -> Vec<Sample> {
             from: ("Casa do Miradouro", "reservas@casadomiradouro.example"),
             subject: "Your booking is confirmed",
             minutes_ago: 18,
-            labels: &["INBOX", "UNREAD"],
+            labels: &["INBOX", "UNREAD", "Label_personal"],
             text: "Olá Dana, we look forward to welcoming you. Your reference is K7QX2M.",
             html: Some(
                 r#"<html><body><p>Olá Dana, we look forward to welcoming you.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"LodgingReservation","reservationNumber":"K7QX2M","reservationStatus":"http://schema.org/ReservationConfirmed","underName":{"@type":"Person","name":"Dana Reyes"},"checkinTime":"2026-12-11T15:00:00","checkoutTime":"2026-12-14T11:00:00","numAdults":2,"modifyReservationUrl":"https://casadomiradouro.example/booking/K7QX2M","reservationFor":{"@type":"LodgingBusiness","name":"Casa do Miradouro","address":{"@type":"PostalAddress","streetAddress":"Rua das Flores 12","addressLocality":"Porto"}}}</script></body></html>"#,
@@ -587,7 +587,7 @@ fn written_samples() -> Vec<Sample> {
             from: ("Lusa Air", "trips@lusaair.example"),
             subject: "Your trip to London",
             minutes_ago: 16,
-            labels: &["INBOX", "UNREAD"],
+            labels: &["INBOX", "UNREAD", "Label_personal"],
             text: "Your booking K7QX2M is confirmed. Check in opens 24 hours before departure.",
             html: Some(
                 r#"<html><body><p>Your booking is confirmed.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"KQ7M2X","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/KQ7M2X","airplaneSeat":"23A","airplaneSeatClass":"Economy","reservedTicket":{"@type":"Ticket","ticketToken":"qrCode:M1REYES/DANA KQ7M2X LISLHRLU 1352 345Y023A0001 100"},"modifyReservationUrl":"https://lusaair.example/manage/KQ7M2X","reservationFor":{"@type":"Flight","flightNumber":"1352","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LIS"},"arrivalAirport":{"@type":"Airport","iataCode":"LHR"},"departureTime":"{in:10}T07:05:00+00:00","arrivalTime":"{in:10}T09:45:00+00:00","departureTerminal":"1","departureGate":"12"}}</script></body></html>"#,

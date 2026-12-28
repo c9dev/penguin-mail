@@ -38,6 +38,7 @@ pub mod feed;
 pub mod header;
 pub mod navigation;
 pub mod on_screen;
+pub mod places;
 pub mod row;
 pub mod selected;
 

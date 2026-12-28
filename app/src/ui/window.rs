@@ -8,6 +8,7 @@ use std::rc::{Rc, Weak};
 
 use adw::prelude::*;
 use gtk::{gio, glib};
+use mailrs_client::listing::places::Folders;
 use mailrs_domain::translate::{fill, fill_plural, gettext, with_reason};
 use mailrs_domain::{
     Account, AccountId, AccountState, Category, ChangeEvent, EpochMillis, Label, Provider,
@@ -1471,6 +1472,15 @@ impl MainWindow {
         // account, so the others are kept aside for it.
         let (data, calendar_accounts): (Vec<_>, Vec<_>) =
             data.into_iter().partition(|(a, _)| a.serves_mail());
+        // Every folder, the hidden ones too: mail filed in one is still there.
+        self.list
+            .set_folders(Folders::new(data.iter().map(|(account, labels)| {
+                (
+                    account.id,
+                    labels.as_slice(),
+                    self.offers(account.id).labels,
+                )
+            })));
         self.listing.accounts_live(&live);
         let mailboxes = data
             .iter()
@@ -1541,6 +1551,7 @@ impl MainWindow {
         self.follow_gates();
         self.list
             .set_show_accounts(mailbox.account().is_none() && data.len() > 1);
+        self.list.set_show_folders(mailbox.shows_folders());
         let sign_in = reauth.as_ref().map(|account| {
             let through_browser = self
                 .app
@@ -1853,6 +1864,7 @@ impl MainWindow {
             let mailbox = self.shown();
             self.list
                 .set_show_accounts(mailbox.account().is_none() && self.mail_accounts().len() > 1);
+            self.list.set_show_folders(mailbox.shows_folders());
             let accounts = self.accounts_of(&mailbox);
             self.word_buttons(&self.conversation, &mailbox, accounts);
             self.gate(&self.scene());
