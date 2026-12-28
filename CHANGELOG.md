@@ -15,6 +15,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - A long conversation shows the messages that are open first, without waiting for the older, folded ones. Their pictures, invitation and other cards, and the opening of an encrypted message, no longer wait either.
 - The offer to load pictures from the web counts the messages you have open. A folded one brings it up when you open it.
 - The list of folders or labels in a rule, and in Run Rule Now, has a search. It finds words anywhere in a name, and Enter takes the first match. The calendar's list of time zones searches the same way, so "lisbon" finds Europe/Lisbon.
+- A right-click on a mailbox, folder or smart mailbox in the sidebar has Add to Favorites and Remove from Favorites. Before, only Customize Mailboxes in the main menu could do it.
 - Choosing Other under AI Language starts with an empty name instead of the language you had.
 - On a Mac, the AI skills list says that scripts cannot run there, instead of asking you to install a Linux package.
 
@@ -22,6 +23,9 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 - In the composer, the labels From, To, Cc, Bcc and Subject line up with what stands beside them, and every row has the same height. Recipients follow one another instead of standing in columns.
 - In the menu of a recipient in the composer, the Down key reaches Move to Bcc. It stayed on the first item.
+- The Flagged row keeps its orange flag after you change your Favorites. It turned black.
+- In a menu with a single item, such as Remove from VIPs, the Up and Down keys stay in the menu. They moved to the list behind it, so Enter did nothing.
+- A message whose text is already on this computer shows at once, and its pictures from the web fill in as they arrive. The window stayed black or kept the message before until the last picture was in, which could take 15 seconds. This came with 1.1.2.
 - On Linux, a malformed message from another program on your computer could cut Penguin Mail off from the desktop. The tray icon stopped answering, and saved passwords could not be read until a restart. Penguin Mail now ignores the parts of such a message it does not know (RUSTSEC-2026-0724).
 - A mailbox you switch to no longer shows a few of its messages for a moment, as if they were all of it, before the rest.
 - A picture of more than 67 million pixels is no longer decoded for its thumbnail, for Quick Look, for a contact or in the composer. A 400 KB file could take 400 MB of memory, and a larger one several gigabytes, as soon as you opened the message. The same holds for an SVG with such a picture inside it, and for a file whose size cannot be read. Quick Look hands these to your desktop's own viewer, and one in a message you write still goes out.

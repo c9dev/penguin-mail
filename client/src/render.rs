@@ -1137,12 +1137,16 @@ pub fn page_palette(dark: bool) -> PagePalette {
 
 /// The page's style. A thread opened before its bodies are stored would
 /// show "Loading…" in each open message and then jump as the bodies took
-/// its place. The settle animation keeps a fresh page hidden for its first
-/// 600 ms while an open message is still loading, and the page shows the
-/// moment the bodies are patched in. A slow server still gets its loading
-/// state after that. The animation runs once per load, so a body that goes
-/// back to loading later, such as one the engine opened, never hides the
-/// page again.
+/// its place. While an open message is loading, the settle animation keeps
+/// what is on the page transparent for its first 600 ms, and the page shows
+/// the moment the bodies are patched in. A slow server still gets its
+/// loading state after that. The 600 ms count from the page's load, so a
+/// body that goes back to loading later, such as one the engine opened,
+/// never hides the page again.
+///
+/// It must not use `visibility` or hide the body itself: WebKit keeps the
+/// page before on screen until the new one has something visible, or until
+/// its last remote picture is in.
 fn page_css(theme: &Theme) -> String {
     let PagePalette {
         bg,
@@ -1255,9 +1259,10 @@ border:1px solid var(--line);overflow:hidden;margin-left:0}}\
 @media print{{#mailrs-link-preview{{display:none}}}}\
 .html.plain{{background:none;border:none;padding:0;border-radius:0}}\
 .status{{color:var(--dim);font-style:italic}}\
-@keyframes settle{{from,to{{visibility:hidden}}}}\
-body{{animation:settle 600ms}}\
-body:not(:has(.expanded .loading))>*{{visibility:visible}}\
+@keyframes settle{{from,to{{--settle:0}}}}\
+body{{animation:settle 0s}}\
+body:has(.expanded .loading){{animation-duration:600ms}}\
+body:has(.expanded .loading)>*{{opacity:var(--settle,1)}}\
 .unreadable{{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}}\
 .unreadable .pill{{font-style:normal}}\
 blockquote.quote{{margin:6px 0;padding:0 0 0 12px;border-left:3px solid color-mix(in srgb,var(--accent) 45%,transparent);color:var(--dim)}}\
@@ -1355,6 +1360,18 @@ mod tests {
             HTML_BODY_CSS.contains("table{max-width:100%}"),
             "{HTML_BODY_CSS}"
         );
+    }
+
+    /// A hidden body kept the message before on screen until the last
+    /// remote picture was in.
+    #[test]
+    fn only_a_page_with_a_loading_body_starts_out_of_sight() {
+        let css = page_css(&theme());
+        assert!(css.contains("@keyframes settle{from,to{--settle:0}}"));
+        assert!(css.contains("body{animation:settle 0s}"));
+        assert!(css.contains("body:has(.expanded .loading){animation-duration:600ms}"));
+        assert!(css.contains("body:has(.expanded .loading)>*{opacity:var(--settle,1)}"));
+        assert!(!css.contains("{visibility:hidden"));
     }
 
     /// Tables drawn from Markdown get a grid, and the rules name the
@@ -2437,7 +2454,6 @@ mod tests {
         );
         assert!(loading.contains("Loading…"));
         assert!(loading.contains("<div class=\"body status loading\">"));
-        assert!(loading.contains("body:not(:has(.expanded .loading))>*{visibility:visible}"));
         let failed = page(
             "x",
             vec![MessageView {

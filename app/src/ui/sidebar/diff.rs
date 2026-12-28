@@ -9,9 +9,12 @@ use std::collections::{HashMap, HashSet};
 use mailrs_domain::{Account, AccountId, Label, SmartMailbox};
 use mailrs_sync::Offers;
 
-use super::{Extras, mailbox_choices};
+use super::{Extras, favorite_look, mailbox_choices};
 use crate::ui::Mailbox;
 use mailrs_client::settings::SidebarLayout;
+
+/// A favorite's icon and colour.
+type Look = (&'static str, Option<String>);
 
 /// Everything outside the accounts' own blocks. Any change here builds
 /// every row again.
@@ -25,8 +28,9 @@ struct Shell {
     /// which words the Empty Junk of the rows above them.
     order: Vec<AccountId>,
     has_junk: HashSet<AccountId>,
-    /// The Favorites rows, which name labels of any account.
-    favorites: Vec<(String, String, Mailbox)>,
+    /// The Favorites rows, which name labels of any account, each with the
+    /// icon and colour it wears.
+    favorites: Vec<(String, String, Mailbox, Look)>,
 }
 
 /// Everything one account's block is made of.
@@ -74,6 +78,7 @@ impl Seen {
                             favorite.key.clone(),
                             choice.name.clone(),
                             choice.mailbox.clone(),
+                            favorite_look(choice, accounts, &offers),
                         ))
                     })
                     .collect()
@@ -273,6 +278,10 @@ mod tests {
         let before = seen(&two(), &extras);
         let mut after = two();
         after[0].1[0].name = "Jobs".into();
+        assert_eq!(diff(&before, &seen(&after, &extras)), Change::Everything);
+        // The favorite wears the label's colour.
+        let mut after = two();
+        after[0].1[0].color = Some("#cc3a21".into());
         assert_eq!(diff(&before, &seen(&after, &extras)), Change::Everything);
     }
 }
