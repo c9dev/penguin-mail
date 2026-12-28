@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- If you never use Tasks, turn it off with Show Tasks in Preferences, under Appearance. It leaves the sidebar, the messages and the calendar, and your saved tasks are there when you turn it on again.
 - Lists that mix folders, such as All Mail and search, now say which folder each message is in.
 - Penguin Mail Preview is a new Mac app for macOS 26 and later, made for the Mac with its own windows, menus and toolbar. Install it beside Penguin Mail: it uses the same accounts, mail and settings. To go back, update Penguin Mail to the same version or a newer one first.
 - Markdown tables go out as real HTML tables, and a data table in received mail, one with a header row or a visible border, keeps its rows when you reply to it. Tables that arrange a signature or a page keep their arrangement instead.
@@ -17,6 +18,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - The offer to load pictures from the web counts the messages you have open. A folded one brings it up when you open it.
 - The list of folders or labels in a rule, and in Run Rule Now, has a search. It finds words anywhere in a name, and Enter takes the first match. The calendar's list of time zones searches the same way, so "lisbon" finds Europe/Lisbon.
 - A right-click on a mailbox, folder or smart mailbox in the sidebar has Add to Favorites and Remove from Favorites. Before, only Customize Mailboxes in the main menu could do it.
+- With several accounts, a favorite that belongs to one of them shows the account's name after its own, so two Inboxes no longer look the same.
 - Choosing Other under AI Language starts with an empty name instead of the language you had.
 - On a Mac, the AI skills list says that scripts cannot run there, instead of asking you to install a Linux package.
 

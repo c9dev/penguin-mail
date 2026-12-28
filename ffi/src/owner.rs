@@ -583,7 +583,7 @@ impl Owned {
     pub(crate) fn change_settings(&self, change: mailrs_client::settings::Change) -> Effects {
         let outside = matches!(change, mailrs_client::settings::Change::McpServer(_));
         let effects = self.settings.change(change);
-        if outside {
+        if outside || effects.has(Effect::Tasks) {
             self.sync_outside();
         }
         let books = effects.address_books().clone();
@@ -596,6 +596,19 @@ impl Owned {
         }
         if effects.has(Effect::Calendar) {
             mailrs_client::settings::carry::calendar_words(&settings);
+        }
+        if effects.has(Effect::Tasks) {
+            if let Some(reminders) = self.task_reminders.borrow().clone() {
+                reminders.set_enabled(settings.tasks_enabled);
+                if !settings.tasks_enabled {
+                    self.tasks
+                        .spawner()
+                        .spawn(Box::pin(async move { reminders.take_down().await }));
+                }
+            }
+            self.listener.changed(EngineEvent::TasksChanged);
+            self.spaces_changed();
+            self.wake_reminders();
         }
         if effects.has(Effect::Bookings) {
             mailrs_client::booking_reader::apply(&settings, self.core.demo);

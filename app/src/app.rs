@@ -205,6 +205,8 @@ pub struct App {
     /// The socket outside MCP clients call the tools through, while the
     /// setting is on.
     mcp_socket: RefCell<Option<mailrs_ai::bridge::Bridge>>,
+    /// Whether those clients are offered the task tools.
+    mcp_tasks_enabled: Arc<std::sync::atomic::AtomicBool>,
     /// Where those calls arrive, to run on the main window.
     mcp_requests: async_channel::Sender<mailrs_client::assistant::ToolRequest>,
     _hold: gio::ApplicationHoldGuard,
@@ -231,6 +233,7 @@ impl App {
         // Demo mode must not change the real preferences.
         let settings_path = Settings::path_for(core.demo_folder());
         let opened = Settings::open(&settings_path);
+        let tasks_enabled = opened.settings.tasks_enabled;
         let counted_by = Rc::clone(&core);
         let desk_core = Rc::clone(&core);
         let logos = Rc::new(crate::logos::Logos::new(
@@ -311,9 +314,11 @@ impl App {
             task_reminders: TaskReminders::new(
                 Rc::clone(&desk_core),
                 task_reminders::GtkTaskPoster(weak.clone()),
+                tasks_enabled,
             ),
             updater: crate::update::Updater::for_this_copy(core_demo).map(Rc::new),
             mcp_socket: RefCell::new(None),
+            mcp_tasks_enabled: Arc::new(tasks_enabled.into()),
             mcp_requests,
             _hold: gio_app.hold(),
         });
@@ -417,7 +422,10 @@ impl App {
             tracing::warn!("no runtime folder of this user, so the MCP server stays off");
             return;
         };
-        let host = mailrs_client::assistant::external::host(self.mcp_requests.clone());
+        let host = mailrs_client::assistant::external::host(
+            self.mcp_requests.clone(),
+            self.mcp_tasks_enabled.clone(),
+        );
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             let served = this
@@ -555,6 +563,17 @@ impl App {
         }
         if effects.has(Effect::Seasonal) {
             self.dress_tray();
+        }
+        if effects.has(Effect::Tasks) {
+            let enabled = self.settings_with(|s| s.tasks_enabled);
+            self.task_reminders.set_enabled(enabled);
+            if !enabled {
+                let this = Rc::clone(self);
+                glib::spawn_future_local(async move { this.task_reminders.take_down().await });
+            }
+            self.mcp_tasks_enabled
+                .store(enabled, std::sync::atomic::Ordering::Relaxed);
+            self.check_event_reminders();
         }
         if effects.has(Effect::Calendar) {
             mailrs_client::settings::carry::calendar_words(&self.settings.borrow());

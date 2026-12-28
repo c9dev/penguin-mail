@@ -20,6 +20,7 @@ use crate::owner::{Owned, Preferences};
 pub(crate) struct Outside {
     bridge: RefCell<Option<Bridge>>,
     opening: Cell<bool>,
+    tasks_enabled: std::sync::Arc<std::sync::atomic::AtomicBool>,
     requests: async_channel::Sender<ToolRequest>,
     calls: RefCell<Option<async_channel::Receiver<ToolRequest>>>,
     /// What runs the calls: an assistant nobody sees, whose questions are
@@ -33,6 +34,7 @@ impl Outside {
         Outside {
             bridge: RefCell::default(),
             opening: Cell::new(false),
+            tasks_enabled: std::sync::Arc::new(true.into()),
             requests,
             calls: RefCell::new(Some(calls)),
             headless: RefCell::default(),
@@ -73,6 +75,10 @@ impl Owned {
     /// Opens or closes the socket outside apps use, to match the setting.
     pub(crate) fn sync_outside(&self) {
         let outside = &self.outside;
+        outside.tasks_enabled.store(
+            self.settings.settings().tasks_enabled,
+            std::sync::atomic::Ordering::Relaxed,
+        );
         if !self.settings.settings().mcp_server {
             outside.bridge.take();
             return;
@@ -85,7 +91,7 @@ impl Owned {
             tracing::warn!("no runtime folder of this user, so the MCP server stays off");
             return;
         };
-        let host = external::host(outside.requests.clone());
+        let host = external::host(outside.requests.clone(), outside.tasks_enabled.clone());
         let (core, settings): (Rc<Core>, Rc<dyn Preferences>) =
             (Rc::clone(&self.core), Rc::clone(&self.settings));
         let me = self.me.borrow().clone();

@@ -30,8 +30,7 @@ pub fn apply(settings: &Settings) {
     let mut map = KEYMAP
         .write()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
-    map.preset = settings.shortcut_preset;
-    map.user = settings.shortcuts.clone();
+    *map = Keymap::from_settings(settings);
 }
 
 /// The keys the Gmail preset moves, as `(action, default key, key)`; an
@@ -53,6 +52,7 @@ const GMAIL: &[(&str, &str, &str)] = &[
 
 /// The keys that depart from the table: a preset's, then the person's own.
 pub struct Keymap {
+    tasks_enabled: bool,
     preset: ShortcutPreset,
     user: Vec<ShortcutOverride>,
 }
@@ -60,13 +60,23 @@ pub struct Keymap {
 impl Keymap {
     const fn new() -> Keymap {
         Keymap {
+            tasks_enabled: true,
             preset: ShortcutPreset::PenguinMail,
             user: Vec::new(),
         }
     }
 
+    pub fn from_settings(settings: &Settings) -> Self {
+        Self {
+            tasks_enabled: settings.tasks_enabled,
+            preset: settings.shortcut_preset,
+            user: settings.shortcuts.clone(),
+        }
+    }
+
     pub fn of(preset: ShortcutPreset, user: &[ShortcutOverride]) -> Keymap {
         Keymap {
+            tasks_enabled: true,
             preset,
             user: user.to_vec(),
         }
@@ -87,8 +97,16 @@ impl Keymap {
         }
     }
 
+    /// Whether this action is available with the current preferences.
+    pub fn offers(&self, action: &str) -> bool {
+        self.tasks_enabled || !matches!(action, "win.show-tasks" | "win.add-task")
+    }
+
     /// The trigger `key` answers to now.
     pub fn trigger(&self, key: &Key) -> Cow<'static, str> {
+        if !self.offers(key.action) {
+            return Cow::Borrowed("");
+        }
         if editable(key)
             && let Some(own) = self
                 .user
@@ -345,7 +363,11 @@ pub fn rows(map: &Keymap) -> Vec<Row> {
     let mut rows = Vec::new();
     for shortcut in lines_for(map.preset()) {
         let mut actions: Vec<&'static str> = Vec::new();
-        for key in shortcut.keys.iter().filter(|k| editable(k)) {
+        for key in shortcut
+            .keys
+            .iter()
+            .filter(|k| editable(k) && map.offers(k.action))
+        {
             if !actions.contains(&key.action) {
                 actions.push(key.action);
             }

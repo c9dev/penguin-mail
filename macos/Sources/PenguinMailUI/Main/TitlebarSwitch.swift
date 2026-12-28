@@ -15,6 +15,13 @@ final class TitlebarSwitch {
 }
 
 extension View {
+    /// The sidebar can give back the width of each omitted icon.
+    func spaceColumnWidth(_ spaces: Spaces) -> some View {
+        let saved = spaces.visible
+            ? SpaceSwitchView.width(for: 4) - SpaceSwitchView.width(for: spaces.toggles.count) : 0
+        return navigationSplitViewColumnWidth(min: 246 - saved, ideal: 250 - saved, max: 320)
+    }
+
     /// The switch for a sidebar: in the title bar when it is there, else a
     /// bar at the top of the sidebar, under the window buttons.
     func spaceSwitch(_ spaces: Spaces) -> some View {
@@ -74,6 +81,7 @@ private struct TitlebarSwitchHost: NSViewRepresentable {
         // Another space brings a split view of its own, which lays out
         // after this, so its sidebar is read once it has.
         _ = spaces.shown
+        view.iconCount = spaces.toggles.count
         view.wanted = spaces.visible
         DispatchQueue.main.async { view.update() }
     }
@@ -90,7 +98,8 @@ private struct TitlebarSwitchHost: NSViewRepresentable {
 
         /// The room a count on a corner takes at either side.
         private static let corner: CGFloat = 4
-        private static let size = CGSize(width: SpaceSwitchView.width + 2 * corner, height: 34)
+        var iconCount = 4
+        private var size: CGSize { CGSize(width: SpaceSwitchView.width(for: iconCount) + 2 * Self.corner, height: 34) }
         /// The gap to the right of the window buttons.
         private static let gap: CGFloat = 8 - corner
 
@@ -102,7 +111,7 @@ private struct TitlebarSwitchHost: NSViewRepresentable {
             switchView = nil
             guard let window, let spaces, let season else { return }
             let hosting = NSHostingView(rootView: AnyView(SeasonedSwitch(spaces: spaces, season: season)))
-            hosting.frame.size = Self.size
+            hosting.frame.size = size
             hosting.autoresizingMask = [.minYMargin, .maxYMargin]
             // The superview of the window buttons is the title bar's own view.
             guard let bar = window.standardWindowButton(.closeButton)?.superview else { return }
@@ -174,9 +183,10 @@ private struct TitlebarSwitchHost: NSViewRepresentable {
                 let zoom = window.standardWindowButton(.zoomButton),
                 close.superview != nil
             else { return }
+            switchView.frame.size = size
             switchView.frame.origin = CGPoint(
                 x: zoom.frame.maxX + Self.gap,
-                y: close.frame.midY - Self.size.height / 2)
+                y: close.frame.midY - size.height / 2)
         }
 
         /// Keeps the switch above the toolbar, which the system puts back on

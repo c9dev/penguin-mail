@@ -253,6 +253,8 @@ pub struct Settings {
     pub show_declined_events: bool,
     /// Show a local calendar derived from contact birthdays.
     pub show_contact_birthdays: bool,
+    /// Offer the Tasks space and its actions.
+    pub tasks_enabled: bool,
     /// Show tasks with a date in the calendar.
     pub show_tasks_in_calendar: bool,
     /// The hours meetings usually run in, and the days they run on: the
@@ -770,6 +772,7 @@ impl Default for Settings {
             calendar_view: CalendarView::Week,
             show_declined_events: false,
             show_contact_birthdays: false,
+            tasks_enabled: true,
             show_tasks_in_calendar: true,
             working_hours: mailrs_domain::calendar::hours::WorkingHours::default(),
             week_start: WeekStart::default(),

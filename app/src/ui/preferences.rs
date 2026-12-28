@@ -351,6 +351,13 @@ fn appearance_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
     ));
     appearance.add(&switch(
         app,
+        &gettext("Show Tasks"),
+        Some(&gettext("Your saved tasks are kept when this is off")),
+        settings.tasks_enabled,
+        Change::TasksEnabled,
+    ));
+    appearance.add(&switch(
+        app,
         &gettext("Bold Unread Messages"),
         Some(&gettext(
             "Use heavier text for unread senders, subjects, and dates",

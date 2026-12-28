@@ -13,8 +13,10 @@ struct SpaceSwitchView: View {
     /// One icon. Four of them stand between the window buttons and the
     /// sidebar's own button, at the narrowest sidebar too.
     static let icon = CGSize(width: 25, height: 24)
-    /// The capsule around four icons.
-    static let width = icon.width * 4 + 3 + 4
+    /// The capsule includes one point between icons and two at either edge.
+    static func width(for count: Int) -> CGFloat {
+        CGFloat(count) * icon.width + CGFloat(max(0, count - 1)) + 4
+    }
 
     var body: some View {
         if spaces.visible {

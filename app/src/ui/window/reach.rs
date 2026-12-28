@@ -58,6 +58,7 @@ impl MainWindow {
         }
         Scene {
             space: self.space(),
+            tasks_enabled: self.settings_with(|s| s.tasks_enabled),
             mailbox,
             detached: false,
             open: self

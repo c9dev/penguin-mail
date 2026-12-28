@@ -575,6 +575,9 @@ impl<A: Accounts> Tools<A> {
 
     /// Runs one tool call from the assistant.
     pub async fn run(&self, name: &str, input: Value) -> ToolOutcome {
+        if !catalog::available(name, self.desk.settings().tasks_enabled) {
+            return ToolOutcome::Err(format!("There is no tool called {name}."));
+        }
         let result = match catalog::find::<A>(name) {
             Some(tool) => tool.run(self, &input).await,
             None => Err(format!("There is no tool called {name}.")),

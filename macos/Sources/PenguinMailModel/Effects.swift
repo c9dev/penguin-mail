@@ -53,7 +53,7 @@ extension MainModel {
         .listShape, .pullToRefresh, .bookings, .accounts, .rowColors, .rowAppearance, .shortcuts,
         .mailLayout, .smartMailboxes, .vips, .followUps, .categories, .assistant, .textSize,
         .contacts, .theme, .language, .calendar, .translation, .toolbar, .listNotices, .seasonal,
-        .iconStyle, .messageActions, .menuBarIcon,
+        .iconStyle, .messageActions, .menuBarIcon, .tasks,
     ]
 
     public static func handling(_ kind: EffectKind) -> EffectHandling {
@@ -72,6 +72,7 @@ extension MainModel {
         case .contacts: .steps([.faces])
         case .theme: .elsewhere("The app restyles itself.")
         case .language: .steps([.restart])
+        case .tasks: .elsewhere("TasksChanged refreshes the task marks, strips and space switch.")
         case .calendar: .elsewhere("Rust redraws the open calendar, its list and the next event itself.")
         case .translation: .elsewhere("Rust offers each open message its card again.")
         case .toolbar: .elsewhere("The system's toolbar customization keeps its own.")

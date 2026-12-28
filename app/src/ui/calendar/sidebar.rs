@@ -129,7 +129,8 @@ impl CalendarSidebar {
         self.birthdays.set_active(shown);
     }
 
-    pub fn set_tasks(&self, shown: bool) {
+    pub fn set_tasks(&self, enabled: bool, shown: bool) {
+        self.tasks.set_visible(enabled);
         self.tasks.set_active(shown);
     }
 

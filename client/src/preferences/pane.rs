@@ -296,6 +296,12 @@ pub fn appearance(settings: &Settings) -> Vec<Group> {
             settings.list_layout,
         ),
         switch(
+            "tasks-enabled",
+            gettext("Show Tasks"),
+            Some(gettext("Your saved tasks are kept when this is off")),
+            settings.tasks_enabled,
+        ),
+        switch(
             "bold-unread",
             gettext("Bold Unread Messages"),
             Some(gettext(
@@ -691,6 +697,7 @@ pub fn switch_change(key: &str, on: bool) -> Option<Change> {
         return Some(Change::Seasonal(change));
     }
     Some(match key {
+        "tasks-enabled" => Change::TasksEnabled(on),
         "threading" => Change::Threading(on),
         "inbox-categories" => Change::InboxCategories(on),
         "pull-to-refresh" => Change::PullToRefresh(on),
