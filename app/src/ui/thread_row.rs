@@ -733,7 +733,8 @@ impl ThreadRow {
     }
 
     /// Shows a compact row's folder in the room the sender, the marks and
-    /// the date leave, or hides it where the subject would be squeezed out.
+    /// the date leave: its name, its icon alone, or nothing where the
+    /// subject would be squeezed out.
     fn fit_place(&self) {
         let imp = self.imp();
         let chip = imp.chip.get().expect("folder mark exists");
@@ -748,6 +749,7 @@ impl ThreadRow {
         let list = imp.list_width.get();
         if list == 0 {
             chip.name.set_max_width_chars(-1);
+            chip.name.set_visible(true);
             return chip.root.set_visible(true);
         }
         let marks = [
@@ -771,10 +773,13 @@ impl ThreadRow {
             .sum();
         let sender = imp.sender.get().expect("sender exists").width_request();
         let room = place_room(list, COMPACT_CHROME + sender + taken);
-        // The icon, its gap and at least a few letters.
-        let text = room - PLACE_ICON;
-        chip.name.set_max_width_chars(text / char_width);
-        chip.root.set_visible(text >= 4 * char_width);
+        // The name whole or five letters of it, and otherwise the icon
+        // alone: "In…" says less than the Inbox's own icon.
+        let letters = (room - PLACE_ICON) / char_width;
+        let whole = chip.name.text().chars().count() as i32;
+        chip.name.set_max_width_chars(letters);
+        chip.name.set_visible(letters >= whole.min(5));
+        chip.root.set_visible(room >= PLACE_ICON);
     }
 
     /// A third of what is left of the row once its fixed parts are gone,
@@ -1446,6 +1451,13 @@ pub(crate) fn check_appearance() {
     assert_eq!(chip.name.text(), "R&D <new>");
     row.set_list_width(150);
     assert!(!chip.root.get_visible(), "no room beside the subject");
+    let icon_alone = (150..600).find(|width| {
+        row.set_list_width(*width);
+        chip.root.get_visible()
+    });
+    assert!(icon_alone.is_some() && !chip.name.get_visible());
+    row.set_list_width(600);
+    assert!(chip.name.get_visible());
     // Turning compact gives the folder what a later change of width would:
     // the sender has its width by then.
     row.set_list_width(354);
