@@ -116,7 +116,7 @@ fn archived_gmail_mail_with_no_label_says_archive() {
 fn one_message_in_the_trash_is_in_the_trash_alone() {
     let filed = folders(true);
     let mut one = row(&["t", "TRASH"]);
-    assert_eq!(names(filed.of(&one)), ["Travel", "Trash"]);
+    assert_eq!(names(filed.of(&one)), ["Trash", "Travel"]);
     one.message_id = Some("m".into());
     assert_eq!(names(filed.of(&one)), ["Trash"]);
 }

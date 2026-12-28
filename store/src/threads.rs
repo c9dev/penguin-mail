@@ -1151,9 +1151,11 @@ const COLUMNS: &str = "t.account_id, t.id, t.last_message_at, t.subject, t.snipp
 /// The mailbox ids of a row, as the two list queries join them.
 fn mailbox_ids(row: &Row<'_>, index: usize) -> rusqlite::Result<Box<[String]>> {
     let joined: String = row.get(index)?;
-    Ok(match joined.is_empty() {
-        true => Box::default(),
-        false => joined.split('\u{1f}').map(str::to_owned).collect(),
+    Ok(match joined.as_str() {
+        "" => Box::default(),
+        // The marker alone, in no mailbox: one empty id, not two.
+        "\u{1f}" => Box::new([String::new()]),
+        _ => joined.split('\u{1f}').map(str::to_owned).collect(),
     })
 }
 
