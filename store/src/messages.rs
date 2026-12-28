@@ -172,7 +172,13 @@ pub fn apply(conn: &Connection, account_id: AccountId, changes: &[Change]) -> Re
         match change {
             Change::Upsert { meta, generation } => {
                 if !meta.is_draft() {
-                    bodies::forget_draft(conn, account_id, &meta.id)?;
+                    bodies::forget_if_draft(conn, account_id, &meta.id)?;
+                }
+                // The conversation it leaves needs its row written again.
+                if let Some(left) = thread_id_of(conn, account_id, &meta.id)?
+                    && left != meta.thread_id
+                {
+                    touched.threads.insert(left);
                 }
                 upsert_message(conn, meta, *generation, false)?;
                 touched.threads.insert(meta.thread_id.clone());

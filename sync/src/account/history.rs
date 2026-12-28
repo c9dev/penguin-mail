@@ -242,7 +242,11 @@ impl AccountSync {
                                 // A restating feed has no `Added`, so the
                                 // message it brings in unread is announced
                                 // here.
-                                if restates && is_new_inbox_mail(meta) && !new_mail.contains(id) {
+                                if restates
+                                    && !stored.contains(id)
+                                    && is_new_inbox_mail(meta)
+                                    && !new_mail.contains(id)
+                                {
                                     new_mail.push(id.clone());
                                 }
                                 batch.push(placing.upsert(account_id, meta, generation));

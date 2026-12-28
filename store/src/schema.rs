@@ -1459,11 +1459,15 @@ WHERE EXISTS (SELECT 1 FROM message_mailboxes l JOIN mailboxes b ON b.key = l.ma
               WHERE l.account_id = m.account_id AND l.message_id = m.id AND b.role = 'sent')
 AND (EXISTS (SELECT 1 FROM message_keywords k WHERE k.account_id = m.account_id
              AND k.message_id = m.id AND k.keyword = '$draft')
-     OR (m.has_attachments AND NOT EXISTS (SELECT 1 FROM attachments f
+     OR (m.has_attachments
+         AND EXISTS (SELECT 1 FROM bodies t WHERE t.account_id = m.account_id AND t.message_id = m.id)
+         AND NOT EXISTS (SELECT 1 FROM attachments f
          WHERE f.account_id = m.account_id AND f.message_id = m.id)));
 DELETE FROM attachments WHERE (account_id, message_id) IN (SELECT account_id, id FROM sent_as_draft);
 DELETE FROM bodies WHERE (account_id, message_id) IN (SELECT account_id, id FROM sent_as_draft);
 UPDATE threads SET whole = 0 WHERE (account_id, id) IN (SELECT account_id, thread_id FROM sent_as_draft);
+DELETE FROM message_keywords WHERE keyword = '$draft'
+AND (account_id, message_id) IN (SELECT account_id, id FROM sent_as_draft);
 DROP TABLE sent_as_draft;
 "#,
 ];

@@ -1954,13 +1954,13 @@ fn sent_outlook_mail_kept_as_a_draft_is_read_again() {
          INSERT INTO messages (account_id, id, thread_id, to_addrs, cc_addrs, subject, date, snippet, size, has_attachments, sync_gen) VALUES
              (1, 'stale', 't1', '[]', '[]', '', 1, '', 1, 0, 1), (1, 'half', 't2', '[]', '[]', '', 1, '', 1, 1, 1),
              (1, 'right', 't3', '[]', '[]', '', 1, '', 1, 1, 1), (1, 'plain', 't4', '[]', '[]', '', 1, '', 1, 0, 1),
-             (1, 'draft', 't5', '[]', '[]', '', 1, '', 1, 0, 1), (2, 'stale', 't6', '[]', '[]', '', 1, '', 1, 0, 1);
+             (1, 'draft', 't5', '[]', '[]', '', 1, '', 1, 0, 1), (1, 'unread', 't7', '[]', '[]', '', 1, '', 1, 1, 1), (2, 'stale', 't6', '[]', '[]', '', 1, '', 1, 0, 1);
          INSERT INTO message_mailboxes (account_id, message_id, mailbox) VALUES
-             (1, 'stale', 1), (1, 'half', 1), (1, 'right', 1), (1, 'plain', 1), (1, 'draft', 2), (2, 'stale', 3);
+             (1, 'stale', 1), (1, 'half', 1), (1, 'right', 1), (1, 'plain', 1), (1, 'unread', 1), (1, 'draft', 2), (2, 'stale', 3);
          INSERT INTO message_keywords (account_id, message_id, keyword) VALUES
              (1, 'stale', '$draft'), (1, 'draft', '$draft'), (2, 'stale', '$draft');
-         INSERT INTO bodies (account_id, message_id, size, fetched_at, accessed_at) SELECT account_id, id, 1, 1, 1 FROM messages;
-         INSERT INTO attachments (account_id, message_id, part_id, filename, mime_type, size) VALUES (1, 'right', '2', 'a.jpg', 'image/jpeg', 1);
+         INSERT INTO bodies (account_id, message_id, size, fetched_at, accessed_at) SELECT account_id, id, 1, 1, 1 FROM messages WHERE id != 'unread';
+         INSERT INTO attachments (account_id, message_id, part_id, filename, mime_type, size) VALUES (1, 'right', '2', 'a.jpg', 'image/jpeg', 1), (1, 'stale', '2', 'old.txt', 'text/plain', 1);
          INSERT INTO threads (account_id, id, last_message_at, subject, snippet, from_display, message_count, unread, starred, has_attachments, whole)
              SELECT account_id, thread_id, 1, '', '', '', 1, 0, 0, 0, 1 FROM messages;",
     )
@@ -1980,6 +1980,10 @@ fn sent_outlook_mail_kept_as_a_draft_is_read_again() {
         ["t1", "t2"]
     );
     assert_eq!(names("SELECT filename FROM attachments"), ["a.jpg"]);
+    assert_eq!(
+        names("SELECT account_id || message_id FROM message_keywords ORDER BY 1"),
+        ["1draft", "2stale"]
+    );
 }
 
 #[test]

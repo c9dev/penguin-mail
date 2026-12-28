@@ -666,6 +666,7 @@ impl OpenThread {
         if !fresh.is_empty() {
             self.open_arrivals(&fresh);
             self.restrict_images(&fresh);
+            self.forget_sent_drafts(&fresh);
             self.messages = fresh;
         }
         self.missing_bodies()
@@ -696,8 +697,25 @@ impl OpenThread {
             .collect()
     }
 
+    /// Drops the bodies of drafts that `fresh` says have gone out, which
+    /// may have changed on the way, and answers whether there were any.
+    fn forget_sent_drafts(&mut self, fresh: &[MessageMeta]) -> bool {
+        let sent: Vec<&String> = self
+            .messages
+            .iter()
+            .filter(|old| old.is_draft())
+            .filter(|old| fresh.iter().any(|m| m.id == old.id && !m.is_draft()))
+            .map(|old| &old.id)
+            .collect();
+        for id in &sent {
+            self.bodies.remove(*id);
+            self.marks.remove(*id);
+        }
+        !sent.is_empty()
+    }
+
     /// Replaces the messages and answers whether their ids or image
-    /// permission changed, requiring a redraw.
+    /// permission changed, or a draft went out, requiring a redraw.
     pub fn replace_messages(&mut self, fresh: Vec<MessageMeta>) -> bool {
         let same = self
             .messages
@@ -707,6 +725,7 @@ impl OpenThread {
         let was_allowed = self.images_allowed;
         self.open_arrivals(&fresh);
         self.restrict_images(&fresh);
+        let sent = self.forget_sent_drafts(&fresh);
         self.messages = fresh;
         // Read elsewhere meanwhile: a mark kept past that would undo a
         // later Mark as Unread.
@@ -715,7 +734,7 @@ impl OpenThread {
             let named = |m: &&MessageMeta| target.message_id.as_ref().is_none_or(|id| &m.id == id);
             messages.iter().filter(named).any(MessageMeta::is_unread)
         });
-        !same || was_allowed != self.images_allowed
+        !same || sent || was_allowed != self.images_allowed
     }
 
     /// Bodies as Gmail sent them, with the HTML already cleaned away from
@@ -943,6 +962,30 @@ mod tests {
         }
     }
 
+    /// Outlook sends a draft under the id it had, with its last words.
+    #[test]
+    fn a_draft_that_went_out_is_read_again_while_open() {
+        let mut draft = message("m1", false);
+        draft.held.keywords.push("$draft".into());
+        for opened_again in [true, false] {
+            let mut open = thread(vec![draft.clone()]);
+            let early = MessageBody {
+                text: Some("half a".into()),
+                ..MessageBody::default()
+            };
+            open.bodies.insert("m1".into(), Ok(early.into()));
+            assert!(!open.replace_messages(vec![draft.clone()]));
+            assert!(open.bodies.contains_key("m1"), "still a draft");
+            let sent = message("m1", false);
+            if opened_again {
+                open.take_messages(std::slice::from_ref(&sent));
+            } else {
+                assert!(open.replace_messages(vec![sent]), "drawn again");
+            }
+            assert_eq!(open.missing_bodies(), ["m1"]);
+        }
+    }
+
     #[test]
     fn a_reply_off_screen_quotes_the_words_but_never_ciphertext() {
         let answer = |text: &str| {
@@ -1043,10 +1086,15 @@ mod tests {
         let mut draft = message("m3", false);
         draft.roles = vec![Role::Drafts];
         let messages = vec![message("m1", false), message("m2", false), draft];
-        assert_eq!(super::reply_target(&messages).map(|m| m.id.as_str()), Some("m2"));
+        assert_eq!(
+            super::reply_target(&messages).map(|m| m.id.as_str()),
+            Some("m2")
+        );
         // The thread answers with the same rule.
         assert_eq!(
-            thread(messages.clone()).reply_target().map(|m| m.id.as_str()),
+            thread(messages.clone())
+                .reply_target()
+                .map(|m| m.id.as_str()),
             Some("m2")
         );
         // Nothing but a draft: nobody to answer.

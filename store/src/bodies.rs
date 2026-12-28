@@ -153,7 +153,7 @@ fn put_body_at(
 /// Drops the cached body and attachment list of a message stored as a
 /// draft, for one that has gone out since. Outlook sends a draft under the
 /// id it had, so what was cached may lack the last words and files.
-pub(crate) fn forget_draft(
+pub(crate) fn forget_if_draft(
     conn: &Connection,
     account_id: AccountId,
     message_id: &str,

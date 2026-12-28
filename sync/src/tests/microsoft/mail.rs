@@ -1,6 +1,8 @@
 use mailrs_domain::mailbox::keyword::{DRAFT, FLAGGED, SEEN};
 use mailrs_domain::{ChangeEvent, MailboxKind, Role, category};
 
+use mailrs_store::messages;
+
 use super::{Outlook, outlook};
 use crate::fake::FakeMail;
 use crate::{MailBackend, now_millis};
@@ -686,6 +688,44 @@ async fn assert_final(h: &Outlook, id: &str) {
     assert!(body.text.unwrap_or_default().contains("Here is the photo."));
     assert_eq!(body.attachments.len(), 1);
     assert_eq!(body.attachments[0].filename, "photo.jpg");
+    let (account, thread) = (h.account_id, format!("conv-{id}"));
+    let stored =
+        h.db.read(move |c| messages::thread_messages(c, account, &thread))
+            .await
+            .unwrap();
+    assert!(stored[0].has_attachments);
+}
+
+/// Exchange may file the sent message under another conversation, and a
+/// draft moved to the Inbox is no new mail.
+#[tokio::test]
+async fn a_draft_that_leaves_drafts_leaves_no_empty_row_and_no_notice() {
+    let h = outlook().await;
+    let (inbox, drafts) = (h.fake.folder_id("inbox"), h.fake.folder_id("drafts"));
+    let id = h.fake.deliver(&drafts, fresh());
+    h.fake
+        .with(|s| s.messages.get_mut(&id).unwrap().message.is_draft = Some(true));
+    h.bootstrap_all().await;
+    h.fake.with(|s| {
+        s.messages.get_mut(&id).unwrap().message.conversation_id = Some("conv-other".into())
+    });
+    h.fake.move_message(&id, &inbox);
+    h.look().await;
+    assert!(
+        !h.drain()
+            .iter()
+            .any(|e| matches!(e, ChangeEvent::NewMail { .. }))
+    );
+    let rows: Vec<String> =
+        h.db.read(|c| {
+            let mut found = c.prepare("SELECT id FROM threads")?;
+            Ok(found
+                .query_map([], |r| r.get(0))?
+                .collect::<Result<_, _>>()?)
+        })
+        .await
+        .unwrap();
+    assert_eq!(rows, ["conv-other"]);
 }
 
 /// Issue 553: Sent kept the draft it had stored, without its attachment.
