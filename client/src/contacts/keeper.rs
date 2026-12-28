@@ -26,7 +26,7 @@ pub trait Ears {
     /// The banner for a switched-off API went up or came down: read
     /// [`Keeper::off`].
     fn banner(&self);
-    /// A read worked: the contacts shown, and the suggestions a composer
+    /// A read ended: the contacts shown, and the suggestions a composer
     /// offers, read again.
     fn changed(&self);
 }

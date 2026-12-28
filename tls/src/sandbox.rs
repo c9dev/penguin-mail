@@ -16,7 +16,7 @@ use std::process::Command;
 ///
 /// It sets an environment variable, so no other thread may be running.
 pub unsafe fn trust_what_the_computer_trusts() {
-    if !Path::new("/.flatpak-info").exists() || std::env::var_os("SSL_CERT_FILE").is_some() {
+    if !Path::new("/.flatpak-info").exists() {
         return;
     }
     // The sandbox has this folder to itself.
@@ -24,10 +24,25 @@ pub unsafe fn trust_what_the_computer_trusts() {
         return;
     };
     let file = Path::new(&folder).join("penguin-mail-trusted.pem");
-    if extract(&file) {
-        // SAFETY: the caller says no other thread is running.
-        unsafe { std::env::set_var("SSL_CERT_FILE", &file) };
+    if std::env::var_os("SSL_CERT_FILE").is_some_and(|named| keeps(Path::new(&named), &file)) {
+        return;
     }
+    // SAFETY: the caller says no other thread is running.
+    unsafe {
+        if extract(&file) {
+            std::env::set_var("SSL_CERT_FILE", &file);
+        } else {
+            eprintln!("could not read the computer's certificates; using the runtime's");
+            std::env::remove_var("SSL_CERT_FILE");
+        }
+    }
+}
+
+/// Whether the person's own `SSL_CERT_FILE` stands. An app that restarts
+/// hands on `ours`, which is read again, and a path from outside the sandbox
+/// may name nothing in here.
+fn keeps(named: &Path, ours: &Path) -> bool {
+    named != ours && named.is_file()
 }
 
 /// Writes the certificates the computer trusts for servers to `file`, and
@@ -51,6 +66,15 @@ mod tests {
     #[test]
     fn a_list_that_cannot_be_written_is_not_used() {
         assert!(!extract(Path::new("/nonexistent/trusted.pem")));
+    }
+
+    #[test]
+    fn only_a_list_the_person_named_and_that_exists_is_kept() {
+        let here = Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml");
+        let ours = Path::new("/run/penguin-mail-trusted.pem");
+        assert!(keeps(&here, ours));
+        assert!(!keeps(&here, &here), "a restart reads the list again");
+        assert!(!keeps(Path::new("/nonexistent/ca.pem"), ours));
     }
 
     /// Run inside the Flatpak runtime with its p11-kit socket.
