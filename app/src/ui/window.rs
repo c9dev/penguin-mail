@@ -930,35 +930,27 @@ impl MainWindow {
             let narrow = adw::Breakpoint::new(
                 adw::BreakpointCondition::parse("max-width: 620sp").expect("valid breakpoint"),
             );
-            let (calendar_on, calendar_off) = (Rc::clone(&calendar), Rc::clone(&calendar));
-            let (list_on, list_off) = (Rc::clone(&list), Rc::clone(&list));
-            narrow.connect_apply(move |_| {
-                calendar_on.set_narrow(true);
-                list_on.set_narrow(true);
-            });
-            narrow.connect_unapply(move |_| {
-                calendar_off.set_narrow(false);
-                list_off.set_narrow(false);
-            });
-            window.add_breakpoint(narrow);
-            // A window applies one breakpoint, the last that fits, so this
-            // one does the narrow one's work too.
+            // A window applies one breakpoint at a time, the last that fits.
             let tight = adw::Breakpoint::new(
                 adw::BreakpointCondition::parse("max-width: 460sp").expect("valid breakpoint"),
             );
-            let (calendar_on, calendar_off) = (Rc::clone(&calendar), Rc::clone(&calendar));
-            let (list_on, list_off) = (Rc::clone(&list), Rc::clone(&list));
-            tight.connect_apply(move |_| {
-                calendar_on.set_narrow(true);
-                list_on.set_narrow(true);
-                list_on.set_tight(true);
+            window.add_breakpoint(narrow);
+            window.add_breakpoint(tight.clone());
+            // From one to the other only what differs changes, so a button
+            // that stays where it is keeps the keyboard focus.
+            let (calendar_fits, list_fits) = (Rc::clone(&calendar), Rc::clone(&list));
+            window.connect_current_breakpoint_notify(move |window| {
+                let now = window.current_breakpoint();
+                let is_tight = now.as_ref() == Some(&tight);
+                calendar_fits.set_narrow(now.is_some());
+                if !is_tight {
+                    list_fits.set_tight(false);
+                }
+                list_fits.set_narrow(now.is_some());
+                if is_tight {
+                    list_fits.set_tight(true);
+                }
             });
-            tight.connect_unapply(move |_| {
-                list_off.set_tight(false);
-                calendar_off.set_narrow(false);
-                list_off.set_narrow(false);
-            });
-            window.add_breakpoint(tight);
             // `MAILRS_DEMO_SIZE=WxH` sizes the demo's window for a
             // screenshot, where no window manager would.
             if app.core.demo

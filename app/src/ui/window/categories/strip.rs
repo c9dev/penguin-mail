@@ -31,7 +31,7 @@ mod imp {
         pub shown: Cell<Names>,
         /// Focused and Other: names with no icon to fall back to.
         pub worded: Cell<bool>,
-        /// The window is as narrow as a phone.
+        /// The window is as narrow as a phone and shows the list alone.
         pub phone: Cell<bool>,
     }
 
@@ -254,8 +254,8 @@ impl CategoryStrip {
         self.queue_resize();
     }
 
-    /// The window is as narrow as a phone, which keeps the chips to the
-    /// chosen name and icons.
+    /// The window is as narrow as a phone and shows the list alone, which
+    /// keeps the chips to the chosen name and icons.
     pub fn set_phone(&self, phone: bool) {
         if self.imp().phone.replace(phone) != phone {
             self.queue_resize();
