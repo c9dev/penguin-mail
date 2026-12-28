@@ -1745,20 +1745,13 @@ impl Sidebar {
         let key = Some(key.as_str());
         match place {
             Place::Unified(which) => {
-                let row = self.add_mailbox(
+                self.add_mailbox(
                     Mailbox::Unified(which),
                     &which.unified_name(),
                     which.icon(),
                     0,
                     key,
                 );
-                if which == Standard::Flagged
-                    && let Some(icon) = row.child().and_then(|c| c.first_child())
-                {
-                    // The Flagged row wears the same orange as each flag
-                    // colour under it, so the two read as one idea.
-                    icon.add_css_class("flag-orange");
-                }
             }
             Place::Vips => {
                 if vips.is_empty() {
@@ -1878,7 +1871,13 @@ impl Sidebar {
         };
         let muted = inbox_is_muted(&mailbox, &self.muted_inboxes.borrow());
         let menu = folder_menu(&mailbox, empty_junk, muted);
+        let flagged = mailbox == Mailbox::Unified(Standard::Flagged);
         let row = self.add_row(mailbox, name, icon, depth, true);
+        if flagged && let Some(icon) = row.child().and_then(|c| c.first_child()) {
+            // The Flagged row wears the same orange as each flag colour
+            // under it, so the two read as one idea.
+            icon.add_css_class("flag-orange");
+        }
         if muted && let Some(content) = row.child().and_downcast::<gtk::Box>() {
             // Before the count, which `row_menu` moves to the row's end.
             let mark = gtk::Image::builder()

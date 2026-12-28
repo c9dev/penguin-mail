@@ -21,6 +21,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- The Flagged row keeps its orange flag after you change your Favorites. It turned black.
 - A message whose text is already on this computer shows at once, and its pictures from the web fill in as they arrive. The window stayed black or kept the message before until the last picture was in, which could take 15 seconds. This came with 1.1.2.
 - On Linux, a malformed message from another program on your computer could cut Penguin Mail off from the desktop. The tray icon stopped answering, and saved passwords could not be read until a restart. Penguin Mail now ignores the parts of such a message it does not know (RUSTSEC-2026-0724).
 - A mailbox you switch to no longer shows a few of its messages for a moment, as if they were all of it, before the rest.
