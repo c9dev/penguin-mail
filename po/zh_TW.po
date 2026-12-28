@@ -16822,8 +16822,8 @@ msgstr "在聯絡人中顯示"
 msgid "Add Shared Mailbox…"
 msgstr "新增共用信箱…"
 
-#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:34
-#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:35
+#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:37
+#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:38
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "隱藏空間警告至下次啟動"
 

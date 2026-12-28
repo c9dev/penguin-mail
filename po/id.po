@@ -17560,8 +17560,8 @@ msgstr "Tampilkan di Kontak"
 msgid "Add Shared Mailbox…"
 msgstr "Tambahkan Kotak Surat Bersama…"
 
-#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:34
-#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:35
+#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:37
+#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:38
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "Sembunyikan Peringatan Penyimpanan hingga Mulai Berikutnya"
 

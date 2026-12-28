@@ -17613,8 +17613,8 @@ msgstr "Mostrar nos Contactos"
 msgid "Add Shared Mailbox…"
 msgstr "Adicionar caixa de correio partilhada…"
 
-#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:34
-#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:35
+#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:37
+#: macos/Sources/PenguinMailUI/Main/StorageBandView.swift:38
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "Ocultar o aviso de espaço até ao próximo arranque"
 
