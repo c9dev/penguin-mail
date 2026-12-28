@@ -197,8 +197,8 @@ impl CategoryBar {
         self.strip.choose(index);
     }
 
-    /// Keeps the chips to the chosen name and icons while the window shows
-    /// the list alone, as on a phone.
+    /// Keeps the chips to the chosen name and icons in a window as narrow
+    /// as a phone.
     pub(super) fn set_phone(&self, phone: bool) {
         self.strip.set_phone(phone);
     }
@@ -248,15 +248,30 @@ impl MainWindow {
                 win.listing
                     .change(|screen| screen.choose_category(category));
             });
-            bar.set_phone(self.nav.is_collapsed());
         }
+        self.follow_width();
         let weak = Rc::downgrade(self);
-        self.nav.connect_collapsed_notify(move |nav| {
-            let Some(win) = weak.upgrade() else { return };
-            for bar in [&win.categories, &win.focus] {
-                bar.set_phone(nav.is_collapsed());
+        self.nav.connect_collapsed_notify(move |_| {
+            if let Some(win) = weak.upgrade() {
+                win.follow_width();
             }
         });
+        let weak = Rc::downgrade(self);
+        self.window.connect_current_breakpoint_notify(move |_| {
+            if let Some(win) = weak.upgrade() {
+                win.follow_width();
+            }
+        });
+    }
+
+    /// Tells the chips whether the window is as narrow as a phone, which
+    /// is what its breakpoints are for, and shows the list alone. In a
+    /// wide window the names fit, and beside a conversation they wrap.
+    fn follow_width(&self) {
+        let phone = self.nav.is_collapsed() && self.window.current_breakpoint().is_some();
+        for bar in [&self.categories, &self.focus] {
+            bar.set_phone(phone);
+        }
     }
 
     /// The switcher `mailbox` shows on screen, if any: the person has

@@ -139,7 +139,9 @@ pub struct ThreadList {
     /// as the window narrows ([`super::narrow_header`]).
     header: adw::HeaderBar,
     compose_button: gtk::Button,
-    bottom_slot: adw::Bin,
+    bottom: gtk::CenterBox,
+    /// Sort and Filter's place in the bottom bar, on a phone.
+    tools: gtk::Box,
     toolbar: adw::ToolbarView,
     narrow: Cell<bool>,
     stack: gtk::Stack,
@@ -521,12 +523,18 @@ impl ThreadList {
         content.append(&pull.widget);
         content.append(&more);
         toolbar.set_content(Some(&content));
-        let bottom_slot = adw::Bin::builder()
-            .halign(gtk::Align::Center)
+        let tools = gtk::Box::builder()
+            .spacing(6)
+            .valign(gtk::Align::Center)
+            .build();
+        let bottom = gtk::CenterBox::builder()
             .margin_top(6)
             .margin_bottom(6)
+            .margin_start(6)
+            .margin_end(6)
+            .start_widget(&tools)
             .build();
-        toolbar.add_bottom_bar(&bottom_slot);
+        toolbar.add_bottom_bar(&bottom);
         toolbar.set_reveal_bottom_bars(false);
         let page = adw::NavigationPage::builder()
             .title(gettext("Mail"))
@@ -548,7 +556,8 @@ impl ThreadList {
             subtitle,
             header,
             compose_button,
-            bottom_slot,
+            bottom,
+            tools,
             toolbar,
             narrow: Cell::new(false),
             stack,
@@ -666,11 +675,23 @@ impl ThreadList {
         if self.narrow.replace(narrow) == narrow {
             return;
         }
+        let focus = self.focused();
         let layout = super::narrow_header::header_layout(narrow);
         self.show_subtitle();
         match layout.small_title {
             true => self.title.add_css_class("small"),
             false => self.title.remove_css_class("small"),
+        }
+        // With no line under it, the title sits level with the buttons.
+        if let Some(titles) = self.title.parent() {
+            match layout.subtitle {
+                true => titles.remove_css_class("alone"),
+                false => titles.add_css_class("alone"),
+            }
+            titles.set_valign(match layout.subtitle {
+                true => gtk::Align::Start,
+                false => gtk::Align::Center,
+            });
         }
         if layout.new_below {
             self.header.remove(&self.compose_button);
@@ -682,25 +703,68 @@ impl ThreadList {
             for class in ["suggested-action", "pill", "bottom-new"] {
                 self.compose_button.add_css_class(class);
             }
-            self.bottom_slot.set_child(Some(&self.compose_button));
+            self.bottom.set_center_widget(Some(&self.compose_button));
         } else {
-            self.bottom_slot.set_child(None::<&gtk::Widget>);
+            self.bottom.set_center_widget(None::<&gtk::Widget>);
             self.compose_button
                 .set_icon_name("mail-message-new-symbolic");
             for class in ["suggested-action", "pill", "bottom-new"] {
                 self.compose_button.remove_css_class(class);
             }
-            // New sits at the outer end with Search inside it, so Search
-            // comes off and goes back after New.
+            // New sits at the outer end, so the rest come off and go back
+            // after it.
             self.header.remove(&self.search_button);
+            self.header.remove(&self.bell.button);
             self.header.remove(&self.filters.button);
             self.header.remove(&self.sorting.button);
             self.header.pack_end(&self.compose_button);
             self.header.pack_end(&self.search_button);
+            self.header.pack_end(&self.bell.button);
             self.header.pack_end(&self.filters.button);
             self.header.pack_end(&self.sorting.button);
         }
         self.toolbar.set_reveal_bottom_bars(layout.new_below);
+        self.focus_again(focus);
+    }
+
+    fn focused(&self) -> Option<gtk::Widget> {
+        self.toolbar.root()?.focus()
+    }
+
+    /// Gives the keyboard focus back to `before` if moving it took it away.
+    fn focus_again(&self, before: Option<gtk::Widget>) {
+        if let Some(before) = before
+            && self.focused().as_ref() != Some(&before)
+        {
+            before.grab_focus();
+        }
+    }
+
+    /// Moves Sort and Filter to the bottom bar in a window too narrow for
+    /// them beside the title and the window's buttons. Only a narrow list
+    /// ([`Self::set_narrow`]) shows that bar.
+    pub fn set_tight(&self, tight: bool) {
+        let (sort, filter) = (&self.sorting.button, &self.filters.button);
+        if tight == (sort.parent().as_ref() == Some(self.tools.upcast_ref())) {
+            return;
+        }
+        let focus = self.focused();
+        if tight {
+            self.header.remove(sort);
+            self.header.remove(filter);
+            for button in [sort, filter] {
+                button.add_css_class("flat");
+                self.tools.append(button);
+            }
+        } else {
+            for button in [sort, filter] {
+                button.remove_css_class("flat");
+                self.tools.remove(button);
+            }
+            self.header.pack_end(filter);
+            self.header.pack_end(sort);
+        }
+        self.focus_again(focus);
     }
 
     pub fn set_show_accounts(&self, show: bool) {
@@ -1599,8 +1663,51 @@ pub(crate) mod checks {
         window.close();
     }
 
+    /// A window made narrow and wide again has its header's buttons where
+    /// they were.
+    fn the_header_gets_its_buttons_back_in_order() {
+        let list = ThreadList::new(|_| {}, |_| {});
+        let buttons = |root: &gtk::Widget| {
+            let ours: [gtk::Widget; 5] = [
+                list.compose_button.clone().upcast(),
+                list.search_button.clone().upcast(),
+                list.bell.button.clone().upcast(),
+                list.filters.button.clone().upcast(),
+                list.sorting.button.clone().upcast(),
+            ];
+            let (mut found, mut left) = (Vec::new(), vec![root.clone()]);
+            while let Some(widget) = left.pop() {
+                found.extend(ours.iter().position(|b| *b == widget));
+                let mut child = widget.last_child();
+                while let Some(widget) = child {
+                    child = widget.prev_sibling();
+                    left.push(widget);
+                }
+            }
+            found
+        };
+        let window = gtk::Window::builder().child(&list.page).build();
+        window.present();
+        let on_sort = || list.sorting.button.focus_child().is_some();
+        assert!(list.sorting.button.grab_focus() && on_sort());
+        let header = list.header.upcast_ref::<gtk::Widget>();
+        let wide = buttons(header);
+        assert_eq!(wide.len(), 5);
+        list.set_narrow(true);
+        list.set_tight(true);
+        assert_eq!(buttons(header), [2, 1]);
+        assert_eq!(buttons(list.bottom.upcast_ref()), [4, 3, 0]);
+        assert!(on_sort());
+        list.set_tight(false);
+        list.set_narrow(false);
+        assert_eq!(buttons(header), wide);
+        assert!(on_sort());
+        window.close();
+    }
+
     pub(crate) fn run() {
         an_idle_list_does_not_wake_the_frame_clock();
+        the_header_gets_its_buttons_back_in_order();
         super::pointed::checks::a_double_click_trashes_one_row();
         super::pull::checks::run();
         crate::ui::thread_row::check_appearance();

@@ -101,6 +101,13 @@ pub struct Contacts {
     pub sidebar: gtk::Widget,
     pub(super) side_box: gtk::Box,
     pub(super) head: gtk::Box,
+    /// Holds `head` and `pick_row`.
+    top: gtk::Box,
+    /// Select's Cancel and Delete, in a window too narrow for them in the
+    /// head.
+    pick_row: gtk::Box,
+    /// Whether the window is that narrow.
+    tight: Cell<bool>,
     pub(super) search_row: gtk::Box,
     pub(super) search: gtk::SearchEntry,
     pub(super) list_stack: gtk::Stack,
@@ -132,6 +139,21 @@ pub struct Contacts {
 fn item_row(item: &glib::Object) -> Option<Row> {
     item.downcast_ref::<glib::BoxedAnyObject>()
         .map(|o| o.borrow::<Row>().clone())
+}
+
+/// Draws the list's head for a narrow page or a wider one. GTK is laying
+/// the page out when it calls this, so the drawing waits its turn.
+fn set_tight(contacts: &Weak<Contacts>, tight: bool) {
+    let weak = contacts.clone();
+    // Ahead of the next frame, which would clip the wider head.
+    glib::idle_add_local_full(glib::Priority::DEFAULT, move || {
+        if let Some(this) = weak.upgrade()
+            && this.tight.replace(tight) != tight
+        {
+            this.draw_list();
+        }
+        glib::ControlFlow::Break
+    });
 }
 
 impl Contacts {
@@ -180,7 +202,16 @@ impl Contacts {
             .orientation(gtk::Orientation::Vertical)
             .css_classes(["cts-list"])
             .build();
-        list_pane.append(&parts::draggable(&head));
+        let pick_row = gtk::Box::builder()
+            .homogeneous(true)
+            .spacing(8)
+            .css_classes(["cts-searchrow"])
+            .visible(false)
+            .build();
+        let top = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        top.append(&parts::draggable(&head));
+        top.append(&pick_row);
+        list_pane.append(&top);
         list_pane.append(&search_row);
         list_pane.append(&list_stack);
         let footer = gtk::Button::builder()
@@ -233,6 +264,15 @@ impl Contacts {
         ));
         fold.add_setter(&nav, "collapsed", Some(&true.to_value()));
         bin.add_breakpoint(fold);
+        // A page applies one breakpoint, the last that fits, so this one
+        // folds the columns too.
+        let tight = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
+            adw::BreakpointConditionLengthType::MaxWidth,
+            460.0,
+            adw::LengthUnit::Sp,
+        ));
+        tight.add_setter(&nav, "collapsed", Some(&true.to_value()));
+        bin.add_breakpoint(tight.clone());
         let lane = Lane::new();
         let page = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
@@ -273,6 +313,9 @@ impl Contacts {
             sidebar: sidebar.upcast(),
             side_box,
             head,
+            top,
+            pick_row,
+            tight: Cell::new(false),
             search_row,
             search,
             list_stack,
@@ -294,6 +337,10 @@ impl Contacts {
             list_controls,
         });
         this.wire(&factory);
+        let weak = Rc::downgrade(&this);
+        tight.connect_apply(move |_| set_tight(&weak, true));
+        let weak = Rc::downgrade(&this);
+        tight.connect_unapply(move |_| set_tight(&weak, false));
         this.reload();
         this
     }
@@ -939,7 +986,7 @@ impl Contacts {
 
     /// Draws the list head again, keeping the keyboard where it was.
     fn draw_head(self: &Rc<Self>, list: &List, count: usize, picking: Option<usize>, query: &str) {
-        let holder = self.head.upcast_ref::<gtk::Widget>();
+        let holder = self.top.upcast_ref::<gtk::Widget>();
         let at = parts::focus_path(holder);
         self.draw_head_now(list, count, picking, query);
         // Select's Cancel and Delete need the room at phone width.
@@ -967,6 +1014,11 @@ impl Contacts {
         while let Some(child) = self.head.first_child() {
             self.head.remove(&child);
         }
+        while let Some(child) = self.pick_row.first_child() {
+            self.pick_row.remove(&child);
+        }
+        let tight = self.tight.get();
+        self.pick_row.set_visible(tight && picking.is_some());
         let (title, sub) = self.list_title(list, count);
         let account_off = match list {
             List::Account(id) => self
@@ -995,8 +1047,12 @@ impl Contacts {
                     .orientation(gtk::Orientation::Vertical)
                     .hexpand(true)
                     .build();
-                heading.append(&parts::label(&title, &["cts-h2"]));
-                heading.append(&parts::label(&sub, &["cts-count"]));
+                // The title or the line under it can be a long address.
+                for (text, class) in [(&title, "cts-h2"), (&sub, "cts-count")] {
+                    let label = parts::label(text, &[class]);
+                    label.set_ellipsize(gtk::pango::EllipsizeMode::End);
+                    heading.append(&label);
+                }
                 self.head.append(&heading);
                 self.head.add_css_class("accounthead");
             }
@@ -1039,18 +1095,25 @@ impl Contacts {
                     this.delete_picked();
                 }
             });
-            self.head.append(&cancel);
-            self.head.append(&delete);
+            let row = if tight { &self.pick_row } else { &self.head };
+            row.append(&cancel);
+            row.append(&delete);
             return;
         }
-        self.head.append(&parts::label(&title, &["cts-h2"]));
-        if !sub.is_empty() {
-            let count = parts::label(&sub, &["cts-count"]);
-            count.set_ellipsize(gtk::pango::EllipsizeMode::End);
-            count.set_wrap(false);
-            self.head.append(&count);
+        let title = parts::label(&title, &["cts-h2"]);
+        self.head.append(&title);
+        if tight {
+            title.set_ellipsize(gtk::pango::EllipsizeMode::End);
+            title.set_hexpand(true);
+        } else {
+            if !sub.is_empty() {
+                let count = parts::label(&sub, &["cts-count"]);
+                count.set_ellipsize(gtk::pango::EllipsizeMode::End);
+                count.set_wrap(false);
+                self.head.append(&count);
+            }
+            self.head.append(&gtk::Box::builder().hexpand(true).build());
         }
-        self.head.append(&gtk::Box::builder().hexpand(true).build());
         if self.picks_here() && count > 0 {
             let select = parts::icon_button("ok", &gettext("Select several contacts"), &[]);
             let w = weak.clone();
