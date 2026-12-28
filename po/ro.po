@@ -228,20 +228,20 @@ msgstr ""
 "  FIȘIER.ics     deschide un fișier de calendar, pentru a-i adăuga "
 "evenimentele într-un calendar"
 
-#: app/src/main.rs:285
+#: app/src/main.rs:290
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: opțiune necunoscută {option}"
 
-#: app/src/main.rs:313 app/src/main.rs:584 app/src/ui/about.rs:125
+#: app/src/main.rs:318 app/src/main.rs:589 app/src/ui/about.rs:125
 #: app/src/ui/window.rs:914
 msgid "Penguin Mail"
 msgstr "Penguin Mail"
 
-#: app/src/main.rs:569
+#: app/src/main.rs:574
 msgid "Penguin Mail Could Not Start"
 msgstr "Penguin Mail nu a putut porni"
 
-#: app/src/main.rs:574
+#: app/src/main.rs:579
 msgid "Report a Problem"
 msgstr "Raportează o problemă"
 

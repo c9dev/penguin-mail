@@ -24,6 +24,7 @@ mailrs-graph.workspace = true
 mailrs-imap.workspace = true
 mailrs-store.workspace = true
 mailrs-sync.workspace = true
+mailrs-tls.workspace = true
 anyhow.workspace = true
 async-channel.workspace = true
 chrono.workspace = true
