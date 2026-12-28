@@ -9,7 +9,8 @@ use super::harness;
 #[test]
 fn no_outside_tool_says_that_someone_approves_or_names_a_tool_it_lacks() {
     let (requests, _kept) = async_channel::unbounded();
-    let specs = crate::assistant::external::host(requests).specs();
+    let specs =
+        crate::assistant::external::host(requests, std::sync::Arc::new(true.into())).specs();
     assert_eq!(specs.len(), crate::assistant::external::TOOLS.len());
     for spec in specs {
         let text = &spec.description;

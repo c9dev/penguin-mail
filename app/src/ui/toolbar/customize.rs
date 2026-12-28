@@ -100,6 +100,7 @@ pub fn present(app: &Rc<App>, parent: &impl IsA<gtk::Widget>) {
                 .title(&title)
                 .activatable_widget(&check)
                 .build();
+            row.set_visible(slot != Slot::AddTask || app.settings_with(|s| s.tasks_enabled));
             row.add_prefix(&check);
             let button = |icon: &str, text: String| {
                 let button = gtk::Button::builder()

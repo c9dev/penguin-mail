@@ -10,6 +10,7 @@ import PenguinMailFFI
 /// nowhere to step to.
 @MainActor @Observable
 public final class MessageModel {
+    public internal(set) var taskMenu: MenuModel?
     public let key: ThreadKey
     /// The mailbox the conversation was opened from.
     public let mailbox: MailboxKey

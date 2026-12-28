@@ -296,6 +296,7 @@ async fn commands(
     let one = rows.len() == 1;
     let scene = Scene {
         space: owned.space.get(),
+        tasks_enabled: settings.tasks_enabled,
         mailbox: mailbox.clone(),
         detached: false,
         open: one.then(|| reached[0].1),
@@ -344,7 +345,9 @@ async fn commands(
         // A task keeps a link to one message, so a draft has nothing to link.
         state(
             AddTask,
-            one && mailbox.standard() != Some(mailrs_sync::mailbox::Standard::Drafts),
+            gate("add-task")
+                && one
+                && mailbox.standard() != Some(mailrs_sync::mailbox::Standard::Drafts),
             word("Add Task…"),
         ),
         state(CancelReminder, any, word("Cancel Reminder")),

@@ -148,6 +148,13 @@ fn reading_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
         .build();
     reading.add(&switch(
         app,
+        &gettext("Enable Tasks"),
+        None,
+        settings.tasks_enabled,
+        Change::TasksEnabled,
+    ));
+    reading.add(&switch(
+        app,
         &gettext("Group Messages into Conversations"),
         Some(&gettext(
             "Show a thread's replies together instead of one row per message",

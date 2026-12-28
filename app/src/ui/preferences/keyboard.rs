@@ -57,7 +57,7 @@ impl Pages {
             self.page.remove(&group);
         }
         let settings = app.settings();
-        let map = Keymap::of(settings.shortcut_preset, &settings.shortcuts);
+        let map = Keymap::from_settings(&settings);
         let mut section = String::new();
         let mut group: Option<adw::PreferencesGroup> = None;
         for row in edit::rows(&map) {

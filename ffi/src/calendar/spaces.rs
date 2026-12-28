@@ -351,6 +351,11 @@ fn calendar_commands_in(map: &Keymap) -> Vec<CalendarCommandData> {
             None,
         ),
     ]
+    .into_iter()
+    .filter(|command| {
+        command.kind != CalendarCommandKind::ShowTasks || map.offers("win.show-tasks")
+    })
+    .collect()
 }
 
 impl Owned {
@@ -377,7 +382,12 @@ impl Owned {
             .iter()
             .any(|t| t.kind == SpaceKind::Calendar && t.enabled);
         let accounts = self.accounts_for_spaces().await;
-        if offered::may_show(Space::Calendar, offered_calendar, &accounts) {
+        if offered::may_show(
+            Space::Calendar,
+            offered_calendar,
+            self.settings.settings().tasks_enabled,
+            &accounts,
+        ) {
             self.put_on_screen(Space::Calendar);
         }
         let open = self.calendars_open.borrow().values().next().cloned();
@@ -402,7 +412,9 @@ impl Owned {
                 }
             }
         }
-        let remembered = self.settings.settings().space;
+        let settings = self.settings.settings();
+        let tasks_enabled = settings.tasks_enabled;
+        let remembered = settings.space;
         let shown = spaces(&accounts, self.space.get());
         if let Some(space) = shown.forced
             && space != self.space.get()
@@ -411,19 +423,25 @@ impl Owned {
         }
         if shown.switch_visible && !self.space_restored.replace(true) {
             // The first read goes back to the space shown last.
-            if offered::may_show(remembered, shown.calendar_offered, &accounts) {
+            if offered::may_show(remembered, shown.calendar_offered, tasks_enabled, &accounts) {
                 self.put_on_screen(remembered);
             }
+        }
+        if self.space.get() == Space::Tasks && !tasks_enabled {
+            self.put_on_screen(offered::home_space(&accounts));
         }
         let on_screen = self.space.get();
         let unread = self.latest.all_inboxes.get();
         let waiting_count = self.waiting_count(asked).await;
         let today = chrono::Local::now().date_naive();
-        let due = self
-            .core
-            .read(move |c| mailrs_store::tasks::due_count(c, today))
-            .await
-            .unwrap_or(0);
+        let due = if tasks_enabled {
+            self.core
+                .read(move |c| mailrs_store::tasks::due_count(c, today))
+                .await
+                .unwrap_or(0)
+        } else {
+            0
+        };
         let badges = space_badges(on_screen, unread, waiting_count, due);
         let toggle = |space: Space, count: i64, enabled: bool| SpaceToggleData {
             kind: space.into(),
@@ -442,7 +460,9 @@ impl Owned {
         if shown.switch_visible {
             toggles.push(toggle(Space::Contacts, 0, true));
             // Last, where its key, 4, puts it.
-            toggles.push(toggle(Space::Tasks, badges.tasks, true));
+            if tasks_enabled {
+                toggles.push(toggle(Space::Tasks, badges.tasks, true));
+            }
         }
         SpaceSwitchData {
             shown: on_screen.into(),
@@ -509,7 +529,12 @@ impl PenguinMail {
                     .iter()
                     .any(|t| t.kind == SpaceKind::Calendar && t.enabled);
                 let accounts = owned.accounts_for_spaces().await;
-                if offered::may_show(space, offered_calendar, &accounts) {
+                if offered::may_show(
+                    space,
+                    offered_calendar,
+                    owned.settings.settings().tasks_enabled,
+                    &accounts,
+                ) {
                     owned.put_on_screen(space);
                 }
                 owned.space_switch().await

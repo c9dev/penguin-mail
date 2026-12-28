@@ -270,6 +270,7 @@ impl Owned {
         *self.task_reminders.borrow_mut() = Some(Rc::new(TaskReminders::new(
             Rc::clone(&self.core),
             OwnerPoster(weak.clone()),
+            self.settings.settings().tasks_enabled,
         )));
         let clock = OwnerClock {
             core: Rc::clone(&self.core),
@@ -327,6 +328,9 @@ impl Owned {
     /// check comes at midnight too, when the badge, Today, the strips and
     /// the calendar move on.
     async fn check_task_reminders(&self) -> Option<EpochMillis> {
+        if !self.settings.settings().tasks_enabled {
+            return None;
+        }
         let today = chrono::Local::now().date_naive();
         if self.tasks_day.replace(Some(today)).is_some_and(|day| day != today) {
             self.tasks_changed();
@@ -341,6 +345,9 @@ impl Owned {
         task: i64,
         button: Option<ReminderButtonKind>,
     ) -> ReminderOutcome {
+        if !self.settings.settings().tasks_enabled {
+            return ReminderOutcome::Done;
+        }
         let Some(reminders) = self.task_reminders.borrow().clone() else {
             return ReminderOutcome::Done;
         };

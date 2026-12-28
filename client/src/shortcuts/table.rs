@@ -711,11 +711,17 @@ pub fn keys() -> impl Iterator<Item = &'static Key> {
 
 /// The lines of the dialog for the preset the windows answer to now.
 pub fn lines() -> impl Iterator<Item = &'static Shortcut> {
-    let preset = super::edit::KEYMAP
+    let map = super::edit::KEYMAP
         .read()
-        .unwrap_or_else(|poisoned| poisoned.into_inner())
-        .preset();
-    lines_for(preset)
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    let show_tasks = map.offers("win.show-tasks");
+    lines_for(map.preset()).filter(move |s| {
+        show_tasks
+            || !s
+                .keys
+                .iter()
+                .any(|k| matches!(k.action, "win.show-tasks" | "win.add-task"))
+    })
 }
 
 /// The lines of the dialog for `preset`.

@@ -306,6 +306,7 @@ impl OpenCalendar {
             settings.show_contact_birthdays,
         );
         let mut data = CalendarSidebarData::of(&side);
+        data.tasks_enabled = settings.tasks_enabled;
         data.tasks = settings.show_tasks_in_calendar;
         if self.sidebar_sent.borrow().as_ref() != Some(&data) {
             self.sidebar_sent.replace(Some(data.clone()));
@@ -917,7 +918,10 @@ impl Effects for Ports {
         // Cancelled events show beside declined ones, under the same switch.
         let (cancelled, tasks) = open.owned.upgrade().map_or((false, false), |owned| {
             let settings = owned.settings.settings();
-            (settings.show_declined_events, settings.show_tasks_in_calendar)
+            (
+                settings.show_declined_events,
+                settings.tasks_enabled && settings.show_tasks_in_calendar,
+            )
         });
         open.held(
             "page",

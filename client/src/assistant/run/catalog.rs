@@ -122,8 +122,20 @@ pub(super) fn find<A: Accounts>(name: &str) -> Option<MailTool<A>> {
 }
 
 /// Every mail tool the model is offered, in the order it reads them.
-pub fn specs() -> Vec<ToolSpec> {
-    offered().iter().map(MailTool::spec).collect()
+pub fn specs(tasks_enabled: bool) -> Vec<ToolSpec> {
+    offered()
+        .iter()
+        .filter(|tool| available(tool.name, tasks_enabled))
+        .map(MailTool::spec)
+        .collect()
+}
+
+pub(super) fn available(name: &str, tasks_enabled: bool) -> bool {
+    tasks_enabled
+        || !matches!(
+            name,
+            "list_tasks" | "create_task" | "update_task" | "delete_task"
+        )
 }
 
 /// What the pane calls the mail tool `name`, or `None` for a tool from
@@ -1264,7 +1276,14 @@ mod tests {
 
     #[test]
     fn tools_have_unique_names_and_object_schemas() {
-        let all = specs();
+        let all = specs(true);
+        let without_tasks = specs(false);
+        assert_eq!(all.len() - without_tasks.len(), 4);
+        assert!(
+            without_tasks
+                .iter()
+                .all(|tool| available(&tool.name, false))
+        );
         let mut names: Vec<&str> = all.iter().map(|t| t.name.as_str()).collect();
         names.sort();
         let count = names.len();
@@ -1287,7 +1306,7 @@ mod tests {
     /// to the label a tool from nowhere gets.
     #[test]
     fn every_mail_tool_has_a_label_of_its_own() {
-        for spec in specs() {
+        for spec in specs(true) {
             let name = label(&spec.name).expect("a mail tool has a label");
             assert_ne!(name, gettext("Working"), "{}", spec.name);
         }
@@ -1322,7 +1341,7 @@ mod tests {
             !prompt.contains("filters belong to Gmail accounts"),
             "{prompt}"
         );
-        let rules = specs()
+        let rules = specs(true)
             .into_iter()
             .find(|t| t.name == "list_rules")
             .unwrap();
@@ -1340,7 +1359,7 @@ mod tests {
             "the prompt says the app serves Gmail alone"
         );
         let mut texts = vec![("the system prompt".to_string(), prompt.to_string())];
-        for spec in specs() {
+        for spec in specs(true) {
             texts.push((spec.name.clone(), spec.description.clone()));
             let mut inner = Vec::new();
             schema_descriptions(&spec.input_schema, &mut inner);

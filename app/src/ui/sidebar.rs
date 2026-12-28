@@ -328,6 +328,9 @@ pub struct Sidebar {
     contacts_showing: Cell<bool>,
     /// Whether the Tasks space shows.
     tasks_showing: Cell<bool>,
+    task_toggle: adw::Toggle,
+    switch_bin: adw::BreakpointBin,
+    switch_breakpoint: adw::Breakpoint,
     /// Open tasks due today or before.
     due: Cell<i64>,
     calendar_offered: Cell<bool>,
@@ -522,10 +525,13 @@ fn build_switch() -> (
 /// a window of its own: a switch whose open toggle changes answers with the
 /// old widths until its next frame, and one outside a window with the
 /// unstyled ones. Run again once the stylesheet applies.
-fn measure_switch() -> (i32, i32, i32) {
+fn measure_switch(tasks_enabled: bool) -> (i32, i32, i32) {
     let window = gtk::Window::new();
     let measure = |open: &str, dropped: bool| {
         let (switch, labels, _) = build_switch();
+        if !tasks_enabled {
+            switch.remove(&switch.toggle_by_name("tasks").unwrap());
+        }
         switch.set_active_name(Some(open));
         if dropped {
             for content in &labels {
@@ -541,6 +547,9 @@ fn measure_switch() -> (i32, i32, i32) {
     // the one with the longest name open.
     let (mut wide, mut height) = (0, 0);
     for name in ["mail", "calendar", "tasks", "contacts"] {
+        if name == "tasks" && !tasks_enabled {
+            continue;
+        }
         let (width, tall) = measure(name, false);
         (wide, height) = (wide.max(width), height.max(tall));
     }
@@ -596,7 +605,7 @@ impl Sidebar {
             .sync_create()
             .build();
         header.append(&controls);
-        let (wide, height, compact) = measure_switch();
+        let (wide, height, compact) = measure_switch(true);
         let adaptive = adw::BreakpointBin::builder()
             .child(&titles)
             .width_request(compact)
@@ -621,14 +630,19 @@ impl Sidebar {
         {
             let narrow = narrow.clone();
             let adaptive = adaptive.downgrade();
-            switch.connect_map(move |_| {
+            switch.connect_map(move |switch| {
+                let switch = switch.downgrade();
                 let narrow = narrow.clone();
                 let adaptive = adaptive.clone();
                 glib::idle_add_local_once(move || {
                     let Some(adaptive) = adaptive.upgrade() else {
                         return;
                     };
-                    let (wide, _, compact) = measure_switch();
+                    let Some(switch) = switch.upgrade() else {
+                        return;
+                    };
+                    let (wide, _, compact) =
+                        measure_switch(switch.toggle_by_name("tasks").is_some());
                     narrow.set_condition(Some(&adw::BreakpointCondition::new_length(
                         adw::BreakpointConditionLengthType::MaxWidth,
                         f64::from(wide - 1),
@@ -638,7 +652,7 @@ impl Sidebar {
                 });
             });
         }
-        adaptive.add_breakpoint(narrow);
+        adaptive.add_breakpoint(narrow.clone());
         header.append(&adaptive);
         let handle = gtk::WindowHandle::builder().child(&header).build();
         let content = gtk::Stack::builder()
@@ -678,6 +692,9 @@ impl Sidebar {
             mail_showing: Cell::new(true),
             contacts_showing: Cell::new(false),
             tasks_showing: Cell::new(false),
+            task_toggle: switch.toggle_by_name("tasks").unwrap(),
+            switch_bin: adaptive,
+            switch_breakpoint: narrow,
             due: Cell::new(0),
             calendar_offered: Cell::new(false),
             switch,
@@ -939,6 +956,34 @@ impl Sidebar {
         }
     }
 
+    pub fn set_tasks_enabled(&self, enabled: bool) {
+        if enabled == self.switch.toggle_by_name("tasks").is_some() {
+            return;
+        }
+        {
+            let _freeze = self.switch.freeze_notify();
+            if enabled {
+                let active = self.switch.active_name();
+                let contacts = self.switch.toggle_by_name("contacts").unwrap();
+                self.switch.remove(&contacts);
+                self.switch.add(self.task_toggle.clone());
+                self.switch.add(contacts);
+                self.switch.set_active_name(active.as_deref());
+            } else {
+                self.switch.remove(&self.task_toggle);
+            }
+        }
+        let (wide, _, compact) = measure_switch(enabled);
+        self.switch_breakpoint
+            .set_condition(Some(&adw::BreakpointCondition::new_length(
+                adw::BreakpointConditionLengthType::MaxWidth,
+                f64::from(wide - 1),
+                adw::LengthUnit::Px,
+            )));
+        self.switch_bin.set_width_request(compact);
+        self.sync_badges();
+    }
+
     /// Whether some account offers a calendar.
     pub fn calendar_offered(&self) -> bool {
         self.calendar_offered.get()
@@ -1044,7 +1089,14 @@ impl Sidebar {
         let buttons =
             std::iter::successors(self.switch.first_child(), |child| child.next_sibling())
                 .filter(|child| child.accessible_role() == gtk::AccessibleRole::Radio);
-        for ((space, badge), button) in self.badges.iter().zip(buttons) {
+        for ((space, badge), button) in self
+            .badges
+            .iter()
+            .filter(|(space, _)| {
+                *space != Space::Tasks || self.switch.toggle_by_name("tasks").is_some()
+            })
+            .zip(buttons)
+        {
             let count = match space {
                 Space::Mail => badges.mail,
                 Space::Calendar => badges.calendar,
@@ -3799,6 +3851,11 @@ pub(crate) mod checks {
         // toggles as they draw.
         let sidebar = Sidebar::new(|_| {}, |_| false, |_| {}, |_| {});
         sidebar.set_switch_visible(true);
+        sidebar.set_tasks_enabled(false);
+        assert!(sidebar.switch.toggle_by_name("tasks").is_none());
+        assert!(measure_switch(false).2 < measure_switch(true).2);
+        sidebar.set_tasks_enabled(true);
+        assert!(sidebar.switch.toggle_by_name("tasks").is_some());
         let window = adw::Window::new();
         window.set_content(Some(&sidebar.page));
         let menu = gtk::MenuButton::builder()
@@ -3816,7 +3873,7 @@ pub(crate) mod checks {
             // The default card is 232 px wide: the 256 px pane less its
             // margin and the divider.
             for width in [232, 360] {
-                let (wide, _, _) = measure_switch();
+                let (wide, _, _) = measure_switch(true);
                 let mut shapes = Vec::new();
                 for place in ["mail", "calendar", "tasks", "contacts"] {
                     sidebar.switch.set_active_name(Some(place));

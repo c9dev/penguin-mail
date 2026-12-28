@@ -6,7 +6,7 @@
 //! still open and due today.
 
 use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 use chrono::{Local, NaiveDate, TimeZone};
@@ -83,6 +83,8 @@ pub trait Poster {
 pub struct TaskReminders<P> {
     core: Rc<Core>,
     poster: P,
+    enabled: Cell<bool>,
+    posted: RefCell<HashSet<i64>>,
     /// Tasks snoozed this run, and when each goes up again.
     snoozed: RefCell<HashMap<i64, EpochMillis>>,
     /// A check is under way. A second one would post the same task again
@@ -91,19 +93,31 @@ pub struct TaskReminders<P> {
 }
 
 impl<P: Poster> TaskReminders<P> {
-    pub fn new(core: Rc<Core>, poster: P) -> Self {
+    pub fn new(core: Rc<Core>, poster: P, enabled: bool) -> Self {
         TaskReminders {
             core,
             poster,
+            enabled: Cell::new(enabled),
+            posted: RefCell::default(),
             snoozed: RefCell::default(),
             checking: Cell::new(false),
+        }
+    }
+
+    /// Takes down this session's notices when Tasks is turned off.
+    pub fn set_enabled(&self, enabled: bool) {
+        self.enabled.set(enabled);
+        if !enabled {
+            for id in self.posted.take() {
+                self.poster.withdraw(&notice_id(id));
+            }
         }
     }
 
     /// Posts the reminders due at `now` and says when to look again. A call
     /// while a check runs answers nothing.
     pub async fn check(&self, now: EpochMillis) -> Option<EpochMillis> {
-        if self.checking.replace(true) {
+        if !self.enabled.get() || self.checking.replace(true) {
             return None;
         }
         let next = self.post_due(now).await;
@@ -117,12 +131,20 @@ impl<P: Poster> TaskReminders<P> {
         let snoozed = self.snoozed.borrow().clone();
         let plan = reminders::plan(&tasks, &snoozed, now, &Local);
         for id in plan.post {
+            if !self.enabled.get() {
+                return None;
+            }
             let Some(task) = tasks.iter().find(|t| t.id == id) else {
                 continue;
             };
             if !self.poster.post(Notice::of(task)).await {
                 continue;
             }
+            if !self.enabled.get() {
+                self.poster.withdraw(&notice_id(id));
+                return None;
+            }
+            self.posted.borrow_mut().insert(id);
             // A snooze pressed on the notice while it went up stays.
             if self.snoozed.borrow().get(&id) == snoozed.get(&id) {
                 self.snoozed.borrow_mut().remove(&id);
@@ -141,6 +163,7 @@ impl<P: Poster> TaskReminders<P> {
     /// Takes the reminder down and puts it up again in five minutes. The app
     /// checks again after it, for the next wake.
     pub fn snooze(&self, task: i64, now: EpochMillis) {
+        self.posted.borrow_mut().remove(&task);
         self.poster.withdraw(&notice_id(task));
         self.snoozed.borrow_mut().insert(task, now + SNOOZE);
     }
@@ -148,6 +171,7 @@ impl<P: Poster> TaskReminders<P> {
     /// Mark Done: takes the reminder down and ticks the task. `None` when it
     /// was done or gone already.
     pub async fn done(&self, task: i64, now: EpochMillis) -> Option<Said> {
+        self.posted.borrow_mut().remove(&task);
         self.poster.withdraw(&notice_id(task));
         let today = day_at(now)?;
         let ticked = self

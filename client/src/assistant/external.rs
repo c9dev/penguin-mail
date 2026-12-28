@@ -3,6 +3,7 @@
 //! on the window like the assistant's own calls but without questions.
 
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use mailrs_ai::guard::Guarded;
 use mailrs_ai::{BoxFuture, ToolHost, ToolOutcome, ToolSpec};
@@ -44,15 +45,18 @@ pub const TOOLS: &[&str] = &[
     "run_rules",
 ];
 
-struct Window(async_channel::Sender<ToolRequest>);
+struct Window {
+    requests: async_channel::Sender<ToolRequest>,
+    tasks_enabled: Arc<AtomicBool>,
+}
 
 impl ToolHost for Window {
     fn specs(&self) -> Vec<ToolSpec> {
-        super::run::specs()
+        super::run::specs(self.tasks_enabled.load(Ordering::Relaxed))
     }
 
     fn call(&self, name: String, input: Value) -> BoxFuture<ToolOutcome> {
-        let requests = self.0.clone();
+        let requests = self.requests.clone();
         Box::pin(async move {
             let (reply, answer) = async_channel::bounded(1);
             let request = ToolRequest {
@@ -74,8 +78,17 @@ impl ToolHost for Window {
 
 /// The host the standing socket serves: calls go to `requests`, which the
 /// app answers on the GTK thread.
-pub fn host(requests: async_channel::Sender<ToolRequest>) -> Arc<dyn ToolHost> {
-    Arc::new(Guarded::new(Window(requests), TOOLS))
+pub fn host(
+    requests: async_channel::Sender<ToolRequest>,
+    tasks_enabled: Arc<AtomicBool>,
+) -> Arc<dyn ToolHost> {
+    Arc::new(Guarded::new(
+        Window {
+            requests,
+            tasks_enabled,
+        },
+        TOOLS,
+    ))
 }
 
 /// Runs the queued calls one at a time with `run`. A call that waited in

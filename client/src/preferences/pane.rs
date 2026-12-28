@@ -152,6 +152,12 @@ pub fn reading(settings: &Settings) -> Vec<Group> {
             Some(gettext("Inbox")),
             vec![
                 switch(
+                    "tasks-enabled",
+                    gettext("Enable Tasks"),
+                    None,
+                    settings.tasks_enabled,
+                ),
+                switch(
                     "threading",
                     gettext("Group Messages into Conversations"),
                     Some(gettext(
@@ -691,6 +697,7 @@ pub fn switch_change(key: &str, on: bool) -> Option<Change> {
         return Some(Change::Seasonal(change));
     }
     Some(match key {
+        "tasks-enabled" => Change::TasksEnabled(on),
         "threading" => Change::Threading(on),
         "inbox-categories" => Change::InboxCategories(on),
         "pull-to-refresh" => Change::PullToRefresh(on),

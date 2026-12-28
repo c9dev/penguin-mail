@@ -48,7 +48,7 @@ pub struct Pane {
 /// The rows as the pane numbers them: one list in the pane's order, so a
 /// row's number says which action it is.
 fn rows(settings: &Settings) -> Vec<Row> {
-    edit::rows(&Keymap::of(settings.shortcut_preset, &settings.shortcuts))
+    edit::rows(&Keymap::from_settings(settings))
 }
 
 pub fn pane(settings: &Settings) -> Pane {

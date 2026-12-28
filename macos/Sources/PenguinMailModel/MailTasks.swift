@@ -80,7 +80,7 @@ extension MainModel {
     /// calendar or a reminder.
     public func showTask(_ id: Int64) async {
         await spaces.show(.tasks)
-        await tasks.show(task: id)
+        if spaces.shown == .tasks { await tasks.show(task: id) }
     }
 
     /// A task or a list changed, or the day turned: what shows tasks beside

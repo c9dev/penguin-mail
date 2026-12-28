@@ -714,6 +714,7 @@ pub struct CalendarSidebarData {
     pub birthdays: bool,
     /// The Tasks toggle, on or off.
     #[uniffi(default = true)]
+    pub tasks_enabled: bool,
     pub tasks: bool,
     pub hidden_title: Option<String>,
     pub hidden: Vec<HiddenCalendarData>,
@@ -843,6 +844,7 @@ impl CalendarSidebarData {
                 })
                 .collect(),
             birthdays: side.birthdays,
+            tasks_enabled: true,
             tasks: true,
             hidden_title: side.hidden_title.clone(),
             hidden: side

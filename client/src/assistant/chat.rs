@@ -147,7 +147,8 @@ impl Chat {
                 let (prompt, selected) =
                     sources::for_turn(&base, &sources, tools.mcp, tools.skills);
                 let host = Toolbox::new(
-                    Host::new(super::run::specs(), requests).with_picked_files(picked),
+                    Host::new(super::run::specs(settings.tasks_enabled), requests)
+                        .with_picked_files(picked),
                     selected,
                     approvals,
                     settings.assistant_allowed_tools.clone(),
