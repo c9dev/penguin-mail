@@ -1150,9 +1150,9 @@ pub fn tidy_markers(buffer: &gtk::TextBuffer, first: i32, last: i32) {
     }
 }
 
-/// Gives text just put in from `from` to `to` the kind of the line it
-/// joined, which is the one that goes out. A paste brings the kind it was
-/// copied with, and the lines it brought whole keep it. Only new text is
+/// Gives text just put in from `from` to `to` the kind, quote and alignment
+/// of the line it joined, which go out by its first character. A paste brings
+/// those it was copied with, and the lines it brought whole keep them. Only new text is
 /// tagged: Undo takes it out again and could not give old tags back.
 pub fn join_line(buffer: &gtk::TextBuffer, from: &gtk::TextIter, to: &gtk::TextIter) {
     let Some((start, end)) = line_bounds(buffer, from.line()) else {
@@ -1167,7 +1167,7 @@ pub fn join_line(buffer: &gtk::TextBuffer, from: &gtk::TextIter, to: &gtk::TextI
         (until < end && !is_marker(from)).then_some(until)
     };
     if let Some(own) = own {
-        buffer.apply_tag_by_name(block_tag(kind_of(&own)), from, &until);
+        take_shape(buffer, &own, from, &until);
     }
     // The last of several lines can end ahead of words too.
     if let Some((start, end)) = line_bounds(buffer, to.line())
@@ -1176,8 +1176,31 @@ pub fn join_line(buffer: &gtk::TextBuffer, from: &gtk::TextIter, to: &gtk::TextI
         && *to < end
         && !is_marker(&start)
     {
-        buffer.apply_tag_by_name(block_tag(kind_of(to)), &start, to);
+        take_shape(buffer, to, &start, to);
     }
+}
+
+/// Gives the text from `from` to `to` the kind, quote and alignment of `own`.
+fn take_shape(
+    buffer: &gtk::TextBuffer,
+    own: &gtk::TextIter,
+    from: &gtk::TextIter,
+    to: &gtk::TextIter,
+) {
+    let of_line = |tag: &gtk::TextTag| {
+        tag.name()
+            .is_some_and(|name| quote_depth(&name).is_some() || align_of(&name).is_some())
+    };
+    let kept = own.tags();
+    for tag in tag_runs(from, to).into_iter().flat_map(|(_, tags)| tags) {
+        if of_line(&tag) && !kept.contains(&tag) {
+            buffer.remove_tag(&tag, from, to);
+        }
+    }
+    for tag in kept.iter().filter(|tag| of_line(tag)) {
+        buffer.apply_tag(tag, from, to);
+    }
+    buffer.apply_tag_by_name(block_tag(kind_of(own)), from, to);
 }
 
 /// Takes the marker's tag off text just put in from `from` to `to`, which

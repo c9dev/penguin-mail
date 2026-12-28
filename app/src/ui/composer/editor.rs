@@ -3068,6 +3068,35 @@ pub(super) mod checks {
         assert_eq!(editor.markdown().trim(), "x**bold**");
     }
 
+    fn dropped_words_leave_the_line_its_quote_and_alignment() {
+        let mut body = RichBody::from_markdown("mine\n\n> theirs");
+        let theirs = body.blocks.len() - 1;
+        body.blocks[theirs].align = Align::Center;
+        let opened_with = || {
+            let (view, editor) = opened("");
+            editor.fill("", Some(&body), &[]);
+            (view, editor)
+        };
+        let line = |editor: &Editor, words: &str| {
+            let rich = editor.rich();
+            let block = rich.blocks.iter().find(|b| b.text() == words);
+            block.map(|b| (b.quote, b.align))
+        };
+        // A quoted word ahead of the writer's own line.
+        let (_view, editor) = opened_with();
+        let end = editor.buffer.end_iter().offset();
+        select(&editor, end - 3, end);
+        assert!(editor.drop_in(&editor, &editor.buffer.start_iter(), true));
+        assert_eq!(line(&editor, "irsmine"), Some((0, Align::Left)));
+        // The writer's word ahead of a quoted line.
+        let (_view, editor) = opened_with();
+        select(&editor, 0, 2);
+        let last = editor.buffer.line_count() - 1;
+        let to = editor.buffer.iter_at_line(last).unwrap();
+        assert!(editor.drop_in(&editor, &to, true));
+        assert_eq!(line(&editor, "mitheirs"), Some((1, Align::Center)));
+    }
+
     fn a_drop_beside_the_text_goes_to_the_nearest_place() {
         let (view, editor) = opened("");
         let long = "word ".repeat(40);
@@ -3294,6 +3323,10 @@ pub(super) mod checks {
             (
                 "every style reaches another composer",
                 every_style_reaches_another_composer,
+            ),
+            (
+                "dropped words leave the line its quote and alignment",
+                dropped_words_leave_the_line_its_quote_and_alignment,
             ),
             (
                 "a drop beside the text goes to the nearest place",
