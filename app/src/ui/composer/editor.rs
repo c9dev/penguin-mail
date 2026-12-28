@@ -1243,11 +1243,11 @@ impl Editor {
         if richbuffer::is_empty_line(buffer, line) {
             richbuffer::set_kind(buffer, line, BlockKind::Paragraph);
         } else {
-            // Deleting a selection can leave the cursor ahead of the marker,
-            // and a break there makes a line with no marker.
+            // Deleting a selection can leave the cursor ahead of the line's
+            // marker, and a break there makes a line with no marker.
             let mut at = buffer.iter_at_mark(&buffer.get_insert());
             let text = richbuffer::text_start(buffer, line);
-            if at < text {
+            if at.starts_line() && at < text {
                 buffer.place_cursor(&text);
                 at = text;
             }
@@ -2823,6 +2823,15 @@ pub(super) mod checks {
         }
     }
 
+    /// The selection ends ahead of the next marker, which stays behind the
+    /// break.
+    fn enter_over_an_items_end_keeps_one_marker_a_line() {
+        let (_view, editor) = opened("- qa\n- qb");
+        select(&editor, 2, 5);
+        assert!(editor.enter());
+        assert_eq!(editor.source(), "\u{2022} \n\u{2022} qb");
+    }
+
     pub fn run() {
         a_changed_signature_requires_an_explicit_selection();
         a_reviewed_suggestion_preserves_the_signature_and_can_be_undone();
@@ -2869,6 +2878,10 @@ pub(super) mod checks {
         typed_text_takes_the_defaults_but_a_quote_does_not();
         a_plain_signature_takes_the_defaults_and_a_swap_keeps_them();
         super::super::fixes::each(&[
+            (
+                "enter over an items end keeps one marker a line",
+                enter_over_an_items_end_keeps_one_marker_a_line,
+            ),
             (
                 "copied pictures keep their places",
                 copied_pictures_keep_their_places,
