@@ -216,7 +216,7 @@ msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: 알 수 없는 옵션 {option}"
 
 #: app/src/main.rs:313 app/src/main.rs:584 app/src/ui/about.rs:125
-#: app/src/ui/window.rs:913
+#: app/src/ui/window.rs:914
 msgid "Penguin Mail"
 msgstr "Penguin Mail"
 
@@ -268,13 +268,13 @@ msgstr "업데이트 확인"
 msgid "Icon sets and their licenses"
 msgstr "아이콘 세트와 라이선스"
 
-#: app/src/ui/about.rs:287 app/src/ui/window.rs:3888
+#: app/src/ui/about.rs:287 app/src/ui/window.rs:3896
 msgid "About Penguin Mail"
 msgstr "Penguin Mail 정보"
 
 #: app/src/ui/add_account.rs:525 app/src/ui/notices.rs:117
 #: app/src/ui/sandbox_setup.rs:129 app/src/ui/sandbox_setup.rs:136
-#: app/src/ui/window.rs:900
+#: app/src/ui/window.rs:901
 msgid "Copy Command"
 msgstr "명령 복사"
 
@@ -700,13 +700,13 @@ msgstr "서버에서 메시지를 구별할 수 없어 안전하게 다운로드
 msgid "Choose a Model"
 msgstr "모델 선택"
 
-#: app/src/ui/assistant.rs:117 app/src/ui/window.rs:4009
-#: app/src/ui/window.rs:4010
+#: app/src/ui/assistant.rs:117 app/src/ui/window.rs:4017
+#: app/src/ui/window.rs:4018
 msgid "Detach"
 msgstr "분리"
 
 #: app/src/ui/assistant.rs:118 app/src/ui/key_import.rs:184
-#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5060
+#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5068
 #: app/src/ui/window/cards.rs:375
 msgid "Close"
 msgstr "닫기"
@@ -836,7 +836,7 @@ msgstr "{server} 편집"
 #: app/src/ui/assistant_mcp_prefs.rs:138 app/src/ui/calendar/editor.rs:1840
 #: app/src/ui/composer/mod.rs:2817 app/src/ui/composer/recipients.rs:562
 #: app/src/ui/contacts/editor.rs:704 app/src/ui/message_actions.rs:175
-#: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3569
+#: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3577
 msgid "Remove"
 msgstr "제거"
 
@@ -1645,8 +1645,8 @@ msgstr "일치하는 시간대가 없습니다."
 
 #: app/src/ui/calendar/editor.rs:2093 app/src/ui/composer/mod.rs:500
 #: app/src/ui/rules/run.rs:70 app/src/ui/tasks/mod.rs:160
-#: app/src/ui/tasks/mod.rs:164 app/src/ui/thread_list.rs:501
-#: app/src/ui/thread_list.rs:507 app/src/ui/thread_list.rs:1585
+#: app/src/ui/tasks/mod.rs:164 app/src/ui/thread_list.rs:511
+#: app/src/ui/thread_list.rs:517 app/src/ui/thread_list.rs:1615
 msgid "More"
 msgstr "더 보기"
 
@@ -1807,7 +1807,7 @@ msgstr "%a"
 #: app/src/ui/calendar/mod.rs:2405 app/src/ui/composer/mod.rs:1698
 #: app/src/ui/rules/run.rs:280 app/src/ui/theme_gallery.rs:465
 #: app/src/ui/undo_lane.rs:31 app/src/ui/undo_lane.rs:69
-#: app/src/ui/window.rs:4372 app/src/ui/window/cards.rs:132
+#: app/src/ui/window.rs:4380 app/src/ui/window/cards.rs:132
 #: app/src/ui/window/in_flight.rs:80 app/src/ui/window/scheduled.rs:99
 msgid "Undo"
 msgstr "실행 취소"
@@ -2018,7 +2018,7 @@ msgstr "일정 알림 끄기"
 msgid "Original Color"
 msgstr "원래 색"
 
-#: app/src/ui/calendar/sidebar.rs:1250 app/src/ui/window.rs:3849
+#: app/src/ui/calendar/sidebar.rs:1250 app/src/ui/window.rs:3857
 msgid "Refresh"
 msgstr "새로 고침"
 
@@ -2218,7 +2218,7 @@ msgstr "수신 확인 요청"
 #: app/src/ui/composer/mod.rs:455 app/src/ui/composer/mod.rs:816
 #: app/src/ui/composer/mod.rs:1877 app/src/ui/contact_card.rs:167
 #: app/src/ui/contacts/person.rs:300 app/src/ui/contacts/person.rs:305
-#: app/src/ui/contacts/person.rs:308 app/src/ui/thread_list.rs:667
+#: app/src/ui/contacts/person.rs:308 app/src/ui/thread_list.rs:679
 msgid "New Message"
 msgstr "새 메시지"
 
@@ -2699,7 +2699,7 @@ msgstr "연락처를 저장하지 못했습니다: {reason}"
 #: app/src/ui/contacts_prefs.rs:249 app/src/ui/contacts_prefs.rs:257
 #: app/src/ui/contacts_prefs.rs:262 app/src/ui/contacts_prefs.rs:271
 #: app/src/ui/preferences/google_route.rs:232 app/src/ui/sidebar.rs:485
-#: app/src/ui/sidebar.rs:957 app/src/ui/window.rs:3869
+#: app/src/ui/sidebar.rs:957 app/src/ui/window.rs:3877
 msgid "Contacts"
 msgstr "연락처"
 
@@ -2757,7 +2757,7 @@ msgstr "사진 보기"
 msgid "Every conversation with this person"
 msgstr "이 사람과의 모든 대화"
 
-#: app/src/ui/contacts/person.rs:301 app/src/ui/thread_list.rs:452
+#: app/src/ui/contacts/person.rs:301 app/src/ui/thread_list.rs:462
 msgid "New Message (C)"
 msgstr "새 메시지 (C)"
 
@@ -2901,7 +2901,7 @@ msgid "Export…"
 msgstr "내보내기…"
 
 #: app/src/ui/conversation.rs:175 app/src/ui/conversation.rs:596
-#: app/src/ui/window.rs:3879
+#: app/src/ui/window.rs:3887
 msgid "Customize Toolbar…"
 msgstr "도구 모음 사용자 지정…"
 
@@ -2932,8 +2932,8 @@ msgstr "보관"
 msgid "Mark as Read"
 msgstr "읽음으로 표시"
 
-#: app/src/ui/conversation.rs:379 app/src/ui/thread_row.rs:216
-#: app/src/ui/thread_row.rs:812 app/src/ui/toolbar/customize.rs:24
+#: app/src/ui/conversation.rs:379 app/src/ui/thread_row.rs:252
+#: app/src/ui/thread_row.rs:939 app/src/ui/toolbar/customize.rs:24
 msgid "Flag"
 msgstr "깃발 표시"
 
@@ -2948,7 +2948,7 @@ msgid "Junk"
 msgstr "스팸"
 
 #: app/src/ui/conversation.rs:382 app/src/ui/conversation.rs:558
-#: app/src/ui/thread_row.rs:214 app/src/ui/toolbar/customize.rs:21
+#: app/src/ui/thread_row.rs:250 app/src/ui/toolbar/customize.rs:21
 msgid "Move to Trash"
 msgstr "휴지통으로 이동"
 
@@ -3430,7 +3430,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "이메일 가리기 허용"
 
-#: app/src/ui/hide_my_email.rs:592 app/src/ui/window.rs:4105
+#: app/src/ui/hide_my_email.rs:592 app/src/ui/window.rs:4113
 msgid "Add an account first"
 msgstr "먼저 계정을 추가하세요"
 
@@ -3776,7 +3776,7 @@ msgid "Steps look different?"
 msgstr "단계가 다르게 보이나요?"
 
 #: app/src/ui/own_project.rs:761 app/src/ui/preferences/google_route.rs:208
-#: app/src/ui/window.rs:2357
+#: app/src/ui/window.rs:2365
 msgid "Open Google Cloud"
 msgstr "Google Cloud 열기"
 
@@ -4105,7 +4105,7 @@ msgid ""
 "A notification before each event, at the times the event or its calendar sets"
 msgstr "일정 또는 캘린더에 설정된 시간에 일정 시작을 알립니다"
 
-#: app/src/ui/preferences.rs:559 app/src/ui/window.rs:3853
+#: app/src/ui/preferences.rs:559 app/src/ui/window.rs:3861
 msgid "Show Declined Events"
 msgstr "거절한 일정 표시"
 
@@ -4532,7 +4532,7 @@ msgstr "이 계정"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:3886
+#: app/src/ui/window.rs:3894
 msgid "Preferences"
 msgstr "환경설정"
 
@@ -5050,7 +5050,7 @@ msgstr "목록에 없는 올바른 주소를 입력하세요."
 msgid "Stop the message from going out"
 msgstr "메시지 전송 중지"
 
-#: app/src/ui/sidebar.rs:469 app/src/ui/thread_list.rs:522
+#: app/src/ui/sidebar.rs:469 app/src/ui/thread_list.rs:532
 msgid "Mail"
 msgstr "메일"
 
@@ -5157,7 +5157,7 @@ msgstr "자동 회신…"
 msgid "Rules…"
 msgstr "규칙…"
 
-#: app/src/ui/sidebar.rs:2825 app/src/ui/window.rs:3872
+#: app/src/ui/sidebar.rs:2825 app/src/ui/window.rs:3880
 msgid "Hide My Email…"
 msgstr "이메일 가리기…"
 
@@ -5173,7 +5173,7 @@ msgstr "이 컴퓨터에 있습니다. 이 계정의 메일함 표시 또는 숨
 msgid "Show or hide this account's mailboxes"
 msgstr "이 계정의 메일함 표시 또는 숨기기"
 
-#: app/src/ui/sidebar.rs:2914 app/src/ui/window.rs:3868
+#: app/src/ui/sidebar.rs:2914 app/src/ui/window.rs:3876
 msgid "Check for Mail"
 msgstr "메일 확인"
 
@@ -5799,30 +5799,30 @@ msgstr "끄면 데스크톱 또는 계절의 강조색을 유지합니다"
 msgid "Use the Theme's Accent"
 msgstr "테마의 강조색 사용"
 
-#: app/src/ui/thread_list.rs:388
+#: app/src/ui/thread_list.rs:398
 msgid "No Mail"
 msgstr "메일 없음"
 
 #. The two search terms are Gmail's own and stay in English.
-#: app/src/ui/thread_list.rs:408
+#: app/src/ui/thread_list.rs:418
 msgid "Search mail, e.g. from:ann has:attachment"
 msgstr "메일 검색, 예: from:ann has:attachment"
 
-#: app/src/ui/thread_list.rs:427
+#: app/src/ui/thread_list.rs:437
 msgid "All Inboxes"
 msgstr "모든 받은편지함"
 
-#: app/src/ui/thread_list.rs:447 app/src/ui/thread_list.rs:467
+#: app/src/ui/thread_list.rs:457 app/src/ui/thread_list.rs:477
 msgid "Show Mailboxes"
 msgstr "메일함 표시"
 
-#: app/src/ui/thread_list.rs:457
+#: app/src/ui/thread_list.rs:467
 msgid "Search (/)"
 msgstr "검색 (/)"
 
 #. The tooltips already say what these do; the spoken name takes
 #. the words and leaves the keys to a property of their own.
-#: app/src/ui/thread_list.rs:466
+#: app/src/ui/thread_list.rs:476
 msgid "Search mail"
 msgstr "메일 검색"
 
@@ -5839,39 +5839,39 @@ msgstr "순서"
 msgid "Sort Messages"
 msgstr "메시지 정렬"
 
-#: app/src/ui/thread_row.rs:160
+#: app/src/ui/thread_row.rs:190
 msgid "VIP"
 msgstr "VIP"
 
-#: app/src/ui/thread_row.rs:188
+#: app/src/ui/thread_row.rs:218
 msgid "Muted"
 msgstr "알림 끔"
 
-#: app/src/ui/thread_row.rs:207
+#: app/src/ui/thread_row.rs:237
 msgid "On the server"
 msgstr "서버에서"
 
-#: app/src/ui/thread_row.rs:250
+#: app/src/ui/thread_row.rs:286
 msgid "Invitation"
 msgstr "초대"
 
-#: app/src/ui/thread_row.rs:253
+#: app/src/ui/thread_row.rs:289
 msgid "Has a task"
 msgstr "할 일 있음"
 
-#: app/src/ui/thread_row.rs:618 app/src/ui/thread_row.rs:777
+#: app/src/ui/thread_row.rs:694 app/src/ui/thread_row.rs:904
 msgid "(no subject)"
 msgstr "(제목 없음)"
 
-#: app/src/ui/thread_row.rs:750
+#: app/src/ui/thread_row.rs:877
 msgid "Unknown sender"
 msgstr "알 수 없는 발신자"
 
-#: app/src/ui/thread_row.rs:811
+#: app/src/ui/thread_row.rs:938
 msgid "Unflag"
 msgstr "깃발 해제"
 
-#: app/src/ui/thread_row.rs:886
+#: app/src/ui/thread_row.rs:1013
 msgid "On the server, {lines}"
 msgstr "서버에 있음, {lines}"
 
@@ -5997,72 +5997,72 @@ msgstr "조직 내부와 외부의 사람들에게 같은 답장을 보냅니다
 msgid "Only Reply to My Contacts"
 msgstr "내 연락처에만 답장"
 
-#: app/src/ui/window.rs:303
+#: app/src/ui/window.rs:304
 msgid "Could not load mail: {reason}"
 msgstr "메일을 불러올 수 없습니다: {reason}"
 
-#: app/src/ui/window.rs:313
+#: app/src/ui/window.rs:314
 msgid "Added {account}. Downloading mail…"
 msgstr "{account}을(를) 추가했습니다. 메일 다운로드 중…"
 
-#: app/src/ui/window.rs:317 app/src/ui/window.rs:3149
+#: app/src/ui/window.rs:318 app/src/ui/window.rs:3157
 msgid "{account} is signed in again."
 msgstr "{account}에 다시 로그인했습니다."
 
-#: app/src/ui/window.rs:911
+#: app/src/ui/window.rs:912
 msgid "Penguin Mail (Demo)"
 msgstr "Penguin Mail (데모)"
 
-#: app/src/ui/window.rs:1436
+#: app/src/ui/window.rs:1437
 msgid "Could not read accounts: {reason}"
 msgstr "계정을 읽을 수 없습니다: {reason}"
 
-#: app/src/ui/window.rs:1691
+#: app/src/ui/window.rs:1698
 msgid "Could not keep the certificate"
 msgstr "인증서를 저장하지 못했습니다"
 
-#: app/src/ui/window.rs:2248
+#: app/src/ui/window.rs:2256
 msgid "Could not delete the mail: {reason}"
 msgstr "메일을 삭제할 수 없습니다: {reason}"
 
-#: app/src/ui/window.rs:2355
+#: app/src/ui/window.rs:2363
 msgid "Turn On the {service}"
 msgstr "{service} 켜기"
 
-#: app/src/ui/window.rs:2560 app/src/ui/window.rs:2563
+#: app/src/ui/window.rs:2568 app/src/ui/window.rs:2571
 msgid "Move to Inbox"
 msgstr "받은편지함으로 이동"
 
-#: app/src/ui/window.rs:2740
+#: app/src/ui/window.rs:2748
 msgid "Search all folders"
 msgstr "모든 폴더 검색"
 
-#: app/src/ui/window.rs:2927
+#: app/src/ui/window.rs:2935
 msgid "Add an account to reply or forward"
 msgstr "답장하거나 전달하려면 계정을 추가하세요"
 
-#: app/src/ui/window.rs:3306
+#: app/src/ui/window.rs:3314
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr "이 Penguin Mail은 Microsoft 로그인 기능 없이 빌드되었습니다."
 
-#: app/src/ui/window.rs:3321 app/src/ui/window.rs:3333
+#: app/src/ui/window.rs:3329 app/src/ui/window.rs:3341
 msgid "Continue in your browser"
 msgstr "브라우저에서 계속"
 
-#: app/src/ui/window.rs:3384
+#: app/src/ui/window.rs:3392
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "이 Penguin Mail 빌드에는 Google 로그인 기능이 없습니다."
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3387
+#: app/src/ui/window.rs:3395
 msgid "Set up your own Google project"
 msgstr "나만의 Google 프로젝트 설정"
 
-#: app/src/ui/window.rs:3406
+#: app/src/ui/window.rs:3414
 msgid "Get a Release"
 msgstr "출시 버전 받기"
 
-#: app/src/ui/window.rs:3530
+#: app/src/ui/window.rs:3538
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -6070,102 +6070,102 @@ msgstr ""
 "서버가 나중에 보내려고 보관 중인 메시지를 확인할 수 없어 {account} 계정을 유"
 "지합니다: {reason}"
 
-#: app/src/ui/window.rs:3548
+#: app/src/ui/window.rs:3556
 msgid "Could not check for unsent messages, so {account} stays: {reason}"
 msgstr ""
 "보내지 않은 메시지를 확인하지 못해 {account} 계정은 그대로 둡니다: {reason}"
 
-#: app/src/ui/window.rs:3566
+#: app/src/ui/window.rs:3574
 msgid "Remove {account}?"
 msgstr "{account}을(를) 제거할까요?"
 
-#: app/src/ui/window.rs:3584
+#: app/src/ui/window.rs:3592
 msgid "Could not save its unsent messages, so {account} stays: {reason}"
 msgstr ""
 "보내지 않은 메시지를 저장하지 못해 {account} 계정은 그대로 둡니다: {reason}"
 
-#: app/src/ui/window.rs:3596
+#: app/src/ui/window.rs:3604
 msgid "Remove Anyway"
 msgstr "제거 진행"
 
-#: app/src/ui/window.rs:3611
+#: app/src/ui/window.rs:3619
 msgid "Could not remove {account}: {reason}"
 msgstr "{account}을(를) 제거할 수 없습니다: {reason}"
 
-#: app/src/ui/window.rs:3862 app/src/ui/window.rs:3962
+#: app/src/ui/window.rs:3870 app/src/ui/window.rs:3970
 msgid "Assistant"
 msgstr "도우미"
 
-#: app/src/ui/window.rs:3870
+#: app/src/ui/window.rs:3878
 msgid "Add Account…"
 msgstr "계정 추가…"
 
-#: app/src/ui/window.rs:3871
+#: app/src/ui/window.rs:3879
 msgid "New Smart Mailbox…"
 msgstr "새 스마트 메일함…"
 
-#: app/src/ui/window.rs:3883
+#: app/src/ui/window.rs:3891
 msgid "Customize Mailboxes…"
 msgstr "메일함 사용자 지정…"
 
-#: app/src/ui/window.rs:3887 app/src/ui/window/shortcuts.rs:231
+#: app/src/ui/window.rs:3895 app/src/ui/window/shortcuts.rs:231
 msgid "Keyboard Shortcuts"
 msgstr "키보드 단축키"
 
-#: app/src/ui/window.rs:3889
+#: app/src/ui/window.rs:3897
 msgid "Donate"
 msgstr "기부"
 
-#: app/src/ui/window.rs:3890
+#: app/src/ui/window.rs:3898
 msgid "Quit"
 msgstr "종료"
 
-#: app/src/ui/window.rs:3896 app/src/ui/window.rs:3898
+#: app/src/ui/window.rs:3904 app/src/ui/window.rs:3906
 msgid "Main Menu"
 msgstr "기본 메뉴"
 
-#: app/src/ui/window.rs:3974 app/src/ui/window.rs:3975
+#: app/src/ui/window.rs:3982 app/src/ui/window.rs:3983
 msgid "Dock"
 msgstr "독"
 
-#: app/src/ui/window.rs:4055
+#: app/src/ui/window.rs:4063
 msgid "Open a conversation first."
 msgstr "먼저 대화를 여세요."
 
-#: app/src/ui/window.rs:4106
+#: app/src/ui/window.rs:4114
 msgid "Add a mail account first"
 msgstr "먼저 메일 계정을 추가하세요"
 
-#: app/src/ui/window.rs:4521
+#: app/src/ui/window.rs:4529
 msgid "The message did not load, so there is nothing to reply to yet"
 msgstr "메시지를 불러오지 못해 아직 답장할 대상이 없습니다"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4633
+#: app/src/ui/window.rs:4641
 msgid "The calendar and contacts of {account} are connected."
 msgstr "{account}의 캘린더와 연락처가 연결되었습니다."
 
-#: app/src/ui/window.rs:4749
+#: app/src/ui/window.rs:4757
 msgid "Open a message from the person first"
 msgstr "먼저 해당 사람의 메시지를 여세요"
 
-#: app/src/ui/window.rs:4942
+#: app/src/ui/window.rs:4950
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail을 다시 시작하면 새 언어를 적용합니다"
 
-#: app/src/ui/window.rs:4944 app/src/update/mod.rs:78
+#: app/src/ui/window.rs:4952 app/src/update/mod.rs:78
 msgid "Restart"
 msgstr "다시 시작"
 
-#: app/src/ui/window.rs:5009
+#: app/src/ui/window.rs:5017
 msgid "Show Rules"
 msgstr "규칙 표시"
 
-#: app/src/ui/window.rs:5035
+#: app/src/ui/window.rs:5043
 msgid "Messages That Will Not Download"
 msgstr "다운로드할 수 없는 메시지"
 
-#: app/src/ui/window.rs:5037
+#: app/src/ui/window.rs:5045
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -11689,21 +11689,25 @@ msgid "{count} sent message has had no reply"
 msgid_plural "{count} sent messages have had no reply"
 msgstr[0] "보낸 메시지 {count}개에 답장이 없습니다"
 
-#: client/src/listing/row.rs:104
+#: client/src/listing/row.rs:110
 msgid "Unread invitation, {sender}, {subject}, {snippet}"
 msgstr "읽지 않은 초대, {sender}, {subject}, {snippet}"
 
-#: client/src/listing/row.rs:105
+#: client/src/listing/row.rs:111
 msgid "Unread, {sender}, {subject}, {snippet}"
 msgstr "읽지 않음, {sender}, {subject}, {snippet}"
 
-#: client/src/listing/row.rs:106
+#: client/src/listing/row.rs:112
 msgid "Invitation, {sender}, {subject}, {snippet}"
 msgstr "초대, {sender}, {subject}, {snippet}"
 
-#: client/src/listing/row.rs:107
+#: client/src/listing/row.rs:113
 msgid "{sender}, {subject}, {snippet}"
 msgstr "{sender}, {subject}, {snippet}"
+
+#: client/src/listing/row.rs:156
+msgid "{row}, in {folders}"
+msgstr "{row}, 위치: {folders}"
 
 #: client/src/listing/selected.rs:31
 msgid "{count} Conversation Selected"
@@ -17350,163 +17354,163 @@ msgstr "{host}에 연결할 수 없음"
 msgid "{color} Flag"
 msgstr "{color} 깃발"
 
-#: sync/src/mailbox.rs:356
+#: sync/src/mailbox.rs:383
 msgid "No Results"
 msgstr "결과 없음"
 
-#: sync/src/mailbox.rs:358
+#: sync/src/mailbox.rs:385
 msgid "Try other words, or fewer of them."
 msgstr "다른 단어를 사용하거나 단어 수를 줄이세요."
 
-#: sync/src/mailbox.rs:362
+#: sync/src/mailbox.rs:389
 msgid "Nothing Scheduled"
 msgstr "예약된 항목 없음"
 
-#: sync/src/mailbox.rs:365
+#: sync/src/mailbox.rs:392
 msgid "Outbox Is Empty"
 msgstr "보낼편지함이 비어 있음"
 
-#: sync/src/mailbox.rs:369
+#: sync/src/mailbox.rs:396
 msgid "No Reminders"
 msgstr "알림 없음"
 
-#: sync/src/mailbox.rs:371
+#: sync/src/mailbox.rs:398
 msgid "Choose Remind Me on a conversation to bring it back here later."
 msgstr "대화에서 나중에 알림을 선택하면 나중에 여기에 다시 표시합니다."
 
-#: sync/src/mailbox.rs:375
+#: sync/src/mailbox.rs:402
 msgid "No Follow-Ups"
 msgstr "후속 조치 없음"
 
-#: sync/src/mailbox.rs:378
+#: sync/src/mailbox.rs:405
 msgid "No Flagged Mail"
 msgstr "깃발 표시한 메일 없음"
 
-#: sync/src/mailbox.rs:380
+#: sync/src/mailbox.rs:407
 msgid "No Mail from VIPs"
 msgstr "VIP의 메일 없음"
 
-#: sync/src/mailbox.rs:382 sync/src/mailbox.rs:555
+#: sync/src/mailbox.rs:409 sync/src/mailbox.rs:582
 msgid "No Matching Mail"
 msgstr "일치하는 메일 없음"
 
-#: sync/src/mailbox.rs:387
+#: sync/src/mailbox.rs:414
 msgid "No Archived Mail"
 msgstr "보관한 메일 없음"
 
-#: sync/src/mailbox.rs:388
+#: sync/src/mailbox.rs:415
 msgid "No Junk"
 msgstr "스팸 없음"
 
-#: sync/src/mailbox.rs:389
+#: sync/src/mailbox.rs:416
 msgid "Trash Is Empty"
 msgstr "휴지통이 비어 있음"
 
-#: sync/src/mailbox.rs:396
+#: sync/src/mailbox.rs:423
 msgid "No Starred Mail"
 msgstr "별표 표시한 메일 없음"
 
-#: sync/src/mailbox.rs:397
+#: sync/src/mailbox.rs:424
 msgid "No Sent Mail"
 msgstr "보낸 메일 없음"
 
-#: sync/src/mailbox.rs:399
+#: sync/src/mailbox.rs:426
 msgid "No Drafts"
 msgstr "임시보관 메일 없음"
 
-#: sync/src/mailbox.rs:401
+#: sync/src/mailbox.rs:428
 msgid "Close a message without sending it and Penguin Mail keeps it here."
 msgstr "메시지를 보내지 않고 닫으면 Penguin Mail이 여기에 보관합니다."
 
-#: sync/src/mailbox.rs:403
+#: sync/src/mailbox.rs:430
 msgid "No Muted Mail"
 msgstr "알림을 끈 메일 없음"
 
-#: sync/src/mailbox.rs:444
+#: sync/src/mailbox.rs:471
 msgid "Could not load mail for {account}: {reason}"
 msgstr "{account}의 메일을 불러올 수 없습니다: {reason}"
 
-#: sync/src/mailbox.rs:556
+#: sync/src/mailbox.rs:583
 msgid "Change the filters or load more messages if available."
 msgstr "필터를 바꾸거나, 메시지가 더 있으면 불러오세요."
 
-#: sync/src/mailbox.rs:1210
+#: sync/src/mailbox.rs:1237
 msgid "This smart mailbox has no conditions"
 msgstr "이 스마트 메일함에는 조건이 없습니다"
 
-#: sync/src/mailbox.rs:1828
+#: sync/src/mailbox.rs:1863
 msgid "Results for {account} come from the mail on this computer alone"
 msgstr "{account}의 결과는 이 컴퓨터의 메일만 검색합니다"
 
-#: sync/src/mailbox.rs:2036
+#: sync/src/mailbox.rs:2071
 msgid "Returns {when}"
 msgstr "{when}에 다시 표시"
 
-#: sync/src/mailbox.rs:2079 sync/src/mailbox.rs:2182
+#: sync/src/mailbox.rs:2114 sync/src/mailbox.rs:2217
 msgid "No recipients"
 msgstr "수신자 없음"
 
-#: sync/src/mailbox.rs:2082 sync/src/mailbox.rs:2185 sync/src/mailbox.rs:2320
+#: sync/src/mailbox.rs:2117 sync/src/mailbox.rs:2220 sync/src/mailbox.rs:2355
 msgid "To {recipients}"
 msgstr "받는 사람 {recipients}"
 
-#: sync/src/mailbox.rs:2125
+#: sync/src/mailbox.rs:2160
 msgid "{count} unread · {category}"
 msgid_plural "{count} unread · {category}"
 msgstr[0] "읽지 않음 {count}개 · {category}"
 
-#: sync/src/mailbox.rs:2130
+#: sync/src/mailbox.rs:2165
 msgid "{count} unread"
 msgid_plural "{count} unread"
 msgstr[0] "읽지 않음 {count}개"
 
-#: sync/src/mailbox.rs:2137
+#: sync/src/mailbox.rs:2172
 msgid "Sent yesterday, no reply yet"
 msgstr "어제 보냄, 아직 답장 없음"
 
-#: sync/src/mailbox.rs:2139
+#: sync/src/mailbox.rs:2174
 msgid "Sent {days} day ago, no reply yet"
 msgid_plural "Sent {days} days ago, no reply yet"
 msgstr[0] "{days}일 전에 보냄, 아직 답장 없음"
 
-#: sync/src/mailbox.rs:2223
+#: sync/src/mailbox.rs:2258
 msgid "The server has not sent this message yet."
 msgstr "서버가 아직 이 메시지를 보내지 않았습니다."
 
-#: sync/src/mailbox.rs:2224
+#: sync/src/mailbox.rs:2259
 msgid "Penguin Mail has not confirmed that the server took this message."
 msgstr "Penguin Mail이 서버의 메시지 수신 여부를 확인하지 못했습니다."
 
-#: sync/src/mailbox.rs:2234
+#: sync/src/mailbox.rs:2269
 msgid "Sends {when}."
 msgstr "{when}에 보냅니다."
 
-#: sync/src/mailbox.rs:2235
+#: sync/src/mailbox.rs:2270
 msgid "The server sends it even if Penguin Mail is closed."
 msgstr "Penguin Mail을 닫아도 서버가 전송합니다."
 
-#: sync/src/mailbox.rs:2237
+#: sync/src/mailbox.rs:2272
 msgid "Sends {when}"
 msgstr "{when}에 보냄"
 
-#: sync/src/mailbox.rs:2244
+#: sync/src/mailbox.rs:2279
 msgid "Check Sent. Penguin Mail could not confirm it went out."
 msgstr ""
 "보낸편지함을 확인하세요. Penguin Mail이 전송 여부를 확인하지 못했습니다."
 
-#: sync/src/mailbox.rs:2247
+#: sync/src/mailbox.rs:2282
 msgid "Canceled in another app."
 msgstr "다른 앱에서 취소했습니다."
 
-#: sync/src/mailbox.rs:2249
+#: sync/src/mailbox.rs:2284
 msgid "Not sent"
 msgstr "보내지 않음"
 
-#: sync/src/mailbox.rs:2256
+#: sync/src/mailbox.rs:2291
 msgid "{problem}. Trying again {when}"
 msgstr "{problem}. {when}에 다시 시도"
 
-#: sync/src/mailbox.rs:2263
+#: sync/src/mailbox.rs:2298
 msgid "{problem}. Penguin Mail stopped trying"
 msgstr "{problem}. Penguin Mail이 재시도를 중지했습니다"
 
