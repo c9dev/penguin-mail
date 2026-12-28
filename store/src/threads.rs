@@ -1134,7 +1134,10 @@ const COLUMNS: &str = "t.account_id, t.id, t.last_message_at, t.subject, t.snipp
                              OR lower(sm.from_addr) = (SELECT lower(email) FROM accounts \
                                                        WHERE id = t.account_id)) \
                         ORDER BY sm.id DESC LIMIT 1), \
-                       CASE WHEN EXISTS (SELECT 1 FROM messages am WHERE am.account_id = t.account_id \
+                       CASE WHEN NOT EXISTS (SELECT 1 FROM thread_mailboxes xm CROSS JOIN mailboxes xb \
+                                ON xb.key = xm.mailbox WHERE xm.account_id = t.account_id \
+                                AND xm.thread_id = t.id AND xb.role = 'inbox') \
+                            AND EXISTS (SELECT 1 FROM messages am WHERE am.account_id = t.account_id \
                             AND am.thread_id = t.id AND NOT EXISTS (SELECT 1 FROM message_mailboxes af \
                                 CROSS JOIN mailboxes ab ON ab.key = af.mailbox \
                                 WHERE af.account_id = am.account_id AND af.message_id = am.id \
