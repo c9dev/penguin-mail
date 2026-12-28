@@ -286,16 +286,19 @@ row.account-heading:hover .account-options,
 
 /* Composer.
    The header rows read as one stack: a label column of fixed width, and
-   every field starting at the same edge with the same background and the
-   same height while it holds one line. A Cc row whose chips wrap grows on
-   its own, which is why the rows are not held to a shared height. Sizes are
-   in em, so the columns still line up at a larger font. */
+   every field starting at the same edge with the same background. The first
+   line of each label and field is 2em high with its words in the middle, so
+   the words of a row share a baseline and the rows a height. A Cc row whose
+   chips wrap grows on its own. Sizes are in em, so the columns still line up
+   at a larger font. */
 .composer-field { padding: 4px 12px; }
 .composer-field > .composer-label {
   min-width: 4.2em;
   padding-right: 0.85em;
-  /* Enough to drop the label onto the first line of its field. */
-  margin-top: 0.42em;
+  /* The 2em line in this smaller font, set down by the difference between
+     the two fonts so that their words share a baseline. */
+  padding-top: 0.16em;
+  min-height: 1.968em;
   font-size: 0.94em;
 }
 /* GTK gives entries and dropdown buttons padding of their own, which would
@@ -317,14 +320,8 @@ row.account-heading:hover .account-options,
   box-shadow: none;
   border: none;
   outline: none;
-  min-height: 1.9em;
-  padding-left: 0;
-  padding-right: 0;
-}
-.composer-field .composer-from > button {
-  padding-top: 0;
-  padding-bottom: 0;
-  min-height: 1.9em;
+  min-height: 2em;
+  padding: 0;
 }
 .composer-field .composer-from > button > box > label { padding-left: 0; }
 /* The chosen sender reads as field text, as the To and Subject rows do,
@@ -343,8 +340,10 @@ row.account-heading:hover .account-options,
 }
 /* A chip's pill and a plain field start at the same edge, so the column
    holds whether a row holds recipients or text. */
-.composer-field flowboxchild { padding: 0; min-height: 0; }
-.composer-field .recipient-entry { padding-left: 0; }
+.composer-field flowboxchild { padding: 0; min-height: 2em; }
+.composer-field .recipient-chip { margin-top: 2px; margin-bottom: 2px; }
+/* A note under a row, not a row: its empty label holds only the column. */
+.composer-redirect > .composer-label { min-height: 0; }
 /* The row shows focus by tinting its label, since the flat fields cannot. */
 .composer-field:focus-within > .composer-label { color: var(--accent-color); }
 .composer-from-heading { padding: 6px 10px 2px; font-size: 0.82em; font-weight: 700; }
@@ -353,7 +352,7 @@ row.account-heading:hover .account-options,
 .app-dark .invitation-menu-heading { opacity: 0.64; }
 .invitation-menu button { font-weight: 400; }
 .composer-body { font-size: 1.04em; line-height: 1.5; }
-.cc-toggle { font-size: 0.85em; opacity: 0.7; padding: 2px 8px; min-height: 24px; margin-top: 0.1em; }
+.cc-toggle { font-size: 0.85em; opacity: 0.7; padding: 2px 8px; min-height: 20px; margin-top: calc(1.176em - 12px); }
 /* Under the From row: the address a suffix or a masked address sends
    from, at 12.5px, and the "Masked" chip beside it, a 24 px capsule of
    12px bold accent text on a 7 % accent tint (the jmap-34 composer-masked
@@ -382,13 +381,12 @@ row.account-heading:hover .account-options,
 }
 .recipient-chip.invalid { background: alpha(@error_color, 0.18); color: var(--error-color); }
 .recipient-chip button { min-height: 20px; min-width: 20px; padding: 0; opacity: 0.7; }
-/* A chip the arrow keys reached. The flow box child around it is square
+/* A chip the arrow keys reached. The child around it is square
    and has no room of its own, so the ring goes on the pill. */
 flowboxchild:focus-visible > .recipient-chip {
   outline: 2px solid var(--accent-color); outline-offset: -2px;
   background: alpha(currentColor, 0.16);
 }
-.recipient-entry { padding-left: 2px; }
 /* A chip in hand, dimmed where it sits while a ghost pill, painted at
    the pointer, carries the name to another row. The ring says which row
    is ready to catch; an outline costs no layout, so nothing reflows

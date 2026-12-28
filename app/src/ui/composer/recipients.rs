@@ -23,7 +23,7 @@ use mailrs_domain::translate::{fill, gettext};
 
 pub struct Recipients {
     /// The chips and the entry, wrapping onto as many lines as they need.
-    pub field: gtk::FlowBox,
+    pub field: adw::WrapBox,
     pub entry: gtk::Entry,
     /// Whether an input method is composing a word in the entry.
     pub composing: Rc<Cell<bool>>,
@@ -183,7 +183,7 @@ fn caught(
 /// hidden since the book still keeps its last allocation, which GTK can
 /// leave painted across the rows that stayed visible; only a row that is
 /// actually on screen catches a drop.
-fn covers(field: &gtk::FlowBox, x: f32, y: f32) -> bool {
+fn covers(field: &adw::WrapBox, x: f32, y: f32) -> bool {
     let widget = field.upcast_ref::<gtk::Widget>();
     if !widget.is_mapped() {
         return false;
@@ -213,23 +213,23 @@ impl Recipients {
             .has_frame(false)
             .css_classes(["recipient-entry"])
             .build();
-        let field = gtk::FlowBox::builder()
-            .selection_mode(gtk::SelectionMode::None)
-            .column_spacing(4)
-            .row_spacing(4)
-            .max_children_per_line(30)
-            .min_children_per_line(1)
+        // Lines touch: each chip has 2 px of its own above and below.
+        let field = adw::WrapBox::builder()
+            .child_spacing(4)
             .hexpand(true)
-            .homogeneous(false)
             .build();
         // The placeholder is what the row is called; an entry's
         // placeholder is not its name, so it is given as one too.
         name(&entry, placeholder);
         let sending = Sending::default();
         autocomplete::attach(&entry, contacts, Rc::clone(&sending));
+        // The entry takes what is left of its line, so its placeholder is
+        // never clipped.
         let holder = gtk::FlowBoxChild::builder()
+            .accessible_role(gtk::AccessibleRole::Group)
             .child(&entry)
             .focusable(false)
+            .hexpand(true)
             .build();
         let field = Rc::new(Recipients {
             field,
@@ -517,30 +517,20 @@ impl Recipients {
         // empty; chips say it afterwards.
         self.entry
             .set_placeholder_text(empty.then_some(self.placeholder.as_str()));
-        // A lone entry takes the whole line, so its placeholder is never
-        // clipped; with chips it wraps and shares lines like the rest.
-        self.field
-            .set_max_children_per_line(if empty { 1 } else { 30 });
         let typing = self
             .entry
             .state_flags()
             .contains(gtk::StateFlags::FOCUS_WITHIN);
         // The entry comes out whole, so the field can be built again around
         // it without the cursor losing its place.
-        if self.holder.parent().is_some() {
-            self.field.remove(&self.holder);
+        while let Some(child) = self.field.first_child() {
+            self.field.remove(&child);
         }
-        self.field.remove_all();
         let mut chips = Vec::new();
         for (index, address) in self.addresses.borrow().iter().enumerate() {
             let valid = is_address(&address.email);
-            // A FlowBox gives every child in a row the width of the
-            // widest, so the pill asks for its own: otherwise its
-            // background runs past the Remove button of a short chip
-            // sitting beside a long one.
             let chip = gtk::Box::builder()
                 .spacing(4)
-                .halign(gtk::Align::Start)
                 .css_classes(if valid {
                     vec!["recipient-chip"]
                 } else {
@@ -572,6 +562,7 @@ impl Recipients {
             // out once the focus moves on, so Tab still takes one press
             // to cross the field.
             let holder = gtk::FlowBoxChild::builder()
+                .accessible_role(gtk::AccessibleRole::Group)
                 .child(&chip)
                 .focusable(false)
                 .build();
@@ -840,7 +831,7 @@ impl Recipients {
             }
             field.announce();
             // A typed address grows the entry to the text's own width, and
-            // the flow box wraps it to a line of its own when it no longer
+            // the field wraps it to a line of its own when it no longer
             // fits beside the chips, so the start stays in view. A field
             // not on screen yet caps nothing.
             let room = match field.field.width() {
@@ -896,7 +887,7 @@ impl Recipients {
         });
         self.entry.add_controller(keys);
 
-        // Keys on a chip. The flow box sees them before the chip does, and
+        // Keys on a chip. The field sees them before the chip does, and
         // lets every key through that lands anywhere else.
         let keys = gtk::EventControllerKey::new();
         keys.set_propagation_phase(gtk::PropagationPhase::Capture);
@@ -926,7 +917,7 @@ impl Recipients {
         });
         self.entry.add_controller(focus);
 
-        // The flow box takes the press before the entry inside it ever
+        // The field takes the press before the entry inside it ever
         // sees one, so clicking the row left the focus wherever it was:
         // click the body, click To, and the typing still went to the
         // body. Every click on the row puts the cursor in the entry,

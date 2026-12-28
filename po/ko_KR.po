@@ -834,7 +834,7 @@ msgid "Edit {server}"
 msgstr "{server} 편집"
 
 #: app/src/ui/assistant_mcp_prefs.rs:138 app/src/ui/calendar/editor.rs:1840
-#: app/src/ui/composer/mod.rs:2817 app/src/ui/composer/recipients.rs:562
+#: app/src/ui/composer/mod.rs:2817 app/src/ui/composer/recipients.rs:552
 #: app/src/ui/contacts/editor.rs:704 app/src/ui/message_actions.rs:175
 #: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3569
 msgid "Remove"
@@ -2560,11 +2560,11 @@ msgstr "Markdown을 서식 있는 텍스트로 변환"
 msgid "Dismiss"
 msgstr "닫기"
 
-#: app/src/ui/composer/recipients.rs:567
+#: app/src/ui/composer/recipients.rs:557
 msgid "Remove {recipient}"
 msgstr "{recipient} 제거"
 
-#: app/src/ui/composer/recipients.rs:581
+#: app/src/ui/composer/recipients.rs:572
 msgid "Press Delete to remove, or the Menu key to move"
 msgstr "Delete 키를 눌러 제거하거나 메뉴 키를 눌러 이동"
 
