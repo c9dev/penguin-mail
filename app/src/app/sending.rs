@@ -38,6 +38,12 @@ impl Clock for GlibClock {
 pub(super) struct AppSide(pub(super) Weak<App>);
 
 impl SendSettings for AppSide {
+    fn tasks_enabled(&self) -> bool {
+        self.0
+            .upgrade()
+            .is_some_and(|app| app.settings_with(|s| s.tasks_enabled))
+    }
+
     fn undo_delay(&self) -> Duration {
         let seconds = self
             .0

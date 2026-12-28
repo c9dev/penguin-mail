@@ -54,6 +54,15 @@ pub fn only_calendars(accounts: &[Account]) -> bool {
     !accounts.is_empty() && accounts.iter().all(|account| !account.serves_mail())
 }
 
+/// The space to show when Tasks has been turned off while it was selected.
+pub fn home_space(accounts: &[Account]) -> crate::settings::Space {
+    if only_calendars(accounts) {
+        crate::settings::Space::Calendar
+    } else {
+        crate::settings::Space::Mail
+    }
+}
+
 /// Whether the window may show `space`. With calendar accounts alone the
 /// calendar is the one space there is, shown though no switch offers it,
 /// and there is no mail to show, nor contacts. Otherwise the calendar shows
@@ -61,13 +70,14 @@ pub fn only_calendars(accounts: &[Account]) -> bool {
 pub fn may_show(
     space: crate::settings::Space,
     calendar_offered: bool,
+    tasks_enabled: bool,
     accounts: &[Account],
 ) -> bool {
     match space {
         crate::settings::Space::Mail => !only_calendars(accounts),
         crate::settings::Space::Calendar => only_calendars(accounts) || calendar_offered,
         // Tasks live on this computer and need no mail account.
-        crate::settings::Space::Tasks => true,
+        crate::settings::Space::Tasks => tasks_enabled,
         crate::settings::Space::Contacts => !accounts.is_empty() && !only_calendars(accounts),
     }
 }
@@ -1461,25 +1471,34 @@ mod tests {
         let (calendars_alone, with_mail) =
             ([calendar_account()], [calendar_account(), pop3_account()]);
         assert!(
-            super::may_show(Space::Calendar, switch_hidden, &calendars_alone),
+            super::may_show(Space::Calendar, switch_hidden, true, &calendars_alone),
             "it is all there is"
         );
         assert!(
-            !super::may_show(Space::Mail, switch_hidden, &calendars_alone),
+            !super::may_show(Space::Mail, switch_hidden, true, &calendars_alone),
             "a shortcut must not open an empty mail window"
         );
+        assert_eq!(super::home_space(&with_mail), Space::Mail);
+        assert_eq!(super::home_space(&calendars_alone), Space::Calendar);
+        assert!(!super::may_show(Space::Tasks, true, false, &with_mail));
         // Tasks need no mail account: calendar accounts alone still get them.
         assert!(super::may_show(
             Space::Tasks,
             switch_hidden,
+            true,
             &calendars_alone
         ));
-        assert!(super::may_show(Space::Mail, switch_hidden, &with_mail));
+        assert!(super::may_show(
+            Space::Mail,
+            switch_hidden,
+            true,
+            &with_mail
+        ));
         assert!(
-            !super::may_show(Space::Calendar, switch_hidden, &with_mail),
+            !super::may_show(Space::Calendar, switch_hidden, true, &with_mail),
             "no account offers a calendar"
         );
-        assert!(super::may_show(Space::Calendar, true, &with_mail));
+        assert!(super::may_show(Space::Calendar, true, true, &with_mail));
     }
 
     #[test]

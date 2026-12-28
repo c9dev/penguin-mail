@@ -53,7 +53,15 @@ impl Editor {
         self.refresh();
     }
 
+    /// The buttons in the bar, in order, without one this page hides.
+    fn placed(&self) -> Vec<Slot> {
+        let offered = |slot| self.rows.iter().any(|r| r.0 == slot && r.1.get_visible());
+        let slots = self.slots.borrow();
+        slots.iter().copied().filter(|s| offered(*s)).collect()
+    }
+
     fn refresh(&self) {
+        let placed = self.placed();
         self.updating.set(true);
         let slots = self.slots.borrow();
         let mut order = slots.clone();
@@ -65,8 +73,9 @@ impl Editor {
                 self.list.insert(row, index as i32);
             }
             check.set_active(slots.contains(slot));
-            up.set_sensitive(index > 0 && index < slots.len());
-            down.set_sensitive(index + 1 < slots.len());
+            let at = placed.iter().position(|s| s == slot);
+            up.set_sensitive(at.is_some_and(|at| at > 0));
+            down.set_sensitive(at.is_some_and(|at| at + 1 < placed.len()));
         }
         self.updating.set(false);
     }
@@ -100,6 +109,7 @@ pub fn present(app: &Rc<App>, parent: &impl IsA<gtk::Widget>) {
                 .title(&title)
                 .activatable_widget(&check)
                 .build();
+            row.set_visible(slot != Slot::AddTask || app.settings_with(|s| s.tasks_enabled));
             row.add_prefix(&check);
             let button = |icon: &str, text: String| {
                 let button = gtk::Button::builder()
@@ -153,15 +163,13 @@ pub fn present(app: &Rc<App>, parent: &impl IsA<gtk::Widget>) {
             let weak = Rc::downgrade(&editor);
             button.connect_clicked(move |_| {
                 let Some(editor) = weak.upgrade() else { return };
-                let target = {
-                    let slots = editor.slots.borrow();
-                    slots
-                        .iter()
-                        .position(|s| *s == slot)
-                        .and_then(|i| i.checked_add_signed(step))
-                        .and_then(|i| slots.get(i))
-                        .copied()
-                };
+                let placed = editor.placed();
+                let target = placed
+                    .iter()
+                    .position(|s| *s == slot)
+                    .and_then(|i| i.checked_add_signed(step))
+                    .and_then(|i| placed.get(i))
+                    .copied();
                 if let Some(target) = target {
                     editor.move_to(slot, target, step > 0);
                     if let Some((_, _, check, up, down)) = editor.rows.iter().find(|r| r.0 == slot)

@@ -273,6 +273,7 @@ pub struct ConversationView {
     buttons: Buttons,
     /// Capsules in the saved order, with the slots each one holds.
     capsules: RefCell<Vec<(gtk::Box, Vec<toolbar::Slot>)>>,
+    tasks_enabled: Cell<bool>,
     toolbar_layout: RefCell<Option<Vec<toolbar::Slot>>>,
     /// The menu for one message. One popover serves the whole thread: the
     /// model changes with the message the menu was asked for.
@@ -572,7 +573,9 @@ impl ConversationView {
         let tags_item = gio::MenuItem::new(Some(&gettext("Tags…")), Some("win.tag"));
         tags_item.set_attribute_value("hidden-when", Some(&"action-disabled".to_variant()));
         marks.append_item(&tags_item);
-        marks.append(Some(&gettext("Add Task…")), Some("win.add-task"));
+        let task_item = gio::MenuItem::new(Some(&gettext("Add Task…")), Some("win.add-task"));
+        task_item.set_attribute_value("hidden-when", Some(&"action-disabled".to_variant()));
+        marks.append_item(&task_item);
         let remind_menu = gio::Menu::new();
         marks.append_submenu(Some(&gettext("Remind Me")), &remind_menu);
         more.append_section(None, &marks);
@@ -743,6 +746,7 @@ impl ConversationView {
             remind,
             buttons,
             capsules: RefCell::new(Vec::new()),
+            tasks_enabled: Cell::new(true),
             toolbar_layout: RefCell::new(None),
             menu: menu_popover,
             menu_at: Cell::new((0, 0)),
@@ -1988,6 +1992,11 @@ impl ConversationView {
         }
     }
 
+    pub fn set_tasks_enabled(&self, enabled: bool) {
+        self.tasks_enabled.set(enabled);
+        self.follow_holds();
+    }
+
     pub fn set_toolbar(&self, saved: Option<&[toolbar::Slot]>) {
         for (capsule, _) in self.capsules.borrow_mut().drain(..) {
             while let Some(child) = capsule.first_child() {
@@ -2057,13 +2066,16 @@ impl ConversationView {
             detached: self.detached.get(),
             tags: self.tags.get(),
         };
+        let shows = |slot| {
+            (slot != toolbar::Slot::AddTask || self.tasks_enabled.get()) && toolbar::shows(slot, on)
+        };
         let chosen = toolbar::layout(self.toolbar_layout.borrow().as_deref());
         for slot in toolbar::Slot::ALL {
             slot_widget(&self.buttons, &self.label_button, &self.tag_button, slot)
-                .set_visible(chosen.contains(&slot) && toolbar::shows(slot, on));
+                .set_visible(chosen.contains(&slot) && shows(slot));
         }
         for (capsule, slots) in self.capsules.borrow().iter() {
-            capsule.set_visible(slots.iter().any(|&slot| toolbar::shows(slot, on)));
+            capsule.set_visible(slots.iter().copied().any(shows));
         }
         self.buttons.more.set_visible(toolbar::more_shows(on));
     }

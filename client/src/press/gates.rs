@@ -20,6 +20,7 @@ pub const OUTBOX: [&str; 3] = ["outbox-send", "outbox-edit", "outbox-delete"];
 /// What the table is read for.
 pub struct Scene {
     pub space: Space,
+    pub tasks_enabled: bool,
     pub mailbox: Mailbox,
     /// A separate window holds one conversation and none of the main
     /// window's list, calendar or account actions.
@@ -41,7 +42,7 @@ pub fn outbox(mailbox: &Mailbox) -> bool {
 
 /// Every gate of `scene`, by action name.
 pub fn table(scene: &Scene) -> Vec<Gate> {
-    let mut gates = Vec::new();
+    let mut gates = vec![("add-task", scene.tasks_enabled)];
     if let Some(open) = scene.open {
         gates.extend(crate::offered::sender_actions(open));
     }
@@ -68,6 +69,7 @@ pub fn table(scene: &Scene) -> Vec<Gate> {
     gates.push(("trash", deletes(&scene.mailbox, erases)));
     gates.extend(OUTBOX.map(|name| (name, outbox(&scene.mailbox))));
     if !scene.detached {
+        gates.push(("show-tasks", scene.tasks_enabled));
         let ids: Vec<AccountId> = scene.reached.iter().map(|(id, _)| *id).collect();
         let tags = crate::offered::tags_on(&ids, |id| {
             scene
@@ -200,6 +202,7 @@ mod tests {
     fn scene(space: Space, mailbox: &Mailbox, offers: Offers, detached: bool) -> Scene {
         Scene {
             space,
+            tasks_enabled: true,
             mailbox: mailbox.clone(),
             detached,
             open: Some(offers),
@@ -284,6 +287,22 @@ mod tests {
             let main = table(&scene(space, &inbox, Offers::EVERYTHING, false));
             assert_eq!(on(&main, "refresh-calendar"), shown);
             assert_eq!(on(&main, "show-declined-events"), shown);
+        }
+    }
+
+    #[test]
+    fn the_task_actions_go_with_tasks() {
+        for enabled in [true, false] {
+            let mut scene = scene(
+                Space::Mail,
+                &Mailbox::Unified(Standard::Inbox),
+                Offers::EVERYTHING,
+                false,
+            );
+            scene.tasks_enabled = enabled;
+            let gates = table(&scene);
+            assert_eq!(on(&gates, "add-task"), enabled);
+            assert_eq!(on(&gates, "show-tasks"), enabled);
         }
     }
 

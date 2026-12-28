@@ -41,6 +41,7 @@ impl MainWindow {
         if !mailrs_client::offered::may_show(
             space,
             self.sidebar.calendar_offered(),
+            self.settings_with(|s| s.tasks_enabled),
             &self.accounts(),
         ) {
             return;

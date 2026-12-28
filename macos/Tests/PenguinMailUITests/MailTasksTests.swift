@@ -84,6 +84,26 @@ struct MailTasksTests {
         try await until("the strip gone") { conversation.taskStrips.count == before }
     }
 
+    @Test func turningTasksOffLeavesTheSpaceAndKeepsItsTasks() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let row = try await openMarked(model)
+        let strips = model.conversation.taskStrips
+        try await showTasks(model)
+        let settings = try await mail.openSettings()
+        #expect(try await settings.setSwitch(key: "tasks-enabled", on: false))
+        try await until("Mail without Tasks") {
+            model.spaces.shown == .mail && !model.spaces.toggles.contains { $0.kind == .tasks }
+                && model.menu.command(.addTask) == nil
+        }
+        await model.spaces.show(.tasks)
+        #expect(model.spaces.shown == .mail)
+        #expect(try await mail.taskStrips(key: row.key).isEmpty)
+        #expect(try await settings.setSwitch(key: "tasks-enabled", on: true))
+        try await until("the Tasks toggle") { model.spaces.toggles.contains { $0.kind == .tasks } }
+        #expect(try await mail.taskStrips(key: row.key) == strips)
+    }
+
     @Test func mailCommandsRestWhileTasksShow() async throws {
         let (model, mail) = try await opened()
         defer { model.stop(); mail.close() }

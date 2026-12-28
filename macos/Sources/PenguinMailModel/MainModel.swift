@@ -1152,6 +1152,7 @@ public final class MainModel {
         let row = rows.first { $0.key == key }
         let window = MessageModel(
             mail: mail, key: key, mailbox: mailbox ?? .unified(standard: .inbox), row: row)
+        window.taskMenu = menu
         window.theme = theme
         // The closure itself, not this model: a message window outlives
         // the main window, and its replies still need somewhere to go.

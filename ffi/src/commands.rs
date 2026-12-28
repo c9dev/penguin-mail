@@ -278,6 +278,7 @@ pub(crate) fn key_of(action: &str) -> Option<KeyEquivalentData> {
 fn menu_commands_in(map: &Keymap) -> Vec<MenuCommandData> {
     COMMANDS
         .iter()
+        .filter(|(_, action, _)| map.offers(action))
         .map(|&(id, action, menu)| MenuCommandData {
             id,
             menu,

@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- If you never use Tasks, turn it off with Show Tasks in Preferences, under Appearance. It leaves the sidebar, the messages and the calendar, and your saved tasks are there when you turn it on again.
 - Lists that mix folders, such as All Mail and search, now say which folder each message is in.
 - Penguin Mail Preview is a new Mac app for macOS 26 and later, made for the Mac with its own windows, menus and toolbar. Install it beside Penguin Mail: it uses the same accounts, mail and settings. To go back, update Penguin Mail to the same version or a newer one first.
 - Markdown tables go out as real HTML tables, and a data table in received mail, one with a header row or a visible border, keeps its rows when you reply to it. Tables that arrange a signature or a page keep their arrangement instead.

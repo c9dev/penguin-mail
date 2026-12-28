@@ -65,6 +65,9 @@ fn today() -> NaiveDate {
 
 impl Owned {
     async fn new_task(&self, key: ThreadKey) -> Option<NewTaskData> {
+        if !self.settings.settings().tasks_enabled {
+            return None;
+        }
         let found = self
             .core
             .read(move |c| {
@@ -98,7 +101,16 @@ impl Owned {
         })
     }
 
-    async fn add_task(&self, key: ThreadKey, title: String, day: Option<String>, list: i64) -> bool {
+    async fn add_task(
+        &self,
+        key: ThreadKey,
+        title: String,
+        day: Option<String>,
+        list: i64,
+    ) -> bool {
+        if !self.settings.settings().tasks_enabled {
+            return false;
+        }
         let Some(due) = day_of(day) else { return false };
         let now = mailrs_sync::now_millis();
         let made = self
@@ -126,6 +138,9 @@ impl Owned {
     /// Ticks a task from its strip or from the calendar, and offers Undo in
     /// the main window. True when it was open.
     pub(crate) async fn tick_task(&self, id: i64) -> bool {
+        if !self.settings.settings().tasks_enabled {
+            return false;
+        }
         let (today, now) = (today(), mailrs_sync::now_millis());
         let ticked = self
             .core
@@ -198,6 +213,9 @@ impl PenguinMail {
     pub async fn task_strips(&self, key: ThreadKey) -> Result<Vec<TaskStripData>, FfiError> {
         self.run(move |owned| -> LocalBoxFuture<'static, _> {
             Box::pin(async move {
+                if !owned.settings.settings().tasks_enabled {
+                    return Vec::new();
+                }
                 let found = owned
                     .core
                     .read(move |c| {
@@ -231,6 +249,9 @@ impl PenguinMail {
     pub async fn task_threads(&self) -> Result<Vec<TaskThreadData>, FfiError> {
         self.run(move |owned| -> LocalBoxFuture<'static, _> {
             Box::pin(async move {
+                if !owned.settings.settings().tasks_enabled {
+                    return Vec::new();
+                }
                 let found = owned.core.read(store::open_threads).await;
                 found
                     .unwrap_or_default()

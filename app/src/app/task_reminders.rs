@@ -63,7 +63,9 @@ impl App {
                 let id = parameter
                     .and_then(|p| p.get::<String>())
                     .and_then(|t| t.parse().ok());
-                if let (Some(app), Some(id)) = (weak.upgrade(), id) {
+                if let (Some(app), Some(id)) = (weak.upgrade(), id)
+                    && app.settings_with(|s| s.tasks_enabled)
+                {
                     run(&app, id);
                 }
             });
