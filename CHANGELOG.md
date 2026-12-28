@@ -23,6 +23,14 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 - In the composer, the labels From, To, Cc, Bcc and Subject line up with what stands beside them, and every row has the same height. Recipients follow one another instead of standing in columns.
 - In the menu of a recipient in the composer, the Down key reaches Move to Bcc. It stayed on the first item.
+- Pressing Enter with several list items selected no longer leaves a line without its bullet or number.
+- List items, headings and code you copy and paste inside a message go out as what they look like. A pasted bullet could reach the reader as a plain line.
+- Backspace works again after you delete the whole of a list item with Shift+Home or Ctrl+A.
+- A numbered list keeps counting right after the assistant rewrites part of it, and after you redo an unfolded quote.
+- A picture in a code block reaches the reader as a picture, not as its description.
+- A picture in text you copy inside a message is pasted with it.
+- Typing no longer does nothing when the cursor lands inside a bullet or a number.
+- A table you type keeps the cells that reach past its header row.
 - The Flagged row keeps its orange flag after you change your Favorites. It turned black.
 - In a menu with a single item, such as Remove from VIPs, the Up and Down keys stay in the menu. They moved to the list behind it, so Enter did nothing.
 - A message whose text is already on this computer shows at once, and its pictures from the web fill in as they arrive. The window stayed black or kept the message before until the last picture was in, which could take 15 seconds. This came with 1.1.2.

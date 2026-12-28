@@ -377,7 +377,7 @@ msgstr "Réessayer"
 #: app/src/ui/add_account.rs:4421 app/src/ui/assistant_mcp_prefs.rs:326
 #: app/src/ui/calendar/editor.rs:206 app/src/ui/calendar/manage.rs:228
 #: app/src/ui/calendar/manage.rs:360 app/src/ui/calendar/manage.rs:408
-#: app/src/ui/calendar/manage.rs:462 app/src/ui/composer/editor.rs:404
+#: app/src/ui/calendar/manage.rs:462 app/src/ui/composer/editor.rs:491
 #: app/src/ui/composer/mod.rs:2680 app/src/ui/composer/mod.rs:3173
 #: app/src/ui/composer/mod.rs:3672 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1024
@@ -926,7 +926,7 @@ msgid "Test"
 msgstr "Tester"
 
 #: app/src/ui/assistant_mcp_prefs.rs:320 app/src/ui/calendar/editor.rs:202
-#: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:404
+#: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:491
 #: app/src/ui/composer/mod.rs:3672 app/src/ui/contacts/editor.rs:468
 #: app/src/ui/contacts/editor.rs:545 app/src/ui/dav_edit.rs:77
 #: app/src/ui/message_actions.rs:360 app/src/ui/rules.rs:694
@@ -2189,15 +2189,15 @@ msgstr "Le brouillon a changé. Fermez cette boîte de dialogue et réessayez."
 msgid "Could not paste the image"
 msgstr "Impossible de coller l’image"
 
-#: app/src/ui/composer/editor.rs:361
+#: app/src/ui/composer/editor.rs:448
 msgid "Describe Picture…"
 msgstr "Décrire l’image…"
 
-#: app/src/ui/composer/editor.rs:392
+#: app/src/ui/composer/editor.rs:479
 msgid "Describe Picture"
 msgstr "Décrire l’image"
 
-#: app/src/ui/composer/editor.rs:394
+#: app/src/ui/composer/editor.rs:481
 msgid ""
 "Screen readers read these words in place of the picture, and they show where "
 "the picture does not load."
@@ -2205,15 +2205,15 @@ msgstr ""
 "Les lecteurs d’écran lisent ces mots à la place de l’image, et ils "
 "s’affichent là où l’image ne se charge pas."
 
-#: app/src/ui/composer/editor.rs:398 app/src/ui/composer/editor.rs:402
+#: app/src/ui/composer/editor.rs:485 app/src/ui/composer/editor.rs:489
 msgid "Description"
 msgstr "Description"
 
-#: app/src/ui/composer/editor.rs:917
+#: app/src/ui/composer/editor.rs:1037
 msgid "The signature has changed. Select the text you want AI to edit."
 msgstr "La signature a changé. Sélectionnez le texte que l’IA doit modifier."
 
-#: app/src/ui/composer/editor.rs:961
+#: app/src/ui/composer/editor.rs:1081
 msgid "Select text without inline images to edit with AI."
 msgstr ""
 "Sélectionnez du texte sans images intégrées pour le modifier avec l’IA."
@@ -10358,7 +10358,7 @@ msgstr "Message transféré retiré"
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "Les réponses à ce message vont à {address} et non à {sender}."
 
-#: client/src/compose.rs:846 client/src/compose.rs:5969
+#: client/src/compose.rs:846 client/src/compose.rs:5970
 msgid "Add at least one recipient."
 msgstr "Ajoutez au moins un destinataire."
 
@@ -10402,11 +10402,11 @@ msgstr "Le {date}, {sender} a écrit :"
 msgid "{sender} wrote:"
 msgstr "{sender} a écrit :"
 
-#: client/src/compose.rs:2591
+#: client/src/compose.rs:2592
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail n’a pas pu assembler le message."
 
-#: client/src/compose.rs:2615
+#: client/src/compose.rs:2616
 msgid "The list did not give one address to write to."
 msgstr "La liste n’a pas fourni d’adresse à laquelle écrire."
 
