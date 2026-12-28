@@ -710,6 +710,9 @@ impl OpenThread {
         for id in &sent {
             self.bodies.remove(*id);
             self.marks.remove(*id);
+            self.asked.remove(*id);
+            self.opened_files.remove(*id);
+            self.translations.remove(*id);
         }
         !sent.is_empty()
     }
@@ -974,6 +977,7 @@ mod tests {
                 ..MessageBody::default()
             };
             open.bodies.insert("m1".into(), Ok(early.into()));
+            open.asked.insert("m1".into());
             assert!(!open.replace_messages(vec![draft.clone()]));
             assert!(open.bodies.contains_key("m1"), "still a draft");
             let sent = message("m1", false);
@@ -983,6 +987,7 @@ mod tests {
                 assert!(open.replace_messages(vec![sent]), "drawn again");
             }
             assert_eq!(open.missing_bodies(), ["m1"]);
+            assert!(open.asked.is_empty(), "an encrypted one is opened again");
         }
     }
 
