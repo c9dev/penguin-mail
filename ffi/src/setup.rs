@@ -352,9 +352,9 @@ pub enum SignedIn {
 /// A certificate the system refused, as the review sheet reads it.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct CertificateReview {
-    /// The certificate's SHA-256 fingerprint in hex, which an answer to
-    /// this review names, so a different certificate is never accepted in
-    /// its place.
+    /// The server and its certificate's SHA-256 fingerprint, which an
+    /// answer to this review names, so a different certificate or server
+    /// is never accepted in its place.
     pub pin: String,
     pub heading: String,
     pub body: String,
@@ -498,7 +498,7 @@ impl OpenSetup {
 
 pub(crate) fn review_of(review: certificate::Review, issue: &CertIssue) -> CertificateReview {
     CertificateReview {
-        pin: mailrs_tls::to_hex(&issue.fingerprint()),
+        pin: mailrs_sync::certificate::name(issue),
         heading: review.heading,
         body: review.body,
         rows: review
@@ -1521,7 +1521,11 @@ impl OpenSetup {
     /// Server Settings with POP3 picked, for the POP3 server discovery
     /// found beside the IMAP one on the password page.
     fn pop3_form(&self) -> Option<ServerForm> {
-        let proposal = self.proposal.borrow().as_ref().and_then(add_account::as_pop3)?;
+        let proposal = self
+            .proposal
+            .borrow()
+            .as_ref()
+            .and_then(add_account::as_pop3)?;
         Some(Self::proposal_form(&proposal, ""))
     }
 
@@ -1820,6 +1824,8 @@ impl SetupHandle {
                     let again = setup.again.borrow().clone();
                     let ended = add_account::run::calendar(
                         &*owned.core,
+                        // A calendar has no password page, so it records no servers.
+                        &Asks(Rc::clone(&setup), 0),
                         again.as_ref(),
                         (server.trim(), user.trim(), &password),
                         || setup.asking.wants(ticket),

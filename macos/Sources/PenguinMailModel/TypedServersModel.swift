@@ -24,6 +24,8 @@ public final class TypedServersModel: Identifiable {
     /// Rust's line when a server was not taken.
     public private(set) var problem: String?
     public private(set) var saving = false
+    /// The question over the sheet while a server's certificate waits.
+    public private(set) var certificate: CertificateQuestion?
     /// Whether the sheet was closed, by Save or by the person.
     public private(set) var closed = false
 
@@ -76,6 +78,12 @@ public final class TypedServersModel: Identifiable {
             await kept()
             close()
             dismiss()
+        case .certificate(let review):
+            certificate = CertificateQuestion(review: review) { [weak self] accept in
+                self?.certificate = nil
+                guard accept else { return }
+                Task { [weak self] in await self?.accept(review) }
+            }
         case .said(let words):
             problem = words
         case nil:
@@ -83,10 +91,20 @@ public final class TypedServersModel: Identifiable {
         }
     }
 
+    /// Keeps the certificate the person accepted, then saves again.
+    private func accept(_ review: CertificateReview) async {
+        do { try await mail.acceptCertificate(account: account, pin: review.pin) } catch {
+            problem = tr("Could not keep the certificate")
+            return
+        }
+        await save()
+    }
+
     /// Closes the sheet: the passwords go, and an answer still on its way
     /// is dropped.
     public func close() {
         closed = true
+        certificate = nil
         calendarPassword = ""
         contactsPassword = ""
     }

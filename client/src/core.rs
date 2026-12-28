@@ -1093,8 +1093,15 @@ impl Core {
     ) -> Result<()> {
         self.keep_certificates(account_id, vec![issue.pin()])
             .await?;
-        mailrs_sync::certificate::clear(account_id);
+        mailrs_sync::certificate::accepted(account_id, issue);
         self.poke(account_id);
+        // The calendar's next read is due now, not in a minute or more.
+        self.calendar_copy.permission_changed(account_id);
+        // An account whose mail kept working changes no state, so the
+        // windows hear here that the notice is over.
+        if let Some(sync) = self.account(account_id) {
+            self.call(async move { sync.restate().await }).await?;
+        }
         Ok(())
     }
 
@@ -1920,6 +1927,7 @@ impl Core {
                 (login.0.as_str(), login.1.as_str()),
             )
             .await?;
+            settle_certificate(account.id, kind);
             restart_services(&connector, engine, &account).await
         })
         .await
@@ -1934,6 +1942,7 @@ impl Core {
         self.call(async move {
             db.write(move |c| mailrs_store::services::remove(c, account.id, kind))
                 .await?;
+            settle_certificate(account.id, kind);
             // The demo's sync runs on fakes, so there is nothing to start
             // again, and its accounts keep no password to start with.
             if demo {
@@ -2553,6 +2562,18 @@ pub async fn dav_login(
         None => None,
     };
     Ok(password.map(|password| (host, user, password)))
+}
+
+/// The account's `kind` server was replaced or dropped, so no notice
+/// asks about the old one's certificate. The restart that follows tells
+/// the windows.
+fn settle_certificate(account_id: AccountId, kind: ServiceKind) {
+    use mailrs_sync::certificate::{Part, settle};
+    let part = match kind {
+        ServiceKind::CardDav => Part::Contacts,
+        _ => Part::Calendar,
+    };
+    settle(account_id, part);
 }
 
 /// Builds the account's services again from the store and restarts its

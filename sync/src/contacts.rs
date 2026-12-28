@@ -23,6 +23,7 @@ use mailrs_store::address_book::{self, Contact};
 use mailrs_store::contact_offers::{self, Answer};
 use mailrs_store::contacts::is_automated;
 
+use crate::certificate::{self, Part};
 use crate::settings::Permitted;
 use crate::{Accounts, AnyContacts, BackendError, ContactsService, SyncError, now_millis};
 
@@ -135,7 +136,15 @@ impl<A: Accounts> ContactBook<A> {
             if stored.is_some_and(|(_, at)| now.saturating_sub(at) < REFRESH_AFTER) {
                 continue;
             }
-            match self.refresh(*account_id).await {
+            let read = self.refresh(*account_id).await;
+            certificate::heard(
+                &*self.accounts,
+                *account_id,
+                Part::Contacts,
+                read.as_ref().err(),
+            )
+            .await;
+            match read {
                 Ok(Permitted::Done(one)) => {
                     total.contacts += one.contacts;
                     total.photos += one.photos;
@@ -166,6 +175,7 @@ impl<A: Accounts> ContactBook<A> {
         if self.keeps_book_here(account_id).await? {
             return Ok(());
         }
+        certificate::heard(&*self.accounts, account_id, Part::Contacts, None).await;
         let files = self
             .db
             .read(move |c| {

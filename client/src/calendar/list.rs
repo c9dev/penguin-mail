@@ -93,6 +93,12 @@ impl SidebarAccount {
     pub fn needs_sign_in(&self) -> bool {
         self.calendar_only() && self.state == AccountState::NeedsReauth
     }
+
+    /// A calendar account one of whose servers shows a certificate nobody
+    /// accepted, asked here for the same reason.
+    pub fn needs_certificate(&self) -> bool {
+        self.calendar_only() && self.state == AccountState::NeedsCertificate
+    }
 }
 
 /// The sidebar's rows from each account's provider offers, its own
@@ -132,7 +138,13 @@ pub fn sidebar_accounts(
                 subscribes: offers.subscriptions,
                 provider: account.provider,
                 mail_off: account.mail_off,
-                state: account.state,
+                // The state follows the calendar; the contacts beside it
+                // can wait on a certificate of their own.
+                state: match account.state {
+                    AccountState::NeedsReauth => AccountState::NeedsReauth,
+                    _ if crate::certificate::waits(account) => AccountState::NeedsCertificate,
+                    state => state,
+                },
                 problems: HashMap::new(),
             }
         })
@@ -627,6 +639,7 @@ pub enum FixKind {
     Connect,
     GrantAccess,
     SignInAgain,
+    ReviewCertificate,
 }
 
 /// A button under an account's calendars.
@@ -788,6 +801,7 @@ fn fix_of(kind: FixKind, title: String, account: &str) -> Fix {
             &gettext("Sign in again to {account}"),
             &[("account", account)],
         ),
+        FixKind::ReviewCertificate => crate::certificate::banner_title(account),
     };
     Fix {
         kind,
@@ -850,6 +864,13 @@ pub fn sidebar(
                 fix = Some(fix_of(
                     FixKind::SignInAgain,
                     gettext("Sign In Again"),
+                    &account.address,
+                ));
+            } else if account.needs_certificate() {
+                line = Some(crate::certificate::waiting_line());
+                fix = Some(fix_of(
+                    FixKind::ReviewCertificate,
+                    gettext("Review Certificate"),
                     &account.address,
                 ));
             }
@@ -1075,6 +1096,38 @@ mod tests {
         assert_eq!(hidden[2].reach, CalendarReach::Calendars(Vec::new()));
         assert_eq!(hidden[2].hidden, vec![calendar("personal")]);
         assert!(shows_heading(&hidden[2]), "Sign In Again stays reachable");
+    }
+
+    #[test]
+    fn a_calendar_account_whose_contacts_wait_for_a_review_is_drawn_again() {
+        use mailrs_sync::certificate::{Part, note, settle};
+        // Which certificates wait is kept for the whole process.
+        const ID: i64 = 78_001;
+        let read = || {
+            let account = Account {
+                provider: Provider::CalDav,
+                ..account(ID, "dana@cloud.example.org")
+            };
+            let held = vec![calendar("family")];
+            sidebar_accounts(
+                &[(account, Offers::EVERYTHING, Withheld::NONE, held)],
+                |_| None,
+            )
+        };
+        let before = read();
+        let issue = mailrs_tls::CertIssue {
+            host: "book.example.org".into(),
+            port: 443,
+            der: vec![1],
+            reason: mailrs_tls::Reason::UnknownIssuer,
+            pinned: None,
+        };
+        note(ID, Part::Contacts, std::sync::Arc::new(issue));
+        let waiting = read();
+        assert!(waiting[0].needs_certificate());
+        assert_ne!(waiting, before, "the sidebar redraws a list that changed");
+        settle(ID, Part::Contacts);
+        assert_eq!(read(), before);
     }
 
     #[test]
@@ -1811,8 +1864,8 @@ mod tests {
             }]
         );
         assert!(!waiting.link_suggested, "Connect is the button to press");
-        let none = empty_page(&[(imap(2, "robin@example.org"), no_calendar, Withheld::NONE)])
-            .unwrap();
+        let none =
+            empty_page(&[(imap(2, "robin@example.org"), no_calendar, Withheld::NONE)]).unwrap();
         assert_eq!(none.title, "No Calendars Yet");
         assert!(none.connect.is_empty() && none.link_suggested);
         assert_eq!(none.link, "Subscribe to Calendar Link…");
@@ -1925,6 +1978,24 @@ mod tests {
         let (line, fix) = fix_for(CalendarReach::PrimaryOnly(vec![]), AccountState::Ok);
         assert!(line.is_none());
         assert_eq!(fix.unwrap().1, "Grant Access to show shared calendars");
+        // The mail window asks about a mail account's certificate.
+        let shown = || CalendarReach::Calendars(vec![calendar("family")]);
+        assert_eq!(fix_for(shown(), AccountState::NeedsCertificate).1, None);
+        let calendar_only = SidebarAccount {
+            provider: Provider::CalDav,
+            reach: shown(),
+            state: AccountState::NeedsCertificate,
+            ..base.clone()
+        };
+        let bar = sidebar(&[calendar_only], mini(), &none, &none, false);
+        assert_eq!(
+            bar.accounts[0].line,
+            Some(crate::certificate::waiting_line())
+        );
+        assert_eq!(
+            bar.accounts[0].fix.as_ref().unwrap().kind,
+            FixKind::ReviewCertificate
+        );
     }
 
     #[test]

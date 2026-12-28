@@ -7,7 +7,7 @@
 //! spelled `%40` and one spelled `@` are one resource.
 
 use std::collections::BTreeMap;
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use mailrs_domain::EpochMillis;
 
@@ -37,6 +37,8 @@ pub struct FakeState {
     pub refuse_options: bool,
     pub offline: bool,
     pub refuse_login: bool,
+    /// The certificate every request is refused for.
+    pub certificate: Option<Arc<mailrs_tls::CertIssue>>,
     pub puts: usize,
     pub gets: usize,
     /// Every `sync-collection` answer says more follows, as a server stuck
@@ -233,6 +235,10 @@ impl FakeDav {
         self.with(|s| s.refuse_login = refuse);
     }
 
+    pub fn refuse_certificate(&self, issue: Option<Arc<mailrs_tls::CertIssue>>) {
+        self.with(|s| s.certificate = issue);
+    }
+
     pub fn puts(&self) -> usize {
         self.with(|s| s.puts)
     }
@@ -245,6 +251,9 @@ impl FakeDav {
         let state = self.lock();
         if state.offline {
             return Err(DavError::Network("the fake server is offline".into()));
+        }
+        if let Some(issue) = &state.certificate {
+            return Err(DavError::Certificate(Arc::clone(issue)));
         }
         if state.refuse_login {
             return Err(DavError::Unauthorized);

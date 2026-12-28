@@ -1417,6 +1417,24 @@ pub fn signed_in_again(asked: Option<&Account>, now: &Account) -> bool {
     asked.is_some_and(|asked| asked.id == now.id)
 }
 
+/// The certificate a CalDAV or CardDAV server was refused for, when the
+/// person may accept it.
+pub fn refused_dav_certificate(
+    err: &anyhow::Error,
+) -> Option<std::sync::Arc<mailrs_tls::CertIssue>> {
+    use mailrs_sync::sign_in::CalDavSignInError;
+    use mailrs_sync::{BackendError, SyncError};
+
+    let failed = match err.downcast_ref::<CalDavSignInError>() {
+        Some(CalDavSignInError::Server(failed)) => failed,
+        _ => err.downcast_ref::<SyncError>()?,
+    };
+    match failed {
+        SyncError::Backend(BackendError::Certificate(issue)) => Some(issue.clone()),
+        _ => None,
+    }
+}
+
 /// What the calendar page says when its sign-in fails, signing `again`
 /// in again or adding an account. What the sign-in already put in words,
 /// an address that is not HTTPS or a name another account holds, stands
@@ -1461,6 +1479,10 @@ pub fn calendar_problem(err: &anyhow::Error, again: Option<&Account>) -> String 
             ),
             BackendError::Offline(_) | BackendError::ServerFault(_) => gettext(
                 "Penguin Mail could not reach that server. Check the address and your connection.",
+            ),
+            BackendError::Certificate(issue) => fill(
+                &gettext("The certificate of {host} is not trusted."),
+                &[("host", &issue.host)],
             ),
             // A web page at the address, or no CalDAV there, is refused in
             // the protocol's own words, which are not for the page.

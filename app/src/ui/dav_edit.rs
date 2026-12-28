@@ -7,6 +7,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::glib;
+use mailrs_client::add_account::refused_dav_certificate;
 use mailrs_client::preferences::typed_servers::{self, Group, Typed};
 use mailrs_domain::Account;
 use mailrs_domain::translate::gettext;
@@ -119,7 +120,20 @@ pub fn present(
         );
         glib::spawn_future_local(async move {
             for server in wanted {
-                if let Err(err) = typed_servers::keep(&app.core, &account, server).await {
+                let mut kept = typed_servers::keep(&app.core, &account, server.clone()).await;
+                // Each certificate the person accepts lets the server be
+                // tried again; it can show another on the way.
+                while let Err(err) = &kept
+                    && let Some(issue) = refused_dav_certificate(err)
+                    && let Some(dialog) = weak.upgrade()
+                    && super::certificate::ask(&dialog, &issue).await
+                {
+                    kept = match app.core.accept_certificate(account.id, &issue).await {
+                        Ok(()) => typed_servers::keep(&app.core, &account, server.clone()).await,
+                        refused => refused,
+                    };
+                }
+                if let Err(err) = kept {
                     problem.set_label(&typed_servers::problem(&err));
                     problem.set_visible(true);
                     button.set_sensitive(true);

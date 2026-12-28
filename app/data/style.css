@@ -1687,6 +1687,9 @@ popover.event-popover button.popover-more {
 .calendar-list-end { margin-top: 20px; }
 .add-calendar { margin-left: -6px; }
 .add-calendar > button { padding: 2px 6px; min-height: 0; }
+/* What an account's calendars need, under them: its words start where the
+   line above it starts. */
+.calendar-fix { margin-left: -6px; padding: 2px 6px; min-height: 0; }
 
 /* Add Account and the first-run window (the "Penguin Post" mockups,
    d1c). The band is taupe in both themes: the ink frame and the paper

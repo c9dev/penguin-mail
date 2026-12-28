@@ -68,6 +68,27 @@ struct TypedServersTests {
         #expect(!model.closed && !model.saving, "the sheet stays for another try")
     }
 
+    @Test func aCertificateIsAskedAboutAndTheServersSavedAgain() async throws {
+        let mail = try demo()
+        defer { mail.close() }
+        let model = try await opened(mail, try await fastmail(mail))
+        let review = CertificateReview(
+            pin: "ab12", heading: "Review This Certificate", body: "book.example", rows: [])
+        var sent = 0
+        model.sender = { _, _, _ in
+            sent += 1
+            return sent < 3 ? .certificate(review: review) : .done
+        }
+        await model.save()
+        try #require(model.certificate).cancel()
+        #expect(model.certificate == nil && !model.closed, "the sheet stays for another try")
+        #expect(sent == 1)
+        await model.save()
+        try #require(model.certificate).accept()
+        for _ in 0..<200 where !model.closed { try await Task.sleep(for: .milliseconds(20)) }
+        #expect(sent == 3 && model.closed, "accepting it saves the servers again")
+    }
+
     @Test func theAccountsPaneRedrawsAfterSave() async throws {
         let mail = try demo()
         let settings = try #require(await SettingsModel.open(mail: mail))

@@ -14,6 +14,7 @@ use tokio::task::JoinHandle;
 use tokio::time::Instant;
 
 use crate::account::{DEFAULT_BODY_CACHE_BYTES, DEFAULT_WINDOW_DAYS};
+use crate::certificate::Part;
 use crate::raw_cache::{RAW_CACHE_BYTES, RawCache};
 use crate::{
     AccountServices, AccountSync, AnyMail, BackendError, MailBackend, SyncError, background,
@@ -436,6 +437,7 @@ async fn run_account(
                         watching = true;
                         let _ = watched.try_recv();
                     }
+                    crate::certificate::settle(sync.account_id(), Part::Mail);
                     if reported != Some(AccountState::Ok) {
                         reported = Some(AccountState::Ok);
                         report(&sync, AccountState::Ok).await;
@@ -485,7 +487,13 @@ async fn run_account(
                     Failure::Retry { state, retry_after } => {
                         tracing::warn!(account = sync.account_id(), error = %err, "sync failed; backing off");
                         if let SyncError::Backend(BackendError::Certificate(issue)) = &err {
-                            crate::certificate::note(sync.account_id(), Arc::clone(issue));
+                            crate::certificate::note(
+                                sync.account_id(),
+                                Part::Mail,
+                                Arc::clone(issue),
+                            );
+                        } else {
+                            crate::certificate::settle(sync.account_id(), Part::Mail);
                         }
                         if reported != Some(state) {
                             reported = Some(state);
@@ -729,7 +737,7 @@ mod tests {
             panic!("a certificate waits");
         };
         assert_eq!(state, AccountState::NeedsCertificate);
-        crate::certificate::note(77_001, issue.clone());
+        crate::certificate::note(77_001, Part::Mail, issue.clone());
         assert_eq!(crate::certificate::pending(77_001), Some(issue));
         crate::certificate::clear(77_001);
         assert_eq!(crate::certificate::pending(77_001), None);

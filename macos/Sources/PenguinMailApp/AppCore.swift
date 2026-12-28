@@ -172,6 +172,7 @@ final class AppCore {
         side.fix = { [unowned self] account, kind in
             switch kind {
             case .connect, .grantAccess: addAccount(.consent(account: account))
+            case .reviewCertificate: Task { await main.reviewCertificate(account: account) }
             case .signInAgain: Task { await signInAgain(account: account) }
             }
         }

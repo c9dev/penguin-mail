@@ -297,7 +297,9 @@ fn mark(applied: bool) -> Mark {
     }
 }
 
-use mailrs_client::press::words::{deleted_forever as deleted_forever_message, vip_changed as vip_message};
+use mailrs_client::press::words::{
+    deleted_forever as deleted_forever_message, vip_changed as vip_message,
+};
 
 /// What a mailbox that would not load says.
 fn load_failed(err: &impl std::fmt::Display) -> String {
@@ -1595,11 +1597,11 @@ impl MainWindow {
         let mut accounts: Vec<Account> = data.iter().map(|(a, _)| a.clone()).collect();
         self.refresh_goa_banner();
         self.rebuild_grant_banners(&accounts, &app.consent());
-        self.rebuild_certificate_banners(&accounts);
         self.rebuild_storage_banners();
         // The mail accounts in the sidebar's order, then the calendar
         // accounts, which the mail sidebar has no place for.
         accounts.extend(calendar_accounts.into_iter().map(|(account, _)| account));
+        self.rebuild_certificate_banners(&accounts);
         self.accounts_for_calendar(&accounts);
     }
 
@@ -1681,7 +1683,7 @@ impl MainWindow {
     fn rebuild_certificate_banners(self: &Rc<Self>, accounts: &[Account]) {
         let waiting = accounts
             .iter()
-            .filter(|a| a.state == AccountState::NeedsCertificate)
+            .filter(|a| mailrs_client::certificate::waits(a))
             .map(|a| notices::Item::certificate(a.id, &a.email))
             .collect();
         self.notices
@@ -1705,11 +1707,18 @@ impl MainWindow {
                 return;
             }
             match this.core.accept_certificate(account_id, &issue).await {
-                Ok(()) => tracing::info!(
-                    account = account_id,
-                    sha256 = %mailrs_tls::to_hex(&issue.fingerprint()),
-                    "accepted a server certificate"
-                ),
+                Ok(()) => {
+                    tracing::info!(
+                        account = account_id,
+                        sha256 = %mailrs_tls::to_hex(&issue.fingerprint()),
+                        "accepted a server certificate"
+                    );
+                    // The calendar reads again within seconds; the address
+                    // books wait up to an hour unless asked.
+                    if let Some(app) = this.app.upgrade() {
+                        app.refresh_contacts(false);
+                    }
+                }
                 Err(err) => {
                     tracing::warn!(account = account_id, error = %err, "could not keep the certificate");
                     this.toasts
@@ -1962,7 +1971,9 @@ impl MainWindow {
                 let summaries: Vec<mailrs_domain::ThreadSummary> =
                     rows.iter().map(|row| (**row).clone()).collect();
                 self.conversation
-                    .show_many(&mailrs_client::listing::selected::many(&summaries, threading));
+                    .show_many(&mailrs_client::listing::selected::many(
+                        &summaries, threading,
+                    ));
             }
             Picked::None => self.conversation.leave(),
         }
@@ -3616,12 +3627,8 @@ impl MainWindow {
                 };
                 this.scheduled_changed();
                 if let Some(lines) = mailrs_client::offered::left_behind_lines(&left) {
-                    let question = confirm(
-                        &title,
-                        &lines,
-                        &gettext("Remove Anyway"),
-                        Tone::Destructive,
-                    );
+                    let question =
+                        confirm(&title, &lines, &gettext("Remove Anyway"), Tone::Destructive);
                     if !question.ask(&this.window).await {
                         return;
                     }
@@ -3811,6 +3818,10 @@ impl MainWindow {
         with_account(
             "account-signature",
             Box::new(|win, account| win.show_preferences_for(Some(account.email))),
+        );
+        with_account(
+            "account-certificate",
+            Box::new(|win, account| win.review_certificate(account.id)),
         );
         with_account(
             "account-contacts-server",
