@@ -44,6 +44,27 @@ fn dragged_from(drop: &gdk::Drop) -> Option<Rc<Editor>> {
     })
 }
 
+/// The place in the text nearest to a point, in buffer coordinates. GTK
+/// names one only for a point on the text itself.
+fn place_at(view: &gtk::TextView, x: i32, y: i32) -> gtk::TextIter {
+    if let Some(at) = view.iter_at_location(x, y) {
+        return at;
+    }
+    let (mut at, _) = view.line_at_y(y);
+    let above = |at: &gtk::TextIter| {
+        let shown = view.iter_location(at);
+        shown.y() + shown.height() <= y
+    };
+    let mut next = at;
+    while above(&at) && view.forward_display_line(&mut next) && next.line() == at.line() {
+        at = next;
+    }
+    if x > view.iter_location(&at).x() {
+        view.forward_display_line_end(&mut at);
+    }
+    at
+}
+
 /// The body read out once, in the two forms a draft keeps.
 pub struct Written {
     pub markdown: String,
@@ -825,8 +846,12 @@ impl Editor {
                 x as i32,
                 y as i32,
             );
-            let at = editor.view.iter_at_location(x, y);
-            let at = at.unwrap_or_else(|| editor.buffer.end_iter());
+            let at = place_at(&editor.view, x, y);
+            // The view shows where the drop would go by this mark, and hides
+            // it only after a drop of its own.
+            if let Some(mark) = editor.buffer.mark("gtk_drag_target") {
+                mark.set_visible(false);
+            }
             editor.drop_in(&from, &at, editor.moves(&drop))
         });
         self.view.add_controller(target);
