@@ -364,7 +364,7 @@ msgstr "Thử lại"
 #: app/src/ui/add_account.rs:4421 app/src/ui/assistant_mcp_prefs.rs:326
 #: app/src/ui/calendar/editor.rs:206 app/src/ui/calendar/manage.rs:228
 #: app/src/ui/calendar/manage.rs:360 app/src/ui/calendar/manage.rs:408
-#: app/src/ui/calendar/manage.rs:462 app/src/ui/composer/editor.rs:479
+#: app/src/ui/calendar/manage.rs:462 app/src/ui/composer/editor.rs:491
 #: app/src/ui/composer/mod.rs:2680 app/src/ui/composer/mod.rs:3173
 #: app/src/ui/composer/mod.rs:3672 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1024
@@ -908,7 +908,7 @@ msgid "Test"
 msgstr "Thử"
 
 #: app/src/ui/assistant_mcp_prefs.rs:320 app/src/ui/calendar/editor.rs:202
-#: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:479
+#: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:491
 #: app/src/ui/composer/mod.rs:3672 app/src/ui/contacts/editor.rs:468
 #: app/src/ui/contacts/editor.rs:545 app/src/ui/dav_edit.rs:77
 #: app/src/ui/message_actions.rs:360 app/src/ui/rules.rs:694
@@ -2155,15 +2155,15 @@ msgstr "Bản nháp đã thay đổi. Đóng hộp thoại này và thử lại.
 msgid "Could not paste the image"
 msgstr "Không thể dán hình ảnh"
 
-#: app/src/ui/composer/editor.rs:436
+#: app/src/ui/composer/editor.rs:448
 msgid "Describe Picture…"
 msgstr "Mô tả hình ảnh…"
 
-#: app/src/ui/composer/editor.rs:467
+#: app/src/ui/composer/editor.rs:479
 msgid "Describe Picture"
 msgstr "Mô tả hình ảnh"
 
-#: app/src/ui/composer/editor.rs:469
+#: app/src/ui/composer/editor.rs:481
 msgid ""
 "Screen readers read these words in place of the picture, and they show where "
 "the picture does not load."
@@ -2171,15 +2171,15 @@ msgstr ""
 "Trình đọc màn hình đọc nội dung này thay cho hình ảnh; nội dung cũng được "
 "hiển thị khi hình ảnh không tải được."
 
-#: app/src/ui/composer/editor.rs:473 app/src/ui/composer/editor.rs:477
+#: app/src/ui/composer/editor.rs:485 app/src/ui/composer/editor.rs:489
 msgid "Description"
 msgstr "Mô tả"
 
-#: app/src/ui/composer/editor.rs:1025
+#: app/src/ui/composer/editor.rs:1037
 msgid "The signature has changed. Select the text you want AI to edit."
 msgstr "Chữ ký đã thay đổi. Chọn văn bản bạn muốn AI chỉnh sửa."
 
-#: app/src/ui/composer/editor.rs:1069
+#: app/src/ui/composer/editor.rs:1081
 msgid "Select text without inline images to edit with AI."
 msgstr "Chọn văn bản không có ảnh nội tuyến để chỉnh sửa bằng AI."
 
