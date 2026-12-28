@@ -2965,7 +2965,7 @@ msgid "Mark as Read"
 msgstr "Okundu İşaretle"
 
 #: app/src/ui/conversation.rs:379 app/src/ui/thread_row.rs:252
-#: app/src/ui/thread_row.rs:939 app/src/ui/toolbar/customize.rs:24
+#: app/src/ui/thread_row.rs:940 app/src/ui/toolbar/customize.rs:24
 msgid "Flag"
 msgstr "Bayrak Ekle"
 
@@ -5930,19 +5930,19 @@ msgstr "Davet"
 msgid "Has a task"
 msgstr "Görevi var"
 
-#: app/src/ui/thread_row.rs:694 app/src/ui/thread_row.rs:904
+#: app/src/ui/thread_row.rs:695 app/src/ui/thread_row.rs:905
 msgid "(no subject)"
 msgstr "(konu yok)"
 
-#: app/src/ui/thread_row.rs:877
+#: app/src/ui/thread_row.rs:878
 msgid "Unknown sender"
 msgstr "Bilinmeyen gönderen"
 
-#: app/src/ui/thread_row.rs:938
+#: app/src/ui/thread_row.rs:939
 msgid "Unflag"
 msgstr "Bayrağı Kaldır"
 
-#: app/src/ui/thread_row.rs:1013
+#: app/src/ui/thread_row.rs:1014
 msgid "On the server, {lines}"
 msgstr "Sunucuda, {lines}"
 

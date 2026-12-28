@@ -2903,7 +2903,7 @@ msgid "Mark as Read"
 msgstr "標示為已讀"
 
 #: app/src/ui/conversation.rs:379 app/src/ui/thread_row.rs:252
-#: app/src/ui/thread_row.rs:939 app/src/ui/toolbar/customize.rs:24
+#: app/src/ui/thread_row.rs:940 app/src/ui/toolbar/customize.rs:24
 msgid "Flag"
 msgstr "旗標"
 
@@ -5778,19 +5778,19 @@ msgstr "邀請"
 msgid "Has a task"
 msgstr "有待辦事項"
 
-#: app/src/ui/thread_row.rs:694 app/src/ui/thread_row.rs:904
+#: app/src/ui/thread_row.rs:695 app/src/ui/thread_row.rs:905
 msgid "(no subject)"
 msgstr "（無主旨）"
 
-#: app/src/ui/thread_row.rs:877
+#: app/src/ui/thread_row.rs:878
 msgid "Unknown sender"
 msgstr "未知寄件者"
 
-#: app/src/ui/thread_row.rs:938
+#: app/src/ui/thread_row.rs:939
 msgid "Unflag"
 msgstr "移除旗標"
 
-#: app/src/ui/thread_row.rs:1013
+#: app/src/ui/thread_row.rs:1014
 msgid "On the server, {lines}"
 msgstr "在伺服器上，{lines}"
 

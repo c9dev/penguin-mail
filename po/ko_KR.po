@@ -2933,7 +2933,7 @@ msgid "Mark as Read"
 msgstr "읽음으로 표시"
 
 #: app/src/ui/conversation.rs:379 app/src/ui/thread_row.rs:252
-#: app/src/ui/thread_row.rs:939 app/src/ui/toolbar/customize.rs:24
+#: app/src/ui/thread_row.rs:940 app/src/ui/toolbar/customize.rs:24
 msgid "Flag"
 msgstr "깃발 표시"
 
@@ -5859,19 +5859,19 @@ msgstr "초대"
 msgid "Has a task"
 msgstr "할 일 있음"
 
-#: app/src/ui/thread_row.rs:694 app/src/ui/thread_row.rs:904
+#: app/src/ui/thread_row.rs:695 app/src/ui/thread_row.rs:905
 msgid "(no subject)"
 msgstr "(제목 없음)"
 
-#: app/src/ui/thread_row.rs:877
+#: app/src/ui/thread_row.rs:878
 msgid "Unknown sender"
 msgstr "알 수 없는 발신자"
 
-#: app/src/ui/thread_row.rs:938
+#: app/src/ui/thread_row.rs:939
 msgid "Unflag"
 msgstr "깃발 해제"
 
-#: app/src/ui/thread_row.rs:1013
+#: app/src/ui/thread_row.rs:1014
 msgid "On the server, {lines}"
 msgstr "서버에 있음, {lines}"
 

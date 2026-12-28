@@ -2949,7 +2949,7 @@ msgid "Mark as Read"
 msgstr "既読にする"
 
 #: app/src/ui/conversation.rs:379 app/src/ui/thread_row.rs:252
-#: app/src/ui/thread_row.rs:939 app/src/ui/toolbar/customize.rs:24
+#: app/src/ui/thread_row.rs:940 app/src/ui/toolbar/customize.rs:24
 msgid "Flag"
 msgstr "フラグ"
 
@@ -5896,19 +5896,19 @@ msgstr "招待"
 msgid "Has a task"
 msgstr "タスクあり"
 
-#: app/src/ui/thread_row.rs:694 app/src/ui/thread_row.rs:904
+#: app/src/ui/thread_row.rs:695 app/src/ui/thread_row.rs:905
 msgid "(no subject)"
 msgstr "（件名なし）"
 
-#: app/src/ui/thread_row.rs:877
+#: app/src/ui/thread_row.rs:878
 msgid "Unknown sender"
 msgstr "不明な送信者"
 
-#: app/src/ui/thread_row.rs:938
+#: app/src/ui/thread_row.rs:939
 msgid "Unflag"
 msgstr "フラグを外す"
 
-#: app/src/ui/thread_row.rs:1013
+#: app/src/ui/thread_row.rs:1014
 msgid "On the server, {lines}"
 msgstr "サーバー上、{lines}"
 

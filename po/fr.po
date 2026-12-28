@@ -2987,7 +2987,7 @@ msgid "Mark as Read"
 msgstr "Marquer comme lu"
 
 #: app/src/ui/conversation.rs:379 app/src/ui/thread_row.rs:252
-#: app/src/ui/thread_row.rs:939 app/src/ui/toolbar/customize.rs:24
+#: app/src/ui/thread_row.rs:940 app/src/ui/toolbar/customize.rs:24
 msgid "Flag"
 msgstr "Drapeau"
 
@@ -5989,19 +5989,19 @@ msgstr "Invitation"
 msgid "Has a task"
 msgstr "A une tâche"
 
-#: app/src/ui/thread_row.rs:694 app/src/ui/thread_row.rs:904
+#: app/src/ui/thread_row.rs:695 app/src/ui/thread_row.rs:905
 msgid "(no subject)"
 msgstr "(sans objet)"
 
-#: app/src/ui/thread_row.rs:877
+#: app/src/ui/thread_row.rs:878
 msgid "Unknown sender"
 msgstr "Expéditeur inconnu"
 
-#: app/src/ui/thread_row.rs:938
+#: app/src/ui/thread_row.rs:939
 msgid "Unflag"
 msgstr "Retirer le drapeau"
 
-#: app/src/ui/thread_row.rs:1013
+#: app/src/ui/thread_row.rs:1014
 msgid "On the server, {lines}"
 msgstr "Sur le serveur, {lines}"
 
