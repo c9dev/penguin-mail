@@ -2,6 +2,7 @@
 //! folder, or of the same folder in every account, as one Undo.
 
 use super::*;
+use mailrs_client::sidebar::customize;
 
 impl MainWindow {
     pub(super) fn install_read_folder(self: &Rc<Self>) {
@@ -38,6 +39,26 @@ impl MainWindow {
             };
             if let Some(app) = weak.upgrade().and_then(|win| win.app.upgrade()) {
                 app.change_settings(Change::InboxMuted { account, muted });
+            }
+        });
+        self.actions.add_action(&action);
+    }
+
+    /// Add to Favorites and Remove from Favorites on a sidebar row.
+    pub(super) fn install_favorite(self: &Rc<Self>) {
+        let action = gio::SimpleAction::new(
+            "favorite",
+            Some(&glib::VariantType::new("(sb)").expect("valid type")),
+        );
+        let weak = Rc::downgrade(self);
+        action.connect_activate(move |_, parameter| {
+            let Some((key, add)) = parameter.and_then(|p| p.get::<(String, bool)>()) else {
+                return;
+            };
+            let Some(win) = weak.upgrade() else { return };
+            let change = customize::set_favorite(&win.settings(), &key, add);
+            if let (Some(app), Some(change)) = (win.app.upgrade(), change) {
+                app.change_settings(change);
             }
         });
         self.actions.add_action(&action);

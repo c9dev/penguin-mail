@@ -22,7 +22,7 @@ use super::count_badge::CountBadge;
 use super::{FolderLook, Mailbox, Standard, describe};
 use keys::ListKey;
 use mailrs_client::format::{LABEL_COLORS, label_color_name};
-use mailrs_client::format::{PALETTE, account_color_index, palette_name};
+use mailrs_client::format::{PALETTE, account_color_index, account_label, palette_name};
 use mailrs_client::offered::Filing;
 use mailrs_client::settings::{SidebarLayout, Space};
 use sections::{Place, Section};
@@ -345,6 +345,8 @@ pub struct Sidebar {
     has_junk: RefCell<HashSet<AccountId>>,
     /// The accounts whose Inbox notifications are muted, which their Inbox\n    /// row's menu offers to undo.
     muted_inboxes: RefCell<HashSet<AccountId>>,
+    /// The keys of the favorites, which each row's menu adds to or takes from.
+    favorites: RefCell<HashSet<String>>,
     /// Invitations waiting for an answer, for the Calendar toggle's.
     waiting: Cell<i64>,
     /// "Mailboxes" or "Calendars" while the switch hides.
@@ -361,8 +363,6 @@ pub struct Sidebar {
     headings: RefCell<Vec<Heading>>,
     /// What the rows were last built from, to see what a read changed.
     seen: RefCell<Option<diff::Seen>>,
-    /// The label colour rules of each account's block.
-    label_rules: RefCell<HashMap<AccountId, String>>,
     /// Where the next account row goes while a block is replaced in place.
     insert_at: Cell<Option<i32>>,
     /// Accounts whose sections the user expanded or collapsed.
@@ -685,9 +685,9 @@ impl Sidebar {
             unread: Cell::new(0),
             has_junk: RefCell::default(),
             seen: RefCell::default(),
-            label_rules: RefCell::default(),
             insert_at: Cell::default(),
             muted_inboxes: RefCell::default(),
+            favorites: RefCell::default(),
             waiting: Cell::new(0),
             title,
             content,
@@ -1323,6 +1323,12 @@ impl Sidebar {
             .map(|(account, _)| account.id)
             .collect();
         *self.muted_inboxes.borrow_mut() = extras.muted_inboxes.clone();
+        *self.favorites.borrow_mut() = extras
+            .sidebar
+            .favorites()
+            .into_iter()
+            .map(|favorite| favorite.key)
+            .collect();
         *self.collapsed.borrow_mut() = extras.sidebar.collapsed.clone();
         // Keep the scroll position.
         let scrolled = self.scroller.vadjustment().value();
@@ -1332,13 +1338,18 @@ impl Sidebar {
             diff::Change::Accounts(changed) => self.patch(accounts, extras, &changed, &offers),
             diff::Change::Everything => self.build_all(accounts, extras, &offers),
         }
-        let rules = self.label_rules.borrow();
-        let all: Vec<&str> = accounts
+        // Every label's colour, since a favorite wears it while the label's
+        // own row or account is hidden.
+        let colors: HashSet<String> = accounts
             .iter()
-            .filter_map(|(a, _)| rules.get(&a.id).map(String::as_str))
+            .flat_map(|(_, labels)| labels)
+            .filter_map(|label| css_hex(label.color.as_deref()?))
             .collect();
-        self.label_css.load_from_string(&all.concat());
-        drop(rules);
+        let rules: String = colors
+            .iter()
+            .map(|color| format!(".label-color-{color} {{ color: #{color}; }}\n"))
+            .collect();
+        self.label_css.load_from_string(&rules);
         self.select(selected);
         self.apply_expansion();
         self.muted.set(false);
@@ -1388,10 +1399,8 @@ impl Sidebar {
                 continue;
             };
             self.insert_at.set(Some(start));
-            let mut rules = String::new();
-            self.add_account(account, labels, extras, offers(*id), &mut rules);
+            self.add_account(account, labels, extras, offers(*id));
             self.insert_at.set(None);
-            self.label_rules.borrow_mut().insert(*id, rules);
         }
         // New rows came in at the end of the vectors, which follow the list.
         self.rows.borrow_mut().sort_by_key(|r| r.row.index());
@@ -1414,8 +1423,8 @@ impl Sidebar {
         self.rows.borrow_mut().clear();
         self.headings.borrow_mut().clear();
         if extras.sidebar.visible("section:favorites", true) {
-            self.list
-                .append(&section_title(&Section::Favorites.title()));
+            let title = section_title(&Section::Favorites.title());
+            self.list.append(&title);
             if let Some(favorites) = &extras.sidebar.favorites {
                 let choices = mailbox_choices(accounts, &extras.smart, vips);
                 for favorite in favorites {
@@ -1429,7 +1438,31 @@ impl Sidebar {
                         } else {
                             &favorite.name
                         };
-                        self.add_mailbox(choice.mailbox.clone(), name, choice.icon, 0);
+                        let (icon, color) = favorite_look(choice, accounts, offers);
+                        let row = self.add_mailbox(
+                            choice.mailbox.clone(),
+                            name,
+                            icon,
+                            0,
+                            Some(&favorite.key),
+                        );
+                        if let Some(color) = color
+                            && let Some(icon) = row.child().and_then(|c| c.first_child())
+                        {
+                            icon.add_css_class(&format!("label-color-{color}"));
+                        }
+                        // Two accounts each have a Sent, so the row says
+                        // whose it is.
+                        if accounts.len() > 1
+                            && let Some(id) = choice.mailbox.account()
+                        {
+                            let whose = format!("{name}, {}", account_label(id).full);
+                            row.set_tooltip_text(Some(&whose));
+                            super::name(&row, &whose);
+                            if let Some(row) = self.rows.borrow_mut().last_mut() {
+                                row.name = whose;
+                            }
+                        }
                         if favorite.key == "all:flagged" {
                             self.add_place(Place::FlagColors, vips);
                         }
@@ -1439,6 +1472,9 @@ impl Sidebar {
                 for &place in sections::LAYOUT[0].1 {
                     self.add_place(place, vips);
                 }
+            }
+            if self.rows.borrow().is_empty() {
+                self.list.remove(&title);
             }
         }
         if extras.sidebar.visible("section:mailboxes", true) {
@@ -1476,10 +1512,11 @@ impl Sidebar {
             self.list.append(&section_title(&Section::Smart.title()));
             for smart in &extras.smart {
                 let mailbox = Mailbox::Smart(smart.clone());
-                if extras.sidebar.visible(&format!("smart:{}", smart.id), true) {
-                    let row =
-                        self.add_mailbox(mailbox, &smart.name, "folder-saved-search-symbolic", 0);
-                    smart_menu(&row, &smart.id);
+                let key = format!("smart:{}", smart.id);
+                if extras.sidebar.visible(&key, true) {
+                    let icon = "folder-saved-search-symbolic";
+                    let row = self.add_mailbox(mailbox, &smart.name, icon, 0, None);
+                    smart_menu(&row, &smart.id, &self.favorite_item(&key));
                 }
             }
         }
@@ -1490,13 +1527,9 @@ impl Sidebar {
             self.list.append(&section_title(&Section::Accounts.title()));
         }
         let show_accounts = extras.sidebar.visible("section:accounts", true);
-        let mut rules: HashMap<AccountId, String> = HashMap::new();
         for (account, labels) in accounts.iter().filter(|_| show_accounts) {
-            let mut mine = String::new();
-            self.add_account(account, labels, extras, offers(account.id), &mut mine);
-            rules.insert(account.id, mine);
+            self.add_account(account, labels, extras, offers(account.id));
         }
-        *self.label_rules.borrow_mut() = rules;
     }
 
     /// Adds a heading or mailbox row at the end of the list, or at the
@@ -1512,14 +1545,12 @@ impl Sidebar {
     }
 
     /// Adds one account's block: its heading, its mailboxes and its labels.
-    /// The CSS its label colours need goes into `rules`.
     fn add_account(
         self: &Rc<Self>,
         account: &Account,
         labels: &[Label],
         extras: &Extras,
         account_offers: Offers,
-        rules: &mut String,
     ) {
         let root = format!("account:{}", account.email.to_ascii_lowercase());
         if !extras.sidebar.visible(&root, true) {
@@ -1598,7 +1629,7 @@ impl Sidebar {
                 .collect();
         }
         let rows = label_rows(labels, &order);
-        let mut add_labels = |under| {
+        let add_labels = |under| {
             for entry in rows.iter().filter(|row| row.under == under) {
                 let label = entry.label;
                 if !extras
@@ -1619,6 +1650,7 @@ impl Sidebar {
                         entry.leaf,
                         label_icon(account_offers),
                         entry.depth,
+                        None,
                     ),
                     false => self.add_group(mailbox, entry.leaf, entry.depth),
                 };
@@ -1626,10 +1658,10 @@ impl Sidebar {
                     && let Some(icon) = row.child().and_then(|c| c.first_child())
                 {
                     let class = format!("label-color-{color}");
-                    rules.push_str(&format!(".{class} {{ color: #{color}; }}\n"));
                     icon.add_css_class(&class);
                 }
                 let moves = tree::moves(&rows, &label.id);
+                let key = format!("{root}:label:{}", label.id);
                 label_menu(
                     &row,
                     account.id,
@@ -1637,10 +1669,10 @@ impl Sidebar {
                     Filing::of([account_offers]),
                     moves,
                     account_offers.label_colors,
-                    entry.opens,
+                    entry.opens.then(|| self.favorite_item(&key)),
                 );
                 self.label_drag(&row, account.id, &label.id, entry.opens.then_some(dest));
-                self.foldable(&row, format!("{root}:label:{}", label.id));
+                self.foldable(&row, key);
             }
         };
         let mut roots: Vec<(String, Mailbox, String, &'static str, Option<Role>)> = Standard::ALL
@@ -1685,7 +1717,7 @@ impl Sidebar {
         }
         for (key, mailbox, name, icon, role) in roots {
             if extras.sidebar.visible(&key, true) {
-                let row = self.add_mailbox(mailbox, &name, icon, 1);
+                let row = self.add_mailbox(mailbox, &name, icon, 1, Some(&key));
                 if role.is_some() {
                     self.foldable(&row, key.clone());
                 }
@@ -1695,14 +1727,12 @@ impl Sidebar {
             }
         }
         add_labels(None);
-        // Tags follow the folders, flat, with no menu and no drag: they
-        // cannot nest or move, and the person makes and renames them in
-        // Outlook.
+        // Tags follow the folders, flat, with no drag and only Favorites in
+        // their menu: they cannot nest or move, and the person makes and
+        // renames them in Outlook.
         for tag in tree::tag_rows(labels) {
-            if !extras
-                .sidebar
-                .visible(&format!("{root}:label:{}", tag.id), true)
-            {
+            let key = format!("{root}:label:{}", tag.id);
+            if !extras.sidebar.visible(&key, true) {
                 continue;
             }
             let mailbox = Mailbox::Label {
@@ -1710,12 +1740,12 @@ impl Sidebar {
                 label_id: tag.id.clone(),
                 name: tag.name.clone(),
             };
-            let row = self.add_mailbox(mailbox, &tag.name, "penguin-mail-tag-symbolic", 1);
+            let icon = "penguin-mail-tag-symbolic";
+            let row = self.add_mailbox(mailbox, &tag.name, icon, 1, Some(&key));
             if let Some(color) = tag.color.as_deref().and_then(css_hex)
                 && let Some(icon) = row.child().and_then(|c| c.first_child())
             {
                 let class = format!("label-color-{color}");
-                rules.push_str(&format!(".{class} {{ color: #{color}; }}\n"));
                 icon.add_css_class(&class);
             }
         }
@@ -1724,21 +1754,17 @@ impl Sidebar {
     /// Adds the row, or the run of rows, that one place in the layout
     /// stands for.
     fn add_place(&self, place: Place, vips: &[(String, String)]) {
+        let key = place.key();
+        let key = Some(key.as_str());
         match place {
             Place::Unified(which) => {
-                let row = self.add_mailbox(
+                self.add_mailbox(
                     Mailbox::Unified(which),
                     &which.unified_name(),
                     which.icon(),
                     0,
+                    key,
                 );
-                if which == Standard::Flagged
-                    && let Some(icon) = row.child().and_then(|c| c.first_child())
-                {
-                    // The Flagged row wears the same orange as each flag
-                    // colour under it, so the two read as one idea.
-                    icon.add_css_class("flag-orange");
-                }
             }
             Place::Vips => {
                 if vips.is_empty() {
@@ -1748,7 +1774,7 @@ impl Sidebar {
                     emails: vips.iter().map(|(e, _)| e.clone()).collect(),
                     name: gettext("VIPs"),
                 };
-                let row = self.add_mailbox(everyone, &gettext("VIPs"), "starred-symbolic", 0);
+                let row = self.add_mailbox(everyone, &gettext("VIPs"), "starred-symbolic", 0, None);
                 if let Some(icon) = row.child().and_then(|c| c.first_child()) {
                     icon.add_css_class("sidebar-vip");
                 }
@@ -1757,7 +1783,8 @@ impl Sidebar {
                         emails: vec![email.clone()],
                         name: name.clone(),
                     };
-                    let row = self.add_mailbox(person, name, "penguin-mail-ct-person-symbolic", 1);
+                    let icon = "penguin-mail-ct-person-symbolic";
+                    let row = self.add_mailbox(person, name, icon, 1, None);
                     let menu = gio::Menu::new();
                     let item = gio::MenuItem::new(Some(&gettext("Remove from VIPs")), None);
                     item.set_action_and_target_value(
@@ -1776,6 +1803,7 @@ impl Sidebar {
                         &color.name(),
                         "penguin-mail-flag-symbolic",
                         1,
+                        None,
                     );
                     if let Some(icon) = row.child().and_then(|c| c.first_child()) {
                         icon.add_css_class(&format!("flag-{}", color.as_str()));
@@ -1791,6 +1819,7 @@ impl Sidebar {
                     &gettext("Outbox"),
                     sections::outbox_icon(0),
                     0,
+                    key,
                 );
             }
             Place::Scheduled => {
@@ -1799,6 +1828,7 @@ impl Sidebar {
                     &gettext("Send Later"),
                     "penguin-mail-outbox-symbolic",
                     0,
+                    key,
                 );
             }
             Place::Reminders => {
@@ -1807,6 +1837,7 @@ impl Sidebar {
                     &gettext("Remind Me"),
                     "alarm-symbolic",
                     0,
+                    key,
                 );
             }
             Place::FollowUp => {
@@ -1815,6 +1846,7 @@ impl Sidebar {
                     &gettext("Follow Up"),
                     "appointment-soon-symbolic",
                     0,
+                    key,
                 );
             }
             Place::Folder(folder) => {
@@ -1822,14 +1854,23 @@ impl Sidebar {
                     account_id: None,
                     folder,
                 };
-                self.add_mailbox(mailbox, &folder.name(), folder.icon(), 0);
+                self.add_mailbox(mailbox, &folder.name(), folder.icon(), 0, key);
             }
         }
     }
 
     /// Adds a mailbox row. `depth` indents it: 0 for the unified views, 1
     /// for an account's mailboxes, and one more per level of label nesting.
-    fn add_mailbox(&self, mailbox: Mailbox, name: &str, icon: &str, depth: u32) -> gtk::ListBoxRow {
+    /// `key` names it among the favorites, and is none for a row that cannot
+    /// be one or whose own menu says so.
+    fn add_mailbox(
+        &self,
+        mailbox: Mailbox,
+        name: &str,
+        icon: &str,
+        depth: u32,
+        key: Option<&str>,
+    ) -> gtk::ListBoxRow {
         let empty_junk = match &mailbox {
             Mailbox::Folder {
                 account_id: Some(id),
@@ -1843,7 +1884,13 @@ impl Sidebar {
         };
         let muted = inbox_is_muted(&mailbox, &self.muted_inboxes.borrow());
         let menu = folder_menu(&mailbox, empty_junk, muted);
+        let flagged = mailbox == Mailbox::Unified(Standard::Flagged);
         let row = self.add_row(mailbox, name, icon, depth, true);
+        if flagged && let Some(icon) = row.child().and_then(|c| c.first_child()) {
+            // The Flagged row wears the same orange as each flag colour
+            // under it, so the two read as one idea.
+            icon.add_css_class("flag-orange");
+        }
         if muted && let Some(content) = row.child().and_downcast::<gtk::Box>() {
             // Before the count, which `row_menu` moves to the row's end.
             let mark = gtk::Image::builder()
@@ -1860,10 +1907,31 @@ impl Sidebar {
                     .as_ref(),
             );
         }
+        let menu = match key {
+            Some(key) => {
+                let menu = menu.unwrap_or_default();
+                favorite_section(&menu, &self.favorite_item(key));
+                Some(menu)
+            }
+            None => menu,
+        };
         if let Some(menu) = menu {
             row_menu(&row, &menu, Filing::Folders, name);
         }
         row
+    }
+
+    /// Add to Favorites for the mailbox `key`, or Remove from Favorites
+    /// when it is one.
+    fn favorite_item(&self, key: &str) -> gio::MenuItem {
+        let add = !self.favorites.borrow().contains(key);
+        let text = match add {
+            true => gettext("Add to Favorites"),
+            false => gettext("Remove from Favorites"),
+        };
+        let item = gio::MenuItem::new(Some(&text), None);
+        item.set_action_and_target_value(Some("win.favorite"), Some(&(key, add).to_variant()));
+        item
     }
 
     /// Adds a row for a group, a server folder that holds only other
@@ -2268,6 +2336,33 @@ pub struct MailboxChoice {
     pub icon: &'static str,
 }
 
+/// The icon a favorite wears and its colour as a hex code. A label looks
+/// as it does under its account.
+fn favorite_look(
+    choice: &MailboxChoice,
+    accounts: &[(Account, Vec<Label>)],
+    offers: impl Fn(AccountId) -> Offers,
+) -> (&'static str, Option<String>) {
+    let Mailbox::Label {
+        account_id,
+        label_id,
+        ..
+    } = &choice.mailbox
+    else {
+        return (choice.icon, None);
+    };
+    let label = accounts
+        .iter()
+        .filter(|(account, _)| account.id == *account_id)
+        .find_map(|(_, labels)| labels.iter().find(|label| label.id == *label_id));
+    let icon = match label {
+        Some(label) if label.kind == mailrs_domain::LabelKind::Tag => "penguin-mail-tag-symbolic",
+        _ => label_icon(offers(*account_id)),
+    };
+    let color = label.and_then(|label| css_hex(label.color.as_deref()?));
+    (icon, color)
+}
+
 /// Every mailbox a person may put in Favorites. Account addresses make
 /// keys stable even if the local numeric account ids change.
 pub fn mailbox_choices(
@@ -2389,7 +2484,7 @@ pub fn mailbox_choices(
                     label_id: label.id.clone(),
                     name: label.name.replace('/', " › "),
                 },
-                label.name.clone(),
+                label.name.replace('/', " › "),
                 "folder-symbolic",
             );
         }
@@ -2418,8 +2513,16 @@ fn section_title(text: &str) -> gtk::ListBoxRow {
     row
 }
 
+/// Puts Add to Favorites or Remove from Favorites after a menu's first
+/// section, which holds what a person does with the mail in the row.
+fn favorite_section(menu: &gio::Menu, favorite: &gio::MenuItem) {
+    let section = gio::Menu::new();
+    section.append_item(favorite);
+    menu.insert_section(1, None, &section);
+}
+
 /// Edit, move, and delete on a right click or long press of a smart mailbox.
-fn smart_menu(row: &gtk::ListBoxRow, id: &str) {
+fn smart_menu(row: &gtk::ListBoxRow, id: &str, favorite: &gio::MenuItem) {
     let menu = gio::Menu::new();
     let target = id.to_variant();
     let item = |text: &str, action: &str| {
@@ -2428,6 +2531,7 @@ fn smart_menu(row: &gtk::ListBoxRow, id: &str) {
         item
     };
     menu.append_item(&item(&gettext("Edit…"), "win.smart-edit"));
+    favorite_section(&menu, favorite);
     let order = gio::Menu::new();
     order.append_item(&item(&gettext("Move Up"), "win.smart-up"));
     order.append_item(&item(&gettext("Move Down"), "win.smart-down"));
@@ -2516,23 +2620,24 @@ fn takes_mail(mailbox: &Mailbox) -> bool {
 }
 
 /// The items of a label's menu. The Color submenu shows only for an account
-/// whose labels take a color.
+/// whose labels take a color. `favorite` is none for a group, which holds only
+/// folders: there is no mail in it to mark, and nothing to open.
 fn label_menu_model(
     account_id: AccountId,
     label: &Label,
     filing: &Filing,
     moves: tree::Moves,
     label_colors: bool,
-    holds_mail: bool,
+    favorite: Option<gio::MenuItem>,
 ) -> gio::Menu {
     let menu = gio::Menu::new();
-    // A group holds only folders, so there is no mail in it to mark.
-    if holds_mail
-        && let Some(read) = read_item(Some(account_id), &MailSet::Mailbox(label.id.clone()))
-    {
-        let section = gio::Menu::new();
-        section.append_item(&read);
-        menu.append_section(None, &section);
+    if let Some(favorite) = favorite {
+        if let Some(read) = read_item(Some(account_id), &MailSet::Mailbox(label.id.clone())) {
+            let section = gio::Menu::new();
+            section.append_item(&read);
+            menu.append_section(None, &section);
+        }
+        favorite_section(&menu, &favorite);
     }
     let target = (account_id, label.id.clone()).to_variant();
     let item = |text: &str, action: &str| {
@@ -2584,9 +2689,9 @@ fn label_menu(
     filing: Filing,
     moves: tree::Moves,
     label_colors: bool,
-    holds_mail: bool,
+    favorite: Option<gio::MenuItem>,
 ) {
-    let menu = label_menu_model(account_id, label, &filing, moves, label_colors, holds_mail);
+    let menu = label_menu_model(account_id, label, &filing, moves, label_colors, favorite);
     row_menu(row, &menu, filing, &label.name.replace('/', " › "));
 }
 
@@ -3068,8 +3173,8 @@ mod tests {
             down: false,
         };
         let filing = mailrs_client::offered::Filing::of([Offers::EVERYTHING]);
-        let with = super::label_menu_model(1, &label, &filing, moves, true, true);
-        let without = super::label_menu_model(1, &label, &filing, moves, false, true);
+        let with = super::label_menu_model(1, &label, &filing, moves, true, None);
+        let without = super::label_menu_model(1, &label, &filing, moves, false, None);
         assert_eq!(submenu_names(&with), ["Color"]);
         assert_eq!(submenu_names(&without), Vec::<String>::new());
     }
@@ -3230,8 +3335,14 @@ mod tests {
             down: false,
         };
         let filing = mailrs_client::offered::Filing::of([Offers::EVERYTHING]);
+        let favorite = gio::MenuItem::new(Some("Add to Favorites"), Some("win.favorite"));
         let own = actions_of(&super::label_menu_model(
-            7, &label, &filing, moves, false, true,
+            7,
+            &label,
+            &filing,
+            moves,
+            false,
+            Some(favorite),
         ));
         assert_eq!(
             own[0],
@@ -3241,9 +3352,14 @@ mod tests {
             )
         );
         let group = actions_of(&super::label_menu_model(
-            7, &label, &filing, moves, false, false,
+            7, &label, &filing, moves, false, None,
         ));
-        assert!(group.iter().all(|(action, _)| action != "win.folder-read"));
+        assert_eq!(own[1].0, "win.favorite");
+        assert!(
+            group
+                .iter()
+                .all(|(action, _)| action != "win.folder-read" && action != "win.favorite")
+        );
     }
 
     #[test]
