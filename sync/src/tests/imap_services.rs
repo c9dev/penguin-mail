@@ -691,3 +691,71 @@ async fn turning_contacts_off_keeps_a_local_book_of_an_account_that_is_not_runni
     book.forget(h.account_id).await.unwrap();
     assert!(h.db.read(address_book::list).await.unwrap().is_empty());
 }
+
+/// The mail connects and the calendar's and address book's own server shows
+/// a certificate nobody accepted: the windows hear of it once, and again
+/// when the server is fine.
+#[tokio::test]
+async fn a_refused_certificate_beside_working_mail_is_told_once() {
+    use crate::certificate::{pending, waits_beside_mail};
+    // Which certificates wait is kept for the whole process, so this
+    // account needs an id no other test has.
+    const ID: i64 = 77_010;
+    let h = crate::tests::harness().await;
+    h.db.write(|c| {
+        let id = mailrs_store::accounts::insert_caldav_account(c, "me@cloud.example.org", 0)?;
+        c.execute("UPDATE accounts SET id = ?1 WHERE id = ?2", (ID, id))?;
+        Ok(())
+    })
+    .await
+    .unwrap();
+    let dav = Arc::new(FakeDav::new());
+    dav.add_collection("/cal/home/", Kind::Calendar, "Home", None);
+    dav.add_collection("/card/default/", Kind::AddressBook, "Contacts", None);
+    let any = Arc::new(AnyDav::from(Arc::clone(&dav)));
+    let mail = h.sync.services().mail.clone();
+    let mut services = h
+        .sync
+        .services()
+        .clone()
+        .with_calendar(AnyCalendar::Dav(CalDav::new(
+            Arc::clone(&any),
+            mail,
+            vec![],
+        )));
+    services.contacts = Some(crate::AnyContacts::Dav(crate::services::CardDav::new(any)));
+    let accounts = Arc::new(ServedBy::new(ID, Arc::clone(&h.sync), services));
+    let copy = CalendarCopy::new(Arc::clone(&accounts), h.db.clone());
+    let dir = tempfile::tempdir().unwrap();
+    let book = crate::contacts::ContactBook::new(accounts, h.db.clone(), dir.path().join("photos"));
+    let told = || {
+        h.drain()
+            .iter()
+            .filter(|e| matches!(e, mailrs_domain::ChangeEvent::AccountStateChanged { .. }))
+            .count()
+    };
+    let now = crate::now_millis();
+    let issue = Arc::new(mailrs_tls::CertIssue {
+        host: "cloud.example.org".into(),
+        port: 443,
+        der: vec![7],
+        reason: mailrs_tls::Reason::UnknownIssuer,
+        pinned: None,
+    });
+    told();
+
+    dav.refuse_certificate(Some(Arc::clone(&issue)));
+    for _ in 0..2 {
+        assert!(copy.refresh(ID, now).await.is_err());
+    }
+    assert_eq!((told(), pending(ID)), (1, Some(issue)));
+    assert_eq!(book.refresh_stale(&[ID], now).await.unwrap().failed, [ID]);
+    assert_eq!(told(), 1);
+
+    dav.refuse_certificate(None);
+    copy.refresh(ID, now).await.unwrap();
+    assert!(waits_beside_mail(ID), "the address book still waits");
+    book.refresh_stale(&[ID], now).await.unwrap();
+    assert!(!waits_beside_mail(ID));
+    assert_eq!(told(), 2);
+}

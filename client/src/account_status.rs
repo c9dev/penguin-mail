@@ -137,7 +137,7 @@ pub fn banners(accounts: &[Account], facts: &SignInFacts) -> Vec<Banner> {
     }
     for account in accounts
         .iter()
-        .filter(|account| account.state == AccountState::NeedsCertificate)
+        .filter(|account| crate::certificate::waits(account))
     {
         shown.push(Banner {
             account: account.id,

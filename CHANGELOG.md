@@ -22,6 +22,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- A calendar or contacts server whose certificate your computer does not trust now shows it and lets you accept it, as a mail server does: when you add the server, and later if its certificate changes. Before, adding one failed, and contacts or a calendar beside working mail stopped updating without a word.
 - The Flatpak trusts the certificates you added to your computer, such as the root of your own home server. It read only the list that comes with Flatpak.
 - Contacts load for every account when one of them fails. An account whose server did not answer left the accounts after it empty.
 - In a very narrow window, the mail list and Contacts fit again. The close button was cut off, and "All Inboxes" was cut to three dots. Sort and Filter now sit at the foot of the list there, and Contacts puts Cancel and Delete on a row of their own while you select.

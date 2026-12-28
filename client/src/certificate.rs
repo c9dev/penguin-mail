@@ -2,6 +2,7 @@
 //! accepting one certificate from one server.
 
 use mailrs_domain::translate::{fill, gettext};
+use mailrs_domain::{Account, AccountState};
 use mailrs_tls::{CertIssue, Reason, grouped};
 
 /// What the dialog shows.
@@ -114,6 +115,12 @@ pub fn review(issue: &CertIssue, date: impl Fn(i64) -> String) -> Review {
         body,
         rows,
     }
+}
+
+/// Whether any part of `account` waits for a certificate review.
+pub fn waits(account: &Account) -> bool {
+    account.state == AccountState::NeedsCertificate
+        || mailrs_sync::certificate::waits_beside_mail(account.id)
 }
 
 /// The line under an account's name while it waits for a review.

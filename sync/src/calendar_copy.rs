@@ -33,6 +33,7 @@ use mailrs_store::Db;
 use mailrs_store::calendar as store;
 
 use crate::calendar_reach::missing_range;
+use crate::certificate::{self, Part};
 use crate::settings::Permitted;
 use crate::{AccountServices, Accounts, AnyCalendar, BackendError, CalendarService, SyncError};
 
@@ -480,6 +481,13 @@ impl<A: Accounts> CalendarCopy<A> {
         // Nobody waits on a refresh; it runs behind the person's own
         // calls.
         let read = crate::background(self.refresh_calendars(&calendar, account_id, now)).await;
+        certificate::heard(
+            &*self.accounts,
+            account_id,
+            Part::Calendar,
+            read.as_ref().err(),
+        )
+        .await;
         // A mail account's loop says how the account is doing. A calendar
         // account has no loop, and this read is what spoke to its server.
         match self
@@ -492,8 +500,7 @@ impl<A: Accounts> CalendarCopy<A> {
             }
             Some(_) if read.is_ok() => self.report(account_id, AccountState::Ok).await,
             Some(_) => {
-                if let Err(SyncError::Backend(BackendError::Certificate(issue))) = &read {
-                    crate::certificate::note(account_id, Arc::clone(issue));
+                if let Err(SyncError::Backend(BackendError::Certificate(_))) = &read {
                     self.report(account_id, AccountState::NeedsCertificate)
                         .await;
                 }

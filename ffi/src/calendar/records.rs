@@ -616,6 +616,7 @@ pub enum CalendarFixKind {
     Connect,
     GrantAccess,
     SignInAgain,
+    ReviewCertificate,
 }
 
 #[derive(Debug, Clone, PartialEq, uniffi::Record)]
@@ -802,6 +803,7 @@ impl CalendarSidebarData {
                             FixKind::Connect => CalendarFixKind::Connect,
                             FixKind::GrantAccess => CalendarFixKind::GrantAccess,
                             FixKind::SignInAgain => CalendarFixKind::SignInAgain,
+                            FixKind::ReviewCertificate => CalendarFixKind::ReviewCertificate,
                         },
                         title: f.title.clone(),
                         spoken: f.spoken.clone(),

@@ -1521,7 +1521,11 @@ impl OpenSetup {
     /// Server Settings with POP3 picked, for the POP3 server discovery
     /// found beside the IMAP one on the password page.
     fn pop3_form(&self) -> Option<ServerForm> {
-        let proposal = self.proposal.borrow().as_ref().and_then(add_account::as_pop3)?;
+        let proposal = self
+            .proposal
+            .borrow()
+            .as_ref()
+            .and_then(add_account::as_pop3)?;
         Some(Self::proposal_form(&proposal, ""))
     }
 
@@ -1820,6 +1824,8 @@ impl SetupHandle {
                     let again = setup.again.borrow().clone();
                     let ended = add_account::run::calendar(
                         &*owned.core,
+                        // A calendar has no password page, so it records no servers.
+                        &Asks(Rc::clone(&setup), 0),
                         again.as_ref(),
                         (server.trim(), user.trim(), &password),
                         || setup.asking.wants(ticket),

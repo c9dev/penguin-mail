@@ -15,7 +15,7 @@ use mailrs_tls::CertIssue;
 use super::{
     Address, Attempt, Failure, JmapAttempt, JmapProposal, Outcome, Proposal, Protocol,
     after_failure, attempt, calendar_problem, ews_problem, failure, jmap_attempt, jmap_failure,
-    refused_certificate, refused_ews_certificate, signed_in_again,
+    refused_certificate, refused_dav_certificate, refused_ews_certificate, signed_in_again,
 };
 use crate::gmail_password::{self, GmailFailure};
 
@@ -244,21 +244,41 @@ pub enum CalendarEnded {
     Left,
 }
 
-/// Adds a calendar account, or signs `again` in to its calendar.
-pub async fn calendar<S: Signer>(
+/// Adds a calendar account, or signs `again` in to its calendar, asking
+/// about a certificate the system refused.
+pub async fn calendar<S: Signer, A: Asker>(
     signer: &S,
+    asker: &A,
     again: Option<&Account>,
     (url, user, password): (&str, &str, &str),
     still: impl Fn() -> bool,
 ) -> CalendarEnded {
-    match signer
-        .calendar(again, url.into(), user.into(), password.into())
-        .await
-    {
-        Ok(account) if signed_in_again(again, &account) => CalendarEnded::Again(account),
-        Ok(account) => CalendarEnded::Added(account),
-        Err(_) if !still() => CalendarEnded::Left,
-        Err(err) => CalendarEnded::Problem(calendar_problem(&err, again)),
+    let mut accepted: Vec<mailrs_tls::Pin> = Vec::new();
+    loop {
+        let signed = signer
+            .calendar(again, url.into(), user.into(), password.into())
+            .await;
+        let err = match signed {
+            Ok(account) => {
+                kept(signer, &account, accepted).await;
+                return match signed_in_again(again, &account) {
+                    true => CalendarEnded::Again(account),
+                    false => CalendarEnded::Added(account),
+                };
+            }
+            Err(err) => err,
+        };
+        if !still() {
+            return CalendarEnded::Left;
+        }
+        if let Some(issue) = refused_dav_certificate(&err)
+            && asker.accept(Arc::clone(&issue)).await
+        {
+            mailrs_tls::add_pin(issue.pin());
+            accepted.push(issue.pin());
+            continue;
+        }
+        return CalendarEnded::Problem(calendar_problem(&err, again));
     }
 }
 
@@ -291,6 +311,8 @@ mod tests {
 
     use mailrs_domain::{AccountState, Provider};
     use mailrs_imap::{CheckError, ImapError};
+    use mailrs_sync::sign_in::CalDavSignInError;
+    use mailrs_sync::{BackendError, SyncError};
     use mailrs_tls::Reason;
 
     use super::*;
@@ -573,11 +595,32 @@ mod tests {
     }
 
     #[test]
+    fn a_calendar_certificate_is_asked_then_kept() {
+        let refused = || -> anyhow::Error {
+            CalDavSignInError::Server(SyncError::Backend(BackendError::Certificate(issue()))).into()
+        };
+        let login = ("https://cloud.example.org", "dana", "pw");
+        let script = Script::default().then(Err(refused())).then(Ok(dana()));
+        let ask = asks(true);
+        let ended = run(calendar(&script, &ask, None, login, || true));
+        assert_eq!(ended, CalendarEnded::Added(dana()));
+        assert_eq!(ask.asked.get(), 1);
+        assert_eq!(*script.kept.borrow(), vec![(7, 1)]);
+
+        let script = Script::default().then(Err(refused()));
+        let ended = run(calendar(&script, &asks(false), None, login, || true));
+        let said = "The certificate of imap.fastmail.com is not trusted.";
+        assert_eq!(ended, CalendarEnded::Problem(said.into()));
+        assert!(script.kept.borrow().is_empty());
+    }
+
+    #[test]
     fn a_calendar_signing_in_again_ends_as_signed_in_again() {
         let me = dana();
         let again = Script::default().then(Ok(dana()));
         let ended = run(calendar(
             &again,
+            &asks(false),
             Some(&me),
             ("https://c.example", "d", "pw"),
             || true,
@@ -586,6 +629,7 @@ mod tests {
         let added = Script::default().then(Ok(dana()));
         let ended = run(calendar(
             &added,
+            &asks(false),
             None,
             ("https://c.example", "d", "pw"),
             || true,

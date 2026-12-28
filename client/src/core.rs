@@ -1093,8 +1093,13 @@ impl Core {
     ) -> Result<()> {
         self.keep_certificates(account_id, vec![issue.pin()])
             .await?;
-        mailrs_sync::certificate::clear(account_id);
+        mailrs_sync::certificate::accepted(account_id, issue);
         self.poke(account_id);
+        // An account whose mail kept working changes no state, so the
+        // windows hear here that the notice is over.
+        if let Some(sync) = self.account(account_id) {
+            self.call(async move { sync.restate().await }).await?;
+        }
         Ok(())
     }
 
@@ -1934,6 +1939,11 @@ impl Core {
         self.call(async move {
             db.write(move |c| mailrs_store::services::remove(c, account.id, kind))
                 .await?;
+            let part = match kind {
+                ServiceKind::CardDav => mailrs_sync::certificate::Part::Contacts,
+                _ => mailrs_sync::certificate::Part::Calendar,
+            };
+            mailrs_sync::certificate::settle(account.id, part);
             // The demo's sync runs on fakes, so there is nothing to start
             // again, and its accounts keep no password to start with.
             if demo {
