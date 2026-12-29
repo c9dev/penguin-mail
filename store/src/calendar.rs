@@ -18,6 +18,7 @@ use mailrs_domain::{AccountId, EpochMillis};
 use rusqlite::{Connection, OptionalExtension, Row, params};
 
 use crate::Result;
+use crate::feeds::Copies;
 
 /// A day, in milliseconds.
 const DAY: EpochMillis = 24 * 60 * 60 * 1000;
@@ -810,14 +811,10 @@ pub fn occurrences_with_cancelled(
 
 /// The subscriptions whose events a [`CalendarScope::Shown`] read leaves
 /// out, since one of `accounts` shows the same calendar itself.
-fn copies(
-    conn: &Connection,
-    accounts: &[AccountId],
-    reach: CalendarScope,
-) -> Result<HashSet<(AccountId, String)>> {
+fn copies(conn: &Connection, accounts: &[AccountId], reach: CalendarScope) -> Result<Copies> {
     match reach {
         CalendarScope::Shown => crate::feeds::copies(conn, accounts),
-        CalendarScope::All | CalendarScope::Owned => Ok(HashSet::new()),
+        CalendarScope::All | CalendarScope::Owned => Ok(Copies::default()),
     }
 }
 
@@ -861,11 +858,12 @@ fn read_occurrences(
               OR (e.series IS NOT NULL AND e.original_start < ?3 AND e.original_start >= ?2 - ?4) \
              )"
         ))?;
-        let mut events: Vec<Event> = stmt
+        let events: Vec<Event> = stmt
             .query_map(params![account_id, from, to, longest], read_event)?
             .collect::<rusqlite::Result<_>>()?;
-        events.retain(|e| !copies.contains(&(account_id, e.calendar.clone())));
-        found.extend(expand_rows(conn, account_id, events, from, to, cancelled)?);
+        let mut read = expand_rows(conn, account_id, events, from, to, cancelled)?;
+        read.retain(|o| !copies.hold(account_id, &o.event.calendar, o.end));
+        found.extend(read);
     }
     found.sort_by(|a, b| (a.start, &a.event.title).cmp(&(b.start, &b.event.title)));
     found.truncate(MOST_EVENTS);
@@ -1125,12 +1123,14 @@ pub fn search(
                CASE WHEN e.rules <> '' OR e.ends_at >= ?3 THEN e.starts_at ELSE -e.starts_at END \
              LIMIT {MOST_EVENTS}"
         ))?;
-        let mut events: Vec<Event> = stmt
+        let events: Vec<Event> = stmt
             .query_map(params![account_id, needle, from], read_event)?
             .collect::<rusqlite::Result<_>>()?;
-        events.retain(|e| !copies.contains(&(account_id, e.calendar.clone())));
         for event in events {
             let (start, end) = next_showing(&event, from);
+            if copies.hold(account_id, &event.calendar, end) {
+                continue;
+            }
             let past = start < from;
             let rank = if past { -start } else { start };
             // An event made here has no uid until the provider answers, so
