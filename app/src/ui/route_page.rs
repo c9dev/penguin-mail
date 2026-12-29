@@ -161,6 +161,8 @@ impl ConsentPage {
                 button.grab_focus();
             }
         });
+        // The account is added; going back would offer to add it again.
+        banded.page.set_can_pop(false);
         ConsentPage {
             page: banded.page,
             title,
@@ -340,6 +342,7 @@ pub(crate) mod checks {
             Some("Continue to Google")
         );
         assert_eq!(page.not_now.label().as_deref(), Some("Not Now"));
+        assert!(!page.page.can_pop(), "Back would add the account again");
         assert_eq!(page.title.label(), "Add your Google Calendar and contacts?");
         assert_eq!(
             page.body.label(),

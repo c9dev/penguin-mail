@@ -140,6 +140,8 @@ fn google_of(interfaces: &Interfaces) -> Option<GoaAccount> {
         identity: text(props, "Identity"),
         presentation: text(props, "PresentationIdentity"),
         mail_disabled: flag(props, "MailDisabled"),
+        calendar_disabled: flag(props, "CalendarDisabled"),
+        contacts_disabled: flag(props, "ContactsDisabled"),
         attention_needed: flag(props, "AttentionNeeded"),
     })
 }

@@ -168,6 +168,8 @@ mod tests {
             identity: "dana@example.com".into(),
             presentation: "dana@example.com".into(),
             mail_disabled,
+            calendar_disabled: false,
+            contacts_disabled: false,
             attention_needed: attention,
         }
     }

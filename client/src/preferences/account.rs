@@ -260,15 +260,15 @@ pub fn gmail_lines(sign_in: &GmailSignIn) -> Vec<GmailLine> {
 /// What Grant Access does for an account.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Grant {
-    /// A Gmail account on IMAP with no calendar token has nothing to grant
-    /// again: the calendar consent adds it.
+    /// A Gmail account on IMAP keeps its mail sign-in: the calendar consent
+    /// grants the calendar, contacts and Drive.
     ConnectCalendar,
     /// Any other signs in again, through the browser.
     SignInAgain,
 }
 
-pub fn grant(account: &Account, route: Option<MailRoute>, offers: Offers) -> Grant {
-    if route == Some(MailRoute::Imap) && offered::calendar_link(account, offers).shows_connect() {
+pub fn grant(route: Option<MailRoute>) -> Grant {
+    if route == Some(MailRoute::Imap) {
         Grant::ConnectCalendar
     } else {
         Grant::SignInAgain
@@ -416,8 +416,15 @@ mod tests {
         let settings = Settings::default();
         let found = senders(&settings, &gmail(), Some(MailRoute::Imap));
         assert!(found.editable);
-        assert_eq!(found.gmail_line.unwrap().url, crate::gmail_password::SEND_AS_URL);
-        assert!(senders(&settings, &gmail(), Some(MailRoute::GmailApi)).gmail_line.is_none());
+        assert_eq!(
+            found.gmail_line.unwrap().url,
+            crate::gmail_password::SEND_AS_URL
+        );
+        assert!(
+            senders(&settings, &gmail(), Some(MailRoute::GmailApi))
+                .gmail_line
+                .is_none()
+        );
     }
 
     #[test]
@@ -436,7 +443,10 @@ mod tests {
         let settings = Settings::default();
         let choice = sender_signature(&settings, "me@example.com", "me@example.com");
         assert_eq!(choice.modes.len(), 3);
-        assert_eq!(choice.modes[choice.selected].0, settings.signature_mode("me@example.com", "me@example.com"));
+        assert_eq!(
+            choice.modes[choice.selected].0,
+            settings.signature_mode("me@example.com", "me@example.com")
+        );
         assert!(choice.help.contains("<email>"));
     }
 
@@ -444,7 +454,14 @@ mod tests {
     fn a_granted_account_switches_its_contacts_as_before() {
         let settings = Settings::default();
         assert!(matches!(
-            contacts(&settings, &gmail(), Offers::EVERYTHING, Withheld::NONE, None, false),
+            contacts(
+                &settings,
+                &gmail(),
+                Offers::EVERYTHING,
+                Withheld::NONE,
+                None,
+                false
+            ),
             ContactsControl::Switch { .. }
         ));
         assert_eq!(
@@ -472,14 +489,24 @@ mod tests {
             calendar(&imap, bare, Withheld::NONE, None),
             CalendarRow::NotOffered(reason(&imap, Missing::Calendar, None))
         );
-        assert_eq!(calendar(&gmail(), bare, Withheld::NONE, None), CalendarRow::Connect);
+        assert_eq!(
+            calendar(&gmail(), bare, Withheld::NONE, None),
+            CalendarRow::Connect
+        );
     }
 
     #[test]
     fn a_shared_mailbox_has_no_contacts() {
         let settings = Settings::default();
         assert!(matches!(
-            contacts(&settings, &gmail(), Offers::EVERYTHING, Withheld::NONE, None, true),
+            contacts(
+                &settings,
+                &gmail(),
+                Offers::EVERYTHING,
+                Withheld::NONE,
+                None,
+                true
+            ),
             ContactsControl::SharedMailbox(_)
         ));
     }
@@ -492,7 +519,14 @@ mod tests {
             ..Withheld::NONE
         };
         assert_eq!(
-            contacts(&settings, &gmail(), Offers::EVERYTHING, contacts_withheld, None, false),
+            contacts(
+                &settings,
+                &gmail(),
+                Offers::EVERYTHING,
+                contacts_withheld,
+                None,
+                false
+            ),
             ContactsControl::Grant
         );
         for withheld in [
@@ -515,7 +549,10 @@ mod tests {
     #[test]
     fn an_api_account_has_every_feature() {
         let found = gmail_lines(&sign_in(SignInClient::Own, MailRoute::GmailApi));
-        assert_eq!(found, [GmailLine::Features { every: true }, GmailLine::OwnProject]);
+        assert_eq!(
+            found,
+            [GmailLine::Features { every: true }, GmailLine::OwnProject]
+        );
     }
 
     #[test]
@@ -548,30 +585,14 @@ mod tests {
     }
 
     #[test]
-    fn a_gmail_account_on_imap_without_a_calendar_connects_it_to_grant() {
-        let offers = Offers {
-            calendar: false,
-            ..Offers::EVERYTHING
-        };
-        let shows = offered::calendar_link(&gmail(), offers).shows_connect();
-        let expected = if shows {
-            Grant::ConnectCalendar
-        } else {
-            Grant::SignInAgain
-        };
-        assert_eq!(grant(&gmail(), Some(MailRoute::Imap), offers), expected);
+    fn a_gmail_account_on_imap_grants_through_the_calendar_consent() {
+        assert_eq!(grant(Some(MailRoute::Imap)), Grant::ConnectCalendar);
     }
 
     #[test]
     fn another_account_signs_in_again_to_grant() {
-        assert_eq!(
-            grant(&gmail(), Some(MailRoute::GmailApi), Offers::EVERYTHING),
-            Grant::SignInAgain
-        );
-        assert_eq!(
-            grant(&account(Provider::Imap), None, Offers::EVERYTHING),
-            Grant::SignInAgain
-        );
+        assert_eq!(grant(Some(MailRoute::GmailApi)), Grant::SignInAgain);
+        assert_eq!(grant(None), Grant::SignInAgain);
     }
 
     fn server(kind: ServiceKind, url: &str, user: &str, password: &str) -> TypedServer {
@@ -585,7 +606,10 @@ mod tests {
 
     #[test]
     fn a_changed_user_name_or_a_password_counts_as_a_new_server() {
-        let was = [(ServiceKind::CalDav, ("https://c/".to_string(), "ann".to_string()))];
+        let was = [(
+            ServiceKind::CalDav,
+            ("https://c/".to_string(), "ann".to_string()),
+        )];
         let same = server(ServiceKind::CalDav, " https://c/ ", "ann", "");
         assert!(typed_changes(&was, vec![same]).is_empty());
         let user = server(ServiceKind::CalDav, "https://c/", "bob", "");
@@ -604,7 +628,10 @@ mod tests {
 
     #[test]
     fn an_address_the_person_emptied_stops_using_the_server() {
-        let was = [(ServiceKind::CardDav, ("https://b/".to_string(), String::new()))];
+        let was = [(
+            ServiceKind::CardDav,
+            ("https://b/".to_string(), String::new()),
+        )];
         let emptied = server(ServiceKind::CardDav, " ", "", "");
         let changes = typed_changes(&was, vec![emptied]);
         assert_eq!(changes.len(), 1);
@@ -620,9 +647,18 @@ mod tests {
             confirmed: true,
             source: source.into(),
         };
-        assert_eq!(typed_server(&[found("typed")], ServiceKind::CalDav), ("https://c/".into(), "ann".into()));
-        assert_eq!(typed_server(&[found("found")], ServiceKind::CalDav), ("https://c/".into(), String::new()));
-        assert_eq!(typed_server(&[], ServiceKind::CalDav), (String::new(), String::new()));
+        assert_eq!(
+            typed_server(&[found("typed")], ServiceKind::CalDav),
+            ("https://c/".into(), "ann".into())
+        );
+        assert_eq!(
+            typed_server(&[found("found")], ServiceKind::CalDav),
+            ("https://c/".into(), String::new())
+        );
+        assert_eq!(
+            typed_server(&[], ServiceKind::CalDav),
+            (String::new(), String::new())
+        );
     }
 
     #[test]

@@ -259,12 +259,6 @@ impl Connector {
         &self,
         account: &Account,
     ) -> Result<Result<AccountServices, Lacks>, SyncError> {
-        // Added for its calendar and contacts beside a mail account at the
-        // same address. Whatever its sign-in, and whatever Online Accounts'
-        // Mail switch says later, it never starts a second mailbox there.
-        if account.mail_off {
-            return Ok(Ok(gmail_route::without_mail(self, account).await?));
-        }
         let id = account.id;
         let sign_in = self
             .db
@@ -274,6 +268,12 @@ impl Connector {
             // Boxed: the Online Accounts path would make this future large
             // enough to overflow a test thread's stack.
             return Box::pin(gmail_route::goa_services(self, account, goa_id)).await;
+        }
+        // Added for its calendar and contacts beside a mail account at the
+        // same address. Whatever its sign-in, and whatever Online Accounts'
+        // Mail switch says later, it never starts a second mailbox there.
+        if account.mail_off {
+            return Ok(Ok(gmail_route::without_mail(self, account).await?));
         }
         match sign_in.route() {
             MailRoute::GmailApi => {

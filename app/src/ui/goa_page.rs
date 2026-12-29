@@ -462,6 +462,8 @@ pub(crate) mod checks {
             identity: address.into(),
             presentation: address.into(),
             mail_disabled: false,
+            calendar_disabled: false,
+            contacts_disabled: false,
             attention_needed: false,
         }
     }

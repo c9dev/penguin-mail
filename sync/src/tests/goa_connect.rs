@@ -4,13 +4,14 @@
 use std::sync::Arc;
 
 use mailrs_domain::{Account, GmailSignIn};
+use mailrs_gmail::AccessSource;
 use mailrs_imap::Login;
 use mailrs_store::{Db, accounts};
 use wiremock::MockServer;
 
 use super::connector::{built_in_clients_answering, come_back_from_google, gmail_account, store};
 use crate::config::Config;
-use crate::connect::gmail_route::{GmailImapSignIn, goa_imap_sign_in};
+use crate::connect::gmail_route::{GmailImapSignIn, GoaAccess, goa_imap_sign_in};
 use crate::goa::fake::FakeAccounts;
 use crate::goa::{GoaAccount, GoaError};
 use crate::passwords::Secrets;
@@ -27,6 +28,8 @@ fn dana() -> GoaAccount {
         identity: "dana@example.com".into(),
         presentation: "dana@example.com".into(),
         mail_disabled: false,
+        calendar_disabled: false,
+        contacts_disabled: false,
         attention_needed: false,
     }
 }
@@ -469,4 +472,112 @@ async fn a_calendar_account_beside_a_mail_account_is_not_offered_to_link_a_third
     let again = link(&connector, &off, NOW).await;
 
     assert!(matches!(again, Err(LinkError::Taken { .. })), "{again:?}");
+}
+
+async fn ready(connector: &Connector, account: &Account) -> crate::AccountServices {
+    match connector.connect(account).await.unwrap() {
+        Connected::Ready(services) => services,
+        Connected::NeedsSignIn(_) => panic!("the account should be ready"),
+    }
+}
+
+#[tokio::test]
+async fn online_accounts_token_reads_the_calendar_of_an_account_with_no_google_token() {
+    let (db, _dir) = store().await;
+    let goa = FakeAccounts::new();
+    goa.add(dana());
+    let account = linked_account(&db).await;
+
+    let services = ready(&reach(&db, &goa, built_in()), &account).await;
+
+    assert!(services.calendar.is_some() && services.contacts.is_some());
+    assert_eq!(
+        services.withheld(),
+        crate::Withheld {
+            drive: true,
+            ..crate::Withheld::NONE
+        },
+        "the token carries everything but Drive"
+    );
+}
+
+#[tokio::test]
+async fn an_account_with_a_google_token_keeps_its_calendar_there() {
+    let (db, _dir) = store().await;
+    let goa = FakeAccounts::new();
+    goa.add(dana());
+    let account = linked_account(&db).await;
+    let connector = reach(&db, &goa, built_in());
+    keep_calendar_token(&connector);
+
+    let services = ready(&connector, &account).await;
+
+    assert!(!services.withheld().drive, "that token carries Drive");
+}
+
+#[tokio::test]
+async fn a_calendar_or_contacts_switched_off_in_online_accounts_stays_off() {
+    let (db, _dir) = store().await;
+    let goa = FakeAccounts::new();
+    goa.add(GoaAccount {
+        calendar_disabled: true,
+        contacts_disabled: true,
+        ..dana()
+    });
+    let account = linked_account(&db).await;
+
+    let services = ready(&reach(&db, &goa, built_in()), &account).await;
+
+    assert!(services.calendar.is_none() && services.contacts.is_none());
+}
+
+#[tokio::test]
+async fn an_account_with_mail_off_still_reads_its_calendar() {
+    let (db, _dir) = store().await;
+    let account = linked_account(&db).await;
+    let twin = Account {
+        mail_off: true,
+        ..account.clone()
+    };
+    let switched_off = GoaAccount {
+        mail_disabled: true,
+        ..dana()
+    };
+    let wants_sign_in = GoaAccount {
+        attention_needed: true,
+        ..dana()
+    };
+
+    for (held, account) in [
+        (switched_off, &account),
+        (wants_sign_in, &account),
+        (dana(), &twin),
+    ] {
+        let goa = FakeAccounts::new();
+        goa.add(held);
+        let services = ready(&reach(&db, &goa, Clients::default()), account).await;
+
+        assert!(matches!(services.mail, AnyMail::NoMail(_)));
+        assert!(services.calendar.is_some());
+    }
+}
+
+#[tokio::test]
+async fn a_refused_calendar_token_asks_online_accounts_once_and_then_says_so() {
+    let goa = FakeAccounts::new();
+    goa.add(dana());
+    let access = GoaAccess(crate::goa::GoaTokens::new(
+        goa.clone(),
+        "account_1_0".into(),
+    ));
+
+    access.access(false).await.unwrap();
+    access.access(true).await.unwrap();
+    assert_eq!(goa.ensure_calls(), 1);
+
+    goa.refuse_next_token(GoaError::NotAuthorized);
+    assert!(matches!(
+        access.access(true).await,
+        Err(mailrs_gmail::GmailError::NeedsReauth)
+    ));
 }

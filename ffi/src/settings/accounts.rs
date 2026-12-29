@@ -687,13 +687,9 @@ pub(crate) fn send_as(
     }
 }
 
-pub(crate) fn grant_of(account: &Account, route: Option<MailRoute>, offers: Offers) -> GrantData {
-    match page::grant(account, route, offers) {
+pub(crate) fn grant_of(route: Option<MailRoute>) -> GrantData {
+    match page::grant(route) {
         page::Grant::ConnectCalendar => GrantData::ConnectCalendar,
         page::Grant::SignInAgain => GrantData::SignInAgain,
     }
-}
-
-pub(crate) fn offers_for_grant(owned: &Owned, id: AccountId) -> Offers {
-    offers_of(owned, id).0
 }

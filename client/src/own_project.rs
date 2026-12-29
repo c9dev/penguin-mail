@@ -8,8 +8,9 @@ use mailrs_sync::sign_in::{BrowserSignInError, ClientSource};
 
 use crate::core::BrowserTimedOut;
 
-/// The instructions with screenshots, on the website.
-pub const HELP: &str = "https://penguin-mail.com/help/gmail-own-project";
+/// The written steps. Each step's heading there is its number, which
+/// [`help_url`] leads to.
+const GUIDE: &str = "https://github.com/c9dev/penguin-mail/blob/main/docs/setup.md";
 
 /// Google Cloud's page of the project's keys, for a project whose id is
 /// not known.
@@ -111,11 +112,11 @@ pub fn project_page(project_id: Option<&str>) -> String {
     }
 }
 
-/// The help for `step`: its own part of the page for the six steps.
+/// The help for `step`: its own part of the guide for the six steps.
 pub fn help_url(step: Step) -> String {
     match step.number() {
-        Some(n) => format!("{HELP}#step-{n}"),
-        None => HELP.to_string(),
+        Some(n) => format!("{GUIDE}#step-{n}"),
+        None => format!("{GUIDE}#your-own-google-project"),
     }
 }
 
@@ -610,11 +611,20 @@ mod tests {
     }
 
     #[test]
-    fn each_step_links_to_its_own_help() {
-        assert_eq!(help_url(Step::Intro), HELP);
-        assert_eq!(help_url(Step::Warning), HELP);
-        assert_eq!(help_url(Step::Project), format!("{HELP}#step-1"));
-        assert_eq!(help_url(Step::File), format!("{HELP}#step-6"));
+    fn every_help_link_leads_to_a_heading_the_guide_has() {
+        let guide = include_str!("../../docs/setup.md");
+        for step in ALL {
+            let url = help_url(step);
+            let (_, heading) = url.split_once('#').expect("a part of the guide");
+            let found = guide
+                .lines()
+                .filter(|line| line.starts_with("##"))
+                .map(|line| line.trim_start_matches('#').trim())
+                .any(|title| title.to_lowercase().replace(' ', "-") == heading);
+            assert!(found, "{url}");
+        }
+        assert!(help_url(Step::Project).ends_with("#step-1"));
+        assert!(help_url(Step::File).ends_with("#step-6"));
     }
 
     #[test]

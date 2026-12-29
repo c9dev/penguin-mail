@@ -223,16 +223,22 @@ fn fill_rows(
     }
     if calendar_link(account, offers).shows_connect() {
         put(heading(&gettext("Calendar and contacts")).upcast_ref());
-        for (title, name) in [
+        for (title, name, reads) in [
             (
                 gettext("Calendar"),
                 gettext("Connect the calendar for {account}"),
+                offers.calendar,
             ),
             (
                 gettext("Contacts"),
                 gettext("Connect the contacts for {account}"),
+                offers.contacts,
             ),
         ] {
+            // Online Accounts can serve one with the other switched off.
+            if reads {
+                continue;
+            }
             let row = plain_row(&title, Some(&gettext("Not connected")));
             row.add_suffix(&connect_button(
                 &fill(&name, &[("account", &account.email)]),

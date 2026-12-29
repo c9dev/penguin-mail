@@ -2377,7 +2377,7 @@ impl MainWindow {
         if let Some(account) = self.account(account_id) {
             use mailrs_client::preferences::account::{Grant, grant};
             let route = self.route_of(account_id);
-            if grant(&account, route, self.offers(account_id)) == Grant::ConnectCalendar {
+            if grant(route) == Grant::ConnectCalendar {
                 return self.connect_calendar(account);
             }
             self.grant(account.email);
