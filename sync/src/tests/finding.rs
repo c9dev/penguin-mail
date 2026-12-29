@@ -282,6 +282,74 @@ async fn a_refused_login_is_why_nothing_was_found_over_no_answer() {
     assert_eq!(missed, Some(Miss::Refused));
 }
 
+/// The host shows a self-signed certificate for `name`, which the system
+/// refuses for its issuer whatever the name.
+fn untrusted(name: &str) -> BackendError {
+    let made = rcgen::generate_simple_self_signed(vec![name.to_string()]).unwrap();
+    BackendError::Certificate(std::sync::Arc::new(mailrs_tls::CertIssue {
+        host: "caldav.fastmail.com".into(),
+        port: 443,
+        der: made.cert.der().to_vec(),
+        reason: mailrs_tls::Reason::UnknownIssuer,
+        pinned: None,
+    }))
+}
+
+#[tokio::test]
+async fn a_server_with_an_untrusted_certificate_waits_for_a_yes_and_is_then_used() {
+    let refused = || untrusted("caldav.fastmail.com");
+    let probe = Failing([("me", refused()), ("me@fastmail.com", refused())].into());
+    let found = find_services(
+        &FakeNet::default(),
+        &probe,
+        "me@fastmail.com",
+        "Fastmail",
+        "imap.fastmail.com",
+        "me",
+        "pw",
+    )
+    .await;
+    assert!(found.caldav.as_ref().is_some_and(|f| !f.confirmed));
+    assert_eq!(found.caldav_missed, None);
+
+    let (db, _, _dir) = crate::tests::store_with_imap_account().await;
+    // The waiting certificates are one list for every test, by account.
+    let account_id = 77_004;
+    db.write(move |c| {
+        c.execute(
+            "INSERT INTO accounts (id, email, added_at, provider) VALUES (?1, 'own@example.org', 0, 'imap')",
+            [account_id],
+        )?;
+        Ok(())
+    })
+    .await
+    .unwrap();
+    assert!(!keep_found(&db, account_id, &found).await.unwrap());
+    confirm_found(&probe, &db, account_id, ServiceKind::CalDav, "pw")
+        .await
+        .unwrap();
+    assert!(
+        crate::certificate::waits_beside_mail(account_id),
+        "the certificate is asked about at once"
+    );
+    crate::certificate::clear(account_id);
+    // A search that finds it still untrusted does not ask again.
+    keep_found(&db, account_id, &found).await.unwrap();
+    let kept = db
+        .read(move |c| services::load(c, account_id))
+        .await
+        .unwrap();
+    let caldav = kept.iter().find(|f| f.kind == ServiceKind::CalDav);
+    assert!(caldav.is_some_and(|f| f.confirmed));
+}
+
+#[tokio::test]
+async fn a_certificate_for_another_name_is_no_server_found() {
+    let other = || untrusted("web.example.net");
+    let missed = missed_with([("me", other()), ("me@fastmail.com", other())]).await;
+    assert_eq!(missed, Some(Miss::NotFound));
+}
+
 #[tokio::test]
 async fn nothing_found_is_why_over_no_answer() {
     let missed = missed_with([

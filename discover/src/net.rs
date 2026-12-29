@@ -40,6 +40,12 @@ pub trait Net: Send + Sync {
         let _ = url;
         async { None }
     }
+    /// [`Net::locate`] for a calendar or contacts server, which may also
+    /// show a certificate nobody accepted yet. Its address is found all the
+    /// same, so the person can be asked.
+    fn locate_dav(&self, url: &str) -> impl Future<Output = Option<String>> + Send {
+        self.locate(url)
+    }
     /// The body of an HTTPS page, or `None` for anything but a success.
     fn get(&self, url: &str) -> impl Future<Output = Option<String>> + Send;
     /// Whether a connection to host:port reaches TLS with a valid
@@ -93,11 +99,82 @@ pub struct RealNet {
     http: reqwest::Client,
     /// Follows no redirect, for [`Net::locate`], which reads them itself.
     locator: reqwest::Client,
+    /// The same for [`Net::locate_dav`], with the certificates the person
+    /// accepted.
+    dav_locator: reqwest::Client,
     tls: TlsConnector,
 }
 
 /// The most `/.well-known` redirects [`Net::locate`] follows.
 const WELL_KNOWN_HOPS: usize = 3;
+
+fn no_redirects(tls: Option<ClientConfig>) -> Result<reqwest::Client, reqwest::Error> {
+    let mut builder = reqwest::Client::builder();
+    if let Some(tls) = tls {
+        builder = builder.use_preconfigured_tls(tls);
+    }
+    builder
+        .https_only(true)
+        .redirect(reqwest::redirect::Policy::none())
+        .referer(false)
+        .timeout(REQUEST_LIMIT)
+        .user_agent(concat!("Penguin Mail/", env!("CARGO_PKG_VERSION")))
+        .build()
+}
+
+fn location(response: &reqwest::Response) -> Option<&str> {
+    let location = response.headers().get(reqwest::header::LOCATION)?;
+    location.to_str().ok()
+}
+
+/// Where `at` leads, or the address that failed and why.
+async fn follow(
+    http: &reqwest::Client,
+    mut at: url::Url,
+) -> Result<Option<String>, (url::Url, reqwest::Error)> {
+    for _ in 0..WELL_KNOWN_HOPS {
+        let response = match http.get(at.clone()).send().await {
+            Ok(response) => response,
+            Err(err) => return Err((at, err)),
+        };
+        match located(&at, response.status().as_u16(), location(&response)) {
+            Located::Is(found) => return Ok(found),
+            Located::Follow(next) => at = next,
+        }
+    }
+    Ok(None)
+}
+
+async fn locate_dav(http: &reqwest::Client, url: &str) -> Option<String> {
+    let (at, err) = match follow(http, url::Url::parse(url).ok()?).await {
+        Ok(found) => return found,
+        Err(failed) => failed,
+    };
+    let issue = mailrs_tls::issue_in(&err).filter(|issue| issue.is_for_its_host())?;
+    let asker = no_redirects(Some(mailrs_tls::client_config_to_ask(&issue).ok()?)).ok()?;
+    dav_answers(&asker, at).await
+}
+
+/// Where a DAV server answers at `at` or behind its redirects, asked with
+/// no login. Nobody accepted this server's certificate, so it may send the
+/// question on only to itself, and a web page does not count: a DAV server
+/// asks for a login or lists the address.
+async fn dav_answers(http: &reqwest::Client, mut at: url::Url) -> Option<String> {
+    let propfind = reqwest::Method::from_bytes(b"PROPFIND").ok()?;
+    for _ in 0..=WELL_KNOWN_HOPS {
+        let asked = http.request(propfind.clone(), at.clone());
+        let response = asked.header("Depth", "0").send().await.ok()?;
+        match response.status().as_u16() {
+            207 | 401 => return Some(at.to_string()),
+            300..=399 => {
+                at = redirect_target(&at, location(&response)?)
+                    .filter(|next| next.origin() == at.origin())?;
+            }
+            _ => return None,
+        }
+    }
+    None
+}
 
 /// What one answer to a `/.well-known` request says.
 #[derive(Debug, PartialEq, Eq)]
@@ -148,17 +225,13 @@ impl RealNet {
             .with_safe_default_protocol_versions()?
             .with_platform_verifier()?
             .with_no_client_auth();
-        let locator = reqwest::Client::builder()
-            .https_only(true)
-            .redirect(reqwest::redirect::Policy::none())
-            .referer(false)
-            .timeout(REQUEST_LIMIT)
-            .user_agent(concat!("Penguin Mail/", env!("CARGO_PKG_VERSION")))
-            .build()?;
+        let locator = no_redirects(None)?;
+        let dav_locator = no_redirects(Some(mailrs_tls::client_config(443)?))?;
         Ok(RealNet {
             dns,
             http,
             locator,
+            dav_locator,
             tls: TlsConnector::from(Arc::new(config)),
         })
     }
@@ -191,19 +264,13 @@ impl Net for RealNet {
     /// the first one that goes anywhere else: that is the service, and a
     /// redirect past it may lead to a web page.
     async fn locate(&self, url: &str) -> Option<String> {
-        let mut at = url::Url::parse(url).ok()?;
-        for _ in 0..WELL_KNOWN_HOPS {
-            let response = self.locator.get(at.clone()).send().await.ok()?;
-            let location = response
-                .headers()
-                .get(reqwest::header::LOCATION)
-                .and_then(|location| location.to_str().ok());
-            match located(&at, response.status().as_u16(), location) {
-                Located::Is(found) => return found,
-                Located::Follow(next) => at = next,
-            }
-        }
-        None
+        follow(&self.locator, url::Url::parse(url).ok()?)
+            .await
+            .ok()?
+    }
+
+    async fn locate_dav(&self, url: &str) -> Option<String> {
+        locate_dav(&self.dav_locator, url).await
     }
 
     async fn get(&self, url: &str) -> Option<String> {
@@ -461,5 +528,84 @@ mod tests {
     async fn a_refusing_greeting_ends_the_probe() {
         let (asked, _) = talk(&["554 No service\r\n"]).await;
         assert!(!asked);
+    }
+
+    /// A server on this computer with a certificate for `name`, that
+    /// answers each request with what `answer` says for its first line.
+    async fn untrusted(name: &str, answer: fn(&str) -> &'static str) -> String {
+        let made = rcgen::generate_simple_self_signed(vec![name.to_string()]).unwrap();
+        let key = rustls::pki_types::PrivatePkcs8KeyDer::from(made.signing_key.serialize_der());
+        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
+        let config = rustls::ServerConfig::builder_with_provider(provider)
+            .with_safe_default_protocol_versions()
+            .unwrap()
+            .with_no_client_auth()
+            .with_single_cert(vec![made.cert.der().clone()], key.into())
+            .unwrap();
+        let acceptor = tokio_rustls::TlsAcceptor::from(Arc::new(config));
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        tokio::spawn(async move {
+            while let Ok((tcp, _)) = listener.accept().await {
+                let Ok(tls) = acceptor.accept(tcp).await else {
+                    continue;
+                };
+                let mut tls = BufReader::new(tls);
+                let mut first = String::new();
+                tls.read_line(&mut first).await.unwrap();
+                let mut line = String::new();
+                while tls.read_line(&mut line).await.unwrap() > 2 {
+                    assert!(!line.to_lowercase().starts_with("authorization"));
+                    line.clear();
+                }
+                let head = answer(&first);
+                let whole =
+                    format!("HTTP/1.1 {head}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                tls.write_all(whole.as_bytes()).await.unwrap();
+                let _ = tls.shutdown().await;
+            }
+        });
+        format!("https://localhost:{port}")
+    }
+
+    async fn found_at(server: &str) -> Option<String> {
+        let http = no_redirects(Some(mailrs_tls::client_config(443).unwrap())).unwrap();
+        locate_dav(&http, &format!("{server}/.well-known/caldav")).await
+    }
+
+    #[tokio::test]
+    async fn a_calendar_server_with_an_untrusted_certificate_is_found() {
+        let server = untrusted("localhost", |first| {
+            if first.starts_with("PROPFIND /.well-known/caldav ") {
+                "301 Moved\r\nLocation: /remote.php/dav/"
+            } else if first.starts_with("PROPFIND /remote.php/dav/ ") {
+                "401 Unauthorized"
+            } else {
+                "404 Not Found"
+            }
+        })
+        .await;
+        assert_eq!(
+            found_at(&server).await,
+            Some(format!("{server}/remote.php/dav/"))
+        );
+    }
+
+    #[tokio::test]
+    async fn an_untrusted_web_page_is_no_calendar_server() {
+        let page = untrusted("localhost", |_| "200 OK").await;
+        assert_eq!(found_at(&page).await, None);
+        let elsewhere = untrusted(
+            "localhost",
+            |_| "302 Found\r\nLocation: https://dav.example.net/",
+        )
+        .await;
+        assert_eq!(found_at(&elsewhere).await, None);
+    }
+
+    #[tokio::test]
+    async fn an_untrusted_certificate_for_another_name_finds_nothing() {
+        let server = untrusted("web.example.net", |_| "401 Unauthorized").await;
+        assert_eq!(found_at(&server).await, None);
     }
 }

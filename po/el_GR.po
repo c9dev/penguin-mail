@@ -18481,11 +18481,11 @@ msgstr "Αυτός δεν είναι σύνδεσμος ημερολογίου."
 msgid "Penguin Mail could not reach the server."
 msgstr "Το Penguin Mail δεν μπόρεσε να φτάσει στον διακομιστή."
 
-#: sync/src/services/finding.rs:413
+#: sync/src/services/finding.rs:430
 msgid "Enter the password for that user name."
 msgstr "Εισαγάγετε τον κωδικό πρόσβασης για αυτό το όνομα χρήστη."
 
-#: sync/src/services/finding.rs:471
+#: sync/src/services/finding.rs:488
 msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr ""
 "Το Penguin Mail συνδέεται με διακομιστές ημερολογίων και επαφών μόνο μέσω "

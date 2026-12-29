@@ -14,6 +14,7 @@ fake = []
 
 [dependencies]
 futures.workspace = true
+mailrs-tls.workspace = true
 psl.workspace = true
 reqwest.workspace = true
 roxmltree.workspace = true
@@ -35,6 +36,7 @@ libc.workspace = true
 hickory-resolver.workspace = true
 
 [dev-dependencies]
+rcgen.workspace = true
 # `start_paused` lets a test watch a step run out its time limit without
 # waiting for it.
 tokio = { workspace = true, features = ["test-util"] }
