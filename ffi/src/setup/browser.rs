@@ -14,8 +14,8 @@ use mailrs_client::permission::Permission;
 use mailrs_client::route_choice::{self, Platform, Ready, Route};
 use mailrs_client::{certificate, gmail_password};
 use mailrs_domain::Account;
-use mailrs_sync::sign_in::ClientSource;
 use mailrs_sync::sign_in::own_client::{self, OwnClient};
+use mailrs_sync::sign_in::{CalendarClient, ClientSource};
 
 use super::{
     AddedElsewhere, CertificateReview, FailureCard, LinkData, OpenSetup, SetupHandle, SignInForm,
@@ -183,7 +183,7 @@ impl From<route_choice::RouteRow> for RouteRowData {
 pub struct CalendarChoicePage {
     pub lede: String,
     pub rows: Vec<RouteRowData>,
-    pub note: String,
+    pub note: Option<String>,
 }
 
 /// The page that offers the ways to sign in to Gmail.
@@ -589,12 +589,12 @@ impl SetupHandle {
             .run(
                 move |owned| -> LocalBoxFuture<'static, CalendarChoicePage> {
                     Box::pin(async move {
-                        let through_own = match find(&owned, account).await {
-                            Some(account) => !owned.core.consent_through_built_in(account).await,
-                            None => false,
+                        let client = match find(&owned, account).await {
+                            Some(account) => owned.core.calendar_client(account).await,
+                            None => CalendarClient::New,
                         };
                         let saved = owned.core.saved_project().await.is_some();
-                        let choice = route_choice::calendar(through_own, saved);
+                        let choice = route_choice::calendar(client, saved);
                         CalendarChoicePage {
                             lede: choice.lede,
                             rows: choice.rows.into_iter().map(Into::into).collect(),

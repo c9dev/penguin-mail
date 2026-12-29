@@ -123,10 +123,12 @@ struct ConsentPage: View {
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                 RouteRows(setup: setup, rows: page.rows)
-                Text(page.note)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
+                if let note = page.note {
+                    Text(note)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
                 Button(tr("Not Now")) { setup.finished() }
             }
             .padding(24)

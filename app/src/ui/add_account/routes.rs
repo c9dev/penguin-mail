@@ -4,6 +4,7 @@
 use super::*;
 use mailrs_client::add_account::run::GmailEnded;
 use mailrs_client::route_choice::RouteNext;
+use mailrs_sync::sign_in::CalendarClient;
 
 impl Dialog {
     // ---- The routes --------------------------------------------------------------
@@ -457,23 +458,23 @@ impl Dialog {
     }
 
     /// Fills the page that offers `account` its calendar and contacts,
-    /// without showing it. The rows fit an account with no project until
-    /// the store and the keyring say otherwise.
+    /// without showing it. The rows fit an account that has never signed
+    /// in on Google's page until the store and the keyring say otherwise.
     pub(super) fn offer_calendar(self: &Rc<Self>, account: Account) {
         self.consenting.replace(Some(account.clone()));
         self.own.for_calendar();
         self.set_band(route_page::CONSENT_TAG, Step::Address, None, None);
-        self.show_calendar_choice(false);
+        self.show_calendar_choice(CalendarClient::New);
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let through_own = !this.core.consent_through_built_in(account).await;
+            let client = this.core.calendar_client(account).await;
             this.saved.replace(this.core.saved_project().await);
-            this.show_calendar_choice(through_own);
+            this.show_calendar_choice(client);
         });
     }
 
-    fn show_calendar_choice(self: &Rc<Self>, through_own: bool) {
-        let choice = route_choice::calendar(through_own, self.saved.borrow().is_some());
+    fn show_calendar_choice(self: &Rc<Self>, client: CalendarClient) {
+        let choice = route_choice::calendar(client, self.saved.borrow().is_some());
         let weak = Rc::downgrade(self);
         self.consent.show(&choice, move |route| {
             if let Some(this) = weak.upgrade() {

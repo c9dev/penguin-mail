@@ -4803,7 +4803,7 @@ msgstr "{percent} %"
 msgid "Add your Google Calendar and contacts?"
 msgstr "Google Kalender und Kontakte hinzufügen?"
 
-#: app/src/ui/route_page.rs:181
+#: app/src/ui/route_page.rs:183
 msgid "Recommended"
 msgstr "Empfohlen"
 
@@ -15656,29 +15656,29 @@ msgstr ""
 "Aussehen."
 
 #. Translators: Gmail and Penguin Mail are names; keep them as they are.
-#: client/src/route_choice.rs:88
+#: client/src/route_choice.rs:89
 msgid "Choose how Penguin Mail signs in to Gmail"
 msgstr "Wählen Sie, wie sich Penguin Mail bei Gmail anmeldet"
 
-#: client/src/route_choice.rs:129
+#: client/src/route_choice.rs:131
 msgid "With the project you set up before."
 msgstr "Mit dem Projekt, das Sie schon eingerichtet haben."
 
-#: client/src/route_choice.rs:134
+#: client/src/route_choice.rs:138
 msgid "Works on any computer. About 10 minutes, once."
 msgstr "Funktioniert auf jedem Rechner. Etwa 10 Minuten, einmalig."
 
 #. Translators: Google is a name; keep it as it is.
-#: client/src/route_choice.rs:141
+#: client/src/route_choice.rs:146
 msgid "Continue to Google"
 msgstr "Weiter zu Google"
 
-#: client/src/route_choice.rs:144
+#: client/src/route_choice.rs:148
 msgid "Quickest. About 1 minute."
 msgstr "Am schnellsten. Etwa 1 Minute."
 
 #. Translators: Google is a name; keep it as it is.
-#: client/src/route_choice.rs:152
+#: client/src/route_choice.rs:158
 msgid ""
 "Penguin Mail asks Google for your calendar, your contacts and the files it "
 "adds to Drive. Google will show its own screen. Your mail is already set up."
@@ -15688,7 +15688,7 @@ msgstr ""
 "Bildschirm. Ihre E-Mails sind bereits eingerichtet."
 
 #. Translators: Penguin Mail and Drive are names; keep them as they are.
-#: client/src/route_choice.rs:156
+#: client/src/route_choice.rs:162
 msgid ""
 "Your mail is already set up. Choose how Penguin Mail reaches your calendar, "
 "your contacts and the files it adds to Drive."
@@ -15697,9 +15697,19 @@ msgstr ""
 "Ihren Kalender, Ihre Kontakte und die Dateien zugreift, die es zu Drive "
 "hinzufügt."
 
+#. Translators: Google, Penguin Mail and Drive are names; keep them as they are.
+#: client/src/route_choice.rs:166
+msgid ""
+"Your mail is already set up. Your own Google project adds your calendar, "
+"your contacts and the files Penguin Mail puts in Drive."
+msgstr ""
+"Ihre E-Mails sind bereits eingerichtet. Mit Ihrem eigenen Google-Projekt "
+"kommen Ihr Kalender, Ihre Kontakte und die Dateien hinzu, die Penguin Mail "
+"in Drive ablegt."
+
 #. Translators: Google and Penguin Mail are names; keep them as they are. The two
 #. button names are the ones Google's own page shows.
-#: client/src/route_choice.rs:163
+#: client/src/route_choice.rs:174
 msgid ""
 "If Google says it hasn't verified this app, click Advanced, then Go to "
 "Penguin Mail (unsafe)."
@@ -15708,7 +15718,7 @@ msgstr ""
 "„Erweitert“ und dann auf „Weiter zu Penguin Mail (unsicher)“."
 
 #. Translators: Gmail and Google are names; keep them as they are.
-#: client/src/route_choice.rs:171
+#: client/src/route_choice.rs:183
 msgid ""
 "Want every Gmail feature? Your own Google project gives you all of them, "
 "free."
@@ -15716,35 +15726,35 @@ msgstr ""
 "Sie möchten alle Gmail-Funktionen? Mit einem eigenen Google-Projekt bekommen "
 "Sie alle, kostenlos."
 
-#: client/src/route_choice.rs:194
+#: client/src/route_choice.rs:206
 msgid "Already signed in on this computer"
 msgstr "Auf diesem Rechner bereits angemeldet"
 
-#: client/src/route_choice.rs:196 client/src/route_choice.rs:208
+#: client/src/route_choice.rs:208
 msgid "Quick. Mail, calendar and contacts."
 msgstr "Schnell. E-Mail, Kalender und Kontakte."
 
 #. Translators: Google is a name; keep it as it is.
-#: client/src/route_choice.rs:206
+#: client/src/route_choice.rs:218
 msgid "Use a password from Google"
 msgstr "Ein Passwort von Google verwenden"
 
-#: client/src/route_choice.rs:210
+#: client/src/route_choice.rs:219
 msgid "Quickest. About 2 minutes"
 msgstr "Am schnellsten. Etwa 2 Minuten"
 
 #. Translators: Gmail is a name; keep it as it is.
-#: client/src/route_choice.rs:222
+#: client/src/route_choice.rs:230
 msgid "Every Gmail feature, with the project you set up before."
 msgstr ""
 "Jede Gmail-Funktion, mit dem Projekt, das Sie schon eingerichtet haben."
 
-#: client/src/route_choice.rs:231
+#: client/src/route_choice.rs:239
 msgid "Set up a different project"
 msgstr "Ein anderes Projekt einrichten"
 
 #. Translators: Gmail is a name; keep it as it is.
-#: client/src/route_choice.rs:237
+#: client/src/route_choice.rs:245
 msgid "Every Gmail feature, on any computer. About 10 minutes, once."
 msgstr "Alle Gmail-Funktionen, auf jedem Rechner. Etwa 10 Minuten, einmalig."
 
@@ -18839,16 +18849,16 @@ msgstr ""
 "anderen Server oder Benutzernamen zu verwenden, fügen Sie ihn als eigenes "
 "Kalenderkonto hinzu."
 
-#: sync/src/sign_in/browser.rs:101
+#: sync/src/sign_in/browser.rs:102
 msgid "This address is already in Penguin Mail."
 msgstr "Diese Adresse ist bereits in Penguin Mail vorhanden."
 
 #. The JMAP server publishes no sign-in a browser can run.
-#: sync/src/sign_in/browser.rs:127
+#: sync/src/sign_in/browser.rs:128
 msgid "This server does not offer a sign-in in the browser."
 msgstr "Dieser Server bietet keine Anmeldung im Browser an."
 
-#: sync/src/sign_in/browser.rs:134
+#: sync/src/sign_in/browser.rs:135
 msgid ""
 "The server did not let Penguin Mail stay signed in. Sign in with a password "
 "or a token instead."
@@ -18857,11 +18867,11 @@ msgstr ""
 "stattdessen mit einem Passwort oder einem Token an."
 
 #. Nobody came back from the browser within the wait.
-#: sync/src/sign_in/browser.rs:149
+#: sync/src/sign_in/browser.rs:150
 msgid "Gave up waiting for the browser after ten minutes."
 msgstr "Nach zehn Minuten Warten auf den Browser aufgegeben."
 
-#: sync/src/sign_in/browser.rs:162
+#: sync/src/sign_in/browser.rs:163
 msgid ""
 "Penguin Mail can't find your Google project on this computer. Give it the "
 "key again to sign in."
@@ -18869,7 +18879,7 @@ msgstr ""
 "Penguin Mail findet Ihr Google-Projekt auf diesem Computer nicht. Geben Sie "
 "ihm den Schlüssel noch einmal, um sich anzumelden."
 
-#: sync/src/sign_in/browser.rs:174
+#: sync/src/sign_in/browser.rs:175
 msgid ""
 "This copy of Penguin Mail was built without Google sign-in. Get a release "
 "from github.com/c9dev/penguin-mail/releases."
@@ -18877,13 +18887,13 @@ msgstr ""
 "Diese Ausgabe von Penguin Mail wurde ohne Google-Anmeldung gebaut. Laden Sie "
 "eine Veröffentlichung von github.com/c9dev/penguin-mail/releases herunter."
 
-#: sync/src/sign_in/browser.rs:187
+#: sync/src/sign_in/browser.rs:188
 msgid "You signed in as {account}. Choose {wanted} to reconnect that account."
 msgstr ""
 "Sie haben sich als {account} angemeldet. Wählen Sie {wanted}, um dieses "
 "Konto erneut zu verbinden."
 
-#: sync/src/sign_in/browser.rs:197
+#: sync/src/sign_in/browser.rs:198
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "leave the Gmail permission ticked."
@@ -18891,11 +18901,11 @@ msgstr ""
 "Penguin Mail kann ohne Zugriff auf Ihre E-Mails nicht funktionieren. Melden "
 "Sie sich erneut an und lassen Sie die Gmail-Berechtigung angekreuzt."
 
-#: sync/src/sign_in/browser.rs:207
+#: sync/src/sign_in/browser.rs:208
 msgid "Your organization's administrator must approve Penguin Mail."
 msgstr "Der Administrator Ihrer Organisation muss Penguin Mail genehmigen."
 
-#: sync/src/sign_in/browser.rs:210
+#: sync/src/sign_in/browser.rs:211
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "allow it."

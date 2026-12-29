@@ -18,8 +18,8 @@ use crate::passwords::{PasswordStore, Secrets};
 use crate::services::{AnyIdentities, AnyMail};
 use crate::sign_in::own_client::{ID_VAR, OwnClient, OwnClientError, SECRET_VAR};
 use crate::sign_in::{
-    Browser, BrowserSignInError, ClientSource, Wanted, calendar_consent, google_sign_in,
-    google_signed_in, in_browser,
+    Browser, BrowserSignInError, CalendarClient, ClientSource, Wanted, calendar_client,
+    calendar_consent, google_sign_in, google_signed_in, in_browser,
 };
 use crate::{Clients, Connected, Connector, Lacks};
 
@@ -2387,10 +2387,13 @@ async fn the_calendar_consent_keeps_the_route_and_records_the_built_in_list() {
         &db,
         built_in_clients_answering(&server, "Me@Gmail.com").await,
     );
+    let client = async || calendar_client(&reach, &me).await.unwrap();
+    assert_eq!(client().await, CalendarClient::New);
     let signed = calendar_consent(&reach, &me, None, come_back_from_google)
         .await
         .unwrap();
     assert_eq!(signed.id, me.id);
+    assert_eq!(client().await, CalendarClient::BuiltIn);
     let (route, client, consent) = db
         .read(move |c| {
             Ok((
@@ -2603,6 +2606,8 @@ async fn the_calendar_consent_of_an_app_password_account_on_its_own_project_asks
         .google_clients
         .save(id, &OwnClient::new("kept-cid", "s").encode())
         .unwrap();
+    let client = calendar_client(&reach, &me).await.unwrap();
+    assert_eq!(client, CalendarClient::Own);
 
     let url = consent_page_for(&reach, &me, None).await;
 
@@ -2639,7 +2644,13 @@ async fn the_calendar_consent_of_an_account_whose_project_went_asks_the_built_in
     .await
     .unwrap();
 
-    let url = consent_page_for(&connector(&db, both_clients()), &me, None).await;
+    let reach = connector(&db, both_clients());
+    // The token is the lost project's, so the page offers a new one.
+    reach.secrets.google.save(&me.email, "rt").unwrap();
+    let client = calendar_client(&reach, &me).await.unwrap();
+    assert_eq!(client, CalendarClient::New);
+
+    let url = consent_page_for(&reach, &me, None).await;
 
     assert!(url.contains("client_id=cid"), "{url}");
 }

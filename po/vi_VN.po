@@ -4721,7 +4721,7 @@ msgstr "{percent}%"
 msgid "Add your Google Calendar and contacts?"
 msgstr "Thêm Google Lịch và danh bạ của bạn?"
 
-#: app/src/ui/route_page.rs:181
+#: app/src/ui/route_page.rs:183
 msgid "Recommended"
 msgstr "Khuyên dùng"
 
@@ -15095,29 +15095,29 @@ msgstr ""
 "với văn bản có định dạng; phần trích dẫn giữ nguyên kiểu của nó."
 
 #. Translators: Gmail and Penguin Mail are names; keep them as they are.
-#: client/src/route_choice.rs:88
+#: client/src/route_choice.rs:89
 msgid "Choose how Penguin Mail signs in to Gmail"
 msgstr "Chọn cách Penguin Mail đăng nhập vào Gmail"
 
-#: client/src/route_choice.rs:129
+#: client/src/route_choice.rs:131
 msgid "With the project you set up before."
 msgstr "Với dự án bạn đã thiết lập trước đây."
 
-#: client/src/route_choice.rs:134
+#: client/src/route_choice.rs:138
 msgid "Works on any computer. About 10 minutes, once."
 msgstr "Dùng được trên mọi máy tính. Khoảng 10 phút, chỉ một lần."
 
 #. Translators: Google is a name; keep it as it is.
-#: client/src/route_choice.rs:141
+#: client/src/route_choice.rs:146
 msgid "Continue to Google"
 msgstr "Tiếp tục đến Google"
 
-#: client/src/route_choice.rs:144
+#: client/src/route_choice.rs:148
 msgid "Quickest. About 1 minute."
 msgstr "Nhanh nhất. Khoảng 1 phút."
 
 #. Translators: Google is a name; keep it as it is.
-#: client/src/route_choice.rs:152
+#: client/src/route_choice.rs:158
 msgid ""
 "Penguin Mail asks Google for your calendar, your contacts and the files it "
 "adds to Drive. Google will show its own screen. Your mail is already set up."
@@ -15126,7 +15126,7 @@ msgstr ""
 "thêm vào Drive. Google sẽ hiện màn hình riêng. Thư của bạn đã được thiết lập."
 
 #. Translators: Penguin Mail and Drive are names; keep them as they are.
-#: client/src/route_choice.rs:156
+#: client/src/route_choice.rs:162
 msgid ""
 "Your mail is already set up. Choose how Penguin Mail reaches your calendar, "
 "your contacts and the files it adds to Drive."
@@ -15134,9 +15134,18 @@ msgstr ""
 "Thư của bạn đã được thiết lập. Chọn cách Penguin Mail truy cập lịch, danh bạ "
 "của bạn và các tệp nó thêm vào Drive."
 
+#. Translators: Google, Penguin Mail and Drive are names; keep them as they are.
+#: client/src/route_choice.rs:166
+msgid ""
+"Your mail is already set up. Your own Google project adds your calendar, "
+"your contacts and the files Penguin Mail puts in Drive."
+msgstr ""
+"Thư của bạn đã được thiết lập. Dự án Google của riêng bạn sẽ thêm lịch, danh "
+"bạ và các tệp Penguin Mail đặt vào Drive."
+
 #. Translators: Google and Penguin Mail are names; keep them as they are. The two
 #. button names are the ones Google's own page shows.
-#: client/src/route_choice.rs:163
+#: client/src/route_choice.rs:174
 msgid ""
 "If Google says it hasn't verified this app, click Advanced, then Go to "
 "Penguin Mail (unsafe)."
@@ -15145,7 +15154,7 @@ msgstr ""
 "Chuyển đến Penguin Mail (không an toàn)."
 
 #. Translators: Gmail and Google are names; keep them as they are.
-#: client/src/route_choice.rs:171
+#: client/src/route_choice.rs:183
 msgid ""
 "Want every Gmail feature? Your own Google project gives you all of them, "
 "free."
@@ -15153,34 +15162,34 @@ msgstr ""
 "Muốn có mọi tính năng của Gmail? Dự án Google của riêng bạn mang lại tất cả, "
 "miễn phí."
 
-#: client/src/route_choice.rs:194
+#: client/src/route_choice.rs:206
 msgid "Already signed in on this computer"
 msgstr "Đã đăng nhập trên máy tính này"
 
-#: client/src/route_choice.rs:196 client/src/route_choice.rs:208
+#: client/src/route_choice.rs:208
 msgid "Quick. Mail, calendar and contacts."
 msgstr "Nhanh. Thư, lịch và danh bạ."
 
 #. Translators: Google is a name; keep it as it is.
-#: client/src/route_choice.rs:206
+#: client/src/route_choice.rs:218
 msgid "Use a password from Google"
 msgstr "Dùng mật khẩu từ Google"
 
-#: client/src/route_choice.rs:210
+#: client/src/route_choice.rs:219
 msgid "Quickest. About 2 minutes"
 msgstr "Nhanh nhất. Khoảng 2 phút"
 
 #. Translators: Gmail is a name; keep it as it is.
-#: client/src/route_choice.rs:222
+#: client/src/route_choice.rs:230
 msgid "Every Gmail feature, with the project you set up before."
 msgstr "Mọi tính năng của Gmail, với dự án bạn đã thiết lập trước đây."
 
-#: client/src/route_choice.rs:231
+#: client/src/route_choice.rs:239
 msgid "Set up a different project"
 msgstr "Thiết lập một dự án khác"
 
 #. Translators: Gmail is a name; keep it as it is.
-#: client/src/route_choice.rs:237
+#: client/src/route_choice.rs:245
 msgid "Every Gmail feature, on any computer. About 10 minutes, once."
 msgstr ""
 "Mọi tính năng của Gmail, trên mọi máy tính. Khoảng 10 phút, chỉ một lần."
@@ -18132,16 +18141,16 @@ msgstr ""
 "Đăng nhập lại giữ {name} trên máy chủ tại {address}. Để dùng máy chủ hoặc "
 "tên người dùng khác, hãy thêm nó thành một tài khoản lịch riêng."
 
-#: sync/src/sign_in/browser.rs:101
+#: sync/src/sign_in/browser.rs:102
 msgid "This address is already in Penguin Mail."
 msgstr "Địa chỉ này đã có trong Penguin Mail."
 
 #. The JMAP server publishes no sign-in a browser can run.
-#: sync/src/sign_in/browser.rs:127
+#: sync/src/sign_in/browser.rs:128
 msgid "This server does not offer a sign-in in the browser."
 msgstr "Máy chủ này không hỗ trợ đăng nhập trong trình duyệt."
 
-#: sync/src/sign_in/browser.rs:134
+#: sync/src/sign_in/browser.rs:135
 msgid ""
 "The server did not let Penguin Mail stay signed in. Sign in with a password "
 "or a token instead."
@@ -18150,11 +18159,11 @@ msgstr ""
 "khẩu hoặc mã thông báo."
 
 #. Nobody came back from the browser within the wait.
-#: sync/src/sign_in/browser.rs:149
+#: sync/src/sign_in/browser.rs:150
 msgid "Gave up waiting for the browser after ten minutes."
 msgstr "Đã ngừng chờ trình duyệt sau mười phút."
 
-#: sync/src/sign_in/browser.rs:162
+#: sync/src/sign_in/browser.rs:163
 msgid ""
 "Penguin Mail can't find your Google project on this computer. Give it the "
 "key again to sign in."
@@ -18162,7 +18171,7 @@ msgstr ""
 "Penguin Mail không tìm thấy dự án Google của bạn trên máy tính này. Hãy đưa "
 "lại khóa để đăng nhập."
 
-#: sync/src/sign_in/browser.rs:174
+#: sync/src/sign_in/browser.rs:175
 msgid ""
 "This copy of Penguin Mail was built without Google sign-in. Get a release "
 "from github.com/c9dev/penguin-mail/releases."
@@ -18170,12 +18179,12 @@ msgstr ""
 "Bản Penguin Mail này được xây dựng không có chức năng đăng nhập Google. Tải "
 "bản phát hành từ github.com/c9dev/penguin-mail/releases."
 
-#: sync/src/sign_in/browser.rs:187
+#: sync/src/sign_in/browser.rs:188
 msgid "You signed in as {account}. Choose {wanted} to reconnect that account."
 msgstr ""
 "Bạn đã đăng nhập là {account}. Chọn {wanted} để kết nối lại tài khoản đó."
 
-#: sync/src/sign_in/browser.rs:197
+#: sync/src/sign_in/browser.rs:198
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "leave the Gmail permission ticked."
@@ -18183,11 +18192,11 @@ msgstr ""
 "Penguin Mail không thể hoạt động nếu không có quyền truy cập thư. Đăng nhập "
 "lại và giữ quyền Gmail được chọn."
 
-#: sync/src/sign_in/browser.rs:207
+#: sync/src/sign_in/browser.rs:208
 msgid "Your organization's administrator must approve Penguin Mail."
 msgstr "Quản trị viên tổ chức phải phê duyệt Penguin Mail."
 
-#: sync/src/sign_in/browser.rs:210
+#: sync/src/sign_in/browser.rs:211
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "allow it."

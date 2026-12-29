@@ -16,6 +16,7 @@ use super::{
     JmapSignInError, KeptClient, MicrosoftSignInError, NewMicrosoft, SignInError, google_signed_in,
     google_signed_in_as, kept_own_client, microsoft_signed_in, own_client_of,
 };
+use crate::connect::{STEP_WAIT, read_google_token};
 use crate::passwords::Secrets;
 use crate::{
     AccountServices, Clients, Connected, Connector, SyncError, connect_account, connect_microsoft,
@@ -569,22 +570,45 @@ async fn consent_own(
     }
 }
 
-/// Whether [`calendar_consent`] for `account` goes through the built-in
-/// client, so Google shows the built-in client's consent screen.
-pub async fn consent_through_built_in(
+/// The client an account's calendar and contacts already go through.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CalendarClient {
+    /// The person's own project.
+    Own,
+    /// The built-in client, which the account signed in through before.
+    BuiltIn,
+    /// None yet.
+    New,
+}
+
+/// The client `account`'s calendar already goes through. The token kept for
+/// the address says whether one ever did: a password or Online Accounts
+/// alone keeps none.
+pub async fn calendar_client(
     connector: &Connector,
     account: &Account,
-) -> Result<bool, SyncError> {
+) -> Result<CalendarClient, SyncError> {
     let id = account.id;
     let sign_in = connector
         .db
         .read(move |c| accounts::gmail_sign_in(c, id))
         .await?;
-    Ok(
-        consent_own(&connector.config, &connector.secrets, id, &sign_in)
-            .await?
-            .is_none(),
-    )
+    if consent_own(&connector.config, &connector.secrets, id, &sign_in)
+        .await?
+        .is_some()
+    {
+        return Ok(CalendarClient::Own);
+    }
+    // A token of a project that went from the keyring is not the built-in
+    // client's.
+    if sign_in.client() == SignInClient::Own {
+        return Ok(CalendarClient::New);
+    }
+    let tokens = Arc::clone(&connector.secrets.google);
+    Ok(match read_google_token(tokens, account, STEP_WAIT).await? {
+        Some(_) => CalendarClient::BuiltIn,
+        None => CalendarClient::New,
+    })
 }
 
 async fn with_microsoft(

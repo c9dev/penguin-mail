@@ -17,6 +17,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 - AI apps you let use Penguin Mail can now save messages in Drafts for you to check and send, and list, change and delete drafts. They cannot open an encrypted draft.
 - After you add Gmail with a password from Google, Penguin Mail offers to set up your own Google project for your calendar and contacts, and walks you through it. You can still continue to Google straight away.
+- After you add Gmail with a password from Google, Penguin Mail offers to set up your own Google project for your calendar and contacts, and walks you through it.
 - A long conversation shows the messages that are open first, without waiting for the older, folded ones. Their pictures, invitation and other cards, and the opening of an encrypted message, no longer wait either.
 - The offer to load pictures from the web counts the messages you have open. A folded one brings it up when you open it.
 - The list of folders or labels in a rule, and in Run Rule Now, has a search. It finds words anywhere in a name, and Enter takes the first match. The calendar's list of time zones searches the same way, so "lisbon" finds Europe/Lisbon.

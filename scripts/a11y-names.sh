@@ -1559,7 +1559,7 @@ walk_demo() {
 walk_demo MAILRS_DEMO_CALENDAR_ACCOUNT=1 --menus && WALK_SPACE=calendar walk_demo MAILRS_DEMO_ADD_ACCOUNT=calendar --calendar-page \
     && walk_demo MAILRS_DEMO_ADD_ACCOUNT=exchange --shown 'button' 'Sign In' \
     && walk_demo MAILRS_DEMO_ADD_ACCOUNT=routes --shown 'list item' 'Use the Google account on this computer' \
-    && walk_demo MAILRS_DEMO_ADD_ACCOUNT=consent --shown 'list item' 'Continue to Google' \
+    && walk_demo MAILRS_DEMO_ADD_ACCOUNT=consent --shown 'list item' 'Set up your own Google project' \
     && walk_demo MAILRS_DEMO_ADD_ACCOUNT=gmail-password-filled --shown 'link' 'Open App passwords' \
     && walk_demo MAILRS_DEMO_ADD_ACCOUNT=gmail-password-help --shown 'button' 'Use another way to sign in' \
     && walk_demo MAILRS_DEMO_ADD_ACCOUNT=gmail-password-refused --shown 'button' 'Open App passwords' \
