@@ -152,7 +152,10 @@ struct MailTasksTests {
         await model.spaces.show(.calendar)
         await model.calendar.open()
         model.calendar.setView(.day)
-        try await until("the Tasks row") { model.calendar.page?.tasks.first?.shown.isEmpty == false }
+        // On a Tuesday the week still on screen starts with yesterday's task.
+        try await until("today's Tasks row") {
+            model.calendar.page?.days.count == 1 && model.calendar.page?.tasks.first?.shown.isEmpty == false
+        }
         let task = try #require(model.calendar.page?.tasks.first?.shown.first)
         model.calendar.tick(task: task.id)
         try await until("it goes") {

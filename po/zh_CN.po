@@ -9327,33 +9327,42 @@ msgstr ""
 msgid "Subscribed. The events arrive in a moment."
 msgstr "已订阅。日程稍后出现。"
 
-#: client/src/calendar/manage.rs:177
+#. Translators: follows "Could not subscribe:". "Integrate calendar"
+#. is a heading in Google Calendar's settings, and the address there
+#. is called "Secret address in iCal format".
+#: client/src/calendar/manage.rs:183
+msgid ""
+"This link opens the calendar's web page. In Google Calendar's settings, "
+"under Integrate calendar, copy the secret address in iCal format."
+msgstr "此链接打开的是日历的网页。请在 Google 日历设置的“集成日历”部分，复制 iCal 格式的私密地址。"
+
+#: client/src/calendar/manage.rs:190
 msgid "Could not refresh the calendar: {reason}"
 msgstr "无法刷新日历：{reason}"
 
-#: client/src/calendar/manage.rs:186
+#: client/src/calendar/manage.rs:199
 msgid "Delete “{calendar}”?"
 msgstr "是否删除「{calendar}」？"
 
-#: client/src/calendar/manage.rs:197
+#: client/src/calendar/manage.rs:210
 msgid "Unsubscribe from “{calendar}”?"
 msgstr "是否取消订阅「{calendar}」？"
 
-#: client/src/calendar/manage.rs:201
+#: client/src/calendar/manage.rs:214
 msgid ""
 "It leaves your calendar list in Google Calendar on every device. You can "
 "subscribe to it again later."
 msgstr "所有设备的 Google 日历列表都会移除此日历。之后仍可重新订阅。"
 
-#: client/src/calendar/manage.rs:211
+#: client/src/calendar/manage.rs:224
 msgid "Deleted “{calendar}”"
 msgstr "已删除「{calendar}」"
 
-#: client/src/calendar/manage.rs:216
+#: client/src/calendar/manage.rs:229
 msgid "Subscribed. The events arrive once Google Calendar reads the address."
 msgstr "已订阅。Google 日历读取此地址后，活动就会显示。"
 
-#: client/src/calendar/manage.rs:222
+#: client/src/calendar/manage.rs:235
 msgid "Public holidays from Google Calendar, added to {account}."
 msgstr "将 Google 日历的公共假日加入 {account}。"
 
@@ -10682,37 +10691,37 @@ msgid "Penguin Mail could not update its mail store, and kept the old one."
 msgstr "Penguin Mail 无法更新邮件数据库，已保留旧数据库。"
 
 #: client/src/core.rs:1190 client/src/core.rs:1260 client/src/core.rs:1333
-#: client/src/core.rs:1489 client/src/core.rs:1512 client/src/core.rs:1562
-#: client/src/core.rs:1614 client/src/core.rs:1710 client/src/core.rs:2022
+#: client/src/core.rs:1492 client/src/core.rs:1515 client/src/core.rs:1565
+#: client/src/core.rs:1617 client/src/core.rs:1713 client/src/core.rs:2025
 msgid "Demo mode cannot add real accounts."
 msgstr "演示模式无法添加真实账号。"
 
-#: client/src/core.rs:1916 client/src/core.rs:1967
+#: client/src/core.rs:1919 client/src/core.rs:1970
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr "此账号没有保存日历或联系人服务器接受的密码。"
 
-#: client/src/core.rs:2088
+#: client/src/core.rs:2091
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr "请先移除此账户的共享邮箱，再移除用于登录的账户。"
 
-#: client/src/core.rs:2146
+#: client/src/core.rs:2149
 msgid "Removed {account}"
 msgstr "已移除 {account}"
 
-#: client/src/core.rs:2148
+#: client/src/core.rs:2151
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
 msgstr "已移除 {account}，但无法删除保存的登录数据：{reason}"
 
-#: client/src/core.rs:2311 client/src/core.rs:2408
+#: client/src/core.rs:2314 client/src/core.rs:2411
 msgid "The demo cannot switch accounts."
 msgstr "演示模式无法切换账号。"
 
-#: client/src/core.rs:2365
+#: client/src/core.rs:2368
 msgid "The demo cannot connect a calendar."
 msgstr "演示模式下无法连接日历。"
 
-#: client/src/core.rs:2428
+#: client/src/core.rs:2431
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "已等待浏览器五分钟，停止等待。"
 

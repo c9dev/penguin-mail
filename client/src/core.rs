@@ -1422,6 +1422,9 @@ impl Core {
         link: String,
         name: String,
     ) -> Result<(AccountId, String)> {
+        if let Some(why) = crate::calendar::manage::not_a_feed(&link) {
+            anyhow::bail!(why);
+        }
         let engine = self.calendar_engine()?;
         let (db, copy) = (self.db.clone(), self.calendar_copy());
         self.call(async move {
