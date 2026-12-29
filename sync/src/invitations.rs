@@ -1034,10 +1034,13 @@ impl<A: Accounts> Invitations<A> {
             .db
             .read(move |c| {
                 let writable = |account: AccountId| -> mailrs_store::Result<Vec<model::Calendar>> {
-                    if accounts
-                        .services(account)
-                        .is_none_or(|s| s.calendar.is_none())
-                    {
+                    // An organization can block the app from Outlook's calendar.
+                    // Outlook still files the account's own invitations there,
+                    // but no other account's can be saved to it.
+                    let open = accounts.services(account).is_some_and(|s| {
+                        s.calendar.is_some() && (account == account_id || s.offers().calendar)
+                    });
+                    if !open {
                         return Ok(Vec::new());
                     }
                     Ok(calendar_store::calendars(c, account)?
