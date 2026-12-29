@@ -66,6 +66,7 @@ mailrs-sieve = { workspace = true, features = ["fake"] }
 mailrs-dav = { workspace = true, features = ["fake"] }
 # The in-memory network the service-finding tests run against.
 mailrs-discover = { workspace = true, features = ["fake"] }
+rcgen.workspace = true
 tempfile.workspace = true
 wiremock.workspace = true
 # Lets a test read what the code logged.

@@ -162,6 +162,12 @@ impl CertIssue {
         }
     }
 
+    /// Whether the certificate names the server that showed it. One that
+    /// does not is most often a web host's own.
+    pub fn is_for_its_host(&self) -> bool {
+        self.details().is_some_and(|d| d.covers(&self.host))
+    }
+
     /// The names, issuer and dates in the certificate, or `None` if its
     /// DER does not parse.
     pub fn details(&self) -> Option<Details> {
@@ -260,6 +266,8 @@ pub fn issue_in(err: &(dyn Error + 'static)) -> Option<Arc<CertIssue>> {
 /// The platform verifier plus the pins for the host and port reached.
 struct Pinned {
     port: u16,
+    /// One more certificate to take, whoever accepted it or not.
+    shown: Option<Fingerprint>,
     fallback: Arc<dyn ServerCertVerifier>,
 }
 
@@ -280,7 +288,8 @@ impl ServerCertVerifier for Pinned {
     ) -> Result<ServerCertVerified, rustls::Error> {
         let host = server_name.to_str().into_owned();
         let pinned = pinned_for(&host, self.port);
-        if pinned.contains(&fingerprint(end_entity)) {
+        let seen = fingerprint(end_entity);
+        if pinned.contains(&seen) || self.shown == Some(seen) {
             return Ok(ServerCertVerified::assertion());
         }
         let refused = match self.fallback.verify_server_cert(
@@ -344,18 +353,32 @@ impl ServerCertVerifier for Pinned {
 pub fn client_config(port: u16) -> Result<ClientConfig, rustls::Error> {
     let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let fallback = Arc::new(rustls_platform_verifier::Verifier::new(provider.clone())?);
-    with_fallback(provider, port, fallback)
+    with_fallback(provider, port, None, fallback)
+}
+
+/// [`client_config`] that also takes the certificate in `issue`, which
+/// nobody accepted. It is for asking a server what it is and nothing more:
+/// no password, token or address of the person may go over it.
+pub fn client_config_to_ask(issue: &CertIssue) -> Result<ClientConfig, rustls::Error> {
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
+    let fallback = Arc::new(rustls_platform_verifier::Verifier::new(provider.clone())?);
+    with_fallback(provider, issue.port, Some(issue.fingerprint()), fallback)
 }
 
 pub(crate) fn with_fallback(
     provider: Arc<rustls::crypto::CryptoProvider>,
     port: u16,
+    shown: Option<Fingerprint>,
     fallback: Arc<dyn ServerCertVerifier>,
 ) -> Result<ClientConfig, rustls::Error> {
     Ok(ClientConfig::builder_with_provider(provider)
         .with_protocol_versions(rustls::DEFAULT_VERSIONS)?
         .dangerous()
-        .with_custom_certificate_verifier(Arc::new(Pinned { port, fallback }))
+        .with_custom_certificate_verifier(Arc::new(Pinned {
+            port,
+            shown,
+            fallback,
+        }))
         .with_no_client_auth())
 }
 

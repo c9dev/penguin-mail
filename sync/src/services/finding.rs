@@ -4,7 +4,9 @@
 //! well-known URLs, port 4190 on the IMAP host); each is tried with the
 //! account's login, the IMAP user name first and the whole address
 //! second, ten seconds a try. A hint outside the address's domain is kept
-//! unconfirmed and gets the password only after the person says yes.
+//! unconfirmed and gets the password only after the person says yes. So
+//! is a server whose certificate nobody accepted, unless the certificate
+//! is for another name.
 //! When no CalDAV or CardDAV server takes the login, the finder keeps the
 //! strongest reason a try gave: a refused login, then nothing found, then
 //! no answer, so Preferences can say which.
@@ -20,6 +22,7 @@ use mailrs_sieve::script::Extensions;
 use mailrs_store::Db;
 use mailrs_store::services::{self, FoundService, Miss, ServiceKind};
 
+use crate::certificate::Part;
 use crate::{BackendError, SyncError};
 
 const PROBE_LIMIT: Duration = Duration::from_secs(10);
@@ -133,8 +136,16 @@ fn users(imap_user: &str, address: &str) -> Vec<String> {
     users
 }
 
+/// Whether a server was refused for a certificate that does name it, such
+/// as a self-signed one. A guessed host that shows another name's
+/// certificate is most often a web host with no such server.
+fn only_untrusted(tried: &Result<Result<(), BackendError>, tokio::time::error::Elapsed>) -> bool {
+    matches!(tried, Ok(Err(BackendError::Certificate(issue))) if issue.is_for_its_host())
+}
+
 /// The first hint that takes a login, or one that waits for the person's
-/// yes; failing both, why, the strongest reason any try gave.
+/// yes: a server outside their domain, or one whose certificate nobody
+/// accepted. Failing both, why, the strongest reason any try gave.
 async fn dav<P: ServiceProbe>(
     probe: &P,
     hints: &[Hint],
@@ -146,19 +157,23 @@ async fn dav<P: ServiceProbe>(
     let mut waiting = None;
     let mut missed: Option<Miss> = None;
     for hint in hints {
+        let asks = || FoundService {
+            kind: service,
+            url: hint.url.clone(),
+            user_name: users[0].clone(),
+            confirmed: false,
+            source: source_word(hint.source).into(),
+        };
         if hint.confirm {
-            waiting.get_or_insert_with(|| FoundService {
-                kind: service,
-                url: hint.url.clone(),
-                user_name: users[0].clone(),
-                confirmed: false,
-                source: source_word(hint.source).into(),
-            });
+            waiting.get_or_insert_with(asks);
             continue;
         }
         for user in users {
             let tried =
                 tokio::time::timeout(PROBE_LIMIT, probe.dav(&hint.url, user, password, kind)).await;
+            if only_untrusted(&tried) {
+                waiting.get_or_insert_with(asks);
+            }
             match miss_of(tried) {
                 None => {
                     return Ok(FoundService {
@@ -271,7 +286,9 @@ pub async fn keep_found(
                 .flatten()
             {
                 let old = held.iter().find(|h| h.kind == new.kind);
-                if old.is_some_and(|o| o.source == "typed") || old == Some(&new) {
+                // A server in use does not give way to one that waits for a yes.
+                let in_use = old.is_some_and(|o| o.confirmed) && !new.confirmed;
+                if in_use || old.is_some_and(|o| o.source == "typed") || old == Some(&new) {
                     continue;
                 }
                 changed |= new.confirmed;
@@ -530,24 +547,38 @@ pub async fn confirm_found<P: ServiceProbe>(
         .into_iter()
         .find(|h| h.kind == kind)
         .ok_or(BackendError::NotFound)?;
-    match kind {
+    let untrusted = match kind {
         ServiceKind::CalDav | ServiceKind::CardDav => {
             let dav_kind = if kind == ServiceKind::CalDav {
                 Kind::Calendar
             } else {
                 Kind::AddressBook
             };
-            tokio::time::timeout(
+            let tried = tokio::time::timeout(
                 PROBE_LIMIT,
                 probe.dav(&row.url, &row.user_name, password, dav_kind),
             )
             .await
-            .map_err(|_| BackendError::Offline("the server took too long".into()))??;
+            .map_err(|_| BackendError::Offline("the server took too long".into()))?;
+            match tried {
+                Ok(()) => None,
+                Err(BackendError::Certificate(issue)) => Some(issue),
+                Err(err) => return Err(err.into()),
+            }
         }
         ServiceKind::Sieve => return Err(BackendError::Unsupported.into()),
-    }
+    };
     row.confirmed = true;
     db.write(move |c| services::save(c, account_id, &row))
         .await?;
+    // The windows ask about the certificate, and the server gets no
+    // password before the answer.
+    if let Some(issue) = untrusted {
+        let part = match kind {
+            ServiceKind::CardDav => Part::Contacts,
+            _ => Part::Calendar,
+        };
+        crate::certificate::note(account_id, part, issue);
+    }
     Ok(())
 }
