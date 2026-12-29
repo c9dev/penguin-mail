@@ -1470,6 +1470,10 @@ DELETE FROM message_keywords WHERE keyword = '$draft'
 AND (account_id, message_id) IN (SELECT account_id, id FROM sent_as_draft);
 DROP TABLE sent_as_draft;
 "#,
+    // A Google calendar the person switched off in Online Accounts. Its
+    // events stay stored, for when it is switched on again, and no view
+    // reads them.
+    "ALTER TABLE accounts ADD COLUMN calendar_off INTEGER NOT NULL DEFAULT 0 CHECK (calendar_off IN (0, 1));",
 ];
 
 /// How long the copy taken before a migration stays once the store has

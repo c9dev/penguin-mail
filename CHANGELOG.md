@@ -31,6 +31,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - The Help link in the setup of your own Google project opens the written steps. It led to a missing page. The guide also says how to add Gmail with its calendar and contacts without a project.
 - A Google calendar you added by link no longer shows its events a second time when your account shows the same calendar.
 - A notice above the message list no longer squeezes its text into a thin column beside the button. In a narrow list the button goes under the text.
+- For a Google account whose calendar comes from Online Accounts, switching Calendar off there now takes its events out of the calendar, search and reminders. They come back when you switch it on again.
 - On a first start in the holidays, the greeting no longer covers the choices for adding an account. It shows on a later start.
 - Outlook accounts: a message in Sent shows the text and attachments that went out. One written in another app could keep an earlier draft without its attachment. Sent messages already missing one are read again when you open them.
 - The Flatpak trusts the certificates you added to your computer, such as the root of your own home server. It read only the list that comes with Flatpak.
