@@ -3791,11 +3791,11 @@ msgstr[1] "{count} pemberitahuan"
 msgid "Notices"
 msgstr "Pemberitahuan"
 
-#: app/src/ui/notices.rs:447
+#: app/src/ui/notices.rs:453
 msgid "Hide {notice}"
 msgstr "Sembunyikan {notice}"
 
-#: app/src/ui/notices.rs:464
+#: app/src/ui/notices.rs:470
 msgid "Hide"
 msgstr "Sembunyikan"
 

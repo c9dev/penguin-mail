@@ -3809,11 +3809,11 @@ msgstr[1] "{count} avisos"
 msgid "Notices"
 msgstr "Avisos"
 
-#: app/src/ui/notices.rs:447
+#: app/src/ui/notices.rs:453
 msgid "Hide {notice}"
 msgstr "Ocultar {notice}"
 
-#: app/src/ui/notices.rs:464
+#: app/src/ui/notices.rs:470
 msgid "Hide"
 msgstr "Ocultar"
 
