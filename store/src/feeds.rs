@@ -12,6 +12,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::Result;
 use crate::accounts;
+use crate::calendar::set_shown;
 use crate::calendar_list::add_calendar;
 
 /// The holder's name in the column accounts keep an address in. Nothing
@@ -85,6 +86,31 @@ pub fn add(
         params![account_id, id, url, named],
     )?;
     Ok(id.to_string())
+}
+
+/// Unticks each subscription that is a copy of Google's calendar `id`, for
+/// when the account's own calendar arrives: both would show every event
+/// twice. The person can tick it again.
+pub(crate) fn hide_copies(conn: &Connection, id: &str) -> Result<()> {
+    let mut stmt = conn.prepare("SELECT account_id, calendar, url FROM feeds")?;
+    let feeds = stmt
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?
+        .collect::<rusqlite::Result<Vec<(AccountId, String, String)>>>()?;
+    for (account_id, calendar, url) in feeds {
+        if google_calendar(&url).is_some_and(|copied| copied.eq_ignore_ascii_case(id)) {
+            set_shown(conn, account_id, &calendar, false)?;
+        }
+    }
+    Ok(())
+}
+
+/// The id of the calendar a Google iCal link reads, as in
+/// `https://calendar.google.com/calendar/ical/ann%40example.com/private-…/basic.ics`.
+fn google_calendar(url: &str) -> Option<String> {
+    let (_, rest) = url.split_once("://calendar.google.com/calendar/ical/")?;
+    let (id, _) = rest.split_once('/')?;
+    // An id is an address, or holds a `#` for a holiday calendar.
+    Some(id.replace("%40", "@").replace("%23", "#"))
 }
 
 /// The colour a subscription shows in until the person picks one.
@@ -214,4 +240,75 @@ pub fn keep_name(conn: &Connection, account_id: AccountId, calendar: &str) -> Re
         params![account_id, calendar],
     )?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::calendar::{calendars, save_calendars};
+
+    const LINK: &str =
+        "https://calendar.google.com/calendar/ical/Ann%40example.com/private-0/basic.ics";
+
+    fn google(id: &str) -> Calendar {
+        Calendar {
+            id: id.into(),
+            name: id.into(),
+            shown: true,
+            ..Calendar::default()
+        }
+    }
+
+    /// An account beside links to Ann's calendar and to Ben's.
+    fn linked() -> (Connection, AccountId, AccountId) {
+        let conn = crate::open_in_memory().unwrap();
+        let account = accounts::insert_account(&conn, "ann@example.com", 0).unwrap();
+        let links = holder(&conn, 0).unwrap().id;
+        add(&conn, links, "ann", "Ann", false, LINK).unwrap();
+        let ben = LINK.replace("Ann", "ben");
+        add(&conn, links, "ben", "Ben", false, &ben).unwrap();
+        (conn, account, links)
+    }
+
+    fn ticked(conn: &Connection, account: AccountId) -> Vec<String> {
+        let all = calendars(conn, account).unwrap();
+        all.into_iter().filter(|c| c.shown).map(|c| c.id).collect()
+    }
+
+    #[test]
+    fn the_accounts_own_calendar_unticks_its_link_once() {
+        let (conn, account, links) = linked();
+        let own = [google("ann@example.com")];
+        save_calendars(&conn, account, &own).unwrap();
+        assert_eq!(ticked(&conn, links), ["ben"]);
+        assert_eq!(ticked(&conn, account), ["ann@example.com"]);
+
+        set_shown(&conn, links, "ann", true).unwrap();
+        save_calendars(&conn, account, &own).unwrap();
+        assert_eq!(ticked(&conn, links), ["ann", "ben"], "ticked again by hand");
+    }
+
+    #[test]
+    fn a_calendar_that_arrives_unticked_leaves_its_link_showing() {
+        let (conn, account, links) = linked();
+        let unticked = Calendar {
+            shown: false,
+            ..google("ann@example.com")
+        };
+        save_calendars(&conn, account, &[unticked]).unwrap();
+        assert_eq!(ticked(&conn, links), ["ann", "ben"]);
+    }
+
+    #[test]
+    fn only_a_google_ical_link_names_a_calendar() {
+        let holidays = "webcal://calendar.google.com/calendar/ical/en.pt%23holiday%40group.v.calendar.google.com/public/basic.ics";
+        assert_eq!(
+            google_calendar(holidays).as_deref(),
+            Some("en.pt#holiday@group.v.calendar.google.com")
+        );
+        assert_eq!(
+            google_calendar("https://example.com/ann%40example.com/basic.ics"),
+            None
+        );
+    }
 }

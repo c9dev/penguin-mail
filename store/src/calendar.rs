@@ -80,6 +80,9 @@ pub fn save_calendars(conn: &Connection, account_id: AccountId, list: &[Calendar
                 calendar.supports_meet,
             ],
         )?;
+        if calendar.shown && !calendar.hidden && !held.contains(&calendar.id) {
+            crate::feeds::hide_copies(conn, &calendar.id)?;
+        }
     }
     Ok(())
 }
