@@ -31,7 +31,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - When a message or a calendar week does not print, Penguin Mail now says so and why.
 - Subscribing to a Google calendar with the link of its web page now says which link to copy instead. It showed "401 Unauthorized".
 - On Linux, Gmail added through the Google account on your computer shows its Google calendar right away, and you can change it. The Calendar and Contacts switches in Online Accounts now count too.
-- The Help link in the setup of your own Google project opens the written steps. It led to a missing page. The guide also says how to add Gmail with its calendar and contacts without a project.
+- The Help link in the setup of your own Google project opens the written steps. It led to a missing page. The guide also says how to add Gmail with its calendar and contacts without a project on Linux, through Online Accounts.
 - A Google calendar you added by link no longer shows its events a second time when your account shows the same calendar.
 - A notice above the message list no longer squeezes its text into a thin column beside the button. In a narrow list the button goes under the text.
 - A calendar or contacts server with a certificate your computer does not trust, such as one you run at home, is now offered in Preferences instead of being reported as not found. Penguin Mail asks about the certificate before it sends your password.
