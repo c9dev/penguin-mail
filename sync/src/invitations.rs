@@ -1025,7 +1025,8 @@ impl<A: Accounts> Invitations<A> {
     /// to, or `None` when it has nowhere to go. The one the person chose in
     /// the account's preferences, while that account still has it and can
     /// write to it. Else the account's own primary calendar, which the
-    /// account itself puts the event on. Else the app's default: the
+    /// account itself puts the event on, or none when its organization blocks
+    /// the app from it. Else the app's default: the
     /// primary calendar, or any calendar, the first account that has one
     /// can write to.
     pub async fn target(&self, account_id: AccountId) -> Result<Option<Target>, SyncError> {
@@ -1034,13 +1035,12 @@ impl<A: Accounts> Invitations<A> {
             .db
             .read(move |c| {
                 let writable = |account: AccountId| -> mailrs_store::Result<Vec<model::Calendar>> {
-                    // An organization can block the app from Outlook's calendar.
-                    // Outlook still files the account's own invitations there,
-                    // but no other account's can be saved to it.
-                    let open = accounts.services(account).is_some_and(|s| {
-                        s.calendar.is_some() && (account == account_id || s.offers().calendar)
-                    });
-                    if !open {
+                    // An organization can block the app from Outlook's
+                    // calendar, which leaves the service without the offer.
+                    if accounts
+                        .services(account)
+                        .is_none_or(|s| !s.offers().calendar)
+                    {
                         return Ok(Vec::new());
                     }
                     Ok(calendar_store::calendars(c, account)?
@@ -1067,6 +1067,14 @@ impl<A: Accounts> Invitations<A> {
                         account_id: account,
                         calendar: id,
                     }));
+                }
+                // Outlook files the invitations of a blocked account itself, so
+                // no other account gets a copy of them.
+                if accounts
+                    .services(account_id)
+                    .is_some_and(|s| s.calendar.is_some() && !s.offers().calendar)
+                {
+                    return Ok(None);
                 }
                 if let Some(own) = first(account_id)? {
                     return Ok(Some(own));

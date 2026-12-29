@@ -204,8 +204,8 @@ async fn a_chosen_calendar_that_went_away_falls_back_to_the_default() {
     );
 }
 
-/// Outlook keeps its own calendar even when the organization blocks the app
-/// from it, so mail to that account must not go on another one's.
+/// Outlook files the blocked account's own invitations itself, so those must
+/// not go on another account's calendar.
 #[tokio::test]
 async fn a_calendar_the_organization_blocks_is_no_target_for_another_account() {
     let w = world(two_calendars()).await;
@@ -256,7 +256,7 @@ async fn a_calendar_the_organization_blocks_is_no_target_for_another_account() {
         invitations.target(mail).await.unwrap(),
         at(w.twin, "primary")
     );
-    assert_eq!(invitations.target(work).await.unwrap(), at(work, "cal-1"));
+    assert_eq!(invitations.target(work).await.unwrap(), None);
 }
 
 #[tokio::test]

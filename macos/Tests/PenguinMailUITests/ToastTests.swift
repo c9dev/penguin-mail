@@ -44,8 +44,8 @@ struct ToastTests {
         window.orderBack(nil)
         let limit = ContinuousClock.now + .seconds(60)
         while heard.isEmpty, ContinuousClock.now < limit { try await Task.sleep(for: .milliseconds(10)) }
-        try await Task.sleep(for: .milliseconds(500))
-        // Measured from here, so a slow machine only makes the line stay longer.
+        try await Task.sleep(for: .seconds(1))
+        // Measured from here, so a slow machine makes the line stay longer, not shorter.
         let again = ContinuousClock.now
         said.turn = 2
         while said.text != nil, ContinuousClock.now < limit { try await Task.sleep(for: .milliseconds(10)) }
