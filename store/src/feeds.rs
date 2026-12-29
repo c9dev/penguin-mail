@@ -289,12 +289,12 @@ pub fn keep_name(conn: &Connection, account_id: AccountId, calendar: &str) -> Re
 
 #[cfg(test)]
 mod tests {
-    use mailrs_domain::calendar::Event;
+    use mailrs_domain::calendar::{Event, Guest};
 
     use super::*;
     use crate::calendar::{
         CalendarScope, occurrences, save_calendars, save_events, search, set_reach, set_shown,
-        set_token, with_uid,
+        set_token, waiting, with_uid,
     };
 
     const LINK: &str =
@@ -392,7 +392,18 @@ mod tests {
     fn a_calendar_switched_off_shows_nothing_and_gives_way_to_the_link() {
         let (conn, account, links) = both(Access::Owner);
         let all = [account, links];
+        let mut invitation = lunch(ANN);
+        invitation.guests = vec![Guest {
+            email: ANN.into(),
+            me: true,
+            ..Guest::default()
+        }];
+        save_events(&conn, account, &[invitation], 0).unwrap();
+        let unanswered = || waiting(&conn, &all, 0, 9).unwrap().len();
+        assert_eq!(unanswered(), 1);
+
         accounts::set_calendar_off(&conn, account, true).unwrap();
+        assert_eq!(unanswered(), 0);
         assert_eq!(lunches(&conn, &all), [links]);
         for scope in [CalendarScope::All, CalendarScope::Owned] {
             let own = occurrences(&conn, &[account], 0, 9 * HOUR, scope).unwrap();
