@@ -657,6 +657,43 @@ fn grant_access_signs_an_account_on_googles_own_mail_in_again() {
 }
 
 #[test]
+fn a_calendar_that_does_not_connect_says_why() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mail = Arc::clone(&running.mail);
+        let account = running.wait(30, mail.accounts()).unwrap()[0].id;
+        let setup = open(&running);
+        for own_project in [false, true] {
+            let ended = running.wait(30, setup.consent_browser(account, own_project));
+            let Ok(BrowserResult::Failed { card }) = ended else {
+                panic!("own project {own_project}: {ended:?}");
+            };
+            assert_eq!(card.body, "The demo cannot connect a calendar.");
+        }
+    }
+}
+
+#[test]
+fn a_google_sign_in_for_a_known_address_that_fails_says_why() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mail = Arc::clone(&running.mail);
+        let address = running.wait(30, mail.accounts()).unwrap()[0].email.clone();
+        let setup = open(&running);
+        let ended = running.wait(
+            30,
+            setup.sign_in_browser(BrowserKind::Google, Some(address)),
+        );
+        assert!(
+            matches!(ended, Ok(BrowserResult::Failed { .. })),
+            "{ended:?}"
+        );
+    }
+}
+
+#[test]
 fn the_removal_choices_name_their_days() {
     let _demo = demo_lock();
     for mode in BOTH {

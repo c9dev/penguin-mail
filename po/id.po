@@ -11086,44 +11086,44 @@ msgstr ""
 "Penguin Mail tidak dapat memperbarui penyimpanan email dan mempertahankan "
 "salinan lama."
 
-#: client/src/core.rs:1190 client/src/core.rs:1260 client/src/core.rs:1333
-#: client/src/core.rs:1492 client/src/core.rs:1515 client/src/core.rs:1565
-#: client/src/core.rs:1617 client/src/core.rs:1713 client/src/core.rs:2025
+#: client/src/core.rs:1193 client/src/core.rs:1263 client/src/core.rs:1336
+#: client/src/core.rs:1495 client/src/core.rs:1518 client/src/core.rs:1568
+#: client/src/core.rs:1620 client/src/core.rs:1716 client/src/core.rs:2028
 msgid "Demo mode cannot add real accounts."
 msgstr "Mode demo tidak dapat menambahkan akun sungguhan."
 
-#: client/src/core.rs:1919 client/src/core.rs:1970
+#: client/src/core.rs:1922 client/src/core.rs:1973
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "Akun ini tidak menyimpan sandi yang dapat digunakan server kalender atau "
 "kontak."
 
-#: client/src/core.rs:2091
+#: client/src/core.rs:2094
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Hapus kotak surat bersama akun ini sebelum menghapus akun yang digunakan "
 "untuk masuk."
 
-#: client/src/core.rs:2149
+#: client/src/core.rs:2152
 msgid "Removed {account}"
 msgstr "{account} dihapus"
 
-#: client/src/core.rs:2151
+#: client/src/core.rs:2154
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
 msgstr ""
 "{account} dihapus, tetapi detail masuk yang tersimpan tidak dapat dihapus: "
 "{reason}"
 
-#: client/src/core.rs:2314 client/src/core.rs:2415
+#: client/src/core.rs:2317 client/src/core.rs:2418
 msgid "The demo cannot switch accounts."
 msgstr "Demo tidak dapat beralih akun."
 
-#: client/src/core.rs:2372
+#: client/src/core.rs:2375
 msgid "The demo cannot connect a calendar."
 msgstr "Mode demo tidak dapat menghubungkan kalender."
 
-#: client/src/core.rs:2435
+#: client/src/core.rs:2438
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Berhenti menunggu peramban setelah lima menit."
 
@@ -13211,7 +13211,10 @@ msgid ""
 "A Google project of your own connects Penguin Mail to your calendar, your "
 "contacts and Drive. It's free, just for you, takes about 10 minutes, and you "
 "do it once."
-msgstr "Proyek Google milik Anda sendiri menghubungkan Penguin Mail ke kalender Anda, kontak Anda, dan Drive. Gratis, hanya untuk Anda, butuh sekitar 10 menit, dan cukup sekali."
+msgstr ""
+"Proyek Google milik Anda sendiri menghubungkan Penguin Mail ke kalender "
+"Anda, kontak Anda, dan Drive. Gratis, hanya untuk Anda, butuh sekitar 10 "
+"menit, dan cukup sekali."
 
 #. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:351
@@ -15461,7 +15464,9 @@ msgstr ""
 msgid ""
 "Your mail is already set up. Choose how Penguin Mail reaches your calendar, "
 "your contacts and the files it adds to Drive."
-msgstr "Email Anda sudah disiapkan. Pilih cara Penguin Mail mengakses kalender Anda, kontak Anda, dan file yang ditambahkannya ke Drive."
+msgstr ""
+"Email Anda sudah disiapkan. Pilih cara Penguin Mail mengakses kalender Anda, "
+"kontak Anda, dan file yang ditambahkannya ke Drive."
 
 #. Translators: Google and Penguin Mail are names; keep them as they are. The two
 #. button names are the ones Google's own page shows.
@@ -15469,7 +15474,9 @@ msgstr "Email Anda sudah disiapkan. Pilih cara Penguin Mail mengakses kalender A
 msgid ""
 "If Google says it hasn't verified this app, click Advanced, then Go to "
 "Penguin Mail (unsafe)."
-msgstr "Jika Google mengatakan belum memverifikasi aplikasi ini, klik Lanjutan, lalu Buka Penguin Mail (tidak aman)."
+msgstr ""
+"Jika Google mengatakan belum memverifikasi aplikasi ini, klik Lanjutan, lalu "
+"Buka Penguin Mail (tidak aman)."
 
 #. Translators: Gmail and Google are names; keep them as they are.
 #: client/src/route_choice.rs:171

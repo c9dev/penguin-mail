@@ -10936,44 +10936,44 @@ msgstr ""
 msgid "Penguin Mail could not update its mail store, and kept the old one."
 msgstr "メールストアを更新できなかったため、以前のストアを残しました。"
 
-#: client/src/core.rs:1190 client/src/core.rs:1260 client/src/core.rs:1333
-#: client/src/core.rs:1492 client/src/core.rs:1515 client/src/core.rs:1565
-#: client/src/core.rs:1617 client/src/core.rs:1713 client/src/core.rs:2025
+#: client/src/core.rs:1193 client/src/core.rs:1263 client/src/core.rs:1336
+#: client/src/core.rs:1495 client/src/core.rs:1518 client/src/core.rs:1568
+#: client/src/core.rs:1620 client/src/core.rs:1716 client/src/core.rs:2028
 msgid "Demo mode cannot add real accounts."
 msgstr "デモモードでは実際のアカウントを追加できません。"
 
-#: client/src/core.rs:1919 client/src/core.rs:1970
+#: client/src/core.rs:1922 client/src/core.rs:1973
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "このアカウントには、カレンダーや連絡先のサーバーで使えるパスワードが保存され"
 "ていません。"
 
-#: client/src/core.rs:2091
+#: client/src/core.rs:2094
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "サインインに使うアカウントを削除する前に、そのアカウントの共有メールボックス"
 "を削除してください。"
 
-#: client/src/core.rs:2149
+#: client/src/core.rs:2152
 msgid "Removed {account}"
 msgstr "{account}を削除しました"
 
-#: client/src/core.rs:2151
+#: client/src/core.rs:2154
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
 msgstr ""
 "{account}を削除しましたが、保存したログイン情報を削除できませんでした: "
 "{reason}"
 
-#: client/src/core.rs:2314 client/src/core.rs:2415
+#: client/src/core.rs:2317 client/src/core.rs:2418
 msgid "The demo cannot switch accounts."
 msgstr "デモではアカウントを切り替えられません。"
 
-#: client/src/core.rs:2372
+#: client/src/core.rs:2375
 msgid "The demo cannot connect a calendar."
 msgstr "デモではカレンダーを接続できません。"
 
-#: client/src/core.rs:2435
+#: client/src/core.rs:2438
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "5 分経過したため、ブラウザーでの操作を待つのをやめました。"
 
@@ -13003,7 +13003,10 @@ msgid ""
 "A Google project of your own connects Penguin Mail to your calendar, your "
 "contacts and Drive. It's free, just for you, takes about 10 minutes, and you "
 "do it once."
-msgstr "自分の Google プロジェクトがあれば、Penguin Mail をカレンダー、連絡先、Drive につなげられます。無料で、あなた専用、所要時間は約 10 分、一度だけの作業です。"
+msgstr ""
+"自分の Google プロジェクトがあれば、Penguin Mail をカレンダー、連絡先、Drive "
+"につなげられます。無料で、あなた専用、所要時間は約 10 分、一度だけの作業で"
+"す。"
 
 #. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:351
@@ -15184,7 +15187,9 @@ msgstr ""
 msgid ""
 "Your mail is already set up. Choose how Penguin Mail reaches your calendar, "
 "your contacts and the files it adds to Drive."
-msgstr "メールの設定はすでに完了しています。Penguin Mail がカレンダー、連絡先、および Drive に追加するファイルにアクセスする方法を選んでください。"
+msgstr ""
+"メールの設定はすでに完了しています。Penguin Mail がカレンダー、連絡先、およ"
+"び Drive に追加するファイルにアクセスする方法を選んでください。"
 
 #. Translators: Google and Penguin Mail are names; keep them as they are. The two
 #. button names are the ones Google's own page shows.
@@ -15192,7 +15197,9 @@ msgstr "メールの設定はすでに完了しています。Penguin Mail が�
 msgid ""
 "If Google says it hasn't verified this app, click Advanced, then Go to "
 "Penguin Mail (unsafe)."
-msgstr "このアプリは確認されていないと Google に表示された場合は、「詳細」をクリックし、「Penguin Mail（安全ではないページ）に移動」をクリックしてください。"
+msgstr ""
+"このアプリは確認されていないと Google に表示された場合は、「詳細」をクリック"
+"し、「Penguin Mail（安全ではないページ）に移動」をクリックしてください。"
 
 #. Translators: Gmail and Google are names; keep them as they are.
 #: client/src/route_choice.rs:171

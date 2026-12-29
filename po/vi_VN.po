@@ -10896,42 +10896,42 @@ msgstr ""
 msgid "Penguin Mail could not update its mail store, and kept the old one."
 msgstr "Penguin Mail không thể cập nhật kho thư và đã giữ lại kho cũ."
 
-#: client/src/core.rs:1190 client/src/core.rs:1260 client/src/core.rs:1333
-#: client/src/core.rs:1492 client/src/core.rs:1515 client/src/core.rs:1565
-#: client/src/core.rs:1617 client/src/core.rs:1713 client/src/core.rs:2025
+#: client/src/core.rs:1193 client/src/core.rs:1263 client/src/core.rs:1336
+#: client/src/core.rs:1495 client/src/core.rs:1518 client/src/core.rs:1568
+#: client/src/core.rs:1620 client/src/core.rs:1716 client/src/core.rs:2028
 msgid "Demo mode cannot add real accounts."
 msgstr "Chế độ minh họa không thể thêm tài khoản thật."
 
-#: client/src/core.rs:1919 client/src/core.rs:1970
+#: client/src/core.rs:1922 client/src/core.rs:1973
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "Tài khoản này không lưu mật khẩu dùng được cho máy chủ lịch hoặc danh bạ."
 
-#: client/src/core.rs:2091
+#: client/src/core.rs:2094
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Xóa các hộp thư dùng chung của tài khoản này trước khi xóa tài khoản dùng để "
 "đăng nhập."
 
-#: client/src/core.rs:2149
+#: client/src/core.rs:2152
 msgid "Removed {account}"
 msgstr "Đã xóa {account}"
 
-#: client/src/core.rs:2151
+#: client/src/core.rs:2154
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
 msgstr ""
 "Đã xóa {account}, nhưng không thể xóa thông tin đăng nhập đã lưu: {reason}"
 
-#: client/src/core.rs:2314 client/src/core.rs:2415
+#: client/src/core.rs:2317 client/src/core.rs:2418
 msgid "The demo cannot switch accounts."
 msgstr "Chế độ minh họa không thể chuyển tài khoản."
 
-#: client/src/core.rs:2372
+#: client/src/core.rs:2375
 msgid "The demo cannot connect a calendar."
 msgstr "Bản demo không thể kết nối lịch."
 
-#: client/src/core.rs:2435
+#: client/src/core.rs:2438
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Đã ngừng chờ trình duyệt sau năm phút."
 
@@ -12960,7 +12960,10 @@ msgid ""
 "A Google project of your own connects Penguin Mail to your calendar, your "
 "contacts and Drive. It's free, just for you, takes about 10 minutes, and you "
 "do it once."
-msgstr "Một dự án Google của riêng bạn kết nối Penguin Mail với lịch, danh bạ của bạn và Drive. Miễn phí, chỉ dành cho bạn, mất khoảng 10 phút và chỉ làm một lần."
+msgstr ""
+"Một dự án Google của riêng bạn kết nối Penguin Mail với lịch, danh bạ của "
+"bạn và Drive. Miễn phí, chỉ dành cho bạn, mất khoảng 10 phút và chỉ làm một "
+"lần."
 
 #. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:351
@@ -15126,7 +15129,9 @@ msgstr ""
 msgid ""
 "Your mail is already set up. Choose how Penguin Mail reaches your calendar, "
 "your contacts and the files it adds to Drive."
-msgstr "Thư của bạn đã được thiết lập. Chọn cách Penguin Mail truy cập lịch, danh bạ của bạn và các tệp nó thêm vào Drive."
+msgstr ""
+"Thư của bạn đã được thiết lập. Chọn cách Penguin Mail truy cập lịch, danh bạ "
+"của bạn và các tệp nó thêm vào Drive."
 
 #. Translators: Google and Penguin Mail are names; keep them as they are. The two
 #. button names are the ones Google's own page shows.
@@ -15134,7 +15139,9 @@ msgstr "Thư của bạn đã được thiết lập. Chọn cách Penguin Mail 
 msgid ""
 "If Google says it hasn't verified this app, click Advanced, then Go to "
 "Penguin Mail (unsafe)."
-msgstr "Nếu Google cho biết chưa xác minh ứng dụng này, hãy nhấp vào Nâng cao, rồi Chuyển đến Penguin Mail (không an toàn)."
+msgstr ""
+"Nếu Google cho biết chưa xác minh ứng dụng này, hãy nhấp vào Nâng cao, rồi "
+"Chuyển đến Penguin Mail (không an toàn)."
 
 #. Translators: Gmail and Google are names; keep them as they are.
 #: client/src/route_choice.rs:171

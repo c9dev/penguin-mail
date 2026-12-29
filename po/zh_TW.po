@@ -10669,38 +10669,38 @@ msgstr ""
 msgid "Penguin Mail could not update its mail store, and kept the old one."
 msgstr "Penguin Mail 無法更新郵件資料庫，已保留舊資料庫。"
 
-#: client/src/core.rs:1190 client/src/core.rs:1260 client/src/core.rs:1333
-#: client/src/core.rs:1492 client/src/core.rs:1515 client/src/core.rs:1565
-#: client/src/core.rs:1617 client/src/core.rs:1713 client/src/core.rs:2025
+#: client/src/core.rs:1193 client/src/core.rs:1263 client/src/core.rs:1336
+#: client/src/core.rs:1495 client/src/core.rs:1518 client/src/core.rs:1568
+#: client/src/core.rs:1620 client/src/core.rs:1716 client/src/core.rs:2028
 msgid "Demo mode cannot add real accounts."
 msgstr "示範模式無法新增真實帳號。"
 
-#: client/src/core.rs:1919 client/src/core.rs:1970
+#: client/src/core.rs:1922 client/src/core.rs:1973
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr "此帳號沒有保存行事曆或聯絡人伺服器接受的密碼。"
 
-#: client/src/core.rs:2091
+#: client/src/core.rs:2094
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr "請先移除此帳號的共用信箱，再移除用於登入的帳號。"
 
-#: client/src/core.rs:2149
+#: client/src/core.rs:2152
 msgid "Removed {account}"
 msgstr "已移除 {account}"
 
-#: client/src/core.rs:2151
+#: client/src/core.rs:2154
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
 msgstr "已移除 {account}，但無法刪除儲存的登入資料：{reason}"
 
-#: client/src/core.rs:2314 client/src/core.rs:2415
+#: client/src/core.rs:2317 client/src/core.rs:2418
 msgid "The demo cannot switch accounts."
 msgstr "示範模式無法切換帳號。"
 
-#: client/src/core.rs:2372
+#: client/src/core.rs:2375
 msgid "The demo cannot connect a calendar."
 msgstr "示範模式下無法連接行事曆。"
 
-#: client/src/core.rs:2435
+#: client/src/core.rs:2438
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "已等候瀏覽器五分鐘，停止等候。"
 
@@ -12680,7 +12680,9 @@ msgid ""
 "A Google project of your own connects Penguin Mail to your calendar, your "
 "contacts and Drive. It's free, just for you, takes about 10 minutes, and you "
 "do it once."
-msgstr "擁有自己的 Google 專案，Penguin Mail 就能連接您的行事曆、聯絡人和 Drive。它免費、只屬於您、大約需要 10 分鐘，而且只要做一次。"
+msgstr ""
+"擁有自己的 Google 專案，Penguin Mail 就能連接您的行事曆、聯絡人和 Drive。它免"
+"費、只屬於您、大約需要 10 分鐘，而且只要做一次。"
 
 #. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:351
@@ -14807,7 +14809,9 @@ msgstr ""
 msgid ""
 "Your mail is already set up. Choose how Penguin Mail reaches your calendar, "
 "your contacts and the files it adds to Drive."
-msgstr "您的郵件已設定完成。請選擇 Penguin Mail 如何存取您的行事曆、聯絡人，以及它新增到 Drive 的檔案。"
+msgstr ""
+"您的郵件已設定完成。請選擇 Penguin Mail 如何存取您的行事曆、聯絡人，以及它新"
+"增到 Drive 的檔案。"
 
 #. Translators: Google and Penguin Mail are names; keep them as they are. The two
 #. button names are the ones Google's own page shows.
@@ -14815,7 +14819,9 @@ msgstr "您的郵件已設定完成。請選擇 Penguin Mail 如何存取您的�
 msgid ""
 "If Google says it hasn't verified this app, click Advanced, then Go to "
 "Penguin Mail (unsafe)."
-msgstr "如果 Google 表示尚未驗證這個應用程式，請按一下「進階」，然後按一下「前往 Penguin Mail (不安全)」。"
+msgstr ""
+"如果 Google 表示尚未驗證這個應用程式，請按一下「進階」，然後按一下「前往 "
+"Penguin Mail (不安全)」。"
 
 #. Translators: Gmail and Google are names; keep them as they are.
 #: client/src/route_choice.rs:171

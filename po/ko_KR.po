@@ -10869,41 +10869,41 @@ msgstr ""
 msgid "Penguin Mail could not update its mail store, and kept the old one."
 msgstr "메일 저장소를 업데이트할 수 없어 기존 저장소를 유지했습니다."
 
-#: client/src/core.rs:1190 client/src/core.rs:1260 client/src/core.rs:1333
-#: client/src/core.rs:1492 client/src/core.rs:1515 client/src/core.rs:1565
-#: client/src/core.rs:1617 client/src/core.rs:1713 client/src/core.rs:2025
+#: client/src/core.rs:1193 client/src/core.rs:1263 client/src/core.rs:1336
+#: client/src/core.rs:1495 client/src/core.rs:1518 client/src/core.rs:1568
+#: client/src/core.rs:1620 client/src/core.rs:1716 client/src/core.rs:2028
 msgid "Demo mode cannot add real accounts."
 msgstr "데모 모드에서는 실제 계정을 추가할 수 없습니다."
 
-#: client/src/core.rs:1919 client/src/core.rs:1970
+#: client/src/core.rs:1922 client/src/core.rs:1973
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "이 계정에는 캘린더나 연락처 서버에서 사용할 수 있는 비밀번호가 저장되어 있지 "
 "않습니다."
 
-#: client/src/core.rs:2091
+#: client/src/core.rs:2094
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr "로그인 계정을 제거하기 전에 이 계정의 공유 사서함을 제거하세요."
 
-#: client/src/core.rs:2149
+#: client/src/core.rs:2152
 msgid "Removed {account}"
 msgstr "{account}을(를) 제거했습니다"
 
-#: client/src/core.rs:2151
+#: client/src/core.rs:2154
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
 msgstr ""
 "{account}을(를) 제거했지만 저장된 로그인 정보를 삭제할 수 없습니다: {reason}"
 
-#: client/src/core.rs:2314 client/src/core.rs:2415
+#: client/src/core.rs:2317 client/src/core.rs:2418
 msgid "The demo cannot switch accounts."
 msgstr "데모에서는 계정을 전환할 수 없습니다."
 
-#: client/src/core.rs:2372
+#: client/src/core.rs:2375
 msgid "The demo cannot connect a calendar."
 msgstr "데모에서는 캘린더를 연결할 수 없습니다."
 
-#: client/src/core.rs:2435
+#: client/src/core.rs:2438
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "5분 동안 브라우저를 기다린 후 중단했습니다."
 
@@ -12921,7 +12921,9 @@ msgid ""
 "A Google project of your own connects Penguin Mail to your calendar, your "
 "contacts and Drive. It's free, just for you, takes about 10 minutes, and you "
 "do it once."
-msgstr "내 Google 프로젝트가 있으면 Penguin Mail을 캘린더, 연락처, Drive에 연결할 수 있습니다. 무료이고 나만을 위한 것이며, 약 10분이 걸리고 한 번만 하면 됩니다."
+msgstr ""
+"내 Google 프로젝트가 있으면 Penguin Mail을 캘린더, 연락처, Drive에 연결할 수 "
+"있습니다. 무료이고 나만을 위한 것이며, 약 10분이 걸리고 한 번만 하면 됩니다."
 
 #. This is a button on Google's page; use the words Google's page shows in your language.
 #: client/src/own_project.rs:351
@@ -15085,7 +15087,9 @@ msgstr ""
 msgid ""
 "Your mail is already set up. Choose how Penguin Mail reaches your calendar, "
 "your contacts and the files it adds to Drive."
-msgstr "메일은 이미 설정되어 있습니다. Penguin Mail이 캘린더, 연락처, 그리고 Drive에 추가하는 파일에 접근할 방법을 선택하세요."
+msgstr ""
+"메일은 이미 설정되어 있습니다. Penguin Mail이 캘린더, 연락처, 그리고 Drive에 "
+"추가하는 파일에 접근할 방법을 선택하세요."
 
 #. Translators: Google and Penguin Mail are names; keep them as they are. The two
 #. button names are the ones Google's own page shows.
@@ -15093,7 +15097,9 @@ msgstr "메일은 이미 설정되어 있습니다. Penguin Mail이 캘린더, �
 msgid ""
 "If Google says it hasn't verified this app, click Advanced, then Go to "
 "Penguin Mail (unsafe)."
-msgstr "Google에서 이 앱을 확인하지 않았다고 표시되면 고급을 클릭한 다음 Penguin Mail(안전하지 않음)으로 이동을 클릭하세요."
+msgstr ""
+"Google에서 이 앱을 확인하지 않았다고 표시되면 고급을 클릭한 다음 Penguin "
+"Mail(안전하지 않음)으로 이동을 클릭하세요."
 
 #. Translators: Gmail and Google are names; keep them as they are.
 #: client/src/route_choice.rs:171
