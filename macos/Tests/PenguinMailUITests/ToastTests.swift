@@ -16,14 +16,16 @@ struct ToastTests {
         var text: String? = "Archived"
         var turn = 1
         var gone = 0
+        var wentAt: ContinuousClock.Instant?
     }
 
     struct Host: View {
+        static let stay: Duration = .seconds(3)
         let said: Said
         var body: some View {
             ToastBar(
                 text: said.text, turn: said.turn, canUndo: true, undo: {},
-                dismiss: { said.gone += 1; said.text = nil }, stay: .milliseconds(600))
+                dismiss: { said.gone += 1; said.text = nil; said.wentAt = .now }, stay: Self.stay)
         }
     }
 
@@ -40,14 +42,16 @@ struct ToastTests {
         defer { window.close() }
         window.contentViewController = NSHostingController(rootView: Host(said: said))
         window.orderBack(nil)
-        try await Task.sleep(for: .milliseconds(400))
+        let limit = ContinuousClock.now + .seconds(60)
+        while heard.isEmpty, ContinuousClock.now < limit { try await Task.sleep(for: .milliseconds(10)) }
+        try await Task.sleep(for: .milliseconds(500))
+        // Measured from here, so a slow machine only makes the line stay longer.
+        let again = ContinuousClock.now
         said.turn = 2
-        try await Task.sleep(for: .milliseconds(400))
-        #expect(said.text == "Archived", "the second line has its own full time")
-        #expect(said.gone == 0)
-        #expect(heard == ["Archived", "Archived"])
-        let limit = ContinuousClock.now + .seconds(20)
         while said.text != nil, ContinuousClock.now < limit { try await Task.sleep(for: .milliseconds(10)) }
+        let wentAt = try #require(said.wentAt)
+        #expect(wentAt - again >= Host.stay, "the second line has its own full time")
+        #expect(heard == ["Archived", "Archived"])
         #expect(said.gone == 1, "and goes once")
     }
 
