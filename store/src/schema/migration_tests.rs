@@ -1542,7 +1542,7 @@ fn an_old_store_reads_every_account_as_holding_no_online_accounts_id() {
 fn the_wrapper_of_a_cached_body_moves_onto_its_message() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 14]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 15]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO messages (account_id, id, thread_id, from_addr, to_addrs, cc_addrs, subject, date, snippet, size, has_attachments, sync_gen)
@@ -1575,7 +1575,7 @@ fn the_wrapper_of_a_cached_body_moves_onto_its_message() {
 fn events_filed_before_the_sync_mark_count_as_filed_from_version_zero() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 12]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 13]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO bookings (id, account_id, kind, sender, reference, state, source, verified, body, brief, version_at)
@@ -1598,7 +1598,7 @@ fn events_filed_before_the_sync_mark_count_as_filed_from_version_zero() {
 fn threads_get_the_date_of_their_newest_sent_message() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 8]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 9]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO mailboxes (key, account_id, id, name, kind, role) VALUES
@@ -1665,7 +1665,7 @@ fn opening_repairs_the_sent_date_of_threads_a_downgrade_left_at_zero() {
 fn the_subscriptions_migration_keeps_existing_calendars_and_cascades_a_removal() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 7]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 8]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO calendars (account_id, id, name, color, access, zone, is_primary)
@@ -1755,7 +1755,7 @@ fn rows(conn: &Connection, table: &str) -> i64 {
 fn migration_83_lets_two_accounts_share_an_address_and_keeps_everything_else() {
     let mut conn = Connection::open_in_memory().unwrap();
     configure(&conn).unwrap();
-    migrate(&mut conn, &MIGRATIONS[..MIGRATIONS.len() - 6]).unwrap();
+    migrate(&mut conn, &MIGRATIONS[..MIGRATIONS.len() - 7]).unwrap();
     conn.execute_batch(BEFORE_MAIL_OFF).unwrap();
     let before = accounts_dump(&conn);
     let columns_before: Vec<String> = conn
@@ -1800,7 +1800,8 @@ fn migration_83_lets_two_accounts_share_an_address_and_keeps_everything_else() {
             "mail_off",
             "invitation_calendar_account",
             "invitation_calendar",
-            "contacts_account"
+            "contacts_account",
+            "calendar_off"
         ]
     );
     // Children still follow their account: the cascade works on the new table.
@@ -1878,7 +1879,7 @@ fn deleting_the_account_a_choice_names_clears_the_choice() {
 fn the_task_tables_arrive_beside_the_mail_already_stored() {
     let mut conn = Connection::open_in_memory().unwrap();
     configure(&conn).unwrap();
-    migrate(&mut conn, &MIGRATIONS[..MIGRATIONS.len() - 4]).unwrap();
+    migrate(&mut conn, &MIGRATIONS[..MIGRATIONS.len() - 5]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');",
     )

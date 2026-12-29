@@ -32,6 +32,11 @@ const MAX_RANGE: EpochMillis = 366 * DAY;
 /// `MOST_EVENTS` (`gmail/src/calendar.rs`).
 const MOST_EVENTS: usize = 500;
 
+/// Leaves out the calendars `c` of an account whose calendar the person
+/// switched off ([`crate::accounts::set_calendar_off`]).
+pub(crate) const SWITCHED_ON: &str =
+    "AND c.account_id NOT IN (SELECT id FROM accounts WHERE calendar_off = 1)";
+
 /// Which of an account's calendars an [`occurrences`] query reads.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CalendarScope {
@@ -851,7 +856,7 @@ fn read_occurrences(
         let mut stmt = conn.prepare(&format!(
             "SELECT {COLUMNS} FROM events e \
              JOIN calendars c ON c.account_id = e.account_id AND c.id = e.calendar \
-             WHERE e.account_id = ?1 {calendar_filter} AND ( \
+             WHERE e.account_id = ?1 {SWITCHED_ON} {calendar_filter} AND ( \
                  (e.starts_at < ?3 AND e.rules = '' \
                       AND (e.ends_at > ?2 OR (e.ends_at = e.starts_at AND e.starts_at >= ?2))) \
               OR (e.starts_at < ?3 AND e.rules <> '' AND (e.series_end IS NULL OR e.series_end > ?2)) \
@@ -924,7 +929,7 @@ pub fn with_uid(
 ) -> Result<Vec<Occurrence>> {
     let mut stmt = conn.prepare(&format!(
         "SELECT {COLUMNS} FROM events e JOIN calendars c ON c.account_id = e.account_id AND c.id = e.calendar \
-         WHERE e.account_id = ?1 AND c.shown = 1 AND lower(e.uid) = lower(?2)"
+         WHERE e.account_id = ?1 {SWITCHED_ON} AND c.shown = 1 AND lower(e.uid) = lower(?2)"
     ))?;
     let events: Vec<Event> = stmt
         .query_map(params![account_id, uid], read_event)?
@@ -981,7 +986,7 @@ pub fn waiting(
         let mut stmt = conn.prepare(&format!(
             "SELECT {COLUMNS} FROM events e \
              JOIN calendars c ON c.account_id = e.account_id AND c.id = e.calendar \
-             WHERE e.account_id = ?1 AND c.shown = 1 AND e.my_answer IS NULL AND e.status <> 'cancelled' \
+             WHERE e.account_id = ?1 {SWITCHED_ON} AND c.shown = 1 AND e.my_answer IS NULL AND e.status <> 'cancelled' \
                AND EXISTS (SELECT 1 FROM event_guests g WHERE g.account_id = e.account_id \
                    AND g.calendar = e.calendar AND g.event = e.id AND g.me = 1) \
                AND ((e.rules = '' AND (e.ends_at > ?2 OR (e.ends_at = e.starts_at AND e.starts_at >= ?2))) \
@@ -1114,7 +1119,7 @@ pub fn search(
             "SELECT DISTINCT {COLUMNS} FROM events e \
              JOIN calendars c ON c.account_id = e.account_id AND c.id = e.calendar \
              LEFT JOIN event_guests g ON g.account_id = e.account_id AND g.calendar = e.calendar AND g.event = e.id \
-             WHERE e.account_id = ?1 {calendar_filter} AND e.status <> 'cancelled' AND ( \
+             WHERE e.account_id = ?1 {SWITCHED_ON} {calendar_filter} AND e.status <> 'cancelled' AND ( \
                instr({fold}(e.title), ?2) > 0 OR instr({fold}(e.place), ?2) > 0 \
                OR instr({fold}({notes_text}(e.description)), ?2) > 0 OR instr({fold}(g.email), ?2) > 0 \
                OR instr({fold}(coalesce(g.name, '')), ?2) > 0) \
