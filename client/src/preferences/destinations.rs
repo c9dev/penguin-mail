@@ -118,7 +118,14 @@ pub fn choices(
     target: Option<AccountId>,
 ) -> Choices {
     let all: Vec<Account> = everyone.iter().map(|(a, _)| a.clone()).collect();
-    let listed = calendar_choices(&all, calendars, named);
+    let mut listed = calendar_choices(&all, calendars, named);
+    // The store keeps the calendars of an account that offers none now, such
+    // as one switched off in Online Accounts. No invitation is saved there.
+    listed.retain(|c| {
+        everyone
+            .iter()
+            .any(|(a, offers)| a.id == c.account && offers.calendar)
+    });
     let mut labels = vec![gettext("Default")];
     labels.extend(listed.iter().map(|c| c.label.clone()));
     let invitations = Row {
@@ -155,21 +162,6 @@ pub fn choices(
     }
 }
 
-/// The calendars each account holds, but for an account whose calendar is
-/// switched off in Online Accounts: an invitation is not saved there while
-/// it is. A choice made before stays in the store for when it is back on.
-fn calendars_in_use(
-    conn: &rusqlite::Connection,
-) -> mailrs_store::Result<HashMap<AccountId, Vec<Calendar>>> {
-    let mut held = HashMap::new();
-    for one in accounts::list_accounts(conn)? {
-        if !accounts::calendar_off(conn, one.id)? {
-            held.insert(one.id, mailrs_store::calendar::calendars(conn, one.id)?);
-        }
-    }
-    Ok(held)
-}
-
 /// Reads the rows of `account` from the store.
 pub async fn read(
     core: &Core,
@@ -179,8 +171,12 @@ pub async fn read(
 ) -> Result<Choices> {
     let (held, chosen, target) = core
         .read(move |c| {
+            let mut held = HashMap::new();
+            for one in accounts::list_accounts(c)? {
+                held.insert(one.id, mailrs_store::calendar::calendars(c, one.id)?);
+            }
             Ok((
-                calendars_in_use(c)?,
+                held,
                 accounts::invitation_calendar(c, account)?,
                 accounts::contacts_account(c, account)?,
             ))
@@ -292,19 +288,6 @@ mod tests {
     }
 
     #[test]
-    fn a_calendar_switched_off_in_online_accounts_is_not_offered() {
-        let conn = mailrs_store::open_in_memory().unwrap();
-        let id = accounts::insert_imap_account(&conn, "me@work.example", "Work", 0)
-            .unwrap()
-            .unwrap();
-        let primary = cal("primary", "Personal", Access::Owner);
-        mailrs_store::calendar::save_calendars(&conn, id, &[primary]).unwrap();
-        assert_eq!(calendars_in_use(&conn).unwrap()[&id].len(), 1);
-        accounts::set_calendar_off(&conn, id, true).unwrap();
-        assert!(calendars_in_use(&conn).unwrap().is_empty());
-    }
-
-    #[test]
     fn two_accounts_at_one_address_are_told_apart_by_provider() {
         let (accounts, calendars) = world();
         let choices = calendar_choices(&accounts, &calendars, &HashMap::new());
@@ -361,6 +344,39 @@ mod tests {
         assert!(rows.contacts.still(1, "me@work.example"));
         assert!(!rows.contacts.still(1, "me@home.example"), "the list moved");
         assert!(!rows.contacts.still(7, "me@work.example"));
+    }
+
+    #[test]
+    fn an_account_that_offers_no_calendar_leaves_the_invitations_row() {
+        let (accounts, calendars) = world();
+        let everyone: Vec<(Account, Offers)> = accounts
+            .into_iter()
+            .map(|a| {
+                let calendar = a.id != 2;
+                (
+                    a,
+                    Offers {
+                        calendar,
+                        ..Offers::EVERYTHING
+                    },
+                )
+            })
+            .collect();
+        let chosen = (2, "team".into());
+        let rows = choices(
+            1,
+            &everyone,
+            &calendars,
+            &HashMap::new(),
+            Some(&chosen),
+            None,
+        );
+        assert_eq!(
+            rows.invitations.labels,
+            ["Default", "Home (me@home.example)"]
+        );
+        assert_eq!(rows.invitations.selected, 0);
+        assert_eq!(rows.calendar_at(1), Some((3, "primary".to_string())));
     }
 
     #[test]
