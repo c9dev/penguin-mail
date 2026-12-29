@@ -1000,6 +1000,20 @@ impl SetupHandle {
 
 #[uniffi::export]
 impl PenguinMail {
+    /// What Grant Access does for `account`, for a page that holds no
+    /// settings of it. `None` when the account went.
+    pub async fn grant_access_route(
+        &self,
+        account: i64,
+    ) -> Result<Option<crate::GrantData>, FfiError> {
+        self.run(
+            move |owned| -> LocalBoxFuture<'static, Option<crate::GrantData>> {
+                Box::pin(async move { crate::settings::grant_for(&owned, account).await })
+            },
+        )
+        .await
+    }
+
     /// How `account` signs in again.
     pub async fn sign_in_again_route(&self, account: i64) -> Result<AgainRoute, FfiError> {
         self.run(move |owned| -> LocalBoxFuture<'static, AgainRoute> {

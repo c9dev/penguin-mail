@@ -515,7 +515,9 @@ fn the_own_project_resumes_at_the_step_reached() {
             running.wait(30, setup.own_resume()).unwrap(),
             OwnStepKind::Apis
         );
-        let page = running.wait(30, setup.own_page(OwnStepKind::Apis, false)).unwrap();
+        let page = running
+            .wait(30, setup.own_page(OwnStepKind::Apis, false))
+            .unwrap();
         assert_eq!(page.number, Some(2));
         assert_eq!(page.caption.as_deref(), Some("Step 2 of 6"));
         assert!(page.console_url.is_some() && page.help_url.contains("#step-2"));
@@ -635,6 +637,22 @@ fn closing_the_setup_drops_a_browser_answer() {
         let answer = running.wait(30, async { late.recv().await }).unwrap();
         // The failure goes unsaid on a sheet that is gone.
         assert_eq!(answer.unwrap(), BrowserResult::Nothing);
+    }
+}
+
+#[test]
+fn grant_access_signs_an_account_on_googles_own_mail_in_again() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mail = Arc::clone(&running.mail);
+        let accounts = running.wait(30, Arc::clone(&mail).accounts()).unwrap();
+        let first = running.wait(30, mail.grant_access_route(accounts[0].id));
+        assert_eq!(first.unwrap(), Some(mailrs_ffi::GrantData::SignInAgain));
+        assert_eq!(
+            running.wait(30, mail.grant_access_route(9999)).unwrap(),
+            None
+        );
     }
 }
 

@@ -45,9 +45,10 @@ public struct AddAccountSheet: View {
 
     private var showsBack: Bool {
         switch setup.page {
-        case .pick, .added: false
+        // The calendar page is for one account; nothing lies under it.
+        case .pick, .added, .consent: false
         case .address, .password, .closed, .servers, .exchange, .calendar, .routes, .appPassword,
-            .own, .browser, .consent:
+            .own, .browser:
             true
         }
     }

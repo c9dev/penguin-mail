@@ -583,6 +583,7 @@ public final class AccountSetup {
             guard let self, let pick = try? await mail.pickProvider(), !closed else { return }
             tile = nil
             trail = []
+            consenting = nil
             page = .pick(pick)
         }
     }
@@ -1194,8 +1195,10 @@ public final class AccountSetup {
     public func ownStartOver() async {
         try? await handle?.ownReached(step: nil)
         ownResumed = false
-        trail = []
+        // The calendar page stays under the setup it opened.
+        let under = trail.filter { if case .consent = $0 { true } else { false } }
         await ownGo(.intro)
+        trail = under
     }
 
     /// The next step of the setup, or the one after the last.

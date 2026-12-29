@@ -480,6 +480,20 @@ struct AccountSetupTests {
         #expect(setup.failure?.body == "The demo cannot connect a calendar.")
     }
 
+    @Test func startingTheSetupOverComesBackToTheCalendarPage() async throws {
+        let (setup, mail) = try opened()
+        defer { setup.close(); mail.close() }
+        let account = try await mail.accounts()[0].id
+        await setup.start(.consent(account: account))
+        let calendar = setup.page
+        await setup.choose(route: .ownProject)
+        await setup.ownGo(.apis)
+        await setup.ownStartOver()
+        setup.back()
+        #expect(setup.page == calendar, "Back from the intro: \(setup.page)")
+        #expect(setup.consenting == account)
+    }
+
     @Test func aSignInAgainSaysWhichAccountSignedIn() async throws {
         let (setup, mail) = try opened()
         defer { setup.close(); mail.close() }
