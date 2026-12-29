@@ -67,11 +67,8 @@ pub async fn sealed(
     ))
 }
 
-/// Saves `draft` into Gmail's Drafts and gives back where Gmail keeps it.
-/// With `secret`, the body goes in encrypted to the writer, trying
-/// `standard` first, as [`sealed`] says; otherwise it goes in readable.
-/// The composer's Save Draft and the assistant's edit of a draft both come
-/// through here. The error is what to tell the writer.
+/// Saves `draft` as [`save_apart`] does. A message that waits to go out
+/// from the draft takes the new words.
 ///
 /// `unscheduled` is true when a Send Later message waited on the draft and
 /// the save took it out of Send Later: the draft holds no signature or
@@ -83,6 +80,41 @@ pub async fn save(
     secret: bool,
     standard: Standard,
 ) -> Result<Saved, String> {
+    let saved = save_apart(core, draft, secret, standard).await?;
+    // A Send Later message waiting on this draft now names its new message,
+    // unless the writer meant it signed or encrypted.
+    let (outbox, account_id, kept, old) = (
+        core.outbox(),
+        draft.account_id,
+        saved.clone(),
+        draft.draft_id.clone(),
+    );
+    let protected = secret || draft.sign || draft.encrypt;
+    let unscheduled = core
+        .call(async move { outbox.draft_saved(account_id, old, kept, protected).await })
+        .await
+        .unwrap_or_else(|err| {
+            tracing::warn!(error = %err, "could not update the store");
+            false
+        });
+    Ok(Saved {
+        draft: saved,
+        unscheduled,
+    })
+}
+
+/// Saves `draft` into Gmail's Drafts and gives back where Gmail keeps it.
+/// With `secret`, the body goes in encrypted to the writer, trying
+/// `standard` first, as [`sealed`] says; otherwise it goes in readable.
+/// The composer's Save Draft and the assistant's edit of a draft both come
+/// through here. The error is what to tell the writer. A message that waits
+/// to go out from the draft keeps the words it was sent with.
+pub async fn save_apart(
+    core: &Core,
+    draft: &Draft,
+    secret: bool,
+    standard: Standard,
+) -> Result<SavedDraft, String> {
     let Some(account) = core.account(draft.account_id) else {
         return Err(gettext("That account is not connected."));
     };
@@ -106,28 +138,12 @@ pub async fn save(
         }
     };
     let (thread, draft_id) = (draft.thread_id.clone(), draft.draft_id.clone());
-    let draft_id_was = draft_id.clone();
     let saved = core
         .call(async move { account.save_draft(raw, thread, draft_id).await })
         .await
         .map_err(|err| with_reason(&gettext("Draft not saved: {reason}"), &err, &[]))?;
-    // A Send Later message waiting on this draft now names its new message,
-    // unless the writer meant it signed or encrypted.
-    let (outbox, account_id, kept, old) =
-        (core.outbox(), draft.account_id, saved.clone(), draft_id_was);
-    let protected = secret || draft.sign || draft.encrypt;
-    let unscheduled = core
-        .call(async move { outbox.draft_saved(account_id, old, kept, protected).await })
-        .await
-        .unwrap_or_else(|err| {
-            tracing::warn!(error = %err, "could not update the store");
-            false
-        });
     core.poke(draft.account_id);
-    Ok(Saved {
-        draft: saved,
-        unscheduled,
-    })
+    Ok(saved)
 }
 
 /// What [`save`] did.

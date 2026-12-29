@@ -946,7 +946,7 @@ impl<A: Accounts> Tools<A> {
             {
                 return Err(match self.external {
                     true => GOING_OUT,
-                    false => "That draft waits in Send Later, and a signed or encrypted message only goes out from the composer. Nothing changed. cancel_send stops it first.",
+                    false => "That draft waits in Send Later or the Outbox, and a signed or encrypted message only goes out from the composer. Nothing changed. cancel_send stops it first.",
                 }
                 .into());
             }
@@ -995,7 +995,11 @@ impl<A: Accounts> Tools<A> {
     /// next look brings the message.
     async fn save_and_store(&self, draft: Draft) -> Result<SavedDraft, String> {
         let account_id = draft.account_id;
-        let mut saved = self.effects.save_draft(draft).await?;
+        // An outside app found nothing waiting on the draft, so what waits
+        // now the user sent during the save, in their own words.
+        // shortcut: a Send Later that finished uploading during the save has
+        // only the server's draft to send; lock the draft if that matters.
+        let mut saved = self.effects.save_draft(draft, self.external).await?;
         if let Some(sync) = self.modules.accounts.account(account_id) {
             let id = saved.message_id.clone();
             let stored = self

@@ -283,7 +283,7 @@ impl Effects for Ports {
         })
     }
 
-    fn save_draft(&self, draft: Draft) -> Answer<'_, Result<SavedDraft, String>> {
+    fn save_draft(&self, draft: Draft, apart: bool) -> Answer<'_, Result<SavedDraft, String>> {
         Box::pin(async move {
             let draft = match draft.draft_id {
                 Some(_) => draft,
@@ -292,14 +292,14 @@ impl Effects for Ports {
                     app.signed_when(draft, Signature::Add)
                 }
             };
-            mailrs_client::protection::saving::save(
-                &self.0.core,
-                &draft,
-                draft.encrypt,
-                draft.standard,
-            )
-            .await
-            .map(|saved| saved.draft)
+            use mailrs_client::protection::saving;
+            let (core, secret, standard) = (&self.0.core, draft.encrypt, draft.standard);
+            match apart {
+                true => saving::save_apart(core, &draft, secret, standard).await,
+                false => saving::save(core, &draft, secret, standard)
+                    .await
+                    .map(|saved| saved.draft),
+            }
         })
     }
 }

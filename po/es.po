@@ -7813,42 +7813,42 @@ msgstr ""
 "pregunta nada antes. Solo los programas que ejecutas tú pueden acceder, y "
 "solo mientras Penguin Mail esté abierto."
 
-#: client/src/assistant/run.rs:1232
+#: client/src/assistant/run.rs:1233
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "¿Mover {count} conversación a la papelera?"
 msgstr[1] "¿Mover {count} conversaciones a la papelera?"
 
-#: client/src/assistant/run.rs:1406
+#: client/src/assistant/run.rs:1407
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr ""
 "«No permitir» solo etiqueta el correo de las cuentas que ya tienen la "
 "etiqueta."
 
-#: client/src/assistant/run.rs:1443
+#: client/src/assistant/run.rs:1444
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr ""
 "¿Bloquear a {address}? Su correo futuro irá directamente a la papelera."
 
-#: client/src/assistant/run.rs:1525 client/src/assistant/run/calendar.rs:233
+#: client/src/assistant/run.rs:1526 client/src/assistant/run/calendar.rs:233
 #: client/src/assistant/run/calendar.rs:902
 msgid "%a %-d %b"
 msgstr "%a %-d %b"
 
-#: client/src/assistant/run.rs:1531
+#: client/src/assistant/run.rs:1532
 msgid " from {first} to {last}"
 msgstr " del {first} al {last}"
 
-#: client/src/assistant/run.rs:1534
+#: client/src/assistant/run.rs:1535
 msgid " until {last}"
 msgstr " hasta el {last}"
 
-#: client/src/assistant/run.rs:1535
+#: client/src/assistant/run.rs:1536
 msgid " from {first}"
 msgstr " desde el {first}"
 
-#: client/src/assistant/run.rs:1540
+#: client/src/assistant/run.rs:1541
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -7860,15 +7860,15 @@ msgstr ""
 "«{subject}»\n"
 "{body}"
 
-#: client/src/assistant/run.rs:1551
+#: client/src/assistant/run.rs:1552
 msgid "Turn off the automatic reply for {account}?"
 msgstr "¿Desactivar la respuesta automática de {account}?"
 
-#: client/src/assistant/run.rs:1655
+#: client/src/assistant/run.rs:1656
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "¿Crear una regla para {account}: {when} → {then}?"
 
-#: client/src/assistant/run.rs:1783
+#: client/src/assistant/run.rs:1784
 msgid "Run rules on {mailbox} in {account}? {count} message changes: {rules}"
 msgid_plural ""
 "Run rules on {mailbox} in {account}? {count} messages change: {rules}"
@@ -7877,28 +7877,28 @@ msgstr[0] ""
 msgstr[1] ""
 "¿Ejecutar reglas en {mailbox} de {account}? Cambian {count} mensajes: {rules}"
 
-#: client/src/assistant/run.rs:1840
+#: client/src/assistant/run.rs:1841
 msgid "Delete the rule for {account}: {when} → {then}?"
 msgstr "¿Eliminar la regla de {account}: {when} → {then}?"
 
-#: client/src/assistant/run.rs:1901
+#: client/src/assistant/run.rs:1902
 msgid "Load remote images from every sender?"
 msgstr "¿Cargar imágenes remotas de todos los remitentes?"
 
-#: client/src/assistant/run.rs:1902 client/src/assistant/run/manage.rs:632
+#: client/src/assistant/run.rs:1903 client/src/assistant/run/manage.rs:632
 msgid "Loading a remote image tells the sender when you opened their mail."
 msgstr ""
 "Cargar una imagen remota le dice al remitente cuándo has abierto su correo."
 
-#: client/src/assistant/run.rs:1909
+#: client/src/assistant/run.rs:1910
 msgid "Change the setting {name} to {value}?"
 msgstr "¿Cambiar el ajuste {name} a {value}?"
 
-#: client/src/assistant/run.rs:1938
+#: client/src/assistant/run.rs:1939
 msgid "Remove your signature for {account}?"
 msgstr "¿Quitar tu firma de {account}?"
 
-#: client/src/assistant/run.rs:1942
+#: client/src/assistant/run.rs:1943
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -7908,7 +7908,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: client/src/assistant/run.rs:2088
+#: client/src/assistant/run.rs:2089
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
@@ -7916,16 +7916,16 @@ msgstr ""
 "Ocultar mi correo necesita direcciones enmascaradas o etiquetas, y "
 "{provider} no ofrece ninguna de las dos en esta cuenta."
 
-#: client/src/assistant/run.rs:2156
+#: client/src/assistant/run.rs:2157
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr "¿Desactivar {address}? El correo enviado a ella irá a la papelera."
 
-#: client/src/assistant/run.rs:2160
+#: client/src/assistant/run.rs:2161
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr ""
 "¿Volver a activar {address}? El correo enviado a ella volverá a llegar."
 
-#: client/src/assistant/run.rs:2269
+#: client/src/assistant/run.rs:2270
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -7933,7 +7933,7 @@ msgstr ""
 "¿Mover el correo de {sender} a {category} en {account} y enviar allí también "
 "su correo futuro?"
 
-#: client/src/assistant/run.rs:2281
+#: client/src/assistant/run.rs:2282
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -8602,7 +8602,7 @@ msgid "Forwards “{subject}” from {sender}"
 msgstr "Reenvía «{subject}» de {sender}"
 
 #: client/src/assistant/run/writing.rs:315
-#: client/src/assistant/run/writing.rs:1164 client/src/assistant/words.rs:238
+#: client/src/assistant/run/writing.rs:1168 client/src/assistant/words.rs:238
 msgid "Attached: {files}"
 msgstr "Adjuntos: {files}"
 
@@ -8624,27 +8624,27 @@ msgstr "¿Enviar «{subject}» a {recipients}?"
 msgid "Change the draft “{subject}”?"
 msgstr "¿Cambiar el borrador «{subject}»?"
 
-#: client/src/assistant/run/writing.rs:1129
+#: client/src/assistant/run/writing.rs:1133
 msgid "nobody"
 msgstr "nadie"
 
-#: client/src/assistant/run/writing.rs:1135
+#: client/src/assistant/run/writing.rs:1139
 msgid "To: {recipients}"
 msgstr "Para: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1138
+#: client/src/assistant/run/writing.rs:1142
 msgid "Cc: {recipients}"
 msgstr "Cc: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1141
+#: client/src/assistant/run/writing.rs:1145
 msgid "Bcc: {recipients}"
 msgstr "Cco: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1145
+#: client/src/assistant/run/writing.rs:1149
 msgid "Subject: {subject}"
 msgstr "Asunto: {subject}"
 
-#: client/src/assistant/run/writing.rs:1151
+#: client/src/assistant/run/writing.rs:1155
 msgid ""
 "New text in place of the old:\n"
 "{body}"
@@ -8652,27 +8652,27 @@ msgstr ""
 "Texto nuevo en lugar del anterior:\n"
 "{body}"
 
-#: client/src/assistant/run/writing.rs:1157
+#: client/src/assistant/run/writing.rs:1161
 msgid "Takes out: {files}"
 msgstr "Quita: {files}"
 
-#: client/src/assistant/run/writing.rs:1172
+#: client/src/assistant/run/writing.rs:1176
 msgid "Goes out encrypted"
 msgstr "Sale cifrado"
 
-#: client/src/assistant/run/writing.rs:1173
+#: client/src/assistant/run/writing.rs:1177
 msgid "Goes out unencrypted"
 msgstr "Sale sin cifrar"
 
-#: client/src/assistant/run/writing.rs:1177
+#: client/src/assistant/run/writing.rs:1181
 msgid "Goes out signed"
 msgstr "Sale firmado"
 
-#: client/src/assistant/run/writing.rs:1178
+#: client/src/assistant/run/writing.rs:1182
 msgid "Goes out unsigned"
 msgstr "Sale sin firmar"
 
-#: client/src/assistant/run/writing.rs:1188
+#: client/src/assistant/run/writing.rs:1192
 msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
 msgstr "¿Eliminar el borrador «{subject}»? {provider} no podrá recuperarlo."
 
@@ -14597,7 +14597,7 @@ msgstr "{names} o {last}"
 msgid "{names} and {last}"
 msgstr "{names} y {last}"
 
-#: client/src/protection/saving.rs:31 client/src/protection/saving.rs:113
+#: client/src/protection/saving.rs:31 client/src/protection/saving.rs:144
 msgid "Draft not saved: {reason}"
 msgstr "Borrador no guardado: {reason}"
 

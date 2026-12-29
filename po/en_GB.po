@@ -7094,38 +7094,38 @@ msgstr "Other AI Apps"
 msgid "Lets Claude Desktop, Claude Code and other MCP apps on this computer read, search, send, move and delete your mail, run your rules, and change your calendar events, contacts and tasks. Nothing asks first. Only programs you run can reach it, and only while Penguin Mail is open."
 msgstr "Lets Claude Desktop, Claude Code and other MCP apps on this computer read, search, send, move and delete your mail, run your rules, and change your calendar events, contacts and tasks. Nothing asks first. Only programs you run can reach it, and only while Penguin Mail is open."
 
-#: client/src/assistant/run.rs:1232
+#: client/src/assistant/run.rs:1233
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "Move {count} conversation to the Trash?"
 msgstr[1] "Move {count} conversations to the Trash?"
 
-#: client/src/assistant/run.rs:1406
+#: client/src/assistant/run.rs:1407
 msgid "Don't Allow labels only the mail in accounts that have the label already."
 msgstr "Don't Allow labels only the mail in accounts that have the label already."
 
-#: client/src/assistant/run.rs:1443
+#: client/src/assistant/run.rs:1444
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr "Block {address}? Their future mail goes straight to the Trash."
 
-#: client/src/assistant/run.rs:1525 client/src/assistant/run/calendar.rs:233
+#: client/src/assistant/run.rs:1526 client/src/assistant/run/calendar.rs:233
 #: client/src/assistant/run/calendar.rs:902
 msgid "%a %-d %b"
 msgstr "%a %-d %b"
 
-#: client/src/assistant/run.rs:1531
+#: client/src/assistant/run.rs:1532
 msgid " from {first} to {last}"
 msgstr " from {first} to {last}"
 
-#: client/src/assistant/run.rs:1534
+#: client/src/assistant/run.rs:1535
 msgid " until {last}"
 msgstr " until {last}"
 
-#: client/src/assistant/run.rs:1535
+#: client/src/assistant/run.rs:1536
 msgid " from {first}"
 msgstr " from {first}"
 
-#: client/src/assistant/run.rs:1540
+#: client/src/assistant/run.rs:1541
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -7137,41 +7137,41 @@ msgstr ""
 "“{subject}”\n"
 "{body}"
 
-#: client/src/assistant/run.rs:1551
+#: client/src/assistant/run.rs:1552
 msgid "Turn off the automatic reply for {account}?"
 msgstr "Turn off the automatic reply for {account}?"
 
-#: client/src/assistant/run.rs:1655
+#: client/src/assistant/run.rs:1656
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "Create a rule for {account}: {when} → {then}?"
 
-#: client/src/assistant/run.rs:1783
+#: client/src/assistant/run.rs:1784
 msgid "Run rules on {mailbox} in {account}? {count} message changes: {rules}"
 msgid_plural "Run rules on {mailbox} in {account}? {count} messages change: {rules}"
 msgstr[0] "Run rules on {mailbox} in {account}? {count} message changes: {rules}"
 msgstr[1] "Run rules on {mailbox} in {account}? {count} messages change: {rules}"
 
-#: client/src/assistant/run.rs:1840
+#: client/src/assistant/run.rs:1841
 msgid "Delete the rule for {account}: {when} → {then}?"
 msgstr "Delete the rule for {account}: {when} → {then}?"
 
-#: client/src/assistant/run.rs:1901
+#: client/src/assistant/run.rs:1902
 msgid "Load remote images from every sender?"
 msgstr "Load remote images from every sender?"
 
-#: client/src/assistant/run.rs:1902 client/src/assistant/run/manage.rs:632
+#: client/src/assistant/run.rs:1903 client/src/assistant/run/manage.rs:632
 msgid "Loading a remote image tells the sender when you opened their mail."
 msgstr "Loading a remote image tells the sender when you opened their mail."
 
-#: client/src/assistant/run.rs:1909
+#: client/src/assistant/run.rs:1910
 msgid "Change the setting {name} to {value}?"
 msgstr "Change the setting {name} to {value}?"
 
-#: client/src/assistant/run.rs:1938
+#: client/src/assistant/run.rs:1939
 msgid "Remove your signature for {account}?"
 msgstr "Remove your signature for {account}?"
 
-#: client/src/assistant/run.rs:1942
+#: client/src/assistant/run.rs:1943
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -7181,23 +7181,23 @@ msgstr ""
 "\n"
 "{text}"
 
-#: client/src/assistant/run.rs:2088
+#: client/src/assistant/run.rs:2089
 msgid "Hide My Email needs masked addresses or labels, and {provider} offers neither on this account."
 msgstr "Hide My Email needs masked addresses or labels, and {provider} offers neither on this account."
 
-#: client/src/assistant/run.rs:2156
+#: client/src/assistant/run.rs:2157
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr "Turn off {address}? Mail sent to it will go to the Trash."
 
-#: client/src/assistant/run.rs:2160
+#: client/src/assistant/run.rs:2161
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr "Turn {address} back on? Mail sent to it will arrive again."
 
-#: client/src/assistant/run.rs:2269
+#: client/src/assistant/run.rs:2270
 msgid "Move mail from {sender} to {category} in {account}, and send their future mail there too?"
 msgstr "Move mail from {sender} to {category} in {account}, and send their future mail there too?"
 
-#: client/src/assistant/run.rs:2281
+#: client/src/assistant/run.rs:2282
 msgid "Move mail from {sender} to {category} in {account}, and add a {provider} rule for their future mail?"
 msgstr "Move mail from {sender} to {category} in {account}, and add a {provider} rule for their future mail?"
 
@@ -7814,7 +7814,7 @@ msgid "Forwards “{subject}” from {sender}"
 msgstr "Forwards “{subject}” from {sender}"
 
 #: client/src/assistant/run/writing.rs:315
-#: client/src/assistant/run/writing.rs:1164 client/src/assistant/words.rs:238
+#: client/src/assistant/run/writing.rs:1168 client/src/assistant/words.rs:238
 msgid "Attached: {files}"
 msgstr "Attached: {files}"
 
@@ -7836,27 +7836,27 @@ msgstr "Send “{subject}” to {recipients}?"
 msgid "Change the draft “{subject}”?"
 msgstr "Change the draft “{subject}”?"
 
-#: client/src/assistant/run/writing.rs:1129
+#: client/src/assistant/run/writing.rs:1133
 msgid "nobody"
 msgstr "nobody"
 
-#: client/src/assistant/run/writing.rs:1135
+#: client/src/assistant/run/writing.rs:1139
 msgid "To: {recipients}"
 msgstr "To: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1138
+#: client/src/assistant/run/writing.rs:1142
 msgid "Cc: {recipients}"
 msgstr "Cc: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1141
+#: client/src/assistant/run/writing.rs:1145
 msgid "Bcc: {recipients}"
 msgstr "Bcc: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1145
+#: client/src/assistant/run/writing.rs:1149
 msgid "Subject: {subject}"
 msgstr "Subject: {subject}"
 
-#: client/src/assistant/run/writing.rs:1151
+#: client/src/assistant/run/writing.rs:1155
 msgid ""
 "New text in place of the old:\n"
 "{body}"
@@ -7864,27 +7864,27 @@ msgstr ""
 "New text in place of the old:\n"
 "{body}"
 
-#: client/src/assistant/run/writing.rs:1157
+#: client/src/assistant/run/writing.rs:1161
 msgid "Takes out: {files}"
 msgstr "Takes out: {files}"
 
-#: client/src/assistant/run/writing.rs:1172
+#: client/src/assistant/run/writing.rs:1176
 msgid "Goes out encrypted"
 msgstr "Goes out encrypted"
 
-#: client/src/assistant/run/writing.rs:1173
+#: client/src/assistant/run/writing.rs:1177
 msgid "Goes out unencrypted"
 msgstr "Goes out unencrypted"
 
-#: client/src/assistant/run/writing.rs:1177
+#: client/src/assistant/run/writing.rs:1181
 msgid "Goes out signed"
 msgstr "Goes out signed"
 
-#: client/src/assistant/run/writing.rs:1178
+#: client/src/assistant/run/writing.rs:1182
 msgid "Goes out unsigned"
 msgstr "Goes out unsigned"
 
-#: client/src/assistant/run/writing.rs:1188
+#: client/src/assistant/run/writing.rs:1192
 msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
 msgstr "Delete the draft “{subject}”? {provider} cannot bring it back."
 
@@ -13134,7 +13134,7 @@ msgstr "{names} or {last}"
 msgid "{names} and {last}"
 msgstr "{names} and {last}"
 
-#: client/src/protection/saving.rs:31 client/src/protection/saving.rs:113
+#: client/src/protection/saving.rs:31 client/src/protection/saving.rs:144
 msgid "Draft not saved: {reason}"
 msgstr "Draft not saved: {reason}"
 
