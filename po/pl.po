@@ -11236,15 +11236,15 @@ msgstr ""
 "Usunięto konto {account}, ale nie udało się usunąć zapisanych danych "
 "logowania: {reason}"
 
-#: client/src/core.rs:2313 client/src/core.rs:2411
+#: client/src/core.rs:2313 client/src/core.rs:2414
 msgid "The demo cannot switch accounts."
 msgstr "W trybie demonstracyjnym nie można przełączać kont."
 
-#: client/src/core.rs:2368
+#: client/src/core.rs:2371
 msgid "The demo cannot connect a calendar."
 msgstr "W trybie demonstracyjnym nie można połączyć kalendarza."
 
-#: client/src/core.rs:2431
+#: client/src/core.rs:2434
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Przerwano oczekiwanie na przeglądarkę po pięciu minutach."
 
@@ -15648,7 +15648,9 @@ msgstr ""
 msgid ""
 "Your mail is already set up. Your own Google project adds your calendar, "
 "your contacts and the files Penguin Mail puts in Drive."
-msgstr "Poczta jest już skonfigurowana. Twój własny projekt Google dodaje kalendarz, kontakty i pliki, które Penguin Mail umieszcza w Drive."
+msgstr ""
+"Poczta jest już skonfigurowana. Twój własny projekt Google dodaje kalendarz, "
+"kontakty i pliki, które Penguin Mail umieszcza w Drive."
 
 #. Translators: Google and Penguin Mail are names; keep them as they are. The two
 #. button names are the ones Google's own page shows.
@@ -18752,16 +18754,16 @@ msgstr ""
 "Opcja Zaloguj się ponownie zachowuje {name} na serwerze {address}. Aby użyć "
 "innego serwera lub nazwy użytkownika, dodaj osobne konto kalendarza."
 
-#: sync/src/sign_in/browser.rs:101
+#: sync/src/sign_in/browser.rs:102
 msgid "This address is already in Penguin Mail."
 msgstr "Ten adres jest już w Penguin Mail."
 
 #. The JMAP server publishes no sign-in a browser can run.
-#: sync/src/sign_in/browser.rs:127
+#: sync/src/sign_in/browser.rs:128
 msgid "This server does not offer a sign-in in the browser."
 msgstr "Ten serwer nie oferuje logowania przez przeglądarkę."
 
-#: sync/src/sign_in/browser.rs:134
+#: sync/src/sign_in/browser.rs:135
 msgid ""
 "The server did not let Penguin Mail stay signed in. Sign in with a password "
 "or a token instead."
@@ -18770,11 +18772,11 @@ msgstr ""
 "lub tokenem."
 
 #. Nobody came back from the browser within the wait.
-#: sync/src/sign_in/browser.rs:149
+#: sync/src/sign_in/browser.rs:150
 msgid "Gave up waiting for the browser after ten minutes."
 msgstr "Przerwano oczekiwanie na przeglądarkę po dziesięciu minutach."
 
-#: sync/src/sign_in/browser.rs:162
+#: sync/src/sign_in/browser.rs:163
 msgid ""
 "Penguin Mail can't find your Google project on this computer. Give it the "
 "key again to sign in."
@@ -18782,7 +18784,7 @@ msgstr ""
 "Penguin Mail nie może znaleźć Twojego projektu Google na tym komputerze. "
 "Przekaż klucz ponownie, aby się zalogować."
 
-#: sync/src/sign_in/browser.rs:174
+#: sync/src/sign_in/browser.rs:175
 msgid ""
 "This copy of Penguin Mail was built without Google sign-in. Get a release "
 "from github.com/c9dev/penguin-mail/releases."
@@ -18790,12 +18792,12 @@ msgstr ""
 "Ta kopia Penguin Mail nie obsługuje logowania Google. Pobierz wydanie z "
 "github.com/c9dev/penguin-mail/releases."
 
-#: sync/src/sign_in/browser.rs:187
+#: sync/src/sign_in/browser.rs:188
 msgid "You signed in as {account}. Choose {wanted} to reconnect that account."
 msgstr ""
 "Zalogowano jako {account}. Wybierz {wanted}, aby ponownie połączyć to konto."
 
-#: sync/src/sign_in/browser.rs:197
+#: sync/src/sign_in/browser.rs:198
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "leave the Gmail permission ticked."
@@ -18803,11 +18805,11 @@ msgstr ""
 "Penguin Mail nie może działać bez dostępu do poczty. Zaloguj się ponownie i "
 "pozostaw zaznaczone uprawnienie Gmaila."
 
-#: sync/src/sign_in/browser.rs:207
+#: sync/src/sign_in/browser.rs:208
 msgid "Your organization's administrator must approve Penguin Mail."
 msgstr "Administrator twojej organizacji musi zatwierdzić Penguin Mail."
 
-#: sync/src/sign_in/browser.rs:210
+#: sync/src/sign_in/browser.rs:211
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "allow it."

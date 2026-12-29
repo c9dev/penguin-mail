@@ -16,6 +16,7 @@ use super::{
     JmapSignInError, KeptClient, MicrosoftSignInError, NewMicrosoft, SignInError, google_signed_in,
     google_signed_in_as, kept_own_client, microsoft_signed_in, own_client_of,
 };
+use crate::connect::{STEP_WAIT, read_google_token};
 use crate::passwords::Secrets;
 use crate::{
     AccountServices, Clients, Connected, Connector, SyncError, connect_account, connect_microsoft,
@@ -600,12 +601,14 @@ pub async fn calendar_client(
     }
     // A token of a project that went from the keyring is not the built-in
     // client's.
-    if sign_in.client() == SignInClient::Own
-        || !crate::connect::google_token_kept(&connector.secrets.google, account).await?
-    {
+    if sign_in.client() == SignInClient::Own {
         return Ok(CalendarClient::New);
     }
-    Ok(CalendarClient::BuiltIn)
+    let tokens = Arc::clone(&connector.secrets.google);
+    Ok(match read_google_token(tokens, account, STEP_WAIT).await? {
+        Some(_) => CalendarClient::BuiltIn,
+        None => CalendarClient::New,
+    })
 }
 
 async fn with_microsoft(

@@ -78,20 +78,20 @@ pub(crate) async fn read_secret<P: PasswordStore + 'static>(
     bounded(account, KEYRING, wait, read).await
 }
 
-/// Whether the keyring keeps a Google token for `account`.
-pub(crate) async fn google_token_kept(
-    tokens: &Arc<dyn TokenStore>,
+/// The Google token the keyring keeps for `account`, read as
+/// [`read_secret`] reads a password.
+pub(crate) async fn read_google_token(
+    tokens: Arc<dyn TokenStore>,
     account: &Account,
-) -> Result<bool, SyncError> {
-    let (tokens, email) = (Arc::clone(tokens), account.email.clone());
+    wait: Duration,
+) -> Result<Option<String>, SyncError> {
+    let email = account.email.clone();
     let read = async move {
         tokio::task::spawn_blocking(move || tokens.load(&email))
             .await
             .map_err(|e| GmailError::Keyring(e.to_string()))?
     };
-    Ok(bounded(account.id, KEYRING, STEP_WAIT, read)
-        .await?
-        .is_some())
+    bounded(account.id, KEYRING, wait, read).await
 }
 
 /// An IMAP or POP3 account's incoming password and, when it keeps one,
@@ -352,14 +352,8 @@ pub(crate) async fn connect_account_within(
     db: &Db,
     wait: Duration,
 ) -> Result<AccountClient, SyncError> {
-    let (id, email) = (account.id, account.email.clone());
-    // The same keyring as `read_secret`, under Google's own key.
-    let read = async move {
-        tokio::task::spawn_blocking(move || tokens.load(&email))
-            .await
-            .map_err(|e| GmailError::Keyring(e.to_string()))?
-    };
-    let stored = bounded(id, KEYRING, wait, read).await?;
+    let id = account.id;
+    let stored = read_google_token(tokens, account, wait).await?;
     let refresh_token = stored.ok_or(GmailError::NeedsReauth)?;
     let consent = bounded(
         id,

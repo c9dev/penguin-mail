@@ -11186,15 +11186,15 @@ msgstr ""
 "Se ha quitado {account}, pero no se ha podido eliminar su inicio de sesión "
 "guardado: {reason}"
 
-#: client/src/core.rs:2313 client/src/core.rs:2411
+#: client/src/core.rs:2313 client/src/core.rs:2414
 msgid "The demo cannot switch accounts."
 msgstr "El modo de demostración no puede cambiar cuentas."
 
-#: client/src/core.rs:2368
+#: client/src/core.rs:2371
 msgid "The demo cannot connect a calendar."
 msgstr "La demostración no puede conectar un calendario."
 
-#: client/src/core.rs:2431
+#: client/src/core.rs:2434
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Se ha dejado de esperar al navegador tras cinco minutos."
 
@@ -15558,7 +15558,9 @@ msgstr ""
 msgid ""
 "Your mail is already set up. Your own Google project adds your calendar, "
 "your contacts and the files Penguin Mail puts in Drive."
-msgstr "Tu correo ya está configurado. Tu propio proyecto de Google añade tu calendario, tus contactos y los archivos que Penguin Mail guarda en Drive."
+msgstr ""
+"Tu correo ya está configurado. Tu propio proyecto de Google añade tu "
+"calendario, tus contactos y los archivos que Penguin Mail guarda en Drive."
 
 #. Translators: Google and Penguin Mail are names; keep them as they are. The two
 #. button names are the ones Google's own page shows.
@@ -18656,16 +18658,16 @@ msgstr ""
 "usar otro servidor u otro usuario, añádelo como una cuenta de calendario "
 "propia."
 
-#: sync/src/sign_in/browser.rs:101
+#: sync/src/sign_in/browser.rs:102
 msgid "This address is already in Penguin Mail."
 msgstr "Esta dirección ya está en Penguin Mail."
 
 #. The JMAP server publishes no sign-in a browser can run.
-#: sync/src/sign_in/browser.rs:127
+#: sync/src/sign_in/browser.rs:128
 msgid "This server does not offer a sign-in in the browser."
 msgstr "Este servidor no ofrece iniciar sesión en el navegador."
 
-#: sync/src/sign_in/browser.rs:134
+#: sync/src/sign_in/browser.rs:135
 msgid ""
 "The server did not let Penguin Mail stay signed in. Sign in with a password "
 "or a token instead."
@@ -18674,11 +18676,11 @@ msgstr ""
 "Inicia sesión con una contraseña o un token."
 
 #. Nobody came back from the browser within the wait.
-#: sync/src/sign_in/browser.rs:149
+#: sync/src/sign_in/browser.rs:150
 msgid "Gave up waiting for the browser after ten minutes."
 msgstr "Se ha dejado de esperar al navegador tras diez minutos."
 
-#: sync/src/sign_in/browser.rs:162
+#: sync/src/sign_in/browser.rs:163
 msgid ""
 "Penguin Mail can't find your Google project on this computer. Give it the "
 "key again to sign in."
@@ -18686,7 +18688,7 @@ msgstr ""
 "Penguin Mail no encuentra tu proyecto de Google en este equipo. Vuelve a "
 "darle la clave para iniciar sesión."
 
-#: sync/src/sign_in/browser.rs:174
+#: sync/src/sign_in/browser.rs:175
 msgid ""
 "This copy of Penguin Mail was built without Google sign-in. Get a release "
 "from github.com/c9dev/penguin-mail/releases."
@@ -18694,13 +18696,13 @@ msgstr ""
 "Esta copia de Penguin Mail se compiló sin inicio de sesión de Google. "
 "Descarga una versión publicada en github.com/c9dev/penguin-mail/releases."
 
-#: sync/src/sign_in/browser.rs:187
+#: sync/src/sign_in/browser.rs:188
 msgid "You signed in as {account}. Choose {wanted} to reconnect that account."
 msgstr ""
 "Has iniciado sesión como {account}. Elige {wanted} para volver a conectar "
 "esa cuenta."
 
-#: sync/src/sign_in/browser.rs:197
+#: sync/src/sign_in/browser.rs:198
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "leave the Gmail permission ticked."
@@ -18708,11 +18710,11 @@ msgstr ""
 "Penguin Mail no puede funcionar sin acceso a tu correo. Vuelve a iniciar "
 "sesión y deja marcado el permiso de Gmail."
 
-#: sync/src/sign_in/browser.rs:207
+#: sync/src/sign_in/browser.rs:208
 msgid "Your organization's administrator must approve Penguin Mail."
 msgstr "El administrador de tu organización tiene que aprobar Penguin Mail."
 
-#: sync/src/sign_in/browser.rs:210
+#: sync/src/sign_in/browser.rs:211
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "allow it."

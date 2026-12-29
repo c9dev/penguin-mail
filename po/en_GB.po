@@ -10149,15 +10149,15 @@ msgstr "Removed {account}"
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
 msgstr "Removed {account}, but could not delete its saved sign-in: {reason}"
 
-#: client/src/core.rs:2313 client/src/core.rs:2411
+#: client/src/core.rs:2313 client/src/core.rs:2414
 msgid "The demo cannot switch accounts."
 msgstr "The demo cannot switch accounts."
 
-#: client/src/core.rs:2368
+#: client/src/core.rs:2371
 msgid "The demo cannot connect a calendar."
 msgstr "The demo cannot connect a calendar."
 
-#: client/src/core.rs:2431
+#: client/src/core.rs:2434
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Gave up waiting for the browser after five minutes."
 
@@ -16847,45 +16847,45 @@ msgstr "A calendar account named {name} is already here, signed in to this serve
 msgid "Sign In Again keeps {name} on the server at {address}. To use another server or user name, add it as a calendar account of its own."
 msgstr "Sign In Again keeps {name} on the server at {address}. To use another server or user name, add it as a calendar account of its own."
 
-#: sync/src/sign_in/browser.rs:101
+#: sync/src/sign_in/browser.rs:102
 msgid "This address is already in Penguin Mail."
 msgstr "This address is already in Penguin Mail."
 
 #. The JMAP server publishes no sign-in a browser can run.
-#: sync/src/sign_in/browser.rs:127
+#: sync/src/sign_in/browser.rs:128
 msgid "This server does not offer a sign-in in the browser."
 msgstr "This server does not offer a sign-in in the browser."
 
-#: sync/src/sign_in/browser.rs:134
+#: sync/src/sign_in/browser.rs:135
 msgid "The server did not let Penguin Mail stay signed in. Sign in with a password or a token instead."
 msgstr "The server did not let Penguin Mail stay signed in. Sign in with a password or a token instead."
 
 #. Nobody came back from the browser within the wait.
-#: sync/src/sign_in/browser.rs:149
+#: sync/src/sign_in/browser.rs:150
 msgid "Gave up waiting for the browser after ten minutes."
 msgstr "Gave up waiting for the browser after ten minutes."
 
-#: sync/src/sign_in/browser.rs:162
+#: sync/src/sign_in/browser.rs:163
 msgid "Penguin Mail can't find your Google project on this computer. Give it the key again to sign in."
 msgstr "Penguin Mail can't find your Google project on this computer. Give it the key again to sign in."
 
-#: sync/src/sign_in/browser.rs:174
+#: sync/src/sign_in/browser.rs:175
 msgid "This copy of Penguin Mail was built without Google sign-in. Get a release from github.com/c9dev/penguin-mail/releases."
 msgstr "This copy of Penguin Mail was built without Google sign-in. Get a release from github.com/c9dev/penguin-mail/releases."
 
-#: sync/src/sign_in/browser.rs:187
+#: sync/src/sign_in/browser.rs:188
 msgid "You signed in as {account}. Choose {wanted} to reconnect that account."
 msgstr "You signed in as {account}. Choose {wanted} to reconnect that account."
 
-#: sync/src/sign_in/browser.rs:197
+#: sync/src/sign_in/browser.rs:198
 msgid "Penguin Mail cannot work without access to your mail. Sign in again and leave the Gmail permission ticked."
 msgstr "Penguin Mail cannot work without access to your mail. Sign in again and leave the Gmail permission ticked."
 
-#: sync/src/sign_in/browser.rs:207
+#: sync/src/sign_in/browser.rs:208
 msgid "Your organization's administrator must approve Penguin Mail."
 msgstr "Your organisation's administrator must approve Penguin Mail."
 
-#: sync/src/sign_in/browser.rs:210
+#: sync/src/sign_in/browser.rs:211
 msgid "Penguin Mail cannot work without access to your mail. Sign in again and allow it."
 msgstr "Penguin Mail cannot work without access to your mail. Sign in again and allow it."
 

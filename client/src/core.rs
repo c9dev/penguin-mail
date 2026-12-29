@@ -2346,7 +2346,10 @@ impl Core {
         let connector = self.connector();
         self.call(async move { mailrs_sync::sign_in::calendar_client(&connector, &account).await })
             .await
-            .unwrap_or(CalendarClient::New)
+            .unwrap_or_else(|err| {
+                tracing::warn!(%err, "could not tell what the calendar signed in through");
+                CalendarClient::New
+            })
     }
 
     /// Asks Google for the calendar, contacts and Drive access of

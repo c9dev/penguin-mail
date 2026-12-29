@@ -11115,15 +11115,15 @@ msgstr ""
 "{account} dihapus, tetapi detail masuk yang tersimpan tidak dapat dihapus: "
 "{reason}"
 
-#: client/src/core.rs:2313 client/src/core.rs:2411
+#: client/src/core.rs:2313 client/src/core.rs:2414
 msgid "The demo cannot switch accounts."
 msgstr "Demo tidak dapat beralih akun."
 
-#: client/src/core.rs:2368
+#: client/src/core.rs:2371
 msgid "The demo cannot connect a calendar."
 msgstr "Mode demo tidak dapat menghubungkan kalender."
 
-#: client/src/core.rs:2431
+#: client/src/core.rs:2434
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Berhenti menunggu peramban setelah lima menit."
 
@@ -15473,7 +15473,9 @@ msgstr ""
 msgid ""
 "Your mail is already set up. Your own Google project adds your calendar, "
 "your contacts and the files Penguin Mail puts in Drive."
-msgstr "Surel Anda sudah disiapkan. Proyek Google Anda sendiri menambahkan kalender, kontak, dan berkas yang ditaruh Penguin Mail di Drive."
+msgstr ""
+"Surel Anda sudah disiapkan. Proyek Google Anda sendiri menambahkan kalender, "
+"kontak, dan berkas yang ditaruh Penguin Mail di Drive."
 
 #. Translators: Google and Penguin Mail are names; keep them as they are. The two
 #. button names are the ones Google's own page shows.
@@ -18553,16 +18555,16 @@ msgstr ""
 "Masuk Lagi mempertahankan {name} pada server di {address}. Untuk menggunakan "
 "server atau nama pengguna lain, tambahkan sebagai akun kalender tersendiri."
 
-#: sync/src/sign_in/browser.rs:101
+#: sync/src/sign_in/browser.rs:102
 msgid "This address is already in Penguin Mail."
 msgstr "Alamat ini sudah ada di Penguin Mail."
 
 #. The JMAP server publishes no sign-in a browser can run.
-#: sync/src/sign_in/browser.rs:127
+#: sync/src/sign_in/browser.rs:128
 msgid "This server does not offer a sign-in in the browser."
 msgstr "Server ini tidak menawarkan masuk melalui peramban."
 
-#: sync/src/sign_in/browser.rs:134
+#: sync/src/sign_in/browser.rs:135
 msgid ""
 "The server did not let Penguin Mail stay signed in. Sign in with a password "
 "or a token instead."
@@ -18571,11 +18573,11 @@ msgstr ""
 "untuk masuk."
 
 #. Nobody came back from the browser within the wait.
-#: sync/src/sign_in/browser.rs:149
+#: sync/src/sign_in/browser.rs:150
 msgid "Gave up waiting for the browser after ten minutes."
 msgstr "Berhenti menunggu peramban setelah sepuluh menit."
 
-#: sync/src/sign_in/browser.rs:162
+#: sync/src/sign_in/browser.rs:163
 msgid ""
 "Penguin Mail can't find your Google project on this computer. Give it the "
 "key again to sign in."
@@ -18583,7 +18585,7 @@ msgstr ""
 "Penguin Mail tidak menemukan proyek Google Anda di komputer ini. Berikan "
 "kuncinya lagi untuk masuk."
 
-#: sync/src/sign_in/browser.rs:174
+#: sync/src/sign_in/browser.rs:175
 msgid ""
 "This copy of Penguin Mail was built without Google sign-in. Get a release "
 "from github.com/c9dev/penguin-mail/releases."
@@ -18591,13 +18593,13 @@ msgstr ""
 "Salinan Penguin Mail ini dibuat tanpa dukungan masuk Google. Dapatkan rilis "
 "dari github.com/c9dev/penguin-mail/releases."
 
-#: sync/src/sign_in/browser.rs:187
+#: sync/src/sign_in/browser.rs:188
 msgid "You signed in as {account}. Choose {wanted} to reconnect that account."
 msgstr ""
 "Anda masuk sebagai {account}. Pilih {wanted} untuk menghubungkan kembali "
 "akun tersebut."
 
-#: sync/src/sign_in/browser.rs:197
+#: sync/src/sign_in/browser.rs:198
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "leave the Gmail permission ticked."
@@ -18605,11 +18607,11 @@ msgstr ""
 "Penguin Mail tidak dapat berfungsi tanpa akses ke email Anda. Masuk kembali "
 "dan biarkan izin Gmail dicentang."
 
-#: sync/src/sign_in/browser.rs:207
+#: sync/src/sign_in/browser.rs:208
 msgid "Your organization's administrator must approve Penguin Mail."
 msgstr "Administrator organisasi Anda harus menyetujui Penguin Mail."
 
-#: sync/src/sign_in/browser.rs:210
+#: sync/src/sign_in/browser.rs:211
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "allow it."
