@@ -1353,12 +1353,17 @@ impl WebView {
         });
     }
 
-    /// Opens the print dialog for the page, when the runtime has one. The
-    /// dialog says itself when a print fails.
-    pub fn print(&self, _window: Option<&gtk::Window>, _failed: impl Fn(&str) + 'static) {
-        self.0.with_core(|core| unsafe {
-            if let Ok(web) = core.web.cast::<ICoreWebView2_16>() {
-                let _ = web.ShowPrintUI(COREWEBVIEW2_PRINT_DIALOG_KIND_BROWSER);
+    /// Opens the print dialog for the page. The dialog says itself when a
+    /// print fails; `failed` hears that the dialog did not open, as on a
+    /// runtime too old to have one.
+    pub fn print(&self, _window: Option<&gtk::Window>, failed: impl Fn(&str) + 'static) {
+        self.0.with_core(move |core| unsafe {
+            let opened = core
+                .web
+                .cast::<ICoreWebView2_16>()
+                .and_then(|web| web.ShowPrintUI(COREWEBVIEW2_PRINT_DIALOG_KIND_BROWSER));
+            if let Err(err) = opened {
+                failed(&err.message());
             }
         });
     }
