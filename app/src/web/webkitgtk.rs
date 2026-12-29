@@ -286,14 +286,18 @@ impl WebView {
     }
 
     /// Opens the print dialog for the page, which need not be on screen.
-    /// The operation keeps the page until it has printed.
-    pub fn print(&self, window: Option<&gtk::Window>) {
+    /// The operation keeps the page until it has printed. `failed` gets the
+    /// reason when it could not.
+    pub fn print(&self, window: Option<&gtk::Window>, failed: impl Fn(&str) + 'static) {
         let operation = webkit::PrintOperation::new(&self.view);
         let printing = Printing::start(&self.view);
         operation.connect_finished(move |_| {
             let _ = &printing;
         });
-        operation.connect_failed(|_, err| tracing::warn!("could not print the page: {err}"));
+        operation.connect_failed(move |_, err| {
+            tracing::warn!("could not print the page: {err}");
+            failed(err.message());
+        });
         operation.run_dialog(window);
     }
 

@@ -1,6 +1,7 @@
 //! Prints the week the calendar is on.
 
 use super::*;
+use crate::ui::window::print_failed;
 use crate::web::WebView;
 use mailrs_client::calendar::print::week_page;
 use mailrs_client::wanted::Answer as Later;
@@ -38,36 +39,35 @@ impl CalendarView {
         glib::spawn_future_local(async move {
             let found = match reading.await {
                 Ok(found) => found,
-                Err(reason) => {
-                    this.say(&with_reason(
-                        &gettext("Could not print the week: {reason}"),
-                        &reason,
-                        &[],
-                    ));
-                    return;
-                }
+                Err(reason) => return this.say(&print_failed(&reason)),
             };
             let found = this.agenda_events(found, week.first, week.first + Days::new(6));
-            print_page(&week_page(&found, day, &chrono::Local), &this.page);
+            let page = week_page(&found, day, &chrono::Local);
+            let weak = Rc::downgrade(&this);
+            print_page(&page, &this.page, move |reason| {
+                if let Some(view) = weak.upgrade() {
+                    view.say(&print_failed(reason));
+                }
+            });
         });
     }
 }
 
 /// Prints `html` once it has loaded. WebKitGTK draws a page nobody sees.
 #[cfg(target_os = "linux")]
-fn print_page(html: &str, over: &impl IsA<gtk::Widget>) {
+fn print_page(html: &str, over: &impl IsA<gtk::Widget>, failed: impl Fn(&str) + 'static) {
     let page = WebView::sealed();
     let window = over.root().and_downcast::<gtk::Window>();
     // The page lives in its own handler until it has loaded, and the print
     // operation keeps it from there.
-    let held = Cell::new(Some(page.clone()));
+    let held = Cell::new(Some((page.clone(), failed)));
     page.on_loaded(move || {
-        let (Some(page), window) = (held.take(), window.clone()) else {
+        let (Some((page, failed)), window) = (held.take(), window.clone()) else {
             return;
         };
         // The dialog runs a loop of its own, so it waits for this signal
         // to end.
-        glib::idle_add_local_once(move || page.print(window.as_ref()));
+        glib::idle_add_local_once(move || page.print(window.as_ref(), failed));
     });
     page.load_html(html);
 }
@@ -75,7 +75,7 @@ fn print_page(html: &str, over: &impl IsA<gtk::Widget>) {
 /// Shows `html` in a dialog and prints it from there: these engines start
 /// and print a page only while a window holds it.
 #[cfg(not(target_os = "linux"))]
-fn print_page(html: &str, over: &impl IsA<gtk::Widget>) {
+fn print_page(html: &str, over: &impl IsA<gtk::Widget>, failed: impl Fn(&str) + 'static) {
     let page = WebView::sealed();
     let content = adw::ToolbarView::builder().content(&page.widget()).build();
     content.add_top_bar(&adw::HeaderBar::new());
@@ -87,9 +87,10 @@ fn print_page(html: &str, over: &impl IsA<gtk::Widget>) {
         .build();
     let window = over.root().and_downcast::<gtk::Window>();
     let weak = page.downgrade();
+    let failed = Cell::new(Some(failed));
     page.on_loaded(move || {
-        if let Some(page) = weak.upgrade() {
-            page.print(window.as_ref());
+        if let (Some(page), Some(failed)) = (weak.upgrade(), failed.take()) {
+            page.print(window.as_ref(), failed);
         }
     });
     page.load_html(html);

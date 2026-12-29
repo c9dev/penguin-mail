@@ -319,8 +319,9 @@ impl WebView {
         unsafe { self.0.view.setUnderPageBackgroundColor(Some(&color)) };
     }
 
-    /// Opens the print panel for the page, as a sheet on its window.
-    pub fn print(&self, _window: Option<&gtk::Window>) {
+    /// Opens the print panel for the page, as a sheet on its window. macOS
+    /// says itself when a print fails.
+    pub fn print(&self, _window: Option<&gtk::Window>, _failed: impl Fn(&str) + 'static) {
         let info = NSPrintInfo::sharedPrintInfo();
         let operation = unsafe { self.0.view.printOperationWithPrintInfo(&info) };
         // WebKit lays the page out to the print view's frame, which starts

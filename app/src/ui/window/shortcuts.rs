@@ -19,7 +19,7 @@ use mailrs_domain::translate::{fill, gettext};
 
 pub(crate) mod edit;
 
-use super::MainWindow;
+use super::{MainWindow, print_failed};
 use crate::ui::conversation::{Action, ConversationView};
 use crate::ui::{PRIMARY, SPARE_CONTROL};
 use mailrs_client::compose::ReplyKind;
@@ -354,7 +354,14 @@ pub(super) static VIEW_ACTIONS: &[(&str, ViewRun)] = &[
     ("mark-unread", |win, view| win.act(view, Action::MarkUnread)),
     ("add-task", |win, view| win.add_task_from(view)),
     ("find", |win, view| win.find(view)),
-    ("print", |_, view| view.print()),
+    ("print", |win, view| {
+        let weak = Rc::downgrade(win);
+        view.print(move |reason| {
+            if let Some(win) = weak.upgrade() {
+                win.toast(&print_failed(reason));
+            }
+        });
+    }),
     ("view-source", |win, view| win.view_source(view)),
     ("export", |win, view| win.export(view)),
     ("create-rule", |win, view| win.rule_from_selection(view)),

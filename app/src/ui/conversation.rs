@@ -1007,13 +1007,14 @@ impl ConversationView {
         ));
     }
 
-    /// Opens the print dialog for the conversation on screen.
-    pub fn print(&self) {
+    /// Opens the print dialog for the conversation on screen. `failed` gets
+    /// the reason when it does not print.
+    pub fn print(&self, failed: impl Fn(&str) + 'static) {
         if self.open.borrow().is_none() {
             return;
         }
         let window = self.page.root().and_downcast::<gtk::Window>();
-        self.webview.print(window.as_ref());
+        self.webview.print(window.as_ref(), failed);
     }
 
     /// For a conversation in its own window: labels stay in the main window.
