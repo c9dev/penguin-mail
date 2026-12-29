@@ -3716,11 +3716,11 @@ msgstr[0] "{count} 条通知"
 msgid "Notices"
 msgstr "通知"
 
-#: app/src/ui/notices.rs:447
+#: app/src/ui/notices.rs:453
 msgid "Hide {notice}"
 msgstr "隐藏{notice}"
 
-#: app/src/ui/notices.rs:464
+#: app/src/ui/notices.rs:470
 msgid "Hide"
 msgstr "隐藏"
 

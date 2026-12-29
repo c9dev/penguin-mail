@@ -3836,11 +3836,11 @@ msgstr[2] "{count} de notificări"
 msgid "Notices"
 msgstr "Notificări"
 
-#: app/src/ui/notices.rs:447
+#: app/src/ui/notices.rs:453
 msgid "Hide {notice}"
 msgstr "Ascunde {notice}"
 
-#: app/src/ui/notices.rs:464
+#: app/src/ui/notices.rs:470
 msgid "Hide"
 msgstr "Ascunde"
 

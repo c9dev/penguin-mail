@@ -3795,11 +3795,11 @@ msgstr[1] "{count} bildirim"
 msgid "Notices"
 msgstr "Bildirimler"
 
-#: app/src/ui/notices.rs:447
+#: app/src/ui/notices.rs:453
 msgid "Hide {notice}"
 msgstr "{notice} gizle"
 
-#: app/src/ui/notices.rs:464
+#: app/src/ui/notices.rs:470
 msgid "Hide"
 msgstr "Gizle"
 

@@ -3777,11 +3777,11 @@ msgstr[0] "{count} thông báo"
 msgid "Notices"
 msgstr "Thông báo"
 
-#: app/src/ui/notices.rs:447
+#: app/src/ui/notices.rs:453
 msgid "Hide {notice}"
 msgstr "Ẩn {notice}"
 
-#: app/src/ui/notices.rs:464
+#: app/src/ui/notices.rs:470
 msgid "Hide"
 msgstr "Ẩn"
 

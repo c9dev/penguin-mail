@@ -3807,11 +3807,11 @@ msgstr[1] "{count} avvisi"
 msgid "Notices"
 msgstr "Avvisi"
 
-#: app/src/ui/notices.rs:447
+#: app/src/ui/notices.rs:453
 msgid "Hide {notice}"
 msgstr "Nascondi {notice}"
 
-#: app/src/ui/notices.rs:464
+#: app/src/ui/notices.rs:470
 msgid "Hide"
 msgstr "Nascondi"
 

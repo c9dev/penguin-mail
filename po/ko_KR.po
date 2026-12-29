@@ -3758,11 +3758,11 @@ msgstr[0] "알림 {count}개"
 msgid "Notices"
 msgstr "알림"
 
-#: app/src/ui/notices.rs:447
+#: app/src/ui/notices.rs:453
 msgid "Hide {notice}"
 msgstr "{notice} 숨기기"
 
-#: app/src/ui/notices.rs:464
+#: app/src/ui/notices.rs:470
 msgid "Hide"
 msgstr "숨기기"
 

@@ -3824,11 +3824,11 @@ msgstr[2] "{count} сповіщень"
 msgid "Notices"
 msgstr "Сповіщення"
 
-#: app/src/ui/notices.rs:447
+#: app/src/ui/notices.rs:453
 msgid "Hide {notice}"
 msgstr "Приховати: {notice}"
 
-#: app/src/ui/notices.rs:464
+#: app/src/ui/notices.rs:470
 msgid "Hide"
 msgstr "Приховати"
 
