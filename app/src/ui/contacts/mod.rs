@@ -23,6 +23,8 @@ mod ops;
 pub mod parts;
 mod people;
 mod person;
+#[cfg(any(target_os = "linux", test))]
+mod phone;
 mod photo;
 mod side;
 
