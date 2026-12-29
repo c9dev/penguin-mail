@@ -156,8 +156,7 @@ pub fn present(
     };
     let this = Dialog::new(core, again, Box::new(done));
     if let Opening::Consent(account) = &opening {
-        this.fit_consent_note(account);
-        this.consenting.replace(Some(account.clone()));
+        this.offer_calendar(account.clone());
     }
     this.connect();
     this.load_saved_project();
@@ -217,10 +216,7 @@ pub fn present(
         Opening::ByHand => this.open_address(None, true),
         Opening::Browser(Browser::Google) => this.offer_routes(None),
         Opening::Browser(browser) => this.start_browser(browser, None),
-        Opening::Consent(_) => {
-            // The closed envelope with no stamp, as the route page has.
-            this.set_band(route_page::CONSENT_TAG, Step::Address, None, None);
-        }
+        Opening::Consent(_) => {}
         Opening::Calendar => this.open_calendar(),
         Opening::Exchange => this.open_exchange(),
         Opening::Again(account) if account.provider == Provider::Ews => this.load_exchange(account),
@@ -241,7 +237,7 @@ pub fn present(
         }
     }
     if root == route_page::CONSENT_TAG {
-        this.window.set_focus(Some(&this.consent.continue_button));
+        this.window.set_focus(this.consent.first_row().as_ref());
     }
     if root == route_page::TAG
         && this.showing() == Some(route_page::TAG)
@@ -2394,12 +2390,11 @@ impl Dialog {
             copied.show();
         });
         let retry = on(|this| {
-            let consenting = this.consenting.borrow().clone();
-            if let Some(account) = consenting {
-                return this.run_browser(Browser::Google, None, Flow::Consent(account), None);
+            let chosen = this.browser_chosen.borrow().clone();
+            if this.connect_calendar(chosen.clone()) {
+                return;
             }
             let expected = this.browser_expected.borrow().clone();
-            let chosen = this.browser_chosen.borrow().clone();
             let provider = this.browser_provider.get();
             this.run_browser(provider, expected, Flow::SignIn, chosen);
         });
@@ -2425,15 +2420,6 @@ impl Dialog {
         }
         let cancel = on(Dialog::cancel_browser);
         self.browser.cancel.connect_clicked(move |_| cancel());
-        let continue_to_google = on(|this| {
-            let consenting = this.consenting.borrow().clone();
-            if let Some(account) = consenting {
-                this.run_browser(Browser::Google, None, Flow::Consent(account), None);
-            }
-        });
-        self.consent
-            .continue_button
-            .connect_clicked(move |_| continue_to_google());
         let not_now = on(|this| {
             this.window.close();
         });
@@ -4025,6 +4011,9 @@ impl Dialog {
 
     /// Signs in through `own`, the key the setup was given.
     fn setup_sign_in(self: &Rc<Self>, own: OwnClient) {
+        if self.connect_calendar(Some(own.clone())) {
+            return;
+        }
         let expected = self.route_expected.borrow().clone();
         self.run_browser(Browser::Google, expected, Flow::SignIn, Some(own));
     }
@@ -4266,8 +4255,9 @@ impl Dialog {
         }
         self.asking.forget();
         self.stop_browser();
-        // A canceled calendar consent counts as Not Now.
-        if self.consenting.borrow().is_some() {
+        // A canceled calendar consent counts as Not Now, except from the
+        // project setup, whose last page is one step back.
+        if self.consenting.borrow().is_some() && self.browser_chosen.borrow().is_none() {
             self.window.close();
             return;
         }
@@ -5058,8 +5048,7 @@ fn preview(this: &Rc<Dialog>, stage: &str) {
                 provider: Provider::Gmail,
                 provider_name: Some("Gmail".into()),
             };
-            this.consenting.replace(Some(account));
-            this.set_band(route_page::CONSENT_TAG, Step::Address, None, None);
+            this.offer_calendar(account);
             this.push(route_page::CONSENT_TAG);
         }
         "closed" => {

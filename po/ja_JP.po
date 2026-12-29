@@ -276,92 +276,92 @@ msgstr "アイコンセットとそのライセンス"
 msgid "About Penguin Mail"
 msgstr "Penguin Mail について"
 
-#: app/src/ui/add_account.rs:525 app/src/ui/notices.rs:117
+#: app/src/ui/add_account.rs:521 app/src/ui/notices.rs:117
 #: app/src/ui/sandbox_setup.rs:129 app/src/ui/sandbox_setup.rs:136
 #: app/src/ui/window.rs:908
 msgid "Copy Command"
 msgstr "コマンドをコピー"
 
-#: app/src/ui/add_account.rs:535 app/src/ui/sandbox_setup.rs:143
+#: app/src/ui/add_account.rs:531 app/src/ui/sandbox_setup.rs:143
 #: app/src/ui/window/attention.rs:68
 msgid "Command copied"
 msgstr "コマンドをコピーしました"
 
-#: app/src/ui/add_account.rs:709 app/src/ui/add_account.rs:2155
+#: app/src/ui/add_account.rs:705 app/src/ui/add_account.rs:2151
 msgid "Add Account"
 msgstr "アカウントを追加"
 
-#: app/src/ui/add_account.rs:749
+#: app/src/ui/add_account.rs:745
 msgid "Your Email Address"
 msgstr "メールアドレス"
 
-#: app/src/ui/add_account.rs:751 app/src/ui/add_account.rs:754
-#: app/src/ui/add_account.rs:1899 app/src/ui/gmail_password_page.rs:99
+#: app/src/ui/add_account.rs:747 app/src/ui/add_account.rs:750
+#: app/src/ui/add_account.rs:1895 app/src/ui/gmail_password_page.rs:99
 #: app/src/ui/gmail_password_page.rs:102 app/src/ui/sender_prefs.rs:146
 msgid "Email Address"
 msgstr "メールアドレス"
 
-#: app/src/ui/add_account.rs:765
+#: app/src/ui/add_account.rs:761
 msgid "Use This Address"
 msgstr "このアドレスを使う"
 
-#: app/src/ui/add_account.rs:782
+#: app/src/ui/add_account.rs:778
 msgid "Continue"
 msgstr "続行"
 
 #. The same full-width secondary button as on the address page.
-#: app/src/ui/add_account.rs:783 app/src/ui/add_account.rs:876
+#: app/src/ui/add_account.rs:779 app/src/ui/add_account.rs:872
 msgid "Enter Server Settings"
 msgstr "サーバー設定を入力"
 
-#: app/src/ui/add_account.rs:785
+#: app/src/ui/add_account.rs:781
 msgid "Your email address"
 msgstr "メールアドレス"
 
-#: app/src/ui/add_account.rs:787
+#: app/src/ui/add_account.rs:783
 msgid "Penguin Mail finds the servers for you."
 msgstr "Penguin Mail がサーバーを検索します。"
 
-#: app/src/ui/add_account.rs:820
+#: app/src/ui/add_account.rs:816
 msgid "Looking Up"
 msgstr "検索中"
 
-#: app/src/ui/add_account.rs:880
+#: app/src/ui/add_account.rs:876
 msgid "Only the domain leaves this computer, never your full address."
 msgstr "ドメインのみを送信し、アドレス全体は送信しません。"
 
-#: app/src/ui/add_account.rs:917
+#: app/src/ui/add_account.rs:913
 msgid "Sign In in Your Browser"
 msgstr "ブラウザーでログイン"
 
-#: app/src/ui/add_account.rs:925
+#: app/src/ui/add_account.rs:921
 msgid "Waiting for your browser"
 msgstr "ブラウザーでの操作待ち"
 
-#: app/src/ui/add_account.rs:934
+#: app/src/ui/add_account.rs:930
 msgid "Time left"
 msgstr "残り時間"
 
-#: app/src/ui/add_account.rs:943
+#: app/src/ui/add_account.rs:939
 msgid "Penguin Mail stops waiting after five minutes."
 msgstr "5 分後に待機を終了します。"
 
-#: app/src/ui/add_account.rs:949 app/src/ui/switch_jmap.rs:170
+#: app/src/ui/add_account.rs:945 app/src/ui/switch_jmap.rs:170
 msgid "Open Page Again"
 msgstr "ページを再度開く"
 
-#: app/src/ui/add_account.rs:954
+#: app/src/ui/add_account.rs:950
 msgid "Copy Link"
 msgstr "リンクをコピー"
 
-#: app/src/ui/add_account.rs:959 app/src/ui/add_account.rs:1184
+#: app/src/ui/add_account.rs:955 app/src/ui/add_account.rs:1180
 #: app/src/ui/hide_my_email.rs:316 app/src/ui/hide_my_email.rs:320
 #: app/src/ui/key_import.rs:184 app/src/ui/switch_jmap.rs:640
 msgid "Try Again"
 msgstr "再試行"
 
-#: app/src/ui/add_account.rs:968 app/src/ui/add_account.rs:4370
-#: app/src/ui/add_account.rs:4421 app/src/ui/assistant_mcp_prefs.rs:326
+#: app/src/ui/add_account.rs:964 app/src/ui/add_account.rs:4360
+#: app/src/ui/add_account.rs:4411 app/src/ui/assistant_mcp_prefs.rs:326
 #: app/src/ui/calendar/editor.rs:206 app/src/ui/calendar/manage.rs:228
 #: app/src/ui/calendar/manage.rs:360 app/src/ui/calendar/manage.rs:408
 #: app/src/ui/calendar/manage.rs:462 app/src/ui/composer/editor.rs:555
@@ -383,43 +383,43 @@ msgstr "再試行"
 msgid "Cancel"
 msgstr "キャンセル"
 
-#: app/src/ui/add_account.rs:1110 app/src/ui/add_account.rs:1265
-#: app/src/ui/add_account.rs:1929 app/src/ui/add_account.rs:3242
-#: app/src/ui/add_account.rs:3322 app/src/ui/add_account.rs:3771
-#: app/src/ui/add_account.rs:3941 app/src/ui/gmail_password_page.rs:128
+#: app/src/ui/add_account.rs:1106 app/src/ui/add_account.rs:1261
+#: app/src/ui/add_account.rs:1925 app/src/ui/add_account.rs:3228
+#: app/src/ui/add_account.rs:3308 app/src/ui/add_account.rs:3757
+#: app/src/ui/add_account.rs:3927 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
 #: app/src/ui/notices.rs:145
 msgid "Sign In"
 msgstr "ログイン"
 
-#: app/src/ui/add_account.rs:1115 app/src/ui/add_account.rs:1118
+#: app/src/ui/add_account.rs:1111 app/src/ui/add_account.rs:1114
 msgid "Your Name"
 msgstr "名前"
 
-#: app/src/ui/add_account.rs:1120 app/src/ui/add_account.rs:1122
-#: app/src/ui/add_account.rs:1837 app/src/ui/add_account.rs:1839
-#: app/src/ui/add_account.rs:1905 app/src/ui/add_account.rs:1907
+#: app/src/ui/add_account.rs:1116 app/src/ui/add_account.rs:1118
+#: app/src/ui/add_account.rs:1833 app/src/ui/add_account.rs:1835
+#: app/src/ui/add_account.rs:1901 app/src/ui/add_account.rs:1903
 msgid "Password"
 msgstr "パスワード"
 
-#: app/src/ui/add_account.rs:1135 app/src/ui/switch_jmap.rs:123
+#: app/src/ui/add_account.rs:1131 app/src/ui/switch_jmap.rs:123
 #: app/src/ui/switch_jmap.rs:128
 msgid "Sign In With Browser"
 msgstr "ブラウザーでログイン"
 
-#: app/src/ui/add_account.rs:1153
+#: app/src/ui/add_account.rs:1149
 msgid "Use an API Token Instead"
 msgstr "代わりに API トークンを使う"
 
-#: app/src/ui/add_account.rs:1161 app/src/ui/add_account.rs:1164
+#: app/src/ui/add_account.rs:1157 app/src/ui/add_account.rs:1160
 msgid "Sign In With a Token"
 msgstr "トークンでログイン"
 
-#: app/src/ui/add_account.rs:1167 app/src/ui/add_account.rs:1173
+#: app/src/ui/add_account.rs:1163 app/src/ui/add_account.rs:1169
 msgid "App Password for Calendar"
 msgstr "カレンダー用アプリパスワード"
 
-#: app/src/ui/add_account.rs:1169
+#: app/src/ui/add_account.rs:1165
 msgid ""
 "Optional. Make an app password with calendar access in the provider's "
 "settings."
@@ -427,32 +427,32 @@ msgstr ""
 "任意。プロバイダーの設定で、カレンダーへのアクセスを許可したアプリパスワード"
 "を作成してください。"
 
-#: app/src/ui/add_account.rs:1179 app/src/ui/add_account.rs:1804
+#: app/src/ui/add_account.rs:1175 app/src/ui/add_account.rs:1800
 msgid "Server Settings"
 msgstr "サーバー設定"
 
-#: app/src/ui/add_account.rs:1192
+#: app/src/ui/add_account.rs:1188
 msgid "Incoming"
 msgstr "受信"
 
-#: app/src/ui/add_account.rs:1203 app/src/ui/add_account.rs:3380
+#: app/src/ui/add_account.rs:1199 app/src/ui/add_account.rs:3366
 msgid "Outgoing"
 msgstr "送信"
 
-#: app/src/ui/add_account.rs:1208
+#: app/src/ui/add_account.rs:1204
 msgid "Keep this account's mail on this computer alone"
 msgstr "このアカウントのメールをこのコンピューターだけに保存"
 
-#: app/src/ui/add_account.rs:1213
+#: app/src/ui/add_account.rs:1209
 msgid "Servers"
 msgstr "サーバー"
 
-#: app/src/ui/add_account.rs:1218 app/src/ui/add_account.rs:1220
-#: app/src/ui/add_account.rs:2928
+#: app/src/ui/add_account.rs:1214 app/src/ui/add_account.rs:1216
+#: app/src/ui/add_account.rs:2914
 msgid "Use these servers"
 msgstr "これらのサーバーを使う"
 
-#: app/src/ui/add_account.rs:1222
+#: app/src/ui/add_account.rs:1218
 msgid ""
 "Penguin Mail guessed these servers. Your password goes to them only after "
 "you check the box."
@@ -460,45 +460,45 @@ msgstr ""
 "Penguin Mail が推測したサーバーです。チェックボックスを選択した場合にのみパス"
 "ワードを送信します。"
 
-#: app/src/ui/add_account.rs:1228 app/src/ui/add_account.rs:1525
-#: app/src/ui/add_account.rs:1760
+#: app/src/ui/add_account.rs:1224 app/src/ui/add_account.rs:1521
+#: app/src/ui/add_account.rs:1756
 msgid "Server"
 msgstr "サーバー"
 
-#: app/src/ui/add_account.rs:1232
+#: app/src/ui/add_account.rs:1228
 msgid "Use IMAP Instead"
 msgstr "代わりに IMAP を使う"
 
-#: app/src/ui/add_account.rs:1324
+#: app/src/ui/add_account.rs:1320
 msgid "No Other Mail Apps"
 msgstr "他のメールアプリは使用不可"
 
-#: app/src/ui/add_account.rs:1330
+#: app/src/ui/add_account.rs:1326
 msgid "Use another address"
 msgstr "別のアドレスを使う"
 
-#: app/src/ui/add_account.rs:1331
+#: app/src/ui/add_account.rs:1327
 msgid "Change the address and look it up again"
 msgstr "アドレスを変更して再検索"
 
-#: app/src/ui/add_account.rs:1337
+#: app/src/ui/add_account.rs:1333
 msgid "Choose another provider"
 msgstr "別のプロバイダーを選択"
 
-#: app/src/ui/add_account.rs:1338 app/src/ui/tasks/pane.rs:44
+#: app/src/ui/add_account.rs:1334 app/src/ui/tasks/pane.rs:44
 msgid "Back to the list"
 msgstr "一覧に戻る"
 
-#: app/src/ui/add_account.rs:1384
+#: app/src/ui/add_account.rs:1380
 msgid "Account Added"
 msgstr "アカウントを追加しました"
 
-#: app/src/ui/add_account.rs:1407
+#: app/src/ui/add_account.rs:1403
 msgctxt "mailbox"
 msgid "Archive"
 msgstr "アーカイブ"
 
-#: app/src/ui/add_account.rs:1441
+#: app/src/ui/add_account.rs:1437
 msgid ""
 "Grant Access opens Google's page again. You can also do it later in "
 "Preferences."
@@ -506,52 +506,52 @@ msgstr ""
 "「アクセスを許可」を押すと Google のページを再度開きます。後で設定から行うこ"
 "ともできます。"
 
-#: app/src/ui/add_account.rs:1445
+#: app/src/ui/add_account.rs:1441
 msgid "Open Inbox"
 msgstr "受信トレイを開く"
 
-#: app/src/ui/add_account.rs:1447
+#: app/src/ui/add_account.rs:1443
 msgid "Add Another Account"
 msgstr "別のアカウントを追加"
 
-#: app/src/ui/add_account.rs:1449 app/src/ui/confirm.rs:46
-#: app/src/ui/route_page.rs:138
+#: app/src/ui/add_account.rs:1445 app/src/ui/confirm.rs:46
+#: app/src/ui/route_page.rs:94
 msgid "Not Now"
 msgstr "後で"
 
-#: app/src/ui/add_account.rs:1454 app/src/ui/calendar/editor.rs:1795
+#: app/src/ui/add_account.rs:1450 app/src/ui/calendar/editor.rs:1795
 #: app/src/ui/calendar/sidebar.rs:698 app/src/ui/contacts_prefs.rs:422
 #: app/src/ui/invitation.rs:385 app/src/ui/notices.rs:165
 #: app/src/ui/permission.rs:42 app/src/ui/permission.rs:66
 msgid "Grant Access"
 msgstr "アクセスを許可"
 
-#: app/src/ui/add_account.rs:1528 app/src/ui/add_account.rs:1529
+#: app/src/ui/add_account.rs:1524 app/src/ui/add_account.rs:1525
 msgid "Port"
 msgstr "ポート"
 
-#: app/src/ui/add_account.rs:1539 app/src/ui/add_account.rs:1540
+#: app/src/ui/add_account.rs:1535 app/src/ui/add_account.rs:1536
 msgid "Security"
 msgstr "セキュリティ"
 
-#: app/src/ui/add_account.rs:1601
+#: app/src/ui/add_account.rs:1597
 msgid "Mail on the Server"
 msgstr "サーバー上のメール"
 
-#: app/src/ui/add_account.rs:1603
+#: app/src/ui/add_account.rs:1599
 msgid "Penguin Mail keeps every message it downloads on this computer."
 msgstr "ダウンロードしたすべてのメッセージをこのコンピューターに保存します。"
 
-#: app/src/ui/add_account.rs:1608 app/src/ui/add_account.rs:1609
+#: app/src/ui/add_account.rs:1604 app/src/ui/add_account.rs:1605
 #: app/src/ui/preferences.rs:1599
 msgid "Days"
 msgstr "日数"
 
-#: app/src/ui/add_account.rs:1683 app/src/ui/add_account.rs:1761
+#: app/src/ui/add_account.rs:1679 app/src/ui/add_account.rs:1757
 msgid "Incoming User Name"
 msgstr "受信用ユーザー名"
 
-#: app/src/ui/add_account.rs:1684
+#: app/src/ui/add_account.rs:1680
 msgid "Outgoing User Name"
 msgstr "送信用ユーザー名"
 
@@ -559,65 +559,65 @@ msgstr "送信用ユーザー名"
 #. text draws over the title. The rule goes in a tooltip, since a
 #. second line under the group would push this row off a 768-pixel
 #. screen.
-#: app/src/ui/add_account.rs:1690
+#: app/src/ui/add_account.rs:1686
 msgid "Leave it empty to use the incoming user name."
 msgstr "空欄の場合は受信用ユーザー名を使います。"
 
-#: app/src/ui/add_account.rs:1693 app/src/ui/add_account.rs:1695
+#: app/src/ui/add_account.rs:1689 app/src/ui/add_account.rs:1691
 msgid "Outgoing Password"
 msgstr "送信用パスワード"
 
-#: app/src/ui/add_account.rs:1697
+#: app/src/ui/add_account.rs:1693
 msgid "Leave it empty to use the password you sign in with."
 msgstr "空欄の場合はログイン時のパスワードを使います。"
 
-#: app/src/ui/add_account.rs:1700
+#: app/src/ui/add_account.rs:1696
 msgid "Incoming Mail"
 msgstr "受信メール"
 
-#: app/src/ui/add_account.rs:1709 app/src/ui/add_account.rs:1710
+#: app/src/ui/add_account.rs:1705 app/src/ui/add_account.rs:1706
 msgid "Protocol"
 msgstr "プロトコル"
 
-#: app/src/ui/add_account.rs:1717
+#: app/src/ui/add_account.rs:1713
 msgid "Sign-In"
 msgstr "ログイン"
 
-#: app/src/ui/add_account.rs:1719 app/src/ui/add_account.rs:1762
+#: app/src/ui/add_account.rs:1715 app/src/ui/add_account.rs:1758
 msgid "Leave the user names empty to sign in with your address."
 msgstr "ユーザー名を空欄にすると、メールアドレスでログインします。"
 
-#: app/src/ui/add_account.rs:1723
+#: app/src/ui/add_account.rs:1719
 msgid "Outgoing Mail"
 msgstr "送信メール"
 
-#: app/src/ui/add_account.rs:1755
+#: app/src/ui/add_account.rs:1751
 msgid "Session URL"
 msgstr "セッション URL"
 
-#: app/src/ui/add_account.rs:1756 app/src/ui/add_account.rs:1835
-#: app/src/ui/add_account.rs:1903
+#: app/src/ui/add_account.rs:1752 app/src/ui/add_account.rs:1831
+#: app/src/ui/add_account.rs:1899
 msgid "User Name"
 msgstr "ユーザー名"
 
-#: app/src/ui/add_account.rs:1757
+#: app/src/ui/add_account.rs:1753
 msgid "Leave the user name empty to sign in with your address."
 msgstr "ユーザー名を空欄にすると、メールアドレスでログインします。"
 
-#: app/src/ui/add_account.rs:1793 app/src/ui/add_account.rs:3694
+#: app/src/ui/add_account.rs:1789 app/src/ui/add_account.rs:3680
 msgid "Use These Settings"
 msgstr "この設定を使う"
 
-#: app/src/ui/add_account.rs:1833 app/src/ui/add_account.rs:1901
+#: app/src/ui/add_account.rs:1829 app/src/ui/add_account.rs:1897
 #: app/src/ui/assistant_prefs.rs:133
 msgid "Server Address"
 msgstr "サーバーアドレス"
 
-#: app/src/ui/add_account.rs:1848
+#: app/src/ui/add_account.rs:1844
 msgid "Calendar Server"
 msgstr "カレンダーサーバー"
 
-#: app/src/ui/add_account.rs:1850
+#: app/src/ui/add_account.rs:1846
 msgid ""
 "A CalDAV server, such as Nextcloud. Where it uses two-step sign-in, make an "
 "app password for Penguin Mail."
@@ -625,20 +625,20 @@ msgstr ""
 "Nextcloud などの CalDAV サーバー。2 段階認証を使用している場合は、Penguin "
 "Mail 用のアプリパスワードを作成してください。"
 
-#: app/src/ui/add_account.rs:1860 app/src/ui/calendar/sidebar.rs:1205
+#: app/src/ui/add_account.rs:1856 app/src/ui/calendar/sidebar.rs:1205
 #: app/src/ui/calendar/sidebar.rs:1216
 msgid "Add Calendar"
 msgstr "カレンダーを追加"
 
-#: app/src/ui/add_account.rs:1872
+#: app/src/ui/add_account.rs:1868
 msgid "Add a Calendar"
 msgstr "カレンダーを追加"
 
-#: app/src/ui/add_account.rs:1916 app/src/ui/add_account.rs:1941
+#: app/src/ui/add_account.rs:1912 app/src/ui/add_account.rs:1937
 msgid "Exchange Server"
 msgstr "Exchange Server"
 
-#: app/src/ui/add_account.rs:1918
+#: app/src/ui/add_account.rs:1914
 msgid ""
 "Your company's Exchange server. The server address looks like https://"
 "mail.example.com/EWS/Exchange.asmx. Type the user name as DOMAIN\\user if "
@@ -649,53 +649,53 @@ msgstr ""
 "ユーザー名を DOMAIN\\user の形式で入力してください。空のままにすると、メール"
 "アドレスを使います。"
 
-#: app/src/ui/add_account.rs:3234 app/src/ui/add_account.rs:3317
-#: app/src/ui/add_account.rs:3829 app/src/ui/add_account.rs:3935
-#: app/src/ui/add_account.rs:4829 app/src/ui/gmail_password_page.rs:261
+#: app/src/ui/add_account.rs:3220 app/src/ui/add_account.rs:3303
+#: app/src/ui/add_account.rs:3815 app/src/ui/add_account.rs:3921
+#: app/src/ui/add_account.rs:4819 app/src/ui/gmail_password_page.rs:261
 msgid "Signing In…"
 msgstr "ログイン中…"
 
 #. The folder scan and the sandbox test read the disk and start a
 #. program, so they run off the window's thread.
-#: app/src/ui/add_account.rs:3672 app/src/ui/assistant_skills_prefs.rs:48
+#: app/src/ui/add_account.rs:3658 app/src/ui/assistant_skills_prefs.rs:48
 msgid "Looking Up…"
 msgstr "検索中…"
 
-#: app/src/ui/add_account.rs:3748 app/src/ui/add_account.rs:4050
+#: app/src/ui/add_account.rs:3734 app/src/ui/add_account.rs:4039
 msgid "Could not sign in"
 msgstr "ログインできませんでした"
 
-#: app/src/ui/add_account.rs:3770 app/src/ui/add_account.rs:3876
+#: app/src/ui/add_account.rs:3756 app/src/ui/add_account.rs:3862
 #: app/src/ui/calendar/sidebar.rs:1002 app/src/ui/notices.rs:140
 msgid "Sign In Again"
 msgstr "再ログイン"
 
-#: app/src/ui/add_account.rs:4297 app/src/ui/window/shortcuts.rs:418
+#: app/src/ui/add_account.rs:4287 app/src/ui/window/shortcuts.rs:418
 msgid "Link copied"
 msgstr "リンクをコピーしました"
 
-#: app/src/ui/add_account.rs:4437
+#: app/src/ui/add_account.rs:4427
 msgid "Canceling…"
 msgstr "キャンセル中…"
 
-#: app/src/ui/add_account.rs:4502
+#: app/src/ui/add_account.rs:4492
 msgid "{account} is added"
 msgstr "{account} を追加しました"
 
-#: app/src/ui/add_account.rs:4522
+#: app/src/ui/add_account.rs:4512
 msgid "{account} is ready"
 msgstr "{account} の準備ができました"
 
 #. Translators: the button that goes back to a step of the Google project setup.
-#: app/src/ui/add_account.rs:4671
+#: app/src/ui/add_account.rs:4661
 msgid "Go to Step {number}"
 msgstr "手順 {number} へ"
 
-#: app/src/ui/add_account.rs:4758
+#: app/src/ui/add_account.rs:4748
 msgid "Looking up {domain}"
 msgstr "{domain} を検索中"
 
-#: app/src/ui/add_account.rs:4832
+#: app/src/ui/add_account.rs:4822
 msgid ""
 "This server cannot tell its messages apart, so Penguin Mail cannot download "
 "from it safely."
@@ -3777,68 +3777,68 @@ msgstr "代わりにオンラインアカウントを使う"
 msgid "Use an app password instead"
 msgstr "代わりにアプリ パスワードを使う"
 
-#: app/src/ui/own_project.rs:393
+#: app/src/ui/own_project.rs:404
 msgid "Key File"
 msgstr "キーファイル"
 
-#: app/src/ui/own_project.rs:571
+#: app/src/ui/own_project.rs:588
 msgid "Start"
 msgstr "開始"
 
-#: app/src/ui/own_project.rs:572
+#: app/src/ui/own_project.rs:589
 msgid "I Already Have a Key"
 msgstr "キーを持っています"
 
-#: app/src/ui/own_project.rs:599 app/src/ui/own_project.rs:882
+#: app/src/ui/own_project.rs:617 app/src/ui/own_project.rs:900
 msgid "Sign in with Google"
 msgstr "Google でログイン"
 
 #. Translators: the services are Google's, switched on one at a time with the four links below, in place of the one button above.
-#: app/src/ui/own_project.rs:675
+#: app/src/ui/own_project.rs:693
 msgid "Turn them on one at a time instead"
 msgstr "代わりに 1 つずつオンにする"
 
-#: app/src/ui/own_project.rs:695
+#: app/src/ui/own_project.rs:713
 msgid "Steps look different?"
 msgstr "手順の表示が違いますか？"
 
-#: app/src/ui/own_project.rs:761 app/src/ui/preferences/google_route.rs:208
+#: app/src/ui/own_project.rs:779 app/src/ui/preferences/google_route.rs:208
 #: app/src/ui/window.rs:2399
 msgid "Open Google Cloud"
 msgstr "Google Cloudを開く"
 
-#: app/src/ui/own_project.rs:781
+#: app/src/ui/own_project.rs:799
 msgid "Next"
 msgstr "次へ"
 
-#: app/src/ui/own_project.rs:788 app/src/ui/own_project.rs:890
+#: app/src/ui/own_project.rs:806 app/src/ui/own_project.rs:908
 msgid "Start over"
 msgstr "最初からやり直す"
 
-#: app/src/ui/own_project.rs:812
+#: app/src/ui/own_project.rs:830
 msgid "Drop the file you downloaded here"
 msgstr "ダウンロードしたファイルをここにドロップ"
 
-#: app/src/ui/own_project.rs:819
+#: app/src/ui/own_project.rs:837
 msgid "Choose File…"
 msgstr "ファイルを選択…"
 
 #. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/ui/own_project.rs:847
+#: app/src/ui/own_project.rs:865
 msgid "Client ID"
 msgstr "クライアント ID"
 
 #. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/ui/own_project.rs:851
+#: app/src/ui/own_project.rs:869
 msgid "Client secret"
 msgstr "クライアント シークレット"
 
-#: app/src/ui/own_project.rs:857
+#: app/src/ui/own_project.rs:875
 msgid "Copy and paste instead"
 msgstr "代わりにコピーして貼り付ける"
 
 #. The words are ours; nothing from the file reaches them.
-#: app/src/ui/own_project.rs:878
+#: app/src/ui/own_project.rs:896
 msgid "Ready: Penguin Mail project"
 msgstr "準備完了: Penguin Mail プロジェクト"
 
@@ -4721,37 +4721,11 @@ msgid "{percent}%"
 msgstr "{percent}%"
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/route_page.rs:110 app/src/ui/route_page.rs:117
+#: app/src/ui/route_page.rs:80 app/src/ui/route_page.rs:83
 msgid "Add your Google Calendar and contacts?"
 msgstr "Google カレンダーと連絡先を追加しますか？"
 
-#. Translators: Google is a name; keep it as it is.
-#: app/src/ui/route_page.rs:123
-msgid ""
-"Penguin Mail asks Google for your calendar, your contacts and the files it "
-"adds to Drive. Google will show its own screen. Your mail is already set up."
-msgstr ""
-"Penguin Mail は Google に、カレンダー、連絡先、および Drive に追加するファイ"
-"ルへのアクセスを求めます。Google が専用の画面を表示します。メールの設定はすで"
-"に完了しています。"
-
-#. Translators: Google and Penguin Mail are names; keep them as they are. The two
-#. button names are the ones Google's own page shows.
-#: app/src/ui/route_page.rs:132
-msgid ""
-"Google may say \"Google hasn't verified this app\". Click Advanced, then Go "
-"to Penguin Mail (unsafe)."
-msgstr ""
-"Google に「このアプリは Google で確認されていません」と表示されることがありま"
-"す。その場合は「詳細」をクリックし、「Penguin Mail（安全ではないページ）に移"
-"動」をクリックしてください。"
-
-#. Translators: Google is a name; keep it as it is.
-#: app/src/ui/route_page.rs:143
-msgid "Continue to Google"
-msgstr "Google に進む"
-
-#: app/src/ui/route_page.rs:189
+#: app/src/ui/route_page.rs:181
 msgid "Recommended"
 msgstr "おすすめ"
 
@@ -7337,7 +7311,7 @@ msgstr ""
 "github.com/c9dev/penguin-mail/releases からリリースを入手してください。"
 
 #. Translators: Google is a name; keep it as it is.
-#: client/src/add_account/browser.rs:246
+#: client/src/add_account/browser.rs:250
 msgid "Use your Google project again"
 msgstr "Google プロジェクトをもう一度使う"
 
@@ -10991,15 +10965,15 @@ msgstr ""
 "{account}を削除しましたが、保存したログイン情報を削除できませんでした: "
 "{reason}"
 
-#: client/src/core.rs:2314 client/src/core.rs:2411
+#: client/src/core.rs:2314 client/src/core.rs:2415
 msgid "The demo cannot switch accounts."
 msgstr "デモではアカウントを切り替えられません。"
 
-#: client/src/core.rs:2368
+#: client/src/core.rs:2372
 msgid "The demo cannot connect a calendar."
 msgstr "デモではカレンダーを接続できません。"
 
-#: client/src/core.rs:2431
+#: client/src/core.rs:2435
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "5 分経過したため、ブラウザーでの操作を待つのをやめました。"
 
@@ -13023,15 +12997,23 @@ msgstr ""
 "リックします。その後、すべての機能が動くようにすべてのチェックボックスをオン"
 "にします。"
 
+#. Translators: Google, Penguin Mail and Drive are names; keep them as they are.
+#: client/src/own_project.rs:325
+msgid ""
+"A Google project of your own connects Penguin Mail to your calendar, your "
+"contacts and Drive. It's free, just for you, takes about 10 minutes, and you "
+"do it once."
+msgstr "自分の Google プロジェクトがあれば、Penguin Mail をカレンダー、連絡先、Drive につなげられます。無料で、あなた専用、所要時間は約 10 分、一度だけの作業です。"
+
 #. This is a button on Google's page; use the words Google's page shows in your language.
-#: client/src/own_project.rs:342
+#: client/src/own_project.rs:351
 msgid "Did you publish your project? If it still says Testing, go to step 4."
 msgstr ""
 "プロジェクトを公開しましたか？まだ「テスト中」と表示されている場合は手順 4 に"
 "進んでください。"
 
 #. Translators: Google is a name; keep it as it is.
-#: client/src/own_project.rs:365
+#: client/src/own_project.rs:374
 msgid ""
 "Google doesn't recognize this key. Make a new one and download it again."
 msgstr ""
@@ -13039,23 +13021,23 @@ msgstr ""
 "ください。"
 
 #. Translators: Gmail is a name; keep it as it is.
-#: client/src/own_project.rs:390
+#: client/src/own_project.rs:399
 msgid "Gmail is turned off in your project."
 msgstr "プロジェクトで Gmail がオフになっています。"
 
-#: client/src/own_project.rs:392
+#: client/src/own_project.rs:401
 msgid "Calendar is turned off in your project."
 msgstr "プロジェクトでカレンダーがオフになっています。"
 
-#: client/src/own_project.rs:394
+#: client/src/own_project.rs:403
 msgid "Contacts is turned off in your project."
 msgstr "プロジェクトで連絡先がオフになっています。"
 
-#: client/src/own_project.rs:396
+#: client/src/own_project.rs:405
 msgid "Drive is turned off in your project."
 msgstr "プロジェクトでドライブがオフになっています。"
 
-#: client/src/own_project.rs:421
+#: client/src/own_project.rs:430
 msgid ""
 "The Google Cloud project Penguin Mail signs in with has the {service} "
 "switched off, so Google refuses before it can ask for your permission. Turn "
@@ -15166,12 +15148,54 @@ msgstr ""
 "引用文は元の見た目のままです。"
 
 #. Translators: Gmail and Penguin Mail are names; keep them as they are.
-#: client/src/route_choice.rs:86
+#: client/src/route_choice.rs:88
 msgid "Choose how Penguin Mail signs in to Gmail"
 msgstr "Penguin Mail の Gmail へのログイン方法を選んでください"
 
+#: client/src/route_choice.rs:129
+msgid "With the project you set up before."
+msgstr "以前設定したプロジェクトを使います。"
+
+#: client/src/route_choice.rs:134
+msgid "Works on any computer. About 10 minutes, once."
+msgstr "どのコンピューターでも使えます。約10分、1回だけ。"
+
+#. Translators: Google is a name; keep it as it is.
+#: client/src/route_choice.rs:141
+msgid "Continue to Google"
+msgstr "Google に進む"
+
+#: client/src/route_choice.rs:144
+msgid "Quickest. About 1 minute."
+msgstr "最短。約1分。"
+
+#. Translators: Google is a name; keep it as it is.
+#: client/src/route_choice.rs:152
+msgid ""
+"Penguin Mail asks Google for your calendar, your contacts and the files it "
+"adds to Drive. Google will show its own screen. Your mail is already set up."
+msgstr ""
+"Penguin Mail は Google に、カレンダー、連絡先、および Drive に追加するファイ"
+"ルへのアクセスを求めます。Google が専用の画面を表示します。メールの設定はすで"
+"に完了しています。"
+
+#. Translators: Penguin Mail and Drive are names; keep them as they are.
+#: client/src/route_choice.rs:156
+msgid ""
+"Your mail is already set up. Choose how Penguin Mail reaches your calendar, "
+"your contacts and the files it adds to Drive."
+msgstr "メールの設定はすでに完了しています。Penguin Mail がカレンダー、連絡先、および Drive に追加するファイルにアクセスする方法を選んでください。"
+
+#. Translators: Google and Penguin Mail are names; keep them as they are. The two
+#. button names are the ones Google's own page shows.
+#: client/src/route_choice.rs:163
+msgid ""
+"If Google says it hasn't verified this app, click Advanced, then Go to "
+"Penguin Mail (unsafe)."
+msgstr "このアプリは確認されていないと Google に表示された場合は、「詳細」をクリックし、「Penguin Mail（安全ではないページ）に移動」をクリックしてください。"
+
 #. Translators: Gmail and Google are names; keep them as they are.
-#: client/src/route_choice.rs:112
+#: client/src/route_choice.rs:171
 msgid ""
 "Want every Gmail feature? Your own Google project gives you all of them, "
 "free."
@@ -15179,34 +15203,34 @@ msgstr ""
 "Gmail のすべての機能を使いたいですか？ 自分の Google プロジェクトなら、すべて"
 "無料で使えます。"
 
-#: client/src/route_choice.rs:135
+#: client/src/route_choice.rs:194
 msgid "Already signed in on this computer"
 msgstr "このコンピューターではログイン済み"
 
-#: client/src/route_choice.rs:137 client/src/route_choice.rs:149
+#: client/src/route_choice.rs:196 client/src/route_choice.rs:208
 msgid "Quick. Mail, calendar and contacts."
 msgstr "手早く。メール、カレンダー、連絡先。"
 
 #. Translators: Google is a name; keep it as it is.
-#: client/src/route_choice.rs:147
+#: client/src/route_choice.rs:206
 msgid "Use a password from Google"
 msgstr "Google のパスワードを使う"
 
-#: client/src/route_choice.rs:151
+#: client/src/route_choice.rs:210
 msgid "Quickest. About 2 minutes"
 msgstr "最短。約2分"
 
 #. Translators: Gmail is a name; keep it as it is.
-#: client/src/route_choice.rs:163
+#: client/src/route_choice.rs:222
 msgid "Every Gmail feature, with the project you set up before."
 msgstr "以前設定したプロジェクトで Gmail のすべての機能を使います。"
 
-#: client/src/route_choice.rs:172
+#: client/src/route_choice.rs:231
 msgid "Set up a different project"
 msgstr "別のプロジェクトを設定"
 
 #. Translators: Gmail is a name; keep it as it is.
-#: client/src/route_choice.rs:178
+#: client/src/route_choice.rs:237
 msgid "Every Gmail feature, on any computer. About 10 minutes, once."
 msgstr "Gmail のすべての機能を、どのコンピューターでも。約10分、1回だけ。"
 

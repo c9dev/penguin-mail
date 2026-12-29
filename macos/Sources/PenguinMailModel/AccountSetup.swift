@@ -50,9 +50,8 @@ public final class AccountSetup {
         case appPassword
         /// One page of the own Google project setup.
         case own(OwnStepPage)
-        /// Offers an account its calendar and contacts. `warns` says Google
-        /// will show its unverified-app screen.
-        case consent(account: Int64, warns: Bool)
+        /// Offers an account its calendar and contacts.
+        case consent(CalendarChoicePage)
     }
 
     /// Why a browser sign-in through the person's own project failed, and
@@ -887,6 +886,7 @@ public final class AccountSetup {
     /// Add Another Account on the last page.
     public func addAnother() async {
         countingTask?.cancel()
+        consenting = nil
         added = nil
         address = ""
         name = ""
@@ -901,7 +901,9 @@ public final class AccountSetup {
 
     /// A row of the routes page: where it leads is Rust's to say.
     public func choose(route: RouteKind) async {
-        guard let handle, !closed, let next = try? await handle.chooseRoute(route: route), !closed
+        guard let handle, !closed, 
+            let next = try? await handle.chooseRoute(
+                route: route, calendar: consenting != nil), !closed
         else { return }
         switch next {
         case .setup:
@@ -914,7 +916,11 @@ public final class AccountSetup {
                 await openOwnProject()
             }
         case .browser:
-            await startBrowser(.google, expected: ownAddress)
+            if consenting != nil {
+                await connectCalendar(ownProject: false)
+            } else {
+                await startBrowser(.google, expected: ownAddress)
+            }
         case .appPassword:
             appPasswordFailure = nil
             if let ownAddress { appPasswordAddress = ownAddress }
@@ -959,21 +965,32 @@ public final class AccountSetup {
         await endBrowser(ended)
     }
 
-    /// Offers an account its calendar and contacts, with a word about
-    /// Google's warning screen when the app's own client asks for them.
+    /// The account the sheet offers its calendar and contacts to. The
+    /// project setup then connects those instead of adding an account.
+    public private(set) var consenting: Int64?
+    /// Whether the last try to connect the calendar went through the
+    /// person's own project, for Try Again.
+    private var consentsThroughOwn = false
+
+    /// Offers an account its calendar and contacts.
     public func startConsent(account: Int64) async {
         guard let handle, !closed, !isWorking else { return }
         failure = nil
         projectProblem = nil
-        let warns = (try? await handle.consentThroughBuiltIn(account: account)) ?? false
-        guard !closed else { return }
-        go(.consent(account: account, warns: warns))
+        guard let choice = try? await handle.calendarChoice(account: account), !closed else {
+            return
+        }
+        consenting = account
+        go(.consent(choice))
     }
 
-    /// Continue to Google on the consent page.
-    public func continueConsent(account: Int64) async {
-        guard let handle, !closed, !isWorking else { return }
+    /// Asks Google for the calendar and contacts of the account the sheet
+    /// offers them to, through the person's own project or without one.
+    public func connectCalendar(ownProject: Bool) async {
+        guard let handle, let account = consenting, !closed, !isWorking else { return }
+        consentsThroughOwn = ownProject
         failure = nil
+        projectProblem = nil
         isWorking = true
         defer {
             isWorking = false
@@ -993,9 +1010,10 @@ public final class AccountSetup {
         case .ownProject:
             return
         }
-        guard let ended = try? await handle.consentBrowser(account: account), !closed else {
-            return
-        }
+        guard
+            let ended = try? await handle.consentBrowser(
+                account: account, ownProject: ownProject), !closed
+        else { return }
         await endBrowser(ended)
     }
 
@@ -1045,6 +1063,7 @@ public final class AccountSetup {
     /// Try Again on the waiting page after a failure.
     public func tryBrowserAgain() async {
         linkWasCopied = false
+        if consenting != nil { return await connectCalendar(ownProject: consentsThroughOwn) }
         await startBrowser(lastBrowser, expected: ownAddress ?? nil)
     }
 
@@ -1158,7 +1177,8 @@ public final class AccountSetup {
 
     /// Shows one step of the setup, remembering the person reached it.
     public func ownGo(_ step: OwnStepKind) async {
-        guard let handle, !closed, let shown = try? await handle.ownPage(step: step), !closed
+        guard let handle, !closed, 
+            let shown = try? await handle.ownPage(step: step, calendar: consenting != nil), !closed
         else { return }
         if step != .intro, step != .file, step != .warning {
             try? await handle.ownReached(step: step)
@@ -1236,6 +1256,7 @@ public final class AccountSetup {
 
     /// Sign in with Google on the warning page: the browser, through the key.
     public func ownSignIn() async {
+        if consenting != nil { return await connectCalendar(ownProject: true) }
         await startBrowser(.google, expected: ownAddress)
     }
 
@@ -1300,6 +1321,7 @@ public final class AccountSetup {
         ownReady = false
         ownFileName = nil
         projectProblem = nil
+        consenting = nil
         withheld = []
         pageURL = nil
         stopCountdown()

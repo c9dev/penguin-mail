@@ -85,8 +85,8 @@ public struct AddAccountSheet: View {
                 OwnProjectPage(setup: setup, page: page, chooseFile: chooseKeyFile)
             case .browser(let page):
                 BrowserPage(setup: setup, page: page) { Task { await setup.tryBrowserAgain() } }
-            case .consent(let account, let warns):
-                ConsentPage(setup: setup, account: account, warns: warns)
+            case .consent(let page):
+                ConsentPage(setup: setup, page: page)
             }
         }
     }

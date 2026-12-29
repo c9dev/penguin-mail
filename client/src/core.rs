@@ -2339,28 +2339,32 @@ impl Core {
 
 impl Core {
     /// Whether the calendar consent of `account` meets Google through the
-    /// built-in client. False in the demo and when the store cannot say.
+    /// built-in client, so the page offers a project of the person's own.
+    /// True in the demo and when the store cannot say.
     pub async fn consent_through_built_in(&self, account: Account) -> bool {
         if self.demo {
-            return false;
+            return true;
         }
         let connector = self.connector();
         self.call(async move {
             mailrs_sync::sign_in::consent_through_built_in(&connector, &account).await
         })
         .await
-        .unwrap_or(false)
+        .unwrap_or(true)
     }
 
-    /// Asks Google, through the built-in client, for the calendar,
-    /// contacts and Drive access of `account`, a Gmail account whose mail
-    /// comes over IMAP, and starts the account again with them. Its mail
+    /// Asks Google for the calendar, contacts and Drive access of
+    /// `account`, a Gmail account whose mail comes over IMAP, and starts
+    /// the account again with them. It goes through `chosen`, the project
+    /// the person set up for it, else as
+    /// [`mailrs_sync::sign_in::calendar_consent`] says. Its mail
     /// route stays as it was. `urls` gets Google's page, and closing the
     /// channel behind `cancel` ends the wait and leaves the account as it
     /// was.
     pub async fn connect_calendar(
         &self,
         account: Account,
+        chosen: Option<OwnClient>,
         urls: async_channel::Sender<String>,
         cancel: async_channel::Receiver<()>,
     ) -> Result<Account> {
@@ -2378,7 +2382,7 @@ impl Core {
             let open = move |url: &str| {
                 let _ = urls.try_send(url.to_string());
             };
-            let consent = calendar_consent(&connector, &account, open);
+            let consent = calendar_consent(&connector, &account, chosen, open);
             let signed = tokio::select! {
                 waited = tokio::time::timeout(BROWSER_WAIT, consent) => waited
                     .map_err(|_| BrowserTimedOut)??,

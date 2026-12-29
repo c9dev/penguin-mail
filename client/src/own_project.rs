@@ -317,6 +317,15 @@ pub fn words(step: Step) -> Words {
     }
 }
 
+/// The intro's first paragraph when the project is only for the calendar
+/// and contacts of an account whose mail already works another way.
+pub fn calendar_intro() -> String {
+    // Translators: Google, Penguin Mail and Drive are names; keep them as they are.
+    gettext(
+        "A Google project of your own connects Penguin Mail to your calendar, your contacts and Drive. It's free, just for you, takes about 10 minutes, and you do it once.",
+    )
+}
+
 /// What a failed sign-in through the person's own project says, and where
 /// it leads.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -387,11 +387,11 @@ fn the_google_routes_are_the_own_project_and_the_platforms_other_way() {
         assert!(!page.title.is_empty() && !page.footer.is_empty());
         // Choosing a route says where to go next.
         let next = running
-            .wait(30, setup.choose_route(RouteKind::AppPassword))
+            .wait(30, setup.choose_route(RouteKind::AppPassword, false))
             .unwrap();
         assert_eq!(next, RouteNextKind::AppPassword);
         let next = running
-            .wait(30, setup.choose_route(RouteKind::OwnProject))
+            .wait(30, setup.choose_route(RouteKind::OwnProject, false))
             .unwrap();
         assert_eq!(next, RouteNextKind::Setup);
     }
@@ -515,7 +515,7 @@ fn the_own_project_resumes_at_the_step_reached() {
             running.wait(30, setup.own_resume()).unwrap(),
             OwnStepKind::Apis
         );
-        let page = running.wait(30, setup.own_page(OwnStepKind::Apis)).unwrap();
+        let page = running.wait(30, setup.own_page(OwnStepKind::Apis, false)).unwrap();
         assert_eq!(page.number, Some(2));
         assert_eq!(page.caption.as_deref(), Some("Step 2 of 6"));
         assert!(page.console_url.is_some() && page.help_url.contains("#step-2"));

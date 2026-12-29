@@ -63,8 +63,8 @@ mod tasks;
 mod templates;
 mod thread;
 mod unread;
-mod update;
 mod unsubscribe_page;
+mod update;
 mod words;
 
 pub use about::{AboutData, AboutLinkData};
@@ -120,10 +120,11 @@ pub use calendar::{
     NowLineData, QuickCalendarData, QuickEventData, QuickWhenData, ReminderButtonData,
     ReminderButtonKind, ReminderNoticeData, ReminderOutcome, ReminderPoster, RepeatEndKind,
     RepeatUnitKind, SpaceKind, SpaceSwitchData, SpaceToggleData, StripCardData, TaskLaneDayData,
-    TaskRingData, TimedBlockData, UploadStateKind, ViewChoiceData, WaitingCardData, WorkingBandData, custom_repeat_units,
-    custom_repeat_words, drag_all_day_on, drag_banded, drag_by_days, drag_click_slot, drag_edge_at,
-    drag_follow, drag_grab, drag_handle_at, drag_instant, drag_is_click, drag_month_day_at,
-    drag_resize_days, drag_selection, drag_settle, drag_strip_landing, drag_timed_at,
+    TaskRingData, TimedBlockData, UploadStateKind, ViewChoiceData, WaitingCardData,
+    WorkingBandData, custom_repeat_units, custom_repeat_words, drag_all_day_on, drag_banded,
+    drag_by_days, drag_click_slot, drag_edge_at, drag_follow, drag_grab, drag_handle_at,
+    drag_instant, drag_is_click, drag_month_day_at, drag_resize_days, drag_selection, drag_settle,
+    drag_strip_landing, drag_timed_at,
 };
 pub use calendar_file::{
     CalendarFileHandle, CalendarFilePlan, CalendarFileSink, FileStampData, ReopenKind,
@@ -136,9 +137,10 @@ pub use commands::{
 };
 pub use compose::{
     AttachmentFile, BodyLinkData, DraftData, EditedDraft, FromRowData, Identity, LaterChoice,
-    LockedData, QuitOutcome, RedirectData, ReplyKindData, SavedDraftData, SendAnswer,
-    SendListener, SendOutcome, SendQuestion, SendQuestionKind, SendWhenData, WritingFormat,
-    file_size, files_line, new_body_link, picture_small_enough, quit_patience_seconds, redirect_line, scheduled_line,
+    LockedData, QuitOutcome, RedirectData, ReplyKindData, SavedDraftData, SendAnswer, SendListener,
+    SendOutcome, SendQuestion, SendQuestionKind, SendWhenData, WritingFormat, file_size,
+    files_line, new_body_link, picture_small_enough, quit_patience_seconds, redirect_line,
+    scheduled_line,
 };
 pub use compose::{
     WritingItem, WritingMenu, WritingReview, WritingStop, writing_apply_problem,
@@ -243,12 +245,12 @@ pub use setup::SetupHold;
 pub use setup::{
     AddedElsewhere, AddedPageData, AdviceData, AgainRoute, AgreeData, AppPasswordAction,
     AppPasswordButton, AppPasswordResult, BrowserKind, BrowserPageData, BrowserResult,
-    BrowserRoute, ByHandData, ByHandKind, CertificateReview, CertificateRow, EnteredServers,
-    FailureCard, FolderRow, GrantFeature, LinkData, LookedUp, OwnBackData, OwnKeyResult,
-    OwnStepKind, OwnStepPage, PasswordPageData, PickPage, ProtocolKind, RemovalKind, RouteKind,
-    RouteNextKind, RouteRowData, RoutesPage, RunStyle, SecurityKind, ServerChange, ServerFields,
-    ServerForm, ServerRow, SetupHandle, SetupSink, SignInForm, SignedIn, StampData, TextRun,
-    TileData, TileKind, browser_wait_seconds, time_left,
+    BrowserRoute, ByHandData, ByHandKind, CalendarChoicePage, CertificateReview, CertificateRow,
+    EnteredServers, FailureCard, FolderRow, GrantFeature, LinkData, LookedUp, OwnBackData,
+    OwnKeyResult, OwnStepKind, OwnStepPage, PasswordPageData, PickPage, ProtocolKind, RemovalKind,
+    RouteKind, RouteNextKind, RouteRowData, RoutesPage, RunStyle, SecurityKind, ServerChange,
+    ServerFields, ServerForm, ServerRow, SetupHandle, SetupSink, SignInForm, SignedIn, StampData,
+    TextRun, TileData, TileKind, browser_wait_seconds, time_left,
 };
 #[cfg(feature = "fake")]
 pub use shared::SharedHold;
@@ -267,13 +269,14 @@ pub use switch::SwitchHold;
 pub use switch::{SwitchHandle, SwitchHelp, SwitchOffer, SwitchResult, SwitchRowData, SwitchSink};
 pub use tasks::{
     NewTaskData, TaskChoiceData, TaskColorData, TaskDayData, TaskEditData, TaskFilterKind,
-    TaskHeadingData, TaskListChoiceData, TaskListQuestionData, TaskMarkData, TaskMarkKind, TaskMessageData, TaskNavData, TaskPaneData,
-    TaskRowData, TaskStepData, TaskStripData, TaskThreadData, TasksEmptyData, TasksHandle, TasksKeyKind,
-    TasksLaneData, TasksPageData, TasksSink,
+    TaskHeadingData, TaskListChoiceData, TaskListQuestionData, TaskMarkData, TaskMarkKind,
+    TaskMessageData, TaskNavData, TaskPaneData, TaskRowData, TaskStepData, TaskStripData,
+    TaskThreadData, TasksEmptyData, TasksHandle, TasksKeyKind, TasksLaneData, TasksPageData,
+    TasksSink,
 };
-pub use templates::{ComposerTemplate, SavedTemplate};
 #[cfg(feature = "fake")]
 pub use templates::TemplatesHold;
+pub use templates::{ComposerTemplate, SavedTemplate};
 #[cfg(feature = "fake")]
 pub use thread::ThreadHold;
 pub use thread::{
@@ -285,10 +288,8 @@ pub use thread::{
     SealData, SealTone, SourceData, StripBlockData, StripHourData, ThemeKind, ThreadHandle,
     ThreadSink, TranslationCardData, UnsubscribeLineData, UnsubscribeStep,
 };
-pub use update::{
-    UpdateButtonData, UpdateRestart, UpdateStatusData, UpdateStep, finish_update,
-};
 pub use unsubscribe_page::{UnsubscribeHost, UnsubscribePage};
+pub use update::{UpdateButtonData, UpdateRestart, UpdateStatusData, UpdateStep, finish_update};
 pub use words::{Pair, fill, tr, tr_plural};
 
 use owner::{Command, Owned, Owner};

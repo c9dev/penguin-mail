@@ -48,6 +48,8 @@ pub enum Route {
     OwnProject,
     /// The project kept from an earlier setup.
     SavedProject,
+    /// Google's own page at once. Only the calendar page offers it.
+    Google,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -104,6 +106,63 @@ pub fn other_ways(ready: Ready) -> Vec<RouteRow> {
     let mut rows = own_rows(ready);
     rows.push(password_row(true));
     rows
+}
+
+/// What the page that offers a Gmail account its calendar and contacts
+/// says, once its mail works.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CalendarChoice {
+    pub lede: String,
+    pub rows: Vec<RouteRow>,
+    /// The line under the rows.
+    pub note: String,
+}
+
+/// The calendar page for an account. `through_own` says its calendar
+/// already goes through the person's own project, which leaves nothing to
+/// choose; `saved_project` that a project is kept from an earlier setup.
+pub fn calendar(through_own: bool, saved_project: bool) -> CalendarChoice {
+    let mut rows = Vec::new();
+    if !through_own {
+        if saved_project {
+            rows.push(RouteRow {
+                subtitle: gettext("With the project you set up before."),
+                ..saved_project_row(true)
+            });
+        }
+        rows.push(RouteRow {
+            subtitle: gettext("Works on any computer. About 10 minutes, once."),
+            ..own_project_row(!saved_project, saved_project)
+        });
+    }
+    rows.push(RouteRow {
+        route: Route::Google,
+        // Translators: Google is a name; keep it as it is.
+        title: gettext("Continue to Google"),
+        subtitle: match through_own {
+            true => String::new(),
+            false => gettext("Quickest. About 1 minute."),
+        },
+        recommended: false,
+    });
+    CalendarChoice {
+        lede: match through_own {
+            // Translators: Google is a name; keep it as it is.
+            true => gettext(
+                "Penguin Mail asks Google for your calendar, your contacts and the files it adds to Drive. Google will show its own screen. Your mail is already set up.",
+            ),
+            // Translators: Penguin Mail and Drive are names; keep them as they are.
+            false => gettext(
+                "Your mail is already set up. Choose how Penguin Mail reaches your calendar, your contacts and the files it adds to Drive.",
+            ),
+        },
+        rows,
+        // Translators: Google and Penguin Mail are names; keep them as they are. The two
+        // button names are the ones Google's own page shows.
+        note: gettext(
+            "If Google says it hasn't verified this app, click Advanced, then Go to Penguin Mail (unsafe).",
+        ),
+    }
 }
 
 /// The line under the list.
@@ -198,6 +257,7 @@ pub enum RouteNext {
 pub fn after(route: Route, environment_client: bool) -> RouteNext {
     match route {
         Route::SavedProject => RouteNext::SavedProject,
+        Route::Google => RouteNext::Browser,
         Route::OwnProject if environment_client => RouteNext::Browser,
         Route::OwnProject => RouteNext::Setup,
         Route::Goa => RouteNext::OnlineAccounts,
@@ -215,6 +275,39 @@ mod tests {
 
     fn routes(rows: &[RouteRow]) -> Vec<Route> {
         rows.iter().map(|r| r.route).collect()
+    }
+
+    fn recommended(rows: &[RouteRow]) -> Vec<Route> {
+        let rows = rows.iter().filter(|r| r.recommended);
+        rows.map(|r| r.route).collect()
+    }
+
+    #[test]
+    fn the_calendar_page_recommends_the_persons_own_project() {
+        let fresh = calendar(false, false).rows;
+        assert_eq!(routes(&fresh), [Route::OwnProject, Route::Google]);
+        assert_eq!(recommended(&fresh), [Route::OwnProject]);
+
+        let kept = calendar(false, true).rows;
+        assert_eq!(
+            routes(&kept),
+            [Route::SavedProject, Route::OwnProject, Route::Google]
+        );
+        assert_eq!(recommended(&kept), [Route::SavedProject]);
+        for row in fresh.iter().chain(&kept) {
+            assert!(
+                !row.subtitle.contains("Every Gmail feature"),
+                "the mail keeps its password, so {row:?} promises too much"
+            );
+        }
+    }
+
+    #[test]
+    fn a_calendar_on_an_own_project_goes_straight_to_google() {
+        for saved in [false, true] {
+            assert_eq!(routes(&calendar(true, saved).rows), [Route::Google]);
+        }
+        assert_eq!(after(Route::Google, false), RouteNext::Browser);
     }
 
     #[test]
