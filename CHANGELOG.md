@@ -26,6 +26,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- When signing in again to a Google account fails, Penguin Mail says why. It could close or stop responding.
 - When a message or a calendar week does not print, Penguin Mail now says so and why.
 - Subscribing to a Google calendar with the link of its web page now says which link to copy instead. It showed "401 Unauthorized".
 - On Linux, Gmail added through the Google account on your computer shows its Google calendar right away, and you can change it. The Calendar and Contacts switches in Online Accounts now count too.

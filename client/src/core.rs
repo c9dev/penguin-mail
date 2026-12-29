@@ -480,23 +480,19 @@ impl Core {
         let Some(address) = address else {
             return ClientSource::BuiltIn;
         };
-        let db = self.db.clone();
         let own = self
-            .call(async move {
-                db.read(move |c| {
-                    // The Google account at the address, which may sit beside a
-                    // mail account of another provider that holds the same one.
-                    let Some(account) = accounts::accounts_at(c, &address)?
-                        .into_iter()
-                        .find(|a| a.provider == mailrs_domain::Provider::Gmail)
-                    else {
-                        return Ok(false);
-                    };
-                    Ok(accounts::google_sign_ins(c)?
-                        .get(&account.id)
-                        .is_some_and(|sign_in| sign_in.client() == SignInClient::Own))
-                })
-                .await
+            .read(move |c| {
+                // The Google account at the address, which may sit beside a
+                // mail account of another provider that holds the same one.
+                let Some(account) = accounts::accounts_at(c, &address)?
+                    .into_iter()
+                    .find(|a| a.provider == mailrs_domain::Provider::Gmail)
+                else {
+                    return Ok(false);
+                };
+                Ok(accounts::google_sign_ins(c)?
+                    .get(&account.id)
+                    .is_some_and(|sign_in| sign_in.client() == SignInClient::Own))
             })
             .await
             .unwrap_or(false);

@@ -11222,44 +11222,44 @@ msgstr ""
 "Penguin Mail n’a pas pu mettre à jour son stockage de courrier et a conservé "
 "l’ancien."
 
-#: client/src/core.rs:1193 client/src/core.rs:1263 client/src/core.rs:1336
-#: client/src/core.rs:1495 client/src/core.rs:1518 client/src/core.rs:1568
-#: client/src/core.rs:1620 client/src/core.rs:1716 client/src/core.rs:2028
+#: client/src/core.rs:1189 client/src/core.rs:1259 client/src/core.rs:1332
+#: client/src/core.rs:1491 client/src/core.rs:1514 client/src/core.rs:1564
+#: client/src/core.rs:1616 client/src/core.rs:1712 client/src/core.rs:2024
 msgid "Demo mode cannot add real accounts."
 msgstr "Le mode démo ne peut pas ajouter de vrais comptes."
 
-#: client/src/core.rs:1922 client/src/core.rs:1973
+#: client/src/core.rs:1918 client/src/core.rs:1969
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "Ce compte ne conserve aucun mot de passe qu’un serveur de calendrier ou de "
 "contacts accepte."
 
-#: client/src/core.rs:2094
+#: client/src/core.rs:2090
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Supprimez les boîtes partagées de ce compte avant de supprimer son compte de "
 "connexion."
 
-#: client/src/core.rs:2152
+#: client/src/core.rs:2148
 msgid "Removed {account}"
 msgstr "{account} supprimé"
 
-#: client/src/core.rs:2154
+#: client/src/core.rs:2150
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
 msgstr ""
 "{account} supprimé, mais impossible d’effacer sa connexion enregistrée : "
 "{reason}"
 
-#: client/src/core.rs:2317 client/src/core.rs:2418
+#: client/src/core.rs:2313 client/src/core.rs:2414
 msgid "The demo cannot switch accounts."
 msgstr "Le mode démo ne peut pas faire basculer de comptes."
 
-#: client/src/core.rs:2375
+#: client/src/core.rs:2371
 msgid "The demo cannot connect a calendar."
 msgstr "La démonstration ne peut pas connecter d’agenda."
 
-#: client/src/core.rs:2438
+#: client/src/core.rs:2434
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Abandon après cinq minutes d’attente du navigateur."
 
