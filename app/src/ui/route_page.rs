@@ -122,7 +122,9 @@ impl ConsentPage {
     /// person activates. A second call replaces the rows and the answer.
     pub fn show(&self, choice: &CalendarChoice, picked: impl Fn(Route) + 'static) {
         self.lede.set_text(&choice.lede);
-        self.note.set_text(&choice.note);
+        self.note
+            .set_text(choice.note.as_deref().unwrap_or_default());
+        self.note.set_visible(choice.note.is_some());
         fill(&self.list, &choice.rows, picked);
     }
 }
@@ -215,6 +217,7 @@ fn title_box(row: &gtk::Widget) -> Option<gtk::Box> {
 pub(crate) mod checks {
     use super::*;
     use mailrs_client::route_choice::{Goa, Platform, Ready, Route, footer, rows};
+    use mailrs_sync::sign_in::CalendarClient;
     use std::cell::RefCell;
     use std::rc::Rc;
 
@@ -330,9 +333,10 @@ pub(crate) mod checks {
         let page = ConsentPage::new();
         let picked = Rc::new(RefCell::new(Vec::new()));
         let sink = Rc::clone(&picked);
-        page.show(&route_choice::calendar(false, false), move |route| {
-            sink.borrow_mut().push(route)
-        });
+        page.show(
+            &route_choice::calendar(CalendarClient::BuiltIn, false),
+            move |route| sink.borrow_mut().push(route),
+        );
         assert!(!page.page.can_pop(), "Back would add the account again");
         assert_eq!(page.not_now.label().as_deref(), Some("Not Now"));
         let first = page.first_row().expect("a first row");
@@ -341,7 +345,10 @@ pub(crate) mod checks {
         let google = page.list.row_at_index(1).and_downcast::<adw::ActionRow>();
         ActionRowExt::activate(&google.expect("a second row"));
         assert_eq!(*picked.borrow(), [Route::Google]);
-        page.show(&route_choice::calendar(true, false), |_| {});
-        assert!(page.list.row_at_index(1).is_none(), "nothing to choose");
+        for client in [CalendarClient::Own, CalendarClient::New] {
+            page.show(&route_choice::calendar(client, false), |_| {});
+            assert!(page.list.row_at_index(1).is_none(), "nothing to choose");
+            assert_eq!(page.note.get_visible(), client == CalendarClient::Own);
+        }
     }
 }

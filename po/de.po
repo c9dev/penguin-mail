@@ -4803,7 +4803,7 @@ msgstr "{percent} %"
 msgid "Add your Google Calendar and contacts?"
 msgstr "Google Kalender und Kontakte hinzufügen?"
 
-#: app/src/ui/route_page.rs:181
+#: app/src/ui/route_page.rs:183
 msgid "Recommended"
 msgstr "Empfohlen"
 
@@ -11270,15 +11270,15 @@ msgstr ""
 "{account} entfernt, aber die gespeicherte Anmeldung konnte nicht gelöscht "
 "werden: {reason}"
 
-#: client/src/core.rs:2313 client/src/core.rs:2414
+#: client/src/core.rs:2313 client/src/core.rs:2411
 msgid "The demo cannot switch accounts."
 msgstr "Im Demo-Modus lassen sich keine Konten umstellen."
 
-#: client/src/core.rs:2371
+#: client/src/core.rs:2368
 msgid "The demo cannot connect a calendar."
 msgstr "Im Demo-Modus lässt sich kein Kalender verbinden."
 
-#: client/src/core.rs:2434
+#: client/src/core.rs:2431
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Nach fünf Minuten Warten auf den Browser aufgegeben."
 
@@ -15655,29 +15655,29 @@ msgstr ""
 "Aussehen."
 
 #. Translators: Gmail and Penguin Mail are names; keep them as they are.
-#: client/src/route_choice.rs:88
+#: client/src/route_choice.rs:89
 msgid "Choose how Penguin Mail signs in to Gmail"
 msgstr "Wählen Sie, wie sich Penguin Mail bei Gmail anmeldet"
 
-#: client/src/route_choice.rs:129
+#: client/src/route_choice.rs:131
 msgid "With the project you set up before."
 msgstr "Mit dem Projekt, das Sie schon eingerichtet haben."
 
-#: client/src/route_choice.rs:134
+#: client/src/route_choice.rs:138
 msgid "Works on any computer. About 10 minutes, once."
 msgstr "Funktioniert auf jedem Rechner. Etwa 10 Minuten, einmalig."
 
 #. Translators: Google is a name; keep it as it is.
-#: client/src/route_choice.rs:141
+#: client/src/route_choice.rs:146
 msgid "Continue to Google"
 msgstr "Weiter zu Google"
 
-#: client/src/route_choice.rs:144
+#: client/src/route_choice.rs:148
 msgid "Quickest. About 1 minute."
 msgstr "Am schnellsten. Etwa 1 Minute."
 
 #. Translators: Google is a name; keep it as it is.
-#: client/src/route_choice.rs:152
+#: client/src/route_choice.rs:158
 msgid ""
 "Penguin Mail asks Google for your calendar, your contacts and the files it "
 "adds to Drive. Google will show its own screen. Your mail is already set up."
@@ -15687,7 +15687,7 @@ msgstr ""
 "Bildschirm. Ihre E-Mails sind bereits eingerichtet."
 
 #. Translators: Penguin Mail and Drive are names; keep them as they are.
-#: client/src/route_choice.rs:156
+#: client/src/route_choice.rs:162
 msgid ""
 "Your mail is already set up. Choose how Penguin Mail reaches your calendar, "
 "your contacts and the files it adds to Drive."
@@ -15696,9 +15696,16 @@ msgstr ""
 "Ihren Kalender, Ihre Kontakte und die Dateien zugreift, die es zu Drive "
 "hinzufügt."
 
+#. Translators: Google, Penguin Mail and Drive are names; keep them as they are.
+#: client/src/route_choice.rs:166
+msgid ""
+"Your mail is already set up. Your own Google project adds your calendar, "
+"your contacts and the files Penguin Mail puts in Drive."
+msgstr "Ihre E-Mails sind bereits eingerichtet. Mit Ihrem eigenen Google-Projekt kommen Ihr Kalender, Ihre Kontakte und die Dateien hinzu, die Penguin Mail in Drive ablegt."
+
 #. Translators: Google and Penguin Mail are names; keep them as they are. The two
 #. button names are the ones Google's own page shows.
-#: client/src/route_choice.rs:163
+#: client/src/route_choice.rs:174
 msgid ""
 "If Google says it hasn't verified this app, click Advanced, then Go to "
 "Penguin Mail (unsafe)."
@@ -15707,7 +15714,7 @@ msgstr ""
 "„Erweitert“ und dann auf „Weiter zu Penguin Mail (unsicher)“."
 
 #. Translators: Gmail and Google are names; keep them as they are.
-#: client/src/route_choice.rs:171
+#: client/src/route_choice.rs:183
 msgid ""
 "Want every Gmail feature? Your own Google project gives you all of them, "
 "free."
@@ -15715,35 +15722,35 @@ msgstr ""
 "Sie möchten alle Gmail-Funktionen? Mit einem eigenen Google-Projekt bekommen "
 "Sie alle, kostenlos."
 
-#: client/src/route_choice.rs:194
+#: client/src/route_choice.rs:206
 msgid "Already signed in on this computer"
 msgstr "Auf diesem Rechner bereits angemeldet"
 
-#: client/src/route_choice.rs:196 client/src/route_choice.rs:208
+#: client/src/route_choice.rs:208
 msgid "Quick. Mail, calendar and contacts."
 msgstr "Schnell. E-Mail, Kalender und Kontakte."
 
 #. Translators: Google is a name; keep it as it is.
-#: client/src/route_choice.rs:206
+#: client/src/route_choice.rs:218
 msgid "Use a password from Google"
 msgstr "Ein Passwort von Google verwenden"
 
-#: client/src/route_choice.rs:210
+#: client/src/route_choice.rs:219
 msgid "Quickest. About 2 minutes"
 msgstr "Am schnellsten. Etwa 2 Minuten"
 
 #. Translators: Gmail is a name; keep it as it is.
-#: client/src/route_choice.rs:222
+#: client/src/route_choice.rs:230
 msgid "Every Gmail feature, with the project you set up before."
 msgstr ""
 "Jede Gmail-Funktion, mit dem Projekt, das Sie schon eingerichtet haben."
 
-#: client/src/route_choice.rs:231
+#: client/src/route_choice.rs:239
 msgid "Set up a different project"
 msgstr "Ein anderes Projekt einrichten"
 
 #. Translators: Gmail is a name; keep it as it is.
-#: client/src/route_choice.rs:237
+#: client/src/route_choice.rs:245
 msgid "Every Gmail feature, on any computer. About 10 minutes, once."
 msgstr "Alle Gmail-Funktionen, auf jedem Rechner. Etwa 10 Minuten, einmalig."
 

@@ -444,7 +444,7 @@ struct AccountSetupTests {
         #expect(setup.ownReady && setup.ownFileName == "client_secret.json")
     }
 
-    @Test func theCalendarPageOffersAnOwnProjectFirstAndGoogleAtOnce() async throws {
+    @Test func theCalendarPageOffersAnOwnProject() async throws {
         let (setup, mail) = try opened()
         defer { setup.close(); mail.close() }
         let account = try await mail.accounts()[0].id
@@ -453,8 +453,9 @@ struct AccountSetupTests {
             Issue.record("the calendar page opens: \(setup.page)")
             return
         }
-        #expect(page.rows.map(\.route) == [.ownProject, .google])
-        #expect(page.rows.map(\.recommended) == [true, false])
+        #expect(page.rows.map(\.route) == [.ownProject])
+        #expect(page.note == nil, "Google's own page is not on offer")
+        // An account that signed in on Google's page before still can.
         await setup.choose(route: .google)
         guard case .browser = setup.page else {
             Issue.record("Continue to Google waits for the browser: \(setup.page)")

@@ -51,7 +51,8 @@ A new Gmail account signs in one of two ways, and you pick one for it:
   Penguin Mail opens each Google page for you and says what to click.
 - **Use the Google account on this computer** (Linux), signed in through
   your computer's Online Accounts, or **a password from Google** elsewhere.
-  Mail, calendar and contacts, without those four.
+  Mail, calendar and contacts, without those four. With a password, the
+  calendar and contacts need your own Google project.
 
 Preferences shows what each account has. An account keeps the way it signed
 in. To change it, remove the account and add it again.

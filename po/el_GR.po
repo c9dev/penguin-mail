@@ -4834,7 +4834,7 @@ msgstr "{percent}%"
 msgid "Add your Google Calendar and contacts?"
 msgstr "Να προστεθούν το Ημερολόγιο και οι επαφές σας στη Google;"
 
-#: app/src/ui/route_page.rs:181
+#: app/src/ui/route_page.rs:183
 msgid "Recommended"
 msgstr "Προτείνεται"
 
@@ -11311,15 +11311,15 @@ msgstr ""
 "Αφαιρέθηκε ο λογαριασμός {account}, αλλά δεν ήταν δυνατή η διαγραφή των "
 "αποθηκευμένων στοιχείων σύνδεσης: {reason}"
 
-#: client/src/core.rs:2313 client/src/core.rs:2414
+#: client/src/core.rs:2313 client/src/core.rs:2411
 msgid "The demo cannot switch accounts."
 msgstr "Η επίδειξη δεν μπορεί να αλλάξει λογαριασμούς."
 
-#: client/src/core.rs:2371
+#: client/src/core.rs:2368
 msgid "The demo cannot connect a calendar."
 msgstr "Η επίδειξη δεν μπορεί να συνδέσει ημερολόγιο."
 
-#: client/src/core.rs:2434
+#: client/src/core.rs:2431
 msgid "Gave up waiting for the browser after five minutes."
 msgstr ""
 "Η αναμονή για το πρόγραμμα περιήγησης εγκαταλείφθηκε μετά από πέντε λεπτά."
@@ -15723,29 +15723,29 @@ msgstr ""
 "εμπλουτισμένο κείμενο· το παρατιθέμενο κείμενο διατηρεί τη δική του όψη."
 
 #. Translators: Gmail and Penguin Mail are names; keep them as they are.
-#: client/src/route_choice.rs:88
+#: client/src/route_choice.rs:89
 msgid "Choose how Penguin Mail signs in to Gmail"
 msgstr "Επιλέξτε πώς συνδέεται το Penguin Mail στο Gmail"
 
-#: client/src/route_choice.rs:129
+#: client/src/route_choice.rs:131
 msgid "With the project you set up before."
 msgstr "Με το έργο που ρυθμίσατε πριν."
 
-#: client/src/route_choice.rs:134
+#: client/src/route_choice.rs:138
 msgid "Works on any computer. About 10 minutes, once."
 msgstr "Λειτουργεί σε οποιονδήποτε υπολογιστή. Περίπου 10 λεπτά, μία φορά."
 
 #. Translators: Google is a name; keep it as it is.
-#: client/src/route_choice.rs:141
+#: client/src/route_choice.rs:146
 msgid "Continue to Google"
 msgstr "Συνέχεια στη Google"
 
-#: client/src/route_choice.rs:144
+#: client/src/route_choice.rs:148
 msgid "Quickest. About 1 minute."
 msgstr "Το πιο γρήγορο. Περίπου 1 λεπτό."
 
 #. Translators: Google is a name; keep it as it is.
-#: client/src/route_choice.rs:152
+#: client/src/route_choice.rs:158
 msgid ""
 "Penguin Mail asks Google for your calendar, your contacts and the files it "
 "adds to Drive. Google will show its own screen. Your mail is already set up."
@@ -15755,7 +15755,7 @@ msgstr ""
 "αλληλογραφία σας είναι ήδη έτοιμη."
 
 #. Translators: Penguin Mail and Drive are names; keep them as they are.
-#: client/src/route_choice.rs:156
+#: client/src/route_choice.rs:162
 msgid ""
 "Your mail is already set up. Choose how Penguin Mail reaches your calendar, "
 "your contacts and the files it adds to Drive."
@@ -15764,9 +15764,16 @@ msgstr ""
 "Penguin Mail στο ημερολόγιό σας, στις επαφές σας και στα αρχεία που "
 "προσθέτει στο Drive."
 
+#. Translators: Google, Penguin Mail and Drive are names; keep them as they are.
+#: client/src/route_choice.rs:166
+msgid ""
+"Your mail is already set up. Your own Google project adds your calendar, "
+"your contacts and the files Penguin Mail puts in Drive."
+msgstr "Η αλληλογραφία σας είναι ήδη ρυθμισμένη. Το δικό σας έργο Google προσθέτει το ημερολόγιό σας, τις επαφές σας και τα αρχεία που βάζει το Penguin Mail στο Drive."
+
 #. Translators: Google and Penguin Mail are names; keep them as they are. The two
 #. button names are the ones Google's own page shows.
-#: client/src/route_choice.rs:163
+#: client/src/route_choice.rs:174
 msgid ""
 "If Google says it hasn't verified this app, click Advanced, then Go to "
 "Penguin Mail (unsafe)."
@@ -15775,7 +15782,7 @@ msgstr ""
 "Για προχωρημένους και μετά στο Μετάβαση στο Penguin Mail (μη ασφαλές)."
 
 #. Translators: Gmail and Google are names; keep them as they are.
-#: client/src/route_choice.rs:171
+#: client/src/route_choice.rs:183
 msgid ""
 "Want every Gmail feature? Your own Google project gives you all of them, "
 "free."
@@ -15783,34 +15790,34 @@ msgstr ""
 "Θέλετε κάθε δυνατότητα του Gmail; Ένα δικό σας έργο Google τις δίνει όλες, "
 "δωρεάν."
 
-#: client/src/route_choice.rs:194
+#: client/src/route_choice.rs:206
 msgid "Already signed in on this computer"
 msgstr "Ήδη συνδεδεμένος σε αυτόν τον υπολογιστή"
 
-#: client/src/route_choice.rs:196 client/src/route_choice.rs:208
+#: client/src/route_choice.rs:208
 msgid "Quick. Mail, calendar and contacts."
 msgstr "Γρήγορο. Αλληλογραφία, ημερολόγιο και επαφές."
 
 #. Translators: Google is a name; keep it as it is.
-#: client/src/route_choice.rs:206
+#: client/src/route_choice.rs:218
 msgid "Use a password from Google"
 msgstr "Χρήση κωδικού πρόσβασης από τη Google"
 
-#: client/src/route_choice.rs:210
+#: client/src/route_choice.rs:219
 msgid "Quickest. About 2 minutes"
 msgstr "Το πιο γρήγορο. Περίπου 2 λεπτά"
 
 #. Translators: Gmail is a name; keep it as it is.
-#: client/src/route_choice.rs:222
+#: client/src/route_choice.rs:230
 msgid "Every Gmail feature, with the project you set up before."
 msgstr "Κάθε δυνατότητα του Gmail, με το έργο που ρυθμίσατε πριν."
 
-#: client/src/route_choice.rs:231
+#: client/src/route_choice.rs:239
 msgid "Set up a different project"
 msgstr "Ρύθμιση διαφορετικού έργου"
 
 #. Translators: Gmail is a name; keep it as it is.
-#: client/src/route_choice.rs:237
+#: client/src/route_choice.rs:245
 msgid "Every Gmail feature, on any computer. About 10 minutes, once."
 msgstr ""
 "Κάθε δυνατότητα του Gmail, σε οποιονδήποτε υπολογιστή. Περίπου 10 λεπτά, μία "

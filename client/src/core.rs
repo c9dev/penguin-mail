@@ -31,10 +31,10 @@ use mailrs_sync::sign_in::app_password::{
 };
 use mailrs_sync::sign_in::own_client::{OwnClient, saved_project};
 use mailrs_sync::sign_in::{
-    Browser, BrowserReady, BrowserSignInError, ClientSource, JmapBrowser, KeptClient, NewCalDav,
-    NewImap, NewJmap, NewPop3, Wanted, caldav_signed_in, caldav_signed_in_again, calendar_consent,
-    check_pop3, google_sign_in, imap_signed_in, in_browser, jmap_in_browser, jmap_signed_in,
-    kept_own_client, pop3_signed_in,
+    Browser, BrowserReady, BrowserSignInError, CalendarClient, ClientSource, JmapBrowser,
+    KeptClient, NewCalDav, NewImap, NewJmap, NewPop3, Wanted, caldav_signed_in,
+    caldav_signed_in_again, calendar_consent, check_pop3, google_sign_in, imap_signed_in,
+    in_browser, jmap_in_browser, jmap_signed_in, kept_own_client, pop3_signed_in,
 };
 use mailrs_sync::{
     AccountServices, AccountSettings, AccountSync, Accounts, BackendError, Clients, Connector,
@@ -2337,19 +2337,16 @@ impl Core {
 }
 
 impl Core {
-    /// Whether the calendar consent of `account` meets Google through the
-    /// built-in client, so the page offers a project of the person's own.
-    /// True in the demo and when the store cannot say.
-    pub async fn consent_through_built_in(&self, account: Account) -> bool {
+    /// The client the calendar of `account` already goes through, for the
+    /// page that offers it. New in the demo and when nothing can say.
+    pub async fn calendar_client(&self, account: Account) -> CalendarClient {
         if self.demo {
-            return true;
+            return CalendarClient::New;
         }
         let connector = self.connector();
-        self.call(async move {
-            mailrs_sync::sign_in::consent_through_built_in(&connector, &account).await
-        })
-        .await
-        .unwrap_or(true)
+        self.call(async move { mailrs_sync::sign_in::calendar_client(&connector, &account).await })
+            .await
+            .unwrap_or(CalendarClient::New)
     }
 
     /// Asks Google for the calendar, contacts and Drive access of

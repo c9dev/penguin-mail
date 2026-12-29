@@ -78,6 +78,22 @@ pub(crate) async fn read_secret<P: PasswordStore + 'static>(
     bounded(account, KEYRING, wait, read).await
 }
 
+/// Whether the keyring keeps a Google token for `account`.
+pub(crate) async fn google_token_kept(
+    tokens: &Arc<dyn TokenStore>,
+    account: &Account,
+) -> Result<bool, SyncError> {
+    let (tokens, email) = (Arc::clone(tokens), account.email.clone());
+    let read = async move {
+        tokio::task::spawn_blocking(move || tokens.load(&email))
+            .await
+            .map_err(|e| GmailError::Keyring(e.to_string()))?
+    };
+    Ok(bounded(account.id, KEYRING, STEP_WAIT, read)
+        .await?
+        .is_some())
+}
+
 /// An IMAP or POP3 account's incoming password and, when it keeps one,
 /// its outgoing server's own, read together under one wait as
 /// [`read_secret`] reads one.

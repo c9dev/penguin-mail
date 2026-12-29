@@ -14,7 +14,7 @@ first, open the main menu and choose **Add Account**. From a terminal,
 
 Choose **Google**, then pick how Penguin Mail signs in to Gmail.
 
-**The quick way** gives you mail, calendar and contacts:
+**The quick way** starts with your mail:
 
 - On Linux, choose **Add your Google account to this computer**, or **Use the
   Google account on this computer** when it is listed. Your computer's Online
@@ -27,18 +27,13 @@ Choose **Google**, then pick how Penguin Mail signs in to Gmail.
   for your account first.
 
 With a password from Google, Penguin Mail then asks **Add your Google Calendar
-and contacts?** Choose one:
+and contacts?** Choose **Set up your own Google project**, which walks you
+through making a project of your own, once. It takes about 10 minutes, and you
+can use it again for another account or computer. See
+[Your own Google project](#your-own-google-project).
 
-- **Set up your own Google project** (recommended) walks you through making a
-  project of your own, once. It takes about 10 minutes, and you can use it again
-  for another account or computer. See
-  [Your own Google project](#your-own-google-project).
-- **Continue to Google** takes about a minute.
-
-Allow the permissions on Google's page. If Google says it hasn't verified this
-app, click **Advanced**, then **Go to Penguin Mail (unsafe)**. If you chose **Not
-Now**, open the calendar later and choose **Connect** under your account in the
-sidebar.
+If you chose **Not Now**, open the calendar later and choose **Connect** under
+your account in the sidebar.
 
 **Your own Google project** gives you every Gmail feature: also Gmail filters,
 the automatic reply, send-as addresses with their signatures, and label
