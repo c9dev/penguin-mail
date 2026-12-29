@@ -529,6 +529,16 @@ pub fn relink_goa(conn: &Connection, id: AccountId, old: &str, new: &str) -> Res
     Ok(())
 }
 
+/// Records whether the person switched the account's calendar off in
+/// Online Accounts. The copy keeps its events, and no view reads them.
+pub fn set_calendar_off(conn: &Connection, id: AccountId, off: bool) -> Result<()> {
+    conn.execute(
+        "UPDATE accounts SET calendar_off = ?2 WHERE id = ?1 AND calendar_off <> ?2",
+        params![id, off],
+    )?;
+    Ok(())
+}
+
 /// The sign-in of every Gmail account, read in one query. A row this
 /// build cannot read, such as one a newer build wrote, is left out and
 /// logged, as [`list_accounts`] leaves it out, so it stops no other

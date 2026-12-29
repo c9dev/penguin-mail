@@ -226,6 +226,14 @@ pub(crate) async fn goa_services(
     };
     if let Ok(services) = services.as_mut() {
         fill_from_goa(services, connector, account, found);
+        if services.calendar.is_none() {
+            // `fill_from_goa` leaves it out only when it is switched off.
+            let id = account.id;
+            connector
+                .db
+                .write(move |c| accounts::set_calendar_off(c, id, true))
+                .await?;
+        }
     }
     Ok(services)
 }

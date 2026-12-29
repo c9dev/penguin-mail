@@ -196,7 +196,14 @@ impl Connector {
         let window_days = self.config.engine_config().window_days;
         let started = match account.provider {
             Provider::Gmail => match self.connect_gmail(account).await {
-                Ok(Ok(services)) => Ok(services),
+                Ok(Ok(services)) => {
+                    if services.calendar.is_some() {
+                        let id = account.id;
+                        db.write(move |c| accounts::set_calendar_off(c, id, false))
+                            .await?;
+                    }
+                    Ok(services)
+                }
                 Ok(Err(lacks)) => return Ok(Connected::NeedsSignIn(lacks)),
                 Err(err) => Err(err),
             },

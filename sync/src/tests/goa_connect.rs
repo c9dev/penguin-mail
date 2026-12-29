@@ -531,6 +531,61 @@ async fn a_calendar_or_contacts_switched_off_in_online_accounts_stays_off() {
     assert!(services.calendar.is_none() && services.contacts.is_none());
 }
 
+/// How many events of Dana's calendar the views read.
+async fn events_shown(db: &Db, id: mailrs_domain::AccountId) -> usize {
+    use mailrs_store::calendar::{CalendarScope, occurrences};
+    db.read(move |c| occurrences(c, &[id], 0, 10, CalendarScope::Shown))
+        .await
+        .unwrap()
+        .len()
+}
+
+#[tokio::test]
+async fn only_a_calendar_the_person_switched_off_hides_its_events() {
+    use mailrs_domain::calendar::{Calendar, Event};
+    let (db, _dir) = store().await;
+    let account = linked_account(&db).await;
+    let id = account.id;
+    db.write(move |c| {
+        let own = Calendar {
+            id: "dana".into(),
+            shown: true,
+            ..Calendar::default()
+        };
+        mailrs_store::calendar::save_calendars(c, id, &[own])?;
+        let lunch = Event {
+            calendar: "dana".into(),
+            id: "lunch".into(),
+            start: 1,
+            end: 2,
+            ..Event::default()
+        };
+        mailrs_store::calendar::save_events(c, id, &[lunch], 0)
+    })
+    .await
+    .unwrap();
+    let off = GoaAccount {
+        calendar_disabled: true,
+        ..dana()
+    };
+
+    // Online Accounts holds no such account, or has its calendar on.
+    for (held, shown) in [
+        (None, 1),
+        (Some(dana()), 1),
+        (Some(off), 0),
+        (None, 0),
+        (Some(dana()), 1),
+    ] {
+        let goa = FakeAccounts::new();
+        if let Some(held) = held {
+            goa.add(held);
+        }
+        ready(&reach(&db, &goa, Clients::default()), &account).await;
+        assert_eq!(events_shown(&db, id).await, shown);
+    }
+}
+
 #[tokio::test]
 async fn an_account_with_mail_off_still_reads_its_calendar() {
     let (db, _dir) = store().await;
