@@ -20,18 +20,20 @@ pub(super) struct Buttons {
 impl Buttons {
     pub fn row(&mut self, contacts: &Rc<Contacts>, line: &page::Line, number: &str) -> gtk::Box {
         let row = parts::line(Some("phone"), &line.text, &line.sub, None);
-        for (scheme, buttons, icon, label) in [
+        let (sms, tel) = contacts.phone_apps.get();
+        for (scheme, shown, buttons, icon, label) in [
             (
                 "sms",
+                sms,
                 &mut self.sms,
                 "chat",
                 gettext("Write an SMS to {number}"),
             ),
-            ("tel", &mut self.tel, "phone", gettext("Call {number}")),
+            ("tel", tel, &mut self.tel, "phone", gettext("Call {number}")),
         ] {
             let spoken = fill(&label, &[("number", &line.text)]);
             let button = parts::icon_button(icon, &spoken, &[]);
-            button.set_visible(false);
+            button.set_visible(shown);
             let uri = format!("{scheme}:{number}");
             let weak = Rc::downgrade(contacts);
             button.connect_clicked(move |button| {
@@ -62,18 +64,22 @@ impl Buttons {
         row
     }
 
-    /// Check once per scheme, even if the person has several numbers.
-    pub fn show_available(self) {
+    /// Check once per scheme, even if the person has several numbers. The
+    /// pane is drawn again often, so `contacts` keeps the last answer and
+    /// the buttons, and the focus on one, stay in place meanwhile.
+    pub fn show_available(self, contacts: &Rc<Contacts>) {
         if self.sms.is_empty() && self.tel.is_empty() {
             return;
         }
+        let contacts = Rc::downgrade(contacts);
         glib::spawn_future_local(async move {
             let (sms, tel) = handlers().await;
+            if let Some(contacts) = contacts.upgrade() {
+                contacts.phone_apps.set((sms, tel));
+            }
             for (show, buttons) in [(sms, self.sms), (tel, self.tel)] {
-                if show {
-                    for button in buttons.iter().filter_map(glib::WeakRef::upgrade) {
-                        button.set_visible(true);
-                    }
+                for button in buttons.iter().filter_map(glib::WeakRef::upgrade) {
+                    button.set_visible(show);
                 }
             }
         });
@@ -81,7 +87,9 @@ impl Buttons {
 }
 
 async fn handlers() -> (bool, bool) {
-    if BUILT_FOR != Packaging::Flatpak {
+    // A sandbox hides the apps installed outside it, so there the portal
+    // is asked instead.
+    if !matches!(BUILT_FOR, Packaging::Flatpak | Packaging::Snap) {
         let (sms, tel) = futures::join!(
             gio::AppInfo::default_for_uri_scheme_future("sms"),
             gio::AppInfo::default_for_uri_scheme_future("tel"),

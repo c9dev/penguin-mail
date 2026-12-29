@@ -374,8 +374,8 @@ msgstr "Intentar de nuevo"
 #: app/src/ui/calendar/manage.rs:462 app/src/ui/composer/editor.rs:555
 #: app/src/ui/composer/mod.rs:2690 app/src/ui/composer/mod.rs:3183
 #: app/src/ui/composer/mod.rs:3682 app/src/ui/confirm.rs:29
-#: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1082
-#: app/src/ui/contacts/person.rs:564 app/src/ui/contacts/person.rs:735
+#: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1087
+#: app/src/ui/contacts/person.rs:565 app/src/ui/contacts/person.rs:736
 #: app/src/ui/message_actions.rs:366 app/src/ui/preferences/keyboard.rs:166
 #: app/src/ui/rules.rs:701 app/src/ui/rules.rs:909 app/src/ui/rules/run.rs:118
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
@@ -1848,7 +1848,7 @@ msgid "Undo"
 msgstr "Deshacer"
 
 #: app/src/ui/calendar/popover.rs:192 app/src/ui/calendar/popover.rs:194
-#: app/src/ui/contacts/person.rs:590 app/src/ui/conversation.rs:544
+#: app/src/ui/contacts/person.rs:591 app/src/ui/conversation.rs:544
 #: app/src/ui/hide_my_email.rs:514 app/src/ui/hide_my_email.rs:544
 #: app/src/ui/queued.rs:58 app/src/ui/tasks/side.rs:179
 #: app/src/ui/templates.rs:136 app/src/ui/window/arrange.rs:128
@@ -2435,7 +2435,7 @@ msgstr "Esa cuenta no está conectada."
 msgid "Save as Draft?"
 msgstr "¿Guardar como borrador?"
 
-#: app/src/ui/composer/mod.rs:2689 app/src/ui/contacts/mod.rs:1337
+#: app/src/ui/composer/mod.rs:2689 app/src/ui/contacts/mod.rs:1342
 #: app/src/ui/mod.rs:340
 msgid "Discard"
 msgstr "Descartar"
@@ -2632,7 +2632,7 @@ msgstr "Añadir al diccionario"
 msgid "Ignore"
 msgstr "Ignorar"
 
-#: app/src/ui/contact_card.rs:43 app/src/ui/contacts/mod.rs:246
+#: app/src/ui/contact_card.rs:43 app/src/ui/contacts/mod.rs:249
 msgid "Contact"
 msgstr "Contacto"
 
@@ -2657,7 +2657,7 @@ msgid "Add to VIPs"
 msgstr "Añadir a VIP"
 
 #: app/src/ui/contact_card.rs:194 app/src/ui/contacts/person.rs:273
-#: app/src/ui/contacts/person.rs:863
+#: app/src/ui/contacts/person.rs:864
 msgid "All Their Mail"
 msgstr "Todo su correo"
 
@@ -2697,13 +2697,13 @@ msgstr "Detalles"
 msgid "Unsaved changes"
 msgstr "Cambios sin guardar"
 
-#: app/src/ui/contacts/editor.rs:499 app/src/ui/contacts/mod.rs:231
+#: app/src/ui/contacts/editor.rs:499 app/src/ui/contacts/mod.rs:234
 #: app/src/ui/contacts/person.rs:168 app/src/ui/preferences/dialog.rs:53
 #: app/src/ui/preferences/dialog.rs:56
 msgid "Back"
 msgstr "Atrás"
 
-#: app/src/ui/contacts/editor.rs:516 app/src/ui/contacts/mod.rs:1133
+#: app/src/ui/contacts/editor.rs:516 app/src/ui/contacts/mod.rs:1138
 msgid "New contact"
 msgstr "Contacto nuevo"
 
@@ -2743,7 +2743,7 @@ msgstr "Eliminar a {name} de {account}"
 msgid "Could not save the contact: {reason}"
 msgstr "No se pudo guardar el contacto: {reason}"
 
-#: app/src/ui/contacts/mod.rs:175 app/src/ui/contacts/mod.rs:240
+#: app/src/ui/contacts/mod.rs:178 app/src/ui/contacts/mod.rs:243
 #: app/src/ui/contacts_prefs.rs:244 app/src/ui/contacts_prefs.rs:252
 #: app/src/ui/contacts_prefs.rs:257 app/src/ui/contacts_prefs.rs:266
 #: app/src/ui/preferences/google_route.rs:233 app/src/ui/sidebar.rs:488
@@ -2751,50 +2751,50 @@ msgstr "No se pudo guardar el contacto: {reason}"
 msgid "Contacts"
 msgstr "Contactos"
 
-#: app/src/ui/contacts/mod.rs:220 app/src/ui/contacts/side.rs:115
+#: app/src/ui/contacts/mod.rs:223 app/src/ui/contacts/side.rs:115
 msgid "Turn Off Contacts"
 msgstr "Desactivar contactos"
 
-#: app/src/ui/contacts/mod.rs:304 app/src/ui/contacts/mod.rs:309
+#: app/src/ui/contacts/mod.rs:307 app/src/ui/contacts/mod.rs:312
 #: app/src/ui/tasks/mod.rs:167 app/src/ui/tasks/mod.rs:172
 msgid "Show Lists"
 msgstr "Mostrar listas"
 
-#: app/src/ui/contacts/mod.rs:474
+#: app/src/ui/contacts/mod.rs:479
 msgid "Selected"
 msgstr "Seleccionado"
 
-#: app/src/ui/contacts/mod.rs:719
+#: app/src/ui/contacts/mod.rs:724
 msgid "Could not load contacts: {reason}"
 msgstr "No se han podido cargar los contactos: {reason}"
 
-#: app/src/ui/contacts/mod.rs:905
+#: app/src/ui/contacts/mod.rs:910
 msgid "Turn On"
 msgstr "Activar"
 
-#: app/src/ui/contacts/mod.rs:1073
+#: app/src/ui/contacts/mod.rs:1078
 msgid "{count} selected"
 msgid_plural "{count} selected"
 msgstr[0] "{count} seleccionado"
 msgstr[1] "{count} seleccionados"
 
-#: app/src/ui/contacts/mod.rs:1090
+#: app/src/ui/contacts/mod.rs:1095
 msgid "Delete {count}"
 msgstr "Eliminar {count}"
 
-#: app/src/ui/contacts/mod.rs:1120
+#: app/src/ui/contacts/mod.rs:1125
 msgid "Select several contacts"
 msgstr "Seleccionar varios contactos"
 
-#: app/src/ui/contacts/mod.rs:1332
+#: app/src/ui/contacts/mod.rs:1337
 msgid "Discard Contact Changes?"
 msgstr "¿Descartar los cambios del contacto?"
 
-#: app/src/ui/contacts/mod.rs:1333
+#: app/src/ui/contacts/mod.rs:1338
 msgid "Your changes have not been saved to the account."
 msgstr "Tus cambios no se han guardado en la cuenta."
 
-#: app/src/ui/contacts/mod.rs:1336 app/src/ui/mod.rs:339
+#: app/src/ui/contacts/mod.rs:1341 app/src/ui/mod.rs:339
 msgid "Keep Editing"
 msgstr "Seguir editando"
 
@@ -2802,7 +2802,7 @@ msgstr "Seguir editando"
 msgid "View Photo"
 msgstr "Ver foto"
 
-#: app/src/ui/contacts/person.rs:274 app/src/ui/contacts/person.rs:864
+#: app/src/ui/contacts/person.rs:274 app/src/ui/contacts/person.rs:865
 msgid "Every conversation with this person"
 msgstr "Todas las conversaciones con esta persona"
 
@@ -2810,29 +2810,21 @@ msgstr "Todas las conversaciones con esta persona"
 msgid "New Message (C)"
 msgstr "Mensaje nuevo (C)"
 
-#: app/src/ui/contacts/phone.rs:28
-#, fuzzy
-#| msgid "Go to Step {number}"
-msgid "Write an SMS to {number}"
-msgstr "Ir al paso {number}"
-
 #: app/src/ui/contacts/phone.rs:30
-#, fuzzy
-#| msgid "Leg {number}"
+msgid "Write an SMS to {number}"
+msgstr "Escribir un SMS a {number}"
+
+#: app/src/ui/contacts/phone.rs:32
 msgid "Call {number}"
-msgstr "Tramo {number}"
+msgstr "Llamar a {number}"
 
-#: app/src/ui/contacts/phone.rs:51
-#, fuzzy
-#| msgid "gpg could not open this message"
+#: app/src/ui/contacts/phone.rs:53
 msgid "Could not open the messaging app."
-msgstr "gpg no ha podido abrir este mensaje"
+msgstr "No se ha podido abrir la aplicación de mensajes."
 
-#: app/src/ui/contacts/phone.rs:52
-#, fuzzy
-#| msgid "Could not paste the image"
+#: app/src/ui/contacts/phone.rs:54
 msgid "Could not open the calling app."
-msgstr "No se ha podido pegar la imagen"
+msgstr "No se ha podido abrir la aplicación de llamadas."
 
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
