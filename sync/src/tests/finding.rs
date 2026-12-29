@@ -282,19 +282,22 @@ async fn a_refused_login_is_why_nothing_was_found_over_no_answer() {
     assert_eq!(missed, Some(Miss::Refused));
 }
 
-fn untrusted(reason: mailrs_tls::Reason) -> BackendError {
+/// The host shows a self-signed certificate for `name`, which the system
+/// refuses for its issuer whatever the name.
+fn untrusted(name: &str) -> BackendError {
+    let made = rcgen::generate_simple_self_signed(vec![name.to_string()]).unwrap();
     BackendError::Certificate(std::sync::Arc::new(mailrs_tls::CertIssue {
         host: "caldav.fastmail.com".into(),
         port: 443,
-        der: vec![1],
-        reason,
+        der: made.cert.der().to_vec(),
+        reason: mailrs_tls::Reason::UnknownIssuer,
         pinned: None,
     }))
 }
 
 #[tokio::test]
 async fn a_server_with_an_untrusted_certificate_waits_for_a_yes_and_is_then_used() {
-    let refused = || untrusted(mailrs_tls::Reason::UnknownIssuer);
+    let refused = || untrusted("caldav.fastmail.com");
     let probe = Failing([("me", refused()), ("me@fastmail.com", refused())].into());
     let found = find_services(
         &FakeNet::default(),
@@ -342,7 +345,7 @@ async fn a_server_with_an_untrusted_certificate_waits_for_a_yes_and_is_then_used
 
 #[tokio::test]
 async fn a_certificate_for_another_name_is_no_server_found() {
-    let other = || untrusted(mailrs_tls::Reason::NotValidForName);
+    let other = || untrusted("web.example.net");
     let missed = missed_with([("me", other()), ("me@fastmail.com", other())]).await;
     assert_eq!(missed, Some(Miss::NotFound));
 }

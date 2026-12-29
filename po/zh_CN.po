@@ -17351,11 +17351,11 @@ msgstr "这不是日历链接。"
 msgid "Penguin Mail could not reach the server."
 msgstr "Penguin Mail 无法连接到服务器。"
 
-#: sync/src/services/finding.rs:431
+#: sync/src/services/finding.rs:430
 msgid "Enter the password for that user name."
 msgstr "请输入该用户名的密码。"
 
-#: sync/src/services/finding.rs:489
+#: sync/src/services/finding.rs:488
 msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr "Penguin Mail 仅通过 HTTPS 连接至日历及联系人服务器。"
 

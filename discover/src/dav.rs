@@ -106,7 +106,7 @@ async fn rfc6764<N: Net>(
     }
     for at in std::iter::once(domain).chain(imap_host) {
         let url = format!("https://{at}/.well-known/{service}");
-        if let Some(target) = net.locate(&url).await {
+        if let Some(target) = net.locate_dav(&url).await {
             let confirm = url::Url::parse(&target)
                 .ok()
                 .and_then(|u| u.host_str().map(str::to_string))

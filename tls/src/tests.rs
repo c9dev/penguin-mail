@@ -59,6 +59,7 @@ fn verify(
 ) -> Result<(), rustls::Error> {
     let verifier = Pinned {
         port,
+        shown: None,
         fallback: Arc::new(Refuses(refusal)),
     };
     verifier

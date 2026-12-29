@@ -136,12 +136,11 @@ fn users(imap_user: &str, address: &str) -> Vec<String> {
     users
 }
 
-/// Whether a certificate is refused for a server that shows one for its own
-/// name, such as a self-signed one. A guessed host that shows another
-/// name's certificate is most often a web host with no such server.
+/// Whether a server was refused for a certificate that does name it, such
+/// as a self-signed one. A guessed host that shows another name's
+/// certificate is most often a web host with no such server.
 fn only_untrusted(tried: &Result<Result<(), BackendError>, tokio::time::error::Elapsed>) -> bool {
-    matches!(tried, Ok(Err(BackendError::Certificate(issue)))
-        if issue.reason != mailrs_tls::Reason::NotValidForName)
+    matches!(tried, Ok(Err(BackendError::Certificate(issue))) if issue.is_for_its_host())
 }
 
 /// The first hint that takes a login, or one that waits for the person's
@@ -548,7 +547,7 @@ pub async fn confirm_found<P: ServiceProbe>(
         .into_iter()
         .find(|h| h.kind == kind)
         .ok_or(BackendError::NotFound)?;
-    match kind {
+    let untrusted = match kind {
         ServiceKind::CalDav | ServiceKind::CardDav => {
             let dav_kind = if kind == ServiceKind::CalDav {
                 Kind::Calendar
@@ -562,23 +561,24 @@ pub async fn confirm_found<P: ServiceProbe>(
             .await
             .map_err(|_| BackendError::Offline("the server took too long".into()))?;
             match tried {
-                Ok(()) => {}
-                // The windows ask about the certificate, and the server gets
-                // no password before the answer.
-                Err(BackendError::Certificate(issue)) => {
-                    let part = match kind {
-                        ServiceKind::CardDav => Part::Contacts,
-                        _ => Part::Calendar,
-                    };
-                    crate::certificate::note(account_id, part, issue);
-                }
+                Ok(()) => None,
+                Err(BackendError::Certificate(issue)) => Some(issue),
                 Err(err) => return Err(err.into()),
             }
         }
         ServiceKind::Sieve => return Err(BackendError::Unsupported.into()),
-    }
+    };
     row.confirmed = true;
     db.write(move |c| services::save(c, account_id, &row))
         .await?;
+    // The windows ask about the certificate, and the server gets no
+    // password before the answer.
+    if let Some(issue) = untrusted {
+        let part = match kind {
+            ServiceKind::CardDav => Part::Contacts,
+            _ => Part::Calendar,
+        };
+        crate::certificate::note(account_id, part, issue);
+    }
     Ok(())
 }
