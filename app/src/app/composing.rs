@@ -181,7 +181,7 @@ impl App {
     }
 
     /// `draft`, with the signature when `signature` asks for it.
-    pub(super) fn signed_when(&self, draft: Draft, signature: Signature) -> Draft {
+    pub(crate) fn signed_when(&self, draft: Draft, signature: Signature) -> Draft {
         match signature {
             Signature::Add => self.signed(draft),
             Signature::AsWritten => draft,

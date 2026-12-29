@@ -9,7 +9,7 @@ use std::rc::Rc;
 use mailrs_ai::ToolOutcome;
 use mailrs_domain::translate::gettext;
 use mailrs_domain::{Account, AccountId, EpochMillis, Label, ThreadSummary};
-use mailrs_sync::{MailAction, Outcome, View};
+use mailrs_sync::{MailAction, Outcome, SavedDraft, View};
 use serde_json::Value;
 
 use super::MainWindow;
@@ -283,8 +283,15 @@ impl Effects for Ports {
         })
     }
 
-    fn save_draft(&self, draft: Draft) -> Answer<'_, Result<(), String>> {
+    fn save_draft(&self, draft: Draft) -> Answer<'_, Result<SavedDraft, String>> {
         Box::pin(async move {
+            let draft = match draft.draft_id {
+                Some(_) => draft,
+                None => {
+                    let app = self.0.app.upgrade().ok_or_else(closing)?;
+                    app.signed_when(draft, Signature::Add)
+                }
+            };
             mailrs_client::protection::saving::save(
                 &self.0.core,
                 &draft,
@@ -292,7 +299,7 @@ impl Effects for Ports {
                 draft.standard,
             )
             .await
-            .map(|_| ())
+            .map(|saved| saved.draft)
         })
     }
 }

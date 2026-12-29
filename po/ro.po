@@ -7837,44 +7837,44 @@ msgstr ""
 "accesa doar programele pe care le porniți dvs., și doar cât timp Penguin "
 "Mail este deschis."
 
-#: client/src/assistant/run.rs:1231
+#: client/src/assistant/run.rs:1232
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "Mutați {count} conversație în Coșul de gunoi?"
 msgstr[1] "Mutați {count} conversații în Coșul de gunoi?"
 msgstr[2] "Mutați {count} de conversații în Coșul de gunoi?"
 
-#: client/src/assistant/run.rs:1405
+#: client/src/assistant/run.rs:1406
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr ""
 "„Nu permite” etichetează doar corespondența din conturile care au deja "
 "eticheta."
 
-#: client/src/assistant/run.rs:1442
+#: client/src/assistant/run.rs:1443
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr ""
 "Blocați {address}? Mesajele viitoare de la această adresă vor ajunge direct "
 "în Coșul de gunoi."
 
-#: client/src/assistant/run.rs:1524 client/src/assistant/run/calendar.rs:233
+#: client/src/assistant/run.rs:1525 client/src/assistant/run/calendar.rs:233
 #: client/src/assistant/run/calendar.rs:902
 msgid "%a %-d %b"
 msgstr "%a, %-d %b"
 
-#: client/src/assistant/run.rs:1530
+#: client/src/assistant/run.rs:1531
 msgid " from {first} to {last}"
 msgstr " de la {first} până la {last}"
 
-#: client/src/assistant/run.rs:1533
+#: client/src/assistant/run.rs:1534
 msgid " until {last}"
 msgstr " până la {last}"
 
-#: client/src/assistant/run.rs:1534
+#: client/src/assistant/run.rs:1535
 msgid " from {first}"
 msgstr " de la {first}"
 
-#: client/src/assistant/run.rs:1539
+#: client/src/assistant/run.rs:1540
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -7886,15 +7886,15 @@ msgstr ""
 "„{subject}”\n"
 "{body}"
 
-#: client/src/assistant/run.rs:1550
+#: client/src/assistant/run.rs:1551
 msgid "Turn off the automatic reply for {account}?"
 msgstr "Dezactivați răspunsul automat pentru {account}?"
 
-#: client/src/assistant/run.rs:1654
+#: client/src/assistant/run.rs:1655
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "Creați o regulă pentru {account}: {when} → {then}?"
 
-#: client/src/assistant/run.rs:1782
+#: client/src/assistant/run.rs:1783
 msgid "Run rules on {mailbox} in {account}? {count} message changes: {rules}"
 msgid_plural ""
 "Run rules on {mailbox} in {account}? {count} messages change: {rules}"
@@ -7908,29 +7908,29 @@ msgstr[2] ""
 "Rulați regulile pe {mailbox} din {account}? Se modifică {count} de mesaje: "
 "{rules}"
 
-#: client/src/assistant/run.rs:1839
+#: client/src/assistant/run.rs:1840
 msgid "Delete the rule for {account}: {when} → {then}?"
 msgstr "Ștergeți regula pentru {account}: {when} → {then}?"
 
-#: client/src/assistant/run.rs:1900
+#: client/src/assistant/run.rs:1901
 msgid "Load remote images from every sender?"
 msgstr "Încărcați imaginile la distanță de la toți expeditorii?"
 
-#: client/src/assistant/run.rs:1901 client/src/assistant/run/manage.rs:632
+#: client/src/assistant/run.rs:1902 client/src/assistant/run/manage.rs:632
 msgid "Loading a remote image tells the sender when you opened their mail."
 msgstr ""
 "Încărcarea unei imagini la distanță îi spune expeditorului când i-ați "
 "deschis mesajul."
 
-#: client/src/assistant/run.rs:1908
+#: client/src/assistant/run.rs:1909
 msgid "Change the setting {name} to {value}?"
 msgstr "Schimbați setarea {name} la {value}?"
 
-#: client/src/assistant/run.rs:1937
+#: client/src/assistant/run.rs:1938
 msgid "Remove your signature for {account}?"
 msgstr "Eliminați semnătura pentru {account}?"
 
-#: client/src/assistant/run.rs:1941
+#: client/src/assistant/run.rs:1942
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -7940,7 +7940,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: client/src/assistant/run.rs:2087
+#: client/src/assistant/run.rs:2088
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
@@ -7948,18 +7948,18 @@ msgstr ""
 "Hide My Email necesită adrese mascate sau etichete, iar {provider} nu oferă "
 "niciuna dintre ele pentru acest cont."
 
-#: client/src/assistant/run.rs:2155
+#: client/src/assistant/run.rs:2156
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr ""
 "Dezactivați {address}? Mesajele trimise la această adresă vor ajunge în "
 "Coșul de gunoi."
 
-#: client/src/assistant/run.rs:2159
+#: client/src/assistant/run.rs:2160
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr ""
 "Reactivați {address}? Mesajele trimise la această adresă vor sosi din nou."
 
-#: client/src/assistant/run.rs:2268
+#: client/src/assistant/run.rs:2269
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -7967,7 +7967,7 @@ msgstr ""
 "Mutați mesajele de la {sender} în {category} din {account} și trimiteți și "
 "mesajele viitoare tot acolo?"
 
-#: client/src/assistant/run.rs:2280
+#: client/src/assistant/run.rs:2281
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -8091,278 +8091,279 @@ msgid "Setting reminders"
 msgstr "Se setează mementouri"
 
 #: client/src/assistant/run/catalog.rs:411
+#: client/src/assistant/run/catalog.rs:419
 msgid "Writing a draft"
 msgstr "Se scrie o ciornă"
 
-#: client/src/assistant/run/catalog.rs:419
+#: client/src/assistant/run/catalog.rs:427
 msgid "Sending mail"
 msgstr "Se trimite corespondența"
 
-#: client/src/assistant/run/catalog.rs:427
+#: client/src/assistant/run/catalog.rs:435
 msgid "Reading drafts"
 msgstr "Se citesc ciornele"
 
-#: client/src/assistant/run/catalog.rs:435
+#: client/src/assistant/run/catalog.rs:443
 msgid "Changing a draft"
 msgstr "Se modifică o ciornă"
 
-#: client/src/assistant/run/catalog.rs:457
+#: client/src/assistant/run/catalog.rs:465
 msgid "Deleting a draft"
 msgstr "Se șterge o ciornă"
 
-#: client/src/assistant/run/catalog.rs:470
+#: client/src/assistant/run/catalog.rs:478
 msgid "Blocking a sender"
 msgstr "Se blochează un expeditor"
 
-#: client/src/assistant/run/catalog.rs:483
+#: client/src/assistant/run/catalog.rs:491
 msgid "Checking the automatic reply"
 msgstr "Se verifică răspunsul automat"
 
-#: client/src/assistant/run/catalog.rs:491
+#: client/src/assistant/run/catalog.rs:499
 msgid "Setting the automatic reply"
 msgstr "Se setează răspunsul automat"
 
-#: client/src/assistant/run/catalog.rs:509
+#: client/src/assistant/run/catalog.rs:517
 msgid "Reading rules"
 msgstr "Se citesc regulile"
 
-#: client/src/assistant/run/catalog.rs:517
+#: client/src/assistant/run/catalog.rs:525
 msgid "Creating a rule"
 msgstr "Se creează o regulă"
 
-#: client/src/assistant/run/catalog.rs:541
+#: client/src/assistant/run/catalog.rs:549
 msgid "Running rules"
 msgstr "Se rulează regulile"
 
-#: client/src/assistant/run/catalog.rs:556
+#: client/src/assistant/run/catalog.rs:564
 msgid "Deleting a rule"
 msgstr "Se șterge o regulă"
 
-#: client/src/assistant/run/catalog.rs:564
+#: client/src/assistant/run/catalog.rs:572
 msgid "Creating a label"
 msgstr "Se creează o etichetă"
 
-#: client/src/assistant/run/catalog.rs:572
+#: client/src/assistant/run/catalog.rs:580
 msgid "Renaming a label"
 msgstr "Se redenumește o etichetă"
 
-#: client/src/assistant/run/catalog.rs:586
+#: client/src/assistant/run/catalog.rs:594
 msgid "Coloring a label"
 msgstr "Se colorează o etichetă"
 
-#: client/src/assistant/run/catalog.rs:600
+#: client/src/assistant/run/catalog.rs:608
 msgid "Deleting a label"
 msgstr "Se șterge o etichetă"
 
-#: client/src/assistant/run/catalog.rs:608
+#: client/src/assistant/run/catalog.rs:616
 msgid "Reading smart mailboxes"
 msgstr "Se citesc căsuțele inteligente"
 
-#: client/src/assistant/run/catalog.rs:616
+#: client/src/assistant/run/catalog.rs:624
 msgid "Changing a smart mailbox"
 msgstr "Se modifică o căsuță inteligentă"
 
-#: client/src/assistant/run/catalog.rs:644
+#: client/src/assistant/run/catalog.rs:652
 msgid "Deleting a smart mailbox"
 msgstr "Se șterge o căsuță inteligentă"
 
-#: client/src/assistant/run/catalog.rs:652
+#: client/src/assistant/run/catalog.rs:660
 msgid "Saving a template"
 msgstr "Se salvează un șablon"
 
-#: client/src/assistant/run/catalog.rs:666
+#: client/src/assistant/run/catalog.rs:674
 msgid "Deleting a template"
 msgstr "Se șterge un șablon"
 
-#: client/src/assistant/run/catalog.rs:674
+#: client/src/assistant/run/catalog.rs:682
 msgid "Adding a contact"
 msgstr "Se adaugă un contact"
 
-#: client/src/assistant/run/catalog.rs:690
+#: client/src/assistant/run/catalog.rs:698
 msgid "Changing a contact"
 msgstr "Se modifică un contact"
 
-#: client/src/assistant/run/catalog.rs:707
+#: client/src/assistant/run/catalog.rs:715
 msgid "Deleting a contact"
 msgstr "Se șterge un contact"
 
-#: client/src/assistant/run/catalog.rs:720
+#: client/src/assistant/run/catalog.rs:728
 msgid "Reading who may load images"
 msgstr "Se citește cine poate încărca imagini"
 
-#: client/src/assistant/run/catalog.rs:728
+#: client/src/assistant/run/catalog.rs:736
 msgid "Allowing remote images"
 msgstr "Se permit imaginile la distanță"
 
-#: client/src/assistant/run/catalog.rs:741
+#: client/src/assistant/run/catalog.rs:749
 msgid "Blocking remote images"
 msgstr "Se blochează imaginile la distanță"
 
-#: client/src/assistant/run/catalog.rs:749
+#: client/src/assistant/run/catalog.rs:757
 msgid "Exporting mail"
 msgstr "Se exportă corespondența"
 
-#: client/src/assistant/run/catalog.rs:762
+#: client/src/assistant/run/catalog.rs:770
 msgid "Reading settings"
 msgstr "Se citesc setările"
 
-#: client/src/assistant/run/catalog.rs:770
+#: client/src/assistant/run/catalog.rs:778
 msgid "Changing a setting"
 msgstr "Se modifică o setare"
 
-#: client/src/assistant/run/catalog.rs:783
+#: client/src/assistant/run/catalog.rs:791
 msgid "Setting a signature"
 msgstr "Se setează o semnătură"
 
-#: client/src/assistant/run/catalog.rs:791
+#: client/src/assistant/run/catalog.rs:799
 msgid "Updating VIPs"
 msgstr "Se actualizează contactele VIP"
 
-#: client/src/assistant/run/catalog.rs:805
+#: client/src/assistant/run/catalog.rs:813
 msgid "Creating a smart mailbox"
 msgstr "Se creează o căsuță inteligentă"
 
-#: client/src/assistant/run/catalog.rs:831
+#: client/src/assistant/run/catalog.rs:839
 msgid "Sorting a sender"
 msgstr "Se sortează un expeditor"
 
-#: client/src/assistant/run/catalog.rs:845
+#: client/src/assistant/run/catalog.rs:853
 msgid "Dismissing a follow-up"
 msgstr "Se închide o urmărire"
 
-#: client/src/assistant/run/catalog.rs:853
+#: client/src/assistant/run/catalog.rs:861
 msgid "Reading hidden addresses"
 msgstr "Se citesc adresele ascunse"
 
-#: client/src/assistant/run/catalog.rs:861
+#: client/src/assistant/run/catalog.rs:869
 msgid "Making a hidden address"
 msgstr "Se creează o adresă ascunsă"
 
-#: client/src/assistant/run/catalog.rs:875
+#: client/src/assistant/run/catalog.rs:883
 msgid "Changing a hidden address"
 msgstr "Se modifică o adresă ascunsă"
 
-#: client/src/assistant/run/catalog.rs:883
+#: client/src/assistant/run/catalog.rs:891
 msgid "Opening a conversation"
 msgstr "Se deschide o conversație"
 
-#: client/src/assistant/run/catalog.rs:891
+#: client/src/assistant/run/catalog.rs:899
 msgid "Muting conversations"
 msgstr "Se ignoră conversații"
 
-#: client/src/assistant/run/catalog.rs:905
+#: client/src/assistant/run/catalog.rs:913
 msgid "Deleting mail forever"
 msgstr "Se șterge corespondența definitiv"
 
-#: client/src/assistant/run/catalog.rs:913
+#: client/src/assistant/run/catalog.rs:921
 msgid "Scheduling a message"
 msgstr "Se programează un mesaj"
 
-#: client/src/assistant/run/catalog.rs:935
+#: client/src/assistant/run/catalog.rs:943
 msgid "Sending a waiting message"
 msgstr "Se trimite un mesaj în așteptare"
 
-#: client/src/assistant/run/catalog.rs:943
+#: client/src/assistant/run/catalog.rs:951
 msgid "Canceling a scheduled message"
 msgstr "Se anulează un mesaj programat"
 
-#: client/src/assistant/run/catalog.rs:951
+#: client/src/assistant/run/catalog.rs:959
 msgid "Deleting from the Outbox"
 msgstr "Se șterge din „De trimis”"
 
-#: client/src/assistant/run/catalog.rs:959
+#: client/src/assistant/run/catalog.rs:967
 msgid "Changing when a message goes"
 msgstr "Se modifică momentul trimiterii unui mesaj"
 
-#: client/src/assistant/run/catalog.rs:972
+#: client/src/assistant/run/catalog.rs:980
 msgid "Reading reminders"
 msgstr "Se citesc mementourile"
 
-#: client/src/assistant/run/catalog.rs:980
+#: client/src/assistant/run/catalog.rs:988
 msgid "Canceling a reminder"
 msgstr "Se anulează un memento"
 
-#: client/src/assistant/run/catalog.rs:988
+#: client/src/assistant/run/catalog.rs:996
 msgid "Changing a reminder"
 msgstr "Se modifică un memento"
 
-#: client/src/assistant/run/catalog.rs:1001
+#: client/src/assistant/run/catalog.rs:1009
 msgid "Unmuting conversations"
 msgstr "Se anulează ignorarea conversațiilor"
 
-#: client/src/assistant/run/catalog.rs:1009
+#: client/src/assistant/run/catalog.rs:1017
 msgid "Undoing the last change"
 msgstr "Se anulează ultima modificare"
 
-#: client/src/assistant/run/catalog.rs:1017
+#: client/src/assistant/run/catalog.rs:1025
 msgid "Reading templates"
 msgstr "Se citesc șabloanele"
 
-#: client/src/assistant/run/catalog.rs:1025
+#: client/src/assistant/run/catalog.rs:1033
 msgid "Writing from a template"
 msgstr "Se scrie dintr-un șablon"
 
-#: client/src/assistant/run/catalog.rs:1040
+#: client/src/assistant/run/catalog.rs:1048
 msgid "Finding your newsletters"
 msgstr "Se caută buletinele informative"
 
-#: client/src/assistant/run/catalog.rs:1053
+#: client/src/assistant/run/catalog.rs:1061
 msgid "Unsubscribing"
 msgstr "Se face dezabonarea"
 
-#: client/src/assistant/run/catalog.rs:1084 client/src/assistant/turn.rs:283
+#: client/src/assistant/run/catalog.rs:1092 client/src/assistant/turn.rs:283
 msgid "Reading an attachment"
 msgstr "Se citește un atașament"
 
-#: client/src/assistant/run/catalog.rs:1100
+#: client/src/assistant/run/catalog.rs:1108
 msgid "Looking up a contact"
 msgstr "Se caută un contact"
 
-#: client/src/assistant/run/catalog.rs:1108
+#: client/src/assistant/run/catalog.rs:1116
 msgid "Reading the calendar"
 msgstr "Se citește calendarul"
 
-#: client/src/assistant/run/catalog.rs:1122
+#: client/src/assistant/run/catalog.rs:1130
 msgid "Finding free time"
 msgstr "Se caută timp liber"
 
-#: client/src/assistant/run/catalog.rs:1140
+#: client/src/assistant/run/catalog.rs:1148
 msgid "Listing the calendars"
 msgstr "Se listează calendarele"
 
-#: client/src/assistant/run/catalog.rs:1148
+#: client/src/assistant/run/catalog.rs:1156
 msgid "Adding an event"
 msgstr "Se adaugă un eveniment"
 
-#: client/src/assistant/run/catalog.rs:1167
+#: client/src/assistant/run/catalog.rs:1175
 msgid "Changing an event"
 msgstr "Se modifică un eveniment"
 
-#: client/src/assistant/run/catalog.rs:1186
+#: client/src/assistant/run/catalog.rs:1194
 msgid "Deleting an event"
 msgstr "Se șterge un eveniment"
 
-#: client/src/assistant/run/catalog.rs:1199
+#: client/src/assistant/run/catalog.rs:1207
 msgid "Answering an invitation"
 msgstr "Se răspunde la o invitație"
 
-#: client/src/assistant/run/catalog.rs:1213
+#: client/src/assistant/run/catalog.rs:1221
 msgid "Reading tasks"
 msgstr "Se citesc sarcinile"
 
-#: client/src/assistant/run/catalog.rs:1228
+#: client/src/assistant/run/catalog.rs:1236
 msgid "Adding a task"
 msgstr "Se adaugă o sarcină"
 
-#: client/src/assistant/run/catalog.rs:1250
+#: client/src/assistant/run/catalog.rs:1258
 msgid "Changing a task"
 msgstr "Se modifică o sarcină"
 
-#: client/src/assistant/run/catalog.rs:1264
+#: client/src/assistant/run/catalog.rs:1272
 msgid "Deleting a task"
 msgstr "Se șterge o sarcină"
 
-#: client/src/assistant/run/catalog.rs:1316 client/src/assistant/turn.rs:290
+#: client/src/assistant/run/catalog.rs:1324 client/src/assistant/turn.rs:290
 msgid "Working"
 msgstr "Se lucrează"
 
@@ -8651,7 +8652,7 @@ msgid "Forwards “{subject}” from {sender}"
 msgstr "Redirecționează „{subject}” de la {sender}"
 
 #: client/src/assistant/run/writing.rs:315
-#: client/src/assistant/run/writing.rs:1088 client/src/assistant/words.rs:238
+#: client/src/assistant/run/writing.rs:1164 client/src/assistant/words.rs:238
 msgid "Attached: {files}"
 msgstr "Atașate: {files}"
 
@@ -8666,35 +8667,35 @@ msgstr[0] "Puneți un fișier de pe acest calculator într-o ciornă?"
 msgstr[1] "Puneți {count} fișiere de pe acest calculator într-o ciornă?"
 msgstr[2] "Puneți {count} de fișiere de pe acest calculator într-o ciornă?"
 
-#: client/src/assistant/run/writing.rs:395
+#: client/src/assistant/run/writing.rs:414
 msgid "Send “{subject}” to {recipients}?"
 msgstr "Trimiteți „{subject}” către {recipients}?"
 
-#: client/src/assistant/run/writing.rs:881
+#: client/src/assistant/run/writing.rs:900
 msgid "Change the draft “{subject}”?"
 msgstr "Modificați ciorna „{subject}”?"
 
-#: client/src/assistant/run/writing.rs:1053
+#: client/src/assistant/run/writing.rs:1129
 msgid "nobody"
 msgstr "nimeni"
 
-#: client/src/assistant/run/writing.rs:1059
+#: client/src/assistant/run/writing.rs:1135
 msgid "To: {recipients}"
 msgstr "Către: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1062
+#: client/src/assistant/run/writing.rs:1138
 msgid "Cc: {recipients}"
 msgstr "Cc: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1065
+#: client/src/assistant/run/writing.rs:1141
 msgid "Bcc: {recipients}"
 msgstr "Bcc: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1069
+#: client/src/assistant/run/writing.rs:1145
 msgid "Subject: {subject}"
 msgstr "Subiect: {subject}"
 
-#: client/src/assistant/run/writing.rs:1075
+#: client/src/assistant/run/writing.rs:1151
 msgid ""
 "New text in place of the old:\n"
 "{body}"
@@ -8702,27 +8703,27 @@ msgstr ""
 "Text nou în locul celui vechi:\n"
 "{body}"
 
-#: client/src/assistant/run/writing.rs:1081
+#: client/src/assistant/run/writing.rs:1157
 msgid "Takes out: {files}"
 msgstr "Elimină: {files}"
 
-#: client/src/assistant/run/writing.rs:1096
+#: client/src/assistant/run/writing.rs:1172
 msgid "Goes out encrypted"
 msgstr "Se trimite criptat"
 
-#: client/src/assistant/run/writing.rs:1097
+#: client/src/assistant/run/writing.rs:1173
 msgid "Goes out unencrypted"
 msgstr "Se trimite necriptat"
 
-#: client/src/assistant/run/writing.rs:1101
+#: client/src/assistant/run/writing.rs:1177
 msgid "Goes out signed"
 msgstr "Se trimite semnat"
 
-#: client/src/assistant/run/writing.rs:1102
+#: client/src/assistant/run/writing.rs:1178
 msgid "Goes out unsigned"
 msgstr "Se trimite nesemnat"
 
-#: client/src/assistant/run/writing.rs:1112
+#: client/src/assistant/run/writing.rs:1188
 msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
 msgstr "Ștergeți ciorna „{subject}”? {provider} nu o mai poate recupera."
 
@@ -17932,7 +17933,7 @@ msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."
 msgstr ""
 "Mesajul a fost trimis, dar Penguin Mail nu a putut păstra o copie în Trimise."
 
-#: sync/src/account/outbox.rs:232
+#: sync/src/account/outbox.rs:255
 msgid ""
 "The server holds this message to send at its hour. Cancel Send before you "
 "change it."

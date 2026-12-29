@@ -195,7 +195,8 @@ The assistant writes mail the way the composer does:
 - "Add Bo to my draft about the fern swap and change the subject."
 - "Delete the draft to the plumber."
 
-A message it drafts opens in a composer for you to finish. One it sends
+A message it drafts opens in a composer for you to finish. When you ask for
+several at once, it can save them in Drafts instead. One it sends
 waits for you to allow it, and the question names every recipient, the
 blind copies, the files, and whether it goes out signed or encrypted.
 Replies use a configured sender address matching the original To or Cc,
@@ -587,15 +588,17 @@ turn on **Let Other AI Apps Use Penguin Mail** on the AI page, which then
 shows the settings to paste into the app, with a copy button.
 
 With it on, such an app can list your accounts, list and search mail, read
-conversations and attachments, send mail (a reply or a forward too), archive,
-trash, flag, mark read or unread, label, mute and delete mail forever,
-read and change calendar events, answer invitations, search, add, change
-and delete contacts, list, add, change, tick and delete tasks, and list your
-rules and run them on mail you already have. **Nothing asks first**, whatever Ask Before Acting says,
-and it acts as you. A message it sends can be undone for the Undo Send delay.
-It cannot attach a file from your disk, change settings, make or delete a
-rule, or reach anything
-outside those tools.
+conversations and attachments, send mail (a reply or a forward too), save
+messages in Drafts for you to check and send, list, change and delete drafts,
+archive, trash, flag, mark read or unread, label, mute and delete mail forever,
+read and change calendar events, answer invitations, search, add, change and
+delete contacts, list, add, change, tick and delete tasks, and list your rules
+and run them on mail you already have. **Nothing asks first**, whatever Ask
+Before Acting says, and it acts as you. A message it sends can be undone for
+the Undo Send delay. It cannot change an encrypted draft, nor change or delete
+one the user has sent or given a time in Send Later, attach a file from your
+disk, change settings, make or delete a rule, or reach anything outside those
+tools.
 
 The app starts `penguin-mail --mcp`, which relays to the running Penguin
 Mail over a socket in your own runtime folder (`$XDG_RUNTIME_DIR`), readable
@@ -650,7 +653,7 @@ asks for the first time, as the Delete Forever button does.
 
 A card appears in the chat with the details and **Allow** and **Don't
 Allow** buttons. Turn **Ask Before Acting** off under Safety to skip the
-cards. Drafts always open in a composer window for you to send.
+cards. A draft opens in a composer window or waits in Drafts, and you send it.
 
 ## Skills
 

@@ -415,6 +415,14 @@ pub(super) fn catalog<A: Accounts>() -> Vec<MailTool<A>> {
             run: Run::AsksFirst(|t, input| Box::pin(t.draft(input))),
         },
         MailTool {
+            name: "save_draft",
+            label: || gettext("Writing a draft"),
+            description: "Saves a new message in the account's Drafts without opening it, for the user to review and send later. Use it to prepare several messages at once. Returns the draft's message_id, which edit_draft and delete_draft take. Files from this computer cannot go in this way.",
+            input: message_fields,
+            required: &["body"],
+            run: Run::AsksFirst(|t, input| Box::pin(t.save_draft(input))),
+        },
+        MailTool {
             name: "send_email",
             label: || gettext("Sending mail"),
             description: "Sends a message. The user approves it first, and can undo it for a few seconds after.",
@@ -433,7 +441,7 @@ pub(super) fn catalog<A: Accounts>() -> Vec<MailTool<A>> {
         MailTool {
             name: "edit_draft",
             label: || gettext("Changing a draft"),
-            description: "Changes a draft the account's server keeps and saves it back. Only the fields given change: to, cc and bcc replace the lists, body replaces the whole text, attachments adds files, remove_attachments takes files out by name. An encrypted draft stays encrypted unless encrypt is false. The user approves it first.",
+            description: "Changes a draft the account's server keeps and saves it back, which gives it a new message_id and may move it to a new thread_id. Only the fields given change: to, cc and bcc replace the lists, body replaces the whole text, attachments adds files, remove_attachments takes files out by name. An encrypted draft stays encrypted unless encrypt is false. The user approves it first.",
             input: || {
                 json!({
                     "account": account("The draft's account."),

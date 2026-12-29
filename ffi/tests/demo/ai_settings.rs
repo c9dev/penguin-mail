@@ -1135,12 +1135,16 @@ fn set_outside(
 
 /// Calls a tool the way the relay does: one line out, one line back.
 fn call_over(socket: &std::path::Path, name: &str) -> Option<String> {
+    call_with(socket, name, "{}")
+}
+
+fn call_with(socket: &std::path::Path, name: &str, input: &str) -> Option<String> {
     use std::io::{BufRead, Write};
     let mut stream = std::os::unix::net::UnixStream::connect(socket).ok()?;
     stream
         .set_read_timeout(Some(std::time::Duration::from_secs(20)))
         .unwrap();
-    let line = format!("{{\"id\":1,\"method\":\"call\",\"name\":\"{name}\",\"input\":{{}}}}\n");
+    let line = format!("{{\"id\":1,\"method\":\"call\",\"name\":\"{name}\",\"input\":{input}}}\n");
     stream.write_all(line.as_bytes()).ok()?;
     let mut reply = String::new();
     std::io::BufReader::new(stream).read_line(&mut reply).ok()?;
@@ -1212,6 +1216,38 @@ fn a_call_over_the_socket_runs_only_tools_an_outside_app_may_use() {
     // The assistant's own tools for the settings stay out of reach.
     let reply = call_over(&runtime.socket(), "change_setting").expect("an answer");
     assert!(reply.contains("\"error\""), "{reply}");
+    settings.close();
+}
+
+#[test]
+fn a_draft_an_outside_app_saves_carries_the_signature() {
+    let _demo = demo_lock();
+    let runtime = RuntimeFolder::make();
+    let mut running = Running::open(BOTH[0]);
+    let mail = Arc::clone(&running.mail);
+    let email = running.wait(30, mail.accounts()).unwrap()[0].email.clone();
+    change_settings(&mut running, |settings| {
+        settings
+            .signatures
+            .insert(email.to_lowercase(), "Ann Lee\nPenguin Office".into());
+    });
+    running.mail.accounts_changed();
+    let settings = open(&mut running);
+    set_outside(&mut running, &settings, true);
+    until("the socket opens", || runtime.socket().exists());
+    let input = format!(
+        r#"{{"account":"{email}","to":["bo@example.com"],"subject":"Kites","body":"Saturday?"}}"#
+    );
+    let saved = call_with(&runtime.socket(), "save_draft", &input).expect("an answer");
+    let thread = saved
+        .split_once("\"thread_id\":\"")
+        .and_then(|(_, rest)| rest.split_once('"'))
+        .map(|(id, _)| id)
+        .unwrap_or_else(|| panic!("{saved}"));
+    let input = format!(r#"{{"account":"{email}","thread_id":"{thread}"}}"#);
+    let read = call_with(&runtime.socket(), "read_conversation", &input).expect("an answer");
+    assert!(read.contains("Saturday?"), "{read}");
+    assert_eq!(read.matches("Penguin Office").count(), 1, "{read}");
     settings.close();
 }
 
