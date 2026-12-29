@@ -118,7 +118,14 @@ pub fn choices(
     target: Option<AccountId>,
 ) -> Choices {
     let all: Vec<Account> = everyone.iter().map(|(a, _)| a.clone()).collect();
-    let listed = calendar_choices(&all, calendars, named);
+    let mut listed = calendar_choices(&all, calendars, named);
+    // The store keeps the calendars of an account that offers none now, such
+    // as one switched off in Online Accounts. No invitation is saved there.
+    listed.retain(|c| {
+        everyone
+            .iter()
+            .any(|(a, offers)| a.id == c.account && offers.calendar)
+    });
     let mut labels = vec![gettext("Default")];
     labels.extend(listed.iter().map(|c| c.label.clone()));
     let invitations = Row {
@@ -337,6 +344,39 @@ mod tests {
         assert!(rows.contacts.still(1, "me@work.example"));
         assert!(!rows.contacts.still(1, "me@home.example"), "the list moved");
         assert!(!rows.contacts.still(7, "me@work.example"));
+    }
+
+    #[test]
+    fn an_account_that_offers_no_calendar_leaves_the_invitations_row() {
+        let (accounts, calendars) = world();
+        let everyone: Vec<(Account, Offers)> = accounts
+            .into_iter()
+            .map(|a| {
+                let calendar = a.id != 2;
+                (
+                    a,
+                    Offers {
+                        calendar,
+                        ..Offers::EVERYTHING
+                    },
+                )
+            })
+            .collect();
+        let chosen = (2, "team".into());
+        let rows = choices(
+            1,
+            &everyone,
+            &calendars,
+            &HashMap::new(),
+            Some(&chosen),
+            None,
+        );
+        assert_eq!(
+            rows.invitations.labels,
+            ["Default", "Home (me@home.example)"]
+        );
+        assert_eq!(rows.invitations.selected, 0);
+        assert_eq!(rows.calendar_at(1), Some((3, "primary".to_string())));
     }
 
     #[test]

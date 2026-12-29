@@ -32,7 +32,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - A Google calendar you added by link no longer shows its events a second time when your account shows the same calendar.
 - A notice above the message list no longer squeezes its text into a thin column beside the button. In a narrow list the button goes under the text.
 - A calendar or contacts server with a certificate your computer does not trust, such as one you run at home, is now offered in Preferences instead of being reported as not found. Penguin Mail asks about the certificate before it sends your password.
-- For a Google account whose calendar comes from Online Accounts, switching Calendar off there now takes its events out of the calendar, search and reminders. They come back when you switch it on again.
+- For a Google account whose calendar comes from Online Accounts, switching Calendar off there now takes its events out of the calendar, search and reminders. They come back when you switch it on again. Calendar for Invitations in Preferences leaves it out for that time too.
 - On a first start in the holidays, the greeting no longer covers the choices for adding an account. It shows on a later start.
 - Outlook accounts: a message in Sent shows the text and attachments that went out. One written in another app could keep an earlier draft without its attachment. Sent messages already missing one are read again when you open them.
 - The Flatpak trusts the certificates you added to your computer, such as the root of your own home server. It read only the list that comes with Flatpak.

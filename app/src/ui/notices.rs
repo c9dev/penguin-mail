@@ -429,8 +429,14 @@ fn words(item: &Item, chars: i32) -> gtk::Box {
 }
 
 fn press_button(label: &str, act: &Act, first: bool, on: &Rc<dyn Fn(Event)>) -> gtk::Button {
-    let button = gtk::Button::builder()
+    // A long label takes a second line rather than widen the message list.
+    let words = gtk::Label::builder()
         .label(label)
+        .wrap(true)
+        .justify(gtk::Justification::Center)
+        .build();
+    let button = gtk::Button::builder()
+        .child(&words)
         .css_classes(["notice-button"])
         .build();
     if first {
