@@ -327,7 +327,6 @@ struct AccountSetupTests {
         #expect(!setup.confirmed, "a yes to other servers is not a yes to these")
         // Rust holds the session again, so a token typed here goes to it
         // and not to the IMAP server as a password.
-        try await Task.sleep(for: .milliseconds(300))
         await setup.editServers()
         #expect(setup.server.protocol == .jmap)
     }

@@ -2619,6 +2619,10 @@ async fn a_calendar_consent_through_a_chosen_project_asks_that_project() {
     let url = consent_page_for(&connector(&db, both_clients()), &me, chosen).await;
 
     assert!(url.contains("client_id=setup-cid"), "{url}");
+    assert!(
+        !url.contains("mail.google.com"),
+        "its mail needs nothing from Google: {url}"
+    );
 }
 
 #[tokio::test]

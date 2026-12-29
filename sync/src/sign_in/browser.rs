@@ -499,7 +499,7 @@ pub async fn calendar_consent(
         Some(_) => None,
         None => consent_own(config, secrets, id, &sign_in).await?,
     };
-    let choice = match (&chosen, &own) {
+    let mut choice = match (&chosen, &own) {
         (Some(own), _) => ClientChoice::own(own, ClientSource::Setup),
         (None, Some(own)) => ClientChoice::own(own, ClientSource::Kept),
         (None, None) => ClientChoice {
@@ -511,6 +511,9 @@ pub async fn calendar_consent(
             source: ClientSource::BuiltIn,
         },
     };
+    // The mail comes over IMAP, so even an own project is asked for the
+    // calendar, contacts and Drive alone.
+    choice.oauth = choice.oauth.asking(ScopeList::BuiltIn);
     let authorized =
         mailrs_gmail::authorize_hinted(&choice.oauth, GMAIL_API_BASE, Some(&account.email), open)
             .await

@@ -138,6 +138,8 @@ public final class AccountSetup {
     public private(set) var canSignIn = false
     /// A lookup or a sign-in is out.
     public private(set) var isWorking = false
+    /// Back's word to Rust about the page it returned to.
+    private var holding: Task<Void, Never>?
     /// The lookup page shows only when the answer takes a moment.
     public private(set) var lookingShown = false
     public private(set) var lookupTitle = ""
@@ -557,7 +559,7 @@ public final class AccountSetup {
         canSignIn = false
         canSignInWithBrowser = false
         guard let handle else { return }
-        Task { [weak self] in
+        holding = Task { [weak self] in
             _ = try? await handle.holdPage(page: shown.page)
             guard let self, !closed, page == .password(shown) else { return }
             askBrowserOffer()
@@ -636,6 +638,8 @@ public final class AccountSetup {
 
     /// Server Settings for the servers on the password page, to change.
     public func editServers() async {
+        // Back may still be handing Rust the page's own servers.
+        await holding?.value
         guard let handle, !closed, let form = try? await handle.serverSettings(), !closed else {
             return
         }
