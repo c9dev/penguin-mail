@@ -7692,40 +7692,40 @@ msgstr ""
 "クの変更を行えるようにします。事前の確認はありません。あなたが起動したプログ"
 "ラムだけが接続でき、Penguin Mail が開いている間に限ります。"
 
-#: client/src/assistant/run.rs:1231
+#: client/src/assistant/run.rs:1232
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "{count} 件のスレッドをゴミ箱に移動しますか？"
 
-#: client/src/assistant/run.rs:1405
+#: client/src/assistant/run.rs:1406
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr ""
 "「許可しない」を選ぶと、ラベルがすでに存在するアカウントのメールだけにラベル"
 "を付けます。"
 
-#: client/src/assistant/run.rs:1442
+#: client/src/assistant/run.rs:1443
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr "{address} をブロックしますか？今後届くメールは直接ゴミ箱に移動します。"
 
-#: client/src/assistant/run.rs:1524 client/src/assistant/run/calendar.rs:233
+#: client/src/assistant/run.rs:1525 client/src/assistant/run/calendar.rs:233
 #: client/src/assistant/run/calendar.rs:902
 msgid "%a %-d %b"
 msgstr "%-m月%-d日（%a）"
 
-#: client/src/assistant/run.rs:1530
+#: client/src/assistant/run.rs:1531
 msgid " from {first} to {last}"
 msgstr "、{first} から {last} まで"
 
-#: client/src/assistant/run.rs:1533
+#: client/src/assistant/run.rs:1534
 msgid " until {last}"
 msgstr "、{last} まで"
 
-#: client/src/assistant/run.rs:1534
+#: client/src/assistant/run.rs:1535
 msgid " from {first}"
 msgstr "、{first} から"
 
-#: client/src/assistant/run.rs:1539
+#: client/src/assistant/run.rs:1540
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -7737,15 +7737,15 @@ msgstr ""
 "「{subject}」\n"
 "{body}"
 
-#: client/src/assistant/run.rs:1550
+#: client/src/assistant/run.rs:1551
 msgid "Turn off the automatic reply for {account}?"
 msgstr "{account} の自動返信を無効にしますか？"
 
-#: client/src/assistant/run.rs:1654
+#: client/src/assistant/run.rs:1655
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "{account} にルールを作成しますか: {when} → {then}？"
 
-#: client/src/assistant/run.rs:1782
+#: client/src/assistant/run.rs:1783
 msgid "Run rules on {mailbox} in {account}? {count} message changes: {rules}"
 msgid_plural ""
 "Run rules on {mailbox} in {account}? {count} messages change: {rules}"
@@ -7753,27 +7753,27 @@ msgstr[0] ""
 "{account} の {mailbox} でルールを実行しますか？{count} 件のメッセージが変更さ"
 "れます: {rules}"
 
-#: client/src/assistant/run.rs:1839
+#: client/src/assistant/run.rs:1840
 msgid "Delete the rule for {account}: {when} → {then}?"
 msgstr "{account} のルールを削除しますか: {when} → {then}？"
 
-#: client/src/assistant/run.rs:1900
+#: client/src/assistant/run.rs:1901
 msgid "Load remote images from every sender?"
 msgstr "すべての送信者の外部画像を読み込みますか？"
 
-#: client/src/assistant/run.rs:1901 client/src/assistant/run/manage.rs:632
+#: client/src/assistant/run.rs:1902 client/src/assistant/run/manage.rs:632
 msgid "Loading a remote image tells the sender when you opened their mail."
 msgstr "外部画像を読み込むと、メールを開いた時点が送信者に伝わります。"
 
-#: client/src/assistant/run.rs:1908
+#: client/src/assistant/run.rs:1909
 msgid "Change the setting {name} to {value}?"
 msgstr "設定「{name}」を「{value}」に変更しますか？"
 
-#: client/src/assistant/run.rs:1937
+#: client/src/assistant/run.rs:1938
 msgid "Remove your signature for {account}?"
 msgstr "{account} の署名を削除しますか？"
 
-#: client/src/assistant/run.rs:1941
+#: client/src/assistant/run.rs:1942
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -7783,7 +7783,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: client/src/assistant/run.rs:2087
+#: client/src/assistant/run.rs:2088
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
@@ -7791,17 +7791,17 @@ msgstr ""
 "「メールアドレスを非公開」にはマスクアドレスまたはラベルが必要ですが、"
 "{provider} のこのアカウントはどちらにも対応していません。"
 
-#: client/src/assistant/run.rs:2155
+#: client/src/assistant/run.rs:2156
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr ""
 "{address} を無効にしますか？このアドレス宛てのメールはゴミ箱に移動します。"
 
-#: client/src/assistant/run.rs:2159
+#: client/src/assistant/run.rs:2160
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr ""
 "{address} を再び有効にしますか？このアドレス宛てのメールを再び受信します。"
 
-#: client/src/assistant/run.rs:2268
+#: client/src/assistant/run.rs:2269
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -7809,7 +7809,7 @@ msgstr ""
 "{account} で {sender} からのメールを {category} に移動し、今後のメールもそこ"
 "に振り分けますか？"
 
-#: client/src/assistant/run.rs:2280
+#: client/src/assistant/run.rs:2281
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -7933,278 +7933,279 @@ msgid "Setting reminders"
 msgstr "リマインダーを設定中"
 
 #: client/src/assistant/run/catalog.rs:411
+#: client/src/assistant/run/catalog.rs:419
 msgid "Writing a draft"
 msgstr "下書きを作成中"
 
-#: client/src/assistant/run/catalog.rs:419
+#: client/src/assistant/run/catalog.rs:427
 msgid "Sending mail"
 msgstr "メールを送信中"
 
-#: client/src/assistant/run/catalog.rs:427
+#: client/src/assistant/run/catalog.rs:435
 msgid "Reading drafts"
 msgstr "下書きを読み込み中"
 
-#: client/src/assistant/run/catalog.rs:435
+#: client/src/assistant/run/catalog.rs:443
 msgid "Changing a draft"
 msgstr "下書きを変更中"
 
-#: client/src/assistant/run/catalog.rs:457
+#: client/src/assistant/run/catalog.rs:465
 msgid "Deleting a draft"
 msgstr "下書きを削除中"
 
-#: client/src/assistant/run/catalog.rs:470
+#: client/src/assistant/run/catalog.rs:478
 msgid "Blocking a sender"
 msgstr "送信者をブロック中"
 
-#: client/src/assistant/run/catalog.rs:483
+#: client/src/assistant/run/catalog.rs:491
 msgid "Checking the automatic reply"
 msgstr "自動返信を確認中"
 
-#: client/src/assistant/run/catalog.rs:491
+#: client/src/assistant/run/catalog.rs:499
 msgid "Setting the automatic reply"
 msgstr "自動返信を設定中"
 
-#: client/src/assistant/run/catalog.rs:509
+#: client/src/assistant/run/catalog.rs:517
 msgid "Reading rules"
 msgstr "ルールを読み込み中"
 
-#: client/src/assistant/run/catalog.rs:517
+#: client/src/assistant/run/catalog.rs:525
 msgid "Creating a rule"
 msgstr "ルールを作成中"
 
-#: client/src/assistant/run/catalog.rs:541
+#: client/src/assistant/run/catalog.rs:549
 msgid "Running rules"
 msgstr "ルールを実行中"
 
-#: client/src/assistant/run/catalog.rs:556
+#: client/src/assistant/run/catalog.rs:564
 msgid "Deleting a rule"
 msgstr "ルールを削除中"
 
-#: client/src/assistant/run/catalog.rs:564
+#: client/src/assistant/run/catalog.rs:572
 msgid "Creating a label"
 msgstr "ラベルを作成中"
 
-#: client/src/assistant/run/catalog.rs:572
+#: client/src/assistant/run/catalog.rs:580
 msgid "Renaming a label"
 msgstr "ラベル名を変更中"
 
-#: client/src/assistant/run/catalog.rs:586
+#: client/src/assistant/run/catalog.rs:594
 msgid "Coloring a label"
 msgstr "ラベルの色を変更中"
 
-#: client/src/assistant/run/catalog.rs:600
+#: client/src/assistant/run/catalog.rs:608
 msgid "Deleting a label"
 msgstr "ラベルを削除中"
 
-#: client/src/assistant/run/catalog.rs:608
+#: client/src/assistant/run/catalog.rs:616
 msgid "Reading smart mailboxes"
 msgstr "スマートメールボックスを読み込み中"
 
-#: client/src/assistant/run/catalog.rs:616
+#: client/src/assistant/run/catalog.rs:624
 msgid "Changing a smart mailbox"
 msgstr "スマートメールボックスを変更中"
 
-#: client/src/assistant/run/catalog.rs:644
+#: client/src/assistant/run/catalog.rs:652
 msgid "Deleting a smart mailbox"
 msgstr "スマートメールボックスを削除中"
 
-#: client/src/assistant/run/catalog.rs:652
+#: client/src/assistant/run/catalog.rs:660
 msgid "Saving a template"
 msgstr "テンプレートを保存中"
 
-#: client/src/assistant/run/catalog.rs:666
+#: client/src/assistant/run/catalog.rs:674
 msgid "Deleting a template"
 msgstr "テンプレートを削除中"
 
-#: client/src/assistant/run/catalog.rs:674
+#: client/src/assistant/run/catalog.rs:682
 msgid "Adding a contact"
 msgstr "連絡先を追加中"
 
-#: client/src/assistant/run/catalog.rs:690
+#: client/src/assistant/run/catalog.rs:698
 msgid "Changing a contact"
 msgstr "連絡先を変更中"
 
-#: client/src/assistant/run/catalog.rs:707
+#: client/src/assistant/run/catalog.rs:715
 msgid "Deleting a contact"
 msgstr "連絡先を削除しています"
 
-#: client/src/assistant/run/catalog.rs:720
+#: client/src/assistant/run/catalog.rs:728
 msgid "Reading who may load images"
 msgstr "画像の読み込みを許可する送信者を確認中"
 
-#: client/src/assistant/run/catalog.rs:728
+#: client/src/assistant/run/catalog.rs:736
 msgid "Allowing remote images"
 msgstr "外部画像を許可中"
 
-#: client/src/assistant/run/catalog.rs:741
+#: client/src/assistant/run/catalog.rs:749
 msgid "Blocking remote images"
 msgstr "外部画像をブロック中"
 
-#: client/src/assistant/run/catalog.rs:749
+#: client/src/assistant/run/catalog.rs:757
 msgid "Exporting mail"
 msgstr "メールをエクスポート中"
 
-#: client/src/assistant/run/catalog.rs:762
+#: client/src/assistant/run/catalog.rs:770
 msgid "Reading settings"
 msgstr "設定を読み込み中"
 
-#: client/src/assistant/run/catalog.rs:770
+#: client/src/assistant/run/catalog.rs:778
 msgid "Changing a setting"
 msgstr "設定を変更中"
 
-#: client/src/assistant/run/catalog.rs:783
+#: client/src/assistant/run/catalog.rs:791
 msgid "Setting a signature"
 msgstr "署名を設定中"
 
-#: client/src/assistant/run/catalog.rs:791
+#: client/src/assistant/run/catalog.rs:799
 msgid "Updating VIPs"
 msgstr "VIP を更新中"
 
-#: client/src/assistant/run/catalog.rs:805
+#: client/src/assistant/run/catalog.rs:813
 msgid "Creating a smart mailbox"
 msgstr "スマートメールボックスを作成中"
 
-#: client/src/assistant/run/catalog.rs:831
+#: client/src/assistant/run/catalog.rs:839
 msgid "Sorting a sender"
 msgstr "送信者のメールを振り分け中"
 
-#: client/src/assistant/run/catalog.rs:845
+#: client/src/assistant/run/catalog.rs:853
 msgid "Dismissing a follow-up"
 msgstr "フォローアップを解除中"
 
-#: client/src/assistant/run/catalog.rs:853
+#: client/src/assistant/run/catalog.rs:861
 msgid "Reading hidden addresses"
 msgstr "非公開アドレスを読み込み中"
 
-#: client/src/assistant/run/catalog.rs:861
+#: client/src/assistant/run/catalog.rs:869
 msgid "Making a hidden address"
 msgstr "非公開アドレスを作成中"
 
-#: client/src/assistant/run/catalog.rs:875
+#: client/src/assistant/run/catalog.rs:883
 msgid "Changing a hidden address"
 msgstr "非公開アドレスを変更中"
 
-#: client/src/assistant/run/catalog.rs:883
+#: client/src/assistant/run/catalog.rs:891
 msgid "Opening a conversation"
 msgstr "スレッドを開いています"
 
-#: client/src/assistant/run/catalog.rs:891
+#: client/src/assistant/run/catalog.rs:899
 msgid "Muting conversations"
 msgstr "スレッドをミュート中"
 
-#: client/src/assistant/run/catalog.rs:905
+#: client/src/assistant/run/catalog.rs:913
 msgid "Deleting mail forever"
 msgstr "メールを完全に削除中"
 
-#: client/src/assistant/run/catalog.rs:913
+#: client/src/assistant/run/catalog.rs:921
 msgid "Scheduling a message"
 msgstr "メッセージの送信を予約中"
 
-#: client/src/assistant/run/catalog.rs:935
+#: client/src/assistant/run/catalog.rs:943
 msgid "Sending a waiting message"
 msgstr "待機中のメッセージを送信中"
 
-#: client/src/assistant/run/catalog.rs:943
+#: client/src/assistant/run/catalog.rs:951
 msgid "Canceling a scheduled message"
 msgstr "予約したメッセージをキャンセル中"
 
-#: client/src/assistant/run/catalog.rs:951
+#: client/src/assistant/run/catalog.rs:959
 msgid "Deleting from the Outbox"
 msgstr "送信トレイから削除中"
 
-#: client/src/assistant/run/catalog.rs:959
+#: client/src/assistant/run/catalog.rs:967
 msgid "Changing when a message goes"
 msgstr "送信日時を変更中"
 
-#: client/src/assistant/run/catalog.rs:972
+#: client/src/assistant/run/catalog.rs:980
 msgid "Reading reminders"
 msgstr "リマインダーを読み込み中"
 
-#: client/src/assistant/run/catalog.rs:980
+#: client/src/assistant/run/catalog.rs:988
 msgid "Canceling a reminder"
 msgstr "リマインダーをキャンセル中"
 
-#: client/src/assistant/run/catalog.rs:988
+#: client/src/assistant/run/catalog.rs:996
 msgid "Changing a reminder"
 msgstr "リマインダーを変更中"
 
-#: client/src/assistant/run/catalog.rs:1001
+#: client/src/assistant/run/catalog.rs:1009
 msgid "Unmuting conversations"
 msgstr "スレッドのミュートを解除中"
 
-#: client/src/assistant/run/catalog.rs:1009
+#: client/src/assistant/run/catalog.rs:1017
 msgid "Undoing the last change"
 msgstr "最後の変更を元に戻しています"
 
-#: client/src/assistant/run/catalog.rs:1017
+#: client/src/assistant/run/catalog.rs:1025
 msgid "Reading templates"
 msgstr "テンプレートを読み込み中"
 
-#: client/src/assistant/run/catalog.rs:1025
+#: client/src/assistant/run/catalog.rs:1033
 msgid "Writing from a template"
 msgstr "テンプレートから作成中"
 
-#: client/src/assistant/run/catalog.rs:1040
+#: client/src/assistant/run/catalog.rs:1048
 msgid "Finding your newsletters"
 msgstr "ニュースレターを検索中"
 
-#: client/src/assistant/run/catalog.rs:1053
+#: client/src/assistant/run/catalog.rs:1061
 msgid "Unsubscribing"
 msgstr "配信を停止中"
 
-#: client/src/assistant/run/catalog.rs:1084 client/src/assistant/turn.rs:283
+#: client/src/assistant/run/catalog.rs:1092 client/src/assistant/turn.rs:283
 msgid "Reading an attachment"
 msgstr "添付ファイルを読み込み中"
 
-#: client/src/assistant/run/catalog.rs:1100
+#: client/src/assistant/run/catalog.rs:1108
 msgid "Looking up a contact"
 msgstr "連絡先を検索中"
 
-#: client/src/assistant/run/catalog.rs:1108
+#: client/src/assistant/run/catalog.rs:1116
 msgid "Reading the calendar"
 msgstr "カレンダーを読み込み中"
 
-#: client/src/assistant/run/catalog.rs:1122
+#: client/src/assistant/run/catalog.rs:1130
 msgid "Finding free time"
 msgstr "空き時間を検索中"
 
-#: client/src/assistant/run/catalog.rs:1140
+#: client/src/assistant/run/catalog.rs:1148
 msgid "Listing the calendars"
 msgstr "カレンダーを一覧表示中"
 
-#: client/src/assistant/run/catalog.rs:1148
+#: client/src/assistant/run/catalog.rs:1156
 msgid "Adding an event"
 msgstr "予定を追加中"
 
-#: client/src/assistant/run/catalog.rs:1167
+#: client/src/assistant/run/catalog.rs:1175
 msgid "Changing an event"
 msgstr "予定を変更中"
 
-#: client/src/assistant/run/catalog.rs:1186
+#: client/src/assistant/run/catalog.rs:1194
 msgid "Deleting an event"
 msgstr "予定を削除中"
 
-#: client/src/assistant/run/catalog.rs:1199
+#: client/src/assistant/run/catalog.rs:1207
 msgid "Answering an invitation"
 msgstr "招待に返信中"
 
-#: client/src/assistant/run/catalog.rs:1213
+#: client/src/assistant/run/catalog.rs:1221
 msgid "Reading tasks"
 msgstr "タスクを読み込み中"
 
-#: client/src/assistant/run/catalog.rs:1228
+#: client/src/assistant/run/catalog.rs:1236
 msgid "Adding a task"
 msgstr "タスクを追加中"
 
-#: client/src/assistant/run/catalog.rs:1250
+#: client/src/assistant/run/catalog.rs:1258
 msgid "Changing a task"
 msgstr "タスクを変更中"
 
-#: client/src/assistant/run/catalog.rs:1264
+#: client/src/assistant/run/catalog.rs:1272
 msgid "Deleting a task"
 msgstr "タスクを削除中"
 
-#: client/src/assistant/run/catalog.rs:1316 client/src/assistant/turn.rs:290
+#: client/src/assistant/run/catalog.rs:1324 client/src/assistant/turn.rs:290
 msgid "Working"
 msgstr "処理中"
 
@@ -8452,7 +8453,7 @@ msgid "Forwards “{subject}” from {sender}"
 msgstr "{sender} からの「{subject}」を転送"
 
 #: client/src/assistant/run/writing.rs:315
-#: client/src/assistant/run/writing.rs:1088 client/src/assistant/words.rs:238
+#: client/src/assistant/run/writing.rs:1145 client/src/assistant/words.rs:238
 msgid "Attached: {files}"
 msgstr "添付: {files}"
 
@@ -8465,35 +8466,35 @@ msgid "Put a file from this computer in a draft?"
 msgid_plural "Put {count} files from this computer in a draft?"
 msgstr[0] "このコンピューターの {count} 個のファイルを下書きに添付しますか？"
 
-#: client/src/assistant/run/writing.rs:395
+#: client/src/assistant/run/writing.rs:414
 msgid "Send “{subject}” to {recipients}?"
 msgstr "「{subject}」を {recipients} に送信しますか？"
 
-#: client/src/assistant/run/writing.rs:881
+#: client/src/assistant/run/writing.rs:900
 msgid "Change the draft “{subject}”?"
 msgstr "下書き「{subject}」を変更しますか？"
 
-#: client/src/assistant/run/writing.rs:1053
+#: client/src/assistant/run/writing.rs:1110
 msgid "nobody"
 msgstr "なし"
 
-#: client/src/assistant/run/writing.rs:1059
+#: client/src/assistant/run/writing.rs:1116
 msgid "To: {recipients}"
 msgstr "宛先: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1062
+#: client/src/assistant/run/writing.rs:1119
 msgid "Cc: {recipients}"
 msgstr "Cc: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1065
+#: client/src/assistant/run/writing.rs:1122
 msgid "Bcc: {recipients}"
 msgstr "Bcc: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1069
+#: client/src/assistant/run/writing.rs:1126
 msgid "Subject: {subject}"
 msgstr "件名: {subject}"
 
-#: client/src/assistant/run/writing.rs:1075
+#: client/src/assistant/run/writing.rs:1132
 msgid ""
 "New text in place of the old:\n"
 "{body}"
@@ -8501,27 +8502,27 @@ msgstr ""
 "以前の本文を新しい本文で置き換え:\n"
 "{body}"
 
-#: client/src/assistant/run/writing.rs:1081
+#: client/src/assistant/run/writing.rs:1138
 msgid "Takes out: {files}"
 msgstr "削除するファイル: {files}"
 
-#: client/src/assistant/run/writing.rs:1096
+#: client/src/assistant/run/writing.rs:1153
 msgid "Goes out encrypted"
 msgstr "暗号化して送信"
 
-#: client/src/assistant/run/writing.rs:1097
+#: client/src/assistant/run/writing.rs:1154
 msgid "Goes out unencrypted"
 msgstr "暗号化せず送信"
 
-#: client/src/assistant/run/writing.rs:1101
+#: client/src/assistant/run/writing.rs:1158
 msgid "Goes out signed"
 msgstr "署名して送信"
 
-#: client/src/assistant/run/writing.rs:1102
+#: client/src/assistant/run/writing.rs:1159
 msgid "Goes out unsigned"
 msgstr "署名せず送信"
 
-#: client/src/assistant/run/writing.rs:1112
+#: client/src/assistant/run/writing.rs:1169
 msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
 msgstr "下書き「{subject}」を削除しますか？{provider} では復元できません。"
 
@@ -17332,7 +17333,7 @@ msgstr ""
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."
 msgstr "メッセージを送信しましたが、送信済みにコピーを保存できませんでした。"
 
-#: sync/src/account/outbox.rs:232
+#: sync/src/account/outbox.rs:255
 msgid ""
 "The server holds this message to send at its hour. Cancel Send before you "
 "change it."

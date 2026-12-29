@@ -384,6 +384,25 @@ impl<A: Accounts> Tools<A> {
         })
     }
 
+    /// Saves the message in Drafts without a composer. Nothing asks: it
+    /// sends nothing, and the draft waits where the user can delete it.
+    pub(super) async fn save_draft<'a>(&'a self, input: &'a Value) -> Result<Plan<'a>, String> {
+        let draft = self.draft_from(input).await?;
+        Ok(Plan::without_asking(async move {
+            let saved = self.save_and_store(draft.clone()).await?;
+            Ok(json!({
+                "saved": true,
+                "account": self.email_of(draft.account_id),
+                "message_id": saved.message_id,
+                "thread_id": saved.thread_id,
+                "subject": draft.subject,
+                "to": people(&draft.to),
+                "encrypted": draft.encrypt,
+                "signed": draft.sign,
+            }))
+        }))
+    }
+
     pub(super) async fn send<'a>(&'a self, input: &'a Value) -> Result<Plan<'a>, String> {
         let Written { mut draft, local } = self.written(input).await?;
         if let Some(problem) = draft.problem() {
@@ -904,6 +923,13 @@ impl<A: Accounts> Tools<A> {
             let raw = self
                 .call_for(account.id, async move { s.raw_message(&id).await })
                 .await?;
+            // Nobody is asked about an outside app's change, and opening
+            // the draft would let the app save the words back readable.
+            if self.external && protection::draft::standard_of(&raw).is_some() {
+                return Err(
+                    "That draft is encrypted. Only the user can change it, in Penguin Mail.".into(),
+                );
+            }
             let blank = self.effects.new_draft(account.id)?;
             let mut draft = self
                 .effects
@@ -913,20 +939,26 @@ impl<A: Accounts> Tools<A> {
             draft.thread_id = (thread.len() > 1).then_some(stored.thread_id.clone());
             let missing = self.apply(&mut draft, edits).await?;
             // Saving a signed or encrypted draft takes its message out of
-            // Send Later, so it would quietly never go out.
-            if draft.sign || draft.encrypt {
+            // Send Later, so it would quietly never go out. An outside app
+            // asks nobody, so it changes nothing that already has its time.
+            if self.external || draft.sign || draft.encrypt {
                 let outbox = self.outbox();
                 if !self
                     .call(async move { outbox.named(&[waiting]).await })
                     .await?
                     .is_empty()
                 {
-                    return Err("That draft waits in Send Later, and a signed or encrypted message only goes out from the composer. Nothing changed. cancel_send stops it first.".into());
+                    return Err(match self.external {
+                        true => "That draft waits in Send Later. Nothing changed. The user can cancel it there first.",
+                        false => "That draft waits in Send Later, and a signed or encrypted message only goes out from the composer. Nothing changed. cancel_send stops it first.",
+                    }
+                    .into());
                 }
             }
-            self.effects.save_draft(draft.clone()).await?;
+            let saved = self.save_and_store(draft.clone()).await?;
             let mut result = json!({
                 "saved": true,
+                "message_id": saved.message_id,
                 "subject": draft.subject,
                 "to": people(&draft.to),
                 "cc": people(&draft.cc),
@@ -943,6 +975,27 @@ impl<A: Accounts> Tools<A> {
             }
             Ok(result)
         }))
+    }
+
+    /// Saves the draft and stores its new message, so the next call can
+    /// list, change or delete it. The save stands when storing fails: the
+    /// next look brings the message.
+    async fn save_and_store(&self, draft: Draft) -> Result<SavedDraft, String> {
+        let account_id = draft.account_id;
+        let mut saved = self.effects.save_draft(draft).await?;
+        if let Some(sync) = self.modules.accounts.account(account_id) {
+            let id = saved.message_id.clone();
+            let stored = self
+                .call_for(account_id, async move { sync.store_draft(&id).await })
+                .await;
+            // A server without threads leaves it to the store to say which
+            // conversation the draft is in.
+            if let Ok(Some(meta)) = stored {
+                saved.message_id = meta.id;
+                saved.thread_id = meta.thread_id;
+            }
+        }
+        Ok(saved)
     }
 
     /// Lays `edits` over a reopened draft. Gives back the names of files
@@ -1025,7 +1078,11 @@ impl<A: Accounts> Tools<A> {
             .await?
             .is_empty()
         {
-            return Err("That draft is waiting to go out. cancel_send stops it first.".into());
+            return Err(match self.external {
+                true => "That draft waits in Send Later. The user can cancel it there first.",
+                false => "That draft is waiting to go out. cancel_send stops it first.",
+            }
+            .into());
         }
         let question = discard_question(&subject_of(&stored.subject), account.provider_name());
         Ok(Plan::ask(question, async move {

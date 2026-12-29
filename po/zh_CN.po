@@ -7502,38 +7502,38 @@ msgstr ""
 "移动和删除你的邮件、运行你的规则，并更改日历事件、联系人和任务。事前不会询"
 "问。只有你运行的程序才能访问，且仅在 Penguin Mail 打开时有效。"
 
-#: client/src/assistant/run.rs:1231
+#: client/src/assistant/run.rs:1232
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "是否将 {count} 个对话移至 [回收站]？"
 
-#: client/src/assistant/run.rs:1405
+#: client/src/assistant/run.rs:1406
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr "选择 [不允许] 时，只会在已有该标签的账号中为邮件加上标签。"
 
-#: client/src/assistant/run.rs:1442
+#: client/src/assistant/run.rs:1443
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr "是否阻止 {address}？日后收到的邮件会直接移至 [回收站]。"
 
-#: client/src/assistant/run.rs:1524 client/src/assistant/run/calendar.rs:233
+#: client/src/assistant/run.rs:1525 client/src/assistant/run/calendar.rs:233
 #: client/src/assistant/run/calendar.rs:902
 msgid "%a %-d %b"
 msgstr "%b %-d 日（周%a）"
 
-#: client/src/assistant/run.rs:1530
+#: client/src/assistant/run.rs:1531
 msgid " from {first} to {last}"
 msgstr " 从 {first} 到 {last}"
 
-#: client/src/assistant/run.rs:1533
+#: client/src/assistant/run.rs:1534
 msgid " until {last}"
 msgstr " 至 {last}"
 
-#: client/src/assistant/run.rs:1534
+#: client/src/assistant/run.rs:1535
 msgid " from {first}"
 msgstr " 从 {first} 起"
 
-#: client/src/assistant/run.rs:1539
+#: client/src/assistant/run.rs:1540
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -7545,42 +7545,42 @@ msgstr ""
 "「{subject}」\n"
 "{body}"
 
-#: client/src/assistant/run.rs:1550
+#: client/src/assistant/run.rs:1551
 msgid "Turn off the automatic reply for {account}?"
 msgstr "是否为 {account} 停用自动回复？"
 
-#: client/src/assistant/run.rs:1654
+#: client/src/assistant/run.rs:1655
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "是否为 {account} 创建规则：{when} → {then}？"
 
-#: client/src/assistant/run.rs:1782
+#: client/src/assistant/run.rs:1783
 msgid "Run rules on {mailbox} in {account}? {count} message changes: {rules}"
 msgid_plural ""
 "Run rules on {mailbox} in {account}? {count} messages change: {rules}"
 msgstr[0] ""
 "是否在 {account} 的 {mailbox} 上运行规则？将更改 {count} 封邮件：{rules}"
 
-#: client/src/assistant/run.rs:1839
+#: client/src/assistant/run.rs:1840
 msgid "Delete the rule for {account}: {when} → {then}?"
 msgstr "是否删除 {account} 的规则：{when} → {then}？"
 
-#: client/src/assistant/run.rs:1900
+#: client/src/assistant/run.rs:1901
 msgid "Load remote images from every sender?"
 msgstr "是否加载所有发件人的远程图片？"
 
-#: client/src/assistant/run.rs:1901 client/src/assistant/run/manage.rs:632
+#: client/src/assistant/run.rs:1902 client/src/assistant/run/manage.rs:632
 msgid "Loading a remote image tells the sender when you opened their mail."
 msgstr "加载远程图片会让发件人知道何时打开邮件。"
 
-#: client/src/assistant/run.rs:1908
+#: client/src/assistant/run.rs:1909
 msgid "Change the setting {name} to {value}?"
 msgstr "是否将设置 {name} 改为 {value}？"
 
-#: client/src/assistant/run.rs:1937
+#: client/src/assistant/run.rs:1938
 msgid "Remove your signature for {account}?"
 msgstr "是否移除 {account} 的签名？"
 
-#: client/src/assistant/run.rs:1941
+#: client/src/assistant/run.rs:1942
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -7590,22 +7590,22 @@ msgstr ""
 "\n"
 "{text}"
 
-#: client/src/assistant/run.rs:2087
+#: client/src/assistant/run.rs:2088
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
 msgstr ""
 "隐藏电子邮件地址需要隐藏地址或标签，而 {provider} 在这个账号上两者皆未提供。"
 
-#: client/src/assistant/run.rs:2155
+#: client/src/assistant/run.rs:2156
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr "是否停用 {address}？寄至该地址的邮件会移至 [回收站]。"
 
-#: client/src/assistant/run.rs:2159
+#: client/src/assistant/run.rs:2160
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr "是否重新启用 {address}？寄至该地址的邮件会再次送达。"
 
-#: client/src/assistant/run.rs:2268
+#: client/src/assistant/run.rs:2269
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -7613,7 +7613,7 @@ msgstr ""
 "是否将 {sender} 的邮件移至 {category}（账号：{account}），并将该发件人日后寄"
 "来的邮件也移至此处？"
 
-#: client/src/assistant/run.rs:2280
+#: client/src/assistant/run.rs:2281
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -7734,278 +7734,279 @@ msgid "Setting reminders"
 msgstr "正在设置提醒"
 
 #: client/src/assistant/run/catalog.rs:411
+#: client/src/assistant/run/catalog.rs:419
 msgid "Writing a draft"
 msgstr "正在撰写草稿"
 
-#: client/src/assistant/run/catalog.rs:419
+#: client/src/assistant/run/catalog.rs:427
 msgid "Sending mail"
 msgstr "正在发送邮件"
 
-#: client/src/assistant/run/catalog.rs:427
+#: client/src/assistant/run/catalog.rs:435
 msgid "Reading drafts"
 msgstr "正在读取草稿"
 
-#: client/src/assistant/run/catalog.rs:435
+#: client/src/assistant/run/catalog.rs:443
 msgid "Changing a draft"
 msgstr "正在更改草稿"
 
-#: client/src/assistant/run/catalog.rs:457
+#: client/src/assistant/run/catalog.rs:465
 msgid "Deleting a draft"
 msgstr "正在删除草稿"
 
-#: client/src/assistant/run/catalog.rs:470
+#: client/src/assistant/run/catalog.rs:478
 msgid "Blocking a sender"
 msgstr "正在阻止发件人"
 
-#: client/src/assistant/run/catalog.rs:483
+#: client/src/assistant/run/catalog.rs:491
 msgid "Checking the automatic reply"
 msgstr "正在检查自动回复"
 
-#: client/src/assistant/run/catalog.rs:491
+#: client/src/assistant/run/catalog.rs:499
 msgid "Setting the automatic reply"
 msgstr "正在设置自动回复"
 
-#: client/src/assistant/run/catalog.rs:509
+#: client/src/assistant/run/catalog.rs:517
 msgid "Reading rules"
 msgstr "正在读取规则"
 
-#: client/src/assistant/run/catalog.rs:517
+#: client/src/assistant/run/catalog.rs:525
 msgid "Creating a rule"
 msgstr "正在创建规则"
 
-#: client/src/assistant/run/catalog.rs:541
+#: client/src/assistant/run/catalog.rs:549
 msgid "Running rules"
 msgstr "正在运行规则"
 
-#: client/src/assistant/run/catalog.rs:556
+#: client/src/assistant/run/catalog.rs:564
 msgid "Deleting a rule"
 msgstr "正在删除规则"
 
-#: client/src/assistant/run/catalog.rs:564
+#: client/src/assistant/run/catalog.rs:572
 msgid "Creating a label"
 msgstr "正在创建标签"
 
-#: client/src/assistant/run/catalog.rs:572
+#: client/src/assistant/run/catalog.rs:580
 msgid "Renaming a label"
 msgstr "正在重命名标签"
 
-#: client/src/assistant/run/catalog.rs:586
+#: client/src/assistant/run/catalog.rs:594
 msgid "Coloring a label"
 msgstr "正在设置标签颜色"
 
-#: client/src/assistant/run/catalog.rs:600
+#: client/src/assistant/run/catalog.rs:608
 msgid "Deleting a label"
 msgstr "正在删除标签"
 
-#: client/src/assistant/run/catalog.rs:608
+#: client/src/assistant/run/catalog.rs:616
 msgid "Reading smart mailboxes"
 msgstr "正在读取智能邮箱"
 
-#: client/src/assistant/run/catalog.rs:616
+#: client/src/assistant/run/catalog.rs:624
 msgid "Changing a smart mailbox"
 msgstr "正在更改智能邮箱"
 
-#: client/src/assistant/run/catalog.rs:644
+#: client/src/assistant/run/catalog.rs:652
 msgid "Deleting a smart mailbox"
 msgstr "正在删除智能邮箱"
 
-#: client/src/assistant/run/catalog.rs:652
+#: client/src/assistant/run/catalog.rs:660
 msgid "Saving a template"
 msgstr "正在保存模板"
 
-#: client/src/assistant/run/catalog.rs:666
+#: client/src/assistant/run/catalog.rs:674
 msgid "Deleting a template"
 msgstr "正在删除模板"
 
-#: client/src/assistant/run/catalog.rs:674
+#: client/src/assistant/run/catalog.rs:682
 msgid "Adding a contact"
 msgstr "正在添加联系人"
 
-#: client/src/assistant/run/catalog.rs:690
+#: client/src/assistant/run/catalog.rs:698
 msgid "Changing a contact"
 msgstr "正在更改联系人"
 
-#: client/src/assistant/run/catalog.rs:707
+#: client/src/assistant/run/catalog.rs:715
 msgid "Deleting a contact"
 msgstr "正在删除联系人"
 
-#: client/src/assistant/run/catalog.rs:720
+#: client/src/assistant/run/catalog.rs:728
 msgid "Reading who may load images"
 msgstr "正在读取允许加载图片的发件人"
 
-#: client/src/assistant/run/catalog.rs:728
+#: client/src/assistant/run/catalog.rs:736
 msgid "Allowing remote images"
 msgstr "正在允许远程图片"
 
-#: client/src/assistant/run/catalog.rs:741
+#: client/src/assistant/run/catalog.rs:749
 msgid "Blocking remote images"
 msgstr "正在阻止远程图片"
 
-#: client/src/assistant/run/catalog.rs:749
+#: client/src/assistant/run/catalog.rs:757
 msgid "Exporting mail"
 msgstr "正在导出邮件"
 
-#: client/src/assistant/run/catalog.rs:762
+#: client/src/assistant/run/catalog.rs:770
 msgid "Reading settings"
 msgstr "正在读取设置"
 
-#: client/src/assistant/run/catalog.rs:770
+#: client/src/assistant/run/catalog.rs:778
 msgid "Changing a setting"
 msgstr "正在更改设置"
 
-#: client/src/assistant/run/catalog.rs:783
+#: client/src/assistant/run/catalog.rs:791
 msgid "Setting a signature"
 msgstr "正在设置签名"
 
-#: client/src/assistant/run/catalog.rs:791
+#: client/src/assistant/run/catalog.rs:799
 msgid "Updating VIPs"
 msgstr "正在更新 VIP"
 
-#: client/src/assistant/run/catalog.rs:805
+#: client/src/assistant/run/catalog.rs:813
 msgid "Creating a smart mailbox"
 msgstr "正在创建智能邮箱"
 
-#: client/src/assistant/run/catalog.rs:831
+#: client/src/assistant/run/catalog.rs:839
 msgid "Sorting a sender"
 msgstr "正在设置发件人分类"
 
-#: client/src/assistant/run/catalog.rs:845
+#: client/src/assistant/run/catalog.rs:853
 msgid "Dismissing a follow-up"
 msgstr "正在取消跟进"
 
-#: client/src/assistant/run/catalog.rs:853
+#: client/src/assistant/run/catalog.rs:861
 msgid "Reading hidden addresses"
 msgstr "正在读取隐藏的地址"
 
-#: client/src/assistant/run/catalog.rs:861
+#: client/src/assistant/run/catalog.rs:869
 msgid "Making a hidden address"
 msgstr "正在创建隐藏的地址"
 
-#: client/src/assistant/run/catalog.rs:875
+#: client/src/assistant/run/catalog.rs:883
 msgid "Changing a hidden address"
 msgstr "正在更改隐藏的地址"
 
-#: client/src/assistant/run/catalog.rs:883
+#: client/src/assistant/run/catalog.rs:891
 msgid "Opening a conversation"
 msgstr "正在打开对话"
 
-#: client/src/assistant/run/catalog.rs:891
+#: client/src/assistant/run/catalog.rs:899
 msgid "Muting conversations"
 msgstr "正在静音对话"
 
-#: client/src/assistant/run/catalog.rs:905
+#: client/src/assistant/run/catalog.rs:913
 msgid "Deleting mail forever"
 msgstr "正在永久删除邮件"
 
-#: client/src/assistant/run/catalog.rs:913
+#: client/src/assistant/run/catalog.rs:921
 msgid "Scheduling a message"
 msgstr "正在设置定时发送"
 
-#: client/src/assistant/run/catalog.rs:935
+#: client/src/assistant/run/catalog.rs:943
 msgid "Sending a waiting message"
 msgstr "正在发送等待中的邮件"
 
-#: client/src/assistant/run/catalog.rs:943
+#: client/src/assistant/run/catalog.rs:951
 msgid "Canceling a scheduled message"
 msgstr "正在取消定时发送"
 
-#: client/src/assistant/run/catalog.rs:951
+#: client/src/assistant/run/catalog.rs:959
 msgid "Deleting from the Outbox"
 msgstr "正在从发件箱删除邮件"
 
-#: client/src/assistant/run/catalog.rs:959
+#: client/src/assistant/run/catalog.rs:967
 msgid "Changing when a message goes"
 msgstr "正在更改邮件发送时间"
 
-#: client/src/assistant/run/catalog.rs:972
+#: client/src/assistant/run/catalog.rs:980
 msgid "Reading reminders"
 msgstr "正在读取提醒"
 
-#: client/src/assistant/run/catalog.rs:980
+#: client/src/assistant/run/catalog.rs:988
 msgid "Canceling a reminder"
 msgstr "正在取消提醒"
 
-#: client/src/assistant/run/catalog.rs:988
+#: client/src/assistant/run/catalog.rs:996
 msgid "Changing a reminder"
 msgstr "正在更改提醒"
 
-#: client/src/assistant/run/catalog.rs:1001
+#: client/src/assistant/run/catalog.rs:1009
 msgid "Unmuting conversations"
 msgstr "正在取消对话静音"
 
-#: client/src/assistant/run/catalog.rs:1009
+#: client/src/assistant/run/catalog.rs:1017
 msgid "Undoing the last change"
 msgstr "正在撤销上次更改"
 
-#: client/src/assistant/run/catalog.rs:1017
+#: client/src/assistant/run/catalog.rs:1025
 msgid "Reading templates"
 msgstr "正在读取模板"
 
-#: client/src/assistant/run/catalog.rs:1025
+#: client/src/assistant/run/catalog.rs:1033
 msgid "Writing from a template"
 msgstr "正在使用模板撰写"
 
-#: client/src/assistant/run/catalog.rs:1040
+#: client/src/assistant/run/catalog.rs:1048
 msgid "Finding your newsletters"
 msgstr "正在寻找邮件简报"
 
-#: client/src/assistant/run/catalog.rs:1053
+#: client/src/assistant/run/catalog.rs:1061
 msgid "Unsubscribing"
 msgstr "正在取消订阅"
 
-#: client/src/assistant/run/catalog.rs:1084 client/src/assistant/turn.rs:283
+#: client/src/assistant/run/catalog.rs:1092 client/src/assistant/turn.rs:283
 msgid "Reading an attachment"
 msgstr "正在读取附件"
 
-#: client/src/assistant/run/catalog.rs:1100
+#: client/src/assistant/run/catalog.rs:1108
 msgid "Looking up a contact"
 msgstr "正在查找联系人"
 
-#: client/src/assistant/run/catalog.rs:1108
+#: client/src/assistant/run/catalog.rs:1116
 msgid "Reading the calendar"
 msgstr "正在读取日历"
 
-#: client/src/assistant/run/catalog.rs:1122
+#: client/src/assistant/run/catalog.rs:1130
 msgid "Finding free time"
 msgstr "正在寻找空闲时间"
 
-#: client/src/assistant/run/catalog.rs:1140
+#: client/src/assistant/run/catalog.rs:1148
 msgid "Listing the calendars"
 msgstr "正在列出日历"
 
-#: client/src/assistant/run/catalog.rs:1148
+#: client/src/assistant/run/catalog.rs:1156
 msgid "Adding an event"
 msgstr "正在添加活动"
 
-#: client/src/assistant/run/catalog.rs:1167
+#: client/src/assistant/run/catalog.rs:1175
 msgid "Changing an event"
 msgstr "正在更改活动"
 
-#: client/src/assistant/run/catalog.rs:1186
+#: client/src/assistant/run/catalog.rs:1194
 msgid "Deleting an event"
 msgstr "正在删除活动"
 
-#: client/src/assistant/run/catalog.rs:1199
+#: client/src/assistant/run/catalog.rs:1207
 msgid "Answering an invitation"
 msgstr "正在回复邀请"
 
-#: client/src/assistant/run/catalog.rs:1213
+#: client/src/assistant/run/catalog.rs:1221
 msgid "Reading tasks"
 msgstr "正在读取任务"
 
-#: client/src/assistant/run/catalog.rs:1228
+#: client/src/assistant/run/catalog.rs:1236
 msgid "Adding a task"
 msgstr "正在添加任务"
 
-#: client/src/assistant/run/catalog.rs:1250
+#: client/src/assistant/run/catalog.rs:1258
 msgid "Changing a task"
 msgstr "正在更改任务"
 
-#: client/src/assistant/run/catalog.rs:1264
+#: client/src/assistant/run/catalog.rs:1272
 msgid "Deleting a task"
 msgstr "正在删除任务"
 
-#: client/src/assistant/run/catalog.rs:1316 client/src/assistant/turn.rs:290
+#: client/src/assistant/run/catalog.rs:1324 client/src/assistant/turn.rs:290
 msgid "Working"
 msgstr "处理中"
 
@@ -8249,7 +8250,7 @@ msgid "Forwards “{subject}” from {sender}"
 msgstr "转发「{subject}」，原发件人为 {sender}"
 
 #: client/src/assistant/run/writing.rs:315
-#: client/src/assistant/run/writing.rs:1088 client/src/assistant/words.rs:238
+#: client/src/assistant/run/writing.rs:1145 client/src/assistant/words.rs:238
 msgid "Attached: {files}"
 msgstr "附件：{files}"
 
@@ -8262,35 +8263,35 @@ msgid "Put a file from this computer in a draft?"
 msgid_plural "Put {count} files from this computer in a draft?"
 msgstr[0] "是否将此电脑的 {count} 个文件加入草稿？"
 
-#: client/src/assistant/run/writing.rs:395
+#: client/src/assistant/run/writing.rs:414
 msgid "Send “{subject}” to {recipients}?"
 msgstr "是否发送「{subject}」给 {recipients}？"
 
-#: client/src/assistant/run/writing.rs:881
+#: client/src/assistant/run/writing.rs:900
 msgid "Change the draft “{subject}”?"
 msgstr "是否更改「{subject}」草稿？"
 
-#: client/src/assistant/run/writing.rs:1053
+#: client/src/assistant/run/writing.rs:1110
 msgid "nobody"
 msgstr "无人"
 
-#: client/src/assistant/run/writing.rs:1059
+#: client/src/assistant/run/writing.rs:1116
 msgid "To: {recipients}"
 msgstr "收件人：{recipients}"
 
-#: client/src/assistant/run/writing.rs:1062
+#: client/src/assistant/run/writing.rs:1119
 msgid "Cc: {recipients}"
 msgstr "抄送：{recipients}"
 
-#: client/src/assistant/run/writing.rs:1065
+#: client/src/assistant/run/writing.rs:1122
 msgid "Bcc: {recipients}"
 msgstr "密送：{recipients}"
 
-#: client/src/assistant/run/writing.rs:1069
+#: client/src/assistant/run/writing.rs:1126
 msgid "Subject: {subject}"
 msgstr "主题：{subject}"
 
-#: client/src/assistant/run/writing.rs:1075
+#: client/src/assistant/run/writing.rs:1132
 msgid ""
 "New text in place of the old:\n"
 "{body}"
@@ -8298,27 +8299,27 @@ msgstr ""
 "以新文本替换原文：\n"
 "{body}"
 
-#: client/src/assistant/run/writing.rs:1081
+#: client/src/assistant/run/writing.rs:1138
 msgid "Takes out: {files}"
 msgstr "移除：{files}"
 
-#: client/src/assistant/run/writing.rs:1096
+#: client/src/assistant/run/writing.rs:1153
 msgid "Goes out encrypted"
 msgstr "加密后发送"
 
-#: client/src/assistant/run/writing.rs:1097
+#: client/src/assistant/run/writing.rs:1154
 msgid "Goes out unencrypted"
 msgstr "不加密发送"
 
-#: client/src/assistant/run/writing.rs:1101
+#: client/src/assistant/run/writing.rs:1158
 msgid "Goes out signed"
 msgstr "签名后发送"
 
-#: client/src/assistant/run/writing.rs:1102
+#: client/src/assistant/run/writing.rs:1159
 msgid "Goes out unsigned"
 msgstr "不签名发送"
 
-#: client/src/assistant/run/writing.rs:1112
+#: client/src/assistant/run/writing.rs:1169
 msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
 msgstr "是否删除「{subject}」草稿？{provider} 无法还原。"
 
@@ -16893,7 +16894,7 @@ msgstr "macOS 正在等待您在系统设置的“登录项”中允许 Penguin 
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."
 msgstr "邮件已发送，但 Penguin Mail 无法在已发送中保留副本。"
 
-#: sync/src/account/outbox.rs:232
+#: sync/src/account/outbox.rs:255
 msgid ""
 "The server holds this message to send at its hour. Cancel Send before you "
 "change it."

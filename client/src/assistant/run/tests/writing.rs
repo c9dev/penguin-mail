@@ -857,8 +857,8 @@ async fn new_words_replace_the_styled_body_too() {
     );
 }
 
-#[tokio::test]
-async fn an_encrypted_draft_is_changed_and_saved_encrypted_again() {
+/// A mailbox holding [`fern_swap`] as a draft encrypted to the writer.
+async fn with_sealed_draft() -> Harness {
     let mut sealed = fern_swap();
     sealed.encrypt = true;
     sealed.sign = true;
@@ -883,7 +883,12 @@ async fn an_encrypted_draft_is_changed_and_saved_encrypted_again() {
             .extend(known.map(|meta| ("d1".to_string(), meta)));
         i.raws.insert("d1".into(), raw);
     });
+    h
+}
 
+#[tokio::test]
+async fn an_encrypted_draft_is_changed_and_saved_encrypted_again() {
+    let h = with_sealed_draft().await;
     h.ok(
         "edit_draft",
         json!({"account": ME, "message_id": "d1", "to": ["bo@example.com"]}),
@@ -1038,4 +1043,110 @@ async fn deleting_a_draft_that_is_waiting_to_go_out_points_at_cancel_send() {
         !h.gmail.with(|i| i.drafts.is_empty()),
         "the draft Gmail holds for the scheduled message stays"
     );
+}
+
+#[tokio::test]
+async fn save_draft_puts_messages_in_drafts_without_a_composer_or_a_question() {
+    let mut h = harness().await;
+    h.tools.external = true;
+    let mut ids = Vec::new();
+    for name in ["ann", "bo"] {
+        let saved = h
+            .ok(
+                "save_draft",
+                json!({"to": [format!("{name}@example.com")], "subject": "Kites",
+                       "body": "| Day | Place |\n|---|---|\n| Saturday | Pier |"}),
+            )
+            .await;
+        assert_eq!(saved["saved"], true);
+        assert_eq!(saved["account"], ME);
+        ids.push(saved["message_id"].as_str().expect("an id").to_string());
+    }
+    {
+        let asked = h.asked();
+        assert!(asked.composed.is_empty() && asked.sent.is_empty());
+        assert!(asked.questions.is_empty(), "nobody was asked");
+    }
+
+    let listed = h.ok("list_drafts", json!({})).await;
+    let held: Vec<&str> = listed["drafts"]
+        .as_array()
+        .expect("drafts")
+        .iter()
+        .filter_map(|d| d["message_id"].as_str())
+        .collect();
+    assert!(ids.iter().all(|id| held.contains(&id.as_str())), "{listed}");
+
+    // The id it gave back is the one the other draft tools take.
+    let edited = h
+        .ok(
+            "edit_draft",
+            json!({"account": ME, "message_id": ids[0], "subject": "Kites again"}),
+        )
+        .await;
+    // Each save is a new message on Gmail, and the answer names it.
+    assert_ne!(edited["message_id"], json!(ids[0]));
+    for id in [&edited["message_id"], &json!(ids[1])] {
+        h.ok("delete_draft", json!({"account": ME, "message_id": id}))
+            .await;
+    }
+    assert!(h.gmail.with(|i| i.drafts.is_empty()));
+}
+
+#[tokio::test]
+async fn save_draft_refuses_files_from_this_computer() {
+    let h = harness().await;
+    let file = h.desk.0.borrow().downloads.join("note.txt");
+    std::fs::write(&file, "hello").expect("a file");
+    let refused = h
+        .run(
+            "save_draft",
+            json!({"body": "Here.", "attachments": [{"path": file.display().to_string()}]}),
+        )
+        .await;
+    assert!(refused.is_err());
+    assert!(h.asked().saved_drafts.is_empty());
+}
+
+#[tokio::test]
+async fn an_outside_call_cannot_open_an_encrypted_draft() {
+    let mut h = with_sealed_draft().await;
+    h.tools.external = true;
+    let (before, saves) = (gmail_draft(&h), h.asked().saved_drafts.len());
+    for change in [json!({"encrypt": false}), json!({"subject": "Hello"})] {
+        let mut input = change;
+        input["account"] = json!(ME);
+        input["message_id"] = json!("d1");
+        let refused = h.run("edit_draft", input).await;
+        assert!(
+            refused.as_ref().is_err_and(|e| e.contains("encrypted")),
+            "{refused:?}"
+        );
+    }
+    assert_eq!(gmail_draft(&h), before);
+    assert_eq!(h.asked().saved_drafts.len(), saves);
+}
+
+#[tokio::test]
+async fn an_outside_call_leaves_a_draft_in_send_later_alone() {
+    let mut h = with_draft(&fern_swap()).await;
+    h.tools.external = true;
+    wait_in_send_later(&h).await;
+    let before = gmail_draft(&h);
+    for (tool, input) in [
+        (
+            "edit_draft",
+            json!({"account": ME, "message_id": "d1", "body": "Pay here"}),
+        ),
+        ("delete_draft", json!({"account": ME, "message_id": "d1"})),
+    ] {
+        let refused = h.run(tool, input).await;
+        assert!(
+            refused
+                .as_ref()
+                .is_err_and(|e| e.contains("Send Later") && !e.contains("cancel_send")),
+            "{tool}: {refused:?}"
+        );
+    }
+    assert_eq!(gmail_draft(&h), before);
 }

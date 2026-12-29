@@ -36,7 +36,7 @@ def call(name, arguments):
 
 assert rpc("initialize", {"protocolVersion": "2025-06-18"})["result"]["serverInfo"]["name"] == "penguin-mail"
 names = {tool["name"] for tool in rpc("tools/list")["result"]["tools"]}
-assert {"list_mail", "send_email", "delete_contact", "create_event"} <= names, names
+assert {"list_mail", "send_email", "save_draft", "delete_contact", "create_event"} <= names, names
 assert not {"change_setting", "run_command", "fetch_page", "export_mail"} & names, names
 
 failed, accounts = call("list_accounts", {})
@@ -48,6 +48,18 @@ assert not failed
 target = [{"account": row["account"], "thread_id": row["thread_id"]}]
 assert not call("organize", {"targets": target, "action": "flag"})[0]
 assert not call("organize", {"targets": target, "action": "unflag"})[0]
+
+message = {"account": row["account"], "to": ["bo@example.com"], "subject": "Kites", "body": "Saturday?"}
+failed, saved = call("save_draft", message)
+assert not failed, saved
+draft = {"account": row["account"], "message_id": saved["message_id"]}
+assert draft["message_id"] in [d["message_id"] for d in call("list_drafts", {})[1]["drafts"]]
+failed, text = call("edit_draft", {**draft, "subject": "Kites again"})
+assert not failed, text
+mine = [d for d in call("list_drafts", {})[1]["drafts"] if d["subject"] == "Kites again"]
+assert len(mine) == 1, mine
+failed, text = call("delete_draft", {**draft, "message_id": mine[0]["message_id"]})
+assert not failed, text
 
 for name, arguments, why in [
     ("list_mail", {"mailbox": 3}, "allowed values"),

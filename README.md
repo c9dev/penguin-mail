@@ -240,7 +240,7 @@ uses a tool from outside the app, and it is off until you pick a model.
 
 **Other AI apps** can use your mail too. Turn on Let Other AI Apps Use
 Penguin Mail, paste the settings it shows into Claude Desktop, Claude Code or
-another MCP app, and that app can read, search, send and file your mail and
+another MCP app, and that app can read, search, draft, send and file your mail and
 change your calendar and contacts. It is off until you turn it on, and only
 programs you run can reach it.
 [docs/assistant.md](docs/assistant.md) covers setup.
