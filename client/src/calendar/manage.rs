@@ -171,6 +171,19 @@ pub fn subscribe_failed(err: &impl std::fmt::Display) -> String {
     with_reason(&gettext("Could not subscribe: {reason}"), err, &[])
 }
 
+/// What to copy instead, when `link` opens a Google calendar's web page:
+/// Google shows that link beside the one a program can read.
+pub fn not_a_feed(link: &str) -> Option<String> {
+    let link = url::Url::parse(link.trim()).ok()?;
+    let page = link.host_str() == Some("calendar.google.com") && !link.path().ends_with(".ics");
+    page.then(|| {
+        // Translators: follows "Could not subscribe:". "Integrate calendar"
+        // is a heading in Google Calendar's settings, and the address there
+        // is called "Secret address in iCal format".
+        gettext("This link opens the calendar's web page. In Google Calendar's settings, under Integrate calendar, copy the secret address in iCal format.")
+    })
+}
+
 /// Why reading a subscription by link again failed.
 pub fn refresh_failed(err: &impl std::fmt::Display) -> String {
     with_reason(
@@ -400,5 +413,22 @@ mod tests {
         assert_eq!(ask.verb, "Unsubscribe");
         assert_eq!(deleted_said("Work"), "Deleted “Work”");
         assert!(holidays_body("a@b.example").contains("a@b.example"));
+    }
+
+    #[test]
+    fn a_google_calendars_web_page_is_no_link_to_subscribe_to() {
+        for page in [
+            "https://calendar.google.com/calendar/embed?src=ann%40example.com&ctz=Europe%2FLisbon",
+            " https://calendar.google.com/calendar/u/0/r ",
+        ] {
+            assert!(not_a_feed(page).unwrap().contains("iCal"), "{page}");
+        }
+        for feed in [
+            "https://calendar.google.com/calendar/ical/ann%40example.com/private-1/basic.ics",
+            "webcal://calendar.google.com/calendar/ical/ann%40example.com/public/basic.ics",
+            "https://example.com/calendar/embed",
+        ] {
+            assert_eq!(not_a_feed(feed), None, "{feed}");
+        }
     }
 }
