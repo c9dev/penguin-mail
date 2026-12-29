@@ -17155,11 +17155,11 @@ msgstr ""
 msgid "Penguin Mail could not reach the server."
 msgstr ""
 
-#: sync/src/services/finding.rs:413
+#: sync/src/services/finding.rs:431
 msgid "Enter the password for that user name."
 msgstr ""
 
-#: sync/src/services/finding.rs:471
+#: sync/src/services/finding.rs:489
 msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr ""
 

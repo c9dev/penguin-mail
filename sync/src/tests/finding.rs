@@ -309,11 +309,27 @@ async fn a_server_with_an_untrusted_certificate_waits_for_a_yes_and_is_then_used
     assert!(found.caldav.as_ref().is_some_and(|f| !f.confirmed));
     assert_eq!(found.caldav_missed, None);
 
-    let (db, account_id, _dir) = crate::tests::store_with_imap_account().await;
+    let (db, _, _dir) = crate::tests::store_with_imap_account().await;
+    // The waiting certificates are one list for every test, by account.
+    let account_id = 77_004;
+    db.write(move |c| {
+        c.execute(
+            "INSERT INTO accounts (id, email, added_at, provider) VALUES (?1, 'own@example.org', 0, 'imap')",
+            [account_id],
+        )?;
+        Ok(())
+    })
+    .await
+    .unwrap();
     assert!(!keep_found(&db, account_id, &found).await.unwrap());
     confirm_found(&probe, &db, account_id, ServiceKind::CalDav, "pw")
         .await
         .unwrap();
+    assert!(
+        crate::certificate::waits_beside_mail(account_id),
+        "the certificate is asked about at once"
+    );
+    crate::certificate::clear(account_id);
     // A search that finds it still untrusted does not ask again.
     keep_found(&db, account_id, &found).await.unwrap();
     let kept = db

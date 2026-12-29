@@ -4,7 +4,9 @@
 //! well-known URLs, port 4190 on the IMAP host); each is tried with the
 //! account's login, the IMAP user name first and the whole address
 //! second, ten seconds a try. A hint outside the address's domain is kept
-//! unconfirmed and gets the password only after the person says yes.
+//! unconfirmed and gets the password only after the person says yes. So
+//! is a server whose certificate nobody accepted, unless the certificate
+//! is for another name.
 //! When no CalDAV or CardDAV server takes the login, the finder keeps the
 //! strongest reason a try gave: a refused login, then nothing found, then
 //! no answer, so Preferences can say which.
@@ -20,6 +22,7 @@ use mailrs_sieve::script::Extensions;
 use mailrs_store::Db;
 use mailrs_store::services::{self, FoundService, Miss, ServiceKind};
 
+use crate::certificate::Part;
 use crate::{BackendError, SyncError};
 
 const PROBE_LIMIT: Duration = Duration::from_secs(10);
@@ -559,9 +562,16 @@ pub async fn confirm_found<P: ServiceProbe>(
             .await
             .map_err(|_| BackendError::Offline("the server took too long".into()))?;
             match tried {
-                // The account asks about the certificate once it starts, and
-                // the server gets no password before the answer.
-                Ok(()) | Err(BackendError::Certificate(_)) => {}
+                Ok(()) => {}
+                // The windows ask about the certificate, and the server gets
+                // no password before the answer.
+                Err(BackendError::Certificate(issue)) => {
+                    let part = match kind {
+                        ServiceKind::CardDav => Part::Contacts,
+                        _ => Part::Calendar,
+                    };
+                    crate::certificate::note(account_id, part, issue);
+                }
                 Err(err) => return Err(err.into()),
             }
         }

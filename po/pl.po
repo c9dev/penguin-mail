@@ -18334,11 +18334,11 @@ msgstr "To nie jest link do kalendarza."
 msgid "Penguin Mail could not reach the server."
 msgstr "Penguin Mail nie mógł połączyć się z serwerem."
 
-#: sync/src/services/finding.rs:413
+#: sync/src/services/finding.rs:431
 msgid "Enter the password for that user name."
 msgstr "Wpisz hasło dla tej nazwy użytkownika."
 
-#: sync/src/services/finding.rs:471
+#: sync/src/services/finding.rs:489
 msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr ""
 "Penguin Mail łączy się z serwerami kalendarza i kontaktów tylko przez HTTPS."

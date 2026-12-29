@@ -16508,11 +16508,11 @@ msgstr "This is not a calendar link."
 msgid "Penguin Mail could not reach the server."
 msgstr "Penguin Mail could not reach the server."
 
-#: sync/src/services/finding.rs:413
+#: sync/src/services/finding.rs:431
 msgid "Enter the password for that user name."
 msgstr "Enter the password for that user name."
 
-#: sync/src/services/finding.rs:471
+#: sync/src/services/finding.rs:489
 msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr "Penguin Mail reaches calendar and contact servers over HTTPS only."
 

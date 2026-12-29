@@ -18136,11 +18136,11 @@ msgstr "Ini bukan tautan kalender."
 msgid "Penguin Mail could not reach the server."
 msgstr "Penguin Mail tidak dapat menjangkau server."
 
-#: sync/src/services/finding.rs:413
+#: sync/src/services/finding.rs:431
 msgid "Enter the password for that user name."
 msgstr "Masukkan sandi untuk nama pengguna itu."
 
-#: sync/src/services/finding.rs:471
+#: sync/src/services/finding.rs:489
 msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr "Penguin Mail hanya mengakses server kalender dan kontak melalui HTTPS."
 
