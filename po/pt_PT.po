@@ -374,10 +374,9 @@ msgstr "Tentar de novo"
 #: app/src/ui/composer/mod.rs:2690 app/src/ui/composer/mod.rs:3183
 #: app/src/ui/composer/mod.rs:3682 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1082
-#: app/src/ui/contacts/person.rs:565 app/src/ui/contacts/person.rs:736
-#: app/src/ui/contacts/phone.rs:147 app/src/ui/message_actions.rs:366
-#: app/src/ui/preferences/keyboard.rs:166 app/src/ui/rules.rs:701
-#: app/src/ui/rules.rs:909 app/src/ui/rules/run.rs:118
+#: app/src/ui/contacts/person.rs:564 app/src/ui/contacts/person.rs:735
+#: app/src/ui/message_actions.rs:366 app/src/ui/preferences/keyboard.rs:166
+#: app/src/ui/rules.rs:701 app/src/ui/rules.rs:909 app/src/ui/rules/run.rs:118
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:316 app/src/ui/switch_jmap.rs:174
 #: app/src/ui/switch_jmap.rs:225 app/src/ui/tasks/make.rs:100
@@ -1850,7 +1849,7 @@ msgid "Undo"
 msgstr "Anular"
 
 #: app/src/ui/calendar/popover.rs:192 app/src/ui/calendar/popover.rs:194
-#: app/src/ui/contacts/person.rs:591 app/src/ui/conversation.rs:544
+#: app/src/ui/contacts/person.rs:590 app/src/ui/conversation.rs:544
 #: app/src/ui/hide_my_email.rs:514 app/src/ui/hide_my_email.rs:544
 #: app/src/ui/queued.rs:58 app/src/ui/tasks/side.rs:179
 #: app/src/ui/templates.rs:136 app/src/ui/window/arrange.rs:128
@@ -2647,7 +2646,7 @@ msgstr "E-mail"
 msgid "Other email"
 msgstr "Outro e-mail"
 
-#: app/src/ui/contact_card.rs:137 app/src/ui/contacts/phone.rs:154
+#: app/src/ui/contact_card.rs:137
 msgid "Phone"
 msgstr "Telefone"
 
@@ -2660,7 +2659,7 @@ msgid "Add to VIPs"
 msgstr "Adicionar aos VIP"
 
 #: app/src/ui/contact_card.rs:194 app/src/ui/contacts/person.rs:273
-#: app/src/ui/contacts/person.rs:864
+#: app/src/ui/contacts/person.rs:863
 msgid "All Their Mail"
 msgstr "Todo o correio desta pessoa"
 
@@ -2805,7 +2804,7 @@ msgstr "Continuar a editar"
 msgid "View Photo"
 msgstr "Ver fotografia"
 
-#: app/src/ui/contacts/person.rs:274 app/src/ui/contacts/person.rs:865
+#: app/src/ui/contacts/person.rs:274 app/src/ui/contacts/person.rs:864
 msgid "Every conversation with this person"
 msgstr "Todas as conversas com esta pessoa"
 
@@ -2813,55 +2812,21 @@ msgstr "Todas as conversas com esta pessoa"
 msgid "New Message (C)"
 msgstr "Nova mensagem (C)"
 
-#: app/src/ui/contacts/phone.rs:26
+#: app/src/ui/contacts/phone.rs:28
 msgid "Write an SMS to {number}"
 msgstr "Escrever um SMS para {number}"
 
 #: app/src/ui/contacts/phone.rs:30
-msgid "Open {number} in the phone dialer"
-msgstr "Abrir {number} no marcador do telemóvel"
+msgid "Call {number}"
+msgstr "Ligar para {number}"
 
-#: app/src/ui/contacts/phone.rs:114
-msgid "Passed the SMS to KDE Connect for {phone}"
-msgstr "SMS entregue ao KDE Connect para envio por {phone}"
+#: app/src/ui/contacts/phone.rs:51
+msgid "Could not open the messaging app."
+msgstr "Não foi possível abrir a aplicação de mensagens."
 
-#: app/src/ui/contacts/phone.rs:115
-msgid "Sent the number to {phone}"
-msgstr "Número enviado para {phone}"
-
-#: app/src/ui/contacts/phone.rs:116
-msgid "Could not open the dialer on {phone}"
-msgstr "Não foi possível abrir o marcador em {phone}"
-
-#: app/src/ui/contacts/phone.rs:137
-msgid "SMS to {number}"
-msgstr "SMS para {number}"
-
-#: app/src/ui/contacts/phone.rs:137
-msgid "Send SMS"
-msgstr "Enviar SMS"
-
-#: app/src/ui/contacts/phone.rs:139
-msgid "Open {number} on which phone?"
-msgstr "Em que telemóvel quer abrir {number}?"
-
-#: app/src/ui/contacts/phone.rs:140
-msgid "Open Dialer"
-msgstr "Abrir marcador"
-
-#: app/src/ui/contacts/phone.rs:158
-msgid "Via {phone}"
-msgstr "Através de {phone}"
-
-#: app/src/ui/contacts/phone.rs:169
-msgid "SMS message"
-msgstr "Mensagem SMS"
-
-#: app/src/ui/contacts/phone.rs:178
-msgid ""
-"KDE Connect did not confirm the request. Check your phone before sending "
-"again."
-msgstr "O KDE Connect não confirmou o pedido. Verifique o telemóvel antes de voltar a enviar."
+#: app/src/ui/contacts/phone.rs:52
+msgid "Could not open the calling app."
+msgstr "Não foi possível abrir a aplicação de chamadas."
 
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
@@ -19592,6 +19557,9 @@ msgstr "Mover para {folder}"
 #~ "A sua organização pode não o permitir. Fale com o seu administrador ou "
 #~ "inicie sessão de outra forma."
 
+#~ msgid "a message"
+#~ msgstr "uma mensagem"
+
 #~ msgid "gpg holds no key and gpgsm no certificate for {addresses}."
 #~ msgstr "O gpg não tem chave nem o gpgsm certificado para {addresses}."
 
@@ -19755,6 +19723,9 @@ msgstr "Mover para {folder}"
 
 #~ msgid "Call"
 #~ msgstr "Ligar"
+
+#~ msgid "Send SMS"
+#~ msgstr "Enviar SMS"
 
 #~ msgid "Allow contacts access in Preferences, then try again."
 #~ msgstr "Permita o acesso aos contactos nas Preferências e tente novamente."

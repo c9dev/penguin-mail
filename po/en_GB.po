@@ -311,10 +311,9 @@ msgstr "Try Again"
 #: app/src/ui/composer/mod.rs:2690 app/src/ui/composer/mod.rs:3183
 #: app/src/ui/composer/mod.rs:3682 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1082
-#: app/src/ui/contacts/person.rs:565 app/src/ui/contacts/person.rs:736
-#: app/src/ui/contacts/phone.rs:147 app/src/ui/message_actions.rs:366
-#: app/src/ui/preferences/keyboard.rs:166 app/src/ui/rules.rs:701
-#: app/src/ui/rules.rs:909 app/src/ui/rules/run.rs:118
+#: app/src/ui/contacts/person.rs:564 app/src/ui/contacts/person.rs:735
+#: app/src/ui/message_actions.rs:366 app/src/ui/preferences/keyboard.rs:166
+#: app/src/ui/rules.rs:701 app/src/ui/rules.rs:909 app/src/ui/rules/run.rs:118
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:316 app/src/ui/switch_jmap.rs:174
 #: app/src/ui/switch_jmap.rs:225 app/src/ui/tasks/make.rs:100
@@ -1656,7 +1655,7 @@ msgid "Undo"
 msgstr "Undo"
 
 #: app/src/ui/calendar/popover.rs:192 app/src/ui/calendar/popover.rs:194
-#: app/src/ui/contacts/person.rs:591 app/src/ui/conversation.rs:544
+#: app/src/ui/contacts/person.rs:590 app/src/ui/conversation.rs:544
 #: app/src/ui/hide_my_email.rs:514 app/src/ui/hide_my_email.rs:544
 #: app/src/ui/queued.rs:58 app/src/ui/tasks/side.rs:179
 #: app/src/ui/templates.rs:136 app/src/ui/window/arrange.rs:128
@@ -2438,7 +2437,7 @@ msgstr "Email"
 msgid "Other email"
 msgstr "Other email"
 
-#: app/src/ui/contact_card.rs:137 app/src/ui/contacts/phone.rs:154
+#: app/src/ui/contact_card.rs:137
 msgid "Phone"
 msgstr "Phone"
 
@@ -2451,7 +2450,7 @@ msgid "Add to VIPs"
 msgstr "Add to VIPs"
 
 #: app/src/ui/contact_card.rs:194 app/src/ui/contacts/person.rs:273
-#: app/src/ui/contacts/person.rs:864
+#: app/src/ui/contacts/person.rs:863
 msgid "All Their Mail"
 msgstr "All Their Mail"
 
@@ -2596,7 +2595,7 @@ msgstr "Keep Editing"
 msgid "View Photo"
 msgstr "View Photo"
 
-#: app/src/ui/contacts/person.rs:274 app/src/ui/contacts/person.rs:865
+#: app/src/ui/contacts/person.rs:274 app/src/ui/contacts/person.rs:864
 msgid "Every conversation with this person"
 msgstr "Every conversation with this person"
 
@@ -2604,53 +2603,21 @@ msgstr "Every conversation with this person"
 msgid "New Message (C)"
 msgstr "New Message (C)"
 
-#: app/src/ui/contacts/phone.rs:26
+#: app/src/ui/contacts/phone.rs:28
 msgid "Write an SMS to {number}"
 msgstr "Write an SMS to {number}"
 
 #: app/src/ui/contacts/phone.rs:30
-msgid "Open {number} in the phone dialer"
-msgstr "Open {number} in the phone dialer"
+msgid "Call {number}"
+msgstr "Call {number}"
 
-#: app/src/ui/contacts/phone.rs:114
-msgid "Passed the SMS to KDE Connect for {phone}"
-msgstr "Passed the SMS to KDE Connect for {phone}"
+#: app/src/ui/contacts/phone.rs:51
+msgid "Could not open the messaging app."
+msgstr "Could not open the messaging app."
 
-#: app/src/ui/contacts/phone.rs:115
-msgid "Sent the number to {phone}"
-msgstr "Sent the number to {phone}"
-
-#: app/src/ui/contacts/phone.rs:116
-msgid "Could not open the dialer on {phone}"
-msgstr "Could not open the dialer on {phone}"
-
-#: app/src/ui/contacts/phone.rs:137
-msgid "SMS to {number}"
-msgstr "SMS to {number}"
-
-#: app/src/ui/contacts/phone.rs:137
-msgid "Send SMS"
-msgstr "Send SMS"
-
-#: app/src/ui/contacts/phone.rs:139
-msgid "Open {number} on which phone?"
-msgstr "Open {number} on which phone?"
-
-#: app/src/ui/contacts/phone.rs:140
-msgid "Open Dialer"
-msgstr "Open Dialer"
-
-#: app/src/ui/contacts/phone.rs:158
-msgid "Via {phone}"
-msgstr "Via {phone}"
-
-#: app/src/ui/contacts/phone.rs:169
-msgid "SMS message"
-msgstr "SMS message"
-
-#: app/src/ui/contacts/phone.rs:178
-msgid "KDE Connect did not confirm the request. Check your phone before sending again."
-msgstr "KDE Connect did not confirm the request. Check your phone before sending again."
+#: app/src/ui/contacts/phone.rs:52
+msgid "Could not open the calling app."
+msgstr "Could not open the calling app."
 
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"

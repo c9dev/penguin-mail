@@ -371,10 +371,9 @@ msgstr "Coba Lagi"
 #: app/src/ui/composer/mod.rs:2690 app/src/ui/composer/mod.rs:3183
 #: app/src/ui/composer/mod.rs:3682 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1082
-#: app/src/ui/contacts/person.rs:565 app/src/ui/contacts/person.rs:736
-#: app/src/ui/contacts/phone.rs:147 app/src/ui/message_actions.rs:366
-#: app/src/ui/preferences/keyboard.rs:166 app/src/ui/rules.rs:701
-#: app/src/ui/rules.rs:909 app/src/ui/rules/run.rs:118
+#: app/src/ui/contacts/person.rs:564 app/src/ui/contacts/person.rs:735
+#: app/src/ui/message_actions.rs:366 app/src/ui/preferences/keyboard.rs:166
+#: app/src/ui/rules.rs:701 app/src/ui/rules.rs:909 app/src/ui/rules/run.rs:118
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:316 app/src/ui/switch_jmap.rs:174
 #: app/src/ui/switch_jmap.rs:225 app/src/ui/tasks/make.rs:100
@@ -1838,7 +1837,7 @@ msgid "Undo"
 msgstr "Urungkan"
 
 #: app/src/ui/calendar/popover.rs:192 app/src/ui/calendar/popover.rs:194
-#: app/src/ui/contacts/person.rs:591 app/src/ui/conversation.rs:544
+#: app/src/ui/contacts/person.rs:590 app/src/ui/conversation.rs:544
 #: app/src/ui/hide_my_email.rs:514 app/src/ui/hide_my_email.rs:544
 #: app/src/ui/queued.rs:58 app/src/ui/tasks/side.rs:179
 #: app/src/ui/templates.rs:136 app/src/ui/window/arrange.rs:128
@@ -2636,7 +2635,7 @@ msgstr "Email"
 msgid "Other email"
 msgstr "Email lain"
 
-#: app/src/ui/contact_card.rs:137 app/src/ui/contacts/phone.rs:154
+#: app/src/ui/contact_card.rs:137
 msgid "Phone"
 msgstr "Telepon"
 
@@ -2649,7 +2648,7 @@ msgid "Add to VIPs"
 msgstr "Tambahkan ke VIP"
 
 #: app/src/ui/contact_card.rs:194 app/src/ui/contacts/person.rs:273
-#: app/src/ui/contacts/person.rs:864
+#: app/src/ui/contacts/person.rs:863
 msgid "All Their Mail"
 msgstr "Semua Email Mereka"
 
@@ -2794,7 +2793,7 @@ msgstr "Lanjutkan Mengedit"
 msgid "View Photo"
 msgstr "Lihat Foto"
 
-#: app/src/ui/contacts/person.rs:274 app/src/ui/contacts/person.rs:865
+#: app/src/ui/contacts/person.rs:274 app/src/ui/contacts/person.rs:864
 msgid "Every conversation with this person"
 msgstr "Semua percakapan dengan orang ini"
 
@@ -2802,7 +2801,7 @@ msgstr "Semua percakapan dengan orang ini"
 msgid "New Message (C)"
 msgstr "Pesan Baru (C)"
 
-#: app/src/ui/contacts/phone.rs:26
+#: app/src/ui/contacts/phone.rs:28
 #, fuzzy
 #| msgid "Go to Step {number}"
 msgid "Write an SMS to {number}"
@@ -2810,61 +2809,21 @@ msgstr "Ke Langkah {number}"
 
 #: app/src/ui/contacts/phone.rs:30
 #, fuzzy
-#| msgid "Open {file} in the browser"
-msgid "Open {number} in the phone dialer"
-msgstr "Buka {file} di peramban"
+#| msgid "Leg {number}"
+msgid "Call {number}"
+msgstr "Etape {number}"
 
-#: app/src/ui/contacts/phone.rs:114
-msgid "Passed the SMS to KDE Connect for {phone}"
-msgstr ""
-
-#: app/src/ui/contacts/phone.rs:115
-msgid "Sent the number to {phone}"
-msgstr ""
-
-#: app/src/ui/contacts/phone.rs:116
+#: app/src/ui/contacts/phone.rs:51
 #, fuzzy
-#| msgid "Could not open the draft: {reason}"
-msgid "Could not open the dialer on {phone}"
-msgstr "Tidak dapat membuka draf: {reason}"
+#| msgid "gpg could not open this message"
+msgid "Could not open the messaging app."
+msgstr "gpg tidak dapat membuka pesan ini"
 
-#: app/src/ui/contacts/phone.rs:137
+#: app/src/ui/contacts/phone.rs:52
 #, fuzzy
-#| msgid "Go to Step {number}"
-msgid "SMS to {number}"
-msgstr "Ke Langkah {number}"
-
-#: app/src/ui/contacts/phone.rs:137
-msgid "Send SMS"
-msgstr "Kirim SMS"
-
-#: app/src/ui/contacts/phone.rs:139
-msgid "Open {number} on which phone?"
-msgstr ""
-
-#: app/src/ui/contacts/phone.rs:140
-#, fuzzy
-#| msgid "Open Folder"
-msgid "Open Dialer"
-msgstr "Buka Folder"
-
-#: app/src/ui/contacts/phone.rs:158
-#, fuzzy
-#| msgid "Add phone"
-msgid "Via {phone}"
-msgstr "Tambah telepon"
-
-#: app/src/ui/contacts/phone.rs:169
-#, fuzzy
-#| msgid "Message"
-msgid "SMS message"
-msgstr "Pesan"
-
-#: app/src/ui/contacts/phone.rs:178
-msgid ""
-"KDE Connect did not confirm the request. Check your phone before sending "
-"again."
-msgstr ""
+#| msgid "Could not paste the image"
+msgid "Could not open the calling app."
+msgstr "Tidak dapat menempelkan gambar"
 
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
@@ -19084,6 +19043,9 @@ msgstr "Pindahkan ke {folder}"
 
 #~ msgid "Call"
 #~ msgstr "Telepon"
+
+#~ msgid "Send SMS"
+#~ msgstr "Kirim SMS"
 
 #~ msgid "Allow contacts access in Preferences, then try again."
 #~ msgstr "Izinkan akses kontak di Preferensi, lalu coba lagi."

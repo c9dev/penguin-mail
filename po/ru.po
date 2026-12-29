@@ -379,10 +379,9 @@ msgstr "Повторить"
 #: app/src/ui/composer/mod.rs:2690 app/src/ui/composer/mod.rs:3183
 #: app/src/ui/composer/mod.rs:3682 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1082
-#: app/src/ui/contacts/person.rs:565 app/src/ui/contacts/person.rs:736
-#: app/src/ui/contacts/phone.rs:147 app/src/ui/message_actions.rs:366
-#: app/src/ui/preferences/keyboard.rs:166 app/src/ui/rules.rs:701
-#: app/src/ui/rules.rs:909 app/src/ui/rules/run.rs:118
+#: app/src/ui/contacts/person.rs:564 app/src/ui/contacts/person.rs:735
+#: app/src/ui/message_actions.rs:366 app/src/ui/preferences/keyboard.rs:166
+#: app/src/ui/rules.rs:701 app/src/ui/rules.rs:909 app/src/ui/rules/run.rs:118
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:316 app/src/ui/switch_jmap.rs:174
 #: app/src/ui/switch_jmap.rs:225 app/src/ui/tasks/make.rs:100
@@ -1855,7 +1854,7 @@ msgid "Undo"
 msgstr "Отменить"
 
 #: app/src/ui/calendar/popover.rs:192 app/src/ui/calendar/popover.rs:194
-#: app/src/ui/contacts/person.rs:591 app/src/ui/conversation.rs:544
+#: app/src/ui/contacts/person.rs:590 app/src/ui/conversation.rs:544
 #: app/src/ui/hide_my_email.rs:514 app/src/ui/hide_my_email.rs:544
 #: app/src/ui/queued.rs:58 app/src/ui/tasks/side.rs:179
 #: app/src/ui/templates.rs:136 app/src/ui/window/arrange.rs:128
@@ -2656,7 +2655,7 @@ msgstr "Эл. почта"
 msgid "Other email"
 msgstr "Другой адрес"
 
-#: app/src/ui/contact_card.rs:137 app/src/ui/contacts/phone.rs:154
+#: app/src/ui/contact_card.rs:137
 msgid "Phone"
 msgstr "Телефон"
 
@@ -2669,7 +2668,7 @@ msgid "Add to VIPs"
 msgstr "Добавить в VIP-контакты"
 
 #: app/src/ui/contact_card.rs:194 app/src/ui/contacts/person.rs:273
-#: app/src/ui/contacts/person.rs:864
+#: app/src/ui/contacts/person.rs:863
 msgid "All Their Mail"
 msgstr "Вся почта от контакта"
 
@@ -2815,7 +2814,7 @@ msgstr "Продолжить"
 msgid "View Photo"
 msgstr "Посмотреть фото"
 
-#: app/src/ui/contacts/person.rs:274 app/src/ui/contacts/person.rs:865
+#: app/src/ui/contacts/person.rs:274 app/src/ui/contacts/person.rs:864
 msgid "Every conversation with this person"
 msgstr "Вся переписка с этим человеком"
 
@@ -2823,55 +2822,21 @@ msgstr "Вся переписка с этим человеком"
 msgid "New Message (C)"
 msgstr "Новое сообщение (C)"
 
-#: app/src/ui/contacts/phone.rs:26
+#: app/src/ui/contacts/phone.rs:28
 msgid "Write an SMS to {number}"
 msgstr "Написать SMS на номер {number}"
 
 #: app/src/ui/contacts/phone.rs:30
-msgid "Open {number} in the phone dialer"
-msgstr "Открыть номер {number} для набора на телефоне"
+msgid "Call {number}"
+msgstr "Позвонить по номеру {number}"
 
-#: app/src/ui/contacts/phone.rs:114
-msgid "Passed the SMS to KDE Connect for {phone}"
-msgstr "SMS передано в KDE Connect для отправки через {phone}"
+#: app/src/ui/contacts/phone.rs:51
+msgid "Could not open the messaging app."
+msgstr "Не удалось открыть приложение для сообщений."
 
-#: app/src/ui/contacts/phone.rs:115
-msgid "Sent the number to {phone}"
-msgstr "Номер передан на {phone}"
-
-#: app/src/ui/contacts/phone.rs:116
-msgid "Could not open the dialer on {phone}"
-msgstr "Не удалось открыть набор номера на {phone}"
-
-#: app/src/ui/contacts/phone.rs:137
-msgid "SMS to {number}"
-msgstr "SMS на номер {number}"
-
-#: app/src/ui/contacts/phone.rs:137
-msgid "Send SMS"
-msgstr "Отправить SMS"
-
-#: app/src/ui/contacts/phone.rs:139
-msgid "Open {number} on which phone?"
-msgstr "На каком телефоне открыть номер {number}?"
-
-#: app/src/ui/contacts/phone.rs:140
-msgid "Open Dialer"
-msgstr "Открыть набор номера"
-
-#: app/src/ui/contacts/phone.rs:158
-msgid "Via {phone}"
-msgstr "Через {phone}"
-
-#: app/src/ui/contacts/phone.rs:169
-msgid "SMS message"
-msgstr "Текст SMS"
-
-#: app/src/ui/contacts/phone.rs:178
-msgid ""
-"KDE Connect did not confirm the request. Check your phone before sending "
-"again."
-msgstr "KDE Connect не подтвердил запрос. Проверьте телефон перед повторной отправкой."
+#: app/src/ui/contacts/phone.rs:52
+msgid "Could not open the calling app."
+msgstr "Не удалось открыть приложение для звонков."
 
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
@@ -19308,6 +19273,9 @@ msgstr "Переместить в {folder}"
 
 #~ msgid "Call"
 #~ msgstr "Позвонить"
+
+#~ msgid "Send SMS"
+#~ msgstr "Отправить SMS"
 
 #~ msgid "Allow contacts access in Preferences, then try again."
 #~ msgstr "Разрешите доступ к контактам в Настройках и повторите попытку."

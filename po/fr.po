@@ -381,10 +381,9 @@ msgstr "Réessayer"
 #: app/src/ui/composer/mod.rs:2690 app/src/ui/composer/mod.rs:3183
 #: app/src/ui/composer/mod.rs:3682 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1082
-#: app/src/ui/contacts/person.rs:565 app/src/ui/contacts/person.rs:736
-#: app/src/ui/contacts/phone.rs:147 app/src/ui/message_actions.rs:366
-#: app/src/ui/preferences/keyboard.rs:166 app/src/ui/rules.rs:701
-#: app/src/ui/rules.rs:909 app/src/ui/rules/run.rs:118
+#: app/src/ui/contacts/person.rs:564 app/src/ui/contacts/person.rs:735
+#: app/src/ui/message_actions.rs:366 app/src/ui/preferences/keyboard.rs:166
+#: app/src/ui/rules.rs:701 app/src/ui/rules.rs:909 app/src/ui/rules/run.rs:118
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
 #: app/src/ui/smart_editor.rs:316 app/src/ui/switch_jmap.rs:174
 #: app/src/ui/switch_jmap.rs:225 app/src/ui/tasks/make.rs:100
@@ -1859,7 +1858,7 @@ msgid "Undo"
 msgstr "Annuler"
 
 #: app/src/ui/calendar/popover.rs:192 app/src/ui/calendar/popover.rs:194
-#: app/src/ui/contacts/person.rs:591 app/src/ui/conversation.rs:544
+#: app/src/ui/contacts/person.rs:590 app/src/ui/conversation.rs:544
 #: app/src/ui/hide_my_email.rs:514 app/src/ui/hide_my_email.rs:544
 #: app/src/ui/queued.rs:58 app/src/ui/tasks/side.rs:179
 #: app/src/ui/templates.rs:136 app/src/ui/window/arrange.rs:128
@@ -2655,7 +2654,7 @@ msgstr "Courriel"
 msgid "Other email"
 msgstr "Autre courriel"
 
-#: app/src/ui/contact_card.rs:137 app/src/ui/contacts/phone.rs:154
+#: app/src/ui/contact_card.rs:137
 msgid "Phone"
 msgstr "Téléphone"
 
@@ -2668,7 +2667,7 @@ msgid "Add to VIPs"
 msgstr "Ajouter aux VIP"
 
 #: app/src/ui/contact_card.rs:194 app/src/ui/contacts/person.rs:273
-#: app/src/ui/contacts/person.rs:864
+#: app/src/ui/contacts/person.rs:863
 msgid "All Their Mail"
 msgstr "Tout son courrier"
 
@@ -2813,7 +2812,7 @@ msgstr "Continuer la modification"
 msgid "View Photo"
 msgstr "Voir la photo"
 
-#: app/src/ui/contacts/person.rs:274 app/src/ui/contacts/person.rs:865
+#: app/src/ui/contacts/person.rs:274 app/src/ui/contacts/person.rs:864
 msgid "Every conversation with this person"
 msgstr "Toutes les conversations avec cette personne"
 
@@ -2821,7 +2820,7 @@ msgstr "Toutes les conversations avec cette personne"
 msgid "New Message (C)"
 msgstr "Nouveau message (C)"
 
-#: app/src/ui/contacts/phone.rs:26
+#: app/src/ui/contacts/phone.rs:28
 #, fuzzy
 #| msgid "Go to Step {number}"
 msgid "Write an SMS to {number}"
@@ -2829,61 +2828,21 @@ msgstr "Aller à l’étape {number}"
 
 #: app/src/ui/contacts/phone.rs:30
 #, fuzzy
-#| msgid "Open {file} in the browser"
-msgid "Open {number} in the phone dialer"
-msgstr "Ouvrir {file} dans le navigateur"
+#| msgid "Leg {number}"
+msgid "Call {number}"
+msgstr "Trajet {number}"
 
-#: app/src/ui/contacts/phone.rs:114
-msgid "Passed the SMS to KDE Connect for {phone}"
-msgstr ""
-
-#: app/src/ui/contacts/phone.rs:115
-msgid "Sent the number to {phone}"
-msgstr ""
-
-#: app/src/ui/contacts/phone.rs:116
+#: app/src/ui/contacts/phone.rs:51
 #, fuzzy
-#| msgid "Could not open the draft: {reason}"
-msgid "Could not open the dialer on {phone}"
-msgstr "Impossible d’ouvrir le brouillon : {reason}"
+#| msgid "gpg could not open this message"
+msgid "Could not open the messaging app."
+msgstr "gpg n’a pas pu ouvrir ce message"
 
-#: app/src/ui/contacts/phone.rs:137
+#: app/src/ui/contacts/phone.rs:52
 #, fuzzy
-#| msgid "Go to Step {number}"
-msgid "SMS to {number}"
-msgstr "Aller à l’étape {number}"
-
-#: app/src/ui/contacts/phone.rs:137
-msgid "Send SMS"
-msgstr "Envoyer un SMS"
-
-#: app/src/ui/contacts/phone.rs:139
-msgid "Open {number} on which phone?"
-msgstr ""
-
-#: app/src/ui/contacts/phone.rs:140
-#, fuzzy
-#| msgid "Open Folder"
-msgid "Open Dialer"
-msgstr "Ouvrir le dossier"
-
-#: app/src/ui/contacts/phone.rs:158
-#, fuzzy
-#| msgid "Add phone"
-msgid "Via {phone}"
-msgstr "Ajouter un téléphone"
-
-#: app/src/ui/contacts/phone.rs:169
-#, fuzzy
-#| msgid "Message"
-msgid "SMS message"
-msgstr "Message"
-
-#: app/src/ui/contacts/phone.rs:178
-msgid ""
-"KDE Connect did not confirm the request. Check your phone before sending "
-"again."
-msgstr ""
+#| msgid "Could not paste the image"
+msgid "Could not open the calling app."
+msgstr "Impossible de coller l’image"
 
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
@@ -19365,6 +19324,9 @@ msgstr "Déplacer vers {folder}"
 
 #~ msgid "Call"
 #~ msgstr "Appeler"
+
+#~ msgid "Send SMS"
+#~ msgstr "Envoyer un SMS"
 
 #~ msgid "Allow contacts access in Preferences, then try again."
 #~ msgstr ""

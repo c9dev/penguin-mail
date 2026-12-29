@@ -338,7 +338,6 @@ impl Contacts {
                 .map(|line| {
                     #[cfg(any(target_os = "linux", test))]
                     if line.icon == page::Icon::Phone
-                        && self.app.upgrade().is_some_and(|app| !app.core.demo)
                         && let Some(number) = mailrs_client::contacts::phone::destination(&line.text)
                     {
                         return phones.row(self, line, &number).upcast();
@@ -349,7 +348,7 @@ impl Contacts {
             body.append(&parts::group(&lines));
         }
         #[cfg(any(target_os = "linux", test))]
-        phones.watch(&body);
+        phones.show_available();
         if page.mail_pending {
             self.load_mail(id.to_string(), emails.clone());
         }
