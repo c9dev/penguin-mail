@@ -210,7 +210,7 @@ fn parse(json: &str) -> anyhow::Result<Option<Release>> {
 mod tests {
     use super::parse;
 
-    /// A server that sends 5,000 bytes in five pieces, 150 ms apart.
+    /// A server that sends 5,000 bytes in five pieces, half a second apart.
     fn slow_server() -> String {
         use std::io::{Read, Write};
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
@@ -221,7 +221,7 @@ mod tests {
             let _ = stream.read(&mut seen);
             let _ = stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 5000\r\n\r\n");
             for _ in 0..5 {
-                std::thread::sleep(std::time::Duration::from_millis(150));
+                std::thread::sleep(std::time::Duration::from_millis(500));
                 if stream.write_all(&[b'x'; 1000]).is_err() {
                     return;
                 }
@@ -232,7 +232,9 @@ mod tests {
 
     #[tokio::test]
     async fn a_slow_but_steady_download_is_not_cut_off() {
-        let limit = std::time::Duration::from_millis(400);
+        // Shorter than the whole download, and long enough past one gap for
+        // a busy machine.
+        let limit = std::time::Duration::from_secs(2);
         // A limit on the whole request ends a download that never stalls.
         let whole = reqwest::Client::builder().timeout(limit).build().unwrap();
         let cut = whole.get(slow_server()).send().await.unwrap().bytes().await;
