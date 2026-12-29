@@ -12,6 +12,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::Result;
 use crate::accounts;
+use crate::calendar::RESUME;
 use crate::calendar_list::add_calendar;
 
 /// The holder's name in the column accounts keep an address in. Nothing
@@ -85,6 +86,76 @@ pub fn add(
         params![account_id, id, url, named],
     )?;
     Ok(id.to_string())
+}
+
+/// The subscriptions that copy a Google calendar an account shows itself,
+/// each with how far back the account's own calendar goes.
+#[derive(Default)]
+pub(crate) struct Copies(HashMap<(AccountId, String), EpochMillis>);
+
+impl Copies {
+    /// Whether `calendar` is a copy whose event ending at `end` the
+    /// account's own calendar holds too, so it would show twice.
+    pub(crate) fn hold(&self, account_id: AccountId, calendar: &str, end: EpochMillis) -> bool {
+        // Most people have no copies, and then no key is made.
+        !self.0.is_empty()
+            && self
+                .0
+                .get(&(account_id, calendar.to_string()))
+                .is_some_and(|reach| end > *reach)
+    }
+}
+
+/// How much older than the link's last read the account's may be. One
+/// that stopped reading, as after its calendar was switched off, has no
+/// new events, and the link has.
+const STALE: EpochMillis = 24 * 60 * 60 * 1000;
+
+/// Finds the [`Copies`] of what `accounts` show. The account's calendar
+/// counts only once it was read whole, and never when it gives busy times
+/// alone, so no event goes missing.
+pub(crate) fn copies(conn: &Connection, accounts: &[AccountId]) -> Result<Copies> {
+    let mut links = conn
+        .prepare_cached("SELECT account_id, calendar, url, COALESCE(fetched_at, 0) FROM feeds")?;
+    let links = links
+        .query_map([], |row| {
+            Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
+        })?
+        .collect::<rusqlite::Result<Vec<(AccountId, String, String, EpochMillis)>>>()?;
+    let mut own = conn.prepare_cached(
+        "SELECT account_id, reaches_back FROM calendars \
+         WHERE lower(id) = lower(?1) AND shown = 1 AND access <> ?2 \
+         AND sync_token IS NOT NULL AND substr(sync_token, 1, length(?3)) <> ?3 \
+         AND synced_at >= ?4 AND reaches_back IS NOT NULL",
+    )?;
+    let mut copies = Copies::default();
+    for (holder, calendar, url, fetched) in links {
+        let Some(id) = google_calendar(&url) else {
+            continue;
+        };
+        let held = own
+            .query_map(
+                params![id, Access::FreeBusy.as_str(), RESUME, fetched - STALE],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )?
+            .collect::<rusqlite::Result<Vec<(AccountId, EpochMillis)>>>()?;
+        let reach = held
+            .iter()
+            .filter(|(account, _)| accounts.contains(account));
+        if let Some(reach) = reach.map(|(_, reach)| *reach).min() {
+            copies.0.insert((holder, calendar), reach);
+        }
+    }
+    Ok(copies)
+}
+
+/// The id of the calendar a Google iCal link reads, as in
+/// `https://calendar.google.com/calendar/ical/ann%40example.com/private-…/basic.ics`.
+fn google_calendar(url: &str) -> Option<String> {
+    let (_, rest) = url.split_once("://calendar.google.com/calendar/ical/")?;
+    let (id, _) = rest.split_once('/')?;
+    // An id is an address, or holds a `#` for a holiday calendar.
+    Some(id.replace("%40", "@").replace("%23", "#"))
 }
 
 /// The colour a subscription shows in until the person picks one.
@@ -214,4 +285,142 @@ pub fn keep_name(conn: &Connection, account_id: AccountId, calendar: &str) -> Re
         params![account_id, calendar],
     )?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use mailrs_domain::calendar::Event;
+
+    use super::*;
+    use crate::calendar::{
+        CalendarScope, occurrences, save_calendars, save_events, search, set_reach, set_shown,
+        set_token,
+    };
+
+    const LINK: &str =
+        "https://calendar.google.com/calendar/ical/Ann%40example.com/private-0/basic.ics";
+    const ANN: &str = "ann@example.com";
+    const HOUR: i64 = 3_600_000;
+
+    fn lunch(calendar: &str) -> Event {
+        Event {
+            calendar: calendar.into(),
+            id: "lunch".into(),
+            uid: "lunch".into(),
+            title: "Lunch".into(),
+            start: HOUR,
+            end: 2 * HOUR,
+            ..Event::default()
+        }
+    }
+
+    /// Ann's account with her calendar read whole, and a link to the same
+    /// calendar. Each holds the same lunch.
+    fn both(access: Access) -> (Connection, AccountId, AccountId) {
+        let conn = crate::open_in_memory().unwrap();
+        let account = accounts::insert_account(&conn, ANN, 0).unwrap();
+        let own = Calendar {
+            id: ANN.into(),
+            shown: true,
+            access,
+            ..Calendar::default()
+        };
+        save_calendars(&conn, account, &[own]).unwrap();
+        save_events(&conn, account, &[lunch(ANN)], 0).unwrap();
+        set_token(&conn, account, ANN, Some("t1"), 0).unwrap();
+        set_reach(&conn, account, ANN, 0).unwrap();
+        let links = holder(&conn, 0).unwrap().id;
+        add(&conn, links, "ann", "Ann", false, LINK).unwrap();
+        save_events(&conn, links, &[lunch("ann")], 0).unwrap();
+        (conn, account, links)
+    }
+
+    /// Who the lunches on screen come from. Search must agree.
+    fn lunches(conn: &Connection, accounts: &[AccountId]) -> Vec<AccountId> {
+        let shown = CalendarScope::Shown;
+        let holders = |found: Vec<mailrs_domain::calendar::Occurrence>| {
+            let mut ids: Vec<_> = found.iter().map(|o| o.account_id).collect();
+            ids.sort();
+            ids
+        };
+        let drawn = holders(occurrences(conn, accounts, 0, 9 * HOUR, shown).unwrap());
+        let found = holders(search(conn, accounts, "lunch", 0, shown, 9).unwrap());
+        assert_eq!(drawn, found);
+        drawn
+    }
+
+    #[test]
+    fn a_link_to_a_calendar_the_account_shows_draws_nothing_twice() {
+        let (conn, account, links) = both(Access::Owner);
+        assert_eq!(lunches(&conn, &[account, links]), [account]);
+        assert_eq!(
+            lunches(&conn, &[links]),
+            [links],
+            "the account is not asked for"
+        );
+    }
+
+    #[test]
+    fn the_link_shows_whenever_the_accounts_calendar_does_not() {
+        let (conn, account, links) = both(Access::Owner);
+        let all = [account, links];
+        set_shown(&conn, account, ANN, false).unwrap();
+        assert_eq!(lunches(&conn, &all), [links], "unticked");
+        set_shown(&conn, account, ANN, true).unwrap();
+        for unread in [None, Some(format!("{RESUME}x"))] {
+            set_token(&conn, account, ANN, unread.as_deref(), 0).unwrap();
+            assert_eq!(lunches(&conn, &all), [account, links], "not read whole");
+        }
+        save_calendars(&conn, account, &[]).unwrap();
+        assert_eq!(lunches(&conn, &all), [links], "gone");
+    }
+
+    #[test]
+    fn a_calendar_the_account_stopped_reading_gives_way_to_the_link() {
+        let (conn, account, links) = both(Access::Owner);
+        let fetch = |at: EpochMillis| {
+            conn.execute("UPDATE feeds SET fetched_at = ?1", params![at])
+                .unwrap();
+        };
+        fetch(STALE);
+        assert_eq!(lunches(&conn, &[account, links]), [account]);
+        fetch(STALE + 1);
+        assert_eq!(lunches(&conn, &[account, links]), [account, links]);
+    }
+
+    #[test]
+    fn the_link_keeps_what_is_older_than_the_accounts_calendar() {
+        let (conn, account, links) = both(Access::Owner);
+        set_reach(&conn, account, ANN, 2 * HOUR).unwrap();
+        assert_eq!(lunches(&conn, &[account, links]), [account, links]);
+        set_reach(&conn, account, ANN, 2 * HOUR - 1).unwrap();
+        assert_eq!(lunches(&conn, &[account, links]), [account]);
+    }
+
+    #[test]
+    fn a_read_of_every_calendar_keeps_the_link() {
+        let (conn, account, links) = both(Access::Owner);
+        let all = [account, links];
+        let found = occurrences(&conn, &all, 0, 9 * HOUR, CalendarScope::All).unwrap();
+        assert_eq!(found.len(), 2);
+    }
+
+    #[test]
+    fn busy_times_alone_do_not_replace_a_link() {
+        let (conn, account, links) = both(Access::FreeBusy);
+        assert_eq!(lunches(&conn, &[account, links]), [account, links]);
+    }
+
+    #[test]
+    fn only_a_google_ical_link_names_a_calendar() {
+        let holidays = "webcal://calendar.google.com/calendar/ical/en.pt%23holiday%40group.v.calendar.google.com/public/basic.ics";
+        assert_eq!(
+            google_calendar(holidays).as_deref(),
+            Some("en.pt#holiday@group.v.calendar.google.com")
+        );
+        assert_eq!(
+            google_calendar("https://example.com/ann%40example.com/basic.ics"),
+            None
+        );
+    }
 }

@@ -18,6 +18,7 @@ use mailrs_domain::{AccountId, EpochMillis};
 use rusqlite::{Connection, OptionalExtension, Row, params};
 
 use crate::Result;
+use crate::feeds::Copies;
 
 /// A day, in milliseconds.
 const DAY: EpochMillis = 24 * 60 * 60 * 1000;
@@ -808,6 +809,15 @@ pub fn occurrences_with_cancelled(
     read_occurrences(conn, accounts, from, to, reach, true)
 }
 
+/// The subscriptions whose events a [`CalendarScope::Shown`] read leaves
+/// out, since one of `accounts` shows the same calendar itself.
+fn copies(conn: &Connection, accounts: &[AccountId], reach: CalendarScope) -> Result<Copies> {
+    match reach {
+        CalendarScope::Shown => crate::feeds::copies(conn, accounts),
+        CalendarScope::All | CalendarScope::Owned => Ok(Copies::default()),
+    }
+}
+
 fn read_occurrences(
     conn: &Connection,
     accounts: &[AccountId],
@@ -826,6 +836,7 @@ fn read_occurrences(
         CalendarScope::All => "",
         CalendarScope::Owned => "AND c.access = 'owner'",
     };
+    let copies = copies(conn, accounts, reach)?;
     let mut found = Vec::new();
     for &account_id in accounts {
         // The changed-occurrence branch below has no upper bound of its
@@ -850,7 +861,9 @@ fn read_occurrences(
         let events: Vec<Event> = stmt
             .query_map(params![account_id, from, to, longest], read_event)?
             .collect::<rusqlite::Result<_>>()?;
-        found.extend(expand_rows(conn, account_id, events, from, to, cancelled)?);
+        let mut read = expand_rows(conn, account_id, events, from, to, cancelled)?;
+        read.retain(|o| !copies.hold(account_id, &o.event.calendar, o.end));
+        found.extend(read);
     }
     found.sort_by(|a, b| (a.start, &a.event.title).cmp(&(b.start, &b.event.title)));
     found.truncate(MOST_EVENTS);
@@ -1094,6 +1107,7 @@ pub fn search(
         EpochMillis,
         EpochMillis,
     );
+    let copies = copies(conn, accounts, reach)?;
     let mut ranked: HashMap<(AccountId, String, String), Ranked> = HashMap::new();
     for &account_id in accounts {
         let mut stmt = conn.prepare(&format!(
@@ -1114,6 +1128,9 @@ pub fn search(
             .collect::<rusqlite::Result<_>>()?;
         for event in events {
             let (start, end) = next_showing(&event, from);
+            if copies.hold(account_id, &event.calendar, end) {
+                continue;
+            }
             let past = start < from;
             let rank = if past { -start } else { start };
             // An event made here has no uid until the provider answers, so
@@ -1765,7 +1782,7 @@ fn read_change(row: &Row, account_id: AccountId) -> rusqlite::Result<QueuedChang
 
 /// What a calendar's token column starts with while a whole read too long
 /// for one pass is under way: the rest says where the next pass goes on.
-const RESUME: &str = "\u{1}page:";
+pub(crate) const RESUME: &str = "\u{1}page:";
 
 /// Where a whole read of a calendar stopped, kept in its token column, so
 /// the next read goes on from that page with the same mark and range.
