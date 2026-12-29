@@ -10,7 +10,8 @@ pub fn destination(value: &str) -> Option<String> {
     };
     // "+44 (0) 20" means the 0 goes when dialled with the country code.
     // Italian numbers keep theirs.
-    let value = match value.starts_with('+') && !value.starts_with("+39") {
+    let start = value.trim_start_matches(|c: char| c != '+' && !c.is_ascii_digit());
+    let value = match start.starts_with('+') && !start.starts_with("+39") {
         true => value.replacen("(0)", "", 1),
         false => value.to_string(),
     };
@@ -69,6 +70,8 @@ mod tests {
             ("+49 (0)30 1234", "+49301234"),
             ("+39 (0)6 1234", "+39061234"),
             ("(0) 20 1234", "0201234"),
+            ("(+44) (0)20 7946 0958", "+442079460958"),
+            ("\u{202a}+44 (0) 20 7946 0958\u{202c}", "+442079460958"),
         ] {
             assert_eq!(destination(text).as_deref(), Some(number), "{text}");
         }
