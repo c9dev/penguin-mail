@@ -221,8 +221,9 @@ pub trait Effects {
     fn reopen_draft(&self, raw: Vec<u8>, draft: Draft) -> Answer<'_, Result<Draft, String>>;
     /// Saves `draft` over the draft it names, or as a new one with its
     /// signature added when it names none. It is encrypted to the writer
-    /// when it goes out encrypted, as the composer's Save Draft does.
-    fn save_draft(&self, draft: Draft) -> Answer<'_, Result<SavedDraft, String>>;
+    /// when it goes out encrypted, as the composer's Save Draft does. With
+    /// `apart`, a message waiting to go out from the draft keeps its words.
+    fn save_draft(&self, draft: Draft, apart: bool) -> Answer<'_, Result<SavedDraft, String>>;
 }
 
 /// Hands a future to the sync runtime. The GTK thread has no tokio reactor

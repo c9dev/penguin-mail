@@ -7854,42 +7854,42 @@ msgstr ""
 "programmes que vous lancez peuvent y accéder, et seulement tant que Penguin "
 "Mail est ouvert."
 
-#: client/src/assistant/run.rs:1232
+#: client/src/assistant/run.rs:1233
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "Mettre {count} conversation à la corbeille ?"
 msgstr[1] "Mettre {count} conversations à la corbeille ?"
 
-#: client/src/assistant/run.rs:1406
+#: client/src/assistant/run.rs:1407
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr ""
 "Ne pas autoriser n’étiquette que le courrier des comptes qui ont déjà "
 "l’étiquette."
 
-#: client/src/assistant/run.rs:1443
+#: client/src/assistant/run.rs:1444
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr ""
 "Bloquer {address} ? Ses prochains messages iront directement à la corbeille."
 
-#: client/src/assistant/run.rs:1525 client/src/assistant/run/calendar.rs:233
+#: client/src/assistant/run.rs:1526 client/src/assistant/run/calendar.rs:233
 #: client/src/assistant/run/calendar.rs:902
 msgid "%a %-d %b"
 msgstr "%a %-d %b"
 
-#: client/src/assistant/run.rs:1531
+#: client/src/assistant/run.rs:1532
 msgid " from {first} to {last}"
 msgstr " du {first} au {last}"
 
-#: client/src/assistant/run.rs:1534
+#: client/src/assistant/run.rs:1535
 msgid " until {last}"
 msgstr " jusqu’au {last}"
 
-#: client/src/assistant/run.rs:1535
+#: client/src/assistant/run.rs:1536
 msgid " from {first}"
 msgstr " à partir du {first}"
 
-#: client/src/assistant/run.rs:1540
+#: client/src/assistant/run.rs:1541
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -7901,15 +7901,15 @@ msgstr ""
 "« {subject} »\n"
 "{body}"
 
-#: client/src/assistant/run.rs:1551
+#: client/src/assistant/run.rs:1552
 msgid "Turn off the automatic reply for {account}?"
 msgstr "Désactiver la réponse automatique pour {account} ?"
 
-#: client/src/assistant/run.rs:1655
+#: client/src/assistant/run.rs:1656
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "Créer une règle pour {account} : {when} → {then} ?"
 
-#: client/src/assistant/run.rs:1783
+#: client/src/assistant/run.rs:1784
 msgid "Run rules on {mailbox} in {account}? {count} message changes: {rules}"
 msgid_plural ""
 "Run rules on {mailbox} in {account}? {count} messages change: {rules}"
@@ -7920,29 +7920,29 @@ msgstr[1] ""
 "Exécuter des règles sur {mailbox} dans {account} ? {count} messages "
 "changent : {rules}"
 
-#: client/src/assistant/run.rs:1840
+#: client/src/assistant/run.rs:1841
 msgid "Delete the rule for {account}: {when} → {then}?"
 msgstr "Supprimer la règle de {account} : {when} → {then} ?"
 
-#: client/src/assistant/run.rs:1901
+#: client/src/assistant/run.rs:1902
 msgid "Load remote images from every sender?"
 msgstr "Charger les images distantes de tous les expéditeurs ?"
 
-#: client/src/assistant/run.rs:1902 client/src/assistant/run/manage.rs:632
+#: client/src/assistant/run.rs:1903 client/src/assistant/run/manage.rs:632
 msgid "Loading a remote image tells the sender when you opened their mail."
 msgstr ""
 "Charger une image distante indique à l’expéditeur quand vous avez ouvert son "
 "message."
 
-#: client/src/assistant/run.rs:1909
+#: client/src/assistant/run.rs:1910
 msgid "Change the setting {name} to {value}?"
 msgstr "Changer le paramètre {name} en {value} ?"
 
-#: client/src/assistant/run.rs:1938
+#: client/src/assistant/run.rs:1939
 msgid "Remove your signature for {account}?"
 msgstr "Supprimer votre signature pour {account} ?"
 
-#: client/src/assistant/run.rs:1942
+#: client/src/assistant/run.rs:1943
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -7952,7 +7952,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: client/src/assistant/run.rs:2088
+#: client/src/assistant/run.rs:2089
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
@@ -7960,17 +7960,17 @@ msgstr ""
 "Masquer mon adresse a besoin d’adresses masquées ou d’étiquettes, et "
 "{provider} ne propose ni l’un ni l’autre sur ce compte."
 
-#: client/src/assistant/run.rs:2156
+#: client/src/assistant/run.rs:2157
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr ""
 "Désactiver {address} ? Le courrier envoyé à cette adresse ira à la corbeille."
 
-#: client/src/assistant/run.rs:2160
+#: client/src/assistant/run.rs:2161
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr ""
 "Réactiver {address} ? Le courrier envoyé à cette adresse arrivera de nouveau."
 
-#: client/src/assistant/run.rs:2269
+#: client/src/assistant/run.rs:2270
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -7978,7 +7978,7 @@ msgstr ""
 "Déplacer le courrier de {sender} vers {category} dans {account}, et y "
 "envoyer aussi ses prochains messages ?"
 
-#: client/src/assistant/run.rs:2281
+#: client/src/assistant/run.rs:2282
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -8653,7 +8653,7 @@ msgid "Forwards “{subject}” from {sender}"
 msgstr "Transfère « {subject} » de {sender}"
 
 #: client/src/assistant/run/writing.rs:315
-#: client/src/assistant/run/writing.rs:1164 client/src/assistant/words.rs:238
+#: client/src/assistant/run/writing.rs:1168 client/src/assistant/words.rs:238
 msgid "Attached: {files}"
 msgstr "En pièce jointe : {files}"
 
@@ -8675,27 +8675,27 @@ msgstr "Envoyer « {subject} » à {recipients} ?"
 msgid "Change the draft “{subject}”?"
 msgstr "Modifier le brouillon « {subject} » ?"
 
-#: client/src/assistant/run/writing.rs:1129
+#: client/src/assistant/run/writing.rs:1133
 msgid "nobody"
 msgstr "personne"
 
-#: client/src/assistant/run/writing.rs:1135
+#: client/src/assistant/run/writing.rs:1139
 msgid "To: {recipients}"
 msgstr "À : {recipients}"
 
-#: client/src/assistant/run/writing.rs:1138
+#: client/src/assistant/run/writing.rs:1142
 msgid "Cc: {recipients}"
 msgstr "Cc : {recipients}"
 
-#: client/src/assistant/run/writing.rs:1141
+#: client/src/assistant/run/writing.rs:1145
 msgid "Bcc: {recipients}"
 msgstr "Cci : {recipients}"
 
-#: client/src/assistant/run/writing.rs:1145
+#: client/src/assistant/run/writing.rs:1149
 msgid "Subject: {subject}"
 msgstr "Objet : {subject}"
 
-#: client/src/assistant/run/writing.rs:1151
+#: client/src/assistant/run/writing.rs:1155
 msgid ""
 "New text in place of the old:\n"
 "{body}"
@@ -8703,27 +8703,27 @@ msgstr ""
 "Nouveau texte à la place de l’ancien :\n"
 "{body}"
 
-#: client/src/assistant/run/writing.rs:1157
+#: client/src/assistant/run/writing.rs:1161
 msgid "Takes out: {files}"
 msgstr "Retire : {files}"
 
-#: client/src/assistant/run/writing.rs:1172
+#: client/src/assistant/run/writing.rs:1176
 msgid "Goes out encrypted"
 msgstr "Part chiffré"
 
-#: client/src/assistant/run/writing.rs:1173
+#: client/src/assistant/run/writing.rs:1177
 msgid "Goes out unencrypted"
 msgstr "Part non chiffré"
 
-#: client/src/assistant/run/writing.rs:1177
+#: client/src/assistant/run/writing.rs:1181
 msgid "Goes out signed"
 msgstr "Part signé"
 
-#: client/src/assistant/run/writing.rs:1178
+#: client/src/assistant/run/writing.rs:1182
 msgid "Goes out unsigned"
 msgstr "Part non signé"
 
-#: client/src/assistant/run/writing.rs:1188
+#: client/src/assistant/run/writing.rs:1192
 msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
 msgstr ""
 "Supprimer le brouillon « {subject} » ? {provider} ne pourra pas le récupérer."
@@ -14686,7 +14686,7 @@ msgstr "{names} ou {last}"
 msgid "{names} and {last}"
 msgstr "{names} et {last}"
 
-#: client/src/protection/saving.rs:31 client/src/protection/saving.rs:113
+#: client/src/protection/saving.rs:31 client/src/protection/saving.rs:144
 msgid "Draft not saved: {reason}"
 msgstr "Brouillon non enregistré : {reason}"
 

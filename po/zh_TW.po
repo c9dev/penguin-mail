@@ -7502,38 +7502,38 @@ msgstr ""
 "送、移動和刪除你的郵件、執行你的規則，並變更行事曆事件、聯絡人和待辦事項。事"
 "前不會詢問。只有你執行的程式才能存取，且僅在 Penguin Mail 開啟時有效。"
 
-#: client/src/assistant/run.rs:1232
+#: client/src/assistant/run.rs:1233
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "是否將 {count} 個對話移至 [垃圾桶]？"
 
-#: client/src/assistant/run.rs:1406
+#: client/src/assistant/run.rs:1407
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr "選擇 [不允許] 時，只會在已有該標籤的帳號中為郵件加上標籤。"
 
-#: client/src/assistant/run.rs:1443
+#: client/src/assistant/run.rs:1444
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr "是否封鎖 {address}？日後收到的郵件會直接移至 [垃圾桶]。"
 
-#: client/src/assistant/run.rs:1525 client/src/assistant/run/calendar.rs:233
+#: client/src/assistant/run.rs:1526 client/src/assistant/run/calendar.rs:233
 #: client/src/assistant/run/calendar.rs:902
 msgid "%a %-d %b"
 msgstr "%b %-d 日（週%a）"
 
-#: client/src/assistant/run.rs:1531
+#: client/src/assistant/run.rs:1532
 msgid " from {first} to {last}"
 msgstr " 從 {first} 到 {last}"
 
-#: client/src/assistant/run.rs:1534
+#: client/src/assistant/run.rs:1535
 msgid " until {last}"
 msgstr " 至 {last}"
 
-#: client/src/assistant/run.rs:1535
+#: client/src/assistant/run.rs:1536
 msgid " from {first}"
 msgstr " 從 {first} 起"
 
-#: client/src/assistant/run.rs:1540
+#: client/src/assistant/run.rs:1541
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -7545,42 +7545,42 @@ msgstr ""
 "「{subject}」\n"
 "{body}"
 
-#: client/src/assistant/run.rs:1551
+#: client/src/assistant/run.rs:1552
 msgid "Turn off the automatic reply for {account}?"
 msgstr "是否為 {account} 停用自動回覆？"
 
-#: client/src/assistant/run.rs:1655
+#: client/src/assistant/run.rs:1656
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "是否為 {account} 建立規則：{when} → {then}？"
 
-#: client/src/assistant/run.rs:1783
+#: client/src/assistant/run.rs:1784
 msgid "Run rules on {mailbox} in {account}? {count} message changes: {rules}"
 msgid_plural ""
 "Run rules on {mailbox} in {account}? {count} messages change: {rules}"
 msgstr[0] ""
 "是否在 {account} 的 {mailbox} 上執行規則？將變更 {count} 封郵件：{rules}"
 
-#: client/src/assistant/run.rs:1840
+#: client/src/assistant/run.rs:1841
 msgid "Delete the rule for {account}: {when} → {then}?"
 msgstr "是否刪除 {account} 的規則：{when} → {then}？"
 
-#: client/src/assistant/run.rs:1901
+#: client/src/assistant/run.rs:1902
 msgid "Load remote images from every sender?"
 msgstr "是否載入所有寄件者的遠端圖片？"
 
-#: client/src/assistant/run.rs:1902 client/src/assistant/run/manage.rs:632
+#: client/src/assistant/run.rs:1903 client/src/assistant/run/manage.rs:632
 msgid "Loading a remote image tells the sender when you opened their mail."
 msgstr "載入遠端圖片會讓寄件者知道何時開啟郵件。"
 
-#: client/src/assistant/run.rs:1909
+#: client/src/assistant/run.rs:1910
 msgid "Change the setting {name} to {value}?"
 msgstr "是否將設定 {name} 改為 {value}？"
 
-#: client/src/assistant/run.rs:1938
+#: client/src/assistant/run.rs:1939
 msgid "Remove your signature for {account}?"
 msgstr "是否移除 {account} 的簽名？"
 
-#: client/src/assistant/run.rs:1942
+#: client/src/assistant/run.rs:1943
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -7590,22 +7590,22 @@ msgstr ""
 "\n"
 "{text}"
 
-#: client/src/assistant/run.rs:2088
+#: client/src/assistant/run.rs:2089
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
 msgstr ""
 "隱藏電子郵件地址需要遮罩地址或標籤，而 {provider} 在這個帳號上兩者皆未提供。"
 
-#: client/src/assistant/run.rs:2156
+#: client/src/assistant/run.rs:2157
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr "是否停用 {address}？寄至該地址的郵件會移至 [垃圾桶]。"
 
-#: client/src/assistant/run.rs:2160
+#: client/src/assistant/run.rs:2161
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr "是否重新啟用 {address}？寄至該地址的郵件會再次送達。"
 
-#: client/src/assistant/run.rs:2269
+#: client/src/assistant/run.rs:2270
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -7613,7 +7613,7 @@ msgstr ""
 "是否將 {sender} 的郵件移至 {category}（帳號：{account}），並將該寄件者日後寄"
 "來的郵件也移至此處？"
 
-#: client/src/assistant/run.rs:2281
+#: client/src/assistant/run.rs:2282
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -8250,7 +8250,7 @@ msgid "Forwards “{subject}” from {sender}"
 msgstr "轉寄「{subject}」，原寄件者為 {sender}"
 
 #: client/src/assistant/run/writing.rs:315
-#: client/src/assistant/run/writing.rs:1164 client/src/assistant/words.rs:238
+#: client/src/assistant/run/writing.rs:1168 client/src/assistant/words.rs:238
 msgid "Attached: {files}"
 msgstr "附件：{files}"
 
@@ -8271,27 +8271,27 @@ msgstr "是否傳送「{subject}」給 {recipients}？"
 msgid "Change the draft “{subject}”?"
 msgstr "是否變更「{subject}」草稿？"
 
-#: client/src/assistant/run/writing.rs:1129
+#: client/src/assistant/run/writing.rs:1133
 msgid "nobody"
 msgstr "無人"
 
-#: client/src/assistant/run/writing.rs:1135
+#: client/src/assistant/run/writing.rs:1139
 msgid "To: {recipients}"
 msgstr "收件者：{recipients}"
 
-#: client/src/assistant/run/writing.rs:1138
+#: client/src/assistant/run/writing.rs:1142
 msgid "Cc: {recipients}"
 msgstr "副本：{recipients}"
 
-#: client/src/assistant/run/writing.rs:1141
+#: client/src/assistant/run/writing.rs:1145
 msgid "Bcc: {recipients}"
 msgstr "密件副本：{recipients}"
 
-#: client/src/assistant/run/writing.rs:1145
+#: client/src/assistant/run/writing.rs:1149
 msgid "Subject: {subject}"
 msgstr "主旨：{subject}"
 
-#: client/src/assistant/run/writing.rs:1151
+#: client/src/assistant/run/writing.rs:1155
 msgid ""
 "New text in place of the old:\n"
 "{body}"
@@ -8299,27 +8299,27 @@ msgstr ""
 "以新文字取代原文：\n"
 "{body}"
 
-#: client/src/assistant/run/writing.rs:1157
+#: client/src/assistant/run/writing.rs:1161
 msgid "Takes out: {files}"
 msgstr "移除：{files}"
 
-#: client/src/assistant/run/writing.rs:1172
+#: client/src/assistant/run/writing.rs:1176
 msgid "Goes out encrypted"
 msgstr "加密後傳送"
 
-#: client/src/assistant/run/writing.rs:1173
+#: client/src/assistant/run/writing.rs:1177
 msgid "Goes out unencrypted"
 msgstr "不加密傳送"
 
-#: client/src/assistant/run/writing.rs:1177
+#: client/src/assistant/run/writing.rs:1181
 msgid "Goes out signed"
 msgstr "簽署後傳送"
 
-#: client/src/assistant/run/writing.rs:1178
+#: client/src/assistant/run/writing.rs:1182
 msgid "Goes out unsigned"
 msgstr "不簽署傳送"
 
-#: client/src/assistant/run/writing.rs:1188
+#: client/src/assistant/run/writing.rs:1192
 msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
 msgstr "是否刪除「{subject}」草稿？{provider} 無法還原。"
 
@@ -13888,7 +13888,7 @@ msgstr "{names} 或 {last}"
 msgid "{names} and {last}"
 msgstr "{names} 和 {last}"
 
-#: client/src/protection/saving.rs:31 client/src/protection/saving.rs:113
+#: client/src/protection/saving.rs:31 client/src/protection/saving.rs:144
 msgid "Draft not saved: {reason}"
 msgstr "未儲存草稿：{reason}"
 

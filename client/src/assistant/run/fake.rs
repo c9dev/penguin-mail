@@ -176,6 +176,8 @@ pub struct Asked {
     pub keys: Option<Vec<String>>,
     /// Drafts saved back into Gmail, as the window's Save Draft saves them.
     pub saved_drafts: Vec<Draft>,
+    /// Whether each of those saves left a message on its way out alone.
+    pub saved_apart: Vec<bool>,
 }
 
 /// The window's effects, recorded. The tools do their own mail and Gmail
@@ -473,7 +475,7 @@ impl Effects for FakeEffects {
         })
     }
 
-    fn save_draft(&self, draft: Draft) -> Answer<'_, Result<SavedDraft, String>> {
+    fn save_draft(&self, draft: Draft, apart: bool) -> Answer<'_, Result<SavedDraft, String>> {
         Box::pin(async move {
             let id = compose::new_message_id(&draft.from.email);
             let raw = match draft.encrypt {
@@ -498,7 +500,9 @@ impl Effects for FakeEffects {
                 .await
                 .expect("the save runs")
                 .map_err(|e| e.to_string())?;
-            self.asked.borrow_mut().saved_drafts.push(draft);
+            let mut asked = self.asked.borrow_mut();
+            asked.saved_drafts.push(draft);
+            asked.saved_apart.push(apart);
             Ok(saved)
         })
     }

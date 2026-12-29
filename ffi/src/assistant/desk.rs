@@ -461,21 +461,21 @@ impl Effects for AssistantEffects {
         })
     }
 
-    fn save_draft(&self, draft: Draft) -> Answer<'_, Result<SavedDraft, String>> {
+    fn save_draft(&self, draft: Draft, apart: bool) -> Answer<'_, Result<SavedDraft, String>> {
         Box::pin(async move {
             let owned = self.owned()?;
             let draft = match draft.draft_id {
                 Some(_) => draft,
                 None => self.outgoing(|outgoing| outgoing.signed(draft))?,
             };
-            mailrs_client::protection::saving::save(
-                &owned.core,
-                &draft,
-                draft.encrypt,
-                draft.standard,
-            )
-            .await
-            .map(|saved| saved.draft)
+            use mailrs_client::protection::saving;
+            let (core, secret, standard) = (&owned.core, draft.encrypt, draft.standard);
+            match apart {
+                true => saving::save_apart(core, &draft, secret, standard).await,
+                false => saving::save(core, &draft, secret, standard)
+                    .await
+                    .map(|saved| saved.draft),
+            }
         })
     }
 }

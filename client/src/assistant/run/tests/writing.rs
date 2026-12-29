@@ -830,6 +830,7 @@ async fn edit_draft_changes_what_it_names_and_keeps_the_rest() {
         Some("r-1"),
         "saved over the same draft"
     );
+    assert_eq!(h.asked().saved_apart, [false], "Send Later follows it");
 }
 
 #[tokio::test]
@@ -869,7 +870,7 @@ async fn with_sealed_draft() -> Harness {
     sealed.draft_id = Some("r-1".into());
     let known = h.gmail.with(|i| i.messages.get("d1").cloned());
     h.effects
-        .save_draft(sealed)
+        .save_draft(sealed, false)
         .await
         .expect("the fake engine seals it");
     let raw = gmail_draft(&h);
@@ -1100,6 +1101,8 @@ async fn save_draft_puts_messages_in_drafts_without_a_composer_or_a_question() {
         )
         .await;
     assert_eq!(read["messages"][0]["message_id"], edited["message_id"]);
+    // A message the user sends during such a save keeps their words.
+    assert_eq!(h.asked().saved_apart, [true; 3]);
     for id in [&edited["message_id"], &json!(ids[1])] {
         h.ok("delete_draft", json!({"account": ME, "message_id": id}))
             .await;
