@@ -80,9 +80,6 @@ pub fn save_calendars(conn: &Connection, account_id: AccountId, list: &[Calendar
                 calendar.supports_meet,
             ],
         )?;
-        if calendar.shown && !calendar.hidden && !held.contains(&calendar.id) {
-            crate::feeds::hide_copies(conn, &calendar.id)?;
-        }
     }
     Ok(())
 }
@@ -811,6 +808,19 @@ pub fn occurrences_with_cancelled(
     read_occurrences(conn, accounts, from, to, reach, true)
 }
 
+/// The subscriptions whose events a [`CalendarScope::Shown`] read leaves
+/// out, since one of `accounts` shows the same calendar itself.
+fn copies(
+    conn: &Connection,
+    accounts: &[AccountId],
+    reach: CalendarScope,
+) -> Result<HashSet<(AccountId, String)>> {
+    match reach {
+        CalendarScope::Shown => crate::feeds::copies(conn, accounts),
+        CalendarScope::All | CalendarScope::Owned => Ok(HashSet::new()),
+    }
+}
+
 fn read_occurrences(
     conn: &Connection,
     accounts: &[AccountId],
@@ -829,6 +839,7 @@ fn read_occurrences(
         CalendarScope::All => "",
         CalendarScope::Owned => "AND c.access = 'owner'",
     };
+    let copies = copies(conn, accounts, reach)?;
     let mut found = Vec::new();
     for &account_id in accounts {
         // The changed-occurrence branch below has no upper bound of its
@@ -850,9 +861,10 @@ fn read_occurrences(
               OR (e.series IS NOT NULL AND e.original_start < ?3 AND e.original_start >= ?2 - ?4) \
              )"
         ))?;
-        let events: Vec<Event> = stmt
+        let mut events: Vec<Event> = stmt
             .query_map(params![account_id, from, to, longest], read_event)?
             .collect::<rusqlite::Result<_>>()?;
+        events.retain(|e| !copies.contains(&(account_id, e.calendar.clone())));
         found.extend(expand_rows(conn, account_id, events, from, to, cancelled)?);
     }
     found.sort_by(|a, b| (a.start, &a.event.title).cmp(&(b.start, &b.event.title)));
@@ -1097,6 +1109,7 @@ pub fn search(
         EpochMillis,
         EpochMillis,
     );
+    let copies = copies(conn, accounts, reach)?;
     let mut ranked: HashMap<(AccountId, String, String), Ranked> = HashMap::new();
     for &account_id in accounts {
         let mut stmt = conn.prepare(&format!(
@@ -1112,9 +1125,10 @@ pub fn search(
                CASE WHEN e.rules <> '' OR e.ends_at >= ?3 THEN e.starts_at ELSE -e.starts_at END \
              LIMIT {MOST_EVENTS}"
         ))?;
-        let events: Vec<Event> = stmt
+        let mut events: Vec<Event> = stmt
             .query_map(params![account_id, needle, from], read_event)?
             .collect::<rusqlite::Result<_>>()?;
+        events.retain(|e| !copies.contains(&(account_id, e.calendar.clone())));
         for event in events {
             let (start, end) = next_showing(&event, from);
             let past = start < from;
@@ -1768,7 +1782,7 @@ fn read_change(row: &Row, account_id: AccountId) -> rusqlite::Result<QueuedChang
 
 /// What a calendar's token column starts with while a whole read too long
 /// for one pass is under way: the rest says where the next pass goes on.
-const RESUME: &str = "\u{1}page:";
+pub(crate) const RESUME: &str = "\u{1}page:";
 
 /// Where a whole read of a calendar stopped, kept in its token column, so
 /// the next read goes on from that page with the same mark and range.
