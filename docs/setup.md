@@ -12,14 +12,33 @@ first, open the main menu and choose **Add Account**. From a terminal,
 
 ### Google
 
-Choose **Google**, then pick how Penguin Mail signs in to Gmail. If you pick a
-way that opens Google's sign-in page, sign in and allow the permissions Penguin
-Mail asks for, then come back to the app. Google may show a warning page first;
-choose **Advanced**, then continue to Penguin Mail.
+Choose **Google**, then pick how Penguin Mail signs in to Gmail.
 
-If Google blocks the sign-in, or your organization allows only apps its
-administrator approved, sign in with a Google client of your own instead; see
-[Your own Google client](#your-own-google-client).
+**The quick way** gives you mail, calendar and contacts:
+
+- On Linux, choose **Add your Google account to this computer**, or **Use the
+  Google account on this computer** when it is listed. Your computer's Online
+  Accounts signs in, and the calendar and contacts come with it. To leave one
+  out, turn off its switch in Online Accounts. If your computer has no Online
+  Accounts, choose **Other ways to sign in**, then **Use a password from
+  Google**.
+- On Windows and on a Mac, choose **Use a password from Google**. Google makes
+  a separate password for Penguin Mail, and needs 2-Step Verification turned on
+  for your account first.
+
+With a password from Google, Penguin Mail then asks **Add your Google Calendar
+and contacts?** Choose **Continue to Google** and allow the permissions there.
+If Google says it hasn't verified this app, click **Advanced**, then **Go to
+Penguin Mail (unsafe)**. If you chose **Not Now**, open the calendar later and
+choose **Connect** under your account in the sidebar.
+
+**Your own Google project** gives you every Gmail feature: also Gmail filters,
+the automatic reply, send-as addresses with their signatures, and label
+colors. It takes about 10 minutes, once. See
+[Your own Google project](#your-own-google-project).
+
+An account keeps the way it signed in. To change it, remove the account and
+add it again. Your mail stays at Google.
 
 ### Other providers
 
@@ -196,16 +215,9 @@ server has said which it does, as it does when the calendar first reads,
 Penguin Mail says nobody will be told. Propose New Time goes out as mail,
 so it is not offered on these invitations.
 
-Adding a Google account asks for every permission Penguin Mail uses in that one
-visit, so you never see a second consent screen for automatic replies and
-Rules, contacts, the calendar and its list of calendars, Google Drive
-files, or Delete Forever. Leave a box unticked and
-the feature it serves turns off with a reason rather than an error, and
-offers **Grant Access** where you would use it: in the calendar sidebar,
-on an invitation, in Preferences, or when you first try the feature. An account added
-before this way of signing in gets a bar at the top of the mail list that
-names what it lacks, until you go through Google's screen once more. Mail
-keeps syncing throughout.
+With your own Google project, leave a box unticked on Google's page and the
+feature it serves turns off with a reason. **Grant Access** then stands where you would use it: in the calendar
+sidebar, on an invitation, in Preferences, or when you first try the feature.
 
 Accounts you added through the old setup page signed in with a Google Cloud
 client of your own, kept in `~/.config/penguin-mail/config.toml`. They keep
@@ -271,54 +283,66 @@ Penguin Mail keeps your refresh tokens in Keychain on macOS or the desktop
 keyring on Linux, not in this file. The Flatpak keeps them in its own store
 instead, through the Secret portal; see "Which package" below.
 
-## Your own Google client
+## Your own Google project
 
-Penguin Mail signs in to Google with the project's own client. When Google
-blocks that client, or your organization allows only apps its administrator
-approved, you can sign in with a client you make in your own Google Cloud
-project. Any package works this way, the released ones included.
+Choose **Add Account**, **Google**, then **Set up your own Google project**.
+Penguin Mail opens each Google page for you. Use the Google account whose mail
+you want to read. These are the same six steps, for when a page looks
+different or you want to read ahead.
 
-### Making the client
+### Step 1
 
-In the [Google Cloud console](https://console.cloud.google.com/), create a
-project, then:
+**Make a project.** Google may ask you to agree to its terms first. In
+**Project name**, type `Penguin Mail`. Leave **Location** as it is, click
+**Create**, and wait for the bell icon to say the project is ready.
 
-1. Under APIs & Services, enable the Gmail, People, Google Calendar and Google
-   Drive APIs.
-2. Under Google Auth Platform, Branding, set the app name (`Penguin Mail` is
-   fine) and your own address as the support and developer contact. Leave the
-   logo out.
-3. Under Audience, choose **External** and leave the publishing status at
-   **Testing**. Under Test users, add the Google address you will sign in
-   with. Only test users can sign in to an app in testing.
-4. Under Data Access, add the seven scopes Penguin Mail asks for at sign-in,
-   so Google's list matches the app's:
-   - `https://mail.google.com/`
-   - `https://www.googleapis.com/auth/gmail.settings.basic`
-   - `https://www.googleapis.com/auth/contacts`
-   - `https://www.googleapis.com/auth/calendar.events`
-   - `https://www.googleapis.com/auth/calendar.calendarlist`
-   - `https://www.googleapis.com/auth/calendar.calendars`
-   - `https://www.googleapis.com/auth/drive.file`
+### Step 2
 
-   The [privacy policy](privacy-policy.md) says what each one is for.
-5. Under Clients, create an OAuth client of type **Desktop app**. Copy its
-   client ID and client secret.
+**Turn on Gmail, Calendar and Contacts.** Check that the project named at the
+top is Penguin Mail. If it is not, click it and pick Penguin Mail. Then click
+**Next** and **Enable**. This turns on four services: the Gmail API, the People
+API for contacts, the Google Calendar API and the Google Drive API.
 
-Google ends a sign-in made through an app in testing after seven days, and
-the account then asks you to sign in again. To avoid that, choose
-**Publish app** under Audience instead of adding test users. You click
-through Google's "unverified app" notice once per account.
+If the calendar later says it is turned off in your project, this step was
+done in another project.
 
-### Signing in with it
+### Step 3
 
-Set `PENGUIN_MAIL_GOOGLE_CLIENT_ID` and `PENGUIN_MAIL_GOOGLE_CLIENT_SECRET`
-in Penguin Mail's environment, then choose **Add Account** and **Google**.
-The sign-in page says "Signing in with your own Google client". If only one
-of the two is set, Penguin Mail says which one is missing and opens no page.
+**Name the sign-in screen.** Click **Get started**.
 
-From a terminal, with the .deb, rpm, Arch package, tarball or a copy you
-built:
+- **App name**: `Penguin Mail`. **User support email**: your address.
+- **Audience**: **External**. An account from work or school may offer
+  **Internal**. Pick that when you see it.
+- **Contact information**: your address again.
+
+Tick the agreement and click **Create**.
+
+### Step 4
+
+**Publish it.** Under **Publishing status**, click **Publish app**, then
+**Confirm**. It should now say **In production**. Without this step, Google
+signs you out of Penguin Mail every 7 days. If you chose Internal, there is
+nothing to do here.
+
+### Step 5
+
+**Make the key for Penguin Mail.** For **Application type**, choose **Desktop
+app**. Name it `Penguin Mail` and click **Create**. Click **Download JSON**
+before you close the next screen, because Google shows it once. If you closed
+it already, delete that key and make a new one.
+
+### Step 6
+
+**Give the file to Penguin Mail**, then sign in with Google. Google says it
+hasn't verified this app. The app it means is your own project. Click
+**Advanced**, then **Go to Penguin Mail (unsafe)**, and tick every box so that
+every feature works, the calendar included.
+
+### Using a key from the command line
+
+Penguin Mail also takes the key from two environment variables,
+`PENGUIN_MAIL_GOOGLE_CLIENT_ID` and `PENGUIN_MAIL_GOOGLE_CLIENT_SECRET`. When
+both are set, choosing your own project goes straight to Google's page.
 
 ```sh
 PENGUIN_MAIL_GOOGLE_CLIENT_ID=1234567890-abc.apps.googleusercontent.com \
@@ -406,7 +430,7 @@ with the project's client from `graph/microsoft-client-id`. It is a public
 client with no secret.
 
 To build with a client of your own instead, make one as
-[Your own Google client](#your-own-google-client) says, and put its ID and
+[Your own Google project](#your-own-google-project) says, and put its ID and
 secret in `packaging/secrets.env`:
 
 ```sh
