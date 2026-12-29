@@ -329,12 +329,9 @@ impl Dialog {
                     });
                     if this.asking.wants(ticket) {
                         this.typed.replace(Address::parse(&account.email));
-                        let missing = mailrs_client::permission::withheld_permissions(
-                            mailrs_client::offered::withheld_for(
-                                this.core.account(account.id).as_ref().map(|s| s.services()),
-                            ),
-                        );
-                        this.show_added(&account, Some(post::stamp_for("Google")), Some(&missing));
+                        // Drive is all this sign-in leaves out, and the
+                        // calendar asks for it when a file needs it.
+                        this.show_added(&account, Some(post::stamp_for("Google")), None);
                         this.note_limits();
                     }
                 }

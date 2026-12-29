@@ -296,6 +296,8 @@ mod tests {
             identity: "Dana@Example.com".into(),
             presentation: "Dana@Example.com".into(),
             mail_disabled: false,
+            calendar_disabled: false,
+            contacts_disabled: false,
             attention_needed: false,
         };
         let list = Ok(vec![dana]);

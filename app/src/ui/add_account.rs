@@ -5019,6 +5019,8 @@ fn preview(this: &Rc<Dialog>, stage: &str) {
                 identity: address.into(),
                 presentation: address.into(),
                 mail_disabled: false,
+                calendar_disabled: false,
+                contacts_disabled: false,
                 attention_needed: false,
             };
             let address = "dana@example.com".to_string();

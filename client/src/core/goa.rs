@@ -300,7 +300,7 @@ impl Restarts<'_> {
 }
 
 /// Whether `change` should restart `account`, linked to `saved`. A change
-/// to a property the mail does not depend on, such as a token refresh,
+/// to a property no service depends on, such as a token refresh,
 /// does not.
 fn concerns(
     change: &GoaChange,
@@ -314,16 +314,18 @@ fn concerns(
             goa::find(std::slice::from_ref(a), saved, &account.email).is_some()
                 && !before
                     .and_then(|list| list.iter().find(|old| old.id == a.id))
-                    .is_some_and(|old| same_for_mail(old, a))
+                    .is_some_and(|old| same_services(old, a))
         }
         GoaChange::Removed { id } => saved == Some(id.as_str()),
     }
 }
 
-/// Whether `old` and `new` read mail the same way.
-fn same_for_mail(old: &GoaAccount, new: &GoaAccount) -> bool {
+/// Whether `old` and `new` read mail, the calendar and contacts the same way.
+fn same_services(old: &GoaAccount, new: &GoaAccount) -> bool {
     old.identity == new.identity
         && old.mail_disabled == new.mail_disabled
+        && old.calendar_disabled == new.calendar_disabled
+        && old.contacts_disabled == new.contacts_disabled
         && old.attention_needed == new.attention_needed
 }
 
@@ -350,12 +352,14 @@ mod tests {
             identity: "dana@example.com".into(),
             presentation: "dana@example.com".into(),
             mail_disabled: false,
+            calendar_disabled: false,
+            contacts_disabled: false,
             attention_needed: attention,
         }]
     }
 
     #[test]
-    fn a_token_refresh_restarts_nothing_and_a_mail_switch_does() {
+    fn a_token_refresh_restarts_nothing_and_a_switch_does() {
         let (account, saved) = dana();
         let before = asking(false);
         let same = GoaChange::Changed(before[0].clone());
@@ -365,6 +369,19 @@ mod tests {
             ..before[0].clone()
         });
         assert!(concerns(&off, Some(&before), &account, saved.as_deref()));
+        for switched in [
+            GoaAccount {
+                calendar_disabled: true,
+                ..before[0].clone()
+            },
+            GoaAccount {
+                contacts_disabled: true,
+                ..before[0].clone()
+            },
+        ] {
+            let change = GoaChange::Changed(switched);
+            assert!(concerns(&change, Some(&before), &account, saved.as_deref()));
+        }
         assert!(concerns(&same, None, &account, saved.as_deref()));
     }
 

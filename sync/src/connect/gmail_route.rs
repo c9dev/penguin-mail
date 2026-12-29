@@ -6,7 +6,12 @@
 use std::pin::Pin;
 use std::sync::Arc;
 
+use futures::future::BoxFuture;
 use mailrs_domain::Account;
+use mailrs_gmail::{
+    AccessSource, AccountQuota, CALENDAR_LIST_WRITE_SCOPE, CALENDAR_SCOPE, CALENDARS_SCOPE,
+    CONTACTS_WRITE_SCOPE, GmailClient, GmailError, Granted, api_http_client,
+};
 use mailrs_imap::{ImapError, Login, LoginSource};
 use mailrs_store::accounts;
 
@@ -14,7 +19,9 @@ use mailrs_discover::{Security, Server, UserName};
 use mailrs_imap::{ImapClient, SmtpClient};
 use mailrs_store::servers;
 
-use super::{Connector, Lacks, STEP_WAIT, bounded, connect_account, read_secret, server_of};
+use super::{
+    AccountClient, Connector, Lacks, STEP_WAIT, bounded, connect_account, read_secret, server_of,
+};
 use crate::goa::{self, GoaAccount, GoaError, GoaTokens};
 use crate::services::{
     AnyCalendar, AnyContacts, AnyGmail, AnyIdentities, AnyMail, GmailImapParts, Google, NoMail,
@@ -169,8 +176,9 @@ pub(crate) fn goa_imap_sign_in(
 
 /// The services of a Gmail account linked through Online Accounts. The
 /// mail goes over Gmail's IMAP and SMTP, signed in with Online Accounts'
-/// token (XOAUTH2); the calendar and contacts
-/// use the built-in client's own token, as for any account. An account
+/// token (XOAUTH2). The calendar and contacts use the account's own Google
+/// token when it has one, and Online Accounts' token when it does not (see
+/// [`fill_from_goa`]). An account
 /// Online Accounts no longer holds, or has switched off or wants signed in
 /// again, keeps its stored mail and its calendar and reads no new mail.
 /// So does one whose Online Accounts does not answer; the app's watch
@@ -205,25 +213,88 @@ pub(crate) async fn goa_services(
             .write(move |c| accounts::relink_goa(c, id, &old, &new))
             .await?;
     }
-    if found.mail_disabled || found.attention_needed {
+    let mut services = if account.mail_off || found.mail_disabled || found.attention_needed {
         tracing::info!(
             account = account.id,
             mail_disabled = found.mail_disabled,
             "Online Accounts does not serve this account's mail now"
         );
-        return Ok(Ok(without_mail(connector, account).await?));
-    }
-    let sign_in = goa_imap_sign_in(connector, account, found);
-    let mut services = imap_services(connector, account, sign_in).await?;
-    // Online Accounts' token belongs to GNOME's Google project, where the
-    // People API is off. Google's CardDAV answers that token, so an account
-    // with no People client of its own keeps its contacts there.
-    if let Ok(services) = services.as_mut()
-        && services.contacts.is_none()
-    {
-        services.contacts = google_carddav(connector, account, found);
+        Ok(without_mail(connector, account).await?)
+    } else {
+        let sign_in = goa_imap_sign_in(connector, account, found);
+        imap_services(connector, account, sign_in).await?
+    };
+    if let Ok(services) = services.as_mut() {
+        fill_from_goa(services, connector, account, found);
     }
     Ok(services)
+}
+
+/// Gives an account with no Google token of its own the calendar and
+/// contacts Online Accounts' token reaches, unless the person switched them
+/// off there. That token belongs to GNOME's Google project, where the
+/// Calendar API is on and the People API is off, so the contacts go over
+/// CardDAV.
+fn fill_from_goa(
+    services: &mut AccountServices,
+    connector: &Connector,
+    account: &Account,
+    found: &GoaAccount,
+) {
+    if services.calendar.is_none() && !found.calendar_disabled {
+        services.calendar = Some(goa_calendar(connector, account, found));
+    }
+    if services.contacts.is_none() && !found.contacts_disabled {
+        services.contacts = google_carddav(connector, account, found);
+    }
+}
+
+/// What Online Accounts' token reaches, in the app's own scope names. It
+/// carries no Drive, so attaching a file to an event asks for that.
+const GOA_SCOPES: [&str; 4] = [
+    CALENDAR_SCOPE,
+    CALENDAR_LIST_WRITE_SCOPE,
+    CALENDARS_SCOPE,
+    CONTACTS_WRITE_SCOPE,
+];
+
+/// The Google calendar of `account`, read with Online Accounts' token.
+// shortcut: trusts that the token carries the calendar, as GNOME's client
+// asks for it; read Google's tokeninfo when a build ships another client.
+fn goa_calendar(connector: &Connector, account: &Account, goa_account: &GoaAccount) -> AnyCalendar {
+    let tokens = GoaTokens::new(Arc::clone(&connector.goa), goa_account.id.clone());
+    let client = GmailClient::with_source(
+        Arc::new(GoaAccess(tokens)),
+        api_http_client(),
+        Arc::new(AccountQuota::standalone()),
+    )
+    .with_granted(Some(Granted::parse(&GOA_SCOPES.join(" "))));
+    AnyCalendar::Google(Google::new(Arc::new(
+        AccountClient {
+            account_id: account.id,
+            address: account.email.clone(),
+            client,
+        }
+        .into(),
+    )))
+}
+
+/// Online Accounts' token for Google's Calendar API.
+pub(crate) struct GoaAccess(pub(crate) GoaTokens);
+
+impl AccessSource for GoaAccess {
+    fn access(&self, renew: bool) -> BoxFuture<'_, Result<String, GmailError>> {
+        Box::pin(async move {
+            let token = match renew {
+                true => self.0.renew().await,
+                false => self.0.token().await,
+            };
+            token.map_err(|err| match err {
+                GoaError::NotAuthorized | GoaError::NoAccount => GmailError::NeedsReauth,
+                other => GmailError::Network(other.to_string()),
+            })
+        })
+    }
 }
 
 /// Where Google serves an account's contacts to a CardDAV client.

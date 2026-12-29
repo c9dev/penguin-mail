@@ -2642,6 +2642,8 @@ fn online_accounts(demo: bool) -> Arc<dyn mailrs_sync::goa::OnlineAccounts> {
         identity: "dana@example.com".into(),
         presentation: "dana@example.com".into(),
         mail_disabled: false,
+        calendar_disabled: false,
+        contacts_disabled: false,
         attention_needed: false,
     });
     fake

@@ -77,7 +77,8 @@ pub fn account_rows(
             grant(id)
         })
     });
-    let added = !mailrs_client::offered::calendar_link(account, offers).shows_connect();
+    let added =
+        offers.contacts || !mailrs_client::offered::calendar_link(account, offers).shows_connect();
     if added {
         parent.add_row(&build(offers));
     }
@@ -214,17 +215,11 @@ fn fill_servers(app: &Rc<App>, row: &adw::ExpanderRow, account: &Account, shown:
                 account.clone(),
                 Rc::clone(&shown),
             );
-            super::dav_edit::present(
-                &app,
-                &account,
-                found.clone(),
-                button,
-                move || {
-                    if let Some(row) = again_row.upgrade() {
-                        fill_servers(&again_app, &row, &again_account, &again_shown);
-                    }
-                },
-            );
+            super::dav_edit::present(&app, &account, found.clone(), button, move || {
+                if let Some(row) = again_row.upgrade() {
+                    fill_servers(&again_app, &row, &again_account, &again_shown);
+                }
+            });
         });
     });
 }

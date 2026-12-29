@@ -32,6 +32,10 @@ pub struct GoaAccount {
     pub presentation: String,
     /// The person turned Mail off for this account in Online Accounts.
     pub mail_disabled: bool,
+    /// The person turned Calendar off for it there.
+    pub calendar_disabled: bool,
+    /// The person turned Contacts off for it there.
+    pub contacts_disabled: bool,
     /// Online Accounts needs the person to sign in again.
     pub attention_needed: bool,
 }
@@ -210,6 +214,8 @@ mod tests {
             identity: identity.into(),
             presentation: identity.into(),
             mail_disabled: false,
+            calendar_disabled: false,
+            contacts_disabled: false,
             attention_needed: false,
         }
     }
@@ -221,6 +227,8 @@ mod tests {
             identity: "someone@example.com".into(),
             presentation: "someone@example.com".into(),
             mail_disabled: false,
+            calendar_disabled: false,
+            contacts_disabled: false,
             attention_needed: false,
         };
         let mine = GoaAccount {

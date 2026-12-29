@@ -224,8 +224,9 @@ pub enum GmailSignIn {
     /// token the calendar, contacts and Drive refresh through.
     AppPassword { google: SignInClient },
     /// Gmail's IMAP and SMTP with the token the desktop's Online Accounts
-    /// hands out for `goa_id`. The built-in client's own token carries the
-    /// calendar, contacts and Drive.
+    /// hands out for `goa_id`, which carries the calendar and contacts too.
+    /// A token of the built-in client takes those over once the person
+    /// connects one, and adds Drive.
     OnlineAccounts { goa_id: String },
 }
 
