@@ -12,7 +12,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::Result;
 use crate::accounts;
-use crate::calendar::RESUME;
+use crate::calendar::{RESUME, SWITCHED_ON};
 use crate::calendar_list::add_calendar;
 
 /// The holder's name in the column accounts keep an address in. Nothing
@@ -107,7 +107,7 @@ impl Copies {
 }
 
 /// How much older than the link's last read the account's may be. One
-/// that stopped reading, as after its calendar was switched off, has no
+/// that stopped reading, as after its sign-in ran out, has no
 /// new events, and the link has.
 const STALE: EpochMillis = 24 * 60 * 60 * 1000;
 
@@ -122,12 +122,12 @@ pub(crate) fn copies(conn: &Connection, accounts: &[AccountId]) -> Result<Copies
             Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
         })?
         .collect::<rusqlite::Result<Vec<(AccountId, String, String, EpochMillis)>>>()?;
-    let mut own = conn.prepare_cached(
-        "SELECT account_id, reaches_back FROM calendars \
-         WHERE lower(id) = lower(?1) AND shown = 1 AND access <> ?2 \
-         AND sync_token IS NOT NULL AND substr(sync_token, 1, length(?3)) <> ?3 \
-         AND synced_at >= ?4 AND reaches_back IS NOT NULL",
-    )?;
+    let mut own = conn.prepare_cached(&format!(
+        "SELECT c.account_id, c.reaches_back FROM calendars c \
+         WHERE lower(c.id) = lower(?1) {SWITCHED_ON} AND c.shown = 1 AND c.access <> ?2 \
+         AND c.sync_token IS NOT NULL AND substr(c.sync_token, 1, length(?3)) <> ?3 \
+         AND c.synced_at >= ?4 AND c.reaches_back IS NOT NULL",
+    ))?;
     let mut copies = Copies::default();
     for (holder, calendar, url, fetched) in links {
         let Some(id) = google_calendar(&url) else {
@@ -289,12 +289,12 @@ pub fn keep_name(conn: &Connection, account_id: AccountId, calendar: &str) -> Re
 
 #[cfg(test)]
 mod tests {
-    use mailrs_domain::calendar::Event;
+    use mailrs_domain::calendar::{Event, Guest};
 
     use super::*;
     use crate::calendar::{
         CalendarScope, occurrences, save_calendars, save_events, search, set_reach, set_shown,
-        set_token,
+        set_token, waiting, with_uid,
     };
 
     const LINK: &str =
@@ -386,6 +386,34 @@ mod tests {
         assert_eq!(lunches(&conn, &[account, links]), [account]);
         fetch(STALE + 1);
         assert_eq!(lunches(&conn, &[account, links]), [account, links]);
+    }
+
+    #[test]
+    fn a_calendar_switched_off_shows_nothing_and_gives_way_to_the_link() {
+        let (conn, account, links) = both(Access::Owner);
+        let all = [account, links];
+        let mut invitation = lunch(ANN);
+        invitation.guests = vec![Guest {
+            email: ANN.into(),
+            me: true,
+            ..Guest::default()
+        }];
+        save_events(&conn, account, &[invitation], 0).unwrap();
+        let unanswered = || waiting(&conn, &all, 0, 9).unwrap().len();
+        assert_eq!(unanswered(), 1);
+
+        accounts::set_calendar_off(&conn, account, true).unwrap();
+        assert_eq!(unanswered(), 0);
+        assert_eq!(lunches(&conn, &all), [links]);
+        for scope in [CalendarScope::All, CalendarScope::Owned] {
+            let own = occurrences(&conn, &[account], 0, 9 * HOUR, scope).unwrap();
+            assert!(own.is_empty(), "{scope:?}");
+        }
+        let named = with_uid(&conn, account, "lunch", 0, 9 * HOUR).unwrap();
+        assert!(named.is_empty());
+
+        accounts::set_calendar_off(&conn, account, false).unwrap();
+        assert_eq!(lunches(&conn, &all), [account], "its events were kept");
     }
 
     #[test]
