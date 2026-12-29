@@ -243,7 +243,7 @@ pub use setup::SetupHold;
 pub use setup::{
     AddedElsewhere, AddedPageData, AdviceData, AgainRoute, AgreeData, AppPasswordAction,
     AppPasswordButton, AppPasswordResult, BrowserKind, BrowserPageData, BrowserResult,
-    BrowserRoute, ByHandData, ByHandKind, CertificateReview, CertificateRow, EnteredServers,
+    BrowserRoute, ByHandData, ByHandKind, CalendarChoicePage, CertificateReview, CertificateRow, EnteredServers,
     FailureCard, FolderRow, GrantFeature, LinkData, LookedUp, OwnBackData, OwnKeyResult,
     OwnStepKind, OwnStepPage, PasswordPageData, PickPage, ProtocolKind, RemovalKind, RouteKind,
     RouteNextKind, RouteRowData, RoutesPage, RunStyle, SecurityKind, ServerChange, ServerFields,

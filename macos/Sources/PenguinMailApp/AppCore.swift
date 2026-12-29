@@ -171,7 +171,11 @@ final class AppCore {
         side.say = { [unowned self] line in main.say(line) }
         side.fix = { [unowned self] account, kind in
             switch kind {
-            case .connect, .grantAccess: addAccount(.consent(account: account))
+            case .connect, .grantAccess:
+                Task {
+                    guard let how = try? await mail.grantAccessRoute(account: account) else { return }
+                    grantAccess(account: account, how: how)
+                }
             case .reviewCertificate: Task { await main.reviewCertificate(account: account) }
             case .signInAgain: Task { await signInAgain(account: account) }
             }
@@ -364,6 +368,15 @@ final class AppCore {
         Task { await model.load(opening) }
     }
 
+    /// Grant Access: the calendar page for an account whose mail has a
+    /// password of its own, and a new sign-in for any other.
+    private func grantAccess(account: Int64, how: GrantData) {
+        switch how {
+        case .connectCalendar: addAccount(.consent(account: account))
+        case .signInAgain: Task { await signInAgain(account: account) }
+        }
+    }
+
     /// Opens the way `account` signs in again: Rust says whether that is its
     /// own form, the browser or the setup of a Google project of its own.
     func signInAgain(account: Int64) async {
@@ -490,12 +503,7 @@ final class AppCore {
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(text, forType: .string)
         }
-        model?.grant = { [unowned self] account, how in
-            switch how {
-            case .connectCalendar: addAccount(.consent(account: account))
-            case .signInAgain: Task { await signInAgain(account: account) }
-            }
-        }
+        model?.grant = { [unowned self] account, how in grantAccess(account: account, how: how) }
         settings = model
         if let (pane, account, ruleFrom) = settingsFor {
             settingsFor = nil

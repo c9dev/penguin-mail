@@ -10,7 +10,7 @@
 use std::collections::HashSet;
 
 use mailrs_domain::translate::{fill, gettext};
-use mailrs_domain::{AccountId, GmailSignIn, MailRoute, Provider, SignInClient};
+use mailrs_domain::{AccountId, GmailSignIn, MailRoute, Provider};
 use mailrs_gmail::{BUILT_IN_SCOPES, FULL_SCOPES};
 use mailrs_sync::{Offers, Withheld};
 
@@ -345,19 +345,14 @@ pub fn grant_bar_title(account: &str, missing: &[Permission], provider: Provider
 }
 
 /// The scopes `provider`'s account asks for at sign-in: what its client's
-/// own list holds. A built-in Gmail account that reads mail through IMAP
-/// asks for the built-in list, and so does an Online Accounts account,
-/// whose own Google token, once connected, comes from the built-in client;
+/// own list holds. A Gmail account that reads mail through IMAP asks for
+/// the built-in list, which names no mail, whichever client signs it in;
 /// every other Gmail account asks for the full one, as does an account
 /// whose sign-in is unknown.
 pub fn own_scopes(provider: Provider, sign_in: Option<&GmailSignIn>) -> &'static [&'static str] {
     match (provider, sign_in) {
         (Provider::Microsoft, _) => &mailrs_graph::SCOPES,
-        (_, Some(sign_in))
-            if sign_in.route() == MailRoute::Imap && sign_in.client() == SignInClient::BuiltIn =>
-        {
-            &BUILT_IN_SCOPES
-        }
+        (_, Some(sign_in)) if sign_in.route() == MailRoute::Imap => &BUILT_IN_SCOPES,
         _ => &FULL_SCOPES,
     }
 }
@@ -397,6 +392,8 @@ pub fn card_offers_calendar_access(offers: Offers, withheld: Withheld) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use mailrs_domain::SignInClient;
+
     use super::*;
 
     const OCCASIONS: [Occasion; 2] = [Occasion::Needed, Occasion::Offer];
@@ -775,7 +772,10 @@ mod tests {
             own_scopes(Provider::Gmail, Some(&GmailSignIn::BuiltInApi)),
             FULL_SCOPES
         );
-        assert_eq!(own_scopes(Provider::Gmail, Some(&own_imap)), FULL_SCOPES);
+        assert_eq!(
+            own_scopes(Provider::Gmail, Some(&own_imap)),
+            BUILT_IN_SCOPES
+        );
         assert_eq!(
             own_scopes(Provider::Gmail, Some(&GmailSignIn::OwnProject)),
             FULL_SCOPES

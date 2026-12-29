@@ -2387,7 +2387,7 @@ async fn the_calendar_consent_keeps_the_route_and_records_the_built_in_list() {
         &db,
         built_in_clients_answering(&server, "Me@Gmail.com").await,
     );
-    let signed = calendar_consent(&reach, &me, come_back_from_google)
+    let signed = calendar_consent(&reach, &me, None, come_back_from_google)
         .await
         .unwrap();
     assert_eq!(signed.id, me.id);
@@ -2452,7 +2452,7 @@ async fn the_calendar_consent_refuses_an_api_account_before_the_browser_opens() 
     let (db, _dir) = store().await;
     let me = gmail_account(&db).await;
     let reach = connector(&db, built_in_clients());
-    let refused = calendar_consent(&reach, &me, |url: &str| panic!("opened {url}")).await;
+    let refused = calendar_consent(&reach, &me, None, |url: &str| panic!("opened {url}")).await;
     assert!(matches!(refused, Err(BrowserSignInError::NeedsRoute)));
 }
 
@@ -2477,7 +2477,7 @@ async fn the_calendar_consent_is_refused_for_another_address() {
         &db,
         built_in_clients_answering(&server, "other@gmail.com").await,
     );
-    let refused = calendar_consent(&reach, &me, come_back_from_google).await;
+    let refused = calendar_consent(&reach, &me, None, come_back_from_google).await;
     assert!(
         matches!(refused, Err(BrowserSignInError::OtherAddress { .. })),
         "{:?}",
@@ -2573,9 +2573,9 @@ async fn an_imap_route_account_in_a_build_without_a_client_has_no_google_side_an
 
 /// The page `calendar_consent` opens for `me`, read before anyone comes
 /// back from it.
-async fn consent_page_for(reach: &Connector, me: &Account) -> String {
+async fn consent_page_for(reach: &Connector, me: &Account, chosen: Option<OwnClient>) -> String {
     let (tx, rx) = tokio::sync::oneshot::channel();
-    let run = calendar_consent(reach, me, move |url: &str| {
+    let run = calendar_consent(reach, me, chosen, move |url: &str| {
         let _ = tx.send(url.to_string());
     });
     tokio::select! {
@@ -2604,9 +2604,25 @@ async fn the_calendar_consent_of_an_app_password_account_on_its_own_project_asks
         .save(id, &OwnClient::new("kept-cid", "s").encode())
         .unwrap();
 
-    let url = consent_page_for(&reach, &me).await;
+    let url = consent_page_for(&reach, &me, None).await;
 
     assert!(url.contains("client_id=kept-cid"), "{url}");
+}
+
+#[tokio::test]
+async fn a_calendar_consent_through_a_chosen_project_asks_that_project() {
+    let (db, _dir) = store().await;
+    let me = gmail_account(&db).await;
+    on_imap_route(&db, &me).await;
+    let chosen = Some(OwnClient::new("setup-cid", "s"));
+
+    let url = consent_page_for(&connector(&db, both_clients()), &me, chosen).await;
+
+    assert!(url.contains("client_id=setup-cid"), "{url}");
+    assert!(
+        !url.contains("mail.google.com"),
+        "its mail needs nothing from Google: {url}"
+    );
 }
 
 #[tokio::test]
@@ -2623,7 +2639,7 @@ async fn the_calendar_consent_of_an_account_whose_project_went_asks_the_built_in
     .await
     .unwrap();
 
-    let url = consent_page_for(&connector(&db, both_clients()), &me).await;
+    let url = consent_page_for(&connector(&db, both_clients()), &me, None).await;
 
     assert!(url.contains("client_id=cid"), "{url}");
 }

@@ -354,7 +354,7 @@ async fn the_calendar_consent_keeps_a_goa_account_on_goa() {
     );
     let mut hinted = None;
 
-    let signed = calendar_consent(&connector, &me, |url: &str| {
+    let signed = calendar_consent(&connector, &me, None, |url: &str| {
         hinted = Some(url.to_string());
         come_back_from_google(url)
     })

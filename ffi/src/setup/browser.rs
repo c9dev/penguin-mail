@@ -131,6 +131,8 @@ pub enum RouteKind {
     AppPassword,
     OwnProject,
     SavedProject,
+    /// Google's own page at once, on the calendar page.
+    Google,
 }
 
 impl From<Route> for RouteKind {
@@ -140,6 +142,7 @@ impl From<Route> for RouteKind {
             Route::AppPassword => RouteKind::AppPassword,
             Route::OwnProject => RouteKind::OwnProject,
             Route::SavedProject => RouteKind::SavedProject,
+            Route::Google => RouteKind::Google,
         }
     }
 }
@@ -151,6 +154,7 @@ impl From<RouteKind> for Route {
             RouteKind::AppPassword => Route::AppPassword,
             RouteKind::OwnProject => Route::OwnProject,
             RouteKind::SavedProject => Route::SavedProject,
+            RouteKind::Google => Route::Google,
         }
     }
 }
@@ -161,6 +165,25 @@ pub struct RouteRowData {
     pub title: String,
     pub subtitle: String,
     pub recommended: bool,
+}
+
+impl From<route_choice::RouteRow> for RouteRowData {
+    fn from(row: route_choice::RouteRow) -> RouteRowData {
+        RouteRowData {
+            route: row.route.into(),
+            title: row.title,
+            subtitle: row.subtitle,
+            recommended: row.recommended,
+        }
+    }
+}
+
+/// The page that offers a Gmail account its calendar and contacts.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct CalendarChoicePage {
+    pub lede: String,
+    pub rows: Vec<RouteRowData>,
+    pub note: String,
 }
 
 /// The page that offers the ways to sign in to Gmail.
@@ -528,14 +551,20 @@ impl SetupHandle {
                     };
                     let again = setup.again.borrow().is_some();
                     let flow = Flow::SignIn { expected, again };
-                    run_browser(&owned, &setup, browser.into(), flow).await
+                    let chosen = setup.chosen.borrow().clone();
+                    run_browser(&owned, &setup, browser.into(), flow, chosen).await
                 })
             })
             .await
     }
 
-    /// Connects the calendar of `account`, which signed in already.
-    pub async fn consent_browser(&self, account: i64) -> Result<BrowserResult, FfiError> {
+    /// Connects the calendar of `account`, which signed in already. With
+    /// `own_project` it goes through the key the setup was given.
+    pub async fn consent_browser(
+        &self,
+        account: i64,
+        own_project: bool,
+    ) -> Result<BrowserResult, FfiError> {
         let key = self.key;
         self.mail()?
             .run(move |owned| -> LocalBoxFuture<'static, BrowserResult> {
@@ -547,25 +576,33 @@ impl SetupHandle {
                         return BrowserResult::Nothing;
                     };
                     let browser = Browser::of(account.provider).unwrap_or(Browser::Google);
-                    run_browser(&owned, &setup, browser, Flow::Consent(account)).await
+                    let chosen = setup.chosen.borrow().clone().filter(|_| own_project);
+                    run_browser(&owned, &setup, browser, Flow::Consent(account), chosen).await
                 })
             })
             .await
     }
 
-    /// Whether Grant Access for `account` meets Google through the
-    /// built-in client, whose unverified-app warning the page then
-    /// explains.
-    pub async fn consent_through_built_in(&self, account: i64) -> Result<bool, FfiError> {
+    /// The page that offers `account` its calendar and contacts.
+    pub async fn calendar_choice(&self, account: i64) -> Result<CalendarChoicePage, FfiError> {
         self.mail()?
-            .run(move |owned| -> LocalBoxFuture<'static, bool> {
-                Box::pin(async move {
-                    match find(&owned, account).await {
-                        Some(account) => owned.core.consent_through_built_in(account).await,
-                        None => false,
-                    }
-                })
-            })
+            .run(
+                move |owned| -> LocalBoxFuture<'static, CalendarChoicePage> {
+                    Box::pin(async move {
+                        let through_own = match find(&owned, account).await {
+                            Some(account) => !owned.core.consent_through_built_in(account).await,
+                            None => false,
+                        };
+                        let saved = owned.core.saved_project().await.is_some();
+                        let choice = route_choice::calendar(through_own, saved);
+                        CalendarChoicePage {
+                            lede: choice.lede,
+                            rows: choice.rows.into_iter().map(Into::into).collect(),
+                            note: choice.note,
+                        }
+                    })
+                },
+            )
             .await
     }
 
@@ -639,12 +676,7 @@ impl SetupHandle {
                         title: route_choice::title(),
                         rows: route_choice::rows(Platform::this(), ready)
                             .into_iter()
-                            .map(|row| RouteRowData {
-                                route: row.route.into(),
-                                title: row.title,
-                                subtitle: row.subtitle,
-                                recommended: row.recommended,
-                            })
+                            .map(Into::into)
                             .collect(),
                         footer: route_choice::footer(),
                     }
@@ -653,15 +685,21 @@ impl SetupHandle {
             .await
     }
 
-    /// Where choosing `route` leads.
-    pub async fn choose_route(&self, route: RouteKind) -> Result<RouteNextKind, FfiError> {
+    /// Where choosing `route` leads. On the calendar page the project is
+    /// that account's choice, whatever client the environment names.
+    pub async fn choose_route(
+        &self,
+        route: RouteKind,
+        calendar: bool,
+    ) -> Result<RouteNextKind, FfiError> {
         self.mail()?
             .run(move |owned| -> LocalBoxFuture<'static, RouteNextKind> {
                 Box::pin(async move {
-                    let environment = matches!(
-                        owned.core.google_sign_in_client(None),
-                        Ok(ClientSource::Environment)
-                    );
+                    let environment = !calendar
+                        && matches!(
+                            owned.core.google_sign_in_client(None),
+                            Ok(ClientSource::Environment)
+                        );
                     match route_choice::after(route.into(), environment) {
                         route_choice::RouteNext::Setup => RouteNextKind::Setup,
                         route_choice::RouteNext::SavedProject => RouteNextKind::SavedProject,
@@ -792,13 +830,22 @@ impl SetupHandle {
     }
 
     /// The words and links of one step of the own Google project setup.
-    pub async fn own_page(&self, step: OwnStepKind) -> Result<OwnStepPage, FfiError> {
+    /// `calendar` says the project is only for an account's calendar and
+    /// contacts.
+    pub async fn own_page(
+        &self,
+        step: OwnStepKind,
+        calendar: bool,
+    ) -> Result<OwnStepPage, FfiError> {
         let key = self.key;
         self.mail()?
             .run(move |owned| -> LocalBoxFuture<'static, OwnStepPage> {
                 Box::pin(async move {
                     let step = Step::from(step);
-                    let words = own_project::words(step);
+                    let mut words = own_project::words(step);
+                    if calendar && step == Step::Intro {
+                        words.checklist[0] = own_project::calendar_intro();
+                    }
                     // Google's page for the project the key file named, once
                     // one is held.
                     let _ = owned.setups.borrow().get(&key);
@@ -953,6 +1000,20 @@ impl SetupHandle {
 
 #[uniffi::export]
 impl PenguinMail {
+    /// What Grant Access does for `account`, for a page that holds no
+    /// settings of it. `None` when the account went.
+    pub async fn grant_access_route(
+        &self,
+        account: i64,
+    ) -> Result<Option<crate::GrantData>, FfiError> {
+        self.run(
+            move |owned| -> LocalBoxFuture<'static, Option<crate::GrantData>> {
+                Box::pin(async move { crate::settings::grant_for(&owned, account).await })
+            },
+        )
+        .await
+    }
+
     /// How `account` signs in again.
     pub async fn sign_in_again_route(&self, account: i64) -> Result<AgainRoute, FfiError> {
         self.run(move |owned| -> LocalBoxFuture<'static, AgainRoute> {
@@ -1083,6 +1144,7 @@ async fn run_browser(
     setup: &Rc<OpenSetup>,
     browser: Browser,
     flow: Flow,
+    chosen: Option<own_client::OwnClient>,
 ) -> BrowserResult {
     let ticket = setup.asking.ask();
     let (urls, hearing) = async_channel::unbounded();
@@ -1091,7 +1153,6 @@ async fn run_browser(
     setup.url.replace(None);
     let consent = matches!(flow, Flow::Consent(_));
     let again = setup.again.borrow().is_some();
-    let chosen = setup.chosen.borrow().clone();
     let running = browser::run(&owned.core, browser, flow, chosen, urls, cancel, || {
         setup.asking.wants(ticket)
     });

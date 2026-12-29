@@ -286,93 +286,93 @@ msgstr "Σύνολα εικονιδίων και οι άδειές τους"
 msgid "About Penguin Mail"
 msgstr "Σχετικά με το Penguin Mail"
 
-#: app/src/ui/add_account.rs:525 app/src/ui/notices.rs:117
+#: app/src/ui/add_account.rs:521 app/src/ui/notices.rs:117
 #: app/src/ui/sandbox_setup.rs:129 app/src/ui/sandbox_setup.rs:136
 #: app/src/ui/window.rs:908
 msgid "Copy Command"
 msgstr "Αντιγραφή εντολής"
 
-#: app/src/ui/add_account.rs:535 app/src/ui/sandbox_setup.rs:143
+#: app/src/ui/add_account.rs:531 app/src/ui/sandbox_setup.rs:143
 #: app/src/ui/window/attention.rs:68
 msgid "Command copied"
 msgstr "Η εντολή αντιγράφηκε"
 
-#: app/src/ui/add_account.rs:709 app/src/ui/add_account.rs:2155
+#: app/src/ui/add_account.rs:705 app/src/ui/add_account.rs:2151
 msgid "Add Account"
 msgstr "Προσθήκη λογαριασμού"
 
-#: app/src/ui/add_account.rs:749
+#: app/src/ui/add_account.rs:745
 msgid "Your Email Address"
 msgstr "Η διεύθυνση email σας"
 
-#: app/src/ui/add_account.rs:751 app/src/ui/add_account.rs:754
-#: app/src/ui/add_account.rs:1899 app/src/ui/gmail_password_page.rs:99
+#: app/src/ui/add_account.rs:747 app/src/ui/add_account.rs:750
+#: app/src/ui/add_account.rs:1895 app/src/ui/gmail_password_page.rs:99
 #: app/src/ui/gmail_password_page.rs:102 app/src/ui/sender_prefs.rs:146
 msgid "Email Address"
 msgstr "Διεύθυνση email"
 
-#: app/src/ui/add_account.rs:765
+#: app/src/ui/add_account.rs:761
 msgid "Use This Address"
 msgstr "Χρήση αυτής της διεύθυνσης"
 
-#: app/src/ui/add_account.rs:782
+#: app/src/ui/add_account.rs:778
 msgid "Continue"
 msgstr "Συνέχεια"
 
 #. The same full-width secondary button as on the address page.
-#: app/src/ui/add_account.rs:783 app/src/ui/add_account.rs:876
+#: app/src/ui/add_account.rs:779 app/src/ui/add_account.rs:872
 msgid "Enter Server Settings"
 msgstr "Εισαγωγή ρυθμίσεων διακομιστή"
 
-#: app/src/ui/add_account.rs:785
+#: app/src/ui/add_account.rs:781
 msgid "Your email address"
 msgstr "Η διεύθυνση email σας"
 
-#: app/src/ui/add_account.rs:787
+#: app/src/ui/add_account.rs:783
 msgid "Penguin Mail finds the servers for you."
 msgstr "Το Penguin Mail βρίσκει τους διακομιστές για εσάς."
 
-#: app/src/ui/add_account.rs:820
+#: app/src/ui/add_account.rs:816
 msgid "Looking Up"
 msgstr "Αναζήτηση"
 
-#: app/src/ui/add_account.rs:880
+#: app/src/ui/add_account.rs:876
 msgid "Only the domain leaves this computer, never your full address."
 msgstr ""
 "Μόνο ο τομέας φεύγει από αυτόν τον υπολογιστή, ποτέ η πλήρης διεύθυνσή σας."
 
-#: app/src/ui/add_account.rs:917
+#: app/src/ui/add_account.rs:913
 msgid "Sign In in Your Browser"
 msgstr "Σύνδεση στο πρόγραμμα περιήγησης"
 
-#: app/src/ui/add_account.rs:925
+#: app/src/ui/add_account.rs:921
 msgid "Waiting for your browser"
 msgstr "Αναμονή για το πρόγραμμα περιήγησης"
 
-#: app/src/ui/add_account.rs:934
+#: app/src/ui/add_account.rs:930
 msgid "Time left"
 msgstr "Χρόνος που απομένει"
 
-#: app/src/ui/add_account.rs:943
+#: app/src/ui/add_account.rs:939
 msgid "Penguin Mail stops waiting after five minutes."
 msgstr "Το Penguin Mail σταματά να περιμένει μετά από πέντε λεπτά."
 
-#: app/src/ui/add_account.rs:949 app/src/ui/switch_jmap.rs:170
+#: app/src/ui/add_account.rs:945 app/src/ui/switch_jmap.rs:170
 msgid "Open Page Again"
 msgstr "Άνοιγμα σελίδας ξανά"
 
-#: app/src/ui/add_account.rs:954
+#: app/src/ui/add_account.rs:950
 msgid "Copy Link"
 msgstr "Αντιγραφή συνδέσμου"
 
-#: app/src/ui/add_account.rs:959 app/src/ui/add_account.rs:1184
+#: app/src/ui/add_account.rs:955 app/src/ui/add_account.rs:1180
 #: app/src/ui/hide_my_email.rs:316 app/src/ui/hide_my_email.rs:320
 #: app/src/ui/key_import.rs:184 app/src/ui/switch_jmap.rs:640
 msgid "Try Again"
 msgstr "Δοκιμή ξανά"
 
-#: app/src/ui/add_account.rs:968 app/src/ui/add_account.rs:4370
-#: app/src/ui/add_account.rs:4421 app/src/ui/assistant_mcp_prefs.rs:326
+#: app/src/ui/add_account.rs:964 app/src/ui/add_account.rs:4360
+#: app/src/ui/add_account.rs:4411 app/src/ui/assistant_mcp_prefs.rs:326
 #: app/src/ui/calendar/editor.rs:206 app/src/ui/calendar/manage.rs:228
 #: app/src/ui/calendar/manage.rs:360 app/src/ui/calendar/manage.rs:408
 #: app/src/ui/calendar/manage.rs:462 app/src/ui/composer/editor.rs:555
@@ -394,43 +394,43 @@ msgstr "Δοκιμή ξανά"
 msgid "Cancel"
 msgstr "Ακύρωση"
 
-#: app/src/ui/add_account.rs:1110 app/src/ui/add_account.rs:1265
-#: app/src/ui/add_account.rs:1929 app/src/ui/add_account.rs:3242
-#: app/src/ui/add_account.rs:3322 app/src/ui/add_account.rs:3771
-#: app/src/ui/add_account.rs:3941 app/src/ui/gmail_password_page.rs:128
+#: app/src/ui/add_account.rs:1106 app/src/ui/add_account.rs:1261
+#: app/src/ui/add_account.rs:1925 app/src/ui/add_account.rs:3228
+#: app/src/ui/add_account.rs:3308 app/src/ui/add_account.rs:3757
+#: app/src/ui/add_account.rs:3927 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
 #: app/src/ui/notices.rs:145
 msgid "Sign In"
 msgstr "Σύνδεση"
 
-#: app/src/ui/add_account.rs:1115 app/src/ui/add_account.rs:1118
+#: app/src/ui/add_account.rs:1111 app/src/ui/add_account.rs:1114
 msgid "Your Name"
 msgstr "Το όνομά σας"
 
-#: app/src/ui/add_account.rs:1120 app/src/ui/add_account.rs:1122
-#: app/src/ui/add_account.rs:1837 app/src/ui/add_account.rs:1839
-#: app/src/ui/add_account.rs:1905 app/src/ui/add_account.rs:1907
+#: app/src/ui/add_account.rs:1116 app/src/ui/add_account.rs:1118
+#: app/src/ui/add_account.rs:1833 app/src/ui/add_account.rs:1835
+#: app/src/ui/add_account.rs:1901 app/src/ui/add_account.rs:1903
 msgid "Password"
 msgstr "Κωδικός πρόσβασης"
 
-#: app/src/ui/add_account.rs:1135 app/src/ui/switch_jmap.rs:123
+#: app/src/ui/add_account.rs:1131 app/src/ui/switch_jmap.rs:123
 #: app/src/ui/switch_jmap.rs:128
 msgid "Sign In With Browser"
 msgstr "Σύνδεση μέσω προγράμματος περιήγησης"
 
-#: app/src/ui/add_account.rs:1153
+#: app/src/ui/add_account.rs:1149
 msgid "Use an API Token Instead"
 msgstr "Χρήση διακριτικού API"
 
-#: app/src/ui/add_account.rs:1161 app/src/ui/add_account.rs:1164
+#: app/src/ui/add_account.rs:1157 app/src/ui/add_account.rs:1160
 msgid "Sign In With a Token"
 msgstr "Σύνδεση με διακριτικό"
 
-#: app/src/ui/add_account.rs:1167 app/src/ui/add_account.rs:1173
+#: app/src/ui/add_account.rs:1163 app/src/ui/add_account.rs:1169
 msgid "App Password for Calendar"
 msgstr "Κωδικός εφαρμογής για το ημερολόγιο"
 
-#: app/src/ui/add_account.rs:1169
+#: app/src/ui/add_account.rs:1165
 msgid ""
 "Optional. Make an app password with calendar access in the provider's "
 "settings."
@@ -438,34 +438,34 @@ msgstr ""
 "Προαιρετικό. Δημιουργήστε έναν κωδικό εφαρμογής με πρόσβαση στο ημερολόγιο "
 "στις ρυθμίσεις του παρόχου."
 
-#: app/src/ui/add_account.rs:1179 app/src/ui/add_account.rs:1804
+#: app/src/ui/add_account.rs:1175 app/src/ui/add_account.rs:1800
 msgid "Server Settings"
 msgstr "Ρυθμίσεις διακομιστή"
 
-#: app/src/ui/add_account.rs:1192
+#: app/src/ui/add_account.rs:1188
 msgid "Incoming"
 msgstr "Διακομιστής εισερχομένων"
 
-#: app/src/ui/add_account.rs:1203 app/src/ui/add_account.rs:3380
+#: app/src/ui/add_account.rs:1199 app/src/ui/add_account.rs:3366
 msgid "Outgoing"
 msgstr "Διακομιστής εξερχομένων"
 
-#: app/src/ui/add_account.rs:1208
+#: app/src/ui/add_account.rs:1204
 msgid "Keep this account's mail on this computer alone"
 msgstr ""
 "Διατήρηση της αλληλογραφίας αυτού του λογαριασμού μόνο σε αυτόν τον "
 "υπολογιστή"
 
-#: app/src/ui/add_account.rs:1213
+#: app/src/ui/add_account.rs:1209
 msgid "Servers"
 msgstr "Διακομιστές"
 
-#: app/src/ui/add_account.rs:1218 app/src/ui/add_account.rs:1220
-#: app/src/ui/add_account.rs:2928
+#: app/src/ui/add_account.rs:1214 app/src/ui/add_account.rs:1216
+#: app/src/ui/add_account.rs:2914
 msgid "Use these servers"
 msgstr "Χρήση αυτών των διακομιστών"
 
-#: app/src/ui/add_account.rs:1222
+#: app/src/ui/add_account.rs:1218
 msgid ""
 "Penguin Mail guessed these servers. Your password goes to them only after "
 "you check the box."
@@ -473,45 +473,45 @@ msgstr ""
 "Το Penguin Mail μάντεψε αυτούς τους διακομιστές. Ο κωδικός πρόσβασής σας "
 "αποστέλλεται σε αυτούς μόνο αφού επιλέξετε το πλαίσιο."
 
-#: app/src/ui/add_account.rs:1228 app/src/ui/add_account.rs:1525
-#: app/src/ui/add_account.rs:1760
+#: app/src/ui/add_account.rs:1224 app/src/ui/add_account.rs:1521
+#: app/src/ui/add_account.rs:1756
 msgid "Server"
 msgstr "Διακομιστής"
 
-#: app/src/ui/add_account.rs:1232
+#: app/src/ui/add_account.rs:1228
 msgid "Use IMAP Instead"
 msgstr "Χρήση IMAP"
 
-#: app/src/ui/add_account.rs:1324
+#: app/src/ui/add_account.rs:1320
 msgid "No Other Mail Apps"
 msgstr "Καμία άλλη εφαρμογή αλληλογραφίας"
 
-#: app/src/ui/add_account.rs:1330
+#: app/src/ui/add_account.rs:1326
 msgid "Use another address"
 msgstr "Χρήση άλλης διεύθυνσης"
 
-#: app/src/ui/add_account.rs:1331
+#: app/src/ui/add_account.rs:1327
 msgid "Change the address and look it up again"
 msgstr "Αλλάξτε τη διεύθυνση και αναζητήστε την ξανά"
 
-#: app/src/ui/add_account.rs:1337
+#: app/src/ui/add_account.rs:1333
 msgid "Choose another provider"
 msgstr "Επιλογή άλλου παρόχου"
 
-#: app/src/ui/add_account.rs:1338 app/src/ui/tasks/pane.rs:44
+#: app/src/ui/add_account.rs:1334 app/src/ui/tasks/pane.rs:44
 msgid "Back to the list"
 msgstr "Επιστροφή στη λίστα"
 
-#: app/src/ui/add_account.rs:1384
+#: app/src/ui/add_account.rs:1380
 msgid "Account Added"
 msgstr "Ο λογαριασμός προστέθηκε"
 
-#: app/src/ui/add_account.rs:1407
+#: app/src/ui/add_account.rs:1403
 msgctxt "mailbox"
 msgid "Archive"
 msgstr "Αρχείο"
 
-#: app/src/ui/add_account.rs:1441
+#: app/src/ui/add_account.rs:1437
 msgid ""
 "Grant Access opens Google's page again. You can also do it later in "
 "Preferences."
@@ -519,53 +519,53 @@ msgstr ""
 "Η «Παραχώρηση πρόσβασης» ανοίγει ξανά τη σελίδα της Google. Μπορείτε επίσης "
 "να το κάνετε αργότερα στις «Προτιμήσεις»."
 
-#: app/src/ui/add_account.rs:1445
+#: app/src/ui/add_account.rs:1441
 msgid "Open Inbox"
 msgstr "Άνοιγμα Εισερχομένων"
 
-#: app/src/ui/add_account.rs:1447
+#: app/src/ui/add_account.rs:1443
 msgid "Add Another Account"
 msgstr "Προσθήκη άλλου λογαριασμού"
 
-#: app/src/ui/add_account.rs:1449 app/src/ui/confirm.rs:46
-#: app/src/ui/route_page.rs:138
+#: app/src/ui/add_account.rs:1445 app/src/ui/confirm.rs:46
+#: app/src/ui/route_page.rs:94
 msgid "Not Now"
 msgstr "Όχι τώρα"
 
-#: app/src/ui/add_account.rs:1454 app/src/ui/calendar/editor.rs:1795
+#: app/src/ui/add_account.rs:1450 app/src/ui/calendar/editor.rs:1795
 #: app/src/ui/calendar/sidebar.rs:698 app/src/ui/contacts_prefs.rs:422
 #: app/src/ui/invitation.rs:385 app/src/ui/notices.rs:165
 #: app/src/ui/permission.rs:42 app/src/ui/permission.rs:66
 msgid "Grant Access"
 msgstr "Παραχώρηση πρόσβασης"
 
-#: app/src/ui/add_account.rs:1528 app/src/ui/add_account.rs:1529
+#: app/src/ui/add_account.rs:1524 app/src/ui/add_account.rs:1525
 msgid "Port"
 msgstr "Θύρα"
 
-#: app/src/ui/add_account.rs:1539 app/src/ui/add_account.rs:1540
+#: app/src/ui/add_account.rs:1535 app/src/ui/add_account.rs:1536
 msgid "Security"
 msgstr "Ασφάλεια"
 
-#: app/src/ui/add_account.rs:1601
+#: app/src/ui/add_account.rs:1597
 msgid "Mail on the Server"
 msgstr "Αλληλογραφία στον διακομιστή"
 
-#: app/src/ui/add_account.rs:1603
+#: app/src/ui/add_account.rs:1599
 msgid "Penguin Mail keeps every message it downloads on this computer."
 msgstr ""
 "Το Penguin Mail κρατά σε αυτόν τον υπολογιστή κάθε μήνυμα που λαμβάνει."
 
-#: app/src/ui/add_account.rs:1608 app/src/ui/add_account.rs:1609
+#: app/src/ui/add_account.rs:1604 app/src/ui/add_account.rs:1605
 #: app/src/ui/preferences.rs:1599
 msgid "Days"
 msgstr "Ημέρες"
 
-#: app/src/ui/add_account.rs:1683 app/src/ui/add_account.rs:1761
+#: app/src/ui/add_account.rs:1679 app/src/ui/add_account.rs:1757
 msgid "Incoming User Name"
 msgstr "Όνομα χρήστη εισερχομένων"
 
-#: app/src/ui/add_account.rs:1684
+#: app/src/ui/add_account.rs:1680
 msgid "Outgoing User Name"
 msgstr "Όνομα χρήστη εξερχομένων"
 
@@ -573,65 +573,65 @@ msgstr "Όνομα χρήστη εξερχομένων"
 #. text draws over the title. The rule goes in a tooltip, since a
 #. second line under the group would push this row off a 768-pixel
 #. screen.
-#: app/src/ui/add_account.rs:1690
+#: app/src/ui/add_account.rs:1686
 msgid "Leave it empty to use the incoming user name."
 msgstr "Αφήστε το κενό για να χρησιμοποιηθεί το όνομα χρήστη των εισερχομένων."
 
-#: app/src/ui/add_account.rs:1693 app/src/ui/add_account.rs:1695
+#: app/src/ui/add_account.rs:1689 app/src/ui/add_account.rs:1691
 msgid "Outgoing Password"
 msgstr "Κωδικός πρόσβασης εξερχομένων"
 
-#: app/src/ui/add_account.rs:1697
+#: app/src/ui/add_account.rs:1693
 msgid "Leave it empty to use the password you sign in with."
 msgstr "Αφήστε το κενό για να χρησιμοποιηθεί ο κωδικός πρόσβασης σύνδεσης."
 
-#: app/src/ui/add_account.rs:1700
+#: app/src/ui/add_account.rs:1696
 msgid "Incoming Mail"
 msgstr "Εισερχόμενη αλληλογραφία"
 
-#: app/src/ui/add_account.rs:1709 app/src/ui/add_account.rs:1710
+#: app/src/ui/add_account.rs:1705 app/src/ui/add_account.rs:1706
 msgid "Protocol"
 msgstr "Πρωτόκολλο"
 
-#: app/src/ui/add_account.rs:1717
+#: app/src/ui/add_account.rs:1713
 msgid "Sign-In"
 msgstr "Σύνδεση"
 
-#: app/src/ui/add_account.rs:1719 app/src/ui/add_account.rs:1762
+#: app/src/ui/add_account.rs:1715 app/src/ui/add_account.rs:1758
 msgid "Leave the user names empty to sign in with your address."
 msgstr "Αφήστε τα ονόματα χρήστη κενά για να συνδεθείτε με τη διεύθυνσή σας."
 
-#: app/src/ui/add_account.rs:1723
+#: app/src/ui/add_account.rs:1719
 msgid "Outgoing Mail"
 msgstr "Εξερχόμενη αλληλογραφία"
 
-#: app/src/ui/add_account.rs:1755
+#: app/src/ui/add_account.rs:1751
 msgid "Session URL"
 msgstr "URL συνεδρίας"
 
-#: app/src/ui/add_account.rs:1756 app/src/ui/add_account.rs:1835
-#: app/src/ui/add_account.rs:1903
+#: app/src/ui/add_account.rs:1752 app/src/ui/add_account.rs:1831
+#: app/src/ui/add_account.rs:1899
 msgid "User Name"
 msgstr "Όνομα χρήστη"
 
-#: app/src/ui/add_account.rs:1757
+#: app/src/ui/add_account.rs:1753
 msgid "Leave the user name empty to sign in with your address."
 msgstr "Αφήστε το όνομα χρήστη κενό για να συνδεθείτε με τη διεύθυνσή σας."
 
-#: app/src/ui/add_account.rs:1793 app/src/ui/add_account.rs:3694
+#: app/src/ui/add_account.rs:1789 app/src/ui/add_account.rs:3680
 msgid "Use These Settings"
 msgstr "Χρήση αυτών των ρυθμίσεων"
 
-#: app/src/ui/add_account.rs:1833 app/src/ui/add_account.rs:1901
+#: app/src/ui/add_account.rs:1829 app/src/ui/add_account.rs:1897
 #: app/src/ui/assistant_prefs.rs:133
 msgid "Server Address"
 msgstr "Διεύθυνση διακομιστή"
 
-#: app/src/ui/add_account.rs:1848
+#: app/src/ui/add_account.rs:1844
 msgid "Calendar Server"
 msgstr "Διακομιστής ημερολογίου"
 
-#: app/src/ui/add_account.rs:1850
+#: app/src/ui/add_account.rs:1846
 msgid ""
 "A CalDAV server, such as Nextcloud. Where it uses two-step sign-in, make an "
 "app password for Penguin Mail."
@@ -639,20 +639,20 @@ msgstr ""
 "Ένας διακομιστής CalDAV, όπως το Nextcloud. Αν χρησιμοποιεί σύνδεση δύο "
 "βημάτων, δημιουργήστε έναν κωδικό εφαρμογής για το Penguin Mail."
 
-#: app/src/ui/add_account.rs:1860 app/src/ui/calendar/sidebar.rs:1205
+#: app/src/ui/add_account.rs:1856 app/src/ui/calendar/sidebar.rs:1205
 #: app/src/ui/calendar/sidebar.rs:1216
 msgid "Add Calendar"
 msgstr "Προσθήκη ημερολογίου"
 
-#: app/src/ui/add_account.rs:1872
+#: app/src/ui/add_account.rs:1868
 msgid "Add a Calendar"
 msgstr "Προσθήκη ημερολογίου"
 
-#: app/src/ui/add_account.rs:1916 app/src/ui/add_account.rs:1941
+#: app/src/ui/add_account.rs:1912 app/src/ui/add_account.rs:1937
 msgid "Exchange Server"
 msgstr "Exchange Server"
 
-#: app/src/ui/add_account.rs:1918
+#: app/src/ui/add_account.rs:1914
 msgid ""
 "Your company's Exchange server. The server address looks like https://"
 "mail.example.com/EWS/Exchange.asmx. Type the user name as DOMAIN\\user if "
@@ -663,53 +663,53 @@ msgstr ""
 "χρήστη ως DOMAIN\\user αν η εταιρεία σας συνδέεται έτσι· αφήστε το κενό για "
 "να χρησιμοποιηθεί η διεύθυνση email σας."
 
-#: app/src/ui/add_account.rs:3234 app/src/ui/add_account.rs:3317
-#: app/src/ui/add_account.rs:3829 app/src/ui/add_account.rs:3935
-#: app/src/ui/add_account.rs:4829 app/src/ui/gmail_password_page.rs:261
+#: app/src/ui/add_account.rs:3220 app/src/ui/add_account.rs:3303
+#: app/src/ui/add_account.rs:3815 app/src/ui/add_account.rs:3921
+#: app/src/ui/add_account.rs:4819 app/src/ui/gmail_password_page.rs:261
 msgid "Signing In…"
 msgstr "Σύνδεση…"
 
 #. The folder scan and the sandbox test read the disk and start a
 #. program, so they run off the window's thread.
-#: app/src/ui/add_account.rs:3672 app/src/ui/assistant_skills_prefs.rs:48
+#: app/src/ui/add_account.rs:3658 app/src/ui/assistant_skills_prefs.rs:48
 msgid "Looking Up…"
 msgstr "Αναζήτηση…"
 
-#: app/src/ui/add_account.rs:3748 app/src/ui/add_account.rs:4050
+#: app/src/ui/add_account.rs:3734 app/src/ui/add_account.rs:4039
 msgid "Could not sign in"
 msgstr "Αδύνατη η σύνδεση"
 
-#: app/src/ui/add_account.rs:3770 app/src/ui/add_account.rs:3876
+#: app/src/ui/add_account.rs:3756 app/src/ui/add_account.rs:3862
 #: app/src/ui/calendar/sidebar.rs:1002 app/src/ui/notices.rs:140
 msgid "Sign In Again"
 msgstr "Νέα σύνδεση"
 
-#: app/src/ui/add_account.rs:4297 app/src/ui/window/shortcuts.rs:418
+#: app/src/ui/add_account.rs:4287 app/src/ui/window/shortcuts.rs:418
 msgid "Link copied"
 msgstr "Ο σύνδεσμος αντιγράφηκε"
 
-#: app/src/ui/add_account.rs:4437
+#: app/src/ui/add_account.rs:4427
 msgid "Canceling…"
 msgstr "Ακύρωση…"
 
-#: app/src/ui/add_account.rs:4502
+#: app/src/ui/add_account.rs:4492
 msgid "{account} is added"
 msgstr "Ο λογαριασμός {account} προστέθηκε"
 
-#: app/src/ui/add_account.rs:4522
+#: app/src/ui/add_account.rs:4512
 msgid "{account} is ready"
 msgstr "Ο λογαριασμός {account} είναι έτοιμος"
 
 #. Translators: the button that goes back to a step of the Google project setup.
-#: app/src/ui/add_account.rs:4671
+#: app/src/ui/add_account.rs:4661
 msgid "Go to Step {number}"
 msgstr "Μετάβαση στο βήμα {number}"
 
-#: app/src/ui/add_account.rs:4758
+#: app/src/ui/add_account.rs:4748
 msgid "Looking up {domain}"
 msgstr "Αναζήτηση του {domain}"
 
-#: app/src/ui/add_account.rs:4832
+#: app/src/ui/add_account.rs:4822
 msgid ""
 "This server cannot tell its messages apart, so Penguin Mail cannot download "
 "from it safely."
@@ -3846,68 +3846,68 @@ msgstr "Χρήση των «Λογαριασμοί διαδικτύου» αντ
 msgid "Use an app password instead"
 msgstr "Χρήση κωδικού πρόσβασης εφαρμογής αντί γι’ αυτό"
 
-#: app/src/ui/own_project.rs:393
+#: app/src/ui/own_project.rs:404
 msgid "Key File"
 msgstr "Αρχείο κλειδιού"
 
-#: app/src/ui/own_project.rs:571
+#: app/src/ui/own_project.rs:588
 msgid "Start"
 msgstr "Έναρξη"
 
-#: app/src/ui/own_project.rs:572
+#: app/src/ui/own_project.rs:589
 msgid "I Already Have a Key"
 msgstr "Έχω ήδη κλειδί"
 
-#: app/src/ui/own_project.rs:599 app/src/ui/own_project.rs:882
+#: app/src/ui/own_project.rs:617 app/src/ui/own_project.rs:900
 msgid "Sign in with Google"
 msgstr "Σύνδεση με Google"
 
 #. Translators: the services are Google's, switched on one at a time with the four links below, in place of the one button above.
-#: app/src/ui/own_project.rs:675
+#: app/src/ui/own_project.rs:693
 msgid "Turn them on one at a time instead"
 msgstr "Ενεργοποίησή τους μία μία"
 
-#: app/src/ui/own_project.rs:695
+#: app/src/ui/own_project.rs:713
 msgid "Steps look different?"
 msgstr "Τα βήματα φαίνονται διαφορετικά;"
 
-#: app/src/ui/own_project.rs:761 app/src/ui/preferences/google_route.rs:208
+#: app/src/ui/own_project.rs:779 app/src/ui/preferences/google_route.rs:208
 #: app/src/ui/window.rs:2399
 msgid "Open Google Cloud"
 msgstr "Άνοιγμα του Google Cloud"
 
-#: app/src/ui/own_project.rs:781
+#: app/src/ui/own_project.rs:799
 msgid "Next"
 msgstr "Επόμενο"
 
-#: app/src/ui/own_project.rs:788 app/src/ui/own_project.rs:890
+#: app/src/ui/own_project.rs:806 app/src/ui/own_project.rs:908
 msgid "Start over"
 msgstr "Από την αρχή"
 
-#: app/src/ui/own_project.rs:812
+#: app/src/ui/own_project.rs:830
 msgid "Drop the file you downloaded here"
 msgstr "Αφήστε εδώ το αρχείο που κατεβάσατε"
 
-#: app/src/ui/own_project.rs:819
+#: app/src/ui/own_project.rs:837
 msgid "Choose File…"
 msgstr "Επιλογή αρχείου…"
 
 #. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/ui/own_project.rs:847
+#: app/src/ui/own_project.rs:865
 msgid "Client ID"
 msgstr "Αναγνωριστικό πελάτη"
 
 #. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/ui/own_project.rs:851
+#: app/src/ui/own_project.rs:869
 msgid "Client secret"
 msgstr "Μυστικό πελάτη"
 
-#: app/src/ui/own_project.rs:857
+#: app/src/ui/own_project.rs:875
 msgid "Copy and paste instead"
 msgstr "Αντιγραφή και επικόλληση"
 
 #. The words are ours; nothing from the file reaches them.
-#: app/src/ui/own_project.rs:878
+#: app/src/ui/own_project.rs:896
 msgid "Ready: Penguin Mail project"
 msgstr "Έτοιμο: έργο Penguin Mail"
 
@@ -4830,37 +4830,11 @@ msgid "{percent}%"
 msgstr "{percent}%"
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/route_page.rs:110 app/src/ui/route_page.rs:117
+#: app/src/ui/route_page.rs:80 app/src/ui/route_page.rs:83
 msgid "Add your Google Calendar and contacts?"
 msgstr "Να προστεθούν το Ημερολόγιο και οι επαφές σας στη Google;"
 
-#. Translators: Google is a name; keep it as it is.
-#: app/src/ui/route_page.rs:123
-msgid ""
-"Penguin Mail asks Google for your calendar, your contacts and the files it "
-"adds to Drive. Google will show its own screen. Your mail is already set up."
-msgstr ""
-"Το Penguin Mail ζητά από τη Google το ημερολόγιό σας, τις επαφές σας και τα "
-"αρχεία που προσθέτει στο Drive. Η Google θα εμφανίσει τη δική της οθόνη. Η "
-"αλληλογραφία σας είναι ήδη έτοιμη."
-
-#. Translators: Google and Penguin Mail are names; keep them as they are. The two
-#. button names are the ones Google's own page shows.
-#: app/src/ui/route_page.rs:132
-msgid ""
-"Google may say \"Google hasn't verified this app\". Click Advanced, then Go "
-"to Penguin Mail (unsafe)."
-msgstr ""
-"Η Google μπορεί να πει «Η Google δεν έχει επαληθεύσει αυτήν την εφαρμογή». "
-"Κάντε κλικ στο Για προχωρημένους και μετά στο Μετάβαση στο Penguin Mail (μη "
-"ασφαλές)."
-
-#. Translators: Google is a name; keep it as it is.
-#: app/src/ui/route_page.rs:143
-msgid "Continue to Google"
-msgstr "Συνέχεια στη Google"
-
-#: app/src/ui/route_page.rs:189
+#: app/src/ui/route_page.rs:181
 msgid "Recommended"
 msgstr "Προτείνεται"
 
@@ -7529,7 +7503,7 @@ msgstr ""
 "Κατεβάστε μια έκδοση από το github.com/c9dev/penguin-mail/releases."
 
 #. Translators: Google is a name; keep it as it is.
-#: client/src/add_account/browser.rs:246
+#: client/src/add_account/browser.rs:250
 msgid "Use your Google project again"
 msgstr "Χρήση ξανά του έργου σας στη Google"
 
@@ -11307,45 +11281,45 @@ msgstr ""
 "Το Penguin Mail δεν μπόρεσε να ενημερώσει τον χώρο αποθήκευσης αλληλογραφίας "
 "και κράτησε τον παλιό."
 
-#: client/src/core.rs:1190 client/src/core.rs:1260 client/src/core.rs:1333
-#: client/src/core.rs:1492 client/src/core.rs:1515 client/src/core.rs:1565
-#: client/src/core.rs:1617 client/src/core.rs:1713 client/src/core.rs:2025
+#: client/src/core.rs:1189 client/src/core.rs:1259 client/src/core.rs:1332
+#: client/src/core.rs:1491 client/src/core.rs:1514 client/src/core.rs:1564
+#: client/src/core.rs:1616 client/src/core.rs:1712 client/src/core.rs:2024
 msgid "Demo mode cannot add real accounts."
 msgstr ""
 "Η λειτουργία επίδειξης δεν μπορεί να προσθέσει πραγματικούς λογαριασμούς."
 
-#: client/src/core.rs:1919 client/src/core.rs:1970
+#: client/src/core.rs:1918 client/src/core.rs:1969
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "Αυτός ο λογαριασμός δεν διατηρεί κωδικό πρόσβασης που να δέχεται ένας "
 "διακομιστής ημερολογίου ή επαφών."
 
-#: client/src/core.rs:2091
+#: client/src/core.rs:2090
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Αφαιρέστε τα κοινόχρηστα γραμματοκιβώτια αυτού του λογαριασμού πριν "
 "αφαιρέσετε τον λογαριασμό σύνδεσής του."
 
-#: client/src/core.rs:2149
+#: client/src/core.rs:2148
 msgid "Removed {account}"
 msgstr "Αφαιρέθηκε ο λογαριασμός {account}"
 
-#: client/src/core.rs:2151
+#: client/src/core.rs:2150
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
 msgstr ""
 "Αφαιρέθηκε ο λογαριασμός {account}, αλλά δεν ήταν δυνατή η διαγραφή των "
 "αποθηκευμένων στοιχείων σύνδεσης: {reason}"
 
-#: client/src/core.rs:2314 client/src/core.rs:2411
+#: client/src/core.rs:2313 client/src/core.rs:2414
 msgid "The demo cannot switch accounts."
 msgstr "Η επίδειξη δεν μπορεί να αλλάξει λογαριασμούς."
 
-#: client/src/core.rs:2368
+#: client/src/core.rs:2371
 msgid "The demo cannot connect a calendar."
 msgstr "Η επίδειξη δεν μπορεί να συνδέσει ημερολόγιο."
 
-#: client/src/core.rs:2431
+#: client/src/core.rs:2434
 msgid "Gave up waiting for the browser after five minutes."
 msgstr ""
 "Η αναμονή για το πρόγραμμα περιήγησης εγκαταλείφθηκε μετά από πέντε λεπτά."
@@ -13511,14 +13485,25 @@ msgstr ""
 "στο <b>Μετάβαση στο Penguin Mail (μη ασφαλές)</b>. Έπειτα επιλέξτε όλα τα "
 "πλαίσια, ώστε να λειτουργεί κάθε δυνατότητα."
 
+#. Translators: Google, Penguin Mail and Drive are names; keep them as they are.
+#: client/src/own_project.rs:325
+msgid ""
+"A Google project of your own connects Penguin Mail to your calendar, your "
+"contacts and Drive. It's free, just for you, takes about 10 minutes, and you "
+"do it once."
+msgstr ""
+"Ένα δικό σας έργο Google συνδέει το Penguin Mail με το ημερολόγιό σας, τις "
+"επαφές σας και το Drive. Είναι δωρεάν, μόνο για εσάς, διαρκεί περίπου 10 "
+"λεπτά και το κάνετε μία φορά."
+
 #. This is a button on Google's page; use the words Google's page shows in your language.
-#: client/src/own_project.rs:342
+#: client/src/own_project.rs:351
 msgid "Did you publish your project? If it still says Testing, go to step 4."
 msgstr ""
 "Δημοσιεύσατε το έργο σας; Αν γράφει ακόμα Σε δοκιμή, πηγαίνετε στο βήμα 4."
 
 #. Translators: Google is a name; keep it as it is.
-#: client/src/own_project.rs:365
+#: client/src/own_project.rs:374
 msgid ""
 "Google doesn't recognize this key. Make a new one and download it again."
 msgstr ""
@@ -13526,23 +13511,23 @@ msgstr ""
 "ξανά."
 
 #. Translators: Gmail is a name; keep it as it is.
-#: client/src/own_project.rs:390
+#: client/src/own_project.rs:399
 msgid "Gmail is turned off in your project."
 msgstr "Το Gmail είναι απενεργοποιημένο στο έργο σας."
 
-#: client/src/own_project.rs:392
+#: client/src/own_project.rs:401
 msgid "Calendar is turned off in your project."
 msgstr "Το Ημερολόγιο είναι απενεργοποιημένο στο έργο σας."
 
-#: client/src/own_project.rs:394
+#: client/src/own_project.rs:403
 msgid "Contacts is turned off in your project."
 msgstr "Οι Επαφές είναι απενεργοποιημένες στο έργο σας."
 
-#: client/src/own_project.rs:396
+#: client/src/own_project.rs:405
 msgid "Drive is turned off in your project."
 msgstr "Το Drive είναι απενεργοποιημένο στο έργο σας."
 
-#: client/src/own_project.rs:421
+#: client/src/own_project.rs:430
 msgid ""
 "The Google Cloud project Penguin Mail signs in with has the {service} "
 "switched off, so Google refuses before it can ask for your permission. Turn "
@@ -15738,12 +15723,59 @@ msgstr ""
 "εμπλουτισμένο κείμενο· το παρατιθέμενο κείμενο διατηρεί τη δική του όψη."
 
 #. Translators: Gmail and Penguin Mail are names; keep them as they are.
-#: client/src/route_choice.rs:86
+#: client/src/route_choice.rs:88
 msgid "Choose how Penguin Mail signs in to Gmail"
 msgstr "Επιλέξτε πώς συνδέεται το Penguin Mail στο Gmail"
 
+#: client/src/route_choice.rs:129
+msgid "With the project you set up before."
+msgstr "Με το έργο που ρυθμίσατε πριν."
+
+#: client/src/route_choice.rs:134
+msgid "Works on any computer. About 10 minutes, once."
+msgstr "Λειτουργεί σε οποιονδήποτε υπολογιστή. Περίπου 10 λεπτά, μία φορά."
+
+#. Translators: Google is a name; keep it as it is.
+#: client/src/route_choice.rs:141
+msgid "Continue to Google"
+msgstr "Συνέχεια στη Google"
+
+#: client/src/route_choice.rs:144
+msgid "Quickest. About 1 minute."
+msgstr "Το πιο γρήγορο. Περίπου 1 λεπτό."
+
+#. Translators: Google is a name; keep it as it is.
+#: client/src/route_choice.rs:152
+msgid ""
+"Penguin Mail asks Google for your calendar, your contacts and the files it "
+"adds to Drive. Google will show its own screen. Your mail is already set up."
+msgstr ""
+"Το Penguin Mail ζητά από τη Google το ημερολόγιό σας, τις επαφές σας και τα "
+"αρχεία που προσθέτει στο Drive. Η Google θα εμφανίσει τη δική της οθόνη. Η "
+"αλληλογραφία σας είναι ήδη έτοιμη."
+
+#. Translators: Penguin Mail and Drive are names; keep them as they are.
+#: client/src/route_choice.rs:156
+msgid ""
+"Your mail is already set up. Choose how Penguin Mail reaches your calendar, "
+"your contacts and the files it adds to Drive."
+msgstr ""
+"Η αλληλογραφία σας είναι ήδη έτοιμη. Επιλέξτε πώς θα έχει πρόσβαση το "
+"Penguin Mail στο ημερολόγιό σας, στις επαφές σας και στα αρχεία που "
+"προσθέτει στο Drive."
+
+#. Translators: Google and Penguin Mail are names; keep them as they are. The two
+#. button names are the ones Google's own page shows.
+#: client/src/route_choice.rs:163
+msgid ""
+"If Google says it hasn't verified this app, click Advanced, then Go to "
+"Penguin Mail (unsafe)."
+msgstr ""
+"Αν η Google πει ότι δεν έχει επαληθεύσει αυτήν την εφαρμογή, κάντε κλικ στο "
+"Για προχωρημένους και μετά στο Μετάβαση στο Penguin Mail (μη ασφαλές)."
+
 #. Translators: Gmail and Google are names; keep them as they are.
-#: client/src/route_choice.rs:112
+#: client/src/route_choice.rs:171
 msgid ""
 "Want every Gmail feature? Your own Google project gives you all of them, "
 "free."
@@ -15751,34 +15783,34 @@ msgstr ""
 "Θέλετε κάθε δυνατότητα του Gmail; Ένα δικό σας έργο Google τις δίνει όλες, "
 "δωρεάν."
 
-#: client/src/route_choice.rs:135
+#: client/src/route_choice.rs:194
 msgid "Already signed in on this computer"
 msgstr "Ήδη συνδεδεμένος σε αυτόν τον υπολογιστή"
 
-#: client/src/route_choice.rs:137 client/src/route_choice.rs:149
+#: client/src/route_choice.rs:196 client/src/route_choice.rs:208
 msgid "Quick. Mail, calendar and contacts."
 msgstr "Γρήγορο. Αλληλογραφία, ημερολόγιο και επαφές."
 
 #. Translators: Google is a name; keep it as it is.
-#: client/src/route_choice.rs:147
+#: client/src/route_choice.rs:206
 msgid "Use a password from Google"
 msgstr "Χρήση κωδικού πρόσβασης από τη Google"
 
-#: client/src/route_choice.rs:151
+#: client/src/route_choice.rs:210
 msgid "Quickest. About 2 minutes"
 msgstr "Το πιο γρήγορο. Περίπου 2 λεπτά"
 
 #. Translators: Gmail is a name; keep it as it is.
-#: client/src/route_choice.rs:163
+#: client/src/route_choice.rs:222
 msgid "Every Gmail feature, with the project you set up before."
 msgstr "Κάθε δυνατότητα του Gmail, με το έργο που ρυθμίσατε πριν."
 
-#: client/src/route_choice.rs:172
+#: client/src/route_choice.rs:231
 msgid "Set up a different project"
 msgstr "Ρύθμιση διαφορετικού έργου"
 
 #. Translators: Gmail is a name; keep it as it is.
-#: client/src/route_choice.rs:178
+#: client/src/route_choice.rs:237
 msgid "Every Gmail feature, on any computer. About 10 minutes, once."
 msgstr ""
 "Κάθε δυνατότητα του Gmail, σε οποιονδήποτε υπολογιστή. Περίπου 10 λεπτά, μία "

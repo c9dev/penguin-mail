@@ -38,8 +38,13 @@ struct OwnProjectPage: View {
                 if page.number != nil, let url = URL(string: page.helpUrl) {
                     Button(tr("Steps look different?")) { openURL(url) }.buttonStyle(.link)
                 }
-                Button(tr("Use an app password instead")) { Task { await setup.ownUseAppPassword() } }
+                // The mail works already when the project is for the calendar.
+                if setup.consenting == nil {
+                    Button(tr("Use an app password instead")) {
+                        Task { await setup.ownUseAppPassword() }
+                    }
                     .buttonStyle(.link)
+                }
             }
             .padding(24)
         }

@@ -387,11 +387,11 @@ fn the_google_routes_are_the_own_project_and_the_platforms_other_way() {
         assert!(!page.title.is_empty() && !page.footer.is_empty());
         // Choosing a route says where to go next.
         let next = running
-            .wait(30, setup.choose_route(RouteKind::AppPassword))
+            .wait(30, setup.choose_route(RouteKind::AppPassword, false))
             .unwrap();
         assert_eq!(next, RouteNextKind::AppPassword);
         let next = running
-            .wait(30, setup.choose_route(RouteKind::OwnProject))
+            .wait(30, setup.choose_route(RouteKind::OwnProject, false))
             .unwrap();
         assert_eq!(next, RouteNextKind::Setup);
     }
@@ -515,7 +515,9 @@ fn the_own_project_resumes_at_the_step_reached() {
             running.wait(30, setup.own_resume()).unwrap(),
             OwnStepKind::Apis
         );
-        let page = running.wait(30, setup.own_page(OwnStepKind::Apis)).unwrap();
+        let page = running
+            .wait(30, setup.own_page(OwnStepKind::Apis, false))
+            .unwrap();
         assert_eq!(page.number, Some(2));
         assert_eq!(page.caption.as_deref(), Some("Step 2 of 6"));
         assert!(page.console_url.is_some() && page.help_url.contains("#step-2"));
@@ -635,6 +637,59 @@ fn closing_the_setup_drops_a_browser_answer() {
         let answer = running.wait(30, async { late.recv().await }).unwrap();
         // The failure goes unsaid on a sheet that is gone.
         assert_eq!(answer.unwrap(), BrowserResult::Nothing);
+    }
+}
+
+#[test]
+fn grant_access_signs_an_account_on_googles_own_mail_in_again() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mail = Arc::clone(&running.mail);
+        let accounts = running.wait(30, Arc::clone(&mail).accounts()).unwrap();
+        let first = running.wait(30, mail.grant_access_route(accounts[0].id));
+        assert_eq!(first.unwrap(), Some(mailrs_ffi::GrantData::SignInAgain));
+        assert_eq!(
+            running.wait(30, mail.grant_access_route(9999)).unwrap(),
+            None
+        );
+    }
+}
+
+#[test]
+fn a_calendar_that_does_not_connect_says_why() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mail = Arc::clone(&running.mail);
+        let account = running.wait(30, mail.accounts()).unwrap()[0].id;
+        let setup = open(&running);
+        for own_project in [false, true] {
+            let ended = running.wait(30, setup.consent_browser(account, own_project));
+            let Ok(BrowserResult::Failed { card }) = ended else {
+                panic!("own project {own_project}: {ended:?}");
+            };
+            assert_eq!(card.body, "The demo cannot connect a calendar.");
+        }
+    }
+}
+
+#[test]
+fn a_google_sign_in_for_a_known_address_that_fails_says_why() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mail = Arc::clone(&running.mail);
+        let address = running.wait(30, mail.accounts()).unwrap()[0].email.clone();
+        let setup = open(&running);
+        let ended = running.wait(
+            30,
+            setup.sign_in_browser(BrowserKind::Google, Some(address)),
+        );
+        assert!(
+            matches!(ended, Ok(BrowserResult::Failed { .. })),
+            "{ended:?}"
+        );
     }
 }
 
