@@ -8,13 +8,14 @@ use std::sync::Arc;
 use mailrs_domain::calendar::{Access, Calendar as Cal, Event};
 use mailrs_domain::invitation::{Answer, Invitation, Scope};
 use mailrs_domain::{AccountId, Address, RemoveSetting};
+use mailrs_graph::GraphError;
 use mailrs_store::accounts;
 
 use super::{Connected, ImapHarness, imap_harness};
 use crate::calendar_copy::CalendarCopy;
-use crate::fake::FakeGmail;
+use crate::fake::{Area, FakeGmail, FakeGraph};
 use crate::invitations::{Invitations, Target, Told};
-use crate::{AccountServices, AccountSync};
+use crate::{AccountServices, AccountSync, CalendarService};
 
 const NOW: i64 = 1_773_133_200_000;
 const ADDRESS: &str = "me@example.com";
@@ -54,6 +55,7 @@ struct World {
     imap: ImapHarness,
     google: Arc<FakeGmail>,
     twin: AccountId,
+    connected: Arc<Connected>,
     invitations: Invitations<Connected>,
     _events: async_channel::Receiver<mailrs_domain::ChangeEvent>,
 }
@@ -86,7 +88,8 @@ async fn world(calendars: Vec<Cal>) -> World {
     let copy = Arc::new(CalendarCopy::new(Arc::clone(&connected), imap.db.clone()));
     copy.refresh(twin, NOW).await.unwrap();
     World {
-        invitations: Invitations::new(connected, imap.db.clone(), copy),
+        invitations: Invitations::new(Arc::clone(&connected), imap.db.clone(), copy),
+        connected,
         imap,
         google,
         twin,
@@ -199,6 +202,61 @@ async fn a_chosen_calendar_that_went_away_falls_back_to_the_default() {
             calendar: "primary".into()
         })
     );
+}
+
+/// Outlook files the blocked account's own invitations itself, so those must
+/// not go on another account's calendar.
+#[tokio::test]
+async fn a_calendar_the_organization_blocks_is_no_target_for_another_account() {
+    let w = world(two_calendars()).await;
+    let mail = w.imap.account_id;
+    let work = w
+        .imap
+        .db
+        .write(move |c| {
+            let work = accounts::insert_account(c, "me@work.example", 0)?;
+            let held = [cal("cal-1", "Work", Access::Owner)];
+            mailrs_store::calendar::save_calendars(c, work, &held)?;
+            accounts::set_invitation_calendar(c, mail, Some((work, "cal-1")))?;
+            Ok(work)
+        })
+        .await
+        .unwrap();
+    let graph = Arc::new(FakeGraph::new());
+    let (sender, _events) = async_channel::unbounded();
+    let outlook = Arc::new(AccountSync::new(
+        work,
+        AccountServices::fake_microsoft(Arc::clone(&graph)),
+        w.imap.db.clone(),
+        sender,
+    ));
+    let mut accounts = w.connected.0.clone();
+    accounts.insert(work, Arc::clone(&outlook));
+    let connected = Arc::new(Connected(accounts));
+    let copy = Arc::new(CalendarCopy::new(Arc::clone(&connected), w.imap.db.clone()));
+    let invitations = Invitations::new(connected, w.imap.db.clone(), copy);
+    let at = |account_id, calendar: &str| {
+        Some(Target {
+            account_id,
+            calendar: calendar.into(),
+        })
+    };
+    assert_eq!(invitations.target(mail).await.unwrap(), at(work, "cal-1"));
+
+    graph.refuse(
+        Area::Calendar,
+        GraphError::AccessDenied {
+            code: "ErrorAccessDenied".into(),
+        },
+    );
+    let calendar = outlook.services().calendar.clone().unwrap();
+    calendar.calendars().await.unwrap_err();
+
+    assert_eq!(
+        invitations.target(mail).await.unwrap(),
+        at(w.twin, "primary")
+    );
+    assert_eq!(invitations.target(work).await.unwrap(), None);
 }
 
 #[tokio::test]
