@@ -1353,8 +1353,9 @@ impl WebView {
         });
     }
 
-    /// Opens the print dialog for the page, when the runtime has one.
-    pub fn print(&self, _window: Option<&gtk::Window>) {
+    /// Opens the print dialog for the page, when the runtime has one. The
+    /// dialog says itself when a print fails.
+    pub fn print(&self, _window: Option<&gtk::Window>, _failed: impl Fn(&str) + 'static) {
         self.0.with_core(|core| unsafe {
             if let Ok(web) = core.web.cast::<ICoreWebView2_16>() {
                 let _ = web.ShowPrintUI(COREWEBVIEW2_PRINT_DIALOG_KIND_BROWSER);

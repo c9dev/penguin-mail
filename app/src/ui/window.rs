@@ -326,6 +326,11 @@ fn signed_in_toast(browser: Browser, account: &Account) -> String {
 /// Where release builds, which carry the Google client, are published.
 const RELEASES: &str = "https://github.com/c9dev/penguin-mail/releases";
 
+/// Says a print did not go through.
+pub(crate) fn print_failed(reason: &str) -> String {
+    with_reason(&gettext("Could not print: {reason}"), &reason, &[])
+}
+
 /// A toast's title as Pango markup. A toast reads its title as markup, so
 /// a label called "R&D" would otherwise show nothing at all.
 pub(crate) fn toast_title(text: &str) -> glib::GString {
