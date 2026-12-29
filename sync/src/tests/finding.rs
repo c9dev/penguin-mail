@@ -282,6 +282,55 @@ async fn a_refused_login_is_why_nothing_was_found_over_no_answer() {
     assert_eq!(missed, Some(Miss::Refused));
 }
 
+fn untrusted(reason: mailrs_tls::Reason) -> BackendError {
+    BackendError::Certificate(std::sync::Arc::new(mailrs_tls::CertIssue {
+        host: "caldav.fastmail.com".into(),
+        port: 443,
+        der: vec![1],
+        reason,
+        pinned: None,
+    }))
+}
+
+#[tokio::test]
+async fn a_server_with_an_untrusted_certificate_waits_for_a_yes_and_is_then_used() {
+    let refused = || untrusted(mailrs_tls::Reason::UnknownIssuer);
+    let probe = Failing([("me", refused()), ("me@fastmail.com", refused())].into());
+    let found = find_services(
+        &FakeNet::default(),
+        &probe,
+        "me@fastmail.com",
+        "Fastmail",
+        "imap.fastmail.com",
+        "me",
+        "pw",
+    )
+    .await;
+    assert!(found.caldav.as_ref().is_some_and(|f| !f.confirmed));
+    assert_eq!(found.caldav_missed, None);
+
+    let (db, account_id, _dir) = crate::tests::store_with_imap_account().await;
+    assert!(!keep_found(&db, account_id, &found).await.unwrap());
+    confirm_found(&probe, &db, account_id, ServiceKind::CalDav, "pw")
+        .await
+        .unwrap();
+    // A search that finds it still untrusted does not ask again.
+    keep_found(&db, account_id, &found).await.unwrap();
+    let kept = db
+        .read(move |c| services::load(c, account_id))
+        .await
+        .unwrap();
+    let caldav = kept.iter().find(|f| f.kind == ServiceKind::CalDav);
+    assert!(caldav.is_some_and(|f| f.confirmed));
+}
+
+#[tokio::test]
+async fn a_certificate_for_another_name_is_no_server_found() {
+    let other = || untrusted(mailrs_tls::Reason::NotValidForName);
+    let missed = missed_with([("me", other()), ("me@fastmail.com", other())]).await;
+    assert_eq!(missed, Some(Miss::NotFound));
+}
+
 #[tokio::test]
 async fn nothing_found_is_why_over_no_answer() {
     let missed = missed_with([

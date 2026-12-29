@@ -133,8 +133,17 @@ fn users(imap_user: &str, address: &str) -> Vec<String> {
     users
 }
 
+/// Whether a certificate is refused for a server that shows one for its own
+/// name, such as a self-signed one. A guessed host that shows another
+/// name's certificate is most often a web host with no such server.
+fn only_untrusted(tried: &Result<Result<(), BackendError>, tokio::time::error::Elapsed>) -> bool {
+    matches!(tried, Ok(Err(BackendError::Certificate(issue)))
+        if issue.reason != mailrs_tls::Reason::NotValidForName)
+}
+
 /// The first hint that takes a login, or one that waits for the person's
-/// yes; failing both, why, the strongest reason any try gave.
+/// yes: a server outside their domain, or one whose certificate nobody
+/// accepted. Failing both, why, the strongest reason any try gave.
 async fn dav<P: ServiceProbe>(
     probe: &P,
     hints: &[Hint],
@@ -146,19 +155,23 @@ async fn dav<P: ServiceProbe>(
     let mut waiting = None;
     let mut missed: Option<Miss> = None;
     for hint in hints {
+        let asks = || FoundService {
+            kind: service,
+            url: hint.url.clone(),
+            user_name: users[0].clone(),
+            confirmed: false,
+            source: source_word(hint.source).into(),
+        };
         if hint.confirm {
-            waiting.get_or_insert_with(|| FoundService {
-                kind: service,
-                url: hint.url.clone(),
-                user_name: users[0].clone(),
-                confirmed: false,
-                source: source_word(hint.source).into(),
-            });
+            waiting.get_or_insert_with(asks);
             continue;
         }
         for user in users {
             let tried =
                 tokio::time::timeout(PROBE_LIMIT, probe.dav(&hint.url, user, password, kind)).await;
+            if only_untrusted(&tried) {
+                waiting.get_or_insert_with(asks);
+            }
             match miss_of(tried) {
                 None => {
                     return Ok(FoundService {
@@ -271,7 +284,9 @@ pub async fn keep_found(
                 .flatten()
             {
                 let old = held.iter().find(|h| h.kind == new.kind);
-                if old.is_some_and(|o| o.source == "typed") || old == Some(&new) {
+                // A server in use does not give way to one that waits for a yes.
+                let in_use = old.is_some_and(|o| o.confirmed) && !new.confirmed;
+                if in_use || old.is_some_and(|o| o.source == "typed") || old == Some(&new) {
                     continue;
                 }
                 changed |= new.confirmed;
@@ -537,12 +552,18 @@ pub async fn confirm_found<P: ServiceProbe>(
             } else {
                 Kind::AddressBook
             };
-            tokio::time::timeout(
+            let tried = tokio::time::timeout(
                 PROBE_LIMIT,
                 probe.dav(&row.url, &row.user_name, password, dav_kind),
             )
             .await
-            .map_err(|_| BackendError::Offline("the server took too long".into()))??;
+            .map_err(|_| BackendError::Offline("the server took too long".into()))?;
+            match tried {
+                // The account asks about the certificate once it starts, and
+                // the server gets no password before the answer.
+                Ok(()) | Err(BackendError::Certificate(_)) => {}
+                Err(err) => return Err(err.into()),
+            }
         }
         ServiceKind::Sieve => return Err(BackendError::Unsupported.into()),
     }
