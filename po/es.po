@@ -8602,7 +8602,7 @@ msgid "Forwards “{subject}” from {sender}"
 msgstr "Reenvía «{subject}» de {sender}"
 
 #: client/src/assistant/run/writing.rs:315
-#: client/src/assistant/run/writing.rs:1145 client/src/assistant/words.rs:238
+#: client/src/assistant/run/writing.rs:1164 client/src/assistant/words.rs:238
 msgid "Attached: {files}"
 msgstr "Adjuntos: {files}"
 
@@ -8624,27 +8624,27 @@ msgstr "¿Enviar «{subject}» a {recipients}?"
 msgid "Change the draft “{subject}”?"
 msgstr "¿Cambiar el borrador «{subject}»?"
 
-#: client/src/assistant/run/writing.rs:1110
+#: client/src/assistant/run/writing.rs:1129
 msgid "nobody"
 msgstr "nadie"
 
-#: client/src/assistant/run/writing.rs:1116
+#: client/src/assistant/run/writing.rs:1135
 msgid "To: {recipients}"
 msgstr "Para: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1119
+#: client/src/assistant/run/writing.rs:1138
 msgid "Cc: {recipients}"
 msgstr "Cc: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1122
+#: client/src/assistant/run/writing.rs:1141
 msgid "Bcc: {recipients}"
 msgstr "Cco: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1126
+#: client/src/assistant/run/writing.rs:1145
 msgid "Subject: {subject}"
 msgstr "Asunto: {subject}"
 
-#: client/src/assistant/run/writing.rs:1132
+#: client/src/assistant/run/writing.rs:1151
 msgid ""
 "New text in place of the old:\n"
 "{body}"
@@ -8652,27 +8652,27 @@ msgstr ""
 "Texto nuevo en lugar del anterior:\n"
 "{body}"
 
-#: client/src/assistant/run/writing.rs:1138
+#: client/src/assistant/run/writing.rs:1157
 msgid "Takes out: {files}"
 msgstr "Quita: {files}"
 
-#: client/src/assistant/run/writing.rs:1153
+#: client/src/assistant/run/writing.rs:1172
 msgid "Goes out encrypted"
 msgstr "Sale cifrado"
 
-#: client/src/assistant/run/writing.rs:1154
+#: client/src/assistant/run/writing.rs:1173
 msgid "Goes out unencrypted"
 msgstr "Sale sin cifrar"
 
-#: client/src/assistant/run/writing.rs:1158
+#: client/src/assistant/run/writing.rs:1177
 msgid "Goes out signed"
 msgstr "Sale firmado"
 
-#: client/src/assistant/run/writing.rs:1159
+#: client/src/assistant/run/writing.rs:1178
 msgid "Goes out unsigned"
 msgstr "Sale sin firmar"
 
-#: client/src/assistant/run/writing.rs:1169
+#: client/src/assistant/run/writing.rs:1188
 msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
 msgstr "¿Eliminar el borrador «{subject}»? {provider} no podrá recuperarlo."
 

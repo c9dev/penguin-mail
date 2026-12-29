@@ -49,13 +49,25 @@ target = [{"account": row["account"], "thread_id": row["thread_id"]}]
 assert not call("organize", {"targets": target, "action": "flag"})[0]
 assert not call("organize", {"targets": target, "action": "unflag"})[0]
 
-message = {"account": row["account"], "to": ["bo@example.com"], "subject": "Kites", "body": "Saturday?"}
+
+def signed(saved):
+    # A saved draft carries the account's signature, once however often it is saved.
+    where = {"account": DANA, "thread_id": saved["thread_id"]}
+    failed, read = call("read_conversation", where)
+    assert not failed, read
+    assert json.dumps(read).count("Penguin Office") == 1, read
+
+
+DANA = "dana@fernwood.example"
+message = {"account": DANA, "to": ["bo@example.com"], "subject": "Kites", "body": "Saturday?"}
 failed, saved = call("save_draft", message)
 assert not failed, saved
-draft = {"account": row["account"], "message_id": saved["message_id"]}
+signed(saved)
+draft = {"account": DANA, "message_id": saved["message_id"]}
 assert draft["message_id"] in [d["message_id"] for d in call("list_drafts", {})[1]["drafts"]]
 failed, text = call("edit_draft", {**draft, "subject": "Kites again"})
 assert not failed, text
+signed(text)
 mine = [d for d in call("list_drafts", {})[1]["drafts"] if d["subject"] == "Kites again"]
 assert len(mine) == 1, mine
 failed, text = call("delete_draft", {**draft, "message_id": mine[0]["message_id"]})

@@ -8537,7 +8537,7 @@ msgid "Forwards “{subject}” from {sender}"
 msgstr "{sender} göndericisinden “{subject}” iletisini yönlendirir"
 
 #: client/src/assistant/run/writing.rs:315
-#: client/src/assistant/run/writing.rs:1145 client/src/assistant/words.rs:238
+#: client/src/assistant/run/writing.rs:1164 client/src/assistant/words.rs:238
 msgid "Attached: {files}"
 msgstr "Ekler: {files}"
 
@@ -8559,27 +8559,27 @@ msgstr "“{subject}” iletisi {recipients} alıcılarına gönderilsin mi?"
 msgid "Change the draft “{subject}”?"
 msgstr "“{subject}” taslağı değiştirilsin mi?"
 
-#: client/src/assistant/run/writing.rs:1110
+#: client/src/assistant/run/writing.rs:1129
 msgid "nobody"
 msgstr "kimse"
 
-#: client/src/assistant/run/writing.rs:1116
+#: client/src/assistant/run/writing.rs:1135
 msgid "To: {recipients}"
 msgstr "Kime: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1119
+#: client/src/assistant/run/writing.rs:1138
 msgid "Cc: {recipients}"
 msgstr "Bilgi: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1122
+#: client/src/assistant/run/writing.rs:1141
 msgid "Bcc: {recipients}"
 msgstr "Gizli: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1126
+#: client/src/assistant/run/writing.rs:1145
 msgid "Subject: {subject}"
 msgstr "Konu: {subject}"
 
-#: client/src/assistant/run/writing.rs:1132
+#: client/src/assistant/run/writing.rs:1151
 msgid ""
 "New text in place of the old:\n"
 "{body}"
@@ -8587,27 +8587,27 @@ msgstr ""
 "Eski metnin yerine yeni metin:\n"
 "{body}"
 
-#: client/src/assistant/run/writing.rs:1138
+#: client/src/assistant/run/writing.rs:1157
 msgid "Takes out: {files}"
 msgstr "Çıkarılacaklar: {files}"
 
-#: client/src/assistant/run/writing.rs:1153
+#: client/src/assistant/run/writing.rs:1172
 msgid "Goes out encrypted"
 msgstr "Şifreli gönderilir"
 
-#: client/src/assistant/run/writing.rs:1154
+#: client/src/assistant/run/writing.rs:1173
 msgid "Goes out unencrypted"
 msgstr "Şifresiz gönderilir"
 
-#: client/src/assistant/run/writing.rs:1158
+#: client/src/assistant/run/writing.rs:1177
 msgid "Goes out signed"
 msgstr "İmzalı gönderilir"
 
-#: client/src/assistant/run/writing.rs:1159
+#: client/src/assistant/run/writing.rs:1178
 msgid "Goes out unsigned"
 msgstr "İmzasız gönderilir"
 
-#: client/src/assistant/run/writing.rs:1169
+#: client/src/assistant/run/writing.rs:1188
 msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
 msgstr "“{subject}” taslağı silinsin mi? {provider} bunu geri getiremez."
 

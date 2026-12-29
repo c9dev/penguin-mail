@@ -589,16 +589,16 @@ shows the settings to paste into the app, with a copy button.
 
 With it on, such an app can list your accounts, list and search mail, read
 conversations and attachments, send mail (a reply or a forward too), save
-messages in Drafts for you to check and send, list, change and delete drafts, archive,
-trash, flag, mark read or unread, label, mute and delete mail forever,
-read and change calendar events, answer invitations, search, add, change
-and delete contacts, list, add, change, tick and delete tasks, and list your
-rules and run them on mail you already have. **Nothing asks first**, whatever Ask Before Acting says,
-and it acts as you. A message it sends can be undone for the Undo Send delay.
-It cannot change an encrypted draft or one waiting in Send Later, attach a
-file from your disk, change settings, make or delete a
-rule, or reach anything
-outside those tools.
+messages in Drafts for you to check and send, list, change and delete drafts,
+archive, trash, flag, mark read or unread, label, mute and delete mail forever,
+read and change calendar events, answer invitations, search, add, change and
+delete contacts, list, add, change, tick and delete tasks, and list your rules
+and run them on mail you already have. **Nothing asks first**, whatever Ask
+Before Acting says, and it acts as you. A message it sends can be undone for
+the Undo Send delay. It cannot change an encrypted draft, nor change or delete
+one the user has sent or given a time in Send Later, attach a file from your
+disk, change settings, make or delete a rule, or reach anything outside those
+tools.
 
 The app starts `penguin-mail --mcp`, which relays to the running Penguin
 Mail over a socket in your own runtime folder (`$XDG_RUNTIME_DIR`), readable

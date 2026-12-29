@@ -940,25 +940,21 @@ impl<A: Accounts> Tools<A> {
             let missing = self.apply(&mut draft, edits).await?;
             // Saving a signed or encrypted draft takes its message out of
             // Send Later, so it would quietly never go out. An outside app
-            // asks nobody, so it changes nothing that already has its time.
-            if self.external || draft.sign || draft.encrypt {
-                let outbox = self.outbox();
-                if !self
-                    .call(async move { outbox.named(&[waiting]).await })
-                    .await?
-                    .is_empty()
-                {
-                    return Err(match self.external {
-                        true => "That draft waits in Send Later. Nothing changed. The user can cancel it there first.",
-                        false => "That draft waits in Send Later, and a signed or encrypted message only goes out from the composer. Nothing changed. cancel_send stops it first.",
-                    }
-                    .into());
+            // asks nobody, so it changes nothing the user has sent.
+            if (self.external || draft.sign || draft.encrypt)
+                && self.going_out(waiting, draft.draft_id.clone()).await?
+            {
+                return Err(match self.external {
+                    true => GOING_OUT,
+                    false => "That draft waits in Send Later, and a signed or encrypted message only goes out from the composer. Nothing changed. cancel_send stops it first.",
                 }
+                .into());
             }
             let saved = self.save_and_store(draft.clone()).await?;
             let mut result = json!({
                 "saved": true,
                 "message_id": saved.message_id,
+                "thread_id": saved.thread_id,
                 "subject": draft.subject,
                 "to": people(&draft.to),
                 "cc": people(&draft.cc),
@@ -977,6 +973,23 @@ impl<A: Accounts> Tools<A> {
         }))
     }
 
+    /// Whether a message waits to go out from the draft: in Send Later, in
+    /// the Outbox, or in the moments Undo Send gives. One the user has just
+    /// sent names its draft and not yet its message.
+    async fn going_out(&self, row: Target, draft_id: Option<String>) -> Result<bool, String> {
+        let (outbox, account_id) = (self.outbox(), row.account_id);
+        self.call(async move {
+            if !outbox.named(&[row]).await?.is_empty() {
+                return Ok::<_, SyncError>(true);
+            }
+            Ok(match draft_id {
+                Some(id) => outbox.find_draft(account_id, &id).await?.is_some(),
+                None => false,
+            })
+        })
+        .await
+    }
+
     /// Saves the draft and stores its new message, so the next call can
     /// list, change or delete it. The save stands when storing fails: the
     /// next look brings the message.
@@ -990,9 +1003,13 @@ impl<A: Accounts> Tools<A> {
                 .await;
             // A server without threads leaves it to the store to say which
             // conversation the draft is in.
-            if let Ok(Some(meta)) = stored {
-                saved.message_id = meta.id;
-                saved.thread_id = meta.thread_id;
+            match stored {
+                Ok(Some(meta)) => {
+                    saved.message_id = meta.id;
+                    saved.thread_id = meta.thread_id;
+                }
+                Ok(None) => {}
+                Err(err) => tracing::warn!(%err, "a saved draft waits for the next look"),
             }
         }
         Ok(saved)
@@ -1072,14 +1089,13 @@ impl<A: Accounts> Tools<A> {
             thread_id: stored.thread_id.clone(),
             message_id: Some(message_id.clone()),
         };
-        let outbox = self.outbox();
-        if !self
-            .call(async move { outbox.named(&[waiting]).await })
-            .await?
-            .is_empty()
-        {
+        let (s, id) = (Arc::clone(&sync), message_id.clone());
+        let draft_id = self
+            .call_for(account.id, async move { s.draft_id_for(&id).await })
+            .await?;
+        if self.going_out(waiting, draft_id).await? {
             return Err(match self.external {
-                true => "That draft waits in Send Later. The user can cancel it there first.",
+                true => GOING_OUT,
                 false => "That draft is waiting to go out. cancel_send stops it first.",
             }
             .into());
@@ -1100,6 +1116,9 @@ impl<A: Accounts> Tools<A> {
         }))
     }
 }
+
+/// What an outside app hears about a draft the user has already sent.
+const GOING_OUT: &str = "That draft is waiting to go out: the user has sent it or given it a time in Send Later. Nothing changed. Only the user can stop it, in Penguin Mail.";
 
 /// What `edit_draft`'s question says under its first line: one line per
 /// change.

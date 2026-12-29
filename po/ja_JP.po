@@ -8453,7 +8453,7 @@ msgid "Forwards “{subject}” from {sender}"
 msgstr "{sender} からの「{subject}」を転送"
 
 #: client/src/assistant/run/writing.rs:315
-#: client/src/assistant/run/writing.rs:1145 client/src/assistant/words.rs:238
+#: client/src/assistant/run/writing.rs:1164 client/src/assistant/words.rs:238
 msgid "Attached: {files}"
 msgstr "添付: {files}"
 
@@ -8474,27 +8474,27 @@ msgstr "「{subject}」を {recipients} に送信しますか？"
 msgid "Change the draft “{subject}”?"
 msgstr "下書き「{subject}」を変更しますか？"
 
-#: client/src/assistant/run/writing.rs:1110
+#: client/src/assistant/run/writing.rs:1129
 msgid "nobody"
 msgstr "なし"
 
-#: client/src/assistant/run/writing.rs:1116
+#: client/src/assistant/run/writing.rs:1135
 msgid "To: {recipients}"
 msgstr "宛先: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1119
+#: client/src/assistant/run/writing.rs:1138
 msgid "Cc: {recipients}"
 msgstr "Cc: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1122
+#: client/src/assistant/run/writing.rs:1141
 msgid "Bcc: {recipients}"
 msgstr "Bcc: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1126
+#: client/src/assistant/run/writing.rs:1145
 msgid "Subject: {subject}"
 msgstr "件名: {subject}"
 
-#: client/src/assistant/run/writing.rs:1132
+#: client/src/assistant/run/writing.rs:1151
 msgid ""
 "New text in place of the old:\n"
 "{body}"
@@ -8502,27 +8502,27 @@ msgstr ""
 "以前の本文を新しい本文で置き換え:\n"
 "{body}"
 
-#: client/src/assistant/run/writing.rs:1138
+#: client/src/assistant/run/writing.rs:1157
 msgid "Takes out: {files}"
 msgstr "削除するファイル: {files}"
 
-#: client/src/assistant/run/writing.rs:1153
+#: client/src/assistant/run/writing.rs:1172
 msgid "Goes out encrypted"
 msgstr "暗号化して送信"
 
-#: client/src/assistant/run/writing.rs:1154
+#: client/src/assistant/run/writing.rs:1173
 msgid "Goes out unencrypted"
 msgstr "暗号化せず送信"
 
-#: client/src/assistant/run/writing.rs:1158
+#: client/src/assistant/run/writing.rs:1177
 msgid "Goes out signed"
 msgstr "署名して送信"
 
-#: client/src/assistant/run/writing.rs:1159
+#: client/src/assistant/run/writing.rs:1178
 msgid "Goes out unsigned"
 msgstr "署名せず送信"
 
-#: client/src/assistant/run/writing.rs:1169
+#: client/src/assistant/run/writing.rs:1188
 msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
 msgstr "下書き「{subject}」を削除しますか？{provider} では復元できません。"
 

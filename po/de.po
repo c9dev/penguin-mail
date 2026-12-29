@@ -8656,7 +8656,7 @@ msgid "Forwards “{subject}” from {sender}"
 msgstr "Leitet „{subject}“ von {sender} weiter"
 
 #: client/src/assistant/run/writing.rs:315
-#: client/src/assistant/run/writing.rs:1145 client/src/assistant/words.rs:238
+#: client/src/assistant/run/writing.rs:1164 client/src/assistant/words.rs:238
 msgid "Attached: {files}"
 msgstr "Angehängt: {files}"
 
@@ -8678,27 +8678,27 @@ msgstr "„{subject}“ an {recipients} senden?"
 msgid "Change the draft “{subject}”?"
 msgstr "Den Entwurf „{subject}“ ändern?"
 
-#: client/src/assistant/run/writing.rs:1110
+#: client/src/assistant/run/writing.rs:1129
 msgid "nobody"
 msgstr "niemand"
 
-#: client/src/assistant/run/writing.rs:1116
+#: client/src/assistant/run/writing.rs:1135
 msgid "To: {recipients}"
 msgstr "An: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1119
+#: client/src/assistant/run/writing.rs:1138
 msgid "Cc: {recipients}"
 msgstr "Kopie: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1122
+#: client/src/assistant/run/writing.rs:1141
 msgid "Bcc: {recipients}"
 msgstr "Blindkopie: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1126
+#: client/src/assistant/run/writing.rs:1145
 msgid "Subject: {subject}"
 msgstr "Betreff: {subject}"
 
-#: client/src/assistant/run/writing.rs:1132
+#: client/src/assistant/run/writing.rs:1151
 msgid ""
 "New text in place of the old:\n"
 "{body}"
@@ -8706,27 +8706,27 @@ msgstr ""
 "Neuer Text anstelle des alten:\n"
 "{body}"
 
-#: client/src/assistant/run/writing.rs:1138
+#: client/src/assistant/run/writing.rs:1157
 msgid "Takes out: {files}"
 msgstr "Entfernt: {files}"
 
-#: client/src/assistant/run/writing.rs:1153
+#: client/src/assistant/run/writing.rs:1172
 msgid "Goes out encrypted"
 msgstr "Wird verschlüsselt gesendet"
 
-#: client/src/assistant/run/writing.rs:1154
+#: client/src/assistant/run/writing.rs:1173
 msgid "Goes out unencrypted"
 msgstr "Wird unverschlüsselt gesendet"
 
-#: client/src/assistant/run/writing.rs:1158
+#: client/src/assistant/run/writing.rs:1177
 msgid "Goes out signed"
 msgstr "Wird signiert gesendet"
 
-#: client/src/assistant/run/writing.rs:1159
+#: client/src/assistant/run/writing.rs:1178
 msgid "Goes out unsigned"
 msgstr "Wird unsigniert gesendet"
 
-#: client/src/assistant/run/writing.rs:1169
+#: client/src/assistant/run/writing.rs:1188
 msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
 msgstr ""
 "Den Entwurf „{subject}“ löschen? {provider} kann ihn nicht wiederherstellen."

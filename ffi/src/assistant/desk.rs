@@ -410,9 +410,7 @@ impl Effects for AssistantEffects {
     }
 
     fn stopped(&self) -> bool {
-        self.open
-            .upgrade()
-            .is_some_and(|open| open.pane.borrow().stopped())
+        self.open.upgrade().is_some_and(|open| open.pane.borrow().stopped())
     }
 
     fn undone(&self, outcome: &Outcome) {

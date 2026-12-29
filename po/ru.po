@@ -8621,7 +8621,7 @@ msgid "Forwards “{subject}” from {sender}"
 msgstr "Пересылает «{subject}» от {sender}"
 
 #: client/src/assistant/run/writing.rs:315
-#: client/src/assistant/run/writing.rs:1145 client/src/assistant/words.rs:238
+#: client/src/assistant/run/writing.rs:1164 client/src/assistant/words.rs:238
 msgid "Attached: {files}"
 msgstr "Вложено: {files}"
 
@@ -8644,27 +8644,27 @@ msgstr "Отправить «{subject}» (кому: {recipients})?"
 msgid "Change the draft “{subject}”?"
 msgstr "Изменить черновик «{subject}»?"
 
-#: client/src/assistant/run/writing.rs:1110
+#: client/src/assistant/run/writing.rs:1129
 msgid "nobody"
 msgstr "никто"
 
-#: client/src/assistant/run/writing.rs:1116
+#: client/src/assistant/run/writing.rs:1135
 msgid "To: {recipients}"
 msgstr "Кому: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1119
+#: client/src/assistant/run/writing.rs:1138
 msgid "Cc: {recipients}"
 msgstr "Копия: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1122
+#: client/src/assistant/run/writing.rs:1141
 msgid "Bcc: {recipients}"
 msgstr "Скрытая копия: {recipients}"
 
-#: client/src/assistant/run/writing.rs:1126
+#: client/src/assistant/run/writing.rs:1145
 msgid "Subject: {subject}"
 msgstr "Тема: {subject}"
 
-#: client/src/assistant/run/writing.rs:1132
+#: client/src/assistant/run/writing.rs:1151
 msgid ""
 "New text in place of the old:\n"
 "{body}"
@@ -8672,27 +8672,27 @@ msgstr ""
 "Новый текст вместо старого:\n"
 "{body}"
 
-#: client/src/assistant/run/writing.rs:1138
+#: client/src/assistant/run/writing.rs:1157
 msgid "Takes out: {files}"
 msgstr "Убирает: {files}"
 
-#: client/src/assistant/run/writing.rs:1153
+#: client/src/assistant/run/writing.rs:1172
 msgid "Goes out encrypted"
 msgstr "Будет отправлено зашифрованным"
 
-#: client/src/assistant/run/writing.rs:1154
+#: client/src/assistant/run/writing.rs:1173
 msgid "Goes out unencrypted"
 msgstr "Будет отправлено без шифрования"
 
-#: client/src/assistant/run/writing.rs:1158
+#: client/src/assistant/run/writing.rs:1177
 msgid "Goes out signed"
 msgstr "Будет отправлено с подписью"
 
-#: client/src/assistant/run/writing.rs:1159
+#: client/src/assistant/run/writing.rs:1178
 msgid "Goes out unsigned"
 msgstr "Будет отправлено без подписи"
 
-#: client/src/assistant/run/writing.rs:1169
+#: client/src/assistant/run/writing.rs:1188
 msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
 msgstr "Удалить черновик «{subject}»? {provider} не сможет его восстановить."
 

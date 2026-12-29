@@ -441,7 +441,7 @@ pub(super) fn catalog<A: Accounts>() -> Vec<MailTool<A>> {
         MailTool {
             name: "edit_draft",
             label: || gettext("Changing a draft"),
-            description: "Changes a draft the account's server keeps and saves it back, which gives it a new message_id. Only the fields given change: to, cc and bcc replace the lists, body replaces the whole text, attachments adds files, remove_attachments takes files out by name. An encrypted draft stays encrypted unless encrypt is false. The user approves it first.",
+            description: "Changes a draft the account's server keeps and saves it back, which gives it a new message_id and may move it to a new thread_id. Only the fields given change: to, cc and bcc replace the lists, body replaces the whole text, attachments adds files, remove_attachments takes files out by name. An encrypted draft stays encrypted unless encrypt is false. The user approves it first.",
             input: || {
                 json!({
                     "account": account("The draft's account."),
