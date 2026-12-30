@@ -3467,6 +3467,45 @@ fn show_on_a_booking_shows_the_calendar_on_its_event() {
     }
 }
 
+#[test]
+fn a_booking_says_when_its_calendar_was_turned_off() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let stay = demo_thread(&mut running, STAY);
+        let mut open = Shown::open(&running);
+        open.thread.show(stay.key.clone());
+        file_the_stay(&mut running, &mut open);
+        let account = stay.key.account;
+        let mail = Arc::clone(&running.mail);
+        let _ = running.wait(
+            30,
+            mail.on_owner(move |core| -> LocalBoxFuture<'static, ()> {
+                Box::pin(async move {
+                    core.write(move |c| mailrs_store::accounts::set_calendar_off(c, account, true))
+                        .await
+                        .unwrap();
+                })
+            }),
+        );
+        let link = card_link(&open, "show").unwrap();
+        // Show, Update Calendar and Remove from Calendar, whichever the card has.
+        for act in ["show", "calendar", "remove"] {
+            let link = link.replace("card/show/", &format!("card/{act}/"));
+            assert_eq!(
+                card(&mut running, &open, link),
+                mailrs_ffi::CardAnswer::Said {
+                    line: "Calendar was turned off for this account in Online Accounts.".into(),
+                    undo: None,
+                },
+                "{mode:?}: {act}"
+            );
+        }
+        // The event comes back with the calendar, so the card keeps its link.
+        assert!(card_link(&open, "show").is_some(), "{mode:?}");
+    }
+}
+
 /// What the calendar's listener heard of Undo offers.
 fn offers(listening: &super::calendar_changes::Listening) -> usize {
     listening.offers.lock().unwrap().len()

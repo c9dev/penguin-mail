@@ -28,12 +28,13 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 ### Fixed
 
 - On the card of a hotel booking, a date that changed no longer touches the edge of its box, the two months line up, and the number of nights no longer covers the boxes beside it. In a narrow window the copy button no longer covers the word above it.
+- Remove from Calendar on a booking card now goes away when you had already deleted the event. It stayed and did nothing.
 - With a larger or smaller text size set for the whole desktop, the event card in an invitation stays in its place, and a message's menu opens where you right-clicked.
 - When a Google sign-in fails, Penguin Mail says why. It could close or stop responding.
 - When a message or a calendar week does not print, Penguin Mail now says so and why.
 - When you press Use It for a calendar or contacts server in Preferences and the server does not take it, Penguin Mail now says why. The button did nothing you could see. With a wrong password, the Edit window told you to add the account again; it now says that the server refused the user name or password.
 - Subscribing to a Google calendar with the link of its web page now says which link to copy instead. It showed "401 Unauthorized".
-- On Linux, Gmail added through the Google account on your computer shows its Google calendar right away, and you can change it. The Calendar and Contacts switches in Online Accounts now count too.
+- On Linux, Gmail added through the Google account on your computer shows its Google calendar right away, and you can change it. The Calendar and Contacts switches in Online Accounts now count too, and a booking card says when its calendar was turned off there.
 - The Help link in the setup of your own Google project opens the written steps. It led to a missing page. The guide also says how to add Gmail with its calendar and contacts without a project on Linux, through Online Accounts.
 - A Google calendar you added by link no longer shows its events a second time when your account shows the same calendar.
 - A notice above the message list no longer squeezes its text into a thin column beside the button. In a narrow list the button goes under the text.

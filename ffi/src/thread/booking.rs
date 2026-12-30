@@ -230,6 +230,7 @@ impl OpenConversation {
         let core = &self.ports.core;
         let filed = run::filed_events(core, account_id, id).await;
         let spots = run::spots_of(core, account_id, &filed).await;
+        let turned_off = run::turned_off_line(core, account_id).await;
         // The conversation may have left while the copy was read.
         if !self.view.is_showing(target) {
             return CardAnswer::Nothing;
@@ -239,6 +240,9 @@ impl OpenConversation {
             self.view.card_synced(id, None);
             return CardAnswer::Nothing;
         };
+        if let Some(line) = turned_off {
+            return CardAnswer::Said { line, undo: None };
+        }
         let spot = crate::calendar::EventSpotData {
             account: first.account_id,
             calendar: first.calendar.clone(),
@@ -263,6 +267,11 @@ impl OpenConversation {
         };
         let filed = run::filed_events(core, account_id, id).await;
         let spots = run::spots_of(core, account_id, &filed).await;
+        if !spots.is_empty()
+            && let Some(line) = run::turned_off_line(core, account_id).await
+        {
+            return CardAnswer::Said { line, undo: None };
+        }
         let ids: Vec<String> = spots.into_iter().map(|spot| spot.id).collect();
         let at = booking.version_at;
         let (core, view, target_back) = (Rc::clone(core), Rc::clone(&self.view), target.clone());
@@ -392,6 +401,11 @@ impl OpenConversation {
         };
         let events = mailrs_client::invitation::events_of(&text).unwrap_or_default();
         let filed = run::filed_events(core, account_id, id).await;
+        if !filed.is_empty()
+            && let Some(line) = run::turned_off_line(core, account_id).await
+        {
+            return Ok(CardAnswer::Said { line, undo: None });
+        }
         let (target, update) = match filed.first() {
             Some(first) => (
                 AddTo {

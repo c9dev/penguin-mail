@@ -190,6 +190,19 @@ pub async fn spots_of(core: &Core, account_id: AccountId, filed: &[Filed]) -> Ve
     spots
 }
 
+/// Why the calendar shows none of the account's events and takes no change
+/// to them, once the person switched it off in Online Accounts. The copy
+/// keeps them for when it is back on, so a card says this and keeps its
+/// link. In the past tense, since the account may have left Online Accounts.
+pub async fn turned_off_line(core: &Core, account_id: AccountId) -> Option<String> {
+    let off = core
+        .read(move |c| mailrs_store::accounts::calendar_off(c, account_id))
+        .await
+        .unwrap_or(false);
+    // Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
+    off.then(|| gettext("Calendar was turned off for this account in Online Accounts."))
+}
+
 /// Forgets the link between booking `id` and its events.
 pub async fn unfile(core: &Core, account_id: AccountId, id: i64) {
     if let Some(sync) = core.account(account_id) {

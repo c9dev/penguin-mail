@@ -168,6 +168,9 @@ impl MainWindow {
         glib::spawn_future_local(async move {
             let filed = this.filed_events(account_id, id).await;
             if let Some(first) = filed.first() {
+                if this.says_turned_off(account_id).await {
+                    return;
+                }
                 let target = AddTo {
                     account_id,
                     calendar: first.calendar.clone(),
@@ -223,9 +226,11 @@ impl MainWindow {
         glib::spawn_future_local(async move {
             let filed = this.filed_events(account_id, id).await;
             let spots = this.spots_of(account_id, &filed).await;
-            match spots.first() {
-                Some(spot) => this.show_spot(spot),
-                None => this.unfile(&view, account_id, id).await,
+            let Some(spot) = spots.first() else {
+                return this.unfile(&view, account_id, id).await;
+            };
+            if !this.says_turned_off(account_id).await {
+                this.show_spot(spot);
             }
         });
     }
@@ -243,6 +248,13 @@ impl MainWindow {
         glib::spawn_future_local(async move {
             let filed = this.filed_events(account_id, id).await;
             let spots = this.spots_of(account_id, &filed).await;
+            // The person already deleted the events there.
+            if spots.is_empty() {
+                return this.unfile(&view, account_id, id).await;
+            }
+            if this.says_turned_off(account_id).await {
+                return;
+            }
             let ids: Vec<String> = spots.into_iter().map(|spot| spot.id).collect();
             // Undo brings every event back and files the link again.
             let (back, window, shown) = (filed.clone(), Rc::clone(&this), Rc::clone(&view));
@@ -261,6 +273,17 @@ impl MainWindow {
                 this.unfile(&view, account_id, id).await;
             }
         });
+    }
+
+    /// Says that the account's calendar was turned off, and answers whether
+    /// it was.
+    async fn says_turned_off(&self, account_id: AccountId) -> bool {
+        let line = run::turned_off_line(&self.core, account_id).await;
+        if let Some(line) = &line {
+            self.toast_overlay()
+                .add_toast(crate::ui::wrapping_toast(line));
+        }
+        line.is_some()
     }
 
     async fn unfile(&self, view: &Rc<ConversationView>, account_id: AccountId, id: i64) {
