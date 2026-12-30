@@ -310,7 +310,7 @@ pub(super) static MAIN_ACTIONS: &[(&str, WindowRun)] = &[
     ("clear-selection", |win| win.clear_selection()),
     ("open-focused", |win| win.open_focused()),
     ("select-focused", |win| win.list.toggle_focused()),
-    ("back-to-list", |win| win.nav.set_show_content(false)),
+    ("back-to-list", |win| win.back_to_list()),
     ("about", |win| win.show_about()),
     ("donate", |win| {
         gtk::UriLauncher::new(mailrs_client::about::DONATE_URL).launch(

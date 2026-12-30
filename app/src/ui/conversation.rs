@@ -323,6 +323,10 @@ pub struct ConversationView {
     /// compact, without the window's buttons.
     full_bar: Cell<i32>,
     detached: Cell<bool>,
+    /// Whether the assistant's panel holds the window's buttons, and whether
+    /// this view sits under the list, whose header then has them.
+    docked: Cell<bool>,
+    stacked: Cell<bool>,
     /// A loose message's window, which has no mailbox to act on.
     loose: Cell<bool>,
     /// The mail the header acts on comes from one account that keeps tags.
@@ -343,7 +347,21 @@ impl ConversationView {
 
     /// The assistant takes the main window controls while it occupies the outer edge.
     pub(crate) fn set_assistant_docked(&self, docked: bool) {
-        self.header.set_show_end_title_buttons(!docked);
+        self.docked.set(docked);
+        self.sync_title_buttons();
+    }
+
+    /// Under the list, the header shows none of the window's buttons.
+    pub(crate) fn set_stacked(&self, stacked: bool) {
+        self.stacked.set(stacked);
+        self.sync_title_buttons();
+    }
+
+    fn sync_title_buttons(&self) {
+        let stacked = self.stacked.get();
+        self.header.set_show_start_title_buttons(!stacked);
+        self.header
+            .set_show_end_title_buttons(!stacked && !self.docked.get());
     }
 
     pub fn new(on_action: impl Fn(Action) + 'static) -> Rc<ConversationView> {
@@ -780,6 +798,8 @@ impl ConversationView {
             held: RefCell::new(Vec::new()),
             compact: Cell::new(false),
             full_bar: Cell::new(0),
+            docked: Cell::new(false),
+            stacked: Cell::new(false),
             detached: Cell::new(false),
             loose: Cell::new(false),
             tags: Cell::new(false),
@@ -1250,6 +1270,12 @@ impl ConversationView {
         };
         GtkWindowExt::focus(&window)
             .is_some_and(|focus| focus.is_ancestor(self.page.upcast_ref::<gtk::Widget>()))
+    }
+
+    /// Whether the person is in the find bar's conversation, where Escape
+    /// closes the bar.
+    pub fn finding(&self) -> bool {
+        self.find.is_open() && self.has_focus()
     }
 
     /// Clears the view and drops the thread on its way into it. Use this

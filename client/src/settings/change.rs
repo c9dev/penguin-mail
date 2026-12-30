@@ -126,6 +126,8 @@ pub enum Change {
         column: super::MailColumn,
         width: i32,
     },
+    /// How tall the list is above the message.
+    MailListHeight(i32),
     /// How the message list is ordered.
     ListSort(mailrs_domain::ListSort),
     /// The main window's size, saved as it closes.
@@ -363,6 +365,9 @@ impl Change {
                     super::MailColumn::Mailboxes => settings.mailbox_width = width,
                     super::MailColumn::Messages => settings.message_list_width = width,
                 }
+            }
+            Change::MailListHeight(height) => {
+                settings.message_list_height = Some(height.max(super::LIST_HEIGHT_LEAST));
             }
             Change::WindowSize(size) => settings.window_size = Some(size),
             Change::Threading(on) => settings.threading = on,
@@ -874,6 +879,7 @@ settable! {
         // window's memory of the person's own clicks.
         mailbox_width,
         message_list_width,
+        message_list_height,
         list_sort,
         window_size,
         calendar_view,
@@ -1241,6 +1247,7 @@ impl Effects {
             space,
             mailbox_width,
             message_list_width,
+            message_list_height,
             list_sort,
             window_size,
             calendar_view,
@@ -1331,6 +1338,7 @@ impl Effects {
             space,
             mailbox_width,
             message_list_width,
+            message_list_height,
             // The list reloads itself when the person picks an order.
             list_sort,
             window_size,
@@ -1639,6 +1647,34 @@ mod tests {
         assert_eq!(size(2400, 1300).fit((1366, 768)), (1366, 768));
         assert_eq!(size(10, 10).fit((1366, 768)), WindowSize::LEAST);
         assert_eq!(size(2400, 1300).fit((i32::MAX, i32::MAX)), (2400, 1300));
+    }
+
+    #[test]
+    fn above_is_saved_and_read_back() {
+        use crate::settings::{ListLayout, Settings};
+        let mut settings = Settings::default();
+        super::Change::ListLayout(ListLayout::Above).apply(&mut settings);
+        let saved = toml::to_string(&settings).unwrap();
+        assert!(saved.contains("list_layout = \"above\""), "{saved}");
+        let loaded: Settings = toml::from_str(&saved).unwrap();
+        assert_eq!(loaded.list_layout, ListLayout::Above);
+    }
+
+    #[test]
+    fn the_list_height_is_saved_only_when_set() {
+        use crate::settings::{LIST_HEIGHT_LEAST, Settings};
+        let mut settings = Settings::default();
+        assert!(
+            !toml::to_string(&settings)
+                .unwrap()
+                .contains("message_list_height")
+        );
+        let effects = super::Change::MailListHeight(1).apply(&mut settings);
+        assert!(effects.is_empty());
+        assert_eq!(settings.message_list_height, Some(LIST_HEIGHT_LEAST));
+        let saved = toml::to_string(&settings).unwrap();
+        let loaded: Settings = toml::from_str(&saved).unwrap();
+        assert_eq!(loaded, settings);
     }
 
     #[test]
