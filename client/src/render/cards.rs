@@ -715,9 +715,19 @@ fn stay(card: &Card, ctx: &Ctx, s: &mailrs_domain::booking::Stay) -> String {
         (Some(a), Some(z)) if z > a => Some(days_between(a, z) as usize),
         _ => None,
     };
+    let nights = nights.map_or_else(String::new, |n| {
+        plural("{count} night", "{count} nights", n)
+    });
+    // A long word for nights, as in Greek, leaves the two dates too little
+    // room side by side, so they stack sooner.
+    let long = if nights.chars().count() > 12 {
+        " far"
+    } else {
+        ""
+    };
     let _ = write!(
         out,
-        "<div class=\"bds\">{}<span class=\"bnt\">{}{}</span>{}</div>",
+        "<div class=\"bds{long}\">{}<span class=\"bnt\">{}{}</span>{}</div>",
         block(
             gettext("Check-in"),
             &s.check_in,
@@ -725,11 +735,7 @@ fn stay(card: &Card, ctx: &Ctx, s: &mailrs_domain::booking::Stay) -> String {
             Field::Start
         ),
         svg("moon"),
-        escape(&nights.map_or_else(String::new, |n| plural(
-            "{count} night",
-            "{count} nights",
-            n
-        ))),
+        escape(&nights),
         block(
             gettext("Check-out"),
             &s.check_out,
@@ -2545,10 +2551,12 @@ const RULES: &str = "\
 .bcs{display:block;margin-top:0;text-align:center;color:var(--d);font-size:13.5px;line-height:16px;font-weight:500}\
 .bcb.ex .bdg{color:var(--d);text-decoration:line-through}\
 .bmorec{margin:-8px 0 24px}.bmorec summary{cursor:pointer;color:var(--lk);font-weight:700;font-size:13px;padding:6px 2px}\
+@container (max-width:600px){.bds{grid-template-columns:1fr;row-gap:8px}.bds::before{display:none}}\
+@container (max-width:680px){.bds.far{grid-template-columns:1fr;row-gap:8px}.bds.far::before{display:none}}\
 @container (max-width:560px){\
 .bc{padding:15px 15px 15px 23px}.bc::before{left:9px;top:15px}\
 .bh{flex-wrap:wrap;margin-bottom:16px}.bw{flex:1 1 calc(100% - 66px)}.br{flex-basis:calc(100% - 66px);margin-left:66px;text-align:left}.bcode .bl{position:static}.bcode .num{padding-top:0}.btot{align-items:flex-start}\
-.bg{--n:1!important;grid-template-columns:1fr}.bds{grid-template-columns:1fr;row-gap:8px}.bds::before{display:none}.bnt{justify-self:center}\
+.bg{--n:1!important;grid-template-columns:1fr}\
 .rt{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto;column-gap:10px;row-gap:0}.rt .re{display:grid;grid-template-rows:subgrid;grid-row:1 / span 3;align-content:start}.rt .re.rr{justify-items:end}.rt .re:first-child{grid-column:1}.rt .re.rr{grid-column:2}\
 .rm{grid-column:1 / -1;grid-row:4;padding-top:10px}.rt.s24 .rm,.rt.s26 .rm{padding-top:8px}\
 .rc{font-size:calc(var(--s) * .78);line-height:calc(var(--s) * .86)}\
