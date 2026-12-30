@@ -328,7 +328,7 @@ impl Contacts {
         if let Some(words) = &page.hint {
             body.append(&parts::hint(words));
         }
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
         let mut phones = super::phone::Buttons::default();
         for section in &page.sections {
             body.append(&parts::sec(&section.title));
@@ -336,19 +336,16 @@ impl Contacts {
                 .lines
                 .iter()
                 .map(|line| {
-                    #[cfg(target_os = "linux")]
-                    if line.icon == page::Icon::Phone
-                        && let Some(number) =
-                            mailrs_client::contacts::phone::destination(&line.text)
-                    {
-                        return phones.row(self, line, &number).upcast();
+                    #[cfg(any(target_os = "linux", target_os = "macos"))]
+                    if let Some(actions) = line.phone_actions() {
+                        return phones.row(self, line, actions).upcast();
                     }
                     self.page_line(line)
                 })
                 .collect();
             body.append(&parts::group(&lines));
         }
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
         phones.show_available(self);
         if page.mail_pending {
             self.load_mail(id.to_string(), emails.clone());

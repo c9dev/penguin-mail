@@ -76,6 +76,30 @@ struct ContactPageTests {
         #expect(started?.0 == page.actions.writeFrom && started?.1 == page.actions.writeTo)
     }
 
+    @Test func eachPhoneButtonNeedsItsOwnHandler() async throws {
+        let mail = try demo()
+        let model = try await opened(mail)
+        defer { model.close(); mail.close() }
+        let page = try await page(of: "Priya", model)
+        let lines = page.sections.flatMap(\.lines)
+        let line = try #require(lines.first { $0.text == "+351 910 000 000" })
+        #expect(model.phoneActions(for: line).isEmpty)
+        var opened: [URL] = []
+        model.openPhone = { url, _ in opened.append(url) }
+        for scheme in ["sms", "tel"] {
+            model.canOpenPhone = { $0.scheme == scheme }
+            let actions = model.phoneActions(for: line)
+            #expect(actions.count == 1)
+            let action = try #require(actions.first)
+            #expect(action.label.contains(line.text))
+            model.openPhone(action.url, action.failure)
+        }
+        #expect(opened.map(\.absoluteString) == ["sms:+351910000000", "tel:+351910000000"])
+        model.canOpenPhone = { _ in true }
+        #expect(model.phoneActions(for: line).map(\.url) == opened)
+        #expect(lines.filter { $0.icon != .phone }.allSatisfy { $0.phoneActions.isEmpty })
+    }
+
     @Test func aWebsiteOpensInTheBrowser() async throws {
         let mail = try demo()
         let model = try await opened(mail)
@@ -139,6 +163,7 @@ struct ContactPageTests {
         model.heard(page: .person(page: waiting))
         guard case .person(let now) = model.page else { Issue.record("no page"); return }
         #expect(now.keyPending && now.mailPending)
+        model.canOpenPhone = { _ in true }
         let pictures = ThreadRowRenderTests()
         let drawn = try pictures.render(
             PersonPage(page: waiting, model: model, palette: ["#4f7cac", "#c0623a", "#5b9a6a", "#8a6bb0"]),
@@ -202,6 +227,7 @@ struct ContactPageTests {
         await model.open()
         try await until("the people") { model.list?.rows.isEmpty == false }
         let page = try await page(of: "Priya", model)
+        model.canOpenPhone = { _ in true }
         let pictures = ThreadRowRenderTests()
         for dark in [false, true] {
             let drawn = try pictures.render(

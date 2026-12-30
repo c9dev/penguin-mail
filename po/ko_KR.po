@@ -364,7 +364,7 @@ msgstr "다시 시도"
 #: app/src/ui/composer/mod.rs:2680 app/src/ui/composer/mod.rs:3173
 #: app/src/ui/composer/mod.rs:3672 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1087
-#: app/src/ui/contacts/person.rs:565 app/src/ui/contacts/person.rs:736
+#: app/src/ui/contacts/person.rs:562 app/src/ui/contacts/person.rs:733
 #: app/src/ui/message_actions.rs:366 app/src/ui/preferences/keyboard.rs:166
 #: app/src/ui/rules.rs:701 app/src/ui/rules.rs:909 app/src/ui/rules/run.rs:118
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
@@ -1813,7 +1813,7 @@ msgid "Undo"
 msgstr "실행 취소"
 
 #: app/src/ui/calendar/popover.rs:192 app/src/ui/calendar/popover.rs:194
-#: app/src/ui/contacts/person.rs:591 app/src/ui/conversation.rs:544
+#: app/src/ui/contacts/person.rs:588 app/src/ui/conversation.rs:544
 #: app/src/ui/hide_my_email.rs:514 app/src/ui/hide_my_email.rs:544
 #: app/src/ui/queued.rs:58 app/src/ui/tasks/side.rs:179
 #: app/src/ui/templates.rs:136 app/src/ui/window/arrange.rs:128
@@ -2617,7 +2617,7 @@ msgid "Add to VIPs"
 msgstr "VIP에 추가"
 
 #: app/src/ui/contact_card.rs:194 app/src/ui/contacts/person.rs:273
-#: app/src/ui/contacts/person.rs:864
+#: app/src/ui/contacts/person.rs:861
 msgid "All Their Mail"
 msgstr "이 사람이 보낸 모든 메일"
 
@@ -2761,29 +2761,13 @@ msgstr "계속 편집"
 msgid "View Photo"
 msgstr "사진 보기"
 
-#: app/src/ui/contacts/person.rs:274 app/src/ui/contacts/person.rs:865
+#: app/src/ui/contacts/person.rs:274 app/src/ui/contacts/person.rs:862
 msgid "Every conversation with this person"
 msgstr "이 사람과의 모든 대화"
 
 #: app/src/ui/contacts/person.rs:301 app/src/ui/thread_list.rs:464
 msgid "New Message (C)"
 msgstr "새 메시지 (C)"
-
-#: app/src/ui/contacts/phone.rs:30
-msgid "Write an SMS to {number}"
-msgstr "{number}(으)로 SMS 쓰기"
-
-#: app/src/ui/contacts/phone.rs:32
-msgid "Call {number}"
-msgstr "{number}(으)로 전화 걸기"
-
-#: app/src/ui/contacts/phone.rs:53
-msgid "Could not open the messaging app."
-msgstr "메시지 앱을 열 수 없습니다."
-
-#: app/src/ui/contacts/phone.rs:54
-msgid "Could not open the calling app."
-msgstr "전화 앱을 열 수 없습니다."
 
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
@@ -10878,6 +10862,22 @@ msgstr "조직 {value}"
 #: client/src/contacts/people.rs:428
 msgid "Phone {value}"
 msgstr "전화 {value}"
+
+#: client/src/contacts/phone.rs:26
+msgid "Write an SMS to {number}"
+msgstr "{number}(으)로 SMS 쓰기"
+
+#: client/src/contacts/phone.rs:27
+msgid "Could not open the messaging app."
+msgstr "메시지 앱을 열 수 없습니다."
+
+#: client/src/contacts/phone.rs:31
+msgid "Call {number}"
+msgstr "{number}(으)로 전화 걸기"
+
+#: client/src/contacts/phone.rs:32
+msgid "Could not open the calling app."
+msgstr "전화 앱을 열 수 없습니다."
 
 #: client/src/core.rs:275
 msgid ""

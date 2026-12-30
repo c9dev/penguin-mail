@@ -195,6 +195,10 @@ final class AppCore {
             guard let url = URL(string: address), ["http", "https"].contains(url.scheme?.lowercased()) else { return }
             NSWorkspace.shared.open(url)
         }
+        main.contacts.canOpenPhone = { NSWorkspace.shared.urlForApplication(toOpen: $0) != nil }
+        main.contacts.openPhone = { [unowned self] url, failure in
+            if !NSWorkspace.shared.open(url) { main.say(failure) }
+        }
         // An address in an event opens in the browser, when it is a web one.
         main.calendar.openURL = { address in
             guard let url = URL(string: address), url.scheme?.lowercased() == "https" else { return }

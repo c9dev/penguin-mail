@@ -18,10 +18,22 @@ struct PageLine: View {
                 .accessibilityLabel(spoken)
                 .accessibilityAddTraits(.isLink)
         } else {
-            content(linked: false)
-                .help(line.tip ?? "")
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel(spoken)
+            HStack(spacing: 10) {
+                content(linked: false)
+                    .help(line.tip ?? "")
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel(spoken)
+                ForEach(model.phoneActions(for: line)) { action in
+                    Button {
+                        model.openPhone(action.url, action.failure)
+                    } label: {
+                        Image(systemName: action.url.scheme == "sms" ? "message" : "phone")
+                    }
+                    .buttonStyle(.borderless)
+                    .help(action.label)
+                    .accessibilityLabel(action.label)
+                }
+            }
         }
     }
 

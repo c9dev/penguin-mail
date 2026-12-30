@@ -272,7 +272,6 @@ app/src/ui/thread_list/sort.rs
 app/src/ui/toolbar/customize.rs
 app/src/ui/contacts/mod.rs
 app/src/ui/contacts/editor.rs
-app/src/ui/contacts/phone.rs
 app/src/ui/contacts/photo.rs
 sync/src/services/local_contacts.rs
 app/src/ui/contacts/side.rs
@@ -342,6 +341,7 @@ client/src/contacts/page.rs
 client/src/contacts/ops.rs
 client/src/contacts/pairs.rs
 client/src/contacts/people.rs
+client/src/contacts/phone.rs
 client/src/contacts/run.rs
 client/src/contacts/run/writes.rs
 client/src/photos.rs

@@ -285,7 +285,9 @@ off says so and offers Turn On, which asks for a permission when Google withheld
 it. The page shows Reach, Details, Notes, the Mail from them (open the last
 message or search the conversations) and, On this computer, the key line and
 the Remote images switch. Add to VIPs, All Their Mail, New Message, Edit and
-View Photo sit on the page, and a website opens in the browser. The form
+View Photo sit on the page, and a website opens in the browser. The buttons beside a
+phone number open the Mac’s messaging and calling apps. Each button appears
+when the Mac has an app for that action. The form
 edits every row: an address in seven parts, a group, a date, a custom field,
 Save to with several accounts, Which account, and a photo you add or replace
 and crop with zoom and drag. Delete takes the contact off the list with an

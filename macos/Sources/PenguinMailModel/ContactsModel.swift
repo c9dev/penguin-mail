@@ -59,6 +59,9 @@ public final class ContactsModel {
 
     /// Opens an address in the browser. The host sets it.
     @ObservationIgnored public var openURL: (String) -> Void = { _ in }
+    /// Phone links are separate from websites supplied by a contact.
+    @ObservationIgnored public var canOpenPhone: (URL) -> Bool = { _ in false }
+    @ObservationIgnored public var openPhone: (URL, String) -> Void = { _, _ in }
     /// Shows the conversation a Mail line names. The host sets it.
     @ObservationIgnored public var openMail: (ThreadKey) -> Void = { _ in }
     /// Searches mail for the words Rust built from a person's addresses.
@@ -191,6 +194,23 @@ public final class ContactsModel {
         case .thread(let account, let thread):
             openMail(ThreadKey(account: account, threadId: thread, messageId: nil))
         case .search(let emails): searchMail(mail.contactsMailQuery(emails: emails))
+        }
+    }
+
+    public struct PhoneAction: Identifiable {
+        public let url: URL
+        public let label: String
+        public let failure: String
+        public var id: URL { url }
+    }
+
+    /// The Mac may have a calling app but no messaging app, or vice versa.
+    public func phoneActions(for line: ContactLineData) -> [PhoneAction] {
+        line.phoneActions.compactMap { action in
+            guard let url = URL(string: action.uri),
+                  url.scheme == "sms" || url.scheme == "tel",
+                  canOpenPhone(url) else { return nil }
+            return PhoneAction(url: url, label: action.label, failure: action.failure)
         }
     }
 

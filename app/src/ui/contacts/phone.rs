@@ -5,9 +5,8 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::{gio, glib};
-use mailrs_client::contacts::page;
+use mailrs_client::contacts::{page, phone};
 use mailrs_client::packaging::{BUILT_FOR, Packaging};
-use mailrs_domain::translate::{fill, gettext};
 
 use super::{Contacts, parts};
 
@@ -18,28 +17,26 @@ pub(super) struct Buttons {
 }
 
 impl Buttons {
-    pub fn row(&mut self, contacts: &Rc<Contacts>, line: &page::Line, number: &str) -> gtk::Box {
+    pub fn row(
+        &mut self,
+        contacts: &Rc<Contacts>,
+        line: &page::Line,
+        [message, call]: [phone::Action; 2],
+    ) -> gtk::Box {
         let row = parts::line(Some("phone"), &line.text, &line.sub, None);
         let (sms, tel) = contacts.phone_apps.get();
-        for (scheme, shown, buttons, icon, label) in [
-            (
-                "sms",
-                sms,
-                &mut self.sms,
-                "chat",
-                gettext("Write an SMS to {number}"),
-            ),
-            ("tel", tel, &mut self.tel, "phone", gettext("Call {number}")),
+        for (action, shown, buttons, icon) in [
+            (message, sms, &mut self.sms, "chat"),
+            (call, tel, &mut self.tel, "phone"),
         ] {
-            let spoken = fill(&label, &[("number", &line.text)]);
-            let button = parts::icon_button(icon, &spoken, &[]);
+            let button = parts::icon_button(icon, &action.label, &[]);
             button.set_visible(shown);
-            let uri = format!("{scheme}:{number}");
             let weak = Rc::downgrade(contacts);
             button.connect_clicked(move |button| {
                 let window = button.root().and_downcast::<gtk::Window>();
                 let weak = weak.clone();
-                gtk::UriLauncher::new(&uri).launch(
+                let failure = action.failure.clone();
+                gtk::UriLauncher::new(&action.uri).launch(
                     window.as_ref(),
                     gio::Cancellable::NONE,
                     move |result| {
@@ -49,11 +46,7 @@ impl Buttons {
                             && let Some(view) = weak.upgrade()
                             && view.page.is_mapped()
                         {
-                            let message = match scheme {
-                                "sms" => gettext("Could not open the messaging app."),
-                                _ => gettext("Could not open the calling app."),
-                            };
-                            view.tell(&message, None);
+                            view.tell(&failure, None);
                         }
                     },
                 );
