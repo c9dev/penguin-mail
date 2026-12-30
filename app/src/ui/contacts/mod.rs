@@ -23,7 +23,7 @@ mod ops;
 pub mod parts;
 mod people;
 mod person;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod phone;
 mod photo;
 mod side;
@@ -109,7 +109,7 @@ pub struct Contacts {
     /// head.
     pick_row: gtk::Box,
     /// Whether an app here writes an SMS and one makes a call, as last asked.
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     phone_apps: Cell<(bool, bool)>,
     /// Whether the window is that narrow.
     tight: Cell<bool>,
@@ -320,7 +320,7 @@ impl Contacts {
             head,
             top,
             pick_row,
-            #[cfg(target_os = "linux")]
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
             phone_apps: Cell::default(),
             tight: Cell::new(false),
             search_row,

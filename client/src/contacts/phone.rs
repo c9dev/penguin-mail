@@ -1,7 +1,41 @@
 //! A contact can supply a formatted number or a tel URI. Only offer actions
 //! when the whole value names one destination.
 
-pub fn destination(value: &str) -> Option<String> {
+use mailrs_domain::translate::{fill, gettext};
+
+use super::page::{Icon, Line};
+
+/// A link for the desktop, named with the number as the person sees it.
+pub struct Action {
+    pub uri: String,
+    pub label: String,
+    pub failure: String,
+}
+
+impl Line {
+    /// The messaging and calling buttons, in reading order.
+    pub fn phone_actions(&self) -> Option<[Action; 2]> {
+        if self.icon != Icon::Phone {
+            return None;
+        }
+        let number = destination(&self.text)?;
+        let fields = [("number", self.text.as_str())];
+        Some([
+            Action {
+                uri: format!("sms:{number}"),
+                label: fill(&gettext("Write an SMS to {number}"), &fields),
+                failure: gettext("Could not open the messaging app."),
+            },
+            Action {
+                uri: format!("tel:{number}"),
+                label: fill(&gettext("Call {number}"), &fields),
+                failure: gettext("Could not open the calling app."),
+            },
+        ])
+    }
+}
+
+fn destination(value: &str) -> Option<String> {
     let value = value.trim();
     let value = match value.split_once(':') {
         Some((scheme, number)) if scheme.eq_ignore_ascii_case("tel") => number,
@@ -36,6 +70,27 @@ pub fn destination(value: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_a_phone_line_with_one_number_offers_both_links() {
+        let mut line = Line {
+            icon: Icon::Phone,
+            text: "+1 (202) 555-0101".into(),
+            sub: String::new(),
+            tip: None,
+            link: None,
+        };
+        let [message, call] = line.phone_actions().unwrap();
+        assert_eq!(message.uri, "sms:+12025550101");
+        assert_eq!(call.uri, "tel:+12025550101");
+        assert!(message.label.contains(&line.text));
+        assert!(call.label.contains(&line.text));
+        line.icon = Icon::Note;
+        assert!(line.phone_actions().is_none());
+        line.icon = Icon::Phone;
+        line.text.push_str("?body=hello");
+        assert!(line.phone_actions().is_none());
+    }
 
     #[test]
     fn one_number_keeps_its_prefix_and_drops_display_spacing() {

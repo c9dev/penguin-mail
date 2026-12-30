@@ -337,6 +337,14 @@ impl From<Link> for ContactLinkData {
     }
 }
 
+/// A phone action the Mac shows when it has an app for its link.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ContactPhoneActionData {
+    pub uri: String,
+    pub label: String,
+    pub failure: String,
+}
+
 /// One line of a page.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct ContactLineData {
@@ -345,11 +353,22 @@ pub struct ContactLineData {
     pub sub: String,
     pub tip: Option<String>,
     pub link: Option<ContactLinkData>,
+    pub phone_actions: Vec<ContactPhoneActionData>,
 }
 
 impl From<page::Line> for ContactLineData {
     fn from(line: page::Line) -> Self {
         ContactLineData {
+            phone_actions: line
+                .phone_actions()
+                .into_iter()
+                .flatten()
+                .map(|action| ContactPhoneActionData {
+                    uri: action.uri,
+                    label: action.label,
+                    failure: action.failure,
+                })
+                .collect(),
             icon: line.icon.into(),
             text: line.text,
             sub: line.sub,

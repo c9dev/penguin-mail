@@ -10,6 +10,7 @@ struct PageLine: View {
     let line: ContactLineData
     let model: ContactsModel
     let writeFrom: Int64
+    var showsPhoneButtons = false
 
     var body: some View {
         if let link = line.link {
@@ -18,10 +19,26 @@ struct PageLine: View {
                 .accessibilityLabel(spoken)
                 .accessibilityAddTraits(.isLink)
         } else {
-            content(linked: false)
-                .help(line.tip ?? "")
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel(spoken)
+            HStack(spacing: 10) {
+                content(linked: false)
+                    .help(line.tip ?? "")
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel(spoken)
+                if showsPhoneButtons {
+                    ForEach(model.phoneActions(for: line)) { action in
+                        Button {
+                            model.openPhone(action.url, action.failure)
+                        } label: {
+                            Image(systemName: action.url.scheme == "sms" ? "message" : "phone")
+                                .frame(width: 24, height: 24)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.borderless)
+                        .help(action.label)
+                        .accessibilityLabel(action.label)
+                    }
+                }
+            }
         }
     }
 
