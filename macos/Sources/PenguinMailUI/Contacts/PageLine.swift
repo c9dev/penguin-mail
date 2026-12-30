@@ -25,21 +25,54 @@ struct PageLine: View {
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel(spoken)
                 if showsPhoneButtons {
-                    ForEach(model.phoneActions(for: line)) { action in
-                        Button {
-                            model.openPhone(action.url, action.failure)
-                        } label: {
-                            Image(systemName: action.url.scheme == "sms" ? "message" : "phone")
-                                .frame(width: 24, height: 24)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.borderless)
-                        .help(action.label)
-                        .accessibilityLabel(action.label)
-                    }
+                    phoneButtons(model.phoneActions(for: line))
                 }
             }
         }
+    }
+
+    @ViewBuilder
+    private func phoneButtons(_ actions: [ContactsModel.PhoneAction]) -> some View {
+        let messages = actions.filter { $0.menuItem != nil }
+        if messages.count > 1 {
+            let label = fill(tr("Message {number}"), ["number": line.text])
+            Menu {
+                ForEach(messages) { action in
+                    Button(action.menuItem ?? action.label) {
+                        model.openPhone(action.url, action.failure)
+                    }
+                }
+            } label: {
+                phoneIcon("message")
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .help(label)
+            .accessibilityLabel(label)
+        } else if let message = messages.first {
+            direct(message, icon: "message")
+        }
+        if let call = actions.first(where: { $0.menuItem == nil }) {
+            direct(call, icon: "phone")
+        }
+    }
+
+    private func direct(_ action: ContactsModel.PhoneAction, icon: String) -> some View {
+        Button {
+            model.openPhone(action.url, action.failure)
+        } label: {
+            phoneIcon(icon)
+        }
+        .buttonStyle(.borderless)
+        .help(action.label)
+        .accessibilityLabel(action.label)
+    }
+
+    private func phoneIcon(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .frame(width: 24, height: 24)
+            .contentShape(Rectangle())
     }
 
     private var spoken: String { line.sub.isEmpty ? line.text : "\(line.text), \(line.sub)" }

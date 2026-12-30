@@ -2680,6 +2680,10 @@ msgstr ""
 msgid "New Message (C)"
 msgstr ""
 
+#: app/src/ui/contacts/phone.rs:36
+msgid "Message {number}"
+msgstr ""
+
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
 msgstr ""
@@ -10502,19 +10506,39 @@ msgstr ""
 msgid "Phone {value}"
 msgstr ""
 
-#: client/src/contacts/phone.rs:26
-msgid "Write an SMS to {number}"
-msgstr ""
-
-#: client/src/contacts/phone.rs:27
+#: client/src/contacts/phone.rs:30
 msgid "Could not open the messaging app."
 msgstr ""
 
-#: client/src/contacts/phone.rs:31
+#: client/src/contacts/phone.rs:33
+msgid "SMS"
+msgstr ""
+
+#: client/src/contacts/phone.rs:35
+msgid "Write an SMS to {number}"
+msgstr ""
+
+#: client/src/contacts/phone.rs:44
+msgid "Telegram"
+msgstr ""
+
+#: client/src/contacts/phone.rs:46
+msgid "Message {number} on Telegram"
+msgstr ""
+
+#: client/src/contacts/phone.rs:49
+msgid "WhatsApp"
+msgstr ""
+
+#: client/src/contacts/phone.rs:51
+msgid "Message {number} on WhatsApp"
+msgstr ""
+
+#: client/src/contacts/phone.rs:57
 msgid "Call {number}"
 msgstr ""
 
-#: client/src/contacts/phone.rs:32
+#: client/src/contacts/phone.rs:58
 msgid "Could not open the calling app."
 msgstr ""
 

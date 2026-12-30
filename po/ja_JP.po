@@ -2785,6 +2785,12 @@ msgstr "この人とのすべての会話"
 msgid "New Message (C)"
 msgstr "新規メッセージ（C）"
 
+#: app/src/ui/contacts/phone.rs:36
+#, fuzzy
+#| msgid "Leg {number}"
+msgid "Message {number}"
+msgstr "区間 {number}"
+
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
 msgstr "連絡先の写真を選択"
@@ -10930,19 +10936,43 @@ msgstr "組織 {value}"
 msgid "Phone {value}"
 msgstr "電話 {value}"
 
-#: client/src/contacts/phone.rs:26
-msgid "Write an SMS to {number}"
-msgstr "{number} に SMS を書く"
-
-#: client/src/contacts/phone.rs:27
+#: client/src/contacts/phone.rs:30
 msgid "Could not open the messaging app."
 msgstr "メッセージアプリを開けませんでした。"
 
-#: client/src/contacts/phone.rs:31
+#: client/src/contacts/phone.rs:33
+msgid "SMS"
+msgstr ""
+
+#: client/src/contacts/phone.rs:35
+msgid "Write an SMS to {number}"
+msgstr "{number} に SMS を書く"
+
+#: client/src/contacts/phone.rs:44
+msgid "Telegram"
+msgstr ""
+
+#: client/src/contacts/phone.rs:46
+#, fuzzy
+#| msgid "Message {number}: {words}"
+msgid "Message {number} on Telegram"
+msgstr "メッセージ {number}: {words}"
+
+#: client/src/contacts/phone.rs:49
+msgid "WhatsApp"
+msgstr ""
+
+#: client/src/contacts/phone.rs:51
+#, fuzzy
+#| msgid "Message {number}: {words}"
+msgid "Message {number} on WhatsApp"
+msgstr "メッセージ {number}: {words}"
+
+#: client/src/contacts/phone.rs:57
 msgid "Call {number}"
 msgstr "{number} に電話をかける"
 
-#: client/src/contacts/phone.rs:32
+#: client/src/contacts/phone.rs:58
 msgid "Could not open the calling app."
 msgstr "電話アプリを開けませんでした。"
 

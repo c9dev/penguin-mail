@@ -108,9 +108,9 @@ pub struct Contacts {
     /// Select's Cancel and Delete, in a window too narrow for them in the
     /// head.
     pick_row: gtk::Box,
-    /// Whether an app here writes an SMS and one makes a call, as last asked.
+    /// The phone link schemes the desktop last reported.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
-    phone_apps: Cell<(bool, bool)>,
+    phone_apps: RefCell<Vec<&'static str>>,
     /// Whether the window is that narrow.
     tight: Cell<bool>,
     pub(super) search_row: gtk::Box,
@@ -321,7 +321,7 @@ impl Contacts {
             top,
             pick_row,
             #[cfg(any(target_os = "linux", target_os = "macos"))]
-            phone_apps: Cell::default(),
+            phone_apps: RefCell::default(),
             tight: Cell::new(false),
             search_row,
             search,

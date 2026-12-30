@@ -199,18 +199,19 @@ public final class ContactsModel {
 
     public struct PhoneAction: Identifiable {
         public let url: URL
+        public let menuItem: String?
         public let label: String
         public let failure: String
         public var id: URL { url }
     }
 
-    /// The Mac may have a calling app but no messaging app, or vice versa.
+    /// Ask about the scheme alone. Only the chosen app gets the number.
     public func phoneActions(for line: ContactLineData) -> [PhoneAction] {
         line.phoneActions.compactMap { action in
             guard let url = URL(string: action.uri),
-                  url.scheme == "sms" || url.scheme == "tel",
-                  canOpenPhone(url) else { return nil }
-            return PhoneAction(url: url, label: action.label, failure: action.failure)
+                  let scheme = url.scheme, ["sms", "tg", "whatsapp", "tel"].contains(scheme),
+                  let probe = URL(string: "\(scheme):"), canOpenPhone(probe) else { return nil }
+            return PhoneAction(url: url, menuItem: action.menuItem, label: action.label, failure: action.failure)
         }
     }
 

@@ -340,6 +340,7 @@ impl From<Link> for ContactLinkData {
 /// A phone action the Mac shows when it has an app for its link.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct ContactPhoneActionData {
+    pub menu_item: Option<String>,
     pub uri: String,
     pub label: String,
     pub failure: String,
@@ -364,6 +365,7 @@ impl From<page::Line> for ContactLineData {
                 .into_iter()
                 .flatten()
                 .map(|action| ContactPhoneActionData {
+                    menu_item: action.menu_item,
                     uri: action.uri,
                     label: action.label,
                     failure: action.failure,

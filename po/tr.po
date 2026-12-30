@@ -2799,6 +2799,12 @@ msgstr "Bu kişiyle olan tüm yazışmalar"
 msgid "New Message (C)"
 msgstr "Yeni İleti (C)"
 
+#: app/src/ui/contacts/phone.rs:36
+#, fuzzy
+#| msgid "Leg {number}"
+msgid "Message {number}"
+msgstr "Etap {number}"
+
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
 msgstr "Kişi Fotoğrafı Seç"
@@ -11062,19 +11068,43 @@ msgstr "Kuruluş {value}"
 msgid "Phone {value}"
 msgstr "Telefon {value}"
 
-#: client/src/contacts/phone.rs:26
-msgid "Write an SMS to {number}"
-msgstr "{number} numarasına SMS yaz"
-
-#: client/src/contacts/phone.rs:27
+#: client/src/contacts/phone.rs:30
 msgid "Could not open the messaging app."
 msgstr "Mesajlaşma uygulaması açılamadı."
 
-#: client/src/contacts/phone.rs:31
+#: client/src/contacts/phone.rs:33
+msgid "SMS"
+msgstr ""
+
+#: client/src/contacts/phone.rs:35
+msgid "Write an SMS to {number}"
+msgstr "{number} numarasına SMS yaz"
+
+#: client/src/contacts/phone.rs:44
+msgid "Telegram"
+msgstr ""
+
+#: client/src/contacts/phone.rs:46
+#, fuzzy
+#| msgid "Message {number}: {words}"
+msgid "Message {number} on Telegram"
+msgstr "İleti {number}: {words}"
+
+#: client/src/contacts/phone.rs:49
+msgid "WhatsApp"
+msgstr ""
+
+#: client/src/contacts/phone.rs:51
+#, fuzzy
+#| msgid "Message {number}: {words}"
+msgid "Message {number} on WhatsApp"
+msgstr "İleti {number}: {words}"
+
+#: client/src/contacts/phone.rs:57
 msgid "Call {number}"
 msgstr "{number} numarasını ara"
 
-#: client/src/contacts/phone.rs:32
+#: client/src/contacts/phone.rs:58
 msgid "Could not open the calling app."
 msgstr "Arama uygulaması açılamadı."
 
