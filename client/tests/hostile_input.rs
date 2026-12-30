@@ -84,6 +84,7 @@ const PARSERS: &[Parser] = &[
     ("sanitize", Kind::Html, |b| {
         let clean = sanitize::sanitize_html(&text(b), Some("cid-test:"));
         alive(&clean);
+        alive(&sanitize::sanitize_for_reading(&text(b), Some("cid-test:")));
         // What the page parses is not always what the cleaner wrote.
         alive(&sanitize::sanitize_html(&clean, Some("cid-test:")));
     }),

@@ -404,9 +404,14 @@ impl Forwarded {
 pub fn forwarded_page(forwarded: &Forwarded, parts: &[OutgoingAttachment], dark: bool) -> String {
     preview_page(
         &gettext("Forwarded Message"),
-        &with_parts_as_data(forwarded.to_html(), parts),
+        &forwarded_body(forwarded, parts),
         dark,
     )
+}
+
+/// What [`forwarded_page`] shows, for a page that draws it itself.
+pub fn forwarded_body(forwarded: &Forwarded, parts: &[OutgoingAttachment]) -> String {
+    with_parts_as_data(forwarded.to_html(), parts)
 }
 
 /// The line over the files a message carries: how many and how big

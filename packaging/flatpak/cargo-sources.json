@@ -3616,6 +3616,19 @@
     {
         "type": "archive",
         "archive-type": "tar-gzip",
+        "url": "https://static.crates.io/crates/objc2-local-authentication/objc2-local-authentication-0.3.2.crate",
+        "sha256": "e48e0b8b339e0d9d2ed4416b7f93f9d4daadff7d4dd797f89867cde11aeac607",
+        "dest": "cargo/vendor/objc2-local-authentication-0.3.2"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": \"e48e0b8b339e0d9d2ed4416b7f93f9d4daadff7d4dd797f89867cde11aeac607\", \"files\": {}}",
+        "dest": "cargo/vendor/objc2-local-authentication-0.3.2",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
         "url": "https://static.crates.io/crates/objc2-metal/objc2-metal-0.3.2.crate",
         "sha256": "a0125f776a10d00af4152d74616409f0d4a2053a6f57fa5b7d6aa2854ac04794",
         "dest": "cargo/vendor/objc2-metal-0.3.2"

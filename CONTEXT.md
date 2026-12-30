@@ -4,6 +4,8 @@ Terms the code and its docs use for Gmail mail. The `domain` crate holds the cod
 
 ## Glossary
 
+**App lock**: the password that stands between a person at the computer and the app, off until turned on. While locked, every window is hidden behind the lock window, and every way in from outside (a second start, a file or `mailto:` link, a notification, the tray) goes through one gate, `App::when_unlocked`, which keeps the newest request and runs it after unlocking. Mail, rules and the Outbox carry on. It encrypts nothing on disk. Its state is `lock.json` beside the settings file, and a file that does not read keeps the app locked. `mailrs_client::lock`, `mailrs::app::lock`. _Avoid_: screen lock (that is the system's), sign out.
+
 **Owner**: what runs the core for `ffi`: a thread of its own, started by `PenguinMail::open_on_own_thread`, that holds the `Core` and runs every call as a job. `mailrs_ffi::owner::Owner`. _Avoid_: runtime, host.
 
 **Edition**: which of the two ways the SwiftUI Mac app goes out: the preview, beside the GTK app under a name, bundle identifier and zip of its own, or the main app, which takes over the plain name and makes the GTK app Penguin Mail (Legacy). One word in `macos/App/edition` chooses it. `mailrs_client::update::edition::Edition`, `scripts/mac-edition.sh`. _Avoid_: channel, beta, flavor.
@@ -599,6 +601,10 @@ Mailbox placements report their committed old-to-new IDs and sibling order throu
 **Birthday calendar**: a local, read-only calendar derived from enabled accounts’ contact birthdays. Its switch is saved on this computer. A known birth year supplies the age reached in the displayed year; yearless dates stay yearless (Apple writes those with year 1604), and February 29 appears only in leap years. No events are written to a provider.
 
 **Sender logo**: the picture a sender's domain publishes in its BIMI DNS record, shown on the avatar when the person has no contact photo. A message earns it only when DMARC passed on the account's own server (`messages.security`). One lookup per registrable domain, never per message, kept as a small PNG for a week (a miss for a day) in the cache folder. `logos::Logos`, `logos::fetch`. _Avoid_: BIMI image, brand icon.
+
+**Dark design**: the rules a sender wrote for `prefers-color-scheme: dark`. The cleaner puts them in style blocks of their own, switched off, and a dark page switches them on when the message still reads (`sanitize_for_reading`, `DARK_SCRIPT`). A message without one, or with one that cannot be read, keeps its light design as sent. _Avoid_: dark mode, which is the window's.
+
+**Drawing**: how much of the sender's design a conversation's page draws: as sent, unstyled (without the sender's stylesheets), words (the text part alone), or nothing (a line that says the message could not be displayed). A page that stops answering is ended and its conversation drawn one step further, and stays there until the app closes. `open_thread::Drawing`, `ui::conversation::watch`. _Avoid_: plain mode, safe mode.
 
 **Reading page**: a portion of a conversation or attachment returned to the assistant, with a next offset or null at the end. Message offsets count messages; text offsets count Unicode characters. `assistant::reading::page`, `assistant::run::Tools::read_thread`.
 

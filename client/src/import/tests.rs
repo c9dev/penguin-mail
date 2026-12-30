@@ -384,11 +384,13 @@ fn files_reads_a_folder_of_every_kind() {
     write(&root, "._one.eml", "resource fork");
     write(&root, "Apple.mbox/mbox", TRAVEL);
     write(&root, "Apple.mbox/Inner.mbox/mbox", TRAVEL);
-    write(&root, "Maildir/cur/1:2,S", P1);
+    // Windows allows no colon in a file name, so mail apps write `;` there.
+    let mark = if cfg!(windows) { ';' } else { ':' };
+    write(&root, &format!("Maildir/cur/1{mark}2,S"), P1);
     write(&root, "Maildir/new/2", P7);
-    write(&root, "Maildir/cur/3:2,T", P7);
+    write(&root, &format!("Maildir/cur/3{mark}2,T"), P7);
     write(&root, "Maildir/tmp/4", P7);
-    write(&root, "Maildir/.Work.2020/cur/5:2,F", P1);
+    write(&root, &format!("Maildir/.Work.2020/cur/5{mark}2,F"), P1);
     write(&root, "Maildir/.Work.2020/maildirfolder", "");
     dirs(&root, &["Maildir/.Work.2020/new"]);
     write(&root, ".hidden/x", TRAVEL);

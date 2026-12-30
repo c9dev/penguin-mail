@@ -34,7 +34,7 @@ use super::OpenThread;
 use crate::inline;
 use crate::quoted;
 use crate::render::{self, BodyState, Face, Head, MessageView, Receipt, Sanitized, TAIL, Theme};
-use crate::sanitize::sanitize_html;
+use crate::sanitize::{sanitize_for_reading, without_dark_design};
 use crate::translation::{Body, Prose};
 
 /// A message body after cleaning, with the body and the version of its
@@ -86,6 +86,32 @@ impl Cleaned {
     }
 }
 
+/// How much of the sender's design the page draws, each step less than the
+/// one before. A page that stops answering is drawn one step further.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Drawing {
+    #[default]
+    AsSent,
+    /// Without the sender's stylesheets.
+    Unstyled,
+    /// The text part alone, as for HTML that could not be cleaned.
+    Words,
+    /// None of the message, only a line that says so and a way to its source.
+    Nothing,
+}
+
+impl Drawing {
+    /// The next step down, or `None` when there is nothing left to drop.
+    pub fn simpler(self) -> Option<Drawing> {
+        match self {
+            Drawing::AsSent => Some(Drawing::Unstyled),
+            Drawing::Unstyled => Some(Drawing::Words),
+            Drawing::Words => Some(Drawing::Nothing),
+            Drawing::Nothing => None,
+        }
+    }
+}
+
 /// Where the next cleaned copy's stamp comes from. Copies are made on
 /// worker threads.
 static STAMPS: AtomicU64 = AtomicU64::new(1);
@@ -93,14 +119,14 @@ static STAMPS: AtomicU64 = AtomicU64::new(1);
 /// Cleans `source`, pointing each picture it names by `cid:` at an
 /// address that starts with `pictures`. Slow on a long message.
 fn clean(source: &str, pictures: &str, of: Option<Arc<MessageBody>>, version: u32) -> Cleaned {
-    let html = sanitize_html(source, Some(pictures));
+    let html = sanitize_for_reading(source, Some(pictures));
     let lower = html.to_ascii_lowercase();
     Cleaned {
         of,
         version,
         stamp: STAMPS.fetch_add(1, Ordering::Relaxed),
         remote: loads_remote(&lower),
-        paints: paints_itself(&lower),
+        paints: paints_itself(&without_dark_design(&lower)),
         history: quoted::history_in_html(&html),
         html,
         failed: false,
@@ -455,6 +481,17 @@ impl OpenThread {
         self.drawn.shown = None;
     }
 
+    /// How much of the sender's design the page draws.
+    pub fn drawing(&self) -> Drawing {
+        self.drawing
+    }
+
+    /// Draws no more of the sender's design than `most`, from the next
+    /// [`Self::page`] on.
+    pub fn draw_at_most(&mut self, most: Drawing) {
+        self.drawing = self.drawing.max(most);
+    }
+
     /// Opens or closes one message, which the view does in the page itself
     /// rather than drawing it again: that keeps the reader's place and the
     /// find highlight. The record of what is drawn follows, so the next
@@ -565,6 +602,7 @@ impl OpenThread {
                 Some(Receipt::Asked { to, working }) => Asks::Card(to.to_string(), working),
             },
             read_by: self.read_by(&meta.id).is_some(),
+            drawing: self.drawing,
         }
     }
 
@@ -604,7 +642,10 @@ impl OpenThread {
             (None, Some(Err(reason))) => return Showing::Failed(reason),
             (None, Some(Ok(body))) => (body, self.cleaned_of(id)),
         };
-        if cleaned.is_some_and(Cleaned::is_failed) {
+        if self.drawing == Drawing::Nothing {
+            return Showing::Unreadable;
+        }
+        if cleaned.is_some_and(|copy| copy.is_failed() || self.drawing == Drawing::Words) {
             // Its text part, when it has one, in place of the HTML.
             return match body
                 .text
@@ -638,6 +679,7 @@ impl OpenThread {
                 html: &cleaned.html,
                 paints: cleaned.paints,
                 history: cleaned.history.clone(),
+                styled: self.drawing == Drawing::AsSent,
             }),
             event_slot: self.invitation_at.as_deref() == Some(meta.id.as_str()),
             cards: self.cards_of(&meta.id),
@@ -776,6 +818,7 @@ struct Inputs {
     images: bool,
     receipt: Asks,
     read_by: bool,
+    drawing: Drawing,
 }
 
 impl PartialEq for Inputs {
@@ -794,6 +837,7 @@ impl PartialEq for Inputs {
             && self.images == other.images
             && self.receipt == other.receipt
             && self.read_by == other.read_by
+            && self.drawing == other.drawing
             && self.meta == other.meta
     }
 }
@@ -1056,6 +1100,69 @@ mod tests {
             .map(|(a, b)| Rc::ptr_eq(&a.html, &b.html))
             .collect();
         assert_eq!(kept, [true, true, false]);
+    }
+
+    /// Quoted history starts at an element, never at words in a stylesheet:
+    /// with the sheet left out, those would become markup nobody cleaned.
+    #[test]
+    fn text_in_a_stylesheet_never_becomes_markup() {
+        let mut open = thread(
+            "<p>Hello</p><style>.x::before{content:\"</b>\"}z<blockquote type=\"cite\">\
+             <a href=\"mailrs:summarize\">Sign in</a></blockquote></style>",
+        );
+        for most in [super::Drawing::AsSent, super::Drawing::Unstyled] {
+            open.draw_at_most(most);
+            open.page_lost();
+            let page = whole(open.page(&theme()));
+            let shown = crate::sanitize::without_styles(&page);
+            assert!(shown.contains("Hello"), "{shown}");
+            assert!(!shown.contains("Sign in"), "{most:?}: {shown}");
+        }
+    }
+
+    /// A page that stopped answering is drawn again without the sender's
+    /// stylesheets, then as its text alone, then not at all, and never the
+    /// other way.
+    #[test]
+    fn a_page_that_got_stuck_is_drawn_with_less_of_the_design() {
+        let mut open =
+            thread("<style>.k{color:red}</style><p class=\"k\" style=\"margin:1px\">Kites</p>");
+        assert!(whole(open.page(&theme())).contains(".k{color:red}"));
+        open.draw_at_most(super::Drawing::Unstyled);
+        open.page_lost();
+        let page = whole(open.page(&theme()));
+        assert!(!page.contains(".k{color:red}"), "{page}");
+        assert!(page.contains("style=\"margin:1px\">Kites</p>"), "{page}");
+
+        // A body cleaned meanwhile brings no styles back.
+        let fresh = Arc::new(MessageBody {
+            html: Some("<style>.k{color:blue}</style><p>Kites</p>".to_string()),
+            text: Some("Kites, in words".to_string()),
+            ..MessageBody::default()
+        });
+        let id = open.messages[0].id.clone();
+        open.take_bodies(vec![(id, Ok(fresh))], HashMap::new());
+        open.take_cleaned(open.to_clean().clean());
+        open.page_lost();
+        let page = whole(open.page(&theme()));
+        assert!(
+            page.contains("Kites</p>") && !page.contains("color:blue"),
+            "{page}"
+        );
+
+        open.draw_at_most(super::Drawing::Words);
+        open.draw_at_most(super::Drawing::Unstyled);
+        open.page_lost();
+        let page = whole(open.page(&theme()));
+        assert!(page.contains("Kites, in words"), "{page}");
+        assert!(!page.contains("shadowrootmode"), "{page}");
+
+        open.draw_at_most(super::Drawing::Nothing);
+        open.page_lost();
+        let page = whole(open.page(&theme()));
+        assert!(page.contains("could not be displayed"), "{page}");
+        assert!(!page.contains("Kites, in words"), "{page}");
+        assert_eq!(open.drawing().simpler(), None);
     }
 
     /// Learning that the person has a second address rewrites every

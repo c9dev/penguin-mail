@@ -628,6 +628,19 @@ fn rect(r: Rect) -> graphene::Rect {
     graphene::Rect::new(r.x, r.y, r.w, r.h)
 }
 
+/// An SVG matrix as steps GTK knows to be flat. A computer without graphics
+/// support draws with cairo, which paints anything under a plain matrix as a
+/// pink block.
+fn flat([a, b, c, d, e, f]: [f32; 6]) -> gsk::Transform {
+    let across = a.hypot(b);
+    let area = a * d - b * c;
+    gsk::Transform::new()
+        .translate(&graphene::Point::new(e, f))
+        .rotate(b.atan2(a).to_degrees())
+        .skew(((a * c + b * d) / area).atan().to_degrees(), 0.0)
+        .scale(across, area / across)
+}
+
 /// Draws the art's walk into a snapshot.
 struct Brush<'a> {
     snapshot: &'a gtk::Snapshot,
@@ -644,16 +657,8 @@ impl Painter for Brush<'_> {
     fn enter(&mut self, group: &Group, pose: Option<Pose>) {
         let snapshot = self.snapshot;
         snapshot.save();
-        if let Some([a, b, c, d, e, f]) = group.matrix {
-            let matrix = graphene::Matrix::from_2d(
-                f64::from(a),
-                f64::from(b),
-                f64::from(c),
-                f64::from(d),
-                f64::from(e),
-                f64::from(f),
-            );
-            snapshot.transform(Some(&gsk::Transform::new().matrix(&matrix)));
+        if let Some(matrix) = group.matrix {
+            snapshot.transform(Some(&flat(matrix)));
         }
         if let Some([cx, cy, rx, ry]) = group.clip {
             let size = graphene::Size::new(rx, ry);
@@ -693,5 +698,27 @@ impl Painter for Brush<'_> {
             self.snapshot.pop();
         }
         self.snapshot.restore();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_matrix_stays_flat_and_keeps_its_place() {
+        for m in [
+            [0.74, 0.0, 0.0, 0.74, 170.0, 70.0],
+            [0.85, -0.53, 0.53, 0.85, 158.0, 140.0],
+            [-1.0, 0.0, 0.0, 1.0, 40.0, 0.0],
+            [2.0, 0.5, 0.75, 1.5, 3.0, 4.0],
+        ] {
+            let flat = flat(m);
+            assert!(flat.category() >= gsk::TransformCategory::_2d, "{m:?}");
+            let (a, b, c, d, e, f) = flat.to_2d();
+            for (now, was) in [a, b, c, d, e, f].into_iter().zip(m) {
+                assert!((now - was).abs() < 1e-4, "{m:?} became {flat:?}");
+            }
+        }
     }
 }

@@ -562,6 +562,7 @@ pub fn ensure_gtk() {
         }
     }
     gtk::Window::set_default_icon_name(APP_ID);
+    app::gtk_started();
 }
 
 /// A window that explains why Penguin Mail could not start. With `report`,

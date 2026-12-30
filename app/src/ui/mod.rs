@@ -37,6 +37,8 @@ pub mod import_mail;
 pub mod invitation;
 pub mod key_import;
 pub mod link_preview;
+pub(crate) mod lock_prefs;
+pub(crate) mod lock_window;
 #[cfg(any(target_os = "macos", test))]
 mod mac_text_keys;
 #[cfg(target_os = "macos")]
@@ -61,6 +63,7 @@ pub mod rules;
 pub mod safe_popover;
 #[cfg(feature = "packaging-appimage")]
 pub mod sandbox_setup;
+pub mod sealed_page;
 pub mod search_suggest;
 pub mod seasonal;
 pub mod security_marks;

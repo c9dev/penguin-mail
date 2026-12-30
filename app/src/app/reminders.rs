@@ -32,6 +32,10 @@ impl Poster for GtkPoster {
             let Some(app) = self.0.upgrade() else {
                 return false;
             };
+            let notice = match app.is_locked() {
+                true => mailrs_client::lock::locked_event(notice),
+                false => notice,
+            };
             app.notifications.reminder(&notice).await
         })
     }
@@ -124,7 +128,7 @@ impl App {
                     .and_then(|p| p.get::<String>())
                     .and_then(|target| notice::key_of(&target));
                 if let (Some(app), Some(key)) = (weak.upgrade(), key) {
-                    run(&app, key);
+                    app.when_unlocked(move |app| run(app, key));
                 }
             });
             self.gio.add_action(&action);

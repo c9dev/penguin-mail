@@ -8,6 +8,8 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 ### New
 
 - Import Mail brings your old mail from Thunderbird, from a mailbox exported from Apple Mail, or from saved mail files into a place called On This Computer. It only copies, keeps folders, dates and read, replied and starred marks, and skips what is already here. Find it in the main menu and on the first window. Penguin Mail Preview shows imported mail but has no Import Mail of its own.
+- In a dark window, a message whose sender made a dark design now shows it. A message without one keeps its own light look, and so does one whose dark design would be hard to read. Penguin Mail Preview keeps the light look for every such message.
+- A password can lock Penguin Mail. Turn it on in Preferences, under Privacy. It locks with your screen or after a time away, and on Ctrl+L (Command+L on a Mac). A fingerprint, Touch ID or Windows Hello opens it too, and a recovery code gets you back in if you forget the password. While it is locked, mail keeps arriving and notifications leave out who wrote and what. The lock does not encrypt the mail files on the disk. Penguin Mail Preview does not open while a lock is on.
 - The calendar shows the next 2, 3, 4, 5 or 7 days, starting today. Pick 3 Days between Day and Week, and press it again to choose how many; the arrows move by that many days.
 - A new list layout, Above the Message, shows the open message under the list. Drag the line between them to share the height. It is in Preferences, under Appearance.
 - On Linux and macOS, you can now message a contact through Telegram or WhatsApp if the app is installed and the number includes its country code. SMS still works with local numbers.
@@ -32,6 +34,9 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- A message whose styles would keep the reading pane busy for minutes now shows after a few seconds, without those styles. It left the pane blank, and every conversation opened after it. Penguin Mail Preview does not do this.
+- Styles a message keeps for printing or for phones no longer apply to it on screen at every width.
+- Printing from a dark window no longer covers the paper in black. The page prints dark on white.
 - Remove from Calendar on a booking card now goes away when you had already deleted the event. It stayed and did nothing.
 - On the card of a hotel booking, a date that changed no longer touches the edge of its box, the two months line up, and the number of nights no longer covers the boxes beside it. In a narrow window the copy button no longer covers the word above it.
 - Booking and bill cards show their counts in your language, such as the guests of a hotel stay, the days until a bill is due and the size of a table. They were always in English.
@@ -114,6 +119,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Mail syncs again soon after the computer wakes from sleep, instead of staying stuck on a connection the server dropped.
 - On a slow connection, a file you put in Google Drive is no longer given up after 30 seconds.
 - A reply to a message with a table that has no header row and no border keeps a space between the cells. Their words ran together before.
+- On a computer without graphics acceleration, such as some virtual machines, a holiday picture no longer shows a pink block.
 
 ## 1.1.4 (2026-12-24)
 

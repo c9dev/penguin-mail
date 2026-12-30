@@ -197,8 +197,11 @@ impl App {
     /// `mailto:`, describes, or the window when there is no account to
     /// write from yet.
     pub(super) fn compose_to(self: &Rc<Self>, rest: &str) {
-        if !self.new_mailto(None, mailrs_client::compose::parse_mailto(rest)) {
-            self.show_window();
-        }
+        let rest = rest.to_string();
+        self.when_unlocked(move |app| {
+            if !app.new_mailto(None, mailrs_client::compose::parse_mailto(&rest)) {
+                app.show_window();
+            }
+        });
     }
 }

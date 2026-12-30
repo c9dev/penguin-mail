@@ -5,9 +5,143 @@
 //! web or mail link inside an open message's body, by clicking a link of
 //! the `mailrs:` scheme the window already intercepts. [`request`] reads
 //! that link. [`LINK_PREVIEW`] tells the window which link the pointer or
-//! the focus is on, and shows what the window answers.
+//! the focus is on, and shows what the window answers. [`DARK`] turns on a
+//! sender's own dark design on a dark page.
 
 use crate::open_thread::links::unescape;
+
+/// On a dark page, turns on the dark design a sender put in the message,
+/// which the cleaner left in style blocks of its own, off. It stays on only
+/// when every word can be read: some senders turn their text pale and
+/// leave the white boxes behind it. Then the message keeps its light
+/// design, as one without a dark design does. No colour is changed.
+///
+/// The app draws the page and knows its scheme, which the engine's own
+/// `prefers-color-scheme` may not match, so the page's is asked. It runs
+/// when the page is parsed and on each article put in later.
+pub const DARK: &str = r#"(function () {
+  // Words a dark design forgot sit near 1:1. A dim link the sender chose,
+  // such as Postmark's blue on grey at 2.5:1, is theirs to keep.
+  var LEAST = 2;
+  // Larger mail than this stays light: style blocks, their length and each
+  // piece of text cost time, and hostile mail has no end of them. The last
+  // two are for the messages on the page together. One that is replaced
+  // takes its share with it.
+  var STYLES = 200, CSS = 300000, TEXTS = 20000;
+  // NaN for a colour written another way, which no contrast can pass.
+  function rgba(color) {
+    var m = /^rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)$/.exec(color), full = 1;
+    if (!m) {
+      m = /^color\(srgb ([-\d.e]+) ([-\d.e]+) ([-\d.e]+)(?: \/ ([\d.e-]+))?\)$/.exec(color);
+      full = 255;
+    }
+    return m ? [m[1] * full, m[2] * full, m[3] * full, m[4] === undefined ? 1 : +m[4]] : [NaN, NaN, NaN, 1];
+  }
+  function over(top, under) {
+    return [0, 1, 2].map(function (i) {
+      return top[i] * top[3] + under[i] * (1 - top[3]);
+    }).concat(1);
+  }
+  function light(c) {
+    var l = c.slice(0, 3).map(function (v) {
+      v /= 255;
+      return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2];
+  }
+  // The colour behind the text of `node`, null when a picture is there,
+  // or 'hidden' when the text does not show.
+  function behind(node, seen) {
+    if (seen.has(node)) return seen.get(node);
+    var style = getComputedStyle(node), own = rgba(style.backgroundColor), answer = null;
+    // The page itself is hidden for a moment while it loads.
+    var hidden = node.getRootNode() !== document && (style.display === 'none' ||
+      style.visibility !== 'visible' || +style.opacity === 0 || parseFloat(style.fontSize) < 3);
+    if (!hidden && style.backgroundImage === 'none') {
+      var up = node.parentElement || (node.getRootNode().host);
+      if (own[3] === 1) {
+        answer = up && behind(up, seen) === 'hidden' ? 'hidden' : own;
+      } else if (up) {
+        var under = behind(up, seen);
+        answer = under && under !== 'hidden' ? over(own, under) : under;
+      } else {
+        answer = over(own, [255, 255, 255, 1]);
+      }
+    } else if (hidden) {
+      answer = 'hidden';
+    }
+    seen.set(node, answer);
+    return answer;
+  }
+  // The contrast of each piece of text, null over a picture and undefined
+  // where the text does not show.
+  function contrasts(texts) {
+    var seen = new Map();
+    return texts.map(function (text) {
+      var ground = behind(text.parentElement, seen);
+      var ink = rgba(getComputedStyle(text.parentElement).color);
+      if (ground === 'hidden') return undefined;
+      if (!ground) return null;
+      var a = light(over(ink, ground)), b = light(ground);
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    });
+  }
+  function shows(contrast) { return contrast !== undefined; }
+  function turn(host, dark, light, on) {
+    dark.forEach(function (s) { s.media = on ? 'screen' : 'not all'; });
+    light.forEach(function (s) { s.media = on ? 'not screen' : 'all'; });
+    host.classList.toggle('dark', on);
+    host.style.removeProperty('--ground');
+  }
+  window.mailrsDark = function (scope) {
+    if (getComputedStyle(document.documentElement).colorScheme !== 'dark') return;
+    // The newest message is the last, and the one to spend on first.
+    Array.from(scope.querySelectorAll('.body.html:not(.dark)')).reverse().forEach(function (host) {
+      try { show(host); } catch (_) {}
+    });
+  };
+  function show(host) {
+    var root = host.shadowRoot;
+    if (!root) return;
+    var dark = Array.from(root.querySelectorAll('style[media^="(prefers-color-scheme:dark)"]'));
+    var light = Array.from(root.querySelectorAll('style[media$="(prefers-color-scheme:light)"]'));
+    var styles = root.querySelectorAll('style'), css = 0;
+    if (!dark.length || styles.length > STYLES) return;
+    styles.forEach(function (s) { css += s.textContent.length; });
+    var cssLeft = CSS, textsLeft = TEXTS;
+    document.querySelectorAll('.body.html').forEach(function (other) {
+      if (other === host || !other.mailrsCost) return;
+      cssLeft -= other.mailrsCost.css;
+      textsLeft -= other.mailrsCost.texts;
+    });
+    if (css > cssLeft) return;
+    var texts = [], walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      var text = walk.currentNode;
+      if (text.data.trim() && text.parentElement && !/^(style|title)$/i.test(text.parentElement.tagName)) {
+        texts.push(text);
+        if (texts.length > textsLeft) return;
+      }
+    }
+    host.mailrsCost = { css: css, texts: texts.length };
+    var before = contrasts(texts);
+    turn(host, dark, light, true);
+    var after = contrasts(texts);
+    var lost = after.some(function (now, i) {
+      // Words as faint in the light design are no loss.
+      return now != null && !(now >= LEAST) && !(before[i] < LEAST);
+    }) || (before.some(shows) && !after.some(shows));
+    if (lost) {
+      turn(host, dark, light, false);
+      return;
+    }
+    // The sender's own ground runs to the card's edge.
+    var body = root.querySelector('.mailrs-body');
+    var ground = body && rgba(getComputedStyle(body).backgroundColor);
+    if (ground && ground[3] === 1) host.style.setProperty('--ground', getComputedStyle(body).backgroundColor);
+  }
+  window.mailrsDark(document);
+})()"#;
 
 /// The one script the page carries of its own accord. WebKit injects it
 /// after each load, so it outlives the redraws a thread goes through.
