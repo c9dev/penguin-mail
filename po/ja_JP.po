@@ -2786,10 +2786,8 @@ msgid "New Message (C)"
 msgstr "新規メッセージ（C）"
 
 #: app/src/ui/contacts/phone.rs:36
-#, fuzzy
-#| msgid "Leg {number}"
 msgid "Message {number}"
-msgstr "区間 {number}"
+msgstr "{number} にメッセージを送る"
 
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
@@ -10942,23 +10940,19 @@ msgstr "メッセージアプリを開けませんでした。"
 
 #: client/src/contacts/phone.rs:33
 msgid "SMS"
-msgstr ""
+msgstr "SMS"
 
 #: client/src/contacts/phone.rs:35
 msgid "Write an SMS to {number}"
 msgstr "{number} に SMS を書く"
 
 #: client/src/contacts/phone.rs:46
-#, fuzzy
-#| msgid "Message {number}: {words}"
 msgid "Message {number} on Telegram"
-msgstr "メッセージ {number}: {words}"
+msgstr "{number} に Telegram でメッセージを送る"
 
 #: client/src/contacts/phone.rs:51
-#, fuzzy
-#| msgid "Message {number}: {words}"
 msgid "Message {number} on WhatsApp"
-msgstr "メッセージ {number}: {words}"
+msgstr "{number} に WhatsApp でメッセージを送る"
 
 #: client/src/contacts/phone.rs:57
 msgid "Call {number}"

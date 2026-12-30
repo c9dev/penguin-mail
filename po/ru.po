@@ -2823,10 +2823,8 @@ msgid "New Message (C)"
 msgstr "Новое сообщение (C)"
 
 #: app/src/ui/contacts/phone.rs:36
-#, fuzzy
-#| msgid "Leg {number}"
 msgid "Message {number}"
-msgstr "Участок {number}"
+msgstr "Написать на номер {number}"
 
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
@@ -11216,23 +11214,19 @@ msgstr "Не удалось открыть приложение для сооб�
 
 #: client/src/contacts/phone.rs:33
 msgid "SMS"
-msgstr ""
+msgstr "SMS"
 
 #: client/src/contacts/phone.rs:35
 msgid "Write an SMS to {number}"
 msgstr "Написать SMS на номер {number}"
 
 #: client/src/contacts/phone.rs:46
-#, fuzzy
-#| msgid "Message {number}: {words}"
 msgid "Message {number} on Telegram"
-msgstr "Сообщение {number}: {words}"
+msgstr "Написать на номер {number} в Telegram"
 
 #: client/src/contacts/phone.rs:51
-#, fuzzy
-#| msgid "Message {number}: {words}"
 msgid "Message {number} on WhatsApp"
-msgstr "Сообщение {number}: {words}"
+msgstr "Написать на номер {number} в WhatsApp"
 
 #: client/src/contacts/phone.rs:57
 msgid "Call {number}"

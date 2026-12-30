@@ -2816,10 +2816,8 @@ msgid "New Message (C)"
 msgstr "Nowa wiadomość (C)"
 
 #: app/src/ui/contacts/phone.rs:36
-#, fuzzy
-#| msgid "Leg {number}"
 msgid "Message {number}"
-msgstr "Odcinek {number}"
+msgstr "Wyślij wiadomość na numer {number}"
 
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
@@ -11212,23 +11210,19 @@ msgstr "Nie udało się otworzyć aplikacji do wiadomości."
 
 #: client/src/contacts/phone.rs:33
 msgid "SMS"
-msgstr ""
+msgstr "SMS"
 
 #: client/src/contacts/phone.rs:35
 msgid "Write an SMS to {number}"
 msgstr "Napisz SMS na numer {number}"
 
 #: client/src/contacts/phone.rs:46
-#, fuzzy
-#| msgid "Message {number}: {words}"
 msgid "Message {number} on Telegram"
-msgstr "Wiadomość {number}: {words}"
+msgstr "Wyślij wiadomość na numer {number} przez Telegram"
 
 #: client/src/contacts/phone.rs:51
-#, fuzzy
-#| msgid "Message {number}: {words}"
 msgid "Message {number} on WhatsApp"
-msgstr "Wiadomość {number}: {words}"
+msgstr "Wyślij wiadomość na numer {number} przez WhatsApp"
 
 #: client/src/contacts/phone.rs:57
 msgid "Call {number}"

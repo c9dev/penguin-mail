@@ -2800,10 +2800,8 @@ msgid "New Message (C)"
 msgstr "Yeni İleti (C)"
 
 #: app/src/ui/contacts/phone.rs:36
-#, fuzzy
-#| msgid "Leg {number}"
 msgid "Message {number}"
-msgstr "Etap {number}"
+msgstr "{number} numarasına ileti gönder"
 
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
@@ -11074,23 +11072,19 @@ msgstr "Mesajlaşma uygulaması açılamadı."
 
 #: client/src/contacts/phone.rs:33
 msgid "SMS"
-msgstr ""
+msgstr "SMS"
 
 #: client/src/contacts/phone.rs:35
 msgid "Write an SMS to {number}"
 msgstr "{number} numarasına SMS yaz"
 
 #: client/src/contacts/phone.rs:46
-#, fuzzy
-#| msgid "Message {number}: {words}"
 msgid "Message {number} on Telegram"
-msgstr "İleti {number}: {words}"
+msgstr "{number} numarasına Telegram ile ileti gönder"
 
 #: client/src/contacts/phone.rs:51
-#, fuzzy
-#| msgid "Message {number}: {words}"
 msgid "Message {number} on WhatsApp"
-msgstr "İleti {number}: {words}"
+msgstr "{number} numarasına WhatsApp ile ileti gönder"
 
 #: client/src/contacts/phone.rs:57
 msgid "Call {number}"

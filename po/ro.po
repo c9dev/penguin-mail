@@ -2827,10 +2827,8 @@ msgid "New Message (C)"
 msgstr "Mesaj nou (C)"
 
 #: app/src/ui/contacts/phone.rs:36
-#, fuzzy
-#| msgid "Leg {number}"
 msgid "Message {number}"
-msgstr "Tronson {number}"
+msgstr "Trimiteți un mesaj la {number}"
 
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
@@ -11249,23 +11247,19 @@ msgstr "Nu s-a putut deschide aplicația de mesaje."
 
 #: client/src/contacts/phone.rs:33
 msgid "SMS"
-msgstr ""
+msgstr "SMS"
 
 #: client/src/contacts/phone.rs:35
 msgid "Write an SMS to {number}"
 msgstr "Scrieți un SMS la {number}"
 
 #: client/src/contacts/phone.rs:46
-#, fuzzy
-#| msgid "Message {number}: {words}"
 msgid "Message {number} on Telegram"
-msgstr "Mesajul {number}: {words}"
+msgstr "Trimiteți un mesaj la {number} prin Telegram"
 
 #: client/src/contacts/phone.rs:51
-#, fuzzy
-#| msgid "Message {number}: {words}"
 msgid "Message {number} on WhatsApp"
-msgstr "Mesajul {number}: {words}"
+msgstr "Trimiteți un mesaj la {number} prin WhatsApp"
 
 #: client/src/contacts/phone.rs:57
 msgid "Call {number}"

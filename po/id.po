@@ -2802,10 +2802,8 @@ msgid "New Message (C)"
 msgstr "Pesan Baru (C)"
 
 #: app/src/ui/contacts/phone.rs:36
-#, fuzzy
-#| msgid "Leg {number}"
 msgid "Message {number}"
-msgstr "Etape {number}"
+msgstr "Kirim pesan ke {number}"
 
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
@@ -11090,23 +11088,19 @@ msgstr "Tidak dapat membuka aplikasi pesan."
 
 #: client/src/contacts/phone.rs:33
 msgid "SMS"
-msgstr ""
+msgstr "SMS"
 
 #: client/src/contacts/phone.rs:35
 msgid "Write an SMS to {number}"
 msgstr "Tulis SMS ke {number}"
 
 #: client/src/contacts/phone.rs:46
-#, fuzzy
-#| msgid "Message {number}: {words}"
 msgid "Message {number} on Telegram"
-msgstr "Pesan {number}: {words}"
+msgstr "Kirim pesan ke {number} lewat Telegram"
 
 #: client/src/contacts/phone.rs:51
-#, fuzzy
-#| msgid "Message {number}: {words}"
 msgid "Message {number} on WhatsApp"
-msgstr "Pesan {number}: {words}"
+msgstr "Kirim pesan ke {number} lewat WhatsApp"
 
 #: client/src/contacts/phone.rs:57
 msgid "Call {number}"

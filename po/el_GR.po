@@ -2833,10 +2833,8 @@ msgid "New Message (C)"
 msgstr "Νέο μήνυμα (C)"
 
 #: app/src/ui/contacts/phone.rs:36
-#, fuzzy
-#| msgid "Leg {number}"
 msgid "Message {number}"
-msgstr "Σκέλος {number}"
+msgstr "Μήνυμα προς {number}"
 
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
@@ -11286,23 +11284,19 @@ msgstr "Δεν ήταν δυνατό το άνοιγμα της εφαρμογή
 
 #: client/src/contacts/phone.rs:33
 msgid "SMS"
-msgstr ""
+msgstr "SMS"
 
 #: client/src/contacts/phone.rs:35
 msgid "Write an SMS to {number}"
 msgstr "Σύνταξη SMS προς {number}"
 
 #: client/src/contacts/phone.rs:46
-#, fuzzy
-#| msgid "Message {number}: {words}"
 msgid "Message {number} on Telegram"
-msgstr "Μήνυμα {number}: {words}"
+msgstr "Μήνυμα προς {number} μέσω Telegram"
 
 #: client/src/contacts/phone.rs:51
-#, fuzzy
-#| msgid "Message {number}: {words}"
 msgid "Message {number} on WhatsApp"
-msgstr "Μήνυμα {number}: {words}"
+msgstr "Μήνυμα προς {number} μέσω WhatsApp"
 
 #: client/src/contacts/phone.rs:57
 msgid "Call {number}"

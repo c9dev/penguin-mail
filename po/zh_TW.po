@@ -2742,10 +2742,8 @@ msgid "New Message (C)"
 msgstr "新增郵件（C）"
 
 #: app/src/ui/contacts/phone.rs:36
-#, fuzzy
-#| msgid "Leg {number}"
 msgid "Message {number}"
-msgstr "第 {number} 段"
+msgstr "傳訊息給 {number}"
 
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
@@ -10675,23 +10673,19 @@ msgstr "無法開啟簡訊應用程式。"
 
 #: client/src/contacts/phone.rs:33
 msgid "SMS"
-msgstr ""
+msgstr "簡訊"
 
 #: client/src/contacts/phone.rs:35
 msgid "Write an SMS to {number}"
 msgstr "寫簡訊給 {number}"
 
 #: client/src/contacts/phone.rs:46
-#, fuzzy
-#| msgid "Message {number}: {words}"
 msgid "Message {number} on Telegram"
-msgstr "第 {number} 封郵件：{words}"
+msgstr "用 Telegram 傳訊息給 {number}"
 
 #: client/src/contacts/phone.rs:51
-#, fuzzy
-#| msgid "Message {number}: {words}"
 msgid "Message {number} on WhatsApp"
-msgstr "第 {number} 封郵件：{words}"
+msgstr "用 WhatsApp 傳訊息給 {number}"
 
 #: client/src/contacts/phone.rs:57
 msgid "Call {number}"
