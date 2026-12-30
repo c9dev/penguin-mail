@@ -637,11 +637,17 @@ pub(crate) async fn a_page_that_hangs_is_drawn_without_its_styles() {
     drawn(&view, "next", Drawing::AsSent).await;
     assert_eq!(evaluate(&view.webview, STYLES).await, "2");
     assert!(from.elapsed() < Duration::from_secs(10));
-    assert_eq!(
-        super::STUCK.with_borrow(|stuck| stuck.len()),
-        3,
-        "hang, late and left"
-    );
+    let mut blamed: Vec<_> = super::STUCK.with_borrow(|stuck| {
+        let named = stuck.iter().map(|((_, id), most)| (id.clone(), *most));
+        named.collect()
+    });
+    blamed.sort_by(|a, b| a.0.cmp(&b.0));
+    let stuck = |id: &str| (id.to_string(), Drawing::Unstyled);
+    // Edge draws the next page beside a stuck one, so nothing is ended there.
+    match cfg!(windows) {
+        true => assert_eq!(blamed, [stuck("hang"), stuck("late")]),
+        false => assert_eq!(blamed, [stuck("hang"), stuck("late"), stuck("left")]),
+    }
 
     // One that gets stuck with nothing left to drop is ended and left.
     view.show(opened("nothing", Some(ordinary)), false);
@@ -653,8 +659,14 @@ pub(crate) async fn a_page_that_hangs_is_drawn_without_its_styles() {
         view.watch.borrow_mut().ask(on_page(&view)),
     );
     view.stuck(asked.expect("nothing is out"));
+    for _ in 0..200 {
+        if view.on_page.borrow().is_none() {
+            break;
+        }
+        gtk::glib::timeout_future(Duration::from_millis(50)).await;
+    }
+    assert!(view.on_page.borrow().is_none(), "its process is gone");
     gtk::glib::timeout_future(Duration::from_secs(1)).await;
     assert_eq!(view.loads.get(), loads);
-    assert!(view.on_page.borrow().is_none(), "its process is gone");
     window.destroy();
 }
