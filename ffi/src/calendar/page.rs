@@ -37,8 +37,7 @@ use super::records::{
     CalendarEditOutcome, CalendarEmptyData, CalendarMetricsData, CalendarPageData,
     CalendarSheetData, CalendarSidebarData, CalendarViewKind, DayHeadingData, EventBlockData,
     EventSpotData, HolidayRegionData, MonthBarData, MonthDayData, MonthWeekData, MoreCardData,
-    NowLineData, StripCardData, TaskLaneDayData, TimedBlockData, WaitingCardData,
-    WorkingBandData,
+    NowLineData, StripCardData, TaskLaneDayData, TimedBlockData, WaitingCardData, WorkingBandData,
 };
 use crate::owner::Owned;
 use crate::{FfiError, PenguinMail};
@@ -606,7 +605,7 @@ impl OpenCalendar {
         match self.kind.get() {
             ViewKind::Agenda => return empty_page(ViewKind::Agenda),
             ViewKind::Month => return self.month_page(&owned, found),
-            ViewKind::Day | ViewKind::Week => {}
+            ViewKind::Day | ViewKind::Week | ViewKind::Days(_) => {}
         }
         let settings = owned.settings.settings();
         let zone = chrono::Local;
@@ -1419,7 +1418,12 @@ impl PenguinMail {
                     page: Cell::new(PageId(0)),
                     closed: Cell::new(false),
                     on_screen: Cell::new(true),
-                    kind: Cell::new(settings.calendar_view),
+                    // The Mac app has no view of days, so its page,
+                    // title and picker all take the week.
+                    kind: Cell::new(match settings.calendar_view {
+                        ViewKind::Days(_) => ViewKind::Week,
+                        other => other,
+                    }),
                     day: Cell::new(chrono::Local::now().date_naive()),
                     search: RefCell::default(),
                     accounts: RefCell::default(),

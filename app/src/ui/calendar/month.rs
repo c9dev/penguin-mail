@@ -839,6 +839,7 @@ impl MonthGrid {
                     name,
                     true,
                     Some(days[first_cell]),
+                    block::Fit::Full,
                     &chrono::Local,
                     on_edit,
                 );

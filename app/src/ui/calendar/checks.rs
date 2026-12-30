@@ -13,6 +13,73 @@ const DAY: i64 = 24 * 3_600_000;
 
 pub async fn run() {
     ctrl_z_takes_back_the_delete_the_toast_offers().await;
+    a_view_of_days_starts_today_and_moves_by_its_count().await;
+    a_view_of_days_follows_midnight_only_if_it_starts_today().await;
+    midnight_waits_for_an_open_menu_but_not_for_one_left_behind().await;
+    the_arrows_move_a_view_of_days_by_its_count().await;
+}
+
+/// The view in a window, beside another space to switch to.
+async fn in_a_window(view: &CalendarView) -> (gtk::Window, gtk::Stack) {
+    let stack = gtk::Stack::new();
+    stack.add_named(&view.page, Some("calendar"));
+    stack.add_named(&gtk::Box::default(), Some("mail"));
+    let window = gtk::Window::builder()
+        .child(&stack)
+        .default_width(1200)
+        .default_height(800)
+        .build();
+    window.present();
+    settle().await;
+    (window, stack)
+}
+
+async fn settle() {
+    glib::timeout_future(std::time::Duration::from_millis(600)).await;
+}
+
+async fn midnight_waits_for_an_open_menu_but_not_for_one_left_behind() {
+    let (view, _) = demo_view().await;
+    view.set_kind(ViewKind::Days(3));
+    let (window, stack) = in_a_window(&view).await;
+    let was = view.day.get();
+    let next = was.succ_opt().expect("a next day");
+
+    view.open_days_menu();
+    assert!(view.days_choices.popover.is_visible(), "the menu opened");
+    view.date_turned(next);
+    assert_eq!(view.day.get(), was, "it waits while the menu is open");
+    view.days_choices.popover.popdown();
+    view.date_turned(next);
+    assert_eq!(view.day.get(), next, "and moves once it closes");
+
+    view.open_days_menu();
+    stack.set_visible_child_name("mail");
+    settle().await;
+    view.date_turned(next.succ_opt().expect("a next day"));
+    assert_eq!(
+        view.day.get(),
+        next.succ_opt().expect("a next day"),
+        "a menu left behind in another space holds nothing up"
+    );
+    window.destroy();
+}
+
+async fn the_arrows_move_a_view_of_days_by_its_count() {
+    let (view, _) = demo_view().await;
+    view.set_kind(ViewKind::Days(3));
+    let (window, _) = in_a_window(&view).await;
+    let was = view.day.get();
+    // One step is what the arrows ask for, and it slides the carousel.
+    view.step(1);
+    settle().await;
+    settle().await;
+    assert_eq!(view.day.get(), was + chrono::Days::new(3));
+    view.step(-1);
+    settle().await;
+    settle().await;
+    assert_eq!(view.day.get(), was);
+    window.destroy();
 }
 
 /// The demo's calendar view, and the events of its first account that the
@@ -111,4 +178,37 @@ async fn ctrl_z_takes_back_the_delete_the_toast_offers() {
     );
     view.undo_last_held();
     assert!(view.holding.borrow().last_id().is_none(), "Undo took it");
+}
+
+async fn a_view_of_days_starts_today_and_moves_by_its_count() {
+    let (view, _) = demo_view().await;
+    let date = |month, day| NaiveDate::from_ymd_opt(2027, month, day).expect("a date");
+    let today = chrono::Local::now().date_naive();
+    view.set_kind(ViewKind::Week);
+    view.go_to(date(1, 28));
+    view.set_kind(ViewKind::Days(3));
+    assert_eq!(view.day.get(), today, "picked from Week, it starts today");
+    view.go_to(date(1, 28));
+    view.set_kind(ViewKind::Days(5));
+    assert_eq!(view.day.get(), date(1, 28), "a new count keeps the day");
+    view.set_kind(ViewKind::Days(3));
+    view.step(2);
+    assert_eq!(view.day.get(), date(2, 3));
+    view.set_kind(ViewKind::Month);
+    view.open_day(date(2, 10));
+    assert_eq!(view.kind.get(), ViewKind::Day);
+    assert_eq!(view.day.get(), date(2, 10));
+}
+
+async fn a_view_of_days_follows_midnight_only_if_it_starts_today() {
+    let (view, _) = demo_view().await;
+    view.set_kind(ViewKind::Days(3));
+    let was = view.day.get();
+    let next = was.succ_opt().expect("a next day");
+    view.date_turned(next);
+    assert_eq!(view.day.get(), next, "it starts on the new today");
+    let moved = next + chrono::Days::new(40);
+    view.go_to(moved);
+    view.date_turned(next.succ_opt().expect("a next day"));
+    assert_eq!(view.day.get(), moved, "a view moved elsewhere stays");
 }

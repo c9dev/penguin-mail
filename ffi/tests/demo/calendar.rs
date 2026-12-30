@@ -2376,3 +2376,23 @@ fn closing_the_calendar_drops_details_on_their_way() {
         running.mail.close();
     }
 }
+
+#[test]
+fn a_saved_view_of_days_shows_as_the_week() {
+    let _demo = demo_lock();
+    let folder = tempfile::tempdir().expect("a folder for the settings");
+    let path = folder.path().join("settings.toml");
+    std::fs::write(&path, "calendar_view = \"3-days\"\n").expect("the settings write");
+    let _settings = DemoVar::set("MAILRS_SETTINGS", &path);
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let _calendar = open(&mut running, &heard);
+        until("the week", &heard, week_with_blocks);
+        // The kinds on the wire have no view of days, so only the range
+        // and the arrows show which one the calendar took.
+        assert_eq!(heard.last_page().unwrap().days.len(), 7);
+        assert_eq!(heard.last_bar().unwrap().next, "Next Week");
+        running.mail.close();
+    }
+}

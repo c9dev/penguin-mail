@@ -147,6 +147,7 @@ pub fn bar(kind: ViewKind, day: NaiveDate) -> Bar {
     let titled = match showing {
         Showing::Day => ViewKind::Day,
         Showing::Week => ViewKind::Week,
+        Showing::Days(count) => ViewKind::Days(count),
         Showing::Month | Showing::Agenda => ViewKind::Month,
     };
     let (title, title_rest, week) = Range::around(titled, day).title();
@@ -167,7 +168,7 @@ pub fn bar(kind: ViewKind, day: NaiveDate) -> Bar {
             view,
             title: shown::toggle_label(match view {
                 ViewKind::Day => "day",
-                ViewKind::Week => "week",
+                ViewKind::Week | ViewKind::Days(_) => "week",
                 ViewKind::Month => "month",
                 ViewKind::Agenda => "agenda",
             }),

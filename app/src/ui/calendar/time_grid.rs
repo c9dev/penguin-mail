@@ -18,7 +18,7 @@ use mailrs_domain::calendar::{Calendar, Occurrence};
 use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{AccountId, EpochMillis};
 
-use super::block::{self, EventBlock, EventKey};
+use super::block::{self, EventBlock, EventKey, Fit};
 use super::drag::{self, Grab, Handle};
 use super::range::{Range, ViewKind};
 use mailrs_client::calendar::grid;
@@ -88,6 +88,9 @@ pub const GUTTER: f32 = 60.0;
 pub use mailrs_client::calendar::grid::{
     ALL_DAY_CARD, CARD_INSET, HOUR, MIN_HEIGHT, hour_text, more_label, now_column, strip_columns,
 };
+/// How much closer to its column's lines a card sits when the columns are
+/// a phone's past three days.
+const STACKED_SPREAD: f32 = 2.0;
 /// How far one all-day lane sits below the one above it.
 pub const ALL_DAY_ROW: f32 = 28.0;
 /// The space above the first all-day lane and below the last. The mockup
@@ -280,6 +283,8 @@ mod imp {
         pub days: RefCell<Vec<NaiveDate>>,
         /// The hours to shade outside of, from the last `show`.
         pub working_hours: Cell<mailrs_domain::calendar::hours::WorkingHours>,
+        /// Whether the columns are a phone's past three days.
+        pub stacked: Cell<bool>,
         pub now: Cell<EpochMillis>,
         pub now_timer: RefCell<Option<glib::SourceId>>,
         /// How far the parent scrolled window has scrolled the grid.
@@ -302,6 +307,8 @@ mod imp {
         pub bounds: RefCell<Vec<(EpochMillis, EpochMillis)>>,
         /// The card being dragged, and where it is drawn now.
         pub dragging: RefCell<Option<super::Dragging>>,
+        /// Runs each time the now line moves on.
+        pub minute: RefCell<Option<Box<dyn Fn()>>>,
         /// The spring that settles a released card.
         pub settle: RefCell<Option<adw::SpringAnimation>>,
         pub moved: RefCell<Option<Box<Moved>>>,
@@ -414,7 +421,20 @@ mod imp {
                     // Placed below from `dragging.rect`, not its own slot.
                     continue;
                 }
-                let (x, y, w, mut h) = placement_pixels(*placement, width as f32);
+                let (mut x, y, mut w, mut h) = placement_pixels(*placement, width as f32);
+                // Only the edges against a day's lines move, so cards that
+                // share a column keep their gap.
+                if self.stacked.get()
+                    && let imp::Placement::Card { lane, lanes, .. } = *placement
+                {
+                    if lane == 0 {
+                        x -= STACKED_SPREAD;
+                        w += STACKED_SPREAD;
+                    }
+                    if lane + 1 == lanes {
+                        w += STACKED_SPREAD;
+                    }
+                }
                 if let imp::Placement::Card {
                     top, reach, bottom, ..
                 } = *placement
@@ -741,6 +761,21 @@ impl TimeGrid {
     fn update_now(&self) {
         self.imp().now.set(chrono::Local::now().timestamp_millis());
         self.queue_draw();
+        if let Some(minute) = self.imp().minute.borrow().as_ref() {
+            minute();
+        }
+    }
+
+    /// Runs `f` each minute the grid is on screen, and as it comes on
+    /// screen: the clock the now line runs on.
+    pub fn connect_minute(&self, f: impl Fn() + 'static) {
+        self.imp().minute.replace(Some(Box::new(f)));
+    }
+
+    /// Whether a drag or a run of keyboard nudges holds a card.
+    pub fn is_moving(&self) -> bool {
+        let imp = self.imp();
+        imp.dragging.borrow().as_ref().is_some_and(|d| d.started) || imp.nudging.borrow().is_some()
     }
 
     pub fn new() -> TimeGrid {
@@ -814,7 +849,9 @@ impl TimeGrid {
     /// Rebuilds the cards from the timed occurrences of `occurrences`
     /// clipped to `days`: one [`EventBlock`] per placed occurrence and a
     /// "+N" card per overflow. The hour labels stay. An all-day
-    /// occurrence is left for [`AllDayStrip`].
+    /// occurrence is left for [`AllDayStrip`]. `stacked` is what
+    /// [`EventBlock::new`] takes.
+    #[allow(clippy::too_many_arguments)]
     pub fn show(
         &self,
         days: &[NaiveDate],
@@ -823,8 +860,10 @@ impl TimeGrid {
         now: EpochMillis,
         zone: &chrono::Local,
         working_hours: mailrs_domain::calendar::hours::WorkingHours,
+        stacked: bool,
     ) {
         let imp = self.imp();
+        imp.stacked.set(stacked);
         imp.days.replace(days.to_vec());
         imp.now.set(now);
         imp.working_hours.set(working_hours);
@@ -843,9 +882,28 @@ impl TimeGrid {
                 let o = &occurrences[card.index];
                 let (colour, name) = calendar_of(o, calendars);
                 let on_edit = edit_closure(self, o.clone());
-                let event_block =
-                    EventBlock::new(o, colour, name, card.compact, card.named_day, zone, on_edit);
-                event_block.set_title_lines(card.lines);
+                // shortcut: counts columns, not pixels, so a wide
+                // "narrow" window cuts sooner than it must.
+                let height = (card.bottom - card.top) as f32 * HOUR - CARD_INSET;
+                let (fit, lines) = match stacked {
+                    false => (Fit::Full, card.lines),
+                    true if days.len() * card.lanes > 8 => (Fit::Sliver, 1),
+                    true => {
+                        let (lines, end) = block::narrow_lines(height);
+                        (Fit::Narrow { end }, lines)
+                    }
+                };
+                let event_block = EventBlock::new(
+                    o,
+                    colour,
+                    name,
+                    card.compact,
+                    card.named_day,
+                    fit,
+                    zone,
+                    on_edit,
+                );
+                event_block.set_title_lines(lines);
                 let widget = event_block.widget;
                 connect_activated(self, &widget, o.clone());
                 widget.set_parent(self);
@@ -2038,6 +2096,15 @@ impl Default for AllDayStrip {
 }
 
 impl AllDayStrip {
+    /// Whether a drag holds a card.
+    pub fn is_moving(&self) -> bool {
+        self.imp()
+            .dragging
+            .borrow()
+            .as_ref()
+            .is_some_and(|d| d.started)
+    }
+
     pub fn new() -> AllDayStrip {
         let strip = AllDayStrip::default();
         // The same capture-phase drag as the hours use: it claims the
@@ -2344,7 +2411,13 @@ impl AllDayStrip {
         days: &[NaiveDate],
         occurrences: &[Occurrence],
         calendars: &HashMap<(AccountId, String), Calendar>,
+        stacked: bool,
     ) {
+        let fit = if stacked {
+            Fit::Narrow { end: true }
+        } else {
+            Fit::Full
+        };
         let imp = self.imp();
         for (child, _) in imp.children.borrow_mut().drain(..) {
             child.unparent();
@@ -2363,8 +2436,17 @@ impl AllDayStrip {
             let (colour, name) = calendar_of(o, calendars);
             let named_day = (days.len() > 1).then(|| days[card.first]);
             let on_edit = edit_closure_strip(self, o.clone());
-            let widget =
-                EventBlock::new(o, colour, name, true, named_day, &chrono::Local, on_edit).widget;
+            let widget = EventBlock::new(
+                o,
+                colour,
+                name,
+                true,
+                named_day,
+                fit,
+                &chrono::Local,
+                on_edit,
+            )
+            .widget;
             connect_activated_strip(self, &widget, o.clone());
             widget.set_parent(self);
             blocks.push((block::key_of(o), o.clone(), widget.clone().upcast()));
@@ -2494,6 +2576,7 @@ pub(crate) async fn check_clock() {
         earlier,
         &chrono::Local,
         Default::default(),
+        false,
     );
     let window = gtk::Window::builder()
         .default_width(600)

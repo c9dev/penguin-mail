@@ -274,13 +274,13 @@ pub fn hidden_count(rows: &[SidebarAccount]) -> usize {
 }
 
 /// The first and last day the grid shows, for the mini month's band: a
-/// week's seven days. A single day gets no band, since the selected day
+/// week's seven days, or a view of days' own. A single day gets no band, since the selected day
 /// already marks it, and nor does a month, which the mini month itself
 /// already shows; a band over all of it said nothing.
 pub fn in_view(kind: ViewKind, day: NaiveDate) -> Option<(NaiveDate, NaiveDate)> {
     match kind {
         ViewKind::Day | ViewKind::Agenda | ViewKind::Month => None,
-        ViewKind::Week => {
+        ViewKind::Week | ViewKind::Days(_) => {
             let range = Range::around(kind, day);
             Some((
                 range.first,

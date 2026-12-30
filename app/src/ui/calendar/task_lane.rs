@@ -8,7 +8,7 @@ use adw::prelude::*;
 use chrono::NaiveDate;
 use mailrs_client::tasks::calendar::{self, Item};
 use mailrs_domain::calendar::Occurrence;
-use mailrs_domain::translate::{fill, gettext};
+use mailrs_domain::translate::{fill, fill_plural, gettext};
 
 use mailrs_client::tasks::page::hue_of;
 
@@ -59,8 +59,10 @@ impl TaskLane {
     }
 
     /// Lists the tasks among `found`, one column to each of `days`. The
-    /// row hides while no day on screen has one.
-    pub fn show(&self, days: &[NaiveDate], found: &[Occurrence], doors: &Rc<Doors>) {
+    /// row hides while no day on screen has one. In `compact` columns,
+    /// too narrow for a title, a day shows how many it has and lists them
+    /// on a press.
+    pub fn show(&self, days: &[NaiveDate], found: &[Occurrence], doors: &Rc<Doors>, compact: bool) {
         while let Some(child) = self.columns.first_child() {
             self.columns.remove(&child);
         }
@@ -74,11 +76,20 @@ impl TaskLane {
             if at > 0 {
                 cell.add_css_class("after");
             }
-            for item in &day.shown {
-                cell.append(&chip(item, doors));
-            }
-            if !day.rest.is_empty() {
-                cell.append(&more(&day.rest, doors));
+            let count = day.shown.len() + day.rest.len();
+            if compact {
+                cell.add_css_class("compact");
+                if count > 0 {
+                    let all = day.shown.iter().chain(&day.rest);
+                    cell.append(&counted(days[at], count, all, doors));
+                }
+            } else {
+                for item in &day.shown {
+                    cell.append(&chip(item, doors));
+                }
+                if !day.rest.is_empty() {
+                    cell.append(&more(&day.rest, doors));
+                }
             }
             self.columns.attach(&cell, at as i32, 0, 1, 1);
         }
@@ -141,22 +152,61 @@ fn chip(item: &Item, doors: &Rc<Doors>) -> gtk::Box {
 
 /// "N more": a button whose popover lists the rest.
 fn more(rest: &[Item], doors: &Rc<Doors>) -> gtk::MenuButton {
+    let words = calendar::more_words(rest.len());
+    let button = listing(&words, rest.iter(), doors);
+    button.add_css_class("task-lane-more");
+    button.set_halign(gtk::Align::Start);
+    crate::ui::name(&button, &words);
+    button
+}
+
+/// A day's number of tasks, for a column with no room for their titles.
+/// A screen reader hears the day too.
+fn counted<'a>(
+    day: NaiveDate,
+    count: usize,
+    all: impl Iterator<Item = &'a Item>,
+    doors: &Rc<Doors>,
+) -> gtk::MenuButton {
+    let number = count.to_string();
+    let button = listing(&number, all, doors);
+    button.add_css_class("task-lane-count");
+    button.set_halign(gtk::Align::Center);
+    let tasks = fill_plural(
+        "{count} task",
+        "{count} tasks",
+        count,
+        &[("count", &number)],
+    );
+    let date = mailrs_client::calendar_words::full_date_words(day);
+    crate::ui::name(
+        &button,
+        &fill(
+            &gettext("{title}, {day}"),
+            &[("title", &tasks), ("day", &date)],
+        ),
+    );
+    button
+}
+
+/// A button reading `words` whose popover lists `items`.
+fn listing<'a>(
+    words: &str,
+    items: impl Iterator<Item = &'a Item>,
+    doors: &Rc<Doors>,
+) -> gtk::MenuButton {
     let list = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .css_classes(["task-lane-more-list"])
         .build();
-    for item in rest {
+    for item in items {
         list.append(&chip(item, doors));
     }
-    let words = calendar::more_words(rest.len());
-    let button = gtk::MenuButton::builder()
-        .label(&words)
-        .css_classes(["flat", "task-lane-more"])
-        .halign(gtk::Align::Start)
+    gtk::MenuButton::builder()
+        .label(words)
+        .css_classes(["flat"])
         .popover(&gtk::Popover::builder().child(&list).build())
-        .build();
-    crate::ui::name(&button, &words);
-    button
+        .build()
 }
 
 type Ticker = Rc<dyn Fn(i64)>;

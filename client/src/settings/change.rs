@@ -468,7 +468,13 @@ impl Change {
             Change::FlagColor(color) => settings.flag_color = color,
             Change::Space(space) => settings.space = space,
             Change::ListSort(sort) => settings.list_sort = sort,
-            Change::CalendarView(view) => settings.calendar_view = view,
+            Change::CalendarView(mut view) => {
+                if let super::CalendarView::Days(count) = &mut view {
+                    *count = super::day_count(*count);
+                    settings.calendar_days = *count;
+                }
+                settings.calendar_view = view;
+            }
             Change::ShowDeclinedEvents(on) => settings.show_declined_events = on,
             Change::ShowContactBirthdays(on) => settings.show_contact_birthdays = on,
             Change::TasksEnabled(on) => settings.tasks_enabled = on,
@@ -871,6 +877,7 @@ settable! {
         list_sort,
         window_size,
         calendar_view,
+        calendar_days,
         last_calendar_account,
         folded_calendar_accounts,
         muted_calendars,
@@ -1237,6 +1244,7 @@ impl Effects {
             list_sort,
             window_size,
             calendar_view,
+            calendar_days,
             show_declined_events,
             show_contact_birthdays,
             tasks_enabled,
@@ -1327,6 +1335,7 @@ impl Effects {
             list_sort,
             window_size,
             calendar_view,
+            calendar_days,
             // The grid and the free-time tool read this as they need it,
             // so changing it saves the file and stops there too.
             working_hours,

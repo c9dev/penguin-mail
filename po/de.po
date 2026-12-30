@@ -47,12 +47,13 @@ msgstr ""
 
 #: app/data/io.github.c9dev.PenguinMail.metainfo.xml:24
 msgid ""
-"A calendar with Google Calendar, Outlook and any CalDAV server: Day, Week, "
-"Month and Agenda views, invitations answered in the mail, and reminders"
+"A calendar with Google Calendar, Outlook and any CalDAV server: Day, next "
+"few days, Week, Month and Agenda views, invitations answered in the mail, "
+"and reminders"
 msgstr ""
 "Ein Kalender mit Google Kalender, Outlook und jedem CalDAV-Server: Tages-, "
-"Wochen-, Monats- und Terminlistenansicht, Einladungen direkt in der E-Mail "
-"beantworten und Erinnerungen"
+"Mehrtages-, Wochen-, Monats- und Terminlistenansicht, Einladungen direkt in "
+"der E-Mail beantworten und Erinnerungen"
 
 #: app/data/io.github.c9dev.PenguinMail.metainfo.xml:25
 msgid ""
@@ -1791,61 +1792,67 @@ msgstr "Feiertage in {region} hinzufügen"
 msgid "Could not add the holidays: {reason}"
 msgstr "Die Feiertage konnten nicht hinzugefügt werden: {reason}"
 
-#: app/src/ui/calendar/mod.rs:336
+#: app/src/ui/calendar/mod.rs:359
 msgid "Today"
 msgstr "Heute"
 
-#: app/src/ui/calendar/mod.rs:363 app/src/ui/calendar/mod.rs:383
+#: app/src/ui/calendar/mod.rs:386 app/src/ui/calendar/mod.rs:417
 msgid "View"
 msgstr "Ansicht"
 
-#: app/src/ui/calendar/mod.rs:398 app/src/ui/calendar/mod.rs:406
+#: app/src/ui/calendar/mod.rs:431 app/src/ui/calendar/mod.rs:439
 msgid "New Event (N)"
 msgstr "Neuer Termin (N)"
 
-#: app/src/ui/calendar/mod.rs:403
+#: app/src/ui/calendar/mod.rs:436
 msgid "New Focus Time or Out of Office"
 msgstr "Neue Fokuszeit oder Abwesenheit"
 
-#: app/src/ui/calendar/mod.rs:412 app/src/ui/calendar/mod.rs:414
+#: app/src/ui/calendar/mod.rs:445 app/src/ui/calendar/mod.rs:447
 msgid "Search the Calendar (Ctrl+F)"
 msgstr "Kalender durchsuchen (Strg+F)"
 
-#: app/src/ui/calendar/mod.rs:417 app/src/ui/calendar/mod.rs:420
+#: app/src/ui/calendar/mod.rs:450 app/src/ui/calendar/mod.rs:453
 msgid "Show Calendars"
 msgstr "Kalender anzeigen"
 
-#: app/src/ui/calendar/mod.rs:426 app/src/ui/calendar/mod.rs:430
+#: app/src/ui/calendar/mod.rs:459 app/src/ui/calendar/mod.rs:463
 #: app/src/ui/conversation.rs:532 app/src/ui/conversation.rs:536
 msgid "Assistant (Ctrl+J)"
 msgstr "Assistent (Strg+J)"
 
-#: app/src/ui/calendar/mod.rs:463 app/src/ui/calendar/mod.rs:465
+#: app/src/ui/calendar/mod.rs:496 app/src/ui/calendar/mod.rs:498
 msgid "Search the Calendar"
 msgstr "Kalender durchsuchen"
 
-#: app/src/ui/calendar/mod.rs:532
+#: app/src/ui/calendar/mod.rs:565
 msgid "Loading older events"
 msgstr "Ältere Termine werden geladen"
 
-#: app/src/ui/calendar/mod.rs:1004
+#: app/src/ui/calendar/mod.rs:1166
 msgid "Go to date"
 msgstr "Gehe zu Datum"
 
-#: app/src/ui/calendar/mod.rs:1596
+#: app/src/ui/calendar/mod.rs:1441
+msgid "{count} Day, opens a menu"
+msgid_plural "{count} Days, opens a menu"
+msgstr[0] "{count} Tag, öffnet ein Menü"
+msgstr[1] "{count} Tage, öffnet ein Menü"
+
+#: app/src/ui/calendar/mod.rs:1779
 msgid "All-day events"
 msgstr "Ganztägige Termine"
 
-#: app/src/ui/calendar/mod.rs:1598
+#: app/src/ui/calendar/mod.rs:1781
 msgid "All-day"
 msgstr "Ganztägig"
 
-#: app/src/ui/calendar/mod.rs:1934 app/src/ui/calendar/mod.rs:3271
+#: app/src/ui/calendar/mod.rs:2137 app/src/ui/calendar/mod.rs:3481
 #: app/src/ui/preferences.rs:1607
 msgid "%a"
 msgstr "%a"
 
-#: app/src/ui/calendar/mod.rs:2408 app/src/ui/composer/mod.rs:1708
+#: app/src/ui/calendar/mod.rs:2618 app/src/ui/composer/mod.rs:1708
 #: app/src/ui/rules/run.rs:280 app/src/ui/theme_gallery.rs:465
 #: app/src/ui/undo_lane.rs:31 app/src/ui/undo_lane.rs:69
 #: app/src/ui/window.rs:4422 app/src/ui/window/cards.rs:132
@@ -2101,15 +2108,25 @@ msgid_plural "{count} hidden calendars"
 msgstr[0] "{count} ausgeblendeter Kalender"
 msgstr[1] "{count} ausgeblendete Kalender"
 
-#: app/src/ui/calendar/task_lane.rs:105 app/src/ui/tasks/rows.rs:267
+#: app/src/ui/calendar/task_lane.rs:116 app/src/ui/tasks/rows.rs:267
 msgid "Mark done"
 msgstr "Als erledigt markieren"
 
-#: app/src/ui/calendar/task_lane.rs:109 app/src/ui/tasks/rows.rs:276
+#: app/src/ui/calendar/task_lane.rs:120 app/src/ui/tasks/rows.rs:276
 msgid "Mark done: {title}"
 msgstr "Als erledigt markieren: {title}"
 
-#: app/src/ui/calendar/time_grid.rs:193
+#: app/src/ui/calendar/task_lane.rs:176
+msgid "{count} task"
+msgid_plural "{count} tasks"
+msgstr[0] "{count} Aufgabe"
+msgstr[1] "{count} Aufgaben"
+
+#: app/src/ui/calendar/task_lane.rs:185
+msgid "{title}, {day}"
+msgstr "{title}, {day}"
+
+#: app/src/ui/calendar/time_grid.rs:196
 msgid ""
 "Shift+Up or Shift+Down moves it; Shift+Alt+Up or Shift+Alt+Down changes when "
 "it ends."
@@ -2117,7 +2134,7 @@ msgstr ""
 "Umschalt+Pfeil hoch oder Umschalt+Pfeil runter verschiebt ihn; "
 "Umschalt+Alt+Pfeil hoch oder Umschalt+Alt+Pfeil runter ändert das Ende."
 
-#: app/src/ui/calendar/time_grid.rs:199
+#: app/src/ui/calendar/time_grid.rs:202
 msgid "{base} {hint}"
 msgstr "{base} {hint}"
 
@@ -9209,10 +9226,6 @@ msgstr "Abgesagt"
 msgid "Tentative"
 msgstr "Vorläufig"
 
-#: client/src/calendar/block.rs:109
-msgid "{title}, {day}"
-msgstr "{title}, {day}"
-
 #: client/src/calendar/block.rs:119
 msgid "{title}, all day, {calendar}"
 msgstr "{title}, ganztägig, {calendar}"
@@ -9855,23 +9868,23 @@ msgstr "%-d. %B"
 msgid "{name}, {account}"
 msgstr "{name}, {account}"
 
-#: client/src/calendar/range.rs:112
+#: client/src/calendar/range.rs:125
 msgid "%A %-d"
 msgstr "%A, %-d."
 
-#: client/src/calendar/range.rs:123 client/src/calendar/range.rs:154
+#: client/src/calendar/range.rs:136 client/src/calendar/range.rs:167
 msgid "%B"
 msgstr "%B"
 
-#: client/src/calendar/range.rs:133 client/src/calendar/range.rs:139
+#: client/src/calendar/range.rs:146 client/src/calendar/range.rs:152
 msgid "%b"
 msgstr "%b"
 
-#: client/src/calendar/range.rs:146 client/src/calendar/range.rs:157
+#: client/src/calendar/range.rs:159 client/src/calendar/range.rs:170
 msgid "%Y"
 msgstr "%Y"
 
-#: client/src/calendar/range.rs:222
+#: client/src/calendar/range.rs:235
 msgid "W{week}"
 msgstr "KW {week}"
 
@@ -9949,35 +9962,53 @@ msgstr "Die Gäste erhalten eine Absage per E-Mail."
 msgid "The guests get an update by mail."
 msgstr "Die Gäste erhalten eine Aktualisierung per E-Mail."
 
-#: client/src/calendar/shown.rs:69
+#: client/src/calendar/shown.rs:96
+msgid "{count} Day"
+msgid_plural "{count} Days"
+msgstr[0] "{count} Tag"
+msgstr[1] "{count} Tage"
+
+#: client/src/calendar/shown.rs:108
 msgid "Day"
 msgstr "Tag"
 
-#: client/src/calendar/shown.rs:70
+#: client/src/calendar/shown.rs:109
 msgid "Week"
 msgstr "Woche"
 
-#: client/src/calendar/shown.rs:71
+#: client/src/calendar/shown.rs:110
 msgid "Month"
 msgstr "Monat"
 
-#: client/src/calendar/shown.rs:72
+#: client/src/calendar/shown.rs:111
 msgid "Agenda"
 msgstr "Terminliste"
 
-#: client/src/calendar/shown.rs:112
+#: client/src/calendar/shown.rs:152
 msgid "Next Day"
 msgstr "Nächster Tag"
 
-#: client/src/calendar/shown.rs:112
+#: client/src/calendar/shown.rs:152
 msgid "Previous Day"
 msgstr "Vorheriger Tag"
 
-#: client/src/calendar/shown.rs:113
+#: client/src/calendar/shown.rs:159
+msgid "Previous {count} Day"
+msgid_plural "Previous {count} Days"
+msgstr[0] "Vorheriger {count} Tag"
+msgstr[1] "Vorherige {count} Tage"
+
+#: client/src/calendar/shown.rs:164
+msgid "Next {count} Day"
+msgid_plural "Next {count} Days"
+msgstr[0] "Nächster {count} Tag"
+msgstr[1] "Nächste {count} Tage"
+
+#: client/src/calendar/shown.rs:167
 msgid "Next Week"
 msgstr "Nächste Woche"
 
-#: client/src/calendar/shown.rs:113
+#: client/src/calendar/shown.rs:167
 msgid "Previous Week"
 msgstr "Vorherige Woche"
 
@@ -16329,236 +16360,236 @@ msgstr "Auf {host} gefunden. Verwenden?"
 msgid "{host} refused the login: {reason}"
 msgstr "{host} hat die Anmeldung abgelehnt: {reason}"
 
-#: client/src/settings/mod.rs:343
+#: client/src/settings/mod.rs:345
 msgid "Local Server"
 msgstr "Lokaler Server"
 
-#: client/src/settings/mod.rs:344
+#: client/src/settings/mod.rs:346
 msgid "Anthropic API"
 msgstr "Anthropic-API"
 
-#: client/src/settings/mod.rs:345
+#: client/src/settings/mod.rs:347
 msgid "Claude Subscription"
 msgstr "Claude-Abonnement"
 
-#: client/src/settings/mod.rs:349
+#: client/src/settings/mod.rs:351
 msgid "API Key"
 msgstr "API-Schlüssel"
 
 #. The assistant's running label says "Unsubscribing" too, and
 #. means the act rather than the feature, which Portuguese
 #. words differently.
-#: client/src/settings/mod.rs:402
+#: client/src/settings/mod.rs:404
 msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "Abbestellen"
 
-#: client/src/settings/mod.rs:409
+#: client/src/settings/mod.rs:411
 msgid "Answers questions and acts on your mail"
 msgstr "Beantwortet Fragen und bearbeitet Ihre E-Mails"
 
-#: client/src/settings/mod.rs:410
+#: client/src/settings/mod.rs:412
 msgid "Translates a message when you ask"
 msgstr "Übersetzt eine Nachricht, wenn Sie darum bitten"
 
-#: client/src/settings/mod.rs:412
+#: client/src/settings/mod.rs:414
 msgid "Reads a newsletter's unsubscribe page when the rules cannot"
 msgstr ""
 "Liest die Abmeldeseite eines Newsletters, wenn die Regeln nicht weiterhelfen"
 
-#: client/src/settings/mod.rs:415
+#: client/src/settings/mod.rs:417
 msgid "Fills in a card for booking mail that has no details built in"
 msgstr "Füllt eine Karte für Buchungsmails, die keine Details eingebaut haben"
 
-#: client/src/settings/mod.rs:453
+#: client/src/settings/mod.rs:455
 msgid "Same as the Assistant"
 msgstr "Wie der Assistent"
 
-#: client/src/settings/mod.rs:599
+#: client/src/settings/mod.rs:601
 msgid "Claude's own only"
 msgstr "Nur Claudes eigene"
 
-#: client/src/settings/mod.rs:600
+#: client/src/settings/mod.rs:602
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: client/src/settings/mod.rs:601
+#: client/src/settings/mod.rs:603
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: client/src/settings/mod.rs:602
+#: client/src/settings/mod.rs:604
 msgid "Keenable"
 msgstr "Keenable"
 
-#: client/src/settings/mod.rs:848
+#: client/src/settings/mod.rs:851
 msgid "Rich text"
 msgstr "Formatierter Text"
 
-#: client/src/settings/mod.rs:849
+#: client/src/settings/mod.rs:852
 msgid "Markdown"
 msgstr "Markdown"
 
-#: client/src/settings/mod.rs:891
+#: client/src/settings/mod.rs:894
 msgid "12-hour (AM/PM)"
 msgstr "12 Stunden (AM/PM)"
 
-#: client/src/settings/mod.rs:892
+#: client/src/settings/mod.rs:895
 msgid "24-hour"
 msgstr "24 Stunden"
 
-#: client/src/settings/mod.rs:930
+#: client/src/settings/mod.rs:933
 msgid "When opened"
 msgstr "Beim Öffnen"
 
-#: client/src/settings/mod.rs:931
+#: client/src/settings/mod.rs:934
 msgid "After 2 seconds"
 msgstr "Nach 2 Sekunden"
 
-#: client/src/settings/mod.rs:932
+#: client/src/settings/mod.rs:935
 msgid "Only when I choose"
 msgstr "Nur wenn ich es wähle"
 
-#: client/src/settings/mod.rs:948 client/src/settings/mod.rs:966
+#: client/src/settings/mod.rs:951 client/src/settings/mod.rs:969
 msgid "Ask each time"
 msgstr "Jedes Mal fragen"
 
-#: client/src/settings/mod.rs:949
+#: client/src/settings/mod.rs:952
 msgid "Always load"
 msgstr "Immer laden"
 
-#: client/src/settings/mod.rs:967
+#: client/src/settings/mod.rs:970
 msgid "Never ask"
 msgstr "Nie fragen"
 
-#: client/src/settings/mod.rs:994
+#: client/src/settings/mod.rs:997
 msgid "No Preview"
 msgstr "Keine Vorschau"
 
-#: client/src/settings/mod.rs:995
+#: client/src/settings/mod.rs:998
 msgid "1 Line"
 msgstr "1 Zeile"
 
-#: client/src/settings/mod.rs:996
+#: client/src/settings/mod.rs:999
 msgid "2 Lines"
 msgstr "2 Zeilen"
 
-#: client/src/settings/mod.rs:1029
+#: client/src/settings/mod.rs:1032
 msgid "Comfortable"
 msgstr "Komfortabel"
 
-#: client/src/settings/mod.rs:1030
+#: client/src/settings/mod.rs:1033
 msgid "Compact"
 msgstr "Kompakt"
 
-#: client/src/settings/mod.rs:1055
+#: client/src/settings/mod.rs:1058
 msgid "Beside the Message"
 msgstr "Neben der Nachricht"
 
-#: client/src/settings/mod.rs:1056
+#: client/src/settings/mod.rs:1059
 msgid "Full Window Width"
 msgstr "Volle Fensterbreite"
 
-#: client/src/settings/mod.rs:1083
+#: client/src/settings/mod.rs:1086
 msgid "Short (80 Characters)"
 msgstr "Kurz (80 Zeichen)"
 
-#: client/src/settings/mod.rs:1084
+#: client/src/settings/mod.rs:1087
 msgid "Medium (140 Characters)"
 msgstr "Mittel (140 Zeichen)"
 
-#: client/src/settings/mod.rs:1085
+#: client/src/settings/mod.rs:1088
 msgid "Long (280 Characters)"
 msgstr "Lang (280 Zeichen)"
 
-#: client/src/settings/mod.rs:1103
+#: client/src/settings/mod.rs:1106
 msgid "With Unread Count"
 msgstr "Mit Anzahl ungelesener Nachrichten"
 
-#: client/src/settings/mod.rs:1104
+#: client/src/settings/mod.rs:1107
 msgid "Icon Only"
 msgstr "Nur Symbol"
 
-#: client/src/settings/mod.rs:1105
+#: client/src/settings/mod.rs:1108
 msgid "Hidden"
 msgstr "Ausgeblendet"
 
-#: client/src/settings/mod.rs:1139
+#: client/src/settings/mod.rs:1142
 msgid "Small"
 msgstr "Klein"
 
-#: client/src/settings/mod.rs:1141
+#: client/src/settings/mod.rs:1144
 msgid "Large"
 msgstr "Groß"
 
-#: client/src/settings/mod.rs:1142
+#: client/src/settings/mod.rs:1145
 msgid "Larger"
 msgstr "Größer"
 
-#: client/src/settings/mod.rs:1180
+#: client/src/settings/mod.rs:1183
 msgid "5 seconds"
 msgstr "5 Sekunden"
 
-#: client/src/settings/mod.rs:1181
+#: client/src/settings/mod.rs:1184
 msgid "10 seconds"
 msgstr "10 Sekunden"
 
-#: client/src/settings/mod.rs:1182
+#: client/src/settings/mod.rs:1185
 msgid "20 seconds"
 msgstr "20 Sekunden"
 
-#: client/src/settings/mod.rs:1183
+#: client/src/settings/mod.rs:1186
 msgid "30 seconds"
 msgstr "30 Sekunden"
 
-#: client/src/settings/mod.rs:1200
+#: client/src/settings/mod.rs:1203
 msgid "Follow system"
 msgstr "Systemeinstellung folgen"
 
-#: client/src/settings/mod.rs:1201
+#: client/src/settings/mod.rs:1204
 msgid "Light"
 msgstr "Hell"
 
-#: client/src/settings/mod.rs:1202
+#: client/src/settings/mod.rs:1205
 msgid "Dark"
 msgstr "Dunkel"
 
-#: client/src/settings/mod.rs:1239
+#: client/src/settings/mod.rs:1293
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "Jede Sekunde"
 msgstr[1] "Alle {count} Sekunden"
 
-#: client/src/settings/mod.rs:1247
+#: client/src/settings/mod.rs:1301
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "Jede Minute"
 msgstr[1] "Alle {count} Minuten"
 
-#: client/src/settings/mod.rs:1264
+#: client/src/settings/mod.rs:1318
 msgid "2 weeks"
 msgstr "2 Wochen"
 
-#: client/src/settings/mod.rs:1265
+#: client/src/settings/mod.rs:1319
 msgid "30 days"
 msgstr "30 Tage"
 
-#: client/src/settings/mod.rs:1266
+#: client/src/settings/mod.rs:1320
 msgid "90 days"
 msgstr "90 Tage"
 
-#: client/src/settings/mod.rs:1267
+#: client/src/settings/mod.rs:1321
 msgid "1 year"
 msgstr "1 Jahr"
 
-#: client/src/settings/mod.rs:1268
+#: client/src/settings/mod.rs:1322
 msgid "2 years"
 msgstr "2 Jahre"
 
-#: client/src/settings/mod.rs:1269
+#: client/src/settings/mod.rs:1323
 msgid "5 years"
 msgstr "5 Jahre"
 
-#: client/src/settings/mod.rs:1291
+#: client/src/settings/mod.rs:1345
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -16567,21 +16598,21 @@ msgstr ""
 "Speicherplatz und Arbeitsspeicher, und ältere E-Mails werden im Hintergrund "
 "heruntergeladen."
 
-#: client/src/settings/mod.rs:1293
+#: client/src/settings/mod.rs:1347
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr ""
 "Alles in Ihrem Posteingang bleibt ebenfalls, und ältere E-Mails bleiben "
 "durchsuchbar"
 
-#: client/src/settings/mod.rs:1300
+#: client/src/settings/mod.rs:1354
 msgid "256 MB"
 msgstr "256 MB"
 
-#: client/src/settings/mod.rs:1301
+#: client/src/settings/mod.rs:1355
 msgid "1 GB"
 msgstr "1 GB"
 
-#: client/src/settings/mod.rs:1302
+#: client/src/settings/mod.rs:1356
 msgid "4 GB"
 msgstr "4 GB"
 
@@ -16984,12 +17015,6 @@ msgstr "Alle Aufgaben"
 #: client/src/tasks/page.rs:374
 msgid "From Mail"
 msgstr "Aus E-Mails"
-
-#: client/src/tasks/page.rs:386
-msgid "{count} task"
-msgid_plural "{count} tasks"
-msgstr[0] "{count} Aufgabe"
-msgstr[1] "{count} Aufgaben"
 
 #: client/src/tasks/page.rs:415
 msgid "No task matches"
@@ -19157,8 +19182,22 @@ msgstr "Nach {folder} verschieben"
 #~ "Klicken Sie auf „Erweitert“ und dann auf „Weiter zu Penguin Mail "
 #~ "(unsicher)“."
 
-#~ msgid "Could not print the week: {reason}"
-#~ msgstr "Die Woche konnte nicht gedruckt werden: {reason}"
+#~ msgid ""
+#~ "A calendar with Google Calendar, Outlook and any CalDAV server: Day, "
+#~ "Week, Month and Agenda views, invitations answered in the mail, and "
+#~ "reminders"
+#~ msgstr ""
+#~ "Ein Kalender mit Google Kalender, Outlook und jedem CalDAV-Server: "
+#~ "Tages-, Wochen-, Monats- und Terminlistenansicht, Einladungen direkt in "
+#~ "der E-Mail beantworten und Erinnerungen"
+
+#, fuzzy
+#~| msgid "{count} task"
+#~| msgid_plural "{count} tasks"
+#~ msgid "{count} Task"
+#~ msgid_plural "{count} Tasks"
+#~ msgstr[0] "{count} Aufgabe"
+#~ msgstr[1] "{count} Aufgaben"
 
 #~ msgid ""
 #~ "Lets Claude Desktop, Claude Code and other MCP apps on this computer "
@@ -19588,3 +19627,6 @@ msgstr "Nach {folder} verschieben"
 #, fuzzy
 #~ msgid "Looking…"
 #~ msgstr "Suche läuft …"
+
+#~ msgid "Could not print the week: {reason}"
+#~ msgstr "Die Woche konnte nicht gedruckt werden: {reason}"

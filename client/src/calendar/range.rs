@@ -21,9 +21,10 @@ const AGENDA_AHEAD: u64 = 730;
 /// Which grid the calendar page shows. Kept in [`crate::settings`], not
 /// here, so settings never has to import from `ui`.
 pub use crate::settings::CalendarView as ViewKind;
+use crate::settings::day_count;
 
-/// The days one view of the calendar shows: a single day, a week
-/// running from [`crate::locale_time::week_start_weekday`], or a
+/// The days one view of the calendar shows: a single day, a few days, a
+/// week running from [`crate::locale_time::week_start_weekday`], or a
 /// six-week month grid.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Range {
@@ -50,6 +51,14 @@ impl Range {
                 first: week_start_of(day),
                 days: 7,
             },
+            ViewKind::Days(count) => {
+                let count = day_count(count);
+                Range {
+                    kind: ViewKind::Days(count),
+                    first: day,
+                    days: u32::from(count),
+                }
+            }
             // The agenda has no grid of its own; it keeps Month's range for
             // the title and the mini month.
             ViewKind::Month | ViewKind::Agenda => {
@@ -63,12 +72,14 @@ impl Range {
         }
     }
 
-    /// The range that follows this one: the next day, week, or calendar
-    /// month.
+    /// The range that follows this one: the next day, week, days or
+    /// calendar month.
     pub fn next(self) -> Range {
         match self.kind {
             ViewKind::Day => Range::around(self.kind, self.first + Days::new(1)),
-            ViewKind::Week => Range::around(self.kind, self.first + Days::new(7)),
+            ViewKind::Week | ViewKind::Days(_) => {
+                Range::around(self.kind, self.first + Days::new(u64::from(self.days)))
+            }
             ViewKind::Month | ViewKind::Agenda => {
                 Range::around(self.kind, self.month() + Months::new(1))
             }
@@ -79,7 +90,9 @@ impl Range {
     pub fn previous(self) -> Range {
         match self.kind {
             ViewKind::Day => Range::around(self.kind, self.first - Days::new(1)),
-            ViewKind::Week => Range::around(self.kind, self.first - Days::new(7)),
+            ViewKind::Week | ViewKind::Days(_) => {
+                Range::around(self.kind, self.first - Days::new(u64::from(self.days)))
+            }
             ViewKind::Month | ViewKind::Agenda => {
                 Range::around(self.kind, self.month() - Months::new(1))
             }
@@ -116,8 +129,8 @@ impl Range {
                     .to_string(),
                 week_tag(self.first),
             ),
-            ViewKind::Week => {
-                let last = self.first + Days::new(6);
+            ViewKind::Week | ViewKind::Days(_) => {
+                let last = self.first + Days::new(u64::from(self.days - 1));
                 let bold = if self.first.month() == last.month() {
                     self.first
                         .format_localized(&gettext("%B"), date_locale())
@@ -382,5 +395,48 @@ mod tests {
                 .from_utc_datetime(&d(2026, 9, 24).and_hms_opt(0, 0, 0).unwrap())
                 .timestamp_millis()
         );
+    }
+
+    #[test]
+    fn three_days_start_on_the_day_and_step_by_three() {
+        // 23 September 2026 is a Wednesday.
+        let days = Range::around(ViewKind::Days(3), d(2026, 9, 23));
+        assert_eq!((days.first, days.days), (d(2026, 9, 23), 3));
+        assert_eq!(days.next().first, d(2026, 9, 26));
+        assert_eq!(days.previous().first, d(2026, 9, 20));
+    }
+
+    #[test]
+    fn a_view_of_days_crosses_a_month_and_a_year() {
+        mailrs_domain::translate::set_date_locale("en_US");
+        let across = Range::around(ViewKind::Days(3), d(2026, 9, 30));
+        assert_eq!(across.title().0, "Sep – Oct");
+        assert_eq!(across.next().first, d(2026, 10, 3));
+        let year = Range::around(ViewKind::Days(5), d(2026, 12, 30));
+        assert_eq!(
+            (year.title().0.as_str(), year.title().1.as_str()),
+            ("Dec – Jan", "2027")
+        );
+        assert_eq!(year.next().first, d(2027, 1, 4));
+        assert_eq!(year.previous().first, d(2026, 12, 25));
+    }
+
+    #[test]
+    fn a_view_of_days_spans_both_clock_changes() {
+        let zone = chrono_tz::Europe::Lisbon;
+        let hours = |first| {
+            let (from, to) = Range::around(ViewKind::Days(2), first).span(&zone);
+            (to - from) / 3_600_000
+        };
+        assert_eq!(hours(d(2026, 3, 28)), 47);
+        assert_eq!(hours(d(2026, 10, 24)), 49);
+    }
+
+    #[test]
+    fn a_count_outside_the_choices_reads_as_three() {
+        for count in [0, 1, 6, 200] {
+            let range = Range::around(ViewKind::Days(count), d(2026, 9, 23));
+            assert_eq!((range.kind, range.days), (ViewKind::Days(3), 3));
+        }
     }
 }
