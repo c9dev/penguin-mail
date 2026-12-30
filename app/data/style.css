@@ -2348,6 +2348,27 @@ popover.notice-popover separator { background: var(--line-color); margin: 0 10px
 .app-dark .post-body.app-password label.app-password-again { background-color: alpha(#ff7a1a, 0.16); }
 .post-body.app-password row.app-password-locked { background-color: alpha(currentColor, 0.05); }
 
+/* ---- The list above the message (above.rs). ---- */
+
+.mail-above .mail-list-page { background: var(--window-bg-color); }
+/* The paned's handle takes no room: the separator below draws the line. */
+paned.mail-above > separator { min-height: 0; margin: 0; padding: 0; background: none; box-shadow: none; }
+/* One pixel in the colour of the column divider, in an 8 px grab area, with
+   the mockup's grip in the middle. */
+.message-divider {
+  min-height: 7px;
+  border-radius: 0;
+  border-top: 1px solid var(--secondary-sidebar-border-color);
+  background-color: transparent;
+  background-image: linear-gradient(alpha(currentColor, 0.25), alpha(currentColor, 0.25));
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 36px 3px;
+}
+.message-divider:hover, .message-divider:focus-visible {
+  background-color: alpha(@accent_color, 0.35);
+}
+
 /* A wide hit area with a focus cue for the column dividers. */
 .column-resizer { background: transparent; }
 .column-resizer:hover, .column-resizer:focus-visible {

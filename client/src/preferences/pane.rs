@@ -13,8 +13,8 @@ use mailrs_sync::config::SyncConfig;
 use super::notifying;
 use crate::language;
 use crate::settings::{
-    CalendarClock, Change, Choice, Settings, cache_choices, nearest, nearest_window, poll_choices,
-    window_choices, window_note,
+    CalendarClock, Change, Choice, ListLayout, Settings, cache_choices, nearest, nearest_window,
+    poll_choices, window_choices, window_note,
 };
 use mailrs_domain::calendar::week::WeekStart;
 
@@ -124,6 +124,23 @@ fn choice<T: Choice>(key: &str, title: String, line: Option<String>, current: T)
         line,
         labels: T::ALL.iter().map(|c| c.label()).collect(),
         selected: current.index() as usize,
+        enabled: true,
+    }
+}
+
+/// The list layouts the Mac app draws. It has no list above the message,
+/// so a saved one reads as beside it.
+const PANE_LAYOUTS: [ListLayout; 2] = [ListLayout::Columns, ListLayout::FullWidth];
+
+fn list_layout(current: ListLayout) -> Row {
+    Row::Choice {
+        key: "list-layout".into(),
+        title: gettext("List Layout"),
+        line: Some(gettext(
+            "Full window width shows the list alone until you open a message",
+        )),
+        labels: PANE_LAYOUTS.iter().map(|l| l.label()).collect(),
+        selected: PANE_LAYOUTS.iter().position(|&l| l == current).unwrap_or(0),
         enabled: true,
     }
 }
@@ -287,14 +304,7 @@ pub fn appearance(settings: &Settings) -> Vec<Group> {
             Some(gettext("Compact shows a message on one line")),
             settings.list_density,
         ),
-        choice(
-            "list-layout",
-            gettext("List Layout"),
-            Some(gettext(
-                "Full window width shows the list alone until you open a message",
-            )),
-            settings.list_layout,
-        ),
+        list_layout(settings.list_layout),
         switch(
             "tasks-enabled",
             gettext("Show Tasks"),
@@ -751,7 +761,7 @@ pub fn choice_change(settings: &Settings, key: &str, index: usize) -> Option<Cha
         "text-size" => pick(index, Change::TextSize),
         "preview-lines" => pick(index, Change::PreviewLines),
         "list-density" => pick(index, Change::ListDensity),
-        "list-layout" => pick(index, Change::ListLayout),
+        "list-layout" => PANE_LAYOUTS.get(index).map(|&l| Change::ListLayout(l)),
         "notification-preview-length" => pick(index, Change::NotificationPreviewLength),
         "week-start" => pick::<WeekStart>(index, Change::WeekStart),
         "calendar-clock" => pick::<CalendarClock>(index, Change::CalendarClock),
@@ -783,6 +793,20 @@ mod tests {
             .chain(writing(settings))
             .flat_map(|g| g.rows)
             .collect()
+    }
+
+    #[test]
+    fn the_mac_pane_offers_no_layout_the_mac_lacks() {
+        let settings = Settings {
+            list_layout: ListLayout::Above,
+            ..Settings::default()
+        };
+        let row = list_layout(settings.list_layout);
+        assert!(matches!(row, Row::Choice { selected: 0, ref labels, .. } if labels.len() == 2));
+        assert!(matches!(
+            choice_change(&settings, "list-layout", 1),
+            Some(Change::ListLayout(ListLayout::FullWidth))
+        ));
     }
 
     #[test]
