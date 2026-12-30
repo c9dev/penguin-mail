@@ -13,7 +13,8 @@ pub(crate) use self::windows::{ask, available, cancel};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Answer {
     Match,
-    /// Tried and not recognized.
+    /// Tried and not recognized. The Mac does not tell it from a cancel.
+    #[cfg_attr(target_os = "macos", allow(dead_code))]
     NoMatch,
     /// No reader, a cancel or an error.
     Gone,
