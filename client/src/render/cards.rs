@@ -698,7 +698,7 @@ fn stay(card: &Card, ctx: &Ctx, s: &mailrs_domain::booking::Stay) -> String {
             .map(|o| format!("<s class=\"old\">{}</s>", escape(&short_day(o))))
             .unwrap_or_default();
         format!(
-            "<div class=\"bd\"><span class=\"bl\">{}</span><span class=\"bwh\">{}</span>\
+            "<div class=\"bd\"><span class=\"bdh\"><span class=\"bl\">{}</span><span class=\"bwh\">{}</span></span>\
              <span class=\"bdn num\">{}</span><span class=\"bdm\"><b>{}</b><em>{}</em>{}</span></div>",
             escape(&label),
             escape(&when),
@@ -715,9 +715,19 @@ fn stay(card: &Card, ctx: &Ctx, s: &mailrs_domain::booking::Stay) -> String {
         (Some(a), Some(z)) if z > a => Some(days_between(a, z) as usize),
         _ => None,
     };
+    let nights = nights.map_or_else(String::new, |n| {
+        plural("{count} night", "{count} nights", n)
+    });
+    // A long word for nights, as in Greek, leaves the two dates too little
+    // room side by side, so they stack sooner.
+    let long = if nights.chars().count() > 12 {
+        " far"
+    } else {
+        ""
+    };
     let _ = write!(
         out,
-        "<div class=\"bds\">{}<span class=\"bnt\">{}{}</span>{}</div>",
+        "<div class=\"bds{long}\">{}<span class=\"bnt\">{}{}</span>{}</div>",
         block(
             gettext("Check-in"),
             &s.check_in,
@@ -725,11 +735,7 @@ fn stay(card: &Card, ctx: &Ctx, s: &mailrs_domain::booking::Stay) -> String {
             Field::Start
         ),
         svg("moon"),
-        escape(&nights.map_or_else(String::new, |n| plural(
-            "{count} night",
-            "{count} nights",
-            n
-        ))),
+        escape(&nights),
         block(
             gettext("Check-out"),
             &s.check_out,
@@ -2453,11 +2459,11 @@ const RULES: &str = "\
 .bx{display:flex;flex-direction:column;box-sizing:border-box;min-height:100px;padding:14px 16px 12px;background:var(--v);border:1px solid var(--l);border-radius:12px;min-width:0}\
 .bn{margin-top:10px;font-size:30px;line-height:30px;font-weight:800;overflow-wrap:anywhere}.bg.sm .bn{margin-top:11px;font-size:28px;line-height:28px}\
 .b1{margin-top:4px;font-size:13px;line-height:17px;font-weight:600}.bg.sm .b1{margin-top:5px}.b2{margin-top:1px;font-size:12.5px;line-height:17px;font-weight:500;color:var(--d)}\
-.bds{position:relative;display:grid;grid-template-columns:236px minmax(0,1fr) 236px;align-items:center;margin-bottom:26px}\
+.bds{position:relative;display:grid;grid-template-columns:minmax(0,236px) minmax(max-content,1fr) minmax(0,236px);column-gap:12px;align-items:center;margin-bottom:26px}\
 .bds:has(+.bpl){margin-bottom:13px}\
 .bds::before{content:\"\";position:absolute;left:248px;right:248px;top:50%;border-top:1.5px dotted var(--l2)}\
-.bd{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-content:start;box-sizing:border-box;height:88px;padding:14px 16px 0;background:var(--v);border:1px solid var(--l);border-radius:12px}\
-.bd .bl{grid-column:1;grid-row:1}.bwh{grid-column:2;grid-row:1;text-align:right;font-size:12.5px;line-height:16px;font-weight:600;color:var(--d);margin-top:-2px}\
+.bd{display:grid;grid-template-columns:minmax(56px,auto) 1fr;grid-template-rows:auto auto;column-gap:10px;align-content:start;align-self:stretch;box-sizing:border-box;min-height:88px;padding:14px 16px 12px;background:var(--v);border:1px solid var(--l);border-radius:12px}\
+.bdh{grid-column:1 / -1;display:flex;justify-content:space-between;gap:10px}.bwh{text-align:right;font-size:12.5px;line-height:16px;font-weight:600;color:var(--d);margin-top:-2px}\
 .bdn{grid-column:1;grid-row:2;align-self:start;margin-top:7px;font-size:34px;line-height:36px;font-weight:800}\
 .bdm{grid-column:2;grid-row:2;align-self:start;display:flex;flex-direction:column;margin-top:6px}\
 .bdm b{font-size:14px;line-height:18px;font-weight:700}.bdm em{font-style:normal;font-size:12.5px;line-height:16px;color:var(--d);font-weight:500}\
@@ -2545,16 +2551,18 @@ const RULES: &str = "\
 .bcs{display:block;margin-top:0;text-align:center;color:var(--d);font-size:13.5px;line-height:16px;font-weight:500}\
 .bcb.ex .bdg{color:var(--d);text-decoration:line-through}\
 .bmorec{margin:-8px 0 24px}.bmorec summary{cursor:pointer;color:var(--lk);font-weight:700;font-size:13px;padding:6px 2px}\
+@container (max-width:600px){.bds{grid-template-columns:1fr;row-gap:8px}.bds::before{display:none}}\
+@container (max-width:680px){.bds.far{grid-template-columns:1fr;row-gap:8px}.bds.far::before{display:none}}\
 @container (max-width:560px){\
 .bc{padding:15px 15px 15px 23px}.bc::before{left:9px;top:15px}\
 .bh{flex-wrap:wrap;margin-bottom:16px}.bw{flex:1 1 calc(100% - 66px)}.br{flex-basis:calc(100% - 66px);margin-left:66px;text-align:left}.bcode .bl{position:static}.bcode .num{padding-top:0}.btot{align-items:flex-start}\
-.bg{--n:1!important;grid-template-columns:1fr}.bds{grid-template-columns:1fr;row-gap:8px}.bds::before{display:none}.bnt{justify-self:center}\
+.bg{--n:1!important;grid-template-columns:1fr}\
 .rt{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto;column-gap:10px;row-gap:0}.rt .re{display:grid;grid-template-rows:subgrid;grid-row:1 / span 3;align-content:start}.rt .re.rr{justify-items:end}.rt .re:first-child{grid-column:1}.rt .re.rr{grid-column:2}\
 .rm{grid-column:1 / -1;grid-row:4;padding-top:10px}.rt.s24 .rm,.rt.s26 .rm{padding-top:8px}\
 .rc{font-size:calc(var(--s) * .78);line-height:calc(var(--s) * .86)}\
 .bride{grid-template-columns:1fr;gap:14px;height:auto;padding-bottom:16px}.bstops{margin-top:10px}\
 .bdg{font-size:44px;line-height:56px;gap:20px}.bcb{height:auto;padding-bottom:12px}\
-.bfc{flex-basis:45%;padding-bottom:9px}.bfc:nth-child(odd)::before{display:none}.bnote{margin-left:0;flex-basis:100%}\
+.bfc{flex-basis:45%;padding-bottom:9px}.bfc dd{position:relative}.bfc .bcp{top:-3px;right:-43px;margin-top:0}.bfc:nth-child(odd)::before{display:none}.bnote{margin-left:0;flex-basis:100%}\
 .btr{padding-bottom:8px}.bsteps li:not(.now) b,.bsteps li:not(.now) span{display:none}\
 .bstops{height:auto;margin-top:6px}.bstops p{position:static;margin:0 0 12px}.bstops i{display:none}\
 }\

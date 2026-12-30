@@ -15001,7 +15001,7 @@ msgstr "Відкрити мапу"
 msgid "Update Calendar"
 msgstr "Оновити календар"
 
-#: client/src/render/cards.rs:510 client/src/render/cards.rs:904
+#: client/src/render/cards.rs:510 client/src/render/cards.rs:910
 msgid "was {value}"
 msgstr "було {value}"
 
@@ -15013,7 +15013,7 @@ msgstr "Час: {city}"
 msgid "{code} time"
 msgstr "Час: {code}"
 
-#: client/src/render/cards.rs:596 client/src/render/cards.rs:1365
+#: client/src/render/cards.rs:596 client/src/render/cards.rs:1371
 msgid "Direct"
 msgstr "Прямий"
 
@@ -15041,442 +15041,442 @@ msgstr "Бронювання готелю"
 msgid "The nights below are free again."
 msgstr "Ночі нижче знову вільні."
 
-#: client/src/render/cards.rs:722
+#: client/src/render/cards.rs:732
 msgid "Check-in"
 msgstr "Заїзд"
 
-#: client/src/render/cards.rs:724
+#: client/src/render/cards.rs:734
 msgid "from {time}"
 msgstr "з {time}"
 
-#: client/src/render/cards.rs:734
+#: client/src/render/cards.rs:740
 msgid "Check-out"
 msgstr "Виїзд"
 
-#: client/src/render/cards.rs:745 client/src/render/cards.rs:1719
+#: client/src/render/cards.rs:751 client/src/render/cards.rs:1725
 msgid "Confirmation"
 msgstr "Підтвердження"
 
-#: client/src/render/cards.rs:745 client/src/render/cards.rs:1719
+#: client/src/render/cards.rs:751 client/src/render/cards.rs:1725
 msgid "Copy confirmation number"
 msgstr "Скопіювати номер підтвердження"
 
-#: client/src/render/cards.rs:762
+#: client/src/render/cards.rs:768
 msgid "Room"
 msgstr "Номер"
 
-#: client/src/render/cards.rs:771 client/src/render/cards.rs:1604
-#: client/src/render/cards.rs:1736 client/src/render/cards.rs:1799
+#: client/src/render/cards.rs:777 client/src/render/cards.rs:1610
+#: client/src/render/cards.rs:1742 client/src/render/cards.rs:1805
 msgid "Directions"
 msgstr "Маршрут"
 
-#: client/src/render/cards.rs:778 client/src/render/cards.rs:1029
-#: client/src/render/cards.rs:1526 client/src/render/cards.rs:1610
-#: client/src/render/cards.rs:1743
+#: client/src/render/cards.rs:784 client/src/render/cards.rs:1035
+#: client/src/render/cards.rs:1532 client/src/render/cards.rs:1616
+#: client/src/render/cards.rs:1749
 msgid "Manage Booking"
 msgstr "Керування бронюванням"
 
-#: client/src/render/cards.rs:808
+#: client/src/render/cards.rs:814
 msgid "Trip"
 msgstr "Поїздка"
 
-#: client/src/render/cards.rs:812 client/src/render/cards.rs:936
-#: client/src/render/cards.rs:961 client/src/render/cards.rs:1667
+#: client/src/render/cards.rs:818 client/src/render/cards.rs:942
+#: client/src/render/cards.rs:967 client/src/render/cards.rs:1673
 msgid "Booking"
 msgstr "Бронювання"
 
-#: client/src/render/cards.rs:814 client/src/render/cards.rs:936
-#: client/src/render/cards.rs:961 client/src/render/cards.rs:1667
+#: client/src/render/cards.rs:820 client/src/render/cards.rs:942
+#: client/src/render/cards.rs:967 client/src/render/cards.rs:1673
 msgid "Copy booking code"
 msgstr "Скопіювати код бронювання"
 
-#: client/src/render/cards.rs:876
+#: client/src/render/cards.rs:882
 msgid "Outbound"
 msgstr "Туди"
 
-#: client/src/render/cards.rs:878
+#: client/src/render/cards.rs:884
 msgid "Return"
 msgstr "Назад"
 
-#: client/src/render/cards.rs:881
+#: client/src/render/cards.rs:887
 msgid "Flight {number}"
 msgstr "Рейс {number}"
 
-#: client/src/render/cards.rs:895
+#: client/src/render/cards.rs:901
 msgid "Terminal {terminal}"
 msgstr "Термінал {terminal}"
 
-#: client/src/render/cards.rs:898
+#: client/src/render/cards.rs:904
 msgid "Gate {gate}"
 msgstr "Вихід {gate}"
 
-#: client/src/render/cards.rs:912 client/src/render/cards.rs:1450
+#: client/src/render/cards.rs:918 client/src/render/cards.rs:1456
 msgid "Seat {seat}"
 msgstr "Місце {seat}"
 
-#: client/src/render/cards.rs:940
+#: client/src/render/cards.rs:946
 msgid "Passenger"
 msgstr "Пасажир"
 
-#: client/src/render/cards.rs:944
+#: client/src/render/cards.rs:950
 msgid "Terminal"
 msgstr "Термінал"
 
-#: client/src/render/cards.rs:947
+#: client/src/render/cards.rs:953
 msgid "Gate"
 msgstr "Вихід"
 
-#: client/src/render/cards.rs:952 client/src/render/cards.rs:1509
+#: client/src/render/cards.rs:958 client/src/render/cards.rs:1515
 msgid "Seat"
 msgstr "Місце"
 
-#: client/src/render/cards.rs:958
+#: client/src/render/cards.rs:964
 msgid "Bags"
 msgstr "Багаж"
 
-#: client/src/render/cards.rs:973
+#: client/src/render/cards.rs:979
 msgid "Check In"
 msgstr "Реєстрація"
 
-#: client/src/render/cards.rs:1034
+#: client/src/render/cards.rs:1040
 msgid "Adds both flights"
 msgstr "Додає обидва рейси"
 
-#: client/src/render/cards.rs:1038
+#: client/src/render/cards.rs:1044
 msgid "Check-in is open"
 msgstr "Реєстрація відкрита"
 
-#: client/src/render/cards.rs:1044
+#: client/src/render/cards.rs:1050
 msgid "Check-in opens by {when}"
 msgstr "Реєстрація відкриється не пізніше {when}"
 
-#: client/src/render/cards.rs:1067
+#: client/src/render/cards.rs:1073
 msgid "Ordered"
 msgstr "Оформлено"
 
-#: client/src/render/cards.rs:1068
+#: client/src/render/cards.rs:1074
 msgid "Shipped"
 msgstr "Відправлено"
 
-#: client/src/render/cards.rs:1069
+#: client/src/render/cards.rs:1075
 msgid "Out for delivery"
 msgstr "Передано кур’єру"
 
-#: client/src/render/cards.rs:1070
+#: client/src/render/cards.rs:1076
 msgid "Ready for pickup"
 msgstr "Готово до видачі"
 
-#: client/src/render/cards.rs:1083
+#: client/src/render/cards.rs:1089
 msgid "Today, {time}"
 msgstr "Сьогодні, {time}"
 
-#: client/src/render/cards.rs:1205
+#: client/src/render/cards.rs:1211
 msgid "Placed {date}"
 msgstr "Оформлено {date}"
 
-#: client/src/render/cards.rs:1263
+#: client/src/render/cards.rs:1269
 msgid "Qty {count}"
 msgstr "Кількість {count}"
 
-#: client/src/render/cards.rs:1308
+#: client/src/render/cards.rs:1314
 msgid "Track Parcel"
 msgstr "Відстежити посилку"
 
-#: client/src/render/cards.rs:1314
+#: client/src/render/cards.rs:1320
 msgid "View Order"
 msgstr "Відкрити замовлення"
 
-#: client/src/render/cards.rs:1345
+#: client/src/render/cards.rs:1351
 msgid "Platform {platform}"
 msgstr "Платформа {platform}"
 
-#: client/src/render/cards.rs:1428 client/src/render/cards.rs:1512
+#: client/src/render/cards.rs:1434 client/src/render/cards.rs:1518
 msgid "Copy ticket code"
 msgstr "Скопіювати код квитка"
 
-#: client/src/render/cards.rs:1441
+#: client/src/render/cards.rs:1447
 msgid "Leg {number}"
 msgstr "Ділянка {number}"
 
-#: client/src/render/cards.rs:1447
+#: client/src/render/cards.rs:1453
 msgid "Coach {coach}"
 msgstr "Вагон {coach}"
 
-#: client/src/render/cards.rs:1466
+#: client/src/render/cards.rs:1472
 msgid "Change at {station}"
 msgstr "Пересадка в {station}"
 
-#: client/src/render/cards.rs:1472
+#: client/src/render/cards.rs:1478
 msgid "platform {from} to {to}"
 msgstr "платформа {from} на {to}"
 
-#: client/src/render/cards.rs:1506
+#: client/src/render/cards.rs:1512
 msgid "Coach"
 msgstr "Вагон"
 
-#: client/src/render/cards.rs:1530
+#: client/src/render/cards.rs:1536
 msgid "Adds both trains"
 msgstr "Додає обидва потяги"
 
-#: client/src/render/cards.rs:1573 client/src/render/cards.rs:1662
+#: client/src/render/cards.rs:1579 client/src/render/cards.rs:1668
 msgid "Pick-up"
 msgstr "Отримання"
 
-#: client/src/render/cards.rs:1576
+#: client/src/render/cards.rs:1582
 msgid "From {time}"
 msgstr "З {time}"
 
-#: client/src/render/cards.rs:1586
+#: client/src/render/cards.rs:1592
 msgid "Drop-off"
 msgstr "Повернення"
 
-#: client/src/render/cards.rs:1589
+#: client/src/render/cards.rs:1595
 msgid "By {time}"
 msgstr "До {time}"
 
-#: client/src/render/cards.rs:1595
+#: client/src/render/cards.rs:1601
 msgid "Copy reservation code"
 msgstr "Скопіювати код бронювання"
 
-#: client/src/render/cards.rs:1595
+#: client/src/render/cards.rs:1601
 msgid "Reservation"
 msgstr "Бронь"
 
-#: client/src/render/cards.rs:1598
+#: client/src/render/cards.rs:1604
 msgid "Car"
 msgstr "Автомобіль"
 
-#: client/src/render/cards.rs:1630
+#: client/src/render/cards.rs:1636
 msgid "Booked"
 msgstr "Заброньовано"
 
-#: client/src/render/cards.rs:1675
+#: client/src/render/cards.rs:1681
 msgid "The drop-off time is an estimate"
 msgstr "Час прибуття приблизний"
 
-#: client/src/render/cards.rs:1703 client/src/render/cards.rs:1841
-#: client/src/render/cards.rs:2147
+#: client/src/render/cards.rs:1709 client/src/render/cards.rs:1847
+#: client/src/render/cards.rs:2153
 msgid "Time"
 msgstr "Час"
 
-#: client/src/render/cards.rs:1707
+#: client/src/render/cards.rs:1713
 msgid "Party"
 msgstr "Гості"
 
-#: client/src/render/cards.rs:1774 client/src/render/cards.rs:1807
+#: client/src/render/cards.rs:1780 client/src/render/cards.rs:1813
 msgid "Tickets"
 msgstr "Квитки"
 
-#: client/src/render/cards.rs:1783
+#: client/src/render/cards.rs:1789
 msgid "Section"
 msgstr "Сектор"
 
-#: client/src/render/cards.rs:1786
+#: client/src/render/cards.rs:1792
 msgid "Row"
 msgstr "Ряд"
 
-#: client/src/render/cards.rs:1789
+#: client/src/render/cards.rs:1795
 msgid "Seats"
 msgstr "Місця"
 
-#: client/src/render/cards.rs:1792
+#: client/src/render/cards.rs:1798
 msgid "Copy order number"
 msgstr "Скопіювати номер замовлення"
 
-#: client/src/render/cards.rs:1842
+#: client/src/render/cards.rs:1848
 msgid "With"
 msgstr "З ким"
 
-#: client/src/render/cards.rs:1851
+#: client/src/render/cards.rs:1857
 msgid "Copy reference"
 msgstr "Скопіювати номер"
 
-#: client/src/render/cards.rs:1851
+#: client/src/render/cards.rs:1857
 msgid "Reference"
 msgstr "Номер"
 
-#: client/src/render/cards.rs:1873
+#: client/src/render/cards.rs:1879
 msgid "Due today"
 msgstr "Термін сьогодні"
 
-#: client/src/render/cards.rs:1878
+#: client/src/render/cards.rs:1884
 msgid "Overdue"
 msgstr "Прострочено"
 
-#: client/src/render/cards.rs:1883
+#: client/src/render/cards.rs:1889
 msgid "Invoice {number}"
 msgstr "Рахунок {number}"
 
-#: client/src/render/cards.rs:1884 client/src/render/cards.rs:1918
+#: client/src/render/cards.rs:1890 client/src/render/cards.rs:1924
 msgid "Invoice"
 msgstr "Рахунок"
 
-#: client/src/render/cards.rs:1895
+#: client/src/render/cards.rs:1901
 msgid "Paid."
 msgstr "Сплачено."
 
-#: client/src/render/cards.rs:1896
+#: client/src/render/cards.rs:1902
 msgid "Nothing left to do."
 msgstr "Більше нічого робити не потрібно."
 
-#: client/src/render/cards.rs:1900
+#: client/src/render/cards.rs:1906
 msgid "Amount"
 msgstr "Сума"
 
-#: client/src/render/cards.rs:1907
+#: client/src/render/cards.rs:1913
 msgid "Paid by"
 msgstr "Сплачено"
 
-#: client/src/render/cards.rs:1918
+#: client/src/render/cards.rs:1924
 msgid "Copy invoice number"
 msgstr "Скопіювати номер рахунку"
 
-#: client/src/render/cards.rs:1924
+#: client/src/render/cards.rs:1930
 msgid "Pay"
 msgstr "Сплатити"
 
-#: client/src/render/cards.rs:1969
+#: client/src/render/cards.rs:1975
 msgid "Subscription · Free trial"
 msgstr "Підписка · Безкоштовний пробний період"
 
-#: client/src/render/cards.rs:1980
+#: client/src/render/cards.rs:1986
 msgid "Cancel before {date}"
 msgstr "Скасуйте до {date},"
 
-#: client/src/render/cards.rs:1981
+#: client/src/render/cards.rs:1987
 msgid "to avoid the first charge."
 msgstr "щоб уникнути першого списання."
 
-#: client/src/render/cards.rs:1988
+#: client/src/render/cards.rs:1994
 msgid "After the trial"
 msgstr "Після пробного періоду"
 
-#: client/src/render/cards.rs:1990
+#: client/src/render/cards.rs:1996
 msgid "Price"
 msgstr "Ціна"
 
-#: client/src/render/cards.rs:1999
+#: client/src/render/cards.rs:2005
 msgid "Trial ends"
 msgstr "Кінець пробного періоду"
 
-#: client/src/render/cards.rs:2001
+#: client/src/render/cards.rs:2007
 msgid "Renews"
 msgstr "Поновлення"
 
-#: client/src/render/cards.rs:2011
+#: client/src/render/cards.rs:2017
 msgid "Manage Subscription"
 msgstr "Керування підпискою"
 
-#: client/src/render/cards.rs:2039 client/src/render/cards.rs:2201
+#: client/src/render/cards.rs:2045 client/src/render/cards.rs:2207
 msgid "Expired"
 msgstr "Закінчився"
 
-#: client/src/render/cards.rs:2043
+#: client/src/render/cards.rs:2049
 msgid "Valid for {minutes} min"
 msgstr "Діє {minutes} хв"
 
-#: client/src/render/cards.rs:2063
+#: client/src/render/cards.rs:2069
 msgid "Expired at {time}."
 msgstr "Закінчився о {time}."
 
-#: client/src/render/cards.rs:2065
+#: client/src/render/cards.rs:2071
 msgid "Ask {service} for a new code."
 msgstr "Попросіть у {service} новий код."
 
-#: client/src/render/cards.rs:2077
+#: client/src/render/cards.rs:2083
 msgid "Expired at {time}"
 msgstr "Закінчився о {time}"
 
-#: client/src/render/cards.rs:2079
+#: client/src/render/cards.rs:2085
 msgid "Expires at {time}, in {minutes} min"
 msgstr "Закінчується о {time}, через {minutes} хв"
 
-#: client/src/render/cards.rs:2091
+#: client/src/render/cards.rs:2097
 msgid "Your code"
 msgstr "Ваш код"
 
-#: client/src/render/cards.rs:2103 client/src/render/cards.rs:2135
-#: client/src/render/cards.rs:2211
+#: client/src/render/cards.rs:2109 client/src/render/cards.rs:2141
+#: client/src/render/cards.rs:2217
 msgid "Signed by {domain}"
 msgstr "Підписано: {domain}"
 
-#: client/src/render/cards.rs:2137
+#: client/src/render/cards.rs:2143
 msgid "New device"
 msgstr "Новий пристрій"
 
-#: client/src/render/cards.rs:2141
+#: client/src/render/cards.rs:2147
 msgid "Device"
 msgstr "Пристрій"
 
-#: client/src/render/cards.rs:2153
+#: client/src/render/cards.rs:2159
 msgid "Secure Account"
 msgstr "Захистити обліковий запис"
 
-#: client/src/render/cards.rs:2160
+#: client/src/render/cards.rs:2166
 msgid "It Was Me"
 msgstr "Це я"
 
-#: client/src/render/cards.rs:2169
+#: client/src/render/cards.rs:2175
 msgid "It Was Me hides this card."
 msgstr "Кнопка «Це я» ховає цю картку."
 
-#: client/src/render/cards.rs:2177
+#: client/src/render/cards.rs:2183
 msgid "Reset your password"
 msgstr "Скиньте пароль"
 
-#: client/src/render/cards.rs:2178
+#: client/src/render/cards.rs:2184
 msgid "Reset Password"
 msgstr "Скинути пароль"
 
-#: client/src/render/cards.rs:2182
+#: client/src/render/cards.rs:2188
 msgid "Confirm your address"
 msgstr "Підтвердьте адресу"
 
-#: client/src/render/cards.rs:2183
+#: client/src/render/cards.rs:2189
 msgid "Confirm Address"
 msgstr "Підтвердити адресу"
 
-#: client/src/render/cards.rs:2186
+#: client/src/render/cards.rs:2192
 msgid "Sign in with a link"
 msgstr "Вхід за посиланням"
 
-#: client/src/render/cards.rs:2202
+#: client/src/render/cards.rs:2208
 msgid "Link valid"
 msgstr "Посилання діє"
 
-#: client/src/render/cards.rs:2216
+#: client/src/render/cards.rs:2222
 msgid "Link stops working"
 msgstr "Посилання перестане діяти"
 
-#: client/src/render/cards.rs:2220
+#: client/src/render/cards.rs:2226
 msgid "Opens {domain}"
 msgstr "Відкриє {domain}"
 
-#: client/src/render/cards.rs:2221
+#: client/src/render/cards.rs:2227
 msgid "Ignore this mail if it was not you."
 msgstr "Проігноруйте цей лист, якщо це були не ви."
 
-#: client/src/render/cards.rs:2240
+#: client/src/render/cards.rs:2246
 msgid "Urgent"
 msgstr "Терміново"
 
-#: client/src/render/cards.rs:2242
+#: client/src/render/cards.rs:2248
 msgid "Urgent mail."
 msgstr "Терміновий лист."
 
-#: client/src/render/cards.rs:2246
+#: client/src/render/cards.rs:2252
 msgid "Due by"
 msgstr "Сплатити до"
 
-#: client/src/render/cards.rs:2255
+#: client/src/render/cards.rs:2261
 msgid "From today"
 msgstr "Від сьогодні"
 
-#: client/src/render/cards.rs:2300
+#: client/src/render/cards.rs:2306
 msgid "Remove from Calendar"
 msgstr "Прибрати з календаря"
 
-#: client/src/render/cards.rs:2315
+#: client/src/render/cards.rs:2321
 msgid ""
 "Penguin Mail could not confirm this came from {domain}, so the card has no "
 "links."
@@ -15484,27 +15484,27 @@ msgstr ""
 "Penguin Mail не зміг підтвердити, що лист надійшов від {domain}, тому в "
 "картці немає посилань."
 
-#: client/src/render/cards.rs:2328
+#: client/src/render/cards.rs:2334
 msgid "{card}, {status}"
 msgstr "{card}, {status}"
 
-#: client/src/render/cards.rs:2373
+#: client/src/render/cards.rs:2379
 msgid "Read by the assistant with {connection}."
 msgstr "Прочитано асистентом через {connection}."
 
-#: client/src/render/cards.rs:2376
+#: client/src/render/cards.rs:2382
 msgid "Read by the assistant."
 msgstr "Прочитано асистентом."
 
-#: client/src/render/cards.rs:2382
+#: client/src/render/cards.rs:2388
 msgid "Check times and codes against the message."
 msgstr "Перевірте час і коди за листом."
 
-#: client/src/render/cards.rs:2385
+#: client/src/render/cards.rs:2391
 msgid "Report a Mistake"
 msgstr "Повідомити про помилку"
 
-#: client/src/render/cards.rs:2395
+#: client/src/render/cards.rs:2401
 msgid "Cancelled, {card}"
 msgstr "Скасовано, {card}"
 
