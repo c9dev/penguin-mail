@@ -380,7 +380,7 @@ msgstr "Coba Lagi"
 #: app/src/ui/templates.rs:226 app/src/ui/unsubscribe.rs:50
 #: app/src/ui/unsubscribe.rs:113 app/src/ui/vacation.rs:46
 #: app/src/ui/when.rs:52 app/src/ui/window/arrange.rs:166
-#: app/src/ui/window/cards.rs:295 app/src/ui/window/images.rs:60
+#: app/src/ui/window/cards.rs:311 app/src/ui/window/images.rs:60
 #: app/src/ui/window/images.rs:119 app/src/ui/window/organize.rs:79
 #: app/src/ui/window/organize.rs:128 app/src/ui/window/smart_trash.rs:61
 msgid "Cancel"
@@ -717,7 +717,7 @@ msgstr "Pisahkan"
 
 #: app/src/ui/assistant.rs:118 app/src/ui/key_import.rs:184
 #: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5141
-#: app/src/ui/window/cards.rs:378
+#: app/src/ui/window/cards.rs:394
 msgid "Close"
 msgstr "Tutup"
 
@@ -926,7 +926,7 @@ msgstr "Simpan"
 
 #: app/src/ui/assistant_mcp_prefs.rs:322 app/src/ui/calendar/manage.rs:542
 #: app/src/ui/message_actions.rs:362 app/src/ui/tasks/mod.rs:192
-#: app/src/ui/window/cards.rs:296
+#: app/src/ui/window/cards.rs:312
 msgid "Add"
 msgstr "Tambahkan"
 
@@ -3582,7 +3582,7 @@ msgid "More Answers"
 msgstr "Jawaban Lainnya"
 
 #: app/src/ui/invitation.rs:292 app/src/ui/invitation.rs:297
-#: app/src/ui/window/cards.rs:292
+#: app/src/ui/window/cards.rs:308
 msgid "Add to Calendar"
 msgstr "Tambahkan ke Kalender"
 
@@ -6297,19 +6297,19 @@ msgstr "Buka"
 msgid "Open in Another Program"
 msgstr "Buka di Program Lain"
 
-#: app/src/ui/window/cards.rs:328
+#: app/src/ui/window/cards.rs:344
 msgid "Could not add to your calendar: {reason}"
 msgstr "Tidak dapat menambahkan ke kalender Anda: {reason}"
 
-#: app/src/ui/window/cards.rs:338
+#: app/src/ui/window/cards.rs:354
 msgid "Could not save the invitation: {reason}"
 msgstr "Tidak dapat menyimpan undangan: {reason}"
 
-#: app/src/ui/window/cards.rs:347
+#: app/src/ui/window/cards.rs:363
 msgid "No app on this desktop opens invitations: {reason}"
 msgstr "Tidak ada aplikasi di desktop ini yang membuka undangan: {reason}"
 
-#: app/src/ui/window/cards.rs:375
+#: app/src/ui/window/cards.rs:391
 msgid "Boarding Pass"
 msgstr "Boarding Pass"
 
@@ -10087,15 +10087,15 @@ msgid "Could not report the card. Try again."
 msgstr "Kartu tidak dapat dilaporkan. Coba lagi."
 
 #. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
-#: client/src/cards/run.rs:202
-msgid "Calendar is turned off for this account in Online Accounts."
-msgstr "Kalender dimatikan untuk akun ini di Akun Daring."
+#: client/src/cards/run.rs:203
+msgid "Calendar was turned off for this account in Online Accounts."
+msgstr "Kalender telah dimatikan untuk akun ini di Akun Daring."
 
-#: client/src/cards/run.rs:270
+#: client/src/cards/run.rs:271
 msgid "Updated {calendar}"
 msgstr "{calendar} diperbarui"
 
-#: client/src/cards/run.rs:306
+#: client/src/cards/run.rs:307
 msgid "Nothing here can be added, since it has no start time"
 msgstr "Tidak ada yang bisa ditambahkan karena tidak punya waktu mulai"
 
