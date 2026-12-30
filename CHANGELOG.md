@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- In a dark window, a message whose sender made a dark design now shows it. A message without one keeps its own light look, and so does one whose dark design would be hard to read. Penguin Mail Preview keeps the light look for every such message.
 - The calendar shows the next 2, 3, 4, 5 or 7 days, starting today. Pick 3 Days between Day and Week, and press it again to choose how many; the arrows move by that many days.
 - A new list layout, Above the Message, shows the open message under the list. Drag the line between them to share the height. It is in Preferences, under Appearance.
 - On Linux and macOS, you can now message a contact through Telegram or WhatsApp if the app is installed and the number includes its country code. SMS still works with local numbers.
@@ -31,6 +32,9 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- A message whose styles would keep the reading pane busy for minutes now shows after a few seconds, without those styles. It left the pane blank, and every conversation opened after it. Penguin Mail Preview does not do this.
+- Styles a message keeps for printing or for phones no longer apply to it on screen at every width.
+- Printing from a dark window no longer covers the paper in black. The page prints dark on white.
 - Remove from Calendar on a booking card now goes away when you had already deleted the event. It stayed and did nothing.
 - On the card of a hotel booking, a date that changed no longer touches the edge of its box, the two months line up, and the number of nights no longer covers the boxes beside it. In a narrow window the copy button no longer covers the word above it.
 - Booking and bill cards show their counts in your language, such as the guests of a hotel stay, the days until a bill is due and the size of a table. They were always in English.

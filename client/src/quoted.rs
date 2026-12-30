@@ -229,7 +229,10 @@ impl<'a> Tree<'a> {
                 tree.push(at, close, close, close, parent, false);
                 at = close;
             } else if name == "style" || name == "script" {
-                let inner = html[close..].find("</").map_or(html.len(), |i| close + i);
+                // As a browser ends it: its text may hold any other end tag.
+                let inner = html[close..]
+                    .find(&format!("</{name}"))
+                    .map_or(html.len(), |i| close + i);
                 let end = tag_close(html, inner);
                 tree.push(at, close, inner, end, parent, false);
                 at = end;
@@ -479,7 +482,7 @@ fn tag_name(inside: &str) -> &str {
 /// Just past the `>` that closes the tag starting at `at`, skipping any
 /// `>` inside an attribute value. The sanitizer puts every value in
 /// double quotes.
-fn tag_close(html: &str, at: usize) -> usize {
+pub(crate) fn tag_close(html: &str, at: usize) -> usize {
     let mut quote = false;
     for (i, c) in html[at..].char_indices() {
         match (quote, c) {

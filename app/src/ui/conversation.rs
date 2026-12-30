@@ -23,6 +23,7 @@
 
 #[cfg(test)]
 pub(crate) mod checks;
+pub(crate) mod watch;
 
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeSet, HashMap};
@@ -32,7 +33,7 @@ use crate::ui::safe_popover::{may_present, safe_popup_at};
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 use mailrs_domain::translate::{fill, gettext};
-use mailrs_domain::{Category, FlagColor, Folder, MessageMeta, Target};
+use mailrs_domain::{AccountId, Category, FlagColor, Folder, MessageMeta, Target};
 
 use super::card_place::Host as CardHost;
 use super::find::FindBar;
@@ -48,7 +49,7 @@ use mailrs_client::invitation::Showing;
 use mailrs_client::offered::Filing;
 use mailrs_client::open_thread::Translation;
 use mailrs_client::open_thread::run::{Fetched, InlinePictures};
-use mailrs_client::open_thread::{Article, OpenThread, Page, Unsent};
+use mailrs_client::open_thread::{Article, Drawing, OpenThread, Page, Unsent};
 use mailrs_client::protection::run::{Claimed, Installed};
 use mailrs_client::protection::{self};
 use mailrs_client::render::{FOLD_MS, Theme};
@@ -103,6 +104,7 @@ const PATCH_SCRIPT: [&str; 2] = [
     if (old && fresh) {
       keepDisclosures(old, fresh);
       old.replaceWith(fresh);
+      if (window.mailrsDark) window.mailrsDark(fresh);
     } else missed++;
   });
   if (anchor) {
@@ -294,6 +296,15 @@ pub struct ConversationView {
     loading_for: RefCell<Option<Target>>,
     /// When the page was last drawn again after a crash.
     crash_redraw: Cell<Option<std::time::Instant>>,
+    /// What the page in the web view was drawn from, once it began to
+    /// arrive. `None` while no process draws a page, which has nobody to
+    /// answer: a slow start is not a stuck page.
+    on_page: RefCell<Option<OnPage>>,
+    watch: RefCell<watch::Watch<OnPage>>,
+    /// Whether the page's process has drawn a whole page yet.
+    finished: Cell<bool>,
+    /// Set while a stuck page is being ended: whether to draw it again after.
+    ending: Cell<Option<bool>>,
     scroll_to: RefCell<Option<String>>,
     /// The message the page scrolled to once parsed. Pictures arriving
     /// later can push it down, so it is scrolled to again when the load
@@ -367,7 +378,8 @@ impl ConversationView {
                 }
             })
         };
-        for script in [mailrs_client::open_thread::scripts::MENU, READY_SCRIPT] {
+        use mailrs_client::open_thread::scripts::{DARK, MENU};
+        for script in [MENU, DARK, READY_SCRIPT] {
             webview.add_script(script);
         }
         super::link_preview::attach(&webview);
@@ -774,6 +786,10 @@ impl ConversationView {
             loading: Cell::new(0),
             loading_for: RefCell::new(None),
             crash_redraw: Cell::new(None),
+            on_page: RefCell::new(None),
+            watch: RefCell::default(),
+            finished: Cell::new(false),
+            ending: Cell::new(None),
             scroll_to: RefCell::new(None),
             scrolled: RefCell::new(None),
             loads: Cell::new(0),
@@ -820,6 +836,8 @@ impl ConversationView {
         let weak = Rc::downgrade(&view);
         view.webview.on_loaded(move || {
             let Some(view) = weak.upgrade() else { return };
+            view.finished.set(true);
+            view.ask();
             // The pictures above the message have come in by now and may
             // have pushed it down. A reader who scrolled meanwhile stays.
             if let Some(id) = view.scrolled.take() {
@@ -833,12 +851,41 @@ impl ConversationView {
             }
         });
         let weak = Rc::downgrade(&view);
+        view.webview.on_begun(move || {
+            let Some(view) = weak.upgrade() else { return };
+            *view.on_page.borrow_mut() = view.read(|open| OnPage {
+                key: key(open),
+                drawing: open.drawing(),
+            });
+            view.ask();
+        });
+        // Mail can also hold a page up long after it was drawn: at the end of
+        // an animation, under the pointer, or in a narrower window.
+        let weak = Rc::downgrade(&view);
+        glib::timeout_add_seconds_local(ASK_AGAIN, move || {
+            let Some(view) = weak.upgrade() else {
+                return glib::ControlFlow::Break;
+            };
+            if view.webview.widget().is_mapped() {
+                view.ask();
+            }
+            glib::ControlFlow::Continue
+        });
+        let weak = Rc::downgrade(&view);
         view.webview.on_crashed(move || {
             // Whatever the page held went with the process, so the next
             // change draws the whole page rather than patching nothing.
             if let Some(view) = weak.upgrade() {
                 let parsed = view.ready.get() == view.loads.get();
                 view.change(OpenThread::page_lost);
+                view.on_page.take();
+                view.finished.set(false);
+                view.watch.borrow_mut().forget();
+                match view.ending.take() {
+                    Some(true) => return view.render(false),
+                    Some(false) => return,
+                    None => {}
+                }
                 let now = std::time::Instant::now();
                 let since = view
                     .crash_redraw
@@ -1558,11 +1605,12 @@ impl ConversationView {
         if kept != Some(true) {
             return;
         }
-        self.translate.show(&mailrs_client::open_thread::run::Card::Done {
-            from,
-            cut,
-            shown: true,
-        });
+        self.translate
+            .show(&mailrs_client::open_thread::run::Card::Done {
+                from,
+                cut,
+                shown: true,
+            });
         self.render(false);
     }
 
@@ -1661,13 +1709,14 @@ impl ConversationView {
         let Some((from, cut, shown)) = turned else {
             return false;
         };
-        self.translate.show(&mailrs_client::open_thread::run::Card::Done { from, cut, shown });
+        self.translate
+            .show(&mailrs_client::open_thread::run::Card::Done { from, cut, shown });
         self.render(false);
         true
     }
 
     /// Shows a thread. `scroll` jumps to the first expanded message.
-    pub fn show(&self, thread: OpenThread, scroll: bool) {
+    pub fn show(&self, mut thread: OpenThread, scroll: bool) {
         super::link_preview::clear(&self.webview);
         // Before the thread changes, so the old search stops colouring
         // the new message and the old messages close again.
@@ -1675,6 +1724,9 @@ impl ConversationView {
         // The card belongs to the thread that is leaving.
         self.translate.hide();
         *self.loading_for.borrow_mut() = None;
+        if let Some(most) = STUCK.with_borrow(|stuck| stuck.get(&key(&thread)).copied()) {
+            thread.draw_at_most(most);
+        }
         *self.open.borrow_mut() = Some(thread);
         // What the page before asked for belongs to the thread before.
         self.refuse_held();
@@ -1734,6 +1786,8 @@ impl ConversationView {
                     " data-load=\"{load}\"{}",
                     self.card_host.root_style()
                 ));
+                // A stuck page would never take the new one.
+                self.ask();
                 self.webview.load_html(&html);
             }
             Page::Patch(patch) if patch.is_empty() => {}
@@ -1812,6 +1866,68 @@ impl ConversationView {
             *self.scrolled.borrow_mut() = Some(id);
         }
         self.find.refresh();
+        self.ask();
+    }
+
+    /// Asks the page whether it still answers, and ends it when it does not.
+    fn ask(&self) {
+        let Some(on_page) = self.on_page.borrow().clone() else {
+            return;
+        };
+        let Some(number) = self.watch.borrow_mut().ask(on_page) else {
+            return;
+        };
+        let this = self.this.clone();
+        self.webview.eval(watch::QUESTION, move |_| {
+            let Some(view) = this.upgrade() else { return };
+            // The borrow ends before the next question starts one.
+            let again = view.watch.borrow_mut().answered(number);
+            if again {
+                view.ask();
+            }
+        });
+        let this = self.this.clone();
+        let mut patience = watch::Patience::with(self.finished.get());
+        glib::spawn_future_local(async move {
+            loop {
+                let from = std::time::Instant::now();
+                glib::timeout_future(watch::TICK).await;
+                if !(this.upgrade()).is_some_and(|view| view.watch.borrow().waits(number)) {
+                    return;
+                }
+                if patience.is_over(from.elapsed()) {
+                    break;
+                }
+            }
+            if let Some(view) = this.upgrade() {
+                view.stuck(number);
+            }
+        });
+    }
+
+    /// Ends a page that did not answer question `number`. The conversation
+    /// it was drawn from is drawn with less of the sender's design from now
+    /// on, and the one on screen is drawn again.
+    fn stuck(&self, number: u64) {
+        let late = self.watch.borrow_mut().late(number);
+        let Some(page) = late.filter(|_| self.webview.widget().is_mapped()) else {
+            return;
+        };
+        tracing::warn!(drawn = ?page.drawing, "a message's page stopped answering");
+        let next = page.drawing.simpler();
+        let same = self.read(key).as_ref() == Some(&page.key);
+        if let Some(next) = next {
+            STUCK.with_borrow_mut(|stuck| {
+                let most = stuck.entry(page.key).or_default();
+                *most = next.max(*most);
+            });
+        }
+        if let (true, Some(next)) = (same, next) {
+            self.change(|open| open.draw_at_most(next));
+        }
+        // One that gets stuck with nothing left to drop stays blank.
+        self.ending.set(Some(!same || next.is_some()));
+        self.webview.end();
     }
 
     /// Puts each article in place of the one with the same message id, on
@@ -1846,6 +1962,7 @@ impl ConversationView {
                 view.render(false);
             }
         });
+        self.ask();
         // The find bar's highlights in the other articles stay. The count
         // may have changed with the words.
         self.find.recount();
@@ -2466,6 +2583,29 @@ pub(crate) fn check_compact_bar_asks_for_all_its_buttons() {
     view.apply_toolbar(Holds::Message);
     assert!(short() < full, "the compact bar is shorter");
     assert_eq!(view.least_width().0, asked);
+}
+
+/// How many seconds a page on screen goes before it is asked again.
+const ASK_AGAIN: u32 = 10;
+
+/// What a page was drawn from.
+#[derive(Debug, Clone)]
+struct OnPage {
+    key: ThreadKey,
+    drawing: Drawing,
+}
+
+type ThreadKey = (AccountId, String);
+
+fn key(open: &OpenThread) -> ThreadKey {
+    (open.account_id, open.thread_id.clone())
+}
+
+thread_local! {
+    /// The conversations whose page got stuck, and how much of their design
+    /// is drawn since, so opening one again does not wait on it again. It
+    /// lasts until the app closes.
+    static STUCK: RefCell<HashMap<ThreadKey, Drawing>> = RefCell::default();
 }
 
 /// Which way a menu opened at `x` grows: rightwards from a point in the

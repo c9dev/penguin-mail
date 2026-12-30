@@ -1095,7 +1095,7 @@ msgstr "邮件翻译"
 msgid "Reading Bookings"
 msgstr "读取预订"
 
-#: app/src/ui/assistant_prefs.rs:377 app/src/ui/conversation.rs:686
+#: app/src/ui/assistant_prefs.rs:377 app/src/ui/conversation.rs:698
 #: app/src/ui/window/detached.rs:73
 msgid "Conversation"
 msgstr "对话"
@@ -1750,7 +1750,7 @@ msgid "Show Calendars"
 msgstr "显示日历"
 
 #: app/src/ui/calendar/mod.rs:459 app/src/ui/calendar/mod.rs:463
-#: app/src/ui/conversation.rs:550 app/src/ui/conversation.rs:554
+#: app/src/ui/conversation.rs:562 app/src/ui/conversation.rs:566
 msgid "Assistant (Ctrl+J)"
 msgstr "助手（Ctrl+J）"
 
@@ -1793,7 +1793,7 @@ msgid "Undo"
 msgstr "撤销"
 
 #: app/src/ui/calendar/popover.rs:192 app/src/ui/calendar/popover.rs:194
-#: app/src/ui/contacts/person.rs:588 app/src/ui/conversation.rs:562
+#: app/src/ui/contacts/person.rs:588 app/src/ui/conversation.rs:574
 #: app/src/ui/hide_my_email.rs:514 app/src/ui/hide_my_email.rs:544
 #: app/src/ui/queued.rs:58 app/src/ui/tasks/side.rs:179
 #: app/src/ui/templates.rs:136 app/src/ui/window/arrange.rs:128
@@ -2020,7 +2020,7 @@ msgstr "重命名…"
 msgid "Delete…"
 msgstr "删除…"
 
-#: app/src/ui/calendar/sidebar.rs:1278 app/src/ui/conversation.rs:622
+#: app/src/ui/calendar/sidebar.rs:1278 app/src/ui/conversation.rs:634
 msgid "Unsubscribe…"
 msgstr "取消订阅…"
 
@@ -2189,7 +2189,7 @@ msgstr "附加文件…"
 msgid "Templates"
 msgstr "模板"
 
-#: app/src/ui/composer/mod.rs:163 app/src/ui/composer/mod.rs:1255
+#: app/src/ui/composer/mod.rs:163 app/src/ui/composer/mod.rs:1257
 #: app/src/ui/signature_preview.rs:25
 msgid "Preview"
 msgstr "预览"
@@ -2217,7 +2217,7 @@ msgstr "要求已读回执"
 msgid "New Message"
 msgstr "新建邮件"
 
-#: app/src/ui/composer/mod.rs:464 app/src/ui/conversation.rs:1915
+#: app/src/ui/composer/mod.rs:464 app/src/ui/conversation.rs:2032
 msgid "Choose a Time…"
 msgstr "选择时间…"
 
@@ -2258,7 +2258,7 @@ msgstr "密送"
 msgid "Cc/Bcc"
 msgstr "抄送／密送"
 
-#: app/src/ui/composer/mod.rs:573 app/src/ui/composer/mod.rs:1476
+#: app/src/ui/composer/mod.rs:573 app/src/ui/composer/mod.rs:1480
 msgid "Show Cc and Bcc"
 msgstr "显示抄送与密送"
 
@@ -2308,7 +2308,7 @@ msgstr "显示省略的内容"
 msgid "Formatting"
 msgstr "格式"
 
-#: app/src/ui/composer/mod.rs:788
+#: app/src/ui/composer/mod.rs:788 app/src/ui/composer/mod.rs:1678
 msgid "Forwarded Message"
 msgstr "转发的邮件"
 
@@ -2316,15 +2316,15 @@ msgstr "转发的邮件"
 msgid "Choose a time in the future"
 msgstr "请选择未来的时间"
 
-#: app/src/ui/composer/mod.rs:1474
+#: app/src/ui/composer/mod.rs:1478
 msgid "Hide Cc and Bcc"
 msgstr "隐藏抄送与密送"
 
-#: app/src/ui/composer/mod.rs:1583
+#: app/src/ui/composer/mod.rs:1587
 msgid "Remove Quoted Text"
 msgstr "移除引用文本"
 
-#: app/src/ui/composer/mod.rs:1584
+#: app/src/ui/composer/mod.rs:1588
 msgid "Do Not Forward the Original"
 msgstr "不转发原始邮件"
 
@@ -2383,7 +2383,7 @@ msgid "Save as Draft?"
 msgstr "是否保存为草稿？"
 
 #: app/src/ui/composer/mod.rs:2679 app/src/ui/contacts/mod.rs:1342
-#: app/src/ui/mod.rs:352
+#: app/src/ui/mod.rs:353
 msgid "Discard"
 msgstr "舍弃"
 
@@ -2740,7 +2740,7 @@ msgstr "舍弃对联系人的更改？"
 msgid "Your changes have not been saved to the account."
 msgstr "您的更改尚未保存到账号。"
 
-#: app/src/ui/contacts/mod.rs:1341 app/src/ui/mod.rs:351
+#: app/src/ui/contacts/mod.rs:1341 app/src/ui/mod.rs:352
 msgid "Keep Editing"
 msgstr "继续编辑"
 
@@ -2830,7 +2830,7 @@ msgstr "使用 {host}（账号：{account}）"
 msgid "Find Again"
 msgstr "再次寻找"
 
-#: app/src/ui/contacts_prefs.rs:187 app/src/ui/conversation.rs:560
+#: app/src/ui/contacts_prefs.rs:187 app/src/ui/conversation.rs:572
 #: app/src/ui/queued.rs:60 app/src/ui/sidebar.rs:2624
 msgid "Edit…"
 msgstr "编辑…"
@@ -2868,263 +2868,263 @@ msgstr "添加至在线账号…"
 msgid "Add {account} to GNOME Online Accounts"
 msgstr "将 {account} 加入 GNOME 在线账号"
 
-#: app/src/ui/conversation.rs:165 app/src/ui/conversation.rs:570
+#: app/src/ui/conversation.rs:167 app/src/ui/conversation.rs:582
 #: app/src/ui/tasks/pane.rs:739 app/src/ui/toolbar/customize.rs:16
 msgid "Reply"
 msgstr "回复"
 
-#: app/src/ui/conversation.rs:166 app/src/ui/conversation.rs:571
+#: app/src/ui/conversation.rs:168 app/src/ui/conversation.rs:583
 #: app/src/ui/toolbar/customize.rs:17
 msgid "Reply All"
 msgstr "全部回复"
 
-#: app/src/ui/conversation.rs:167 app/src/ui/conversation.rs:572
+#: app/src/ui/conversation.rs:169 app/src/ui/conversation.rs:584
 #: app/src/ui/toolbar/customize.rs:18
 msgid "Forward"
 msgstr "转发"
 
-#: app/src/ui/conversation.rs:170 app/src/ui/conversation.rs:483
-#: app/src/ui/conversation.rs:605 app/src/ui/toolbar/customize.rs:27
+#: app/src/ui/conversation.rs:172 app/src/ui/conversation.rs:495
+#: app/src/ui/conversation.rs:617 app/src/ui/toolbar/customize.rs:27
 #: app/src/ui/window.rs:3960
 msgid "Print…"
 msgstr "打印…"
 
-#: app/src/ui/conversation.rs:171 app/src/ui/conversation.rs:484
-#: app/src/ui/conversation.rs:606 app/src/ui/toolbar/customize.rs:28
+#: app/src/ui/conversation.rs:173 app/src/ui/conversation.rs:496
+#: app/src/ui/conversation.rs:618 app/src/ui/toolbar/customize.rs:28
 msgid "View Source"
 msgstr "查看邮件源码"
 
-#: app/src/ui/conversation.rs:172 app/src/ui/conversation.rs:607
+#: app/src/ui/conversation.rs:174 app/src/ui/conversation.rs:619
 msgid "Export…"
 msgstr "导出…"
 
-#: app/src/ui/conversation.rs:175 app/src/ui/conversation.rs:617
+#: app/src/ui/conversation.rs:177 app/src/ui/conversation.rs:629
 #: app/src/ui/window.rs:3988
 msgid "Customize Toolbar…"
 msgstr "自定义工具栏…"
 
-#: app/src/ui/conversation.rs:180 app/src/ui/conversation.rs:624
+#: app/src/ui/conversation.rs:182 app/src/ui/conversation.rs:636
 msgid "Always Load Images…"
 msgstr "始终加载图片…"
 
-#: app/src/ui/conversation.rs:377
+#: app/src/ui/conversation.rs:389
 msgid "No Conversation Selected"
 msgstr "未选择对话"
 
-#: app/src/ui/conversation.rs:383
+#: app/src/ui/conversation.rs:395
 msgid "Remote images are hidden to protect your privacy"
 msgstr "已隐藏远程图片以保护隐私"
 
-#: app/src/ui/conversation.rs:384 app/src/ui/window/images.rs:61
+#: app/src/ui/conversation.rs:396 app/src/ui/window/images.rs:61
 msgid "Load Images"
 msgstr "加载图片"
 
-#: app/src/ui/conversation.rs:396 app/src/ui/conversation.rs:576
-#: app/src/ui/conversation.rs:1148 app/src/ui/smart_editor.rs:112
+#: app/src/ui/conversation.rs:408 app/src/ui/conversation.rs:588
+#: app/src/ui/conversation.rs:1195 app/src/ui/smart_editor.rs:112
 #: app/src/ui/toolbar/customize.rs:20
 msgid "Archive"
 msgstr "归档"
 
-#: app/src/ui/conversation.rs:397 app/src/ui/preferences.rs:194
+#: app/src/ui/conversation.rs:409 app/src/ui/preferences.rs:194
 #: app/src/ui/rules.rs:600
 msgid "Mark as Read"
 msgstr "标记为已读"
 
-#: app/src/ui/conversation.rs:398 app/src/ui/thread_row.rs:252
+#: app/src/ui/conversation.rs:410 app/src/ui/thread_row.rs:252
 #: app/src/ui/thread_row.rs:945 app/src/ui/toolbar/customize.rs:24
 msgid "Flag"
 msgstr "标记"
 
-#: app/src/ui/conversation.rs:399 app/src/ui/conversation.rs:586
-#: app/src/ui/conversation.rs:945
+#: app/src/ui/conversation.rs:411 app/src/ui/conversation.rs:598
+#: app/src/ui/conversation.rs:992
 msgid "Mute"
 msgstr "静音"
 
-#: app/src/ui/conversation.rs:400 app/src/ui/conversation.rs:578
+#: app/src/ui/conversation.rs:412 app/src/ui/conversation.rs:590
 #: app/src/ui/smart_editor.rs:113 app/src/ui/toolbar/customize.rs:22
 msgid "Junk"
 msgstr "垃圾邮件"
 
-#: app/src/ui/conversation.rs:401 app/src/ui/conversation.rs:577
+#: app/src/ui/conversation.rs:413 app/src/ui/conversation.rs:589
 #: app/src/ui/thread_row.rs:250 app/src/ui/toolbar/customize.rs:21
 msgid "Move to Trash"
 msgstr "移至回收站"
 
-#: app/src/ui/conversation.rs:428
+#: app/src/ui/conversation.rs:440
 msgid "Several Conversations Selected"
 msgstr "已选择多个对话"
 
-#: app/src/ui/conversation.rs:430
+#: app/src/ui/conversation.rs:442
 msgid "Actions and shortcuts apply to all of them. Esc clears the selection."
 msgstr "操作与快捷键会应用至所有选择的对话。Esc 可清除选择。"
 
-#: app/src/ui/conversation.rs:490 app/src/ui/conversation.rs:495
-#: app/src/ui/conversation.rs:2017 app/src/ui/tasks/make.rs:101
+#: app/src/ui/conversation.rs:502 app/src/ui/conversation.rs:507
+#: app/src/ui/conversation.rs:2134 app/src/ui/tasks/make.rs:101
 #: app/src/ui/toolbar/customize.rs:29
 msgid "Add Task"
 msgstr "添加任务"
 
-#: app/src/ui/conversation.rs:493
+#: app/src/ui/conversation.rs:505
 msgid "Add a task for this message"
 msgstr "为此邮件添加任务"
 
-#: app/src/ui/conversation.rs:500
+#: app/src/ui/conversation.rs:512
 msgid "Archive (E or Ctrl+Alt+A)"
 msgstr "归档（E 或 Ctrl+Alt+A）"
 
-#: app/src/ui/conversation.rs:502 app/src/ui/conversation.rs:1125
+#: app/src/ui/conversation.rs:514 app/src/ui/conversation.rs:1172
 msgid "Move to Trash (Delete)"
 msgstr "移至回收站（Delete）"
 
-#: app/src/ui/conversation.rs:503 app/src/ui/conversation.rs:1135
+#: app/src/ui/conversation.rs:515 app/src/ui/conversation.rs:1182
 msgid "Junk (Ctrl+Shift+J)"
 msgstr "垃圾邮件（Ctrl+Shift+J）"
 
-#: app/src/ui/conversation.rs:506
+#: app/src/ui/conversation.rs:518
 msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "标记为未读（Ctrl+Shift+U）"
 
-#: app/src/ui/conversation.rs:511 app/src/ui/conversation.rs:515
-#: app/src/ui/conversation.rs:1961
+#: app/src/ui/conversation.rs:523 app/src/ui/conversation.rs:527
+#: app/src/ui/conversation.rs:2078
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "标记（Ctrl+Shift+L）"
 
-#: app/src/ui/conversation.rs:512 app/src/ui/conversation.rs:518
+#: app/src/ui/conversation.rs:524 app/src/ui/conversation.rs:530
 msgid "Choose Flag Color"
 msgstr "选择标记颜色"
 
-#: app/src/ui/conversation.rs:519
+#: app/src/ui/conversation.rs:531
 msgid "Flags it in the color you chose last, or takes the flag off"
 msgstr "以上次选择的颜色加上标记，或移除标记"
 
-#: app/src/ui/conversation.rs:523
+#: app/src/ui/conversation.rs:535
 msgid "Reply (Ctrl+R)"
 msgstr "回复（Ctrl+R）"
 
-#: app/src/ui/conversation.rs:526
+#: app/src/ui/conversation.rs:538
 msgid "Reply All (Ctrl+Shift+R)"
 msgstr "全部回复（Ctrl+Shift+R）"
 
-#: app/src/ui/conversation.rs:528
+#: app/src/ui/conversation.rs:540
 msgid "Forward (Ctrl+Shift+F)"
 msgstr "转发（Ctrl+Shift+F）"
 
-#: app/src/ui/conversation.rs:530 app/src/ui/toolbar/customize.rs:19
+#: app/src/ui/conversation.rs:542 app/src/ui/toolbar/customize.rs:19
 msgid "Edit Draft"
 msgstr "编辑草稿"
 
-#: app/src/ui/conversation.rs:537 app/src/ui/conversation.rs:540
+#: app/src/ui/conversation.rs:549 app/src/ui/conversation.rs:552
 msgid "More Actions"
 msgstr "更多操作"
 
-#: app/src/ui/conversation.rs:561 app/src/ui/queued.rs:56
+#: app/src/ui/conversation.rs:573 app/src/ui/queued.rs:56
 msgid "Send Now"
 msgstr "立即发送"
 
-#: app/src/ui/conversation.rs:581
+#: app/src/ui/conversation.rs:593
 msgid "Flag or Unflag"
 msgstr "加上或移除标记"
 
-#: app/src/ui/conversation.rs:583 app/src/ui/toolbar/customize.rs:23
+#: app/src/ui/conversation.rs:595 app/src/ui/toolbar/customize.rs:23
 msgid "Mark Read or Unread"
 msgstr "标记为已读或未读"
 
 #. Only an account that keeps tags has this; the item is hidden
 #. while the window disables the action.
-#: app/src/ui/conversation.rs:591
+#: app/src/ui/conversation.rs:603
 msgid "Tags…"
 msgstr "类别…"
 
-#: app/src/ui/conversation.rs:594
+#: app/src/ui/conversation.rs:606
 msgid "Add Task…"
 msgstr "添加任务…"
 
-#: app/src/ui/conversation.rs:598 app/src/ui/sidebar.rs:1891
+#: app/src/ui/conversation.rs:610 app/src/ui/sidebar.rs:1891
 #: app/src/ui/sidebar.rs:2508 app/src/ui/window/reminders.rs:28
 #: app/src/ui/window/reminders.rs:33
 msgid "Remind Me"
 msgstr "提醒我"
 
-#: app/src/ui/conversation.rs:602
+#: app/src/ui/conversation.rs:614
 msgid "Open in New Window"
 msgstr "在新窗口中打开"
 
-#: app/src/ui/conversation.rs:609
+#: app/src/ui/conversation.rs:621
 msgid "Create Rule from This Message…"
 msgstr "根据此邮件创建规则…"
 
-#: app/src/ui/conversation.rs:621 app/src/ui/conversation.rs:912
+#: app/src/ui/conversation.rs:633 app/src/ui/conversation.rs:959
 msgid "Add Sender to VIPs"
 msgstr "将发件人加入 VIP"
 
 #. Both sender items leave a rule on the server, so an account
 #. without rules turns them off, and the menu leaves them out.
-#: app/src/ui/conversation.rs:629
+#: app/src/ui/conversation.rs:641
 msgid "Block Sender…"
 msgstr "阻止发件人…"
 
-#: app/src/ui/conversation.rs:637 app/src/ui/conversation.rs:932
+#: app/src/ui/conversation.rs:649 app/src/ui/conversation.rs:979
 msgid "Categorize Sender"
 msgstr "将发件人分类"
 
-#: app/src/ui/conversation.rs:669 app/src/ui/conversation.rs:671
+#: app/src/ui/conversation.rs:681 app/src/ui/conversation.rs:683
 #: app/src/ui/toolbar/customize.rs:26
 msgid "Tags"
 msgstr "类别"
 
-#: app/src/ui/conversation.rs:910
+#: app/src/ui/conversation.rs:957
 msgid "Remove Sender from VIPs"
 msgstr "将发件人从 VIP 移除"
 
-#: app/src/ui/conversation.rs:943
+#: app/src/ui/conversation.rs:990
 msgid "Unmute"
 msgstr "取消静音"
 
-#: app/src/ui/conversation.rs:1124
+#: app/src/ui/conversation.rs:1171
 msgid "Delete Forever (Delete)"
 msgstr "永久删除（Delete）"
 
-#: app/src/ui/conversation.rs:1133
+#: app/src/ui/conversation.rs:1180
 msgid "Not Junk (Ctrl+Shift+J)"
 msgstr "非垃圾邮件（Ctrl+Shift+J）"
 
-#: app/src/ui/conversation.rs:1960
+#: app/src/ui/conversation.rs:2077
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "移除标记（Ctrl+Shift+L）"
 
-#: app/src/ui/conversation.rs:1973
+#: app/src/ui/conversation.rs:2090
 msgid "Mark as Read (U)"
 msgstr "标记为已读（U）"
 
-#: app/src/ui/conversation.rs:1974
+#: app/src/ui/conversation.rs:2091
 msgid "Mark as Unread (U)"
 msgstr "标记为未读（U）"
 
-#: app/src/ui/conversation.rs:2015
+#: app/src/ui/conversation.rs:2132
 msgid "Task Added"
 msgstr "任务已添加"
 
-#: app/src/ui/conversation.rs:2296
+#: app/src/ui/conversation.rs:2413
 msgid "This message is from a mailing list"
 msgstr "此邮件来自邮件群组"
 
-#: app/src/ui/conversation.rs:2301 app/src/ui/unsubscribe.rs:114
+#: app/src/ui/conversation.rs:2418 app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "取消订阅"
 
-#: app/src/ui/conversation.rs:2306
+#: app/src/ui/conversation.rs:2423
 msgid "Hide for This Sender"
 msgstr "对此发件人隐藏"
 
-#: app/src/ui/conversation.rs:2312
+#: app/src/ui/conversation.rs:2429
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "对此发件人隐藏邮件群组提示"
 
-#: app/src/ui/conversation.rs:2374
+#: app/src/ui/conversation.rs:2491
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color}（Ctrl+Alt+{number}）"
 
-#: app/src/ui/conversation.rs:2391 app/src/ui/window/message_menu.rs:88
+#: app/src/ui/conversation.rs:2508 app/src/ui/window/message_menu.rs:88
 msgid "Clear Flag"
 msgstr "清除标记"
 
@@ -3665,11 +3665,11 @@ msgstr "测试结果"
 msgid "Edit Action"
 msgstr "编辑操作"
 
-#: app/src/ui/mod.rs:347
+#: app/src/ui/mod.rs:348
 msgid "Discard Changes?"
 msgstr "放弃更改？"
 
-#: app/src/ui/mod.rs:348
+#: app/src/ui/mod.rs:349
 msgid "What you wrote has not been saved."
 msgstr "你所写的内容尚未保存。"
 
@@ -9912,76 +9912,76 @@ msgstr "移到抄送"
 msgid "Move to Bcc"
 msgstr "移到密送"
 
-#: client/src/compose.rs:420
+#: client/src/compose.rs:425
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} 个附件"
 
-#: client/src/compose.rs:430
+#: client/src/compose.rs:435
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: client/src/compose.rs:437
+#: client/src/compose.rs:442
 msgid "Quoted text removed"
 msgstr "已移除引用文本"
 
-#: client/src/compose.rs:498
+#: client/src/compose.rs:503
 msgid "Forwarded message removed"
 msgstr "已移除转发的邮件"
 
-#: client/src/compose.rs:788
+#: client/src/compose.rs:793
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "对此邮件的回复将发送到 {address}，而不是 {sender}。"
 
-#: client/src/compose.rs:846 client/src/compose.rs:5970
+#: client/src/compose.rs:851 client/src/compose.rs:5975
 msgid "Add at least one recipient."
 msgstr "请至少添加一位收件人。"
 
-#: client/src/compose.rs:855
+#: client/src/compose.rs:860
 msgid "“{address}” is not an email address."
 msgstr "「{address}」不是电子邮件地址。"
 
-#: client/src/compose.rs:1143
+#: client/src/compose.rs:1148
 msgid "Attachment Missing?"
 msgstr "忘记附件了吗？"
 
-#: client/src/compose.rs:1145
+#: client/src/compose.rs:1150
 msgid "The message says “{sentence}” and carries no file."
 msgstr "邮件提到「{sentence}」，但没有附上文件。"
 
-#: client/src/compose.rs:1148
+#: client/src/compose.rs:1153
 msgid "Add Attachment"
 msgstr "添加附件"
 
-#: client/src/compose.rs:1149
+#: client/src/compose.rs:1154
 msgid "Send Anyway"
 msgstr "仍要发送"
 
-#: client/src/compose.rs:1157
+#: client/src/compose.rs:1162
 msgid "Send Without Encryption?"
 msgstr "是否不加密发送？"
 
-#: client/src/compose.rs:1159
+#: client/src/compose.rs:1164
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr "此邮件原定加密发送，但无法加密。{reason}"
 
-#: client/src/compose.rs:1163
+#: client/src/compose.rs:1168
 msgid "Send Readable"
 msgstr "以明文发送"
 
-#: client/src/compose.rs:2048
+#: client/src/compose.rs:2053
 msgid "On {date}, {sender} wrote:"
 msgstr "{date}，{sender} 写道："
 
-#: client/src/compose.rs:2054
+#: client/src/compose.rs:2059
 msgid "{sender} wrote:"
 msgstr "{sender} 写道："
 
-#: client/src/compose.rs:2592
+#: client/src/compose.rs:2597
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail 无法组成这封邮件。"
 
-#: client/src/compose.rs:2616
+#: client/src/compose.rs:2621
 msgid "The list did not give one address to write to."
 msgstr "此邮件列表未提供唯一的收件地址。"
 
@@ -14072,136 +14072,136 @@ msgid ""
 msgstr ""
 "邮件将不会发送。部分已移至 [草稿]，服务器无法接收的邮件则已打开供手动保存。"
 
-#: client/src/render.rs:178
+#: client/src/render.rs:181
 msgid "{count} message"
 msgid_plural "{count} messages"
 msgstr[0] "{count} 封邮件"
 
-#: client/src/render.rs:186
+#: client/src/render.rs:189
 msgid "Summarize"
 msgstr "生成摘要"
 
-#: client/src/render.rs:187
+#: client/src/render.rs:190
 msgid "Explain"
 msgstr "解释"
 
-#: client/src/render.rs:316
+#: client/src/render.rs:319
 msgid "Show or hide this message"
 msgstr "显示或隐藏此邮件"
 
-#: client/src/render.rs:323
+#: client/src/render.rs:326
 msgid "Contact card for {person}"
 msgstr "{person} 的联系人名片"
 
-#: client/src/render.rs:373
+#: client/src/render.rs:376
 msgid "Has an attachment"
 msgstr "有附件"
 
-#: client/src/render.rs:426
+#: client/src/render.rs:429
 msgid "{date}, {time}"
 msgstr "{date} {time}"
 
-#: client/src/render.rs:447
+#: client/src/render.rs:450
 msgid "Loading…"
 msgstr "正在加载…"
 
-#: client/src/render.rs:452
+#: client/src/render.rs:455
 msgid "This message could not be loaded: {reason}"
 msgstr "无法加载此邮件：{reason}"
 
-#: client/src/render.rs:464
+#: client/src/render.rs:467
 msgid "This message could not be displayed"
 msgstr "无法显示此邮件"
 
-#: client/src/render.rs:482
+#: client/src/render.rs:485
 msgid "Possible phishing links"
 msgstr "可能的网络钓鱼链接"
 
-#: client/src/render.rs:484
+#: client/src/render.rs:487
 msgid ""
 "This message contains potentially deceptive links. Check the destination "
 "before opening them."
 msgstr "这封邮件包含可能具有误导性的链接。打开前请先确认目标地址。"
 
-#: client/src/render.rs:557
+#: client/src/render.rs:564
 msgid "from"
 msgstr "发件人"
 
-#: client/src/render.rs:568
+#: client/src/render.rs:575
 msgid "to"
 msgstr "收件人"
 
-#: client/src/render.rs:582
+#: client/src/render.rs:589
 msgid "delivered-to"
 msgstr "投递地址"
 
-#: client/src/render.rs:585
+#: client/src/render.rs:592
 msgid "cc"
 msgstr "抄送"
 
-#: client/src/render.rs:589
+#: client/src/render.rs:596
 msgid "date"
 msgstr "日期"
 
-#: client/src/render.rs:591
+#: client/src/render.rs:598
 msgid "subject"
 msgstr "主题"
 
-#: client/src/render.rs:593
+#: client/src/render.rs:600
 msgid "mailed-by"
 msgstr "邮寄域名"
 
-#: client/src/render.rs:596
+#: client/src/render.rs:603
 msgid "signed-by"
 msgstr "签名域名"
 
-#: client/src/render.rs:600
+#: client/src/render.rs:607
 msgid "security"
 msgstr "安全性"
 
-#: client/src/render.rs:602
+#: client/src/render.rs:609
 msgid "Standard encryption (TLS)"
 msgstr "标准加密（TLS）"
 
-#: client/src/render.rs:607
+#: client/src/render.rs:614
 msgid "Not encrypted in transit"
 msgstr "传输过程未加密"
 
-#: client/src/render.rs:677
+#: client/src/render.rs:684
 msgid "Quick Look"
 msgstr "快速查看"
 
-#: client/src/render.rs:680
+#: client/src/render.rs:687
 msgid "Open {file}, {size}"
 msgstr "打开 {file}，{size}"
 
-#: client/src/render.rs:687
+#: client/src/render.rs:694
 msgid "Save {file}…"
 msgstr "保存 {file}…"
 
-#: client/src/render.rs:694
+#: client/src/render.rs:701
 msgid "Save All ({count})"
 msgid_plural "Save All ({count})"
 msgstr[0] "全部保存（{count}）"
 
-#: client/src/render.rs:705
+#: client/src/render.rs:712
 msgid "Save every attachment to a folder"
 msgstr "将所有附件保存至文件夹"
 
-#: client/src/render.rs:783
+#: client/src/render.rs:790
 msgid "undisclosed recipients"
 msgstr "未公开的收件人"
 
-#: client/src/render.rs:786
+#: client/src/render.rs:793
 msgid "{named}, and {count} other"
 msgid_plural "{named}, and {count} others"
 msgstr[0] "{named} 与其他 {count} 位"
 
-#: client/src/render.rs:805
+#: client/src/render.rs:812
 msgid "me ({address})"
 msgstr "我 ({address})"
 
-#: client/src/render.rs:807
+#: client/src/render.rs:814
 msgid "me"
 msgstr "我"
 
@@ -18053,13 +18053,6 @@ msgid "Move to {folder}"
 msgstr "移至 {folder}"
 
 #~ msgid ""
-#~ "Google may say \"Google hasn't verified this app\". Click Advanced, then "
-#~ "Go to Penguin Mail (unsafe)."
-#~ msgstr ""
-#~ "Google 可能会显示“Google 尚未验证此应用”。请点击“高级”，然后点击“前往 "
-#~ "Penguin Mail（不安全）”。"
-
-#~ msgid ""
 #~ "A calendar with Google Calendar, Outlook and any CalDAV server: Day, "
 #~ "Week, Month and Agenda views, invitations answered in the mail, and "
 #~ "reminders"
@@ -18067,12 +18060,12 @@ msgstr "移至 {folder}"
 #~ "日历支持 Google 日历、Outlook 和各种 CalDAV 服务器，提供日、周、月与日程视"
 #~ "图、邮件中的邀请回复及提醒"
 
-#, fuzzy
-#~| msgid "{count} task"
-#~| msgid_plural "{count} tasks"
-#~ msgid "{count} Task"
-#~ msgid_plural "{count} Tasks"
-#~ msgstr[0] "{count} 项任务"
+#~ msgid ""
+#~ "Google may say \"Google hasn't verified this app\". Click Advanced, then "
+#~ "Go to Penguin Mail (unsafe)."
+#~ msgstr ""
+#~ "Google 可能会显示“Google 尚未验证此应用”。请点击“高级”，然后点击“前往 "
+#~ "Penguin Mail（不安全）”。"
 
 #~ msgid ""
 #~ "Lets Claude Desktop, Claude Code and other MCP apps on this computer "
@@ -18413,3 +18406,10 @@ msgstr "移至 {folder}"
 
 #~ msgid "Could not print the week: {reason}"
 #~ msgstr "无法打印周历：{reason}"
+
+#, fuzzy
+#~| msgid "{count} task"
+#~| msgid_plural "{count} tasks"
+#~ msgid "{count} Task"
+#~ msgid_plural "{count} Tasks"
+#~ msgstr[0] "{count} 项任务"

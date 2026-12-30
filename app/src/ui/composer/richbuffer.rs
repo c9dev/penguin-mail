@@ -1915,6 +1915,10 @@ mod tests {
             crate::ui::conversation::checks::metadata_preserves_disclosures().await;
             crate::ui::conversation::checks::menu_button_asks_for_the_menu().await;
             crate::ui::conversation::checks::a_page_goes_nowhere_without_a_click().await;
+            crate::ui::conversation::checks::a_readable_dark_design_shows_on_a_dark_page().await;
+            crate::ui::conversation::checks::a_page_that_hangs_is_drawn_without_its_styles().await;
+            crate::ui::sealed_page::checks::a_preview_that_hangs_is_drawn_without_its_styles()
+                .await;
             crate::ui::signature_paste::checks::a_paste_through_the_clipboard().await;
             other
                 .await

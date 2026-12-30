@@ -26,7 +26,7 @@ use adw::prelude::*;
 use block2::RcBlock;
 use gtk::{gdk, gio};
 use objc2::rc::Retained;
-use objc2::runtime::{AnyObject, ProtocolObject};
+use objc2::runtime::{AnyObject, NSObjectProtocol, ProtocolObject};
 use objc2::{AnyThread, DefinedClass, MainThreadMarker, MainThreadOnly, Message};
 use objc2_app_kit::{NSColor, NSPrintInfo, NSView};
 use objc2_foundation::{
@@ -73,6 +73,7 @@ pub(super) struct Inner {
     picture: gtk::Picture,
     float: Float,
     navigate: RefCell<Option<Navigate>>,
+    begun: RefCell<Vec<Rc<dyn Fn()>>>,
     loaded: RefCell<Vec<Rc<dyn Fn()>>>,
     crashed: RefCell<Vec<Rc<dyn Fn()>>>,
 }
@@ -88,6 +89,13 @@ impl Inner {
         let navigate = self.navigate.borrow().clone();
         if let Some(navigate) = navigate {
             navigate(uri);
+        }
+    }
+
+    fn begun(&self) {
+        let begun = self.begun.borrow().clone();
+        for begun in begun {
+            begun();
         }
     }
 
@@ -196,6 +204,7 @@ impl WebView {
             picture,
             float: Float::default(),
             navigate: RefCell::new(None),
+            begun: RefCell::new(Vec::new()),
             loaded: RefCell::new(Vec::new()),
             crashed: RefCell::new(Vec::new()),
         });
@@ -253,6 +262,12 @@ impl WebView {
     /// the address to `asked`.
     pub fn on_navigate(&self, asked: impl Fn(&str) + 'static) {
         *self.0.navigate.borrow_mut() = Some(Rc::new(asked));
+    }
+
+    /// Runs `begun` when a document starts to arrive in the page, which its
+    /// process is up for by then.
+    pub fn on_begun(&self, begun: impl Fn() + 'static) {
+        self.0.begun.borrow_mut().push(Rc::new(begun));
     }
 
     /// Runs `loaded` when a document and everything it asked for is in.
@@ -353,6 +368,18 @@ impl WebView {
     /// process idles until the next load.
     pub fn stop(&self) {
         self.load_html("");
+    }
+
+    /// Ends a page that no longer answers. What [`Self::on_crashed`] was
+    /// given runs once it is gone: WebKit tells the delegate, as for a
+    /// crash. The method is there and undocumented, so it is asked for first.
+    pub fn end(&self) {
+        let kill = objc2::sel!(_killWebContentProcessAndResetState);
+        if !self.0.view.respondsToSelector(kill) {
+            tracing::warn!("this WebKit cannot end a page");
+            return;
+        }
+        let _: () = unsafe { objc2::msg_send![&*self.0.view, _killWebContentProcessAndResetState] };
     }
 
     /// Blocks remote content with `filter`, or lets it through with none.

@@ -21,11 +21,12 @@ use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 use webview2_com::Microsoft::Web::WebView2::Win32::*;
 use webview2_com::{
-    ContextMenuRequestedEventHandler, CreateCoreWebView2ControllerCompletedHandler,
-    CreateCoreWebView2EnvironmentCompletedHandler, MoveFocusRequestedEventHandler,
-    NavigationCompletedEventHandler, NavigationStartingEventHandler,
-    NewWindowRequestedEventHandler, PermissionRequestedEventHandler, ProcessFailedEventHandler,
-    WebMessageReceivedEventHandler, WebResourceRequestedEventHandler,
+    ContentLoadingEventHandler, ContextMenuRequestedEventHandler,
+    CreateCoreWebView2ControllerCompletedHandler, CreateCoreWebView2EnvironmentCompletedHandler,
+    MoveFocusRequestedEventHandler, NavigationCompletedEventHandler,
+    NavigationStartingEventHandler, NewWindowRequestedEventHandler,
+    PermissionRequestedEventHandler, ProcessFailedEventHandler, WebMessageReceivedEventHandler,
+    WebResourceRequestedEventHandler,
 };
 use windows::Win32::Foundation::{HWND, RECT};
 use windows::Win32::Graphics::Gdi::{
@@ -163,6 +164,8 @@ struct Inner {
     core: RefCell<Option<Rc<Core>>>,
     /// Calls made before the page exists, in the order they were made.
     queued: RefCell<Vec<Op>>,
+    /// Set while a new controller stands in for one that is gone.
+    replaced: Cell<bool>,
     /// The app's scripts, run through `ExecuteScript` after every load
     /// finishes. `NavigateToString` reuses the document it finds, so
     /// `AddScriptToExecuteOnDocumentCreated` cannot be relied on to put
@@ -179,6 +182,7 @@ struct Inner {
     serve: RefCell<Option<Serve>>,
     filter: RefCell<Option<Filter>>,
     navigate: RefCell<Option<Navigate>>,
+    begun: RefCell<Vec<Rc<dyn Fn()>>>,
     loaded: RefCell<Vec<Rc<dyn Fn()>>>,
     crashed: RefCell<Vec<Rc<dyn Fn()>>>,
     heard: RefCell<HashMap<String, Message>>,
@@ -230,6 +234,12 @@ impl Inner {
         let navigate = self.navigate.borrow().clone();
         if let Some(navigate) = navigate {
             navigate(uri);
+        }
+    }
+
+    fn begun(&self) {
+        for begun in self.begun.borrow().iter() {
+            begun();
         }
     }
 
@@ -708,21 +718,29 @@ fn rebuild(inner: &Rc<Inner>) {
     let Some(dead) = inner.core.borrow_mut().take() else {
         return;
     };
-    unsafe {
-        let _ = dead.controller.Close();
-    }
     ENVIRONMENT.with(|cell| {
         let mut cell = cell.borrow_mut();
         if matches!(&*cell, Env::Ready(found) if found.as_raw() == dead.env.as_raw()) {
             *cell = Env::Waiting(Vec::new());
         }
     });
-    let page = Rc::downgrade(inner);
-    inner.with_core(move |_| {
-        if let Some(inner) = page.upgrade() {
-            inner.crashed();
-        }
-    });
+    replace(inner, &dead);
+}
+
+/// Closes the page's controller, which was taken from it already, and makes
+/// another. The app draws the page again once it is up.
+fn replace(inner: &Rc<Inner>, old: &Core) {
+    let mut zoom = 0.0;
+    let zoomed = unsafe { old.controller.ZoomFactor(&mut zoom) }.is_ok();
+    unsafe {
+        let _ = old.controller.Close();
+    }
+    if zoomed {
+        inner.with_core(move |core| unsafe {
+            let _ = core.controller.SetZoomFactor(zoom);
+        });
+    }
+    inner.replaced.set(true);
     create(&Rc::downgrade(inner));
 }
 
@@ -803,6 +821,11 @@ fn create(inner: &Weak<Inner>) {
                         *inner.core.borrow_mut() = Some(core.clone());
                         for op in ops {
                             op(&core);
+                        }
+                        // Last, so that the redraw replaces a page that was
+                        // queued meanwhile rather than the other way around.
+                        if inner.replaced.take() {
+                            inner.crashed();
                         }
                         // After the core is in place, or `placed` finds none
                         // and leaves the page unsized: a new window that has
@@ -923,6 +946,16 @@ fn wire(inner: &Rc<Inner>, core: &Rc<Core>) {
         }));
         let mut token = 0;
         let _ = web.add_NavigationStarting(&handler, &mut token);
+
+        let page = Rc::downgrade(inner);
+        let handler = ContentLoadingEventHandler::create(Box::new(move |_, _| {
+            if let Some(inner) = page.upgrade() {
+                inner.begun();
+            }
+            Ok(())
+        }));
+        let mut token = 0;
+        let _ = web.add_ContentLoading(&handler, &mut token);
 
         let page = Rc::downgrade(inner);
         let core2 = Rc::clone(core);
@@ -1110,6 +1143,7 @@ impl WebView {
             anchor,
             core: RefCell::new(None),
             queued: RefCell::new(Vec::new()),
+            replaced: Cell::new(false),
             scripts: RefCell::new(Vec::new()),
             big_page: RefCell::new(None),
             scripting: Cell::new(false),
@@ -1117,6 +1151,7 @@ impl WebView {
             serve: RefCell::new(None),
             filter: RefCell::new(None),
             navigate: RefCell::new(None),
+            begun: RefCell::new(Vec::new()),
             loaded: RefCell::new(Vec::new()),
             crashed: RefCell::new(Vec::new()),
             heard: RefCell::new(HashMap::new()),
@@ -1252,6 +1287,12 @@ impl WebView {
         *self.0.navigate.borrow_mut() = Some(Rc::new(asked));
     }
 
+    /// Runs `begun` when a document starts to arrive in the page, which its
+    /// process is up for by then.
+    pub fn on_begun(&self, begun: impl Fn() + 'static) {
+        self.0.begun.borrow_mut().push(Rc::new(begun));
+    }
+
     /// Runs `loaded` when a document and everything it asked for is in.
     pub fn on_loaded(&self, loaded: impl Fn() + 'static) {
         self.0.loaded.borrow_mut().push(Rc::new(loaded));
@@ -1372,6 +1413,16 @@ impl WebView {
     /// idles until the next load.
     pub fn stop(&self) {
         self.load_html("");
+    }
+
+    /// Ends a page that no longer answers. What [`Self::on_crashed`] was
+    /// given runs once a new one stands in its place: WebView2 ends no page
+    /// by itself, and closing its controller lets go of the process.
+    pub fn end(&self) {
+        let old = self.0.core.borrow_mut().take();
+        if let Some(old) = old {
+            replace(&self.0, &old);
+        }
     }
 
     /// Blocks remote content with `filter`, or lets it through with none.
