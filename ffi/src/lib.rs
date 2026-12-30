@@ -300,7 +300,8 @@ uniffi::setup_scaffolding!();
 pub struct PenguinMail {
     owner: Arc<Owner>,
     /// Dropped by `close`. Every job races `gone` beside its own work, so
-    /// a call still waiting then ends with Closed rather than hang.
+    /// a call still waiting then ends with Closed rather than hang. The
+    /// owner's thread closes `gone` too when it ends, as on a panic.
     closing: Mutex<Option<async_channel::Sender<()>>>,
     gone: async_channel::Receiver<()>,
     /// Swift's listener, which an action tells what the engine's events
@@ -321,8 +322,14 @@ impl PenguinMail {
         mailrs_client::seasonal::look::init(demo);
         // A new owner starts on mail, whatever the last one was showing.
         calendar::start_on_mail();
-        let owner = Owner::own_thread(demo, Arc::clone(&listener))?;
-        Ok(Arc::new(PenguinMail::new(owner, listener)))
+        let (closing, gone) = async_channel::bounded(1);
+        let owner = Owner::own_thread(demo, Arc::clone(&listener), gone.clone())?;
+        Ok(Arc::new(PenguinMail {
+            owner: Arc::new(owner),
+            closing: Mutex::new(Some(closing)),
+            gone,
+            listener,
+        }))
     }
 
     /// The line saying the preferences file could not be read, so the app
@@ -454,16 +461,6 @@ impl PenguinMail {
         job: impl FnOnce(Rc<Core>) -> LocalBoxFuture<'static, T> + Send + 'static,
     ) -> Result<T, FfiError> {
         self.run(move |owned| job(Rc::clone(&owned.core))).await
-    }
-
-    fn new(owner: Owner, listener: Arc<dyn EngineListener>) -> PenguinMail {
-        let (closing, gone) = async_channel::bounded(1);
-        PenguinMail {
-            owner: Arc::new(owner),
-            closing: Mutex::new(Some(closing)),
-            gone,
-            listener,
-        }
     }
 
     fn open(&self) -> bool {
