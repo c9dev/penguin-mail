@@ -2215,22 +2215,12 @@ impl Composer {
         );
     }
 
-    /// A toast whose words wrap instead of ending in "…", for a line that
-    /// names an address the writer has to read whole in a narrow window.
+    /// [`Self::toast`] for a line that names an address the writer has to
+    /// read whole in a narrow window.
     fn toast_wrapping(&self, text: &str) {
-        let title = gtk::Label::builder()
-            .label(text)
-            .wrap(true)
-            .wrap_mode(gtk::pango::WrapMode::WordChar)
-            .max_width_chars(40)
-            .xalign(0.0)
-            .build();
-        self.toasts.add_toast(
-            adw::Toast::builder()
-                .custom_title(&title)
-                .timeout(4)
-                .build(),
-        );
+        let toast = super::wrapping_toast(text);
+        toast.set_timeout(4);
+        self.toasts.add_toast(toast);
     }
 
     /// Toasts a failure. `said` is `gettext` of the sentence, with

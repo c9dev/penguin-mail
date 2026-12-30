@@ -132,7 +132,7 @@ pub fn problem(err: &anyhow::Error) -> String {
         // Its own words say to add the account again, and here only the
         // login for this server is wrong.
         Some(SyncError::Backend(BackendError::NeedsReauth)) => {
-            gettext("The server refused the password.")
+            gettext("The server refused the user name or password.")
         }
         Some(SyncError::Backend(BackendError::Offline(_))) => gettext(
             "The server did not answer at that address. Check the address and your connection.",
@@ -152,7 +152,7 @@ mod tests {
         let said = |err: BackendError| problem(&SyncError::from(err).into());
         assert_eq!(
             said(BackendError::NeedsReauth),
-            "The server refused the password."
+            "The server refused the user name or password."
         );
         assert_eq!(
             said(BackendError::Offline("error sending request".into())),
@@ -161,6 +161,11 @@ mod tests {
         assert_eq!(
             said(BackendError::Refused("no calendar there".into())),
             "Could not use that server: refused: no calendar there"
+        );
+        // The restart after a saved server found the account signed out.
+        assert_eq!(
+            problem(&BackendError::NeedsReauth.into()),
+            "Could not use that server: authorization expired or was revoked; add the account again"
         );
     }
 

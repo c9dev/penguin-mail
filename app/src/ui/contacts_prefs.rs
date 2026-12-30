@@ -140,7 +140,7 @@ fn fill_servers(app: &Rc<App>, row: &adw::ExpanderRow, account: &Account, shown:
                 let use_it = gtk::Button::builder()
                     .child(&gtk::Label::new(Some(&gettext("Use It"))))
                     .valign(gtk::Align::Center)
-                    .css_classes(["flat"])
+                    .css_classes(["flat", "text-button"])
                     .build();
                 crate::ui::name(
                     &use_it,
@@ -167,7 +167,7 @@ fn fill_servers(app: &Rc<App>, row: &adw::ExpanderRow, account: &Account, shown:
                                     .ancestor(adw::ToastOverlay::static_type())
                                     .and_downcast::<adw::ToastOverlay>()
                                 {
-                                    toasts.add_toast(crate::ui::toast(&problem(&err)));
+                                    toasts.add_toast(crate::ui::wrapping_toast(&problem(&err)));
                                 }
                             }
                             fill_servers(&app, &row, &account, &shown);
