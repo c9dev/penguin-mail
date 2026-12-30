@@ -373,7 +373,7 @@ msgstr "다시 시도"
 #: app/src/ui/templates.rs:226 app/src/ui/unsubscribe.rs:50
 #: app/src/ui/unsubscribe.rs:113 app/src/ui/vacation.rs:46
 #: app/src/ui/when.rs:52 app/src/ui/window/arrange.rs:166
-#: app/src/ui/window/cards.rs:311 app/src/ui/window/images.rs:60
+#: app/src/ui/window/cards.rs:315 app/src/ui/window/images.rs:60
 #: app/src/ui/window/images.rs:119 app/src/ui/window/organize.rs:79
 #: app/src/ui/window/organize.rs:128 app/src/ui/window/smart_trash.rs:61
 msgid "Cancel"
@@ -707,7 +707,7 @@ msgstr "분리"
 
 #: app/src/ui/assistant.rs:118 app/src/ui/key_import.rs:184
 #: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5141
-#: app/src/ui/window/cards.rs:394
+#: app/src/ui/window/cards.rs:398
 msgid "Close"
 msgstr "닫기"
 
@@ -913,7 +913,7 @@ msgstr "저장"
 
 #: app/src/ui/assistant_mcp_prefs.rs:322 app/src/ui/calendar/manage.rs:542
 #: app/src/ui/message_actions.rs:362 app/src/ui/tasks/mod.rs:192
-#: app/src/ui/window/cards.rs:312
+#: app/src/ui/window/cards.rs:316
 msgid "Add"
 msgstr "추가"
 
@@ -3545,7 +3545,7 @@ msgid "More Answers"
 msgstr "응답 더 보기"
 
 #: app/src/ui/invitation.rs:292 app/src/ui/invitation.rs:297
-#: app/src/ui/window/cards.rs:308
+#: app/src/ui/window/cards.rs:312
 msgid "Add to Calendar"
 msgstr "캘린더에 추가"
 
@@ -6216,19 +6216,19 @@ msgstr "열기"
 msgid "Open in Another Program"
 msgstr "다른 프로그램에서 열기"
 
-#: app/src/ui/window/cards.rs:344
+#: app/src/ui/window/cards.rs:348
 msgid "Could not add to your calendar: {reason}"
 msgstr "캘린더에 추가할 수 없습니다: {reason}"
 
-#: app/src/ui/window/cards.rs:354
+#: app/src/ui/window/cards.rs:358
 msgid "Could not save the invitation: {reason}"
 msgstr "초대를 저장할 수 없습니다: {reason}"
 
-#: app/src/ui/window/cards.rs:363
+#: app/src/ui/window/cards.rs:367
 msgid "No app on this desktop opens invitations: {reason}"
 msgstr "이 데스크톱에 초대를 열 수 있는 앱이 없습니다: {reason}"
 
-#: app/src/ui/window/cards.rs:391
+#: app/src/ui/window/cards.rs:395
 msgid "Boarding Pass"
 msgstr "탑승권"
 
@@ -9899,7 +9899,7 @@ msgstr "카드를 신고하지 못했습니다. 다시 시도하세요."
 #. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
 #: client/src/cards/run.rs:203
 msgid "Calendar was turned off for this account in Online Accounts."
-msgstr "온라인 계정에서 이 계정의 캘린더를 껐습니다."
+msgstr "온라인 계정에서 이 계정의 캘린더가 꺼졌습니다."
 
 #: client/src/cards/run.rs:271
 msgid "Updated {calendar}"

@@ -377,7 +377,7 @@ msgstr "再試行"
 #: app/src/ui/templates.rs:226 app/src/ui/unsubscribe.rs:50
 #: app/src/ui/unsubscribe.rs:113 app/src/ui/vacation.rs:46
 #: app/src/ui/when.rs:52 app/src/ui/window/arrange.rs:166
-#: app/src/ui/window/cards.rs:311 app/src/ui/window/images.rs:60
+#: app/src/ui/window/cards.rs:315 app/src/ui/window/images.rs:60
 #: app/src/ui/window/images.rs:119 app/src/ui/window/organize.rs:79
 #: app/src/ui/window/organize.rs:128 app/src/ui/window/smart_trash.rs:61
 msgid "Cancel"
@@ -714,7 +714,7 @@ msgstr "切り離す"
 
 #: app/src/ui/assistant.rs:118 app/src/ui/key_import.rs:184
 #: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5141
-#: app/src/ui/window/cards.rs:394
+#: app/src/ui/window/cards.rs:398
 msgid "Close"
 msgstr "閉じる"
 
@@ -920,7 +920,7 @@ msgstr "保存"
 
 #: app/src/ui/assistant_mcp_prefs.rs:322 app/src/ui/calendar/manage.rs:542
 #: app/src/ui/message_actions.rs:362 app/src/ui/tasks/mod.rs:192
-#: app/src/ui/window/cards.rs:312
+#: app/src/ui/window/cards.rs:316
 msgid "Add"
 msgstr "追加"
 
@@ -3565,7 +3565,7 @@ msgid "More Answers"
 msgstr "その他の回答"
 
 #: app/src/ui/invitation.rs:292 app/src/ui/invitation.rs:297
-#: app/src/ui/window/cards.rs:308
+#: app/src/ui/window/cards.rs:312
 msgid "Add to Calendar"
 msgstr "カレンダーに追加"
 
@@ -6254,19 +6254,19 @@ msgstr "開く"
 msgid "Open in Another Program"
 msgstr "別のプログラムで開く"
 
-#: app/src/ui/window/cards.rs:344
+#: app/src/ui/window/cards.rs:348
 msgid "Could not add to your calendar: {reason}"
 msgstr "カレンダーに追加できませんでした: {reason}"
 
-#: app/src/ui/window/cards.rs:354
+#: app/src/ui/window/cards.rs:358
 msgid "Could not save the invitation: {reason}"
 msgstr "招待を保存できませんでした: {reason}"
 
-#: app/src/ui/window/cards.rs:363
+#: app/src/ui/window/cards.rs:367
 msgid "No app on this desktop opens invitations: {reason}"
 msgstr "このデスクトップには招待を開くアプリがありません: {reason}"
 
-#: app/src/ui/window/cards.rs:391
+#: app/src/ui/window/cards.rs:395
 msgid "Boarding Pass"
 msgstr "搭乗券"
 

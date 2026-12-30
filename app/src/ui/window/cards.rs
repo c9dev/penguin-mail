@@ -248,7 +248,11 @@ impl MainWindow {
         glib::spawn_future_local(async move {
             let filed = this.filed_events(account_id, id).await;
             let spots = this.spots_of(account_id, &filed).await;
-            if !spots.is_empty() && this.says_turned_off(account_id).await {
+            // The person already deleted the events there.
+            if spots.is_empty() {
+                return this.unfile(&view, account_id, id).await;
+            }
+            if this.says_turned_off(account_id).await {
                 return;
             }
             let ids: Vec<String> = spots.into_iter().map(|spot| spot.id).collect();
