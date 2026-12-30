@@ -149,25 +149,31 @@ impl Direct {
         let Some(number) = self.sent.borrow().numbers.get(id).copied() else {
             return;
         };
-        glib::spawn_future_local(async move {
-            let closed = async {
-                let bus = gio::bus_get_future(gio::BusType::Session).await?;
-                bus.call_future(
-                    Some(NAME),
-                    PATH,
-                    NAME,
-                    "CloseNotification",
-                    Some(&(number,).to_variant()),
-                    None,
-                    gio::DBusCallFlags::NONE,
-                    5_000,
-                )
-                .await
-            };
-            if let Err(err) = closed.await {
+        // Queued at once rather than on a later turn of the loop, so a flush
+        // before the process ends sends it.
+        let bus = match gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE) {
+            Ok(bus) => bus,
+            Err(err) => {
                 tracing::debug!(error = %err, "could not withdraw a notification");
+                return;
             }
-        });
+        };
+        bus.call(
+            Some(NAME),
+            PATH,
+            NAME,
+            "CloseNotification",
+            Some(&(number,).to_variant()),
+            None,
+            gio::DBusCallFlags::NONE,
+            5_000,
+            gio::Cancellable::NONE,
+            |closed| {
+                if let Err(err) = closed {
+                    tracing::debug!(error = %err, "could not withdraw a notification");
+                }
+            },
+        );
     }
 
     fn subscribe(&self, bus: &gio::DBusConnection) {

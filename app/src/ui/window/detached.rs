@@ -202,6 +202,7 @@ impl MainWindow {
         self.gate_window(&group, view, mailbox, account_id);
         window.insert_action_group("win", Some(&group));
         window.add_controller(super::shortcuts::conversation_chords());
+        super::shortcuts::lock_from_dialogs(window);
         group
     }
 

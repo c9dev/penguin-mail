@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- A password can lock Penguin Mail. Turn it on in Preferences, under Privacy. It locks with your screen or after a time away, and on Ctrl+L (Command+L on a Mac). A fingerprint, Touch ID or Windows Hello opens it too, and a recovery code gets you back in if you forget the password. While it is locked, mail keeps arriving and notifications leave out who wrote and what. The lock does not encrypt the mail files on the disk. Penguin Mail Preview does not open while a lock is on.
 - The calendar shows the next 2, 3, 4, 5 or 7 days, starting today. Pick 3 Days between Day and Week, and press it again to choose how many; the arrows move by that many days.
 - On Linux and macOS, you can now message a contact through Telegram or WhatsApp if the app is installed and the number includes its country code. SMS still works with local numbers.
 - On Linux and macOS, open a phone number in your calling or messaging app from Contacts.

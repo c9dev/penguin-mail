@@ -173,7 +173,7 @@ msgstr "Відповідь зі згорнутою цитованою істор
 msgid "The assistant beside your mail"
 msgstr "Асистент поруч із вашою поштою"
 
-#: app/src/app.rs:624
+#: app/src/app.rs:638
 msgid "Could not mark all mail as read: {reason}"
 msgstr "Не вдалося позначити всю пошту як прочитану: {reason}"
 
@@ -185,7 +185,13 @@ msgstr[0] "{count} непрочитане повідомлення"
 msgstr[1] "{count} непрочитані повідомлення"
 msgstr[2] "{count} непрочитаних повідомлень"
 
-#: app/src/app/mail_file.rs:77
+#
+#. The system words the rest: "Penguin Mail is trying to ...".
+#: app/src/app/fingerprint.rs:257 app/src/app/fingerprint.rs:318
+msgid "Unlock Penguin Mail"
+msgstr "Розблокувати Penguin Mail"
+
+#: app/src/app/mail_file.rs:81
 msgid "This file could not be read."
 msgstr "Не вдалося прочитати цей файл."
 
@@ -230,16 +236,16 @@ msgstr ""
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: невідомий параметр {option}"
 
-#: app/src/main.rs:318 app/src/main.rs:589 app/src/ui/about.rs:125
-#: app/src/ui/window.rs:921
+#: app/src/main.rs:318 app/src/main.rs:590 app/src/ui/about.rs:125
+#: app/src/ui/lock_window.rs:136 app/src/ui/window.rs:921
 msgid "Penguin Mail"
 msgstr "Penguin Mail"
 
-#: app/src/main.rs:574
+#: app/src/main.rs:575
 msgid "Penguin Mail Could Not Start"
 msgstr "Не вдалося запустити Penguin Mail"
 
-#: app/src/main.rs:579
+#: app/src/main.rs:580
 msgid "Report a Problem"
 msgstr "Повідомити про проблему"
 
@@ -275,7 +281,7 @@ msgstr ""
 msgid "Credits"
 msgstr "Подяки"
 
-#: app/src/ui/about.rs:195 app/src/ui/preferences.rs:1371
+#: app/src/ui/about.rs:195 app/src/ui/preferences.rs:1372
 msgid "Check for Updates"
 msgstr "Перевірити оновлення"
 
@@ -283,7 +289,7 @@ msgstr "Перевірити оновлення"
 msgid "Icon sets and their licenses"
 msgstr "Набори піктограм і їхні ліцензії"
 
-#: app/src/ui/about.rs:287 app/src/ui/window.rs:3938
+#: app/src/ui/about.rs:287 app/src/ui/window.rs:3939
 msgid "About Penguin Mail"
 msgstr "Про Penguin Mail"
 
@@ -316,7 +322,8 @@ msgstr "Адреса електронної пошти"
 msgid "Use This Address"
 msgstr "Використати цю адресу"
 
-#: app/src/ui/add_account.rs:778
+#: app/src/ui/add_account.rs:778 app/src/ui/lock_prefs.rs:417
+#: app/src/ui/lock_prefs.rs:430 app/src/ui/lock_window.rs:81
 msgid "Continue"
 msgstr "Продовжити"
 
@@ -377,8 +384,8 @@ msgstr "Повторити спробу"
 #: app/src/ui/calendar/editor.rs:206 app/src/ui/calendar/manage.rs:228
 #: app/src/ui/calendar/manage.rs:360 app/src/ui/calendar/manage.rs:408
 #: app/src/ui/calendar/manage.rs:462 app/src/ui/composer/editor.rs:555
-#: app/src/ui/composer/mod.rs:2680 app/src/ui/composer/mod.rs:3173
-#: app/src/ui/composer/mod.rs:3672 app/src/ui/confirm.rs:29
+#: app/src/ui/composer/mod.rs:2682 app/src/ui/composer/mod.rs:3175
+#: app/src/ui/composer/mod.rs:3674 app/src/ui/confirm.rs:29
 #: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1087
 #: app/src/ui/contacts/person.rs:562 app/src/ui/contacts/person.rs:733
 #: app/src/ui/message_actions.rs:366 app/src/ui/preferences/keyboard.rs:166
@@ -411,6 +418,8 @@ msgstr "Ваше ім'я"
 #: app/src/ui/add_account.rs:1116 app/src/ui/add_account.rs:1118
 #: app/src/ui/add_account.rs:1833 app/src/ui/add_account.rs:1835
 #: app/src/ui/add_account.rs:1901 app/src/ui/add_account.rs:1903
+#: app/src/ui/lock_prefs.rs:32 app/src/ui/lock_prefs.rs:381
+#: app/src/ui/lock_window.rs:253
 msgid "Password"
 msgstr "Пароль"
 
@@ -556,7 +565,7 @@ msgstr ""
 "Penguin Mail зберігає на цьому комп'ютері кожне завантажене повідомлення."
 
 #: app/src/ui/add_account.rs:1604 app/src/ui/add_account.rs:1605
-#: app/src/ui/preferences.rs:1599
+#: app/src/ui/preferences.rs:1600
 msgid "Days"
 msgstr "Дні"
 
@@ -683,7 +692,7 @@ msgstr "Не вдалося увійти"
 msgid "Sign In Again"
 msgstr "Увійти знову"
 
-#: app/src/ui/add_account.rs:4287 app/src/ui/window/shortcuts.rs:418
+#: app/src/ui/add_account.rs:4287 app/src/ui/window/shortcuts.rs:443
 msgid "Link copied"
 msgstr "Посилання скопійовано"
 
@@ -721,13 +730,13 @@ msgstr ""
 msgid "Choose a Model"
 msgstr "Вибрати модель"
 
-#: app/src/ui/assistant.rs:117 app/src/ui/window.rs:4059
-#: app/src/ui/window.rs:4060
+#: app/src/ui/assistant.rs:117 app/src/ui/window.rs:4060
+#: app/src/ui/window.rs:4061
 msgid "Detach"
 msgstr "Відкріпити"
 
 #: app/src/ui/assistant.rs:118 app/src/ui/key_import.rs:184
-#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5141
+#: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5142
 #: app/src/ui/window/cards.rs:398
 msgid "Close"
 msgstr "Закрити"
@@ -738,7 +747,7 @@ msgstr "Новий чат"
 
 #: app/src/ui/assistant.rs:170 app/src/ui/assistant.rs:175
 #: app/src/ui/assistant.rs:593 app/src/ui/composer/mod.rs:470
-#: app/src/ui/composer/mod.rs:2359
+#: app/src/ui/composer/mod.rs:2361
 msgid "Send"
 msgstr "Надіслати"
 
@@ -810,7 +819,7 @@ msgid "Current model"
 msgstr "Поточна модель"
 
 #: app/src/ui/assistant/files.rs:70 app/src/ui/calendar/editor.rs:1845
-#: app/src/ui/composer/mod.rs:2821
+#: app/src/ui/composer/mod.rs:2823
 msgid "Remove {file}"
 msgstr "Прибрати {file}"
 
@@ -858,7 +867,7 @@ msgid "Edit {server}"
 msgstr "Змінити {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:138 app/src/ui/calendar/editor.rs:1840
-#: app/src/ui/composer/mod.rs:2817 app/src/ui/composer/recipients.rs:553
+#: app/src/ui/composer/mod.rs:2819 app/src/ui/composer/recipients.rs:553
 #: app/src/ui/contacts/editor.rs:704 app/src/ui/message_actions.rs:175
 #: app/src/ui/sender_prefs.rs:192 app/src/ui/window.rs:3611
 msgid "Remove"
@@ -888,7 +897,7 @@ msgstr ""
 "з'єднується із сервером через HTTP."
 
 #: app/src/ui/assistant_mcp_prefs.rs:251 app/src/ui/calendar/manage.rs:327
-#: app/src/ui/composer/mod.rs:3667 app/src/ui/contacts/editor.rs:271
+#: app/src/ui/composer/mod.rs:3669 app/src/ui/contacts/editor.rs:271
 #: app/src/ui/message_actions.rs:277 app/src/ui/smart_editor.rs:31
 #: app/src/ui/tasks/menus.rs:156 app/src/ui/templates.rs:177
 #: app/src/ui/theme_gallery.rs:927
@@ -926,7 +935,7 @@ msgstr "Перевірити"
 
 #: app/src/ui/assistant_mcp_prefs.rs:320 app/src/ui/calendar/editor.rs:202
 #: app/src/ui/calendar/quick.rs:186 app/src/ui/composer/editor.rs:555
-#: app/src/ui/composer/mod.rs:3672 app/src/ui/contacts/editor.rs:468
+#: app/src/ui/composer/mod.rs:3674 app/src/ui/contacts/editor.rs:468
 #: app/src/ui/contacts/editor.rs:545 app/src/ui/dav_edit.rs:78
 #: app/src/ui/message_actions.rs:360 app/src/ui/rules.rs:694
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
@@ -1317,7 +1326,7 @@ msgstr ""
 "не ввімкнете. Скрипти навички виконуються в пісочниці, яка не має доступу до "
 "вашої пошти, ключів і домашньої теки, а асистент питає перед кожною командою."
 
-#: app/src/ui/assistant_skills_prefs.rs:34 app/src/ui/preferences.rs:718
+#: app/src/ui/assistant_skills_prefs.rs:34 app/src/ui/preferences.rs:719
 msgid "Not Available"
 msgstr "Недоступно"
 
@@ -1486,7 +1495,7 @@ msgstr "Нові й наявні"
 
 #: app/src/ui/calendar/editor.rs:658 app/src/ui/composer/mod.rs:705
 #: app/src/ui/eml_file.rs:19 app/src/ui/vacation.rs:296
-#: app/src/ui/vacation.rs:324 app/src/ui/window/loose.rs:80
+#: app/src/ui/vacation.rs:324 app/src/ui/window/loose.rs:81
 msgid "Message"
 msgstr "Повідомлення"
 
@@ -1510,11 +1519,11 @@ msgstr "Дата завершення"
 msgid "End time"
 msgstr "Час завершення"
 
-#: app/src/ui/calendar/editor.rs:772 app/src/ui/preferences.rs:1551
+#: app/src/ui/calendar/editor.rs:772 app/src/ui/preferences.rs:1552
 msgid "Starts"
 msgstr "Початок"
 
-#: app/src/ui/calendar/editor.rs:777 app/src/ui/preferences.rs:1553
+#: app/src/ui/calendar/editor.rs:777 app/src/ui/preferences.rs:1554
 msgid "Ends"
 msgstr "Завершення"
 
@@ -1848,14 +1857,14 @@ msgid "All-day"
 msgstr "Увесь день"
 
 #: app/src/ui/calendar/mod.rs:2137 app/src/ui/calendar/mod.rs:3481
-#: app/src/ui/preferences.rs:1607
+#: app/src/ui/preferences.rs:1608
 msgid "%a"
 msgstr "%a"
 
-#: app/src/ui/calendar/mod.rs:2618 app/src/ui/composer/mod.rs:1708
+#: app/src/ui/calendar/mod.rs:2618 app/src/ui/composer/mod.rs:1710
 #: app/src/ui/rules/run.rs:280 app/src/ui/theme_gallery.rs:465
 #: app/src/ui/undo_lane.rs:31 app/src/ui/undo_lane.rs:69
-#: app/src/ui/window.rs:4422 app/src/ui/window/cards.rs:132
+#: app/src/ui/window.rs:4423 app/src/ui/window/cards.rs:132
 #: app/src/ui/window/in_flight.rs:80 app/src/ui/window/scheduled.rs:99
 msgid "Undo"
 msgstr "Скасувати"
@@ -2076,7 +2085,7 @@ msgstr "Вимкнути нагадування"
 msgid "Original Color"
 msgstr "Початковий колір"
 
-#: app/src/ui/calendar/sidebar.rs:1273 app/src/ui/window.rs:3892
+#: app/src/ui/calendar/sidebar.rs:1273 app/src/ui/window.rs:3893
 msgid "Refresh"
 msgstr "Оновити"
 
@@ -2288,7 +2297,7 @@ msgid "Request Read Receipt"
 msgstr "Запитати підтвердження прочитання"
 
 #: app/src/ui/composer/mod.rs:455 app/src/ui/composer/mod.rs:817
-#: app/src/ui/composer/mod.rs:1887 app/src/ui/contact_card.rs:167
+#: app/src/ui/composer/mod.rs:1889 app/src/ui/contact_card.rs:167
 #: app/src/ui/contacts/person.rs:300 app/src/ui/contacts/person.rs:305
 #: app/src/ui/contacts/person.rs:308 app/src/ui/thread_list.rs:700
 msgid "New Message"
@@ -2298,12 +2307,12 @@ msgstr "Нове повідомлення"
 msgid "Choose a Time…"
 msgstr "Вибрати час…"
 
-#: app/src/ui/composer/mod.rs:475 app/src/ui/composer/mod.rs:2445
+#: app/src/ui/composer/mod.rs:475 app/src/ui/composer/mod.rs:2447
 #: app/src/ui/sidebar.rs:1882 app/src/ui/sidebar.rs:2502
 msgid "Send Later"
 msgstr "Надіслати пізніше"
 
-#: app/src/ui/composer/mod.rs:477 app/src/ui/composer/mod.rs:1931
+#: app/src/ui/composer/mod.rs:477 app/src/ui/composer/mod.rs:1933
 msgid "Send (Ctrl+Enter)"
 msgstr "Надіслати (Ctrl+Enter)"
 
@@ -2335,7 +2344,7 @@ msgstr "Прихована копія"
 msgid "Cc/Bcc"
 msgstr "Копія/прихована копія"
 
-#: app/src/ui/composer/mod.rs:573 app/src/ui/composer/mod.rs:1476
+#: app/src/ui/composer/mod.rs:573 app/src/ui/composer/mod.rs:1478
 msgid "Show Cc and Bcc"
 msgstr "Показати копію та приховану копію"
 
@@ -2393,246 +2402,246 @@ msgstr "Переслане повідомлення"
 msgid "Choose a time in the future"
 msgstr "Виберіть час у майбутньому"
 
-#: app/src/ui/composer/mod.rs:1474
+#: app/src/ui/composer/mod.rs:1476
 msgid "Hide Cc and Bcc"
 msgstr "Сховати копію та приховану копію"
 
-#: app/src/ui/composer/mod.rs:1583
+#: app/src/ui/composer/mod.rs:1585
 msgid "Remove Quoted Text"
 msgstr "Прибрати цитований текст"
 
-#: app/src/ui/composer/mod.rs:1584
+#: app/src/ui/composer/mod.rs:1586
 msgid "Do Not Forward the Original"
 msgstr "Не пересилати оригінал"
 
-#: app/src/ui/composer/mod.rs:1820
+#: app/src/ui/composer/mod.rs:1822
 msgid "Sending from {address}"
 msgstr "Надсилання з {address}"
 
-#: app/src/ui/composer/mod.rs:1826
+#: app/src/ui/composer/mod.rs:1828
 msgid "Could not make a masked address: {reason}"
 msgstr "Не вдалося створити замасковану адресу: {reason}"
 
-#: app/src/ui/composer/mod.rs:1895
+#: app/src/ui/composer/mod.rs:1897
 msgid "Scheduled to send {when}"
 msgstr "Заплановано надсилання {when}"
 
-#: app/src/ui/composer/mod.rs:1919 app/src/ui/composer/mod.rs:2467
+#: app/src/ui/composer/mod.rs:1921 app/src/ui/composer/mod.rs:2469
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr "Виберіть відправника і введіть дозволений суфікс адреси."
 
 #. Delete in Send Later stops the message and leaves its draft in
 #. Drafts, which is what this button says it does.
-#: app/src/ui/composer/mod.rs:2109 app/src/ui/queued.rs:65
+#: app/src/ui/composer/mod.rs:2111 app/src/ui/queued.rs:65
 msgid "Cancel Send"
 msgstr "Скасувати надсилання"
 
-#: app/src/ui/composer/mod.rs:2334
+#: app/src/ui/composer/mod.rs:2336
 msgid "Could not build the message: {reason}"
 msgstr "Не вдалося створити повідомлення: {reason}"
 
-#: app/src/ui/composer/mod.rs:2345 app/src/ui/window/scheduled.rs:98
+#: app/src/ui/composer/mod.rs:2347 app/src/ui/window/scheduled.rs:98
 msgid "Sending…"
 msgstr "Надсилання…"
 
-#: app/src/ui/composer/mod.rs:2446
+#: app/src/ui/composer/mod.rs:2448
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr ""
 "Penguin Mail надішле його в цей час, якщо працюватиме, навіть у системному "
 "лотку."
 
-#: app/src/ui/composer/mod.rs:2447
+#: app/src/ui/composer/mod.rs:2449
 msgid "Schedule"
 msgstr "Запланувати"
 
-#: app/src/ui/composer/mod.rs:2568
+#: app/src/ui/composer/mod.rs:2570
 msgid "Draft saved, encrypted to your own key"
 msgstr "Чернетку збережено, зашифровано вашим власним ключем"
 
-#: app/src/ui/composer/mod.rs:2570
+#: app/src/ui/composer/mod.rs:2572
 msgid "Draft saved"
 msgstr "Чернетку збережено"
 
-#: app/src/ui/composer/mod.rs:2638 app/src/ui/composer/mod.rs:2641
+#: app/src/ui/composer/mod.rs:2640 app/src/ui/composer/mod.rs:2643
 msgid "That account is not connected."
 msgstr "Цей обліковий запис не під'єднано."
 
-#: app/src/ui/composer/mod.rs:2675
+#: app/src/ui/composer/mod.rs:2677
 msgid "Save as Draft?"
 msgstr "Зберегти як чернетку?"
 
-#: app/src/ui/composer/mod.rs:2679 app/src/ui/contacts/mod.rs:1342
-#: app/src/ui/mod.rs:352
+#: app/src/ui/composer/mod.rs:2681 app/src/ui/contacts/mod.rs:1342
+#: app/src/ui/mod.rs:354
 msgid "Discard"
 msgstr "Відкинути"
 
-#: app/src/ui/composer/mod.rs:2681
+#: app/src/ui/composer/mod.rs:2683
 msgid "Save Draft"
 msgstr "Зберегти чернетку"
 
-#: app/src/ui/composer/mod.rs:2723
+#: app/src/ui/composer/mod.rs:2725
 msgid "Attach Files"
 msgstr "Вкласти файли"
 
-#: app/src/ui/composer/mod.rs:2805
+#: app/src/ui/composer/mod.rs:2807
 msgid "Open {file}"
 msgstr "Відкрити {file}"
 
-#: app/src/ui/composer/mod.rs:2858
+#: app/src/ui/composer/mod.rs:2860
 msgid "Reading {file}"
 msgstr "Читання: {file}"
 
-#: app/src/ui/composer/mod.rs:2930 app/src/ui/signature_format.rs:29
+#: app/src/ui/composer/mod.rs:2932 app/src/ui/signature_format.rs:29
 msgid "Bold (Ctrl+B)"
 msgstr "Жирний (Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2931 app/src/ui/signature_format.rs:35
+#: app/src/ui/composer/mod.rs:2933 app/src/ui/signature_format.rs:35
 msgid "Italic (Ctrl+I)"
 msgstr "Курсив (Ctrl+I)"
 
-#: app/src/ui/composer/mod.rs:2932
+#: app/src/ui/composer/mod.rs:2934
 msgid "Underline (Ctrl+U)"
 msgstr "Підкреслений (Ctrl+U)"
 
-#: app/src/ui/composer/mod.rs:2935
+#: app/src/ui/composer/mod.rs:2937
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "Закреслений (Ctrl+Shift+X)"
 
-#: app/src/ui/composer/mod.rs:2938
+#: app/src/ui/composer/mod.rs:2940
 msgid "Code (Ctrl+E)"
 msgstr "Код (Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2984 app/src/ui/signature_format.rs:38
+#: app/src/ui/composer/mod.rs:2986 app/src/ui/signature_format.rs:38
 msgid "Link (Ctrl+K)"
 msgstr "Посилання (Ctrl+K)"
 
-#: app/src/ui/composer/mod.rs:2994
+#: app/src/ui/composer/mod.rs:2996
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "Маркований список (Ctrl+Shift+8)"
 
-#: app/src/ui/composer/mod.rs:2999
+#: app/src/ui/composer/mod.rs:3001
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "Нумерований список (Ctrl+Shift+7)"
 
-#: app/src/ui/composer/mod.rs:3004
+#: app/src/ui/composer/mod.rs:3006
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "Цитата (Ctrl+Shift+9)"
 
-#: app/src/ui/composer/mod.rs:3049
+#: app/src/ui/composer/mod.rs:3051
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "Вставити зображення (Ctrl+Shift+P)"
 
-#: app/src/ui/composer/mod.rs:3059
+#: app/src/ui/composer/mod.rs:3061
 msgid "Paragraph"
 msgstr "Абзац"
 
-#: app/src/ui/composer/mod.rs:3060
+#: app/src/ui/composer/mod.rs:3062
 msgid "Heading 1"
 msgstr "Заголовок 1"
 
-#: app/src/ui/composer/mod.rs:3061
+#: app/src/ui/composer/mod.rs:3063
 msgid "Heading 2"
 msgstr "Заголовок 2"
 
-#: app/src/ui/composer/mod.rs:3062
+#: app/src/ui/composer/mod.rs:3064
 msgid "Heading 3"
 msgstr "Заголовок 3"
 
-#: app/src/ui/composer/mod.rs:3063
+#: app/src/ui/composer/mod.rs:3065
 msgid "Code Block"
 msgstr "Блок коду"
 
-#: app/src/ui/composer/mod.rs:3077
+#: app/src/ui/composer/mod.rs:3079
 msgid "Turn Markdown into Formatting"
 msgstr "Перетворити Markdown на форматування"
 
-#: app/src/ui/composer/mod.rs:3081
+#: app/src/ui/composer/mod.rs:3083
 msgid "Clear Formatting"
 msgstr "Очистити форматування"
 
-#: app/src/ui/composer/mod.rs:3087
+#: app/src/ui/composer/mod.rs:3089
 msgid "Write in Markdown"
 msgstr "Писати в Markdown"
 
-#: app/src/ui/composer/mod.rs:3094 app/src/ui/composer/mod.rs:3098
+#: app/src/ui/composer/mod.rs:3096 app/src/ui/composer/mod.rs:3100
 msgid "More Formatting"
 msgstr "Інше форматування"
 
-#: app/src/ui/composer/mod.rs:3156
+#: app/src/ui/composer/mod.rs:3158
 msgid "Add a Link"
 msgstr "Додати посилання"
 
-#: app/src/ui/composer/mod.rs:3162 app/src/ui/theme_gallery.rs:733
+#: app/src/ui/composer/mod.rs:3164 app/src/ui/theme_gallery.rs:733
 msgid "Text"
 msgstr "Текст"
 
-#: app/src/ui/composer/mod.rs:3174
+#: app/src/ui/composer/mod.rs:3176
 msgid "Add Link"
 msgstr "Додати посилання"
 
-#: app/src/ui/composer/mod.rs:3199
+#: app/src/ui/composer/mod.rs:3201
 msgid "Markdown formatted"
 msgstr "Markdown відформатовано"
 
-#: app/src/ui/composer/mod.rs:3338
+#: app/src/ui/composer/mod.rs:3340
 msgid "Pasted as rich text"
 msgstr "Вставлено як форматований текст"
 
-#: app/src/ui/composer/mod.rs:3339
+#: app/src/ui/composer/mod.rs:3341
 msgid "Paste as Plain Text"
 msgstr "Вставити як звичайний текст"
 
-#: app/src/ui/composer/mod.rs:3373
+#: app/src/ui/composer/mod.rs:3375
 msgid "Editing as Markdown"
 msgstr "Редагування в Markdown"
 
-#: app/src/ui/composer/mod.rs:3429
+#: app/src/ui/composer/mod.rs:3431
 msgid "Images"
 msgstr "Зображення"
 
-#: app/src/ui/composer/mod.rs:3434
+#: app/src/ui/composer/mod.rs:3436
 msgid "Insert Image"
 msgstr "Вставити зображення"
 
-#: app/src/ui/composer/mod.rs:3505
+#: app/src/ui/composer/mod.rs:3507
 msgid "Could not read {file}: {reason}"
 msgstr "Не вдалося прочитати {file}: {reason}"
 
-#: app/src/ui/composer/mod.rs:3607
+#: app/src/ui/composer/mod.rs:3609
 msgid "No Templates Yet"
 msgstr "Шаблонів ще немає"
 
-#: app/src/ui/composer/mod.rs:3661
+#: app/src/ui/composer/mod.rs:3663
 msgid "Save as Template"
 msgstr "Зберегти як шаблон"
 
-#: app/src/ui/composer/mod.rs:3663
+#: app/src/ui/composer/mod.rs:3665
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr ""
 "Заповнювачі на зразок {{first_name}} заповнюються щоразу, коли ви його "
 "використовуєте."
 
-#: app/src/ui/composer/mod.rs:3691
+#: app/src/ui/composer/mod.rs:3693
 msgid "Give the template a name"
 msgstr "Дайте шаблону назву"
 
-#: app/src/ui/composer/mod.rs:3702
+#: app/src/ui/composer/mod.rs:3704
 msgid "Template not saved: {reason}"
 msgstr "Шаблон не збережено: {reason}"
 
-#: app/src/ui/composer/mod.rs:3825
+#: app/src/ui/composer/mod.rs:3827
 msgid "This looks like Markdown"
 msgstr "Схоже на Markdown"
 
-#: app/src/ui/composer/mod.rs:3831
+#: app/src/ui/composer/mod.rs:3833
 msgid "Format"
 msgstr "Форматувати"
 
-#: app/src/ui/composer/mod.rs:3832
+#: app/src/ui/composer/mod.rs:3834
 msgid "Turn the Markdown into rich text"
 msgstr "Перетворити Markdown на форматований текст"
 
-#: app/src/ui/composer/mod.rs:3838 app/src/ui/composer/mod.rs:3842
+#: app/src/ui/composer/mod.rs:3840 app/src/ui/composer/mod.rs:3844
 msgid "Dismiss"
 msgstr "Закрити"
 
@@ -2775,7 +2784,7 @@ msgstr "Не вдалося зберегти контакт: {reason}"
 #: app/src/ui/contacts_prefs.rs:253 app/src/ui/contacts_prefs.rs:261
 #: app/src/ui/contacts_prefs.rs:266 app/src/ui/contacts_prefs.rs:275
 #: app/src/ui/preferences/google_route.rs:233 app/src/ui/sidebar.rs:488
-#: app/src/ui/sidebar.rs:1002 app/src/ui/window.rs:3919
+#: app/src/ui/sidebar.rs:1002 app/src/ui/window.rs:3920
 msgid "Contacts"
 msgstr "Контакти"
 
@@ -2823,7 +2832,7 @@ msgstr "Відкинути зміни контакту?"
 msgid "Your changes have not been saved to the account."
 msgstr "Ваші зміни не збережено в обліковому записі."
 
-#: app/src/ui/contacts/mod.rs:1341 app/src/ui/mod.rs:351
+#: app/src/ui/contacts/mod.rs:1341 app/src/ui/mod.rs:353
 msgid "Keep Editing"
 msgstr "Продовжити"
 
@@ -2883,8 +2892,8 @@ msgstr "Списки"
 msgid "Groups"
 msgstr "Групи"
 
-#: app/src/ui/contacts/side.rs:77 app/src/ui/preferences.rs:600
-#: app/src/ui/preferences.rs:607 app/src/ui/smart_editor.rs:37
+#: app/src/ui/contacts/side.rs:77 app/src/ui/preferences.rs:601
+#: app/src/ui/preferences.rs:608 app/src/ui/smart_editor.rs:37
 #: app/src/ui/window/customize_mailboxes.rs:638
 msgid "Accounts"
 msgstr "Облікові записи"
@@ -2972,7 +2981,7 @@ msgstr "Переслати"
 
 #: app/src/ui/conversation.rs:170 app/src/ui/conversation.rs:465
 #: app/src/ui/conversation.rs:587 app/src/ui/toolbar/customize.rs:27
-#: app/src/ui/window.rs:3901
+#: app/src/ui/window.rs:3902
 msgid "Print…"
 msgstr "Друкувати…"
 
@@ -2986,7 +2995,7 @@ msgid "Export…"
 msgstr "Експортувати…"
 
 #: app/src/ui/conversation.rs:175 app/src/ui/conversation.rs:599
-#: app/src/ui/window.rs:3929
+#: app/src/ui/window.rs:3930
 msgid "Customize Toolbar…"
 msgstr "Налаштувати панель інструментів…"
 
@@ -3012,7 +3021,7 @@ msgstr "Завантажити зображення"
 msgid "Archive"
 msgstr "Архівувати"
 
-#: app/src/ui/conversation.rs:379 app/src/ui/preferences.rs:194
+#: app/src/ui/conversation.rs:379 app/src/ui/preferences.rs:195
 #: app/src/ui/rules.rs:600
 msgid "Mark as Read"
 msgstr "Позначити як прочитане"
@@ -3336,7 +3345,7 @@ msgid "Add your Google account to this computer"
 msgstr "Додати обліковий запис Google на цей комп’ютер"
 
 #: app/src/ui/goa_page.rs:124 app/src/ui/goa_page.rs:371
-#: app/src/ui/hide_my_email.rs:768
+#: app/src/ui/hide_my_email.rs:768 app/src/ui/lock_prefs.rs:473
 msgid "Copy"
 msgstr "Копіювати"
 
@@ -3518,7 +3527,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Дозволити «Сховати e-mail»"
 
-#: app/src/ui/hide_my_email.rs:592 app/src/ui/window.rs:4155
+#: app/src/ui/hide_my_email.rs:592 app/src/ui/window.rs:4156
 msgid "Add an account first"
 msgstr "Спершу додайте обліковий запис"
 
@@ -3581,7 +3590,7 @@ msgid "Icon Style"
 msgstr "Стиль піктограм"
 
 #: app/src/ui/icon_style_prefs.rs:52 app/src/ui/icon_style_prefs.rs:100
-#: app/src/ui/preferences.rs:1771
+#: app/src/ui/preferences.rs:1772
 msgid "Follow System"
 msgstr "Як у системі"
 
@@ -3710,6 +3719,237 @@ msgstr "Імпортувати сертифікати S/MIME"
 msgid "All Files"
 msgstr "Усі файли"
 
+#
+#: app/src/ui/lock_prefs.rs:33
+msgid "Password again"
+msgstr "Пароль ще раз"
+
+#: app/src/ui/lock_prefs.rs:46
+msgid "Use at least {count} characters."
+msgstr "Використайте щонайменше {count} символів."
+
+#
+#: app/src/ui/lock_prefs.rs:51
+msgid "The passwords do not match."
+msgstr "Паролі не збігаються."
+
+#: app/src/ui/lock_prefs.rs:67
+msgid "Too many tries. Try again in {count} second."
+msgid_plural "Too many tries. Try again in {count} seconds."
+msgstr[0] "Забагато спроб. Повторіть через {count} секунду."
+msgstr[1] "Забагато спроб. Повторіть через {count} секунди."
+msgstr[2] "Забагато спроб. Повторіть через {count} секунд."
+
+#
+#: app/src/ui/lock_prefs.rs:76
+msgid "Privacy"
+msgstr "Приватність"
+
+#
+#: app/src/ui/lock_prefs.rs:100
+msgid "App lock"
+msgstr "Блокування програми"
+
+#
+#: app/src/ui/lock_prefs.rs:103 app/src/ui/lock_prefs.rs:368
+msgid "Lock Penguin Mail"
+msgstr "Блокувати Penguin Mail"
+
+#: app/src/ui/lock_prefs.rs:104
+msgid "Ask for a password before showing your mail"
+msgstr "Запитувати пароль перед показом пошти"
+
+#: app/src/ui/lock_prefs.rs:106
+msgid "Lock after"
+msgstr "Блокувати після"
+
+#
+#: app/src/ui/lock_prefs.rs:108
+msgid "Unlock with your fingerprint"
+msgstr "Розблоковувати відбитком пальця"
+
+#
+#: app/src/ui/lock_prefs.rs:121 app/src/ui/lock_prefs.rs:370
+#: app/src/ui/lock_prefs.rs:429
+msgid "Change password"
+msgstr "Змінити пароль"
+
+#
+#: app/src/ui/lock_prefs.rs:122 app/src/ui/lock_prefs.rs:371
+msgid "New recovery code"
+msgstr "Новий код відновлення"
+
+#
+#: app/src/ui/lock_prefs.rs:123
+msgid "The old one stops working"
+msgstr "Старий перестане діяти"
+
+#: app/src/ui/lock_prefs.rs:292
+msgid "The screen locks"
+msgstr "Блокування екрана"
+
+#: app/src/ui/lock_prefs.rs:293
+msgid "1 hour away"
+msgstr "1 години відсутності"
+
+#
+#: app/src/ui/lock_prefs.rs:295
+msgid "{count} minute away"
+msgid_plural "{count} minutes away"
+msgstr[0] "{count} хвилина відсутності"
+msgstr[1] "{count} хвилини відсутності"
+msgstr[2] "{count} хвилин відсутності"
+
+#: app/src/ui/lock_prefs.rs:318
+msgid ""
+"The lock keeps people at your computer out of the app. It does not encrypt "
+"the mail files on the disk. Lock now with {keys}."
+msgstr ""
+"Блокування не пускає в програму людей за вашим комп’ютером. Воно не шифрує "
+"файли пошти на диску. Заблокувати зараз: {keys}."
+
+#
+#: app/src/ui/lock_prefs.rs:369
+msgid "Turn Off the Lock"
+msgstr "Вимкнути блокування"
+
+#
+#: app/src/ui/lock_prefs.rs:422
+msgid "Enter your current password"
+msgstr "Введіть поточний пароль"
+
+#
+#: app/src/ui/lock_prefs.rs:443 app/src/ui/lock_window.rs:263
+msgid "Choose a password"
+msgstr "Виберіть пароль"
+
+#
+#: app/src/ui/lock_prefs.rs:444 app/src/ui/lock_window.rs:264
+msgid "Only for Penguin Mail. It stays on this computer."
+msgstr "Лише для Penguin Mail. Він зберігається на цьому комп’ютері."
+
+#
+#: app/src/ui/lock_prefs.rs:476
+msgid "Save to a file"
+msgstr "Зберегти у файл"
+
+#: app/src/ui/lock_prefs.rs:485
+msgid "I have kept the code"
+msgstr "Код збережено"
+
+#
+#: app/src/ui/lock_prefs.rs:487
+msgid "Use the New Code"
+msgstr "Використати новий код"
+
+#
+#: app/src/ui/lock_prefs.rs:488
+msgid "Turn On the Lock"
+msgstr "Увімкнути блокування"
+
+#: app/src/ui/lock_prefs.rs:496
+msgid "Keep this code somewhere safe"
+msgstr "Збережіть цей код у надійному місці"
+
+#: app/src/ui/lock_prefs.rs:498
+msgid ""
+"It opens Penguin Mail if you forget the password. Nobody can send it to you "
+"again."
+msgstr ""
+"Він відкриє Penguin Mail, якщо ви забудете пароль. Ніхто не зможе надіслати "
+"його знову."
+
+#
+#: app/src/ui/lock_prefs.rs:654 app/src/ui/lock_window.rs:429
+msgid "That password is not right."
+msgstr "Неправильний пароль."
+
+#: app/src/ui/lock_prefs.rs:733
+msgid "The lock changed while this was open. Close it and try again."
+msgstr ""
+"Поки це вікно було відкрите, блокування змінилося. Закрийте його й спробуйте "
+"ще раз."
+
+#
+#: app/src/ui/lock_prefs.rs:742
+msgid "The lock could not be saved: {reason}"
+msgstr "Не вдалося зберегти блокування: {reason}"
+
+#: app/src/ui/lock_prefs.rs:767
+msgid "the folder is not on this computer"
+msgstr "тека не на цьому комп’ютері"
+
+#: app/src/ui/lock_prefs.rs:773 app/src/ui/window/export.rs:125
+msgid "the write was interrupted"
+msgstr "запис перервано"
+
+#
+#: app/src/ui/lock_prefs.rs:780
+msgid "The code could not be saved: {reason}"
+msgstr "Не вдалося зберегти код: {reason}"
+
+#
+#: app/src/ui/lock_window.rs:68 app/src/ui/lock_window.rs:71
+msgid "Unlock"
+msgstr "Розблокувати"
+
+#
+#: app/src/ui/lock_window.rs:251 app/src/ui/lock_window.rs:364
+msgid "Penguin Mail is locked"
+msgstr "Penguin Mail заблоковано"
+
+#
+#: app/src/ui/lock_window.rs:252 app/src/ui/lock_window.rs:348
+msgid "Enter your password."
+msgstr "Введіть пароль."
+
+#
+#: app/src/ui/lock_window.rs:254
+msgid "Forgot your password?"
+msgstr "Забули пароль?"
+
+#
+#: app/src/ui/lock_window.rs:257
+msgid "Use your recovery code"
+msgstr "Скористайтеся кодом відновлення"
+
+#: app/src/ui/lock_window.rs:258
+msgid "You got it when you turned the lock on."
+msgstr "Ви отримали його, коли вмикали блокування."
+
+#
+#: app/src/ui/lock_window.rs:259
+msgid "Recovery code"
+msgstr "Код відновлення"
+
+#
+#: app/src/ui/lock_window.rs:260
+msgid "Use the password"
+msgstr "Використати пароль"
+
+#
+#: app/src/ui/lock_window.rs:318
+msgid "Enter your password, or touch the fingerprint reader."
+msgstr "Введіть пароль або торкніться сканера відбитків."
+
+#: app/src/ui/lock_window.rs:367
+msgid ""
+"The lock's file cannot be read. To turn the lock off, delete {path} and "
+"start Penguin Mail again."
+msgstr ""
+"Файл блокування не читається. Щоб вимкнути блокування, видаліть {path} і "
+"запустіть Penguin Mail знову."
+
+#
+#: app/src/ui/lock_window.rs:428
+msgid "That code is not right."
+msgstr "Неправильний код."
+
+#
+#: app/src/ui/lock_window.rs:463
+msgid "The password could not be saved: {reason}"
+msgstr "Не вдалося зберегти пароль: {reason}"
+
 #: app/src/ui/manage_folders.rs:43 app/src/ui/manage_folders.rs:46
 msgid "Search folders"
 msgstr "Пошук тек"
@@ -3775,11 +4015,11 @@ msgstr "Результат перевірки"
 msgid "Edit Action"
 msgstr "Змінити дію"
 
-#: app/src/ui/mod.rs:347
+#: app/src/ui/mod.rs:349
 msgid "Discard Changes?"
 msgstr "Скасувати зміни?"
 
-#: app/src/ui/mod.rs:348
+#: app/src/ui/mod.rs:350
 msgid "What you wrote has not been saved."
 msgstr "Написане не збережено."
 
@@ -3911,64 +4151,64 @@ msgstr "Скопіювати й вставити"
 msgid "Ready: Penguin Mail project"
 msgstr "Готово: проєкт Penguin Mail"
 
-#: app/src/ui/preferences.rs:142
+#: app/src/ui/preferences.rs:143
 msgid "Reading"
 msgstr "Читання"
 
-#: app/src/ui/preferences.rs:147 app/src/ui/smart_editor.rs:109
+#: app/src/ui/preferences.rs:148 app/src/ui/smart_editor.rs:109
 msgid "Inbox"
 msgstr "Вхідні"
 
-#: app/src/ui/preferences.rs:151
+#: app/src/ui/preferences.rs:152
 msgid "Group Messages into Conversations"
 msgstr "Групувати повідомлення в розмови"
 
-#: app/src/ui/preferences.rs:153
+#: app/src/ui/preferences.rs:154
 msgid "Show a thread's replies together instead of one row per message"
 msgstr ""
 "Показувати відповіді розмови разом, а не окремим рядком для кожного "
 "повідомлення"
 
-#: app/src/ui/preferences.rs:160
+#: app/src/ui/preferences.rs:161
 msgid "Group Inbox into Categories"
 msgstr "Розподіляти «Вхідні» за категоріями"
 
-#: app/src/ui/preferences.rs:162
+#: app/src/ui/preferences.rs:163
 msgid ""
 "Sort the inbox into Primary, Updates, Promotions, and Social, as Gmail does"
 msgstr ""
 "Розподіляти вхідні на «Основні», «Оновлення», «Реклама» й «Соцмережі», як у "
 "Gmail"
 
-#: app/src/ui/preferences.rs:169
+#: app/src/ui/preferences.rs:170
 msgid "Pull to Check for Mail"
 msgstr "Потягніть, щоб перевірити пошту"
 
-#: app/src/ui/preferences.rs:171
+#: app/src/ui/preferences.rs:172
 msgid "Slowly pull past the top of the message list with a touchpad"
 msgstr "Повільно потягніть тачпадом за верх списку повідомлень"
 
-#: app/src/ui/preferences.rs:178
+#: app/src/ui/preferences.rs:179
 msgid "Open the Inbox On"
 msgstr "Відкривати «Вхідні» на"
 
-#: app/src/ui/preferences.rs:179
+#: app/src/ui/preferences.rs:180
 msgid "Which category the window starts on"
 msgstr "Категорія, з якої відкривається вікно"
 
-#: app/src/ui/preferences.rs:185
+#: app/src/ui/preferences.rs:186
 msgid "Suggest Follow-Ups"
 msgstr "Пропонувати нагадування про відповідь"
 
-#: app/src/ui/preferences.rs:187
+#: app/src/ui/preferences.rs:188
 msgid "List mail you sent that has had no reply for three days"
 msgstr "Показувати надіслані листи, на які три дні немає відповіді"
 
-#: app/src/ui/preferences.rs:201
+#: app/src/ui/preferences.rs:202
 msgid "Follow Navigation After Removing Mail"
 msgstr "Дотримуватися напрямку навігації після вилучення пошти"
 
-#: app/src/ui/preferences.rs:203
+#: app/src/ui/preferences.rs:204
 msgid ""
 "After deleting, archiving, or moving mail, select the neighbor in the "
 "direction you last moved"
@@ -3976,15 +4216,15 @@ msgstr ""
 "Після видалення, архівування чи переміщення пошти вибирати сусідній лист в "
 "останньому напрямку навігації"
 
-#: app/src/ui/preferences.rs:210
+#: app/src/ui/preferences.rs:211
 msgid "Bookings and Orders"
 msgstr "Бронювання та замовлення"
 
-#: app/src/ui/preferences.rs:214
+#: app/src/ui/preferences.rs:215
 msgid "Show Booking Cards"
 msgstr "Показувати картки бронювань"
 
-#: app/src/ui/preferences.rs:216
+#: app/src/ui/preferences.rs:217
 msgid ""
 "Show a card for a stay, a flight, an order, a bill or a code, and mark its "
 "mail in the list"
@@ -3992,11 +4232,11 @@ msgstr ""
 "Показувати картку для проживання, рейсу, замовлення, рахунку чи коду й "
 "позначати лист у списку"
 
-#: app/src/ui/preferences.rs:226
+#: app/src/ui/preferences.rs:227
 msgid "Read Bookings With the Assistant"
 msgstr "Читати бронювання за допомогою асистента"
 
-#: app/src/ui/preferences.rs:230
+#: app/src/ui/preferences.rs:231
 msgid ""
 "Sends mail that looks like a booking and has no booking details built in to "
 "{connection}, to fill in a card."
@@ -4004,39 +4244,39 @@ msgstr ""
 "Надсилає до {connection} листи, схожі на бронювання без вбудованих даних про "
 "нього, щоб заповнити картку."
 
-#: app/src/ui/preferences.rs:241
+#: app/src/ui/preferences.rs:242
 msgid "Choose a model on the AI page first"
 msgstr "Спершу виберіть модель на сторінці «ШІ»"
 
-#: app/src/ui/preferences.rs:250
+#: app/src/ui/preferences.rs:251
 msgid "File Away Sign-in Alerts and Old Codes"
 msgstr "Архівувати сповіщення про вхід і старі коди"
 
-#: app/src/ui/preferences.rs:252
+#: app/src/ui/preferences.rs:253
 msgid ""
 "Archive a new sign-in alert and a code that has stopped working as they are "
 "read"
 msgstr ""
 "Архівувати під час читання нове сповіщення про вхід і код, що перестав діяти"
 
-#: app/src/ui/preferences.rs:259
+#: app/src/ui/preferences.rs:260
 msgid "Images and Receipts"
 msgstr "Зображення і сповіщення про прочитання"
 
-#: app/src/ui/preferences.rs:263
+#: app/src/ui/preferences.rs:264
 msgid "Remote Images"
 msgstr "Віддалені зображення"
 
-#: app/src/ui/preferences.rs:265
+#: app/src/ui/preferences.rs:266
 msgid "Loading them can tell senders when you read their mail"
 msgstr ""
 "Їхнє завантаження може повідомити відправникам, коли ви прочитали їхній лист"
 
-#: app/src/ui/preferences.rs:273
+#: app/src/ui/preferences.rs:274
 msgid "Show Sender Logos"
 msgstr "Показувати логотипи відправників"
 
-#: app/src/ui/preferences.rs:275
+#: app/src/ui/preferences.rs:276
 msgid ""
 "Show a sender's logo, looked up once for each sender domain, for mail that "
 "passed the sender checks"
@@ -4044,99 +4284,99 @@ msgstr ""
 "Показує логотип відправника, який запитується один раз для кожного домену "
 "відправника, для листів, що пройшли перевірки відправника"
 
-#: app/src/ui/preferences.rs:282
+#: app/src/ui/preferences.rs:283
 msgid "Remove Trackers From Links"
 msgstr "Видаляти трекери з посилань"
 
-#: app/src/ui/preferences.rs:284
+#: app/src/ui/preferences.rs:285
 msgid "Open links without the tracking codes senders add to them"
 msgstr "Відкривати посилання без кодів відстеження, які додають відправники"
 
-#: app/src/ui/preferences.rs:291
+#: app/src/ui/preferences.rs:292
 msgid "Read Receipts"
 msgstr "Сповіщення про прочитання"
 
-#: app/src/ui/preferences.rs:293
+#: app/src/ui/preferences.rs:294
 msgid "When a sender asks to know you read their message"
 msgstr "Коли відправник просить повідомити, що ви прочитали його повідомлення"
 
-#: app/src/ui/preferences.rs:300
+#: app/src/ui/preferences.rs:301
 msgid "Translation"
 msgstr "Переклад"
 
-#: app/src/ui/preferences.rs:310
+#: app/src/ui/preferences.rs:311
 msgid "Appearance"
 msgstr "Вигляд"
 
-#: app/src/ui/preferences.rs:317
+#: app/src/ui/preferences.rs:318
 msgid "Style"
 msgstr "Стиль"
 
-#: app/src/ui/preferences.rs:324
+#: app/src/ui/preferences.rs:325
 msgid "Text Size"
 msgstr "Розмір тексту"
 
-#: app/src/ui/preferences.rs:331
+#: app/src/ui/preferences.rs:332
 msgid "Message Preview"
 msgstr "Попередній перегляд повідомлень"
 
-#: app/src/ui/preferences.rs:332
+#: app/src/ui/preferences.rs:333
 msgid "Lines of message text below the subject"
 msgstr "Рядки тексту повідомлення під темою"
 
-#: app/src/ui/preferences.rs:338
+#: app/src/ui/preferences.rs:339
 msgid "List Density"
 msgstr "Щільність списку"
 
-#: app/src/ui/preferences.rs:339
+#: app/src/ui/preferences.rs:340
 msgid "Compact shows a message on one line"
 msgstr "Компактна показує лист в одному рядку"
 
-#: app/src/ui/preferences.rs:345
+#: app/src/ui/preferences.rs:346
 msgid "List Layout"
 msgstr "Розташування списку"
 
-#: app/src/ui/preferences.rs:347
+#: app/src/ui/preferences.rs:348
 msgid "Full window width shows the list alone until you open a message"
 msgstr "На всю ширину вікна показує лише список, доки ви не відкриєте лист"
 
-#: app/src/ui/preferences.rs:354
+#: app/src/ui/preferences.rs:355
 msgid "Show Tasks"
 msgstr "Показувати завдання"
 
-#: app/src/ui/preferences.rs:355
+#: app/src/ui/preferences.rs:356
 msgid "Your saved tasks are kept when this is off"
 msgstr "Збережені завдання залишаються, коли це вимкнено"
 
-#: app/src/ui/preferences.rs:361
+#: app/src/ui/preferences.rs:362
 msgid "Bold Unread Messages"
 msgstr "Виділяти непрочитані жирним"
 
-#: app/src/ui/preferences.rs:363
+#: app/src/ui/preferences.rs:364
 msgid "Use heavier text for unread senders, subjects, and dates"
 msgstr "Жирніший текст для непрочитаних відправників, тем і дат"
 
-#: app/src/ui/preferences.rs:370
+#: app/src/ui/preferences.rs:371
 msgid "Always Bold Senders"
 msgstr "Завжди виділяти відправників жирним"
 
-#: app/src/ui/preferences.rs:372
+#: app/src/ui/preferences.rs:373
 msgid "Use heavier sender text for both read and unread messages"
 msgstr "Жирніший текст відправника для прочитаних і непрочитаних повідомлень"
 
-#: app/src/ui/preferences.rs:379
+#: app/src/ui/preferences.rs:380
 msgid "Show Avatars"
 msgstr "Показувати аватари"
 
-#: app/src/ui/preferences.rs:381
+#: app/src/ui/preferences.rs:382
 msgid "Show contact pictures or initials in the message list"
 msgstr "Показувати фото або ініціали контактів у списку повідомлень"
 
-#: app/src/ui/preferences.rs:388
+#: app/src/ui/preferences.rs:389
 msgid "Show Security Marks"
 msgstr "Показувати позначки безпеки"
 
-#: app/src/ui/preferences.rs:390
+#: app/src/ui/preferences.rs:391
 msgid ""
 "Mark messages that arrived encrypted or signed, and show whether the sender "
 "passed the checks the mail server ran. A message shows its marks once it has "
@@ -4146,84 +4386,84 @@ msgstr ""
 "пройшов відправник перевірки поштового сервера. Позначки листа з’являються "
 "після того, як його відкрили або завантажили"
 
-#: app/src/ui/preferences.rs:401
+#: app/src/ui/preferences.rs:402
 msgid "Draw Messages Without the GPU"
 msgstr "Малювати повідомлення без GPU"
 
-#: app/src/ui/preferences.rs:403
+#: app/src/ui/preferences.rs:404
 msgid ""
 "Turn on when messages show blank or garbled. Takes effect after a restart"
 msgstr ""
 "Увімкніть, якщо повідомлення порожні або спотворені. Набуває чинності після "
 "перезапуску"
 
-#: app/src/ui/preferences.rs:420 app/src/ui/preferences.rs:425
+#: app/src/ui/preferences.rs:421 app/src/ui/preferences.rs:426
 msgid "Notifications"
 msgstr "Сповіщення"
 
-#: app/src/ui/preferences.rs:429
+#: app/src/ui/preferences.rs:430
 msgid "Notify About New Mail"
 msgstr "Сповіщати про нову пошту"
 
-#: app/src/ui/preferences.rs:436
+#: app/src/ui/preferences.rs:437
 msgid "Show Sender and Subject"
 msgstr "Показувати відправника й тему"
 
-#: app/src/ui/preferences.rs:437
+#: app/src/ui/preferences.rs:438
 msgid "Turn off to see only how much mail arrived"
 msgstr "Вимкніть, щоб бачити лише кількість нових листів"
 
-#: app/src/ui/preferences.rs:447
+#: app/src/ui/preferences.rs:448
 msgid "Show Message Preview"
 msgstr "Показувати попередній перегляд повідомлення"
 
-#: app/src/ui/preferences.rs:449
+#: app/src/ui/preferences.rs:450
 msgid "Include a short extract of the message below the subject"
 msgstr "Додавати під темою короткий уривок повідомлення"
 
-#: app/src/ui/preferences.rs:470
+#: app/src/ui/preferences.rs:471
 msgid "Bold Subject"
 msgstr "Жирна тема"
 
-#: app/src/ui/preferences.rs:487
+#: app/src/ui/preferences.rs:488
 msgid "Message Preview Length"
 msgstr "Довжина попереднього перегляду повідомлення"
 
-#: app/src/ui/preferences.rs:489
+#: app/src/ui/preferences.rs:490
 msgid "The desktop may show fewer characters to fit the notification"
 msgstr ""
 "Щоб текст вмістився у сповіщення, стільниця може показати менше символів"
 
-#: app/src/ui/preferences.rs:507
+#: app/src/ui/preferences.rs:508
 msgid "Only for VIPs"
 msgstr "Лише для VIP-контактів"
 
-#: app/src/ui/preferences.rs:508
+#: app/src/ui/preferences.rs:509
 msgid "Stay quiet about mail from everyone else"
 msgstr "Не сповіщати про пошту від усіх інших"
 
-#: app/src/ui/preferences.rs:518
+#: app/src/ui/preferences.rs:519
 msgid "Buttons"
 msgstr "Кнопки"
 
-#: app/src/ui/preferences.rs:520
+#: app/src/ui/preferences.rs:521
 msgid "What a notification offers besides opening the conversation"
 msgstr "Що пропонує сповіщення, окрім відкриття розмови"
 
-#: app/src/ui/preferences.rs:556
+#: app/src/ui/preferences.rs:557
 msgid "Event Reminders"
 msgstr "Нагадування про події"
 
-#: app/src/ui/preferences.rs:558
+#: app/src/ui/preferences.rs:559
 msgid ""
 "A notification before each event, at the times the event or its calendar sets"
 msgstr "Сповіщення перед кожною подією в час, заданий подією або її календарем"
 
-#: app/src/ui/preferences.rs:566 app/src/ui/window.rs:3896
+#: app/src/ui/preferences.rs:567 app/src/ui/window.rs:3897
 msgid "Show Declined Events"
 msgstr "Показувати відхилені події"
 
-#: app/src/ui/preferences.rs:568
+#: app/src/ui/preferences.rs:569
 msgid ""
 "Events you declined or that were canceled stay on the calendar, faded and "
 "struck through"
@@ -4231,7 +4471,7 @@ msgstr ""
 "Події, які ви відхилили або які скасовано, залишаються в календарі блідими "
 "та закресленими"
 
-#: app/src/ui/preferences.rs:608
+#: app/src/ui/preferences.rs:609
 msgid ""
 "Signature, addresses you send from, servers, contacts, and the space the "
 "server reports."
@@ -4239,39 +4479,39 @@ msgstr ""
 "Підпис, адреси для надсилання, сервери, контакти та місце, про яке "
 "повідомляє сервер."
 
-#: app/src/ui/preferences.rs:613 app/src/ui/preferences.rs:884
+#: app/src/ui/preferences.rs:614 app/src/ui/preferences.rs:885
 msgid "No Accounts Yet"
 msgstr "Ще немає облікових записів"
 
-#: app/src/ui/preferences.rs:615 app/src/ui/preferences.rs:886
+#: app/src/ui/preferences.rs:616 app/src/ui/preferences.rs:887
 msgid "Add an account to choose a sender and write signatures."
 msgstr "Додайте обліковий запис, щоб вибрати відправника й написати підписи."
 
-#: app/src/ui/preferences.rs:668
+#: app/src/ui/preferences.rs:669
 msgid "Space on the Server"
 msgstr "Місце на сервері"
 
-#: app/src/ui/preferences.rs:683
+#: app/src/ui/preferences.rs:684
 msgid "Shared Mailbox"
 msgstr "Спільна поштова скринька"
 
-#: app/src/ui/preferences.rs:687
+#: app/src/ui/preferences.rs:688
 msgid "Signed in through {account}"
 msgstr "Вхід через {account}"
 
-#: app/src/ui/preferences.rs:690
+#: app/src/ui/preferences.rs:691
 msgid "Shared mailboxes support mail only."
 msgstr "Спільні поштові скриньки підтримують лише пошту."
 
-#: app/src/ui/preferences.rs:698
+#: app/src/ui/preferences.rs:699
 msgid "Add Microsoft Teams to New Calendar Invitations"
 msgstr "Додавати Microsoft Teams до нових запрошень календаря"
 
-#: app/src/ui/preferences.rs:778 app/src/ui/sender_prefs/signature.rs:25
+#: app/src/ui/preferences.rs:779 app/src/ui/sender_prefs/signature.rs:25
 msgid "Signature"
 msgstr "Підпис"
 
-#: app/src/ui/preferences.rs:792
+#: app/src/ui/preferences.rs:793
 msgid ""
 "Used by this account and addresses without their own signature. Markdown or "
 "HTML works. <email> becomes the sending address, including its suffix; "
@@ -4281,77 +4521,77 @@ msgstr ""
 "Підтримуються Markdown і HTML. <email> замінюється адресою відправлення "
 "разом із суфіксом, <domain> — її доменом."
 
-#: app/src/ui/preferences.rs:801
+#: app/src/ui/preferences.rs:802
 msgid "Signature for {account}"
 msgstr "Підпис для {account}"
 
-#: app/src/ui/preferences.rs:820
+#: app/src/ui/preferences.rs:821
 msgid "Import from Gmail"
 msgstr "Імпортувати з Gmail"
 
-#: app/src/ui/preferences.rs:879
+#: app/src/ui/preferences.rs:880
 msgid "Writing"
 msgstr "Написання"
 
-#: app/src/ui/preferences.rs:895
+#: app/src/ui/preferences.rs:896
 msgid "New Messages"
 msgstr "Нові повідомлення"
 
-#: app/src/ui/preferences.rs:899
+#: app/src/ui/preferences.rs:900
 msgid "New Messages Start As"
 msgstr "Нові повідомлення починаються як"
 
-#: app/src/ui/preferences.rs:901
+#: app/src/ui/preferences.rs:902
 msgid "Rich text styles the words themselves; Markdown shows its marks"
 msgstr "Форматований текст оформлює самі слова; Markdown показує свою розмітку"
 
 #. The seconds change every second and the name stays put, so a
 #. screen reader is not told each one.
-#: app/src/ui/preferences.rs:908 app/src/ui/sidebar.rs:74
+#: app/src/ui/preferences.rs:909 app/src/ui/sidebar.rs:74
 #: app/src/ui/sidebar.rs:87
 msgid "Undo Send"
 msgstr "Скасувати надсилання"
 
-#: app/src/ui/preferences.rs:910
+#: app/src/ui/preferences.rs:911
 msgid "How long you can take a message back after sending it"
 msgstr "Скільки часу можна повернути повідомлення після надсилання"
 
-#: app/src/ui/preferences.rs:917
+#: app/src/ui/preferences.rs:918
 msgid "Check for Missing Attachments"
 msgstr "Перевіряти відсутні вкладення"
 
-#: app/src/ui/preferences.rs:919
+#: app/src/ui/preferences.rs:920
 msgid "Ask before sending a message that promises a file and carries none"
 msgstr ""
 "Запитувати перед надсиланням повідомлення, яке згадує файл, але не містить "
 "його"
 
-#: app/src/ui/preferences.rs:926
+#: app/src/ui/preferences.rs:927
 msgid "Save Drafts While Writing"
 msgstr "Зберігати чернетки під час написання"
 
-#: app/src/ui/preferences.rs:928
+#: app/src/ui/preferences.rs:929
 msgid ""
 "Keep an open message in Drafts as you write, so closing early loses nothing"
 msgstr ""
 "Тримати відкритий лист у чернетках, поки ви пишете, щоб нічого не "
 "втратилося, якщо закрити його раніше"
 
-#: app/src/ui/preferences.rs:935
+#: app/src/ui/preferences.rs:936
 msgid "Signature Separator"
 msgstr "Роздільник підпису"
 
-#: app/src/ui/preferences.rs:937
+#: app/src/ui/preferences.rs:938
 msgid ""
 "Put a \"-- \" line above your signature, as mail programs have long done"
 msgstr ""
 "Додавати рядок «-- » над підписом, як давно заведено в поштових програмах"
 
-#: app/src/ui/preferences.rs:1005
+#: app/src/ui/preferences.rs:1006
 msgid "Signing and Encryption"
 msgstr "Підписування і шифрування"
 
-#: app/src/ui/preferences.rs:1007
+#: app/src/ui/preferences.rs:1008
 msgid ""
 "Penguin Mail signs and encrypts through GnuPG, which holds your keys and "
 "asks for your passphrase itself."
@@ -4359,39 +4599,39 @@ msgstr ""
 "Penguin Mail підписує й шифрує через GnuPG, що зберігає ваші ключі й сам "
 "запитує вашу парольну фразу."
 
-#: app/src/ui/preferences.rs:1012
+#: app/src/ui/preferences.rs:1013
 msgid "Your OpenPGP Keys"
 msgstr "Ваші ключі OpenPGP"
 
-#: app/src/ui/preferences.rs:1013
+#: app/src/ui/preferences.rs:1014
 msgid "Asking gpg…"
 msgstr "Запит до gpg…"
 
-#: app/src/ui/preferences.rs:1017
+#: app/src/ui/preferences.rs:1018
 msgid "Your S/MIME Certificates"
 msgstr "Ваші сертифікати S/MIME"
 
-#: app/src/ui/preferences.rs:1018
+#: app/src/ui/preferences.rs:1019
 msgid "Asking gpgsm…"
 msgstr "Запит до gpgsm…"
 
-#: app/src/ui/preferences.rs:1025
+#: app/src/ui/preferences.rs:1026
 msgid "Sign My Messages by Default"
 msgstr "Типово підписувати мої повідомлення"
 
-#: app/src/ui/preferences.rs:1026
+#: app/src/ui/preferences.rs:1027
 msgid "New messages open with Sign turned on"
 msgstr "Нові повідомлення відкриваються з увімкненим «Підписати»"
 
-#: app/src/ui/preferences.rs:1032
+#: app/src/ui/preferences.rs:1033
 msgid "Encrypt When I Can"
 msgstr "Шифрувати, коли можливо"
 
-#: app/src/ui/preferences.rs:1034
+#: app/src/ui/preferences.rs:1035
 msgid "Turn Encrypt on as soon as every recipient has a key or a certificate"
 msgstr "Вмикати «Зашифрувати», щойно кожен отримувач має ключ або сертифікат"
 
-#: app/src/ui/preferences.rs:1126
+#: app/src/ui/preferences.rs:1127
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. "
 "Install a Hunspell dictionary, such as hunspell-en-us or hunspell-pt-pt, and "
@@ -4401,7 +4641,7 @@ msgstr ""
 "Встановіть словник Hunspell, наприклад hunspell-uk або hunspell-en-us, і "
 "знову відкрийте вікно написання."
 
-#: app/src/ui/preferences.rs:1139
+#: app/src/ui/preferences.rs:1140
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. Put "
 "a dictionary's .aff and .dic files in {folder} and reopen the composer."
@@ -4410,11 +4650,11 @@ msgstr ""
 "Покладіть файли .aff і .dic словника до {folder} і знову відкрийте вікно "
 "написання."
 
-#: app/src/ui/preferences.rs:1160 app/src/ui/preferences.rs:1169
+#: app/src/ui/preferences.rs:1161 app/src/ui/preferences.rs:1170
 msgid "Spelling"
 msgstr "Правопис"
 
-#: app/src/ui/preferences.rs:1171
+#: app/src/ui/preferences.rs:1172
 msgid ""
 "The language each account checks spelling in. Dictionaries installed: "
 "{languages}."
@@ -4422,47 +4662,47 @@ msgstr ""
 "Мова перевірки правопису для кожного облікового запису. Встановлені "
 "словники: {languages}."
 
-#: app/src/ui/preferences.rs:1183
+#: app/src/ui/preferences.rs:1184
 msgid "System: {language}"
 msgstr "Системна: {language}"
 
-#: app/src/ui/preferences.rs:1198
+#: app/src/ui/preferences.rs:1199
 msgid "All Installed Languages"
 msgstr "Усі встановлені мови"
 
-#: app/src/ui/preferences.rs:1241
+#: app/src/ui/preferences.rs:1242
 msgid "Sync"
 msgstr "Синхронізація"
 
-#: app/src/ui/preferences.rs:1249
+#: app/src/ui/preferences.rs:1250
 msgid "Checking"
 msgstr "Перевірка"
 
-#: app/src/ui/preferences.rs:1255
+#: app/src/ui/preferences.rs:1256
 msgid "Check for New Mail"
 msgstr "Перевіряти нову пошту"
 
-#: app/src/ui/preferences.rs:1264
+#: app/src/ui/preferences.rs:1265
 msgid "Storage"
 msgstr "Сховище"
 
-#: app/src/ui/preferences.rs:1272
+#: app/src/ui/preferences.rs:1273
 msgid "Keep Mail on This Computer For"
 msgstr "Зберігати пошту на цьому комп'ютері"
 
-#: app/src/ui/preferences.rs:1293
+#: app/src/ui/preferences.rs:1294
 msgid "Message text kept for opening offline"
 msgstr "Текст листів, збережений для відкриття без з’єднання"
 
-#: app/src/ui/preferences.rs:1296
+#: app/src/ui/preferences.rs:1297
 msgid "Message Cache"
 msgstr "Кеш повідомлень"
 
-#: app/src/ui/preferences.rs:1306
+#: app/src/ui/preferences.rs:1307
 msgid "Download Recent Inbox Messages"
 msgstr "Завантажувати останні листи з «Вхідних»"
 
-#: app/src/ui/preferences.rs:1307
+#: app/src/ui/preferences.rs:1308
 msgid ""
 "Download message text in each account for faster opening and offline "
 "reading. Attachments and remote images aren't downloaded."
@@ -4471,102 +4711,102 @@ msgstr ""
 "відкривалися й були доступні без з’єднання. Вкладення та зовнішні зображення "
 "не завантажуються."
 
-#: app/src/ui/preferences.rs:1334
+#: app/src/ui/preferences.rs:1335
 msgid "Startup"
 msgstr "Запуск"
 
-#: app/src/ui/preferences.rs:1337
+#: app/src/ui/preferences.rs:1338
 msgid "Start in the Tray at Login"
 msgstr "Запускати в системному лотку під час входу"
 
-#: app/src/ui/preferences.rs:1352
+#: app/src/ui/preferences.rs:1353
 msgid "Not available in demo mode"
 msgstr "Недоступно в демонстраційному режимі"
 
-#: app/src/ui/preferences.rs:1360
+#: app/src/ui/preferences.rs:1361
 msgid "Top Bar Icon"
 msgstr "Значок у верхній панелі"
 
-#: app/src/ui/preferences.rs:1362
+#: app/src/ui/preferences.rs:1363
 msgid "Hidden removes the icon; Penguin Mail keeps syncing"
 msgstr "«Приховано» прибирає значок; Penguin Mail продовжує синхронізацію"
 
-#: app/src/ui/preferences.rs:1372
+#: app/src/ui/preferences.rs:1373
 msgid "Look for a new release once a day"
 msgstr "Шукати новий випуск раз на день"
 
-#: app/src/ui/preferences.rs:1379
+#: app/src/ui/preferences.rs:1380
 msgid "Updates"
 msgstr "Оновлення"
 
-#: app/src/ui/preferences.rs:1394
+#: app/src/ui/preferences.rs:1395
 msgid "Senders Who May Load Images"
 msgstr "Відправники, яким дозволено завантажувати зображення"
 
-#: app/src/ui/preferences.rs:1395 app/src/ui/preferences.rs:1404
+#: app/src/ui/preferences.rs:1396 app/src/ui/preferences.rs:1405
 msgid "Nobody yet"
 msgstr "Поки нікого"
 
-#: app/src/ui/preferences.rs:1406
+#: app/src/ui/preferences.rs:1407
 msgid "{count} sender"
 msgid_plural "{count} senders"
 msgstr[0] "{count} відправник"
 msgstr[1] "{count} відправники"
 msgstr[2] "{count} відправників"
 
-#: app/src/ui/preferences.rs:1416
+#: app/src/ui/preferences.rs:1417
 msgid "Anyone at this domain"
 msgstr "Будь-хто з цього домену"
 
-#: app/src/ui/preferences.rs:1418
+#: app/src/ui/preferences.rs:1419
 msgid "This address"
 msgstr "Ця адреса"
 
-#: app/src/ui/preferences.rs:1423
+#: app/src/ui/preferences.rs:1424
 msgid "Stop Loading Images from This Sender"
 msgstr "Не завантажувати зображення від цього відправника"
 
-#: app/src/ui/preferences.rs:1430
+#: app/src/ui/preferences.rs:1431
 msgid "Stop loading images from {sender}"
 msgstr "Не завантажувати зображення від {sender}"
 
-#: app/src/ui/preferences.rs:1487
+#: app/src/ui/preferences.rs:1488
 msgid "Time Format"
 msgstr "Формат часу"
 
-#: app/src/ui/preferences.rs:1491
+#: app/src/ui/preferences.rs:1492
 msgid "Automatic follows the system clock format"
 msgstr "Автоматичний режим використовує системний формат часу"
 
-#: app/src/ui/preferences.rs:1505
+#: app/src/ui/preferences.rs:1506
 msgid "Week Starts On"
 msgstr "Тиждень починається з"
 
-#: app/src/ui/preferences.rs:1510
+#: app/src/ui/preferences.rs:1511
 msgid "Automatic follows the locale's own first day of the week"
 msgstr "«Автоматично» використовує перший день тижня з локалі"
 
-#: app/src/ui/preferences.rs:1524
+#: app/src/ui/preferences.rs:1525
 msgid "Working Hours"
 msgstr "Робочі години"
 
-#: app/src/ui/preferences.rs:1543
+#: app/src/ui/preferences.rs:1544
 msgid "Hours"
 msgstr "Години"
 
-#: app/src/ui/preferences.rs:1594
+#: app/src/ui/preferences.rs:1595
 msgid "–"
 msgstr "–"
 
-#: app/src/ui/preferences.rs:1617
+#: app/src/ui/preferences.rs:1618
 msgid "%A"
 msgstr "%A"
 
-#: app/src/ui/preferences.rs:1652
+#: app/src/ui/preferences.rs:1653
 msgid "Show Only Subscribed Folders"
 msgstr "Показувати лише теки з підпискою"
 
-#: app/src/ui/preferences.rs:1654
+#: app/src/ui/preferences.rs:1655
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
@@ -4574,23 +4814,23 @@ msgstr ""
 "Теки, на які ви не підписані, не показуються на бічній панелі. Виберіть їх у "
 "розділі «Керування теками» в меню облікового запису."
 
-#: app/src/ui/preferences.rs:1698
+#: app/src/ui/preferences.rs:1699
 msgid "Could not change the folders: {reason}"
 msgstr "Не вдалося змінити теки: {reason}"
 
-#: app/src/ui/preferences.rs:1742
+#: app/src/ui/preferences.rs:1743
 msgid "Never Translate"
 msgstr "Ніколи не перекладати"
 
-#: app/src/ui/preferences.rs:1744
+#: app/src/ui/preferences.rs:1745
 msgid "Messages in these languages get no offer to translate them"
 msgstr "Для повідомлень цими мовами переклад не пропонується"
 
-#: app/src/ui/preferences.rs:1775
+#: app/src/ui/preferences.rs:1776
 msgid "Language"
 msgstr "Мова"
 
-#: app/src/ui/preferences.rs:1776
+#: app/src/ui/preferences.rs:1777
 msgid "Penguin Mail shows a new language after a restart"
 msgstr "Penguin Mail покаже нову мову після перезапуску"
 
@@ -4661,7 +4901,7 @@ msgstr "Цей обліковий запис"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:3936
+#: app/src/ui/window.rs:3937
 msgid "Preferences"
 msgstr "Параметри"
 
@@ -5280,7 +5520,7 @@ msgstr "Автовідповідь…"
 msgid "Rules…"
 msgstr "Правила…"
 
-#: app/src/ui/sidebar.rs:3021 app/src/ui/window.rs:3922
+#: app/src/ui/sidebar.rs:3021 app/src/ui/window.rs:3923
 msgid "Hide My Email…"
 msgstr "Сховати e-mail…"
 
@@ -5298,7 +5538,7 @@ msgstr ""
 msgid "Show or hide this account's mailboxes"
 msgstr "Показати або сховати поштові скриньки цього облікового запису"
 
-#: app/src/ui/sidebar.rs:3110 app/src/ui/window.rs:3918
+#: app/src/ui/sidebar.rs:3110 app/src/ui/window.rs:3919
 msgid "Check for Mail"
 msgstr "Перевірити пошту"
 
@@ -6232,80 +6472,80 @@ msgstr "Усе одно прибрати"
 msgid "Could not remove {account}: {reason}"
 msgstr "Не вдалося прибрати {account}: {reason}"
 
-#: app/src/ui/window.rs:3912 app/src/ui/window.rs:4012
+#: app/src/ui/window.rs:3913 app/src/ui/window.rs:4013
 msgid "Assistant"
 msgstr "Асистент"
 
-#: app/src/ui/window.rs:3920
+#: app/src/ui/window.rs:3921
 msgid "Add Account…"
 msgstr "Додати обліковий запис…"
 
-#: app/src/ui/window.rs:3921
+#: app/src/ui/window.rs:3922
 msgid "New Smart Mailbox…"
 msgstr "Нова розумна скринька…"
 
-#: app/src/ui/window.rs:3933
+#: app/src/ui/window.rs:3934
 msgid "Customize Mailboxes…"
 msgstr "Налаштувати скриньки…"
 
-#: app/src/ui/window.rs:3937 app/src/ui/window/shortcuts.rs:231
+#: app/src/ui/window.rs:3938 app/src/ui/window/shortcuts.rs:255
 msgid "Keyboard Shortcuts"
 msgstr "Комбінації клавіш"
 
-#: app/src/ui/window.rs:3939
+#: app/src/ui/window.rs:3940
 msgid "Donate"
 msgstr "Пожертвувати"
 
-#: app/src/ui/window.rs:3940
+#: app/src/ui/window.rs:3941
 msgid "Quit"
 msgstr "Вийти"
 
-#: app/src/ui/window.rs:3946 app/src/ui/window.rs:3948
+#: app/src/ui/window.rs:3947 app/src/ui/window.rs:3949
 msgid "Main Menu"
 msgstr "Головне меню"
 
-#: app/src/ui/window.rs:4024 app/src/ui/window.rs:4025
+#: app/src/ui/window.rs:4025 app/src/ui/window.rs:4026
 msgid "Dock"
 msgstr "Закріпити"
 
-#: app/src/ui/window.rs:4105
+#: app/src/ui/window.rs:4106
 msgid "Open a conversation first."
 msgstr "Спочатку відкрийте листування."
 
-#: app/src/ui/window.rs:4156
+#: app/src/ui/window.rs:4157
 msgid "Add a mail account first"
 msgstr "Спочатку додайте поштовий обліковий запис"
 
-#: app/src/ui/window.rs:4584
+#: app/src/ui/window.rs:4585
 msgid "The message did not load, so there is nothing to reply to yet"
 msgstr "Повідомлення не завантажилося, тож відповідати поки нема на що"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4696
+#: app/src/ui/window.rs:4697
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Календар і контакти {account} підключено."
 
-#: app/src/ui/window.rs:4812
+#: app/src/ui/window.rs:4813
 msgid "Open a message from the person first"
 msgstr "Спочатку відкрийте повідомлення від цієї людини"
 
-#: app/src/ui/window.rs:5023
+#: app/src/ui/window.rs:5024
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail покаже нову мову після перезапуску"
 
-#: app/src/ui/window.rs:5025 app/src/update/mod.rs:78
+#: app/src/ui/window.rs:5026 app/src/update/mod.rs:78
 msgid "Restart"
 msgstr "Перезапустити"
 
-#: app/src/ui/window.rs:5090
+#: app/src/ui/window.rs:5091
 msgid "Show Rules"
 msgstr "Показати правила"
 
-#: app/src/ui/window.rs:5116
+#: app/src/ui/window.rs:5117
 msgid "Messages That Will Not Download"
 msgstr "Повідомлення, які не завантажуються"
 
-#: app/src/ui/window.rs:5118
+#: app/src/ui/window.rs:5119
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -6339,7 +6579,7 @@ msgid "Could not save {file}: {reason}"
 msgstr "Не вдалося зберегти {file}: {reason}"
 
 #: app/src/ui/window/attachments.rs:249 app/src/ui/window/attachments.rs:421
-#: app/src/ui/window/attachments.rs:427 app/src/ui/window/detached.rs:294
+#: app/src/ui/window/attachments.rs:427 app/src/ui/window/detached.rs:295
 msgid "Save As…"
 msgstr "Зберегти як…"
 
@@ -6426,27 +6666,27 @@ msgstr "Налаштувати скриньки"
 msgid "Open a conversation first"
 msgstr "Спочатку відкрийте розмову"
 
-#: app/src/ui/window/detached.rs:261 app/src/ui/window/export.rs:60
+#: app/src/ui/window/detached.rs:262 app/src/ui/window/export.rs:60
 #: app/src/ui/window/export.rs:160 app/src/ui/window/organize.rs:95
 #: app/src/ui/window/organize.rs:144 app/src/ui/window/organize.rs:188
 #: app/src/ui/window/organize.rs:223 app/src/ui/window/organize.rs:252
 msgid "That account is not connected"
 msgstr "Цей обліковий запис не під'єднано"
 
-#: app/src/ui/window/detached.rs:274
+#: app/src/ui/window/detached.rs:275
 msgid "Could not load the source: {reason}"
 msgstr "Не вдалося завантажити джерело: {reason}"
 
-#: app/src/ui/window/detached.rs:292 app/src/ui/window/detached.rs:298
-#: app/src/ui/window/detached.rs:310
+#: app/src/ui/window/detached.rs:293 app/src/ui/window/detached.rs:299
+#: app/src/ui/window/detached.rs:311
 msgid "Message Source"
 msgstr "Джерело повідомлення"
 
-#: app/src/ui/window/detached.rs:295
+#: app/src/ui/window/detached.rs:296
 msgid "Save as an .eml file"
 msgstr "Зберегти як файл .eml"
 
-#: app/src/ui/window/detached.rs:321
+#: app/src/ui/window/detached.rs:322
 msgid "Save Message"
 msgstr "Зберегти повідомлення"
 
@@ -6463,10 +6703,6 @@ msgstr "Експортування…"
 #: app/src/ui/window/export.rs:124 app/src/ui/window/export.rs:183
 msgid "Could not export the mail: {reason}"
 msgstr "Не вдалося експортувати пошту: {reason}"
-
-#: app/src/ui/window/export.rs:125
-msgid "the write was interrupted"
-msgstr "запис перервано"
 
 #: app/src/ui/window/followup.rs:34
 msgid "Review"
@@ -6536,7 +6772,7 @@ msgstr "листа більше немає"
 msgid "Could not open the reply: {reason}"
 msgstr "Не вдалося відкрити відповідь: {reason}"
 
-#: app/src/ui/window/message_menu.rs:224 app/src/ui/window/shortcuts.rs:427
+#: app/src/ui/window/message_menu.rs:224 app/src/ui/window/shortcuts.rs:452
 msgid "Copied {address}"
 msgstr "Скопійовано {address}"
 
@@ -6626,11 +6862,11 @@ msgstr "Програма закривається."
 msgid "Open Page"
 msgstr "Відкрити сторінку"
 
-#: app/src/ui/window/shortcuts.rs:272
+#: app/src/ui/window/shortcuts.rs:296
 msgid "Checking for mail"
 msgstr "Перевірка пошти"
 
-#: app/src/ui/window/shortcuts.rs:421
+#: app/src/ui/window/shortcuts.rs:446
 msgid "Link copied without trackers"
 msgstr "Посилання скопійовано без трекерів"
 
@@ -12191,6 +12427,26 @@ msgstr[2] "Вибрано {count} повідомлень"
 msgid "Mark as Unread"
 msgstr "Позначити як непрочитане"
 
+#
+#: client/src/lock.rs:269
+msgid "Unlock Penguin Mail to see it"
+msgstr "Розблокуйте Penguin Mail, щоб побачити"
+
+#
+#: client/src/lock.rs:276
+msgid "New mail"
+msgstr "Новий лист"
+
+#
+#: client/src/lock.rs:286
+msgid "Event reminder"
+msgstr "Нагадування про подію"
+
+#
+#: client/src/lock.rs:297
+msgid "Task reminder"
+msgstr "Нагадування про завдання"
+
 #: client/src/mail_file.rs:29 client/src/mail_file.rs:36
 msgid "This file is too large to be a message."
 msgstr "Цей файл завеликий для повідомлення."
@@ -16325,238 +16581,238 @@ msgstr "Знайдено на {host}. Використати?"
 msgid "{host} refused the login: {reason}"
 msgstr "{host} відхилив вхід: {reason}"
 
-#: client/src/settings/mod.rs:345
+#: client/src/settings/mod.rs:346
 msgid "Local Server"
 msgstr "Локальний сервер"
 
-#: client/src/settings/mod.rs:346
+#: client/src/settings/mod.rs:347
 msgid "Anthropic API"
 msgstr "Anthropic API"
 
-#: client/src/settings/mod.rs:347
+#: client/src/settings/mod.rs:348
 msgid "Claude Subscription"
 msgstr "Передплата Claude"
 
-#: client/src/settings/mod.rs:351
+#: client/src/settings/mod.rs:352
 msgid "API Key"
 msgstr "Ключ API"
 
 #. The assistant's running label says "Unsubscribing" too, and
 #. means the act rather than the feature, which Portuguese
 #. words differently.
-#: client/src/settings/mod.rs:404
+#: client/src/settings/mod.rs:405
 msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "Відписка"
 
-#: client/src/settings/mod.rs:411
+#: client/src/settings/mod.rs:412
 msgid "Answers questions and acts on your mail"
 msgstr "Відповідає на запитання та виконує дії з вашою поштою"
 
-#: client/src/settings/mod.rs:412
+#: client/src/settings/mod.rs:413
 msgid "Translates a message when you ask"
 msgstr "Перекладає повідомлення на ваш запит"
 
-#: client/src/settings/mod.rs:414
+#: client/src/settings/mod.rs:415
 msgid "Reads a newsletter's unsubscribe page when the rules cannot"
 msgstr "Читає сторінку відписки від розсилки, коли правила не впораються"
 
-#: client/src/settings/mod.rs:417
+#: client/src/settings/mod.rs:418
 msgid "Fills in a card for booking mail that has no details built in"
 msgstr ""
 "Заповнює картку для листів про бронювання, у яких немає вбудованих даних"
 
-#: client/src/settings/mod.rs:455
+#: client/src/settings/mod.rs:456
 msgid "Same as the Assistant"
 msgstr "Як в асистента"
 
-#: client/src/settings/mod.rs:601
+#: client/src/settings/mod.rs:602
 msgid "Claude's own only"
 msgstr "Лише власний пошук Claude"
 
-#: client/src/settings/mod.rs:602
+#: client/src/settings/mod.rs:603
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: client/src/settings/mod.rs:603
+#: client/src/settings/mod.rs:604
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: client/src/settings/mod.rs:604
+#: client/src/settings/mod.rs:605
 msgid "Keenable"
 msgstr "Keenable"
 
-#: client/src/settings/mod.rs:851
+#: client/src/settings/mod.rs:852
 msgid "Rich text"
 msgstr "Форматований текст"
 
-#: client/src/settings/mod.rs:852
+#: client/src/settings/mod.rs:853
 msgid "Markdown"
 msgstr "Markdown"
 
-#: client/src/settings/mod.rs:894
+#: client/src/settings/mod.rs:895
 msgid "12-hour (AM/PM)"
 msgstr "12-годинний (AM/PM)"
 
-#: client/src/settings/mod.rs:895
+#: client/src/settings/mod.rs:896
 msgid "24-hour"
 msgstr "24-годинний"
 
-#: client/src/settings/mod.rs:933
+#: client/src/settings/mod.rs:934
 msgid "When opened"
 msgstr "Під час відкриття"
 
-#: client/src/settings/mod.rs:934
+#: client/src/settings/mod.rs:935
 msgid "After 2 seconds"
 msgstr "Через 2 секунди"
 
-#: client/src/settings/mod.rs:935
+#: client/src/settings/mod.rs:936
 msgid "Only when I choose"
 msgstr "Лише коли я виберу"
 
-#: client/src/settings/mod.rs:951 client/src/settings/mod.rs:969
+#: client/src/settings/mod.rs:952 client/src/settings/mod.rs:970
 msgid "Ask each time"
 msgstr "Питати щоразу"
 
-#: client/src/settings/mod.rs:952
+#: client/src/settings/mod.rs:953
 msgid "Always load"
 msgstr "Завжди завантажувати"
 
-#: client/src/settings/mod.rs:970
+#: client/src/settings/mod.rs:971
 msgid "Never ask"
 msgstr "Ніколи не питати"
 
-#: client/src/settings/mod.rs:997
+#: client/src/settings/mod.rs:998
 msgid "No Preview"
 msgstr "Без попереднього перегляду"
 
-#: client/src/settings/mod.rs:998
+#: client/src/settings/mod.rs:999
 msgid "1 Line"
 msgstr "1 рядок"
 
-#: client/src/settings/mod.rs:999
+#: client/src/settings/mod.rs:1000
 msgid "2 Lines"
 msgstr "2 рядки"
 
-#: client/src/settings/mod.rs:1032
+#: client/src/settings/mod.rs:1033
 msgid "Comfortable"
 msgstr "Звичайна"
 
-#: client/src/settings/mod.rs:1033
+#: client/src/settings/mod.rs:1034
 msgid "Compact"
 msgstr "Компактна"
 
-#: client/src/settings/mod.rs:1058
+#: client/src/settings/mod.rs:1059
 msgid "Beside the Message"
 msgstr "Поруч із листом"
 
-#: client/src/settings/mod.rs:1059
+#: client/src/settings/mod.rs:1060
 msgid "Full Window Width"
 msgstr "На всю ширину вікна"
 
-#: client/src/settings/mod.rs:1086
+#: client/src/settings/mod.rs:1087
 msgid "Short (80 Characters)"
 msgstr "Короткий (80 символів)"
 
-#: client/src/settings/mod.rs:1087
+#: client/src/settings/mod.rs:1088
 msgid "Medium (140 Characters)"
 msgstr "Середній (140 символів)"
 
-#: client/src/settings/mod.rs:1088
+#: client/src/settings/mod.rs:1089
 msgid "Long (280 Characters)"
 msgstr "Довгий (280 символів)"
 
-#: client/src/settings/mod.rs:1106
+#: client/src/settings/mod.rs:1107
 msgid "With Unread Count"
 msgstr "З лічильником непрочитаних"
 
-#: client/src/settings/mod.rs:1107
+#: client/src/settings/mod.rs:1108
 msgid "Icon Only"
 msgstr "Лише значок"
 
-#: client/src/settings/mod.rs:1108
+#: client/src/settings/mod.rs:1109
 msgid "Hidden"
 msgstr "Приховано"
 
-#: client/src/settings/mod.rs:1142
+#: client/src/settings/mod.rs:1143
 msgid "Small"
 msgstr "Малий"
 
-#: client/src/settings/mod.rs:1144
+#: client/src/settings/mod.rs:1145
 msgid "Large"
 msgstr "Великий"
 
-#: client/src/settings/mod.rs:1145
+#: client/src/settings/mod.rs:1146
 msgid "Larger"
 msgstr "Більший"
 
-#: client/src/settings/mod.rs:1183
+#: client/src/settings/mod.rs:1184
 msgid "5 seconds"
 msgstr "5 секунд"
 
-#: client/src/settings/mod.rs:1184
+#: client/src/settings/mod.rs:1185
 msgid "10 seconds"
 msgstr "10 секунд"
 
-#: client/src/settings/mod.rs:1185
+#: client/src/settings/mod.rs:1186
 msgid "20 seconds"
 msgstr "20 секунд"
 
-#: client/src/settings/mod.rs:1186
+#: client/src/settings/mod.rs:1187
 msgid "30 seconds"
 msgstr "30 секунд"
 
-#: client/src/settings/mod.rs:1203
+#: client/src/settings/mod.rs:1204
 msgid "Follow system"
 msgstr "Як у системі"
 
-#: client/src/settings/mod.rs:1204
+#: client/src/settings/mod.rs:1205
 msgid "Light"
 msgstr "Світла"
 
-#: client/src/settings/mod.rs:1205
+#: client/src/settings/mod.rs:1206
 msgid "Dark"
 msgstr "Темна"
 
-#: client/src/settings/mod.rs:1293
+#: client/src/settings/mod.rs:1294
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "Кожну {count} секунду"
 msgstr[1] "Кожні {count} секунди"
 msgstr[2] "Кожні {count} секунд"
 
-#: client/src/settings/mod.rs:1301
+#: client/src/settings/mod.rs:1302
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "Кожну {count} хвилину"
 msgstr[1] "Кожні {count} хвилини"
 msgstr[2] "Кожні {count} хвилин"
 
-#: client/src/settings/mod.rs:1318
+#: client/src/settings/mod.rs:1319
 msgid "2 weeks"
 msgstr "2 тижні"
 
-#: client/src/settings/mod.rs:1319
+#: client/src/settings/mod.rs:1320
 msgid "30 days"
 msgstr "30 днів"
 
-#: client/src/settings/mod.rs:1320
+#: client/src/settings/mod.rs:1321
 msgid "90 days"
 msgstr "90 днів"
 
-#: client/src/settings/mod.rs:1321
+#: client/src/settings/mod.rs:1322
 msgid "1 year"
 msgstr "1 рік"
 
-#: client/src/settings/mod.rs:1322
+#: client/src/settings/mod.rs:1323
 msgid "2 years"
 msgstr "2 роки"
 
-#: client/src/settings/mod.rs:1323
+#: client/src/settings/mod.rs:1324
 msgid "5 years"
 msgstr "5 років"
 
-#: client/src/settings/mod.rs:1345
+#: client/src/settings/mod.rs:1346
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -16565,20 +16821,20 @@ msgstr ""
 "займає багато місця на диску й пам'яті, а старіша пошта завантажується у "
 "фоновому режимі."
 
-#: client/src/settings/mod.rs:1347
+#: client/src/settings/mod.rs:1348
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr ""
 "Усе у «Вхідних» теж залишається, а старішу пошту й далі можна знайти пошуком"
 
-#: client/src/settings/mod.rs:1354
+#: client/src/settings/mod.rs:1355
 msgid "256 MB"
 msgstr "256 МБ"
 
-#: client/src/settings/mod.rs:1355
+#: client/src/settings/mod.rs:1356
 msgid "1 GB"
 msgstr "1 ГБ"
 
-#: client/src/settings/mod.rs:1356
+#: client/src/settings/mod.rs:1357
 msgid "4 GB"
 msgstr "4 ГБ"
 
@@ -16819,19 +17075,19 @@ msgstr "Змінити час початку події у фокусі"
 msgid "Refresh the calendar"
 msgstr "Оновити календар"
 
-#: client/src/shortcuts/table.rs:679
+#: client/src/shortcuts/table.rs:684
 msgid "Keyboard shortcuts"
 msgstr "Комбінації клавіш"
 
-#: client/src/shortcuts/table.rs:684
+#: client/src/shortcuts/table.rs:689
 msgid "Show or hide mailboxes"
 msgstr "Показати або сховати поштові скриньки"
 
-#: client/src/shortcuts/table.rs:689
+#: client/src/shortcuts/table.rs:694
 msgid "Show or hide the assistant"
 msgstr "Показати або сховати асистента"
 
-#: client/src/shortcuts/table.rs:694
+#: client/src/shortcuts/table.rs:699
 msgid "Close window"
 msgstr "Закрити вікно"
 
@@ -17806,6 +18062,16 @@ msgstr "цей обліковий запис їх не створює"
 #: ffi/src/drafts.rs:57
 msgid "This conversation has no draft."
 msgstr "У цій розмові немає чернетки."
+
+#: ffi/src/owner.rs:909
+msgid ""
+"Penguin Mail is locked with a password, and this app cannot ask for it. To "
+"use this app, turn the lock off in Penguin Mail, in Preferences, under "
+"Privacy."
+msgstr ""
+"Penguin Mail заблоковано паролем, а ця програма не може його запитати. Щоб "
+"користуватися цією програмою, вимкніть блокування в Penguin Mail: "
+"«Параметри», розділ «Приватність»."
 
 #: ffi/src/settings/servers.rs:118
 msgid "That account is gone."
@@ -19111,13 +19377,6 @@ msgid "Move to {folder}"
 msgstr "Перемістити до {folder}"
 
 #~ msgid ""
-#~ "Google may say \"Google hasn't verified this app\". Click Advanced, then "
-#~ "Go to Penguin Mail (unsafe)."
-#~ msgstr ""
-#~ "Google може написати «Google не підтвердила цю програму». Натисніть "
-#~ "«Додатково», потім «Перейти на сторінку Penguin Mail (небезпечно)»."
-
-#~ msgid ""
 #~ "A calendar with Google Calendar, Outlook and any CalDAV server: Day, "
 #~ "Week, Month and Agenda views, invitations answered in the mail, and "
 #~ "reminders"
@@ -19126,14 +19385,12 @@ msgstr "Перемістити до {folder}"
 #~ "«День», «Тиждень», «Місяць» і «Розклад», відповіді на запрошення просто в "
 #~ "пошті та нагадування"
 
-#, fuzzy
-#~| msgid "{count} task"
-#~| msgid_plural "{count} tasks"
-#~ msgid "{count} Task"
-#~ msgid_plural "{count} Tasks"
-#~ msgstr[0] "{count} завдання"
-#~ msgstr[1] "{count} завдання"
-#~ msgstr[2] "{count} завдань"
+#~ msgid ""
+#~ "Google may say \"Google hasn't verified this app\". Click Advanced, then "
+#~ "Go to Penguin Mail (unsafe)."
+#~ msgstr ""
+#~ "Google може написати «Google не підтвердила цю програму». Натисніть "
+#~ "«Додатково», потім «Перейти на сторінку Penguin Mail (небезпечно)»."
 
 #~ msgid ""
 #~ "Lets Claude Desktop, Claude Code and other MCP apps on this computer "
@@ -19503,3 +19760,12 @@ msgstr "Перемістити до {folder}"
 
 #~ msgid "Could not print the week: {reason}"
 #~ msgstr "Не вдалося надрукувати тиждень: {reason}"
+
+#, fuzzy
+#~| msgid "{count} task"
+#~| msgid_plural "{count} tasks"
+#~ msgid "{count} Task"
+#~ msgid_plural "{count} Tasks"
+#~ msgstr[0] "{count} завдання"
+#~ msgstr[1] "{count} завдання"
+#~ msgstr[2] "{count} завдань"

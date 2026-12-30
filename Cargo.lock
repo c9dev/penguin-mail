@@ -2444,6 +2444,7 @@ dependencies = [
  "objc2-app-kit",
  "objc2-core-graphics",
  "objc2-foundation",
+ "objc2-local-authentication",
  "objc2-quartz-core",
  "objc2-user-notifications",
  "objc2-web-kit",
@@ -2469,6 +2470,7 @@ dependencies = [
  "webview2-com-sys",
  "windows",
  "windows-core",
+ "windows-future",
  "wiremock",
  "zbus",
 ]
@@ -3429,6 +3431,17 @@ checksum = "2a1e6550c4caed348956ce3370c9ffeca70bb1dbed4fa96112e7c6170e074586"
 dependencies = [
  "objc2",
  "objc2-core-foundation",
+]
+
+[[package]]
+name = "objc2-local-authentication"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e48e0b8b339e0d9d2ed4416b7f93f9d4daadff7d4dd797f89867cde11aeac607"
+dependencies = [
+ "block2",
+ "objc2",
+ "objc2-foundation",
 ]
 
 [[package]]

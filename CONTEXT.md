@@ -4,6 +4,8 @@ Terms the code and its docs use for Gmail mail. The `domain` crate holds the cod
 
 ## Glossary
 
+**App lock**: the password that stands between a person at the computer and the app, off until turned on. While locked, every window is hidden behind the lock window, and every way in from outside (a second start, a file or `mailto:` link, a notification, the tray) goes through one gate, `App::when_unlocked`, which keeps the newest request and runs it after unlocking. Mail, rules and the Outbox carry on. It encrypts nothing on disk. Its state is `lock.json` beside the settings file, and a file that does not read keeps the app locked. `mailrs_client::lock`, `mailrs::app::lock`. _Avoid_: screen lock (that is the system's), sign out.
+
 **Owner**: what runs the core for `ffi`: a thread of its own, started by `PenguinMail::open_on_own_thread`, that holds the `Core` and runs every call as a job. `mailrs_ffi::owner::Owner`. _Avoid_: runtime, host.
 
 **Edition**: which of the two ways the SwiftUI Mac app goes out: the preview, beside the GTK app under a name, bundle identifier and zip of its own, or the main app, which takes over the plain name and makes the GTK app Penguin Mail (Legacy). One word in `macos/App/edition` chooses it. `mailrs_client::update::edition::Edition`, `scripts/mac-edition.sh`. _Avoid_: channel, beta, flavor.

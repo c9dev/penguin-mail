@@ -23,6 +23,8 @@ pub struct MailTray {
     /// The hatted mark at each size while a holiday is on; it takes the
     /// place of the themed icon, and none leaves the usual ones.
     pub season: Vec<ksni::Icon>,
+    /// The app is locked, so no line names an account.
+    pub locked: bool,
 }
 
 /// The icon folder of the install this program runs from, for a host
@@ -151,6 +153,14 @@ impl MailTray {
         let _ = self.commands.try_send(command);
     }
 
+    /// The accounts the menu and the tooltip may name.
+    fn named_accounts(&self) -> &[AccountUnread] {
+        match self.locked {
+            true => &[],
+            false => &self.accounts,
+        }
+    }
+
     fn shown_label(&self) -> String {
         if self.show_count {
             label(self.unread)
@@ -164,7 +174,7 @@ impl MailTray {
     pub fn menu_model(&self) -> Vec<MenuRow> {
         menu_rows(Tray {
             unread: self.unread,
-            accounts: &self.accounts,
+            accounts: self.named_accounts(),
             event: None,
             can_update: self.can_update,
             update: self.update.as_deref(),
@@ -236,7 +246,7 @@ impl ksni::Tray for MailTray {
         ksni::ToolTip {
             title: title(self.unread),
             description: self
-                .accounts
+                .named_accounts()
                 .iter()
                 .filter(|a| a.unread > 0)
                 .map(|a| format!("{}: {}", a.email, a.unread))
@@ -304,6 +314,7 @@ mod tests {
             update: None,
             icon_theme_path: String::new(),
             season: Vec::new(),
+            locked: false,
         }
     }
 
@@ -545,6 +556,16 @@ mod tests {
     }
 
     #[test]
+    fn a_locked_app_names_no_account_in_the_menu_or_the_tooltip() {
+        use ksni::Tray;
+        let mut tray = tray(3);
+        tray.accounts = vec![unread(1, "a@example.com", 3)];
+        tray.locked = true;
+        let named = format!("{:?}{}", tray.menu_model(), tray.tool_tip().description);
+        assert!(!named.contains("a@example.com"), "{named}");
+    }
+
+    #[test]
     fn choosing_an_account_line_asks_to_open_that_inbox() {
         use ksni::Tray;
         use ksni::menu::MenuItem;
@@ -558,6 +579,7 @@ mod tests {
             update: None,
             icon_theme_path: String::new(),
             season: Vec::new(),
+            locked: false,
         };
         let menu = tray.menu();
         let MenuItem::Standard(line) = &menu[0] else {

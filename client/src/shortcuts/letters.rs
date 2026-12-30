@@ -116,6 +116,7 @@ pub fn press_in(
 /// names of the GTK window's `VIEW_ACTIONS`, which a test there keeps in
 /// step.
 pub const VIEW_ACTION_NAMES: &[&str] = &[
+    "lock",
     "customize-toolbar",
     "customize-mailboxes",
     "reply",
@@ -194,6 +195,10 @@ pub const MAIL_ONLY: &[&str] = &[
 /// global, so without this Ctrl+R would answer a conversation the
 /// calendar hides.
 pub fn route(space: Space, name: &str) -> Route {
+    // Locking works from every space.
+    if name == "lock" {
+        return Route::Run;
+    }
     match space {
         Space::Mail => Route::Run,
         Space::Calendar if matches!(name, "customize-toolbar" | "customize-mailboxes") => {
