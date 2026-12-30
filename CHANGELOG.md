@@ -27,6 +27,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- On the card of a hotel booking, a date that changed no longer touches the edge of its box, and the two months line up. In a narrow window the copy button no longer covers the word above it.
 - With a larger or smaller text size set for the whole desktop, the event card in an invitation stays in its place, and a message's menu opens where you right-clicked.
 - When a Google sign-in fails, Penguin Mail says why. It could close or stop responding.
 - When a message or a calendar week does not print, Penguin Mail now says so and why.
