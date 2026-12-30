@@ -11218,19 +11218,11 @@ msgstr ""
 msgid "Write an SMS to {number}"
 msgstr "Napisz SMS na numer {number}"
 
-#: client/src/contacts/phone.rs:44
-msgid "Telegram"
-msgstr ""
-
 #: client/src/contacts/phone.rs:46
 #, fuzzy
 #| msgid "Message {number}: {words}"
 msgid "Message {number} on Telegram"
 msgstr "Wiadomość {number}: {words}"
-
-#: client/src/contacts/phone.rs:49
-msgid "WhatsApp"
-msgstr ""
 
 #: client/src/contacts/phone.rs:51
 #, fuzzy

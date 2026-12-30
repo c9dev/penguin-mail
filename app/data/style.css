@@ -2438,7 +2438,9 @@ button.cts-btn.dangerfill:hover { background: #8c1826; }
 button.cts-btn:disabled { background: var(--pill-bg); border-color: var(--pill-bg); color: #5c5c66; }
 .app-dark button.cts-btn:disabled { background: var(--pill-bg); border-color: var(--pill-bg); color: #a0a0aa; }
 menubutton.cts-iconbtn > button, button.cts-iconbtn { min-width: 32px; min-height: 32px; padding: 0; border-radius: 999px; background: none; box-shadow: none; }
+menubutton.cts-iconbtn > button:checked,
 menubutton.cts-iconbtn > button:hover, button.cts-iconbtn:hover { background: alpha(black, 0.06); }
+.app-dark menubutton.cts-iconbtn > button:checked,
 .app-dark menubutton.cts-iconbtn > button:hover, .app-dark button.cts-iconbtn:hover { background: alpha(white, 0.08); }
 .cts-icon { color: alpha(currentColor, 0.75); }
 .app-dark .cts-icon { color: alpha(currentColor, 0.64); }

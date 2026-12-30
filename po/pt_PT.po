@@ -11134,17 +11134,9 @@ msgstr "SMS"
 msgid "Write an SMS to {number}"
 msgstr "Escrever um SMS para {number}"
 
-#: client/src/contacts/phone.rs:44
-msgid "Telegram"
-msgstr "Telegram"
-
 #: client/src/contacts/phone.rs:46
 msgid "Message {number} on Telegram"
 msgstr "Enviar uma mensagem para {number} pelo Telegram"
-
-#: client/src/contacts/phone.rs:49
-msgid "WhatsApp"
-msgstr "WhatsApp"
 
 #: client/src/contacts/phone.rs:51
 msgid "Message {number} on WhatsApp"

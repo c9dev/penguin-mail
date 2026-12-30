@@ -7,7 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
-- In Contacts on Linux and macOS, choose SMS, Telegram or WhatsApp to message an international number when those apps are available.
+- On Linux and macOS, you can now message a contact through Telegram or WhatsApp if the app is installed and the number includes its country code. SMS still works with local numbers.
 - On Linux and macOS, open a phone number in your calling or messaging app from Contacts.
 - If you never use Tasks, turn it off with Show Tasks in Preferences, under Appearance. It leaves the sidebar, the messages and the calendar, and your saved tasks are there when you turn it on again.
 - Print a week of your calendar: choose Print in the main menu, or press Ctrl+P in the calendar. Each day has a box with its events, places and the start of their notes, and a quiet week leaves room to write by hand.

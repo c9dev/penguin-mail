@@ -41,12 +41,12 @@ impl Line {
             && (4..=15).contains(&digits.len())
         {
             actions.push(message(
-                gettext("Telegram"),
+                "Telegram".into(),
                 format!("tg://resolve?phone={digits}"),
                 gettext("Message {number} on Telegram"),
             ));
             actions.push(message(
-                gettext("WhatsApp"),
+                "WhatsApp".into(),
                 format!("whatsapp://send?phone={digits}"),
                 gettext("Message {number} on WhatsApp"),
             ));

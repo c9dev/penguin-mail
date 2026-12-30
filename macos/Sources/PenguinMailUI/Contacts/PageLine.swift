@@ -64,7 +64,7 @@ struct PageLine: View {
         } label: {
             phoneIcon(icon)
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(.plain)
         .help(action.label)
         .accessibilityLabel(action.label)
     }

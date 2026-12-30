@@ -10680,19 +10680,11 @@ msgstr ""
 msgid "Write an SMS to {number}"
 msgstr "给 {number} 写短信"
 
-#: client/src/contacts/phone.rs:44
-msgid "Telegram"
-msgstr ""
-
 #: client/src/contacts/phone.rs:46
 #, fuzzy
 #| msgid "Message {number}: {words}"
 msgid "Message {number} on Telegram"
 msgstr "第 {number} 封邮件：{words}"
-
-#: client/src/contacts/phone.rs:49
-msgid "WhatsApp"
-msgstr ""
 
 #: client/src/contacts/phone.rs:51
 #, fuzzy

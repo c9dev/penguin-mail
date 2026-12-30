@@ -10881,19 +10881,11 @@ msgstr ""
 msgid "Write an SMS to {number}"
 msgstr "{number}(으)로 SMS 쓰기"
 
-#: client/src/contacts/phone.rs:44
-msgid "Telegram"
-msgstr ""
-
 #: client/src/contacts/phone.rs:46
 #, fuzzy
 #| msgid "Message {number}: {words}"
 msgid "Message {number} on Telegram"
 msgstr "메시지 {number}: {words}"
-
-#: client/src/contacts/phone.rs:49
-msgid "WhatsApp"
-msgstr ""
 
 #: client/src/contacts/phone.rs:51
 #, fuzzy

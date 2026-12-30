@@ -10518,16 +10518,8 @@ msgstr ""
 msgid "Write an SMS to {number}"
 msgstr ""
 
-#: client/src/contacts/phone.rs:44
-msgid "Telegram"
-msgstr ""
-
 #: client/src/contacts/phone.rs:46
 msgid "Message {number} on Telegram"
-msgstr ""
-
-#: client/src/contacts/phone.rs:49
-msgid "WhatsApp"
 msgstr ""
 
 #: client/src/contacts/phone.rs:51
