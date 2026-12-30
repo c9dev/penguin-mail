@@ -7,9 +7,10 @@
 //! The conversation page puts each cleaned body in its own shadow root, so
 //! an email's `<style>` cannot restyle the page around it.
 //!
-//! Mail is shown on a white card, so an email's dark mode rules would put
-//! its pale text on white. [`restyle`] takes those rules out and leaves the
-//! light ones, which is what the sender designed for.
+//! Mail is shown on a white card, where an email's dark mode rules would
+//! put its pale text on white. [`restyle`] takes those rules out, or for the
+//! reading page sets them apart: a dark page turns them on, over a dark
+//! card, when every word stays readable. No colour of a message is changed.
 //!
 //! The shadow root has no `<html>` or `<body>` of the message's own, so the
 //! cleaner puts two elements in their place, as Gmail does: the styles on
@@ -46,8 +47,20 @@ const LAYOUT_ATTRIBUTES: [&str; 17] = [
 
 /// Sanitizes `html`. A `cid:` image source becomes `pictures` followed by
 /// the escaped `Content-ID`, the address the conversation view serves that
-/// picture at; with no `pictures` it loses its source.
+/// picture at; with no `pictures` it loses its source. The sender's dark
+/// design is left out: what comes back is read on a light page.
 pub fn sanitize_html(html: &str, pictures: Option<&str>) -> String {
+    clean(html, pictures, false)
+}
+
+/// [`sanitize_html`] for the page a message is read on, which can show the
+/// sender's dark design: its rules come back in blocks of their own, off
+/// until the page's script turns them on.
+pub fn sanitize_for_reading(html: &str, pictures: Option<&str>) -> String {
+    clean(html, pictures, true)
+}
+
+fn clean(html: &str, pictures: Option<&str>, keep_dark: bool) -> String {
     if mailrs_mime::effort::too_much(html) {
         return format!(
             "<div style=\"white-space:pre-wrap\">{}</div>",
@@ -64,6 +77,7 @@ pub fn sanitize_html(html: &str, pictures: Option<&str>) -> String {
         // of the message.
         .add_clean_content_tags(&["title"])
         .add_generic_attributes(&LAYOUT_ATTRIBUTES)
+        .add_tag_attributes("style", &["media"])
         // The marks other clients put on quoted history, which the page
         // folds away (see `crate::quoted`). Each body sits in its own
         // shadow root, so the ids cannot clash with the page's.
@@ -76,7 +90,7 @@ pub fn sanitize_html(html: &str, pictures: Option<&str>) -> String {
         .attribute_filter(move |element, attribute, value| {
             filter_url(pictures.as_deref(), element, attribute, value)
         });
-    let (styled, rewrote) = restyle(&builder.clean(html).to_string());
+    let (styled, rewrote) = restyle(&builder.clean(html).to_string(), keep_dark);
     name_images(&root.wrap(&styled, rewrote))
 }
 
@@ -377,17 +391,31 @@ fn has_alt(tag: &str) -> bool {
     })
 }
 
-/// Rewrites a message's `<style>` blocks: takes out the `@media` blocks
-/// that only apply in dark mode and the `color-scheme` declarations that
-/// ask for one, and points `html` and `body` selectors at the elements
-/// that stand in for those tags. Everything else stays as it was. Also
-/// says whether any selector changed.
-fn restyle(html: &str) -> (String, bool) {
+/// When a piece of a stylesheet applies.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum When {
+    Always,
+    Dark,
+    Light,
+}
+
+/// What a `<style>` of a sender's dark design carries as its `media`. The
+/// width never matches, so the block is off until the page turns it on,
+/// and cleaning the text again finds it by the same words.
+const DARK_MEDIA: &str = "(prefers-color-scheme:dark) and (max-width:0px)";
+/// The same for rules a sender wrote for light mode alone. They are on
+/// until the page turns them off.
+const LIGHT_MEDIA: &str = "all,(prefers-color-scheme:light)";
+
+/// Rewrites a message's `<style>` blocks: takes the rules that only apply
+/// in dark mode out, or into blocks of their own when `keep_dark`, takes
+/// out the `color-scheme` declarations, and points `html` and `body`
+/// selectors at the elements that stand in for those tags. Everything else
+/// stays as it was. Also says whether any selector changed.
+fn restyle(html: &str, keep_dark: bool) -> (String, bool) {
     if !html.contains("<style") {
         return (html.to_string(), false);
     }
-    // `prefers-color-scheme` contains this too.
-    let dark = html.contains("color-scheme");
     let mut rewrote = false;
     let mut out = String::with_capacity(html.len());
     let mut rest = html;
@@ -399,25 +427,90 @@ fn restyle(html: &str) -> (String, bool) {
             .find("</style>")
             .map(|i| open + i)
             .unwrap_or(rest.len());
-        out.push_str(&rest[..open]);
-        let css = &rest[open..end];
-        let css = if dark {
-            Cow::Owned(clean_css(css))
-        } else {
-            Cow::Borrowed(css)
-        };
-        let (css, hit) = point_at_stand_ins(&css);
-        // The cleaner let no `</style` through, but taking a piece out may
-        // have joined two others into one, and what follows it would be
-        // markup nothing cleaned. No stylesheet needs that word.
-        if !css.to_ascii_lowercase().contains("</style") {
+        out.push_str(&rest[..start]);
+        let tag = &rest[start..open];
+        for (when, css) in pieces(tag, &rest[open..end], keep_dark) {
+            let (css, hit) = point_at_stand_ins(&css);
+            // The cleaner let no `</style` through, but taking a piece out
+            // may have joined two others into one, and what follows it
+            // would be markup nothing cleaned. No stylesheet needs that
+            // word.
+            if css.to_ascii_lowercase().contains("</style") {
+                continue;
+            }
             rewrote |= hit;
+            match when {
+                When::Always => out.push_str(&answered(tag, false)),
+                When::Dark => out.push_str(&format!("<style media=\"{DARK_MEDIA}\">")),
+                When::Light => out.push_str(&format!("<style media=\"{LIGHT_MEDIA}\">")),
+            }
             out.push_str(&css);
+            out.push_str("</style>");
         }
-        rest = &rest[end..];
+        rest = rest[end..].strip_prefix("</style>").unwrap_or_default();
     }
     out.push_str(rest);
     (out, rewrote)
+}
+
+/// The stylesheet `css` of the tag `tag` in the pieces to write out, in
+/// order. A dark piece is left out unless `keep_dark`.
+///
+/// A dark or light piece gets a tag of its own, so a condition on `tag`,
+/// such as a phone's width, goes inside it.
+fn pieces<'a>(tag: &str, css: &'a str, keep_dark: bool) -> Vec<(When, Cow<'a, str>)> {
+    let tag = tag.to_ascii_lowercase();
+    // `prefers-color-scheme` contains this too.
+    if !tag.contains("color-scheme") && !css.to_ascii_lowercase().contains("color-scheme") {
+        return vec![(When::Always, Cow::Borrowed(css))];
+    }
+    let css = &without_comments(css);
+    let media = tag
+        .split_once("media=\"")
+        .and_then(|(_, rest)| rest.split_once('"'))
+        .map(|(media, _)| {
+            media
+                .replace("&gt;", ">")
+                .replace("&lt;", "<")
+                .replace("&amp;", "&")
+        });
+    let mut found = match media.as_deref() {
+        // Written here, and now cleaned again.
+        Some(DARK_MEDIA) => vec![(When::Dark, strip_color_scheme(css))],
+        Some(LIGHT_MEDIA) => vec![(When::Light, strip_color_scheme(css))],
+        Some(media) if scheme_of(media) != When::Always => vec![(
+            scheme_of(media),
+            format!(
+                "@media {}{{{}}}",
+                answered(media, true),
+                strip_color_scheme(css)
+            ),
+        )],
+        Some(media) => split_schemes(css)
+            .into_iter()
+            .map(|(when, css)| match when {
+                When::Always => (when, css),
+                _ => (when, format!("@media {media}{{{css}}}")),
+            })
+            .collect(),
+        None => split_schemes(css),
+    };
+    match keep_dark {
+        true => found.retain(|(_, css)| !css.trim().is_empty()),
+        // One piece again, so a block of light rules stays where it was.
+        false => {
+            let css = found
+                .into_iter()
+                .filter(|(when, _)| *when != When::Dark)
+                .map(|(_, css)| css)
+                .collect();
+            found = vec![(When::Always, css)];
+        }
+    }
+    found
+        .into_iter()
+        .map(|(when, css)| (when, Cow::Owned(css)))
+        .collect()
 }
 
 /// A stylesheet with its `html` and `body` selectors pointed at the
@@ -529,43 +622,206 @@ fn point_selector(selector: &str) -> (String, bool) {
     (out, changed)
 }
 
-/// One stylesheet without its dark mode rules.
-fn clean_css(css: &str) -> String {
+/// One stylesheet cut where its rules for one scheme alone begin and end.
+/// Such a rule inside another at-rule cannot be cut out whole: a dark one
+/// goes, and a light one stays on.
+fn split_schemes(css: &str) -> Vec<(When, String)> {
+    let mut found = Vec::new();
     let mut out = String::with_capacity(css.len());
+    let mut depth = 0usize;
     let mut rest = css;
     while let Some(at) = rest.find('@') {
         let head_end = rest[at..]
-            .find('{')
-            .map(|i| at + i)
-            .unwrap_or_else(|| rest.len());
+            .find(['{', ';', '}'])
+            .map_or(rest.len(), |i| at + i);
+        for brace in rest[..at].bytes() {
+            match brace {
+                b'{' => depth += 1,
+                b'}' => depth = depth.saturating_sub(1),
+                _ => {}
+            }
+        }
         let head = &rest[at..head_end];
-        if !is_dark_query(head) {
-            out.push_str(&rest[..head_end.min(rest.len())]);
-            rest = &rest[head_end.min(rest.len())..];
+        let is_media =
+            rest[head_end..].starts_with('{') && head.to_ascii_lowercase().starts_with("@media");
+        let when = match is_media {
+            true => scheme_of(head),
+            false => When::Always,
+        };
+        if when == When::Always || (when == When::Light && depth > 0) {
+            out.push_str(&rest[..at]);
+            match is_media {
+                true => out.push_str(&answered(head, false)),
+                false => out.push_str(head),
+            }
+            rest = &rest[head_end..];
             // Step past the brace so the next search does not find this
             // rule again.
-            if let Some(brace) = rest.strip_prefix('{') {
+            if let Some(inside) = rest.strip_prefix('{') {
                 out.push('{');
-                rest = brace;
+                depth += 1;
+                rest = inside;
             }
             continue;
         }
         out.push_str(&rest[..at]);
-        rest = skip_block(&rest[head_end.min(rest.len())..]).unwrap_or_default();
+        let block = &rest[head_end..];
+        let after = skip_block(block).unwrap_or_default();
+        if depth == 0 {
+            let block = &block[..block.len() - after.len()];
+            found.push((When::Always, strip_color_scheme(&std::mem::take(&mut out))));
+            found.push((
+                when,
+                strip_color_scheme(&format!("{}{block}", answered(head, true))),
+            ));
+        }
+        rest = after;
     }
     out.push_str(rest);
-    strip_color_scheme(&out)
+    found.push((When::Always, strip_color_scheme(&out)));
+    found
 }
 
-/// Whether an at-rule's head asks for dark mode alone. A query that also
-/// covers light mode, such as `(prefers-color-scheme: no-preference)`,
-/// stays.
-fn is_dark_query(head: &str) -> bool {
-    let head = head.to_ascii_lowercase();
-    head.starts_with("@media")
-        && head.contains("prefers-color-scheme")
-        && head.contains("dark")
-        && !head.contains("light")
+/// `css` with its comments emptied, so nothing inside one is taken for a
+/// rule. They stay as `/**/`, since a space would change what a selector
+/// means. Text in quotes and in `url()` can hold `/*` of its own.
+fn without_comments(css: &str) -> Cow<'_, str> {
+    if !css.contains("/*") {
+        return Cow::Borrowed(css);
+    }
+    let mut out = String::with_capacity(css.len());
+    let mut rest = css;
+    while let Some(at) = rest.find(['/', '"', '\'', '(']) {
+        let (before, from) = rest.split_at(at);
+        out.push_str(before);
+        if let Some(comment) = from.strip_prefix("/*") {
+            out.push_str("/**/");
+            rest = comment.split_once("*/").map_or("", |(_, after)| after);
+            continue;
+        }
+        let bytes = from.as_bytes();
+        let end = match bytes[0] {
+            quote @ (b'"' | b'\'') => {
+                let mut end = 1;
+                while end < bytes.len() && bytes[end] != quote && bytes[end] != b'\n' {
+                    end += 1 + usize::from(bytes[end] == b'\\');
+                }
+                end + 1
+            }
+            b'(' if before.to_ascii_lowercase().ends_with("url")
+                && !from[1..].trim_start().starts_with(['"', '\'']) =>
+            {
+                from.find(')').map_or(from.len(), |i| i + 1)
+            }
+            _ => 1,
+        };
+        // An escape can step into the middle of a letter.
+        let end = (end.min(from.len())..=from.len())
+            .find(|&i| from.is_char_boundary(i))
+            .unwrap_or(from.len());
+        out.push_str(&from[..end]);
+        rest = &from[end..];
+    }
+    out.push_str(rest);
+    Cow::Owned(out)
+}
+
+/// Which scheme alone a media query asks for. One that names both, or
+/// neither, such as `(prefers-color-scheme: no-preference)`, applies
+/// always, and so does one with a `not`, which turns the question round.
+fn scheme_of(query: &str) -> When {
+    let query = query.to_ascii_lowercase();
+    if query
+        .split(|c: char| !c.is_ascii_alphanumeric() && c != '-')
+        .any(|word| word == "not")
+    {
+        return When::Always;
+    }
+    match (
+        query.contains("prefers-color-scheme"),
+        query.contains("dark"),
+        query.contains("light"),
+    ) {
+        (true, true, false) => When::Dark,
+        (true, false, true) => When::Light,
+        _ => When::Always,
+    }
+}
+
+/// `query` with its questions about the scheme answered for a dark page or
+/// a light one, since the engine knows the desktop's scheme and not the
+/// app's. Rules outside a dark or light piece are answered as light: the
+/// page turns only the pieces on and off.
+fn answered(query: &str, dark: bool) -> String {
+    let lower = query.to_ascii_lowercase();
+    let mut out = String::with_capacity(query.len());
+    let mut from = 0;
+    while let Some(name) = lower[from..].find("prefers-color-scheme") {
+        let name = from + name;
+        // Spaces and an emptied comment can stand after the bracket.
+        let before = lower[from..name]
+            .trim_end_matches(|c: char| c.is_ascii_whitespace() || matches!(c, '/' | '*'));
+        if !before.ends_with('(') {
+            let after = name + "prefers-color-scheme".len();
+            out.push_str(&query[from..after]);
+            from = after;
+            continue;
+        }
+        let at = from + before.len() - 1;
+        let Some(end) = lower[at..].find(')').map(|i| at + i + 1) else {
+            break;
+        };
+        out.push_str(&query[from..at]);
+        let asked = &lower[at..end];
+        out.push_str(match (asked.contains("dark"), asked.contains("light")) {
+            (true, false) if !dark => "(max-width:0px)",
+            (false, false) => &query[at..end],
+            _ => "(min-width:0px)",
+        });
+        from = end;
+    }
+    out.push_str(&query[from..]);
+    out
+}
+
+/// Cleaned HTML without the sender's dark design, for a reader of its
+/// colours: which ones it shows in dark mode says nothing of the page it
+/// was made for.
+pub fn without_dark_design(html: &str) -> Cow<'_, str> {
+    let open = format!("<style media=\"{DARK_MEDIA}\">");
+    if !html.contains(&open) {
+        return Cow::Borrowed(html);
+    }
+    let mut out = String::with_capacity(html.len());
+    let mut rest = html;
+    while let Some((before, after)) = rest.split_once(&open) {
+        out.push_str(before);
+        rest = after.split_once("</style>").map_or("", |(_, rest)| rest);
+    }
+    out.push_str(rest);
+    Cow::Owned(out)
+}
+
+/// Cleaned HTML without any of the sender's stylesheets, for a message whose
+/// styles the page could not finish laying out. It steps over whole tags, so
+/// a `<style>` written inside an attribute stays the text it is.
+pub fn without_styles(html: &str) -> String {
+    let mut out = String::with_capacity(html.len());
+    let mut rest = html;
+    while let Some(at) = rest.find('<') {
+        let close = crate::quoted::tag_close(rest, at);
+        if rest[at..].starts_with("<style") {
+            out.push_str(&rest[..at]);
+            rest = rest[close..]
+                .split_once("</style>")
+                .map_or("", |(_, rest)| rest);
+        } else {
+            out.push_str(&rest[..close]);
+            rest = &rest[close..];
+        }
+    }
+    out.push_str(rest);
+    out
 }
 
 /// The text after a balanced `{ ... }` block, or `None` when the braces
@@ -640,6 +896,227 @@ fn filter_url<'u>(
             .then_some(Cow::Borrowed(value));
     }
     Some(Cow::Borrowed(value))
+}
+
+#[cfg(test)]
+mod reading_tests {
+    use super::{sanitize_for_reading, sanitize_html, without_dark_design};
+
+    fn read(html: &str) -> String {
+        sanitize_for_reading(html, None)
+    }
+
+    const DARK: &str = "<style media=\"(prefers-color-scheme:dark) and (max-width:0px)\">";
+    const LIGHT: &str = "<style media=\"all,(prefers-color-scheme:light)\">";
+
+    #[test]
+    fn a_dark_design_comes_back_in_a_block_of_its_own_and_in_its_place() {
+        let out = read(
+            "<style>.a{color:#222}@media (prefers-color-scheme: dark){body{color:#eee}}.b{x:y}</style><p>Hi</p>",
+        );
+        assert_eq!(
+            out.replace("<div class=\"mailrs-html\"><div class=\"mailrs-body\">", ""),
+            format!(
+                "<style>.a{{color:#222}}</style>{DARK}@media (min-width:0px){{.mailrs-body{{color:#eee}}}}</style>\
+                 <style>.b{{x:y}}</style><p>Hi</p></div></div>"
+            )
+        );
+    }
+
+    #[test]
+    fn a_query_that_asks_more_than_the_scheme_still_asks_it() {
+        let out = read(
+            "<style>@media (prefers-color-scheme:dark) and (max-width:600px){.a{color:#eee}}</style>",
+        );
+        assert!(
+            out.contains("@media (min-width:0px) and (max-width:600px){"),
+            "{out}"
+        );
+    }
+
+    #[test]
+    fn a_spaced_query_is_answered_too() {
+        let out = read("<style>@media ( prefers-color-scheme: dark ){.a{color:#eee}}</style>");
+        assert!(
+            out.starts_with(&format!("{DARK}@media (min-width:0px){{")),
+            "{out}"
+        );
+    }
+
+    #[test]
+    fn rules_for_light_mode_alone_are_on_until_the_page_turns_them_off() {
+        let html = "<style>@media (prefers-color-scheme:light){.a{color:#111}}</style>";
+        assert!(read(html).starts_with(LIGHT), "{}", read(html));
+        // The engine may think the desktop dark, so nothing is left to ask it.
+        assert!(!sanitize_html(html, None).contains("scheme"));
+        assert!(sanitize_html(html, None).contains(".a{color:#111}"));
+    }
+
+    #[test]
+    fn a_style_tag_that_names_the_scheme_itself_is_one_too() {
+        let html = "<style media=\"screen and (prefers-color-scheme: dark)\">.a{color:#eee}</style><p>x</p>";
+        assert!(read(html).starts_with(DARK), "{}", read(html));
+        assert!(!sanitize_html(html, None).contains("#eee"));
+    }
+
+    #[test]
+    fn only_whole_style_tags_go_when_styles_are_left_out() {
+        for (html, left) in [
+            (
+                "a<style>p{}</style>b<style media=\"print\">p{}</style>c",
+                "abc",
+            ),
+            (
+                "<b style=\"color:red\">a</b>",
+                "<b style=\"color:red\">a</b>",
+            ),
+            // Cut here, the title's own words would end up inside a tag.
+            (
+                "<img alt=\"<style>\"><i title=\"</style> onload=x\">a</i>",
+                "<img alt=\"<style>\"><i title=\"</style> onload=x\">a</i>",
+            ),
+            ("<style media=\"(width>9px)\">p{}</style>a", "a"),
+            ("<style>a::before{content:\"</b>\"}</style>a", "a"),
+            ("a<style>p{}", "a"),
+        ] {
+            assert_eq!(super::without_styles(html), left, "{html}");
+        }
+    }
+
+    #[test]
+    fn cleaning_it_again_changes_nothing() {
+        let once = read(
+            "<style>.a{x:y}@media (prefers-color-scheme:dark){.a{color:#eee}}\
+             @media (prefers-color-scheme:light){.a{color:#111}}</style><p>x</p>",
+        );
+        assert_eq!(read(&once), once);
+        assert!(!sanitize_html(&once, None).contains("#eee"));
+    }
+
+    #[test]
+    fn dark_rules_stay_in_their_block_whatever_stands_before_them() {
+        for before in [
+            "@import url(\"https://f.example/c?family=Inter:wght@400;700\");",
+            "@import url(https://f.example/c);",
+            ".l{background:url(https://x.example/logo@2x.png)}",
+            ".l{background:url(https://x.example/*/logo.png)}",
+            ".l{content:\"/*\"}",
+            "/* ask me@example.org */",
+            "/* it's */",
+        ] {
+            let html = format!(
+                "<style>{before}@media (prefers-color-scheme:dark){{.a{{color:#eee}}}}.b{{x:y}}</style>"
+            );
+            assert!(!sanitize_html(&html, None).contains("#eee"), "{before}");
+            let out = read(&html);
+            assert!(
+                out.contains(&format!("{DARK}@media (min-width:0px)")),
+                "{out}"
+            );
+            assert!(out.contains("<style>.b{x:y}</style>"), "{out}");
+        }
+    }
+
+    #[test]
+    fn a_dark_design_in_a_comment_stays_out() {
+        let out = read(
+            "<style>.a{x:y}/* é @media (prefers-color-scheme:dark){.a{color:#eee}} */.b{x:y}</style>",
+        );
+        assert_eq!(out, "<style>.a{x:y}/**/.b{x:y}</style>");
+        // Nothing here ends where it should.
+        for css in [
+            "@media (prefers-color-scheme:dark)",
+            "@media (prefers-color-scheme:dark);}a{}",
+            "color-scheme:x;/* é",
+            "color-scheme:x;/**/a{b:\"\\é",
+            "color-scheme:x;/**/a{b:url(é",
+        ] {
+            read(&format!("<style>{css}</style>"));
+        }
+    }
+
+    #[test]
+    fn a_query_outside_a_dark_block_is_answered_as_on_a_light_page() {
+        for (query, answer) in [
+            ("not (prefers-color-scheme:dark)", "not (max-width:0px)"),
+            ("not (prefers-color-scheme:light)", "not (min-width:0px)"),
+            (
+                "(prefers-color-scheme:dark),(prefers-color-scheme:light)",
+                "(max-width:0px),(min-width:0px)",
+            ),
+            ("not ( prefers-color-scheme : dark )", "not (max-width:0px)"),
+            (
+                "not (/* x */prefers-color-scheme:dark)",
+                "not (max-width:0px)",
+            ),
+        ] {
+            let out = read(&format!("<style>@media {query}{{.a{{x:y}}}}</style>"));
+            assert_eq!(out, format!("<style>@media {answer}{{.a{{x:y}}}}</style>"));
+            let tag = query.replace("/* x */", "");
+            let out = read(&format!("<style media=\"{tag}\">.a{{x:y}}</style>"));
+            assert_eq!(out, format!("<style media=\"{answer}\">.a{{x:y}}</style>"));
+        }
+    }
+
+    #[test]
+    fn a_condition_on_the_style_tag_holds_for_its_dark_block() {
+        let out = read(
+            "<style media=\"(max-width:400px)\">.a{x:y}@media (prefers-color-scheme:dark){.a{color:#eee}}</style>",
+        );
+        assert!(
+            out.starts_with("<style media=\"(max-width:400px)\">.a{x:y}</style>"),
+            "{out}"
+        );
+        assert!(
+            out.contains(&format!(
+                "{DARK}@media (max-width:400px){{@media (min-width:0px)"
+            )),
+            "{out}"
+        );
+    }
+
+    #[test]
+    fn a_dark_rule_inside_another_block_goes_as_it_did() {
+        let out = read(
+            "<style>@supports (x:y){@media (prefers-color-scheme:dark){.a{color:#eee}}.b{color:#111}}</style>",
+        );
+        assert!(
+            !out.contains("#eee") && out.contains(".b{color:#111}}"),
+            "{out}"
+        );
+    }
+
+    #[test]
+    fn no_piece_of_a_cut_stylesheet_ends_it_early() {
+        for cut in [
+            "</sty@media (prefers-color-scheme:dark){x}le>",
+            "@media (prefers-color-scheme:dark){</stcolor-scheme:x;yle>",
+            "</sty@media (prefers-color-scheme:light){x}le>",
+            "@media (prefers-color-scheme:dark){</sty(prefers-color-scheme:dark)le>}",
+        ] {
+            let out = read(&format!(
+                "<style>a{{}}{cut}<meta name=x><form>f</form></style><p>Hello</p>"
+            ));
+            let mut tags = Vec::new();
+            mailrs_mime::html::walk(&out, |piece| {
+                if let mailrs_mime::html::Piece::Tag(tag) = piece {
+                    tags.push(tag.name.to_string());
+                }
+            });
+            assert!(
+                !tags.iter().any(|t| t == "meta" || t == "form"),
+                "{cut}: {out}"
+            );
+            assert!(out.contains("<p>Hello</p>"), "{cut}: {out}");
+        }
+    }
+
+    #[test]
+    fn the_light_design_is_read_without_the_dark_one() {
+        let out =
+            read("<style>@media (prefers-color-scheme:dark){.a{color:#eee}}</style><p>Hi</p>");
+        assert_eq!(without_dark_design(&out), "<p>Hi</p>");
+    }
 }
 
 #[cfg(test)]

@@ -2572,6 +2572,11 @@ const RULES: &str = "\
 
 /// The cards' CSS, in the colours of the mockup's light or dark theme.
 pub fn css(dark: bool) -> String {
+    format!("{}{RULES}", colors(dark))
+}
+
+/// The colours the rules read, apart so paper can take the light ones.
+pub fn colors(dark: bool) -> String {
     let (
         win,
         view,
@@ -2600,7 +2605,7 @@ pub fn css(dark: bool) -> String {
         )
     };
     format!(
-        ".bc{{--k:#2190a4;--w:{win};--v:{view};--l:{line};--l2:{line2};--t:{text};--d:{dim};--f:{faint};--p:{pill};--lk:{link};--pr:{primary};--prf:{primary_fg};--ok:{ok};--warn:{warn};--bad:{bad};--tint:{tint}}}{RULES}"
+        ".bc{{--k:#2190a4;--w:{win};--v:{view};--l:{line};--l2:{line2};--t:{text};--d:{dim};--f:{faint};--p:{pill};--lk:{link};--pr:{primary};--prf:{primary_fg};--ok:{ok};--warn:{warn};--bad:{bad};--tint:{tint}}}"
     )
 }
 

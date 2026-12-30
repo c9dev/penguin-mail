@@ -600,6 +600,10 @@ Mailbox placements report their committed old-to-new IDs and sibling order throu
 
 **Sender logo**: the picture a sender's domain publishes in its BIMI DNS record, shown on the avatar when the person has no contact photo. A message earns it only when DMARC passed on the account's own server (`messages.security`). One lookup per registrable domain, never per message, kept as a small PNG for a week (a miss for a day) in the cache folder. `logos::Logos`, `logos::fetch`. _Avoid_: BIMI image, brand icon.
 
+**Dark design**: the rules a sender wrote for `prefers-color-scheme: dark`. The cleaner puts them in style blocks of their own, switched off, and a dark page switches them on when the message still reads (`sanitize_for_reading`, `DARK_SCRIPT`). A message without one, or with one that cannot be read, keeps its light design as sent. _Avoid_: dark mode, which is the window's.
+
+**Drawing**: how much of the sender's design a conversation's page draws: as sent, unstyled (without the sender's stylesheets), words (the text part alone), or nothing (a line that says the message could not be displayed). A page that stops answering is ended and its conversation drawn one step further, and stays there until the app closes. `open_thread::Drawing`, `ui::conversation::watch`. _Avoid_: plain mode, safe mode.
+
 **Reading page**: a portion of a conversation or attachment returned to the assistant, with a next offset or null at the end. Message offsets count messages; text offsets count Unicode characters. `assistant::reading::page`, `assistant::run::Tools::read_thread`.
 
 **Writing suggestion**: text proposed by the assistant in a composer, reviewed before replacing selected text or the writer's body above the signature. Applying it is one Undo step, restoring formatting as well as text. It cannot send mail or change recipients, attachments or folded history. Only Suggest a Reply reads the correspondence, through scoped read-only tools. `assistant::writing`, `ui::composer::ai`.

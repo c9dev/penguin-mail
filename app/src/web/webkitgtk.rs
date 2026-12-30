@@ -245,6 +245,16 @@ impl WebView {
         });
     }
 
+    /// Runs `begun` when a document starts to arrive in the page, which its
+    /// process is up for by then.
+    pub fn on_begun(&self, begun: impl Fn() + 'static) {
+        self.view.connect_load_changed(move |_, event| {
+            if event == webkit::LoadEvent::Committed {
+                begun();
+            }
+        });
+    }
+
     /// Runs `loaded` when a document and everything it asked for is in.
     pub fn on_loaded(&self, loaded: impl Fn() + 'static) {
         self.view.connect_load_changed(move |_, event| {
@@ -319,6 +329,12 @@ impl WebView {
     /// Stops the process that draws the page. It holds about 80 MB, and
     /// WebKit starts a new one for the next load.
     pub fn stop(&self) {
+        self.view.terminate_web_process();
+    }
+
+    /// Ends a page that no longer answers. What [`Self::on_crashed`] was
+    /// given runs once it is gone.
+    pub fn end(&self) {
         self.view.terminate_web_process();
     }
 

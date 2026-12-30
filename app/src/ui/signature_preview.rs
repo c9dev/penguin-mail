@@ -9,7 +9,7 @@
 use adw::prelude::*;
 use mailrs_domain::translate::gettext;
 
-use crate::web::WebView;
+use crate::ui::sealed_page::SealedPage;
 
 /// Puts a Preview toggle at the end of `bar`, and returns what takes the
 /// place of `editor`, the scrolled signature box around `view`: the box, or
@@ -68,7 +68,7 @@ pub fn toggle(
             return;
         }
         let page = page.get_or_init(|| {
-            let page = WebView::sealed();
+            let page = SealedPage::new();
             let shown = page.widget();
             shown.set_size_request(-1, 120);
             crate::ui::name(&shown, &title);
@@ -78,9 +78,8 @@ pub fn toggle(
         let buffer = view.buffer();
         let template = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
         let dark = adw::StyleManager::default().is_dark();
-        page.load_html(&mailrs_client::compose::signature_preview_page(
-            &title, &template, &email, dark,
-        ));
+        let body = mailrs_client::compose::signature_html(&template, &email);
+        page.show(&title, &body, dark);
         stack.set_visible_child_name("preview");
     });
     stack

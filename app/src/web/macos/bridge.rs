@@ -84,6 +84,13 @@ define_class!(
             }
         }
 
+        #[unsafe(method(webView:didCommitNavigation:))]
+        fn committed(&self, _view: &WKWebView, _navigation: *mut WKNavigation) {
+            if let Some(owner) = self.ivars().owner.borrow().upgrade() {
+                owner.begun();
+            }
+        }
+
         #[unsafe(method(webView:didFinishNavigation:))]
         fn finished(&self, _view: &WKWebView, _navigation: *mut WKNavigation) {
             if let Some(owner) = self.ivars().owner.borrow().upgrade() {

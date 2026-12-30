@@ -34,7 +34,7 @@ use crate::inline::InlineImage;
 pub use loose::{Loose, Origin, Parsed};
 #[cfg(test)]
 pub use page::Document;
-pub use page::{Article, Cleaned, Page, ToClean};
+pub use page::{Article, Cleaned, Drawing, Page, ToClean};
 pub use queued::Unsent;
 
 /// One message in the reader's language, kept for as long as the thread
@@ -290,6 +290,8 @@ pub struct OpenThread {
     reports: HashMap<String, bool>,
     /// The cleaned HTML of each body the page draws, by message id.
     cleaned: HashMap<String, page::Cleaned>,
+    /// How much of the sender's design the page draws.
+    drawing: page::Drawing,
     /// The articles last built, and what the page on screen holds.
     drawn: page::Drawn,
     /// Whether the newest body offers a way off the list, kept with the
@@ -363,6 +365,7 @@ impl OpenThread {
             receipts_answered: HashSet::new(),
             reports: HashMap::new(),
             cleaned: HashMap::new(),
+            drawing: Default::default(),
             drawn: page::Drawn::default(),
             unsubscribe_offered: Default::default(),
         }
@@ -1076,6 +1079,7 @@ mod tests {
             cards: None,
             receipts_answered: HashSet::new(),
             reports: HashMap::new(),
+            drawing: Default::default(),
             cleaned: HashMap::new(),
             drawn: super::page::Drawn::default(),
             unsubscribe_offered: Default::default(),

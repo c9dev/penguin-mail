@@ -3,6 +3,7 @@
 //! link that the app intercepts.
 
 pub use mailrs_mime::shown_images;
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::fmt::Write;
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -92,6 +93,8 @@ pub struct Sanitized<'a> {
     /// The quoted history at the end of `html`, which the page folds away
     /// behind a button.
     pub history: Option<Range<usize>>,
+    /// Whether the sender's stylesheets are drawn too.
+    pub styled: bool,
 }
 
 /// What the top of the page says about the thread as a whole.
@@ -498,13 +501,17 @@ fn render_body(html: &mut String, view: &MessageView) {
                      <div class=\"root\">",
                     plain = if clean.paints { "" } else { " plain" },
                 );
+                let part = |part| match clean.styled {
+                    true => Cow::Borrowed(part),
+                    false => Cow::Owned(crate::sanitize::without_styles(part)),
+                };
                 match &clean.history {
                     Some(history) => {
-                        html.push_str(&clean.html[..history.start]);
-                        fold_history(html, &clean.html[history.clone()]);
-                        html.push_str(&clean.html[history.end..]);
+                        html.push_str(&part(&clean.html[..history.start]));
+                        fold_history(html, &part(&clean.html[history.clone()]));
+                        html.push_str(&part(&clean.html[history.end..]));
                     }
-                    None => html.push_str(clean.html),
+                    None => html.push_str(&part(clean.html)),
                 }
                 html.push_str("</div></template></div></div>");
             } else {
@@ -903,13 +910,14 @@ pub fn escape(s: &str) -> String {
 /// make GitHub's annotation count look like a superscript. The
 /// last source keeps the system's own Helvetica when Liberation Sans is
 /// missing.
-const HTML_BODY_CSS: &str = "@font-face{font-family:Helvetica;src:local(\"Liberation Sans\"),local(\"Arimo\"),local(\"Helvetica\")}\
+pub const HTML_BODY_CSS: &str = "@font-face{font-family:Helvetica;src:local(\"Liberation Sans\"),local(\"Arimo\"),local(\"Helvetica\")}\
 :host{all:initial;display:block;contain:content}\
 :host(.plain) .root{color:var(--fg)}:host(.plain) a{color:var(--accent-text)}\
+@media screen{:host(.dark){color-scheme:dark;--link:var(--accent-text)}:host(.dark) .root{color:var(--fg)}}\
 .root{font:14px/1.5 var(--ui-font,-apple-system),\"Adwaita Sans\",Cantarell,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;\
 color:#1d1d20;overflow-wrap:break-word;overflow-x:auto;container-type:inline-size}\
 img{max-width:100cqw !important;height:auto !important}\
-table{max-width:100%}a{color:#1c71d8}\
+table{max-width:100%}a{color:var(--link,#1c71d8)}\
 .markdown table{border-collapse:collapse}\
 .markdown th,.markdown td{border:1px solid color-mix(in srgb,currentColor 30%,transparent);padding:4px 10px}\
 .markdown th{background:color-mix(in srgb,currentColor 8%,transparent)}\
@@ -926,9 +934,9 @@ user-select:none;white-space:nowrap;vertical-align:middle;transition:background-
 details.trimmed>summary::-webkit-details-marker{display:none}\
 details.trimmed>summary:hover{background:#dadce0}\
 details.trimmed>summary:focus-visible{outline:2px solid #1c71d8;outline-offset:2px}\
-:host(.plain) details.trimmed>summary,.text details.trimmed>summary{\
+:host(.plain) details.trimmed>summary,:host(.dark) details.trimmed>summary,.text details.trimmed>summary{\
 background:color-mix(in srgb,var(--fg) 12%,transparent);color:var(--dim)}\
-:host(.plain) details.trimmed>summary:hover,.text details.trimmed>summary:hover{\
+:host(.plain) details.trimmed>summary:hover,:host(.dark) details.trimmed>summary:hover,.text details.trimmed>summary:hover{\
 background:color-mix(in srgb,var(--fg) 20%,transparent)}\
 :host(.plain) details.trimmed>summary:focus-visible,.text details.trimmed>summary:focus-visible{\
 outline-color:var(--accent)}";
@@ -1130,6 +1138,25 @@ fn page_css(theme: &Theme) -> String {
         Some(colors) => themed_palette(theme.dark, colors),
         None => page_palette(theme.dark),
     };
+    // A dark window still prints on white paper.
+    let paper = if theme.dark {
+        let light = page_palette(false);
+        format!(
+            "@media print{{:root{{color-scheme:light;--bg:{};--fg:{};--dim:{};--card:{};--line:{};--hover:{};--surface:{};\
+--accent-text:color-mix(in srgb,{} 60%,#000);--caution:#8f5902}}{}}}",
+            light.bg,
+            light.fg,
+            light.dim,
+            light.card,
+            light.line,
+            light.hover,
+            light.surface,
+            theme.accent,
+            cards::colors(false),
+        )
+    } else {
+        String::new()
+    };
     format!(
         ":root{{color-scheme:{scheme};--bg:{bg};--fg:{fg};--dim:{dim};--card:{card};--line:{line};--hover:{hover};--surface:{surface};--accent:{accent};--accent-text:{accent_text};--caution:{caution}{font}}}\
 html{{background:var(--bg)}}\
@@ -1215,7 +1242,7 @@ opacity 180ms cubic-bezier(0.23,1,0.32,1)}}\
 .body.text{{margin-left:0}}\
 .body.status,.html{{background:var(--surface);border-radius:12px;padding:14px;\
 border:1px solid var(--line);overflow:hidden;margin-left:0}}\
-.html{{background:#fff}}\
+.html{{background:#fff}}@media screen{{.html.dark{{background:var(--ground,var(--surface))}}}}\
 .body-frame{{contain:paint;margin:14px 0 2px}}.body-frame>.html{{margin:0}}\
 .link-warning{{margin:14px 0;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--caution) 9%,var(--bg));border:1px solid var(--line);font-size:13px}}\
 .link-warning strong{{color:var(--caution)}}\
@@ -1254,7 +1281,7 @@ color:inherit;text-decoration:none;min-width:0}}\
 .thumb{{width:32px;height:32px;flex:none;border-radius:5px;object-fit:cover;background:var(--card)}}\
 .clip{{width:16px;height:16px;flex:none;background:var(--dim);-webkit-mask:url(\"{CLIP}\") center/contain no-repeat}}\
 @media (max-width:{PAGE_NARROW}px){{body{{padding:18px {PAGE_NARROW_SIDE}px 40px}}.body,.attachments{{margin-left:0}}.thread h1{{font-size:20px}}\
-.address{{display:none}}.message{{padding:14px 8px 16px;margin:0 -8px}}.chev{{display:none}}}}",
+.address{{display:none}}.message{{padding:14px 8px 16px;margin:0 -8px}}.chev{{display:none}}}}{paper}",
         caution = if theme.dark { "#f8e45c" } else { "#8f5902" },
         fold = FOLD_MS,
         trimmed = TRIMMED_CSS,
@@ -1616,6 +1643,7 @@ mod tests {
                 html,
                 paints,
                 history: None,
+                styled: true,
             }),
         };
         let html = page(
@@ -1949,6 +1977,7 @@ mod tests {
                     html: "<p>Hi</p>",
                     paints: false,
                     history: None,
+                    styled: true,
                 }),
             }],
         );
@@ -2613,6 +2642,10 @@ mod tests {
             font: String::new(),
         });
         assert!(dark.contains("color-scheme:dark") && dark.contains("#1e1e21"));
+        // Paper is white, whatever the window is, and comes last to win.
+        let paper = dark.rsplit("@media print{").next().unwrap();
+        assert!(paper.starts_with(":root{color-scheme:light;--bg:#ffffff;"));
+        assert!(paper.contains(".bc{") && !paper.contains("#1e1e21"));
     }
 
     #[test]
@@ -2778,6 +2811,7 @@ mod tests {
             html: "<a href=\"https://evil.example\">https://bank.example</a>",
             paints: true,
             history: None,
+            styled: true,
         });
         let page = page("Rota", vec![view]);
         let warning = page
@@ -2797,6 +2831,7 @@ mod tests {
             html: "<a href=\"https://example.com/read\">Read more</a>",
             paints: true,
             history: None,
+            styled: true,
         });
         let page = page("Reading", vec![view]);
         assert!(page.contains("id=\"mailrs-link-preview\""));
@@ -2866,6 +2901,7 @@ mod tests {
             html: "<p>Hi</p>",
             paints: false,
             history: None,
+            styled: true,
         });
         let page = page("Hi", vec![view]);
         let hosts = page.matches("<div class=\"body html").count();

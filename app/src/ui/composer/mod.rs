@@ -33,7 +33,7 @@ use self::recipients::Recipients;
 use self::work::Work;
 use super::autocomplete::Contacts;
 use super::{labelled_by, name, name_with_shortcut, roving};
-use crate::web::WebView;
+use crate::ui::sealed_page::SealedPage;
 use mailrs_client::attachcheck::Promise;
 use mailrs_client::compose::saving::{self, Saving};
 use mailrs_client::compose::{
@@ -254,7 +254,7 @@ pub struct Composer {
     /// The body's buffer and every edit made to it.
     editor: Rc<Editor>,
     stack: gtk::Stack,
-    preview: WebView,
+    preview: SealedPage,
     /// The bar above the text that offers to format Markdown written in a
     /// rich body, with its Format and close buttons.
     markdown_bar: gtk::Revealer,
@@ -280,7 +280,7 @@ pub struct Composer {
     /// Where "•••" shows a forwarded message as it arrived, read-only,
     /// under the editor. The page is made the first time it is asked for.
     forward_box: gtk::Box,
-    forward_page: RefCell<Option<WebView>>,
+    forward_page: RefCell<Option<SealedPage>>,
     send: adw::SplitButton,
     /// Sign and Encrypt, check items in the More menu, which this
     /// computer's gpg and gpgsm answer for. Both stay out of the menu when
@@ -706,7 +706,7 @@ impl Composer {
         let editor = Editor::new(&body, format);
         let kept_files = Rc::clone(&editor.files);
         editor.set_defaults(compose_defaults.clone());
-        let preview = WebView::sealed();
+        let preview = SealedPage::new();
         let stack = gtk::Stack::builder()
             .transition_type(gtk::StackTransitionType::Crossfade)
             .vexpand(true)
@@ -1252,8 +1252,12 @@ impl Composer {
         preview.connect_toggled(move |on| {
             let Some(c) = weak.upgrade() else { return };
             if on {
-                let html = c.page(&gettext("Preview"), &c.with_inline_images(c.html()));
-                c.preview.load_html(&html);
+                let body = c.with_inline_images(c.html());
+                c.preview.show(
+                    &gettext("Preview"),
+                    &body,
+                    adw::StyleManager::default().is_dark(),
+                );
                 c.stack.set_visible_child_name("preview");
             } else {
                 c.stack.set_visible_child_name("edit");
@@ -1653,36 +1657,32 @@ impl Composer {
     /// and as it will go out.
     fn show_forward(&self, show: bool) {
         let html = match show {
-            true => self.base.borrow().forwarded.as_ref().map(|f| {
-                mailrs_client::compose::forwarded_page(
-                    f,
-                    &self.attachments.borrow(),
-                    adw::StyleManager::default().is_dark(),
-                )
-            }),
+            true => self
+                .base
+                .borrow()
+                .forwarded
+                .as_ref()
+                .map(|f| mailrs_client::compose::forwarded_body(f, &self.attachments.borrow())),
             false => None,
         };
         let shown = html.is_some();
         if let Some(html) = html {
             let page = self.forward_page.borrow().clone();
             let page = page.unwrap_or_else(|| {
-                let page = WebView::sealed();
+                let page = SealedPage::new();
                 self.forward_box.append(&page.widget());
                 self.forward_page.replace(Some(page.clone()));
                 page
             });
-            page.load_html(&html);
+            page.show(
+                &gettext("Forwarded Message"),
+                &html,
+                adw::StyleManager::default().is_dark(),
+            );
         }
         self.forward_box.set_visible(shown);
         self.unfold
             .update_state(&[gtk::accessible::State::Expanded(Some(shown))]);
-    }
-
-    /// `body` as a page for the preview and the forwarded message, drawn
-    /// dark when the app is. `title` is the name a screen reader gives the
-    /// page.
-    fn page(&self, title: &str, body: &str) -> String {
-        mailrs_client::compose::preview_page(title, body, adw::StyleManager::default().is_dark())
     }
 
     /// Drops the folded history, so the message goes without it, and
