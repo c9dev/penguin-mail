@@ -326,6 +326,9 @@ private struct ServersSection: View {
                     }
                 }
             }
+            if let note = model.serverNotes[page.id] {
+                Text(note).foregroundStyle(.red)
+            }
             HStack {
                 Spacer()
                 // Looks for the calendar, contacts and rules servers once more.

@@ -6,6 +6,7 @@
 use mailrs_domain::translate::{fill, gettext, with_reason};
 use mailrs_domain::{Account, Provider};
 use mailrs_store::services::{FoundService, ServiceKind};
+use mailrs_sync::{BackendError, SyncError};
 
 use crate::core::Core;
 
@@ -125,9 +126,19 @@ pub async fn keep(core: &Core, account: &Account, server: TypedServer) -> anyhow
     .await
 }
 
-/// What the sheet says when a server was not taken.
-pub fn problem(reason: &impl std::fmt::Display) -> String {
-    with_reason(&gettext("Could not use that server: {reason}"), reason, &[])
+/// What the sheet and Use It say when a server was not taken.
+pub fn problem(err: &anyhow::Error) -> String {
+    match err.downcast_ref::<SyncError>() {
+        // Its own words say to add the account again, and here only the
+        // login for this server is wrong.
+        Some(SyncError::Backend(BackendError::NeedsReauth)) => {
+            gettext("The server refused the user name or password.")
+        }
+        Some(SyncError::Backend(BackendError::Offline(_))) => gettext(
+            "The server did not answer at that address. Check the address and your connection.",
+        ),
+        _ => with_reason(&gettext("Could not use that server: {reason}"), err, &[]),
+    }
 }
 
 #[cfg(test)]
@@ -135,6 +146,28 @@ mod tests {
     use mailrs_domain::AccountState;
 
     use super::*;
+
+    #[test]
+    fn a_server_that_was_not_taken_says_why() {
+        let said = |err: BackendError| problem(&SyncError::from(err).into());
+        assert_eq!(
+            said(BackendError::NeedsReauth),
+            "The server refused the user name or password."
+        );
+        assert_eq!(
+            said(BackendError::Offline("error sending request".into())),
+            "The server did not answer at that address. Check the address and your connection."
+        );
+        assert_eq!(
+            said(BackendError::Refused("no calendar there".into())),
+            "Could not use that server: refused: no calendar there"
+        );
+        // The restart after a saved server found the account signed out.
+        assert_eq!(
+            problem(&BackendError::NeedsReauth.into()),
+            "Could not use that server: authorization expired or was revoked; add the account again"
+        );
+    }
 
     fn account(provider: Provider, email: &str) -> Account {
         Account {
@@ -278,13 +311,5 @@ mod tests {
             [ServiceKind::CalDav, ServiceKind::CardDav]
         );
         assert_eq!(again[0].url, "https://cal.example/", "trimmed");
-    }
-
-    #[test]
-    fn a_refusal_says_could_not_use_that_server() {
-        assert_eq!(
-            problem(&"the login was refused"),
-            "Could not use that server: the login was refused"
-        );
     }
 }

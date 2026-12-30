@@ -55,6 +55,8 @@ public final class SettingsModel {
     public private(set) var spaces: [Int64: SpaceData] = [:]
     /// What an account's last change said when it failed, by account.
     public private(set) var accountNotes: [Int64: String] = [:]
+    /// Why Use It did not take a server, by account.
+    public private(set) var serverNotes: [Int64: String] = [:]
     /// The address sheet, while one is open.
     public var sender: SenderDraft?
     /// The signature sheet of an address, while one is open.
@@ -488,6 +490,7 @@ public final class SettingsModel {
     public func findServersAgain(_ id: Int64) async {
         guard let handle, !findingServers.contains(id) else { return }
         findingServers.insert(id)
+        serverNotes[id] = nil
         try? await handle.findServersAgain(account: id)
         findingServers.remove(id)
         guard !closed else { return }
@@ -539,7 +542,10 @@ public final class SettingsModel {
         typedServers?.close()
         typedServers = nil
         guard let opened = await TypedServersModel.open(mail: mail, account: id), !closed else { return }
-        opened.kept = { [weak self] in await self?.loadAccount(id) }
+        opened.kept = { [weak self] in
+            self?.serverNotes[id] = nil
+            await self?.loadAccount(id)
+        }
         opened.dismiss = { [weak self] in self?.typedServers = nil }
         typedServers = opened
     }
@@ -568,9 +574,12 @@ public final class SettingsModel {
         typedServers = nil
     }
 
+    /// Use It. A failure says why under the servers.
     public func useServer(_ id: Int64, _ kind: ServiceKindData) async {
         guard let handle else { return }
-        try? await handle.useServer(account: id, kind: kind)
+        let failure = try? await handle.useServer(account: id, kind: kind)
+        guard !closed else { return }
+        serverNotes[id] = failure ?? nil
         await loadAccount(id)
     }
 

@@ -108,6 +108,19 @@ struct TypedServersTests {
         #expect(after.contains { $0.contains("book.work.example") }, "\(after)")
     }
 
+    @Test func useItSaysWhyUntilTheServersAreLookedForAgain() async throws {
+        let mail = try demo()
+        let settings = try #require(await SettingsModel.open(mail: mail))
+        defer { settings.close(); mail.close() }
+        let id = try await fastmail(mail)
+        await settings.useServer(id, .calDav)
+        let note = try #require(settings.serverNotes[id])
+        #expect(note.hasPrefix("Could not use that server: "), "\(note)")
+        #expect(settings.accountNotes[id] == nil, "the folders' own line is left alone")
+        await settings.findServersAgain(id)
+        #expect(settings.serverNotes[id] == nil)
+    }
+
     @Test func aSheetClosedBeforeTheAnswerChangesNothing() async throws {
         let mail = try demo()
         defer { mail.close() }

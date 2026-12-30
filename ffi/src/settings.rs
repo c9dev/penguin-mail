@@ -1048,12 +1048,18 @@ impl SettingsHandle {
     }
 
     /// Takes the server found outside the address's domain for the account.
-    pub async fn use_server(&self, account: i64, kind: ServiceKindData) -> Result<(), FfiError> {
+    /// The answer is the line to show when it failed.
+    pub async fn use_server(
+        &self,
+        account: i64,
+        kind: ServiceKindData,
+    ) -> Result<Option<String>, FfiError> {
         self.ask(move |owned, _| {
             Box::pin(async move {
-                if let Some(found) = account_of(&owned, account).await {
-                    let _ = owned.core.confirm_server(found, kind.into()).await;
-                }
+                let found = account_of(&owned, account).await?;
+                let used = owned.core.confirm_server(found, kind.into()).await;
+                used.err()
+                    .map(|err| mailrs_client::preferences::typed_servers::problem(&err))
             })
         })
         .await

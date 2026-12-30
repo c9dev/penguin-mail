@@ -30,6 +30,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - With a larger or smaller text size set for the whole desktop, the event card in an invitation stays in its place, and a message's menu opens where you right-clicked.
 - When a Google sign-in fails, Penguin Mail says why. It could close or stop responding.
 - When a message or a calendar week does not print, Penguin Mail now says so and why.
+- When you press Use It for a calendar or contacts server in Preferences and the server does not take it, Penguin Mail now says why. The button did nothing you could see. With a wrong password, the Edit window told you to add the account again; it now says that the server refused the user name or password.
 - Subscribing to a Google calendar with the link of its web page now says which link to copy instead. It showed "401 Unauthorized".
 - On Linux, Gmail added through the Google account on your computer shows its Google calendar right away, and you can change it. The Calendar and Contacts switches in Online Accounts now count too.
 - The Help link in the setup of your own Google project opens the written steps. It led to a missing page. The guide also says how to add Gmail with its calendar and contacts without a project on Linux, through Online Accounts.

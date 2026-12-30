@@ -16,6 +16,7 @@ use crate::ui::preferences::google_route::Contacts;
 use mailrs_client::preferences::account::{
     CalendarRow, ContactsControl, calendar as calendar_row, contacts, not_allowed_line,
 };
+use mailrs_client::preferences::typed_servers::problem;
 use mailrs_client::settings::{Change, Settings};
 
 /// The calendar settings and the accounts GNOME can show beside them.
@@ -135,10 +136,11 @@ fn fill_servers(app: &Rc<App>, row: &adw::ExpanderRow, account: &Account, shown:
                     .find(|f| f.kind == kind)
                     .map(|f| f.url.clone())
                     .unwrap_or_default();
+                // A button's own label would win over the name below.
                 let use_it = gtk::Button::builder()
-                    .label(gettext("Use It"))
+                    .child(&gtk::Label::new(Some(&gettext("Use It"))))
                     .valign(gtk::Align::Center)
-                    .css_classes(["flat"])
+                    .css_classes(["flat", "text-button"])
                     .build();
                 crate::ui::name(
                     &use_it,
@@ -157,10 +159,17 @@ fn fill_servers(app: &Rc<App>, row: &adw::ExpanderRow, account: &Account, shown:
                     button.set_sensitive(false);
                     let (app, weak_row, account, shown) = (Rc::clone(&app), weak_row.clone(), account.clone(), Rc::clone(&shown));
                     glib::spawn_future_local(async move {
-                        if let Err(err) = app.core.confirm_server(account.clone(), kind).await {
-                            tracing::info!(account = account.id, %err, "the server did not take the login");
-                        }
+                        let used = app.core.confirm_server(account.clone(), kind).await;
                         if let Some(row) = weak_row.upgrade() {
+                            if let Err(err) = used {
+                                tracing::info!(account = account.id, %err, "the server did not take the login");
+                                if let Some(toasts) = row
+                                    .ancestor(adw::ToastOverlay::static_type())
+                                    .and_downcast::<adw::ToastOverlay>()
+                                {
+                                    toasts.add_toast(crate::ui::wrapping_toast(&problem(&err)));
+                                }
+                            }
                             fill_servers(&app, &row, &account, &shown);
                         }
                     });

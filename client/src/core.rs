@@ -2592,7 +2592,9 @@ async fn restart_services(
     match connector.connect(account).await? {
         mailrs_sync::Connected::Ready(services) => engine.start_account(account.id, services),
         mailrs_sync::Connected::NeedsSignIn(_) => {
-            return Err(SyncError::Backend(BackendError::NeedsReauth).into());
+            // The account's own sign-in is missing. Not a `SyncError`, which
+            // `typed_servers::problem` reads as the found server's refusal.
+            return Err(BackendError::NeedsReauth.into());
         }
     }
     Ok(())

@@ -301,6 +301,18 @@ pub fn toast(text: &str) -> adw::Toast {
     adw::Toast::new(&window::toast_title(text))
 }
 
+/// A toast whose words wrap instead of ending in "…".
+pub fn wrapping_toast(text: &str) -> adw::Toast {
+    let title = gtk::Label::builder()
+        .label(text)
+        .wrap(true)
+        .wrap_mode(gtk::pango::WrapMode::WordChar)
+        .max_width_chars(40)
+        .xalign(0.0)
+        .build();
+    adw::Toast::builder().custom_title(&title).build()
+}
+
 /// Follows the input method's unfinished word in `entry`. While it is
 /// there, a key belongs to the input method: Enter accepts a candidate,
 /// Backspace corrects it and Escape cancels it. A handler in the capture
