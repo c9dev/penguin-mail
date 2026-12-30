@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use mailrs_ffi::{AccountPane, SettingsHandle};
+use mailrs_ffi::{AccountPane, ServiceKindData, SettingsHandle};
 
 use crate::common::{BOTH, Running, demo_lock};
 
@@ -104,6 +104,18 @@ fn an_account_keeps_where_invitations_and_new_contacts_go() {
         running
             .wait(30, async move { kept.find_servers_again(1).await })
             .unwrap();
+        // The demo keeps no server to say yes to, so Use It says why.
+        let kept = Arc::clone(&settings);
+        let said = running
+            .wait(30, async move {
+                kept.use_server(1, ServiceKindData::CalDav).await
+            })
+            .unwrap();
+        assert!(
+            said.as_deref()
+                .is_some_and(|line| line.starts_with("Could not use that server: ")),
+            "{mode:?}: {said:?}"
+        );
         settings.close();
     }
 }

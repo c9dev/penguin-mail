@@ -527,7 +527,7 @@ msgid "Not Now"
 msgstr "Ahora no"
 
 #: app/src/ui/add_account.rs:1450 app/src/ui/calendar/editor.rs:1795
-#: app/src/ui/calendar/sidebar.rs:698 app/src/ui/contacts_prefs.rs:422
+#: app/src/ui/calendar/sidebar.rs:698 app/src/ui/contacts_prefs.rs:431
 #: app/src/ui/invitation.rs:385 app/src/ui/notices.rs:165
 #: app/src/ui/permission.rs:42 app/src/ui/permission.rs:66
 msgid "Grant Access"
@@ -1565,7 +1565,7 @@ msgid "Number of times"
 msgstr "Número de veces"
 
 #: app/src/ui/calendar/editor.rs:1233 app/src/ui/calendar/editor.rs:1319
-#: app/src/ui/contacts_prefs.rs:30 app/src/ui/contacts_prefs.rs:304
+#: app/src/ui/contacts_prefs.rs:31 app/src/ui/contacts_prefs.rs:313
 #: app/src/ui/preferences/google_route.rs:228 app/src/ui/sidebar.rs:476
 msgid "Calendar"
 msgstr "Calendario"
@@ -1972,7 +1972,7 @@ msgstr "Concede acceso para mostrar los calendarios compartidos"
 msgid "Penguin Mail cannot see this account's calendars"
 msgstr "Penguin Mail no puede ver los calendarios de esta cuenta"
 
-#: app/src/ui/calendar/sidebar.rs:706 app/src/ui/contacts_prefs.rs:333
+#: app/src/ui/calendar/sidebar.rs:706 app/src/ui/contacts_prefs.rs:342
 #: app/src/ui/preferences/google_route.rs:242
 msgid "Not connected"
 msgstr "No conectado"
@@ -1993,17 +1993,17 @@ msgstr "Opciones del calendario"
 msgid "Options for {calendar}"
 msgstr "Opciones de {calendar}"
 
-#: app/src/ui/calendar/sidebar.rs:949 app/src/ui/contacts_prefs.rs:336
+#: app/src/ui/calendar/sidebar.rs:949 app/src/ui/contacts_prefs.rs:345
 #: app/src/ui/preferences/google_route.rs:351
 msgid "Connect"
 msgstr "Conectar"
 
-#: app/src/ui/calendar/sidebar.rs:956 app/src/ui/contacts_prefs.rs:342
+#: app/src/ui/calendar/sidebar.rs:956 app/src/ui/contacts_prefs.rs:351
 #: app/src/ui/preferences/google_route.rs:229
 msgid "Connect the calendar for {account}"
 msgstr "Conectar el calendario de {account}"
 
-#: app/src/ui/calendar/sidebar.rs:978 app/src/ui/contacts_prefs.rs:429
+#: app/src/ui/calendar/sidebar.rs:978 app/src/ui/contacts_prefs.rs:438
 msgid "Grant Access for {account}"
 msgstr "Conceder acceso para {account}"
 
@@ -2744,8 +2744,8 @@ msgid "Could not save the contact: {reason}"
 msgstr "No se pudo guardar el contacto: {reason}"
 
 #: app/src/ui/contacts/mod.rs:173 app/src/ui/contacts/mod.rs:238
-#: app/src/ui/contacts_prefs.rs:244 app/src/ui/contacts_prefs.rs:252
-#: app/src/ui/contacts_prefs.rs:257 app/src/ui/contacts_prefs.rs:266
+#: app/src/ui/contacts_prefs.rs:253 app/src/ui/contacts_prefs.rs:261
+#: app/src/ui/contacts_prefs.rs:266 app/src/ui/contacts_prefs.rs:275
 #: app/src/ui/preferences/google_route.rs:233 app/src/ui/sidebar.rs:488
 #: app/src/ui/sidebar.rs:1002 app/src/ui/window.rs:3919
 msgid "Contacts"
@@ -2856,11 +2856,11 @@ msgstr "Grupos"
 msgid "Accounts"
 msgstr "Cuentas"
 
-#: app/src/ui/contacts_prefs.rs:59
+#: app/src/ui/contacts_prefs.rs:60
 msgid "Calendar, Contacts and Rules Servers"
 msgstr "Servidores de calendario, contactos y reglas"
 
-#: app/src/ui/contacts_prefs.rs:60
+#: app/src/ui/contacts_prefs.rs:61
 msgid ""
 "Penguin Mail looks for these when you add an account, and signs in with the "
 "account's password, or the app password you gave for its calendar."
@@ -2869,35 +2869,35 @@ msgstr ""
 "la contraseña de la cuenta o con la contraseña de aplicación que indicó para "
 "el calendario."
 
-#: app/src/ui/contacts_prefs.rs:139 app/src/ui/goa_page.rs:325
+#: app/src/ui/contacts_prefs.rs:141 app/src/ui/goa_page.rs:325
 msgid "Use It"
 msgstr "Usarlo"
 
-#: app/src/ui/contacts_prefs.rs:146
+#: app/src/ui/contacts_prefs.rs:148
 msgid "Use {host} for {account}"
 msgstr "Usar {host} para {account}"
 
-#: app/src/ui/contacts_prefs.rs:174
+#: app/src/ui/contacts_prefs.rs:183
 msgid "Find Again"
 msgstr "Volver a buscar"
 
-#: app/src/ui/contacts_prefs.rs:178 app/src/ui/conversation.rs:542
+#: app/src/ui/contacts_prefs.rs:187 app/src/ui/conversation.rs:542
 #: app/src/ui/queued.rs:60 app/src/ui/sidebar.rs:2624
 msgid "Edit…"
 msgstr "Editar…"
 
-#: app/src/ui/contacts_prefs.rs:306
+#: app/src/ui/contacts_prefs.rs:315
 msgid ""
 "Penguin Mail shows each account's meetings and reminds you before they start."
 msgstr ""
 "Penguin Mail muestra las reuniones de cada cuenta y te las recuerda antes de "
 "que empiecen."
 
-#: app/src/ui/contacts_prefs.rs:310
+#: app/src/ui/contacts_prefs.rs:319
 msgid "GNOME Online Accounts"
 msgstr "Cuentas en línea de GNOME"
 
-#: app/src/ui/contacts_prefs.rs:312
+#: app/src/ui/contacts_prefs.rs:321
 msgid ""
 "Add an account to GNOME Online Accounts to see its meetings in GNOME "
 "Calendar and the clock too."
@@ -2905,21 +2905,21 @@ msgstr ""
 "Añade una cuenta a Cuentas en línea de GNOME para ver también sus reuniones "
 "en Calendario de GNOME y en el reloj."
 
-#: app/src/ui/contacts_prefs.rs:383
+#: app/src/ui/contacts_prefs.rs:392
 msgctxt "an account in Online Accounts"
 msgid "Added"
 msgstr "Añadida"
 
-#: app/src/ui/contacts_prefs.rs:385
+#: app/src/ui/contacts_prefs.rs:394
 msgctxt "an account in Online Accounts"
 msgid "Not added"
 msgstr "No añadida"
 
-#: app/src/ui/contacts_prefs.rs:387
+#: app/src/ui/contacts_prefs.rs:396
 msgid "Add to Online Accounts…"
 msgstr "Añadir a Cuentas en línea…"
 
-#: app/src/ui/contacts_prefs.rs:393
+#: app/src/ui/contacts_prefs.rs:402
 msgid "Add {account} to GNOME Online Accounts"
 msgstr "Añadir {account} a Cuentas en línea de GNOME"
 
@@ -13967,41 +13967,41 @@ msgstr "El almacenamiento del buzón no está disponible mediante esta conexión
 msgid "The server has not reported its storage usage."
 msgstr "El servidor no ha informado de su uso de almacenamiento."
 
-#: client/src/preferences/typed_servers.rs:52
+#: client/src/preferences/typed_servers.rs:53
 msgid "Calendar and Contacts Servers"
 msgstr "Servidores de calendario y contactos"
 
-#: client/src/preferences/typed_servers.rs:54
+#: client/src/preferences/typed_servers.rs:55
 msgid "Leave a user name and password empty to sign in with {account}'s login."
 msgstr ""
 "Con el usuario y la contraseña vacíos, se inicia sesión con los datos de "
 "{account}."
 
-#: client/src/preferences/typed_servers.rs:58
+#: client/src/preferences/typed_servers.rs:59
 msgid "Calendar (CalDAV) URL"
 msgstr "URL del calendario (CalDAV)"
 
-#: client/src/preferences/typed_servers.rs:59
+#: client/src/preferences/typed_servers.rs:60
 msgid "Calendar User Name"
 msgstr "Usuario del calendario"
 
-#: client/src/preferences/typed_servers.rs:60
+#: client/src/preferences/typed_servers.rs:61
 msgid "Calendar Password"
 msgstr "Contraseña del calendario"
 
-#: client/src/preferences/typed_servers.rs:65
+#: client/src/preferences/typed_servers.rs:66
 msgid "Contacts (CardDAV) URL"
 msgstr "URL de los contactos (CardDAV)"
 
-#: client/src/preferences/typed_servers.rs:66
+#: client/src/preferences/typed_servers.rs:67
 msgid "Contacts User Name"
 msgstr "Usuario de los contactos"
 
-#: client/src/preferences/typed_servers.rs:67
+#: client/src/preferences/typed_servers.rs:68
 msgid "Contacts Password"
 msgstr "Contraseña de los contactos"
 
-#: client/src/preferences/typed_servers.rs:130
+#: client/src/preferences/typed_servers.rs:140
 msgid "Could not use that server: {reason}"
 msgstr "No se ha podido usar ese servidor: {reason}"
 

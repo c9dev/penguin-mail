@@ -533,7 +533,7 @@ msgid "Not Now"
 msgstr "Nu acum"
 
 #: app/src/ui/add_account.rs:1450 app/src/ui/calendar/editor.rs:1795
-#: app/src/ui/calendar/sidebar.rs:698 app/src/ui/contacts_prefs.rs:422
+#: app/src/ui/calendar/sidebar.rs:698 app/src/ui/contacts_prefs.rs:431
 #: app/src/ui/invitation.rs:385 app/src/ui/notices.rs:165
 #: app/src/ui/permission.rs:42 app/src/ui/permission.rs:66
 msgid "Grant Access"
@@ -1576,7 +1576,7 @@ msgid "Number of times"
 msgstr "Număr de repetări"
 
 #: app/src/ui/calendar/editor.rs:1233 app/src/ui/calendar/editor.rs:1319
-#: app/src/ui/contacts_prefs.rs:30 app/src/ui/contacts_prefs.rs:304
+#: app/src/ui/contacts_prefs.rs:31 app/src/ui/contacts_prefs.rs:313
 #: app/src/ui/preferences/google_route.rs:228 app/src/ui/sidebar.rs:476
 msgid "Calendar"
 msgstr "Calendar"
@@ -1983,7 +1983,7 @@ msgstr "Acordați acces pentru a afișa calendarele partajate"
 msgid "Penguin Mail cannot see this account's calendars"
 msgstr "Penguin Mail nu poate vedea calendarele acestui cont"
 
-#: app/src/ui/calendar/sidebar.rs:706 app/src/ui/contacts_prefs.rs:333
+#: app/src/ui/calendar/sidebar.rs:706 app/src/ui/contacts_prefs.rs:342
 #: app/src/ui/preferences/google_route.rs:242
 msgid "Not connected"
 msgstr "Neconectat"
@@ -2004,17 +2004,17 @@ msgstr "Opțiuni calendar"
 msgid "Options for {calendar}"
 msgstr "Opțiuni pentru {calendar}"
 
-#: app/src/ui/calendar/sidebar.rs:949 app/src/ui/contacts_prefs.rs:336
+#: app/src/ui/calendar/sidebar.rs:949 app/src/ui/contacts_prefs.rs:345
 #: app/src/ui/preferences/google_route.rs:351
 msgid "Connect"
 msgstr "Conectează"
 
-#: app/src/ui/calendar/sidebar.rs:956 app/src/ui/contacts_prefs.rs:342
+#: app/src/ui/calendar/sidebar.rs:956 app/src/ui/contacts_prefs.rs:351
 #: app/src/ui/preferences/google_route.rs:229
 msgid "Connect the calendar for {account}"
 msgstr "Conectează calendarul pentru {account}"
 
-#: app/src/ui/calendar/sidebar.rs:978 app/src/ui/contacts_prefs.rs:429
+#: app/src/ui/calendar/sidebar.rs:978 app/src/ui/contacts_prefs.rs:438
 msgid "Grant Access for {account}"
 msgstr "Acordați acces pentru {account}"
 
@@ -2759,8 +2759,8 @@ msgid "Could not save the contact: {reason}"
 msgstr "Contactul nu a putut fi salvat: {reason}"
 
 #: app/src/ui/contacts/mod.rs:173 app/src/ui/contacts/mod.rs:238
-#: app/src/ui/contacts_prefs.rs:244 app/src/ui/contacts_prefs.rs:252
-#: app/src/ui/contacts_prefs.rs:257 app/src/ui/contacts_prefs.rs:266
+#: app/src/ui/contacts_prefs.rs:253 app/src/ui/contacts_prefs.rs:261
+#: app/src/ui/contacts_prefs.rs:266 app/src/ui/contacts_prefs.rs:275
 #: app/src/ui/preferences/google_route.rs:233 app/src/ui/sidebar.rs:488
 #: app/src/ui/sidebar.rs:1002 app/src/ui/window.rs:3919
 msgid "Contacts"
@@ -2872,11 +2872,11 @@ msgstr "Grupuri"
 msgid "Accounts"
 msgstr "Conturi"
 
-#: app/src/ui/contacts_prefs.rs:59
+#: app/src/ui/contacts_prefs.rs:60
 msgid "Calendar, Contacts and Rules Servers"
 msgstr "Servere pentru calendar, contacte și reguli"
 
-#: app/src/ui/contacts_prefs.rs:60
+#: app/src/ui/contacts_prefs.rs:61
 msgid ""
 "Penguin Mail looks for these when you add an account, and signs in with the "
 "account's password, or the app password you gave for its calendar."
@@ -2884,35 +2884,35 @@ msgstr ""
 "Penguin Mail le caută când adăugați un cont și se conectează cu parola "
 "contului sau cu parola de aplicație dată pentru calendarul acestuia."
 
-#: app/src/ui/contacts_prefs.rs:139 app/src/ui/goa_page.rs:325
+#: app/src/ui/contacts_prefs.rs:141 app/src/ui/goa_page.rs:325
 msgid "Use It"
 msgstr "Folosește-l"
 
-#: app/src/ui/contacts_prefs.rs:146
+#: app/src/ui/contacts_prefs.rs:148
 msgid "Use {host} for {account}"
 msgstr "Folosește {host} pentru {account}"
 
-#: app/src/ui/contacts_prefs.rs:174
+#: app/src/ui/contacts_prefs.rs:183
 msgid "Find Again"
 msgstr "Caută din nou"
 
-#: app/src/ui/contacts_prefs.rs:178 app/src/ui/conversation.rs:542
+#: app/src/ui/contacts_prefs.rs:187 app/src/ui/conversation.rs:542
 #: app/src/ui/queued.rs:60 app/src/ui/sidebar.rs:2624
 msgid "Edit…"
 msgstr "Editează…"
 
-#: app/src/ui/contacts_prefs.rs:306
+#: app/src/ui/contacts_prefs.rs:315
 msgid ""
 "Penguin Mail shows each account's meetings and reminds you before they start."
 msgstr ""
 "Penguin Mail afișează întâlnirile fiecărui cont și vă reamintește înainte să "
 "înceapă."
 
-#: app/src/ui/contacts_prefs.rs:310
+#: app/src/ui/contacts_prefs.rs:319
 msgid "GNOME Online Accounts"
 msgstr "Conturi online GNOME"
 
-#: app/src/ui/contacts_prefs.rs:312
+#: app/src/ui/contacts_prefs.rs:321
 msgid ""
 "Add an account to GNOME Online Accounts to see its meetings in GNOME "
 "Calendar and the clock too."
@@ -2920,21 +2920,21 @@ msgstr ""
 "Adăugați un cont în Conturi online GNOME pentru a-i vedea întâlnirile și în "
 "Calendar GNOME și în ceas."
 
-#: app/src/ui/contacts_prefs.rs:383
+#: app/src/ui/contacts_prefs.rs:392
 msgctxt "an account in Online Accounts"
 msgid "Added"
 msgstr "Adăugat"
 
-#: app/src/ui/contacts_prefs.rs:385
+#: app/src/ui/contacts_prefs.rs:394
 msgctxt "an account in Online Accounts"
 msgid "Not added"
 msgstr "Neadăugat"
 
-#: app/src/ui/contacts_prefs.rs:387
+#: app/src/ui/contacts_prefs.rs:396
 msgid "Add to Online Accounts…"
 msgstr "Adaugă în Conturi online…"
 
-#: app/src/ui/contacts_prefs.rs:393
+#: app/src/ui/contacts_prefs.rs:402
 msgid "Add {account} to GNOME Online Accounts"
 msgstr "Adaugă {account} în Conturi online GNOME"
 
@@ -14108,41 +14108,41 @@ msgstr ""
 msgid "The server has not reported its storage usage."
 msgstr "Serverul nu a raportat spațiul de stocare folosit."
 
-#: client/src/preferences/typed_servers.rs:52
+#: client/src/preferences/typed_servers.rs:53
 msgid "Calendar and Contacts Servers"
 msgstr "Servere pentru calendar și contacte"
 
-#: client/src/preferences/typed_servers.rs:54
+#: client/src/preferences/typed_servers.rs:55
 msgid "Leave a user name and password empty to sign in with {account}'s login."
 msgstr ""
 "Dacă numele de utilizator și parola rămân goale, conectarea folosește datele "
 "contului {account}."
 
-#: client/src/preferences/typed_servers.rs:58
+#: client/src/preferences/typed_servers.rs:59
 msgid "Calendar (CalDAV) URL"
 msgstr "URL calendar (CalDAV)"
 
-#: client/src/preferences/typed_servers.rs:59
+#: client/src/preferences/typed_servers.rs:60
 msgid "Calendar User Name"
 msgstr "Nume de utilizator calendar"
 
-#: client/src/preferences/typed_servers.rs:60
+#: client/src/preferences/typed_servers.rs:61
 msgid "Calendar Password"
 msgstr "Parolă calendar"
 
-#: client/src/preferences/typed_servers.rs:65
+#: client/src/preferences/typed_servers.rs:66
 msgid "Contacts (CardDAV) URL"
 msgstr "URL contacte (CardDAV)"
 
-#: client/src/preferences/typed_servers.rs:66
+#: client/src/preferences/typed_servers.rs:67
 msgid "Contacts User Name"
 msgstr "Nume de utilizator contacte"
 
-#: client/src/preferences/typed_servers.rs:67
+#: client/src/preferences/typed_servers.rs:68
 msgid "Contacts Password"
 msgstr "Parolă contacte"
 
-#: client/src/preferences/typed_servers.rs:130
+#: client/src/preferences/typed_servers.rs:140
 msgid "Could not use that server: {reason}"
 msgstr "Nu s-a putut folosi acel server: {reason}"
 

@@ -568,9 +568,12 @@ public final class SettingsModel {
         typedServers = nil
     }
 
+    /// Use It. A failure says why under the account.
     public func useServer(_ id: Int64, _ kind: ServiceKindData) async {
         guard let handle else { return }
-        try? await handle.useServer(account: id, kind: kind)
+        let failure = try? await handle.useServer(account: id, kind: kind)
+        guard !closed else { return }
+        accountNotes[id] = failure ?? nil
         await loadAccount(id)
     }
 
