@@ -198,7 +198,9 @@ async fn nothing_acts_on_mail_over_the_attachments_page(win: &std::rc::Rc<MainWi
         }
     };
     let before = stored().await;
-    let windows = gtk::Window::list_toplevels().len();
+    // Counted by the app, since a new window can be something else.
+    let app = win.app.upgrade().expect("the app is up");
+    let composers = app.composers_open();
     let enabled = |name: &str| {
         adw::gio::prelude::ActionGroupExt::is_action_enabled(&win.actions, name)
     };
@@ -211,11 +213,7 @@ async fn nothing_acts_on_mail_over_the_attachments_page(win: &std::rc::Rc<MainWi
     }
     gtk::glib::timeout_future(Duration::from_millis(500)).await;
     assert_eq!(stored().await, before, "an action reached the hidden mail");
-    assert_eq!(
-        gtk::Window::list_toplevels().len(),
-        windows,
-        "Reply opened a composer"
-    );
+    assert_eq!(app.composers_open(), composers, "Reply opened a composer");
     assert!(!enabled("trash"), "the gate is off with the page up");
 
     // The same action does act once the page is left.
