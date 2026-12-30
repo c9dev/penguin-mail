@@ -36,6 +36,8 @@ pub mod ics_file;
 pub mod invitation;
 pub mod key_import;
 pub mod link_preview;
+pub(crate) mod lock_prefs;
+pub(crate) mod lock_window;
 #[cfg(any(target_os = "macos", test))]
 mod mac_text_keys;
 #[cfg(target_os = "macos")]

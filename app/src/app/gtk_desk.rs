@@ -1,10 +1,12 @@
 //! What the new-mail notification flow asks of the GTK app: its settings,
 //! the conversation on screen, and the desktop's notifications.
 
+use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::rc::{Rc, Weak};
 
 use mailrs_client::core::Core;
+use mailrs_client::lock;
 use mailrs_client::notify::Notice;
 use mailrs_client::notify::run::{Desk, Reads};
 use mailrs_client::settings::Settings;
@@ -15,6 +17,9 @@ use super::App;
 pub(super) struct GtkDesk {
     app: Weak<App>,
     pub(super) reads: Reads,
+    /// The token of the one notice standing for the mail that came in while
+    /// locked, which goes when its mail is read.
+    locked_token: RefCell<String>,
 }
 
 impl GtkDesk {
@@ -22,6 +27,7 @@ impl GtkDesk {
         GtkDesk {
             app,
             reads: Reads(core),
+            locked_token: RefCell::default(),
         }
     }
 }
@@ -33,6 +39,10 @@ impl Desk for GtkDesk {
             .is_some_and(|app| !app.core.demo && app.settings().notifications)
     }
 
+    fn locked(&self) -> bool {
+        self.app.upgrade().is_some_and(|app| app.is_locked())
+    }
+
     fn settings(&self) -> Settings {
         self.app
             .upgrade()
@@ -41,8 +51,10 @@ impl Desk for GtkDesk {
     }
 
     fn viewed(&self) -> Vec<Target> {
+        // Locked, nothing is on screen to make a notice a repeat.
         self.app
             .upgrade()
+            .filter(|app| !app.is_locked())
             .and_then(|app| app.window())
             .and_then(|window| window.viewed())
             .into_iter()
@@ -79,12 +91,21 @@ impl Desk for GtkDesk {
 
     fn post(&self, token: &str, notice: &Notice) {
         if let Some(app) = self.app.upgrade() {
-            app.notifications.mail(token, notice);
+            let id = if app.is_locked() {
+                self.locked_token.replace(token.to_string());
+                lock::MAIL_NOTICE
+            } else {
+                token
+            };
+            app.notifications.mail(id, token, notice);
         }
     }
 
     fn withdraw(&self, token: &str) {
         if let Some(app) = self.app.upgrade() {
+            if *self.locked_token.borrow() == token {
+                app.notifications.withdraw(lock::MAIL_NOTICE);
+            }
             app.notifications.withdraw(token);
         }
     }

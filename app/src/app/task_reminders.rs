@@ -24,7 +24,12 @@ impl Poster for GtkTaskPoster {
             let Some(app) = self.0.upgrade() else {
                 return false;
             };
-            app.notifications.task_reminder(&notice).await
+            let locked = app.is_locked();
+            let notice = match locked {
+                true => mailrs_client::lock::locked_task(notice),
+                false => notice,
+            };
+            app.notifications.task_reminder(&notice, locked).await
         })
     }
 
@@ -66,7 +71,7 @@ impl App {
                 if let (Some(app), Some(id)) = (weak.upgrade(), id)
                     && app.settings_with(|s| s.tasks_enabled)
                 {
-                    run(&app, id);
+                    app.when_unlocked(move |app| run(app, id));
                 }
             });
             self.gio.add_action(&action);

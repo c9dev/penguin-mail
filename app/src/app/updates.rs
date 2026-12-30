@@ -309,7 +309,8 @@ impl App {
     /// Answers a check the person asked for: in the window when it is open,
     /// in a notification when they asked from the tray with no window.
     fn answer_update_check(&self, text: String) {
-        match self.window() {
+        // Locked, the window is hidden, and a notification answers instead.
+        match self.window().filter(|_| !self.is_locked()) {
             Some(window) => window.notice(Notice::UpdateChecked(text)),
             None => update::tell(text),
         }

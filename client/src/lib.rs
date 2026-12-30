@@ -47,6 +47,7 @@ pub mod language_names;
 pub mod link_safety;
 pub mod listing;
 pub mod locale_time;
+pub mod lock;
 pub mod logos;
 pub mod loose;
 pub mod mail_file;

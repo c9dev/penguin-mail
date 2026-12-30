@@ -21,6 +21,7 @@ use mailrs_client::open_thread::loose::window_title;
 /// message or answers it. The rest are not installed, so their keys do
 /// nothing here rather than act on a mailbox.
 const LOOSE_ACTIONS: &[&str] = &[
+    "lock",
     "reply",
     "reply-all",
     "forward",
@@ -141,6 +142,7 @@ impl MainWindow {
         }
         window.insert_action_group("win", Some(&group));
         window.add_controller(super::shortcuts::conversation_chords());
+        super::shortcuts::lock_from_dialogs(window);
         group
     }
 }

@@ -2920,3 +2920,51 @@ button.event-block.task-item .bar, .agenda-dot.task-item {
   border: 2px solid color-mix(in srgb, var(--tk-c, #8e8e98) 78%, var(--window-fg-color));
 }
 button.event-block.task-item .bar { margin: 0 6px 0 2px; }
+
+/* The lock window, as the app lock mockup draws it. */
+.lock-gate { padding-bottom: 56px; }
+.lock-title { font-size: 24px; font-weight: 800; margin-top: 20px; }
+.lock-lede { margin-top: 6px; }
+.lock-field { margin-top: 24px; }
+.lock-field entry {
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--view-bg-color);
+  box-shadow: inset 0 0 0 1px var(--line2-color);
+}
+.lock-field entry:focus-within { outline-offset: -2px; }
+.lock-field entry.error { box-shadow: inset 0 0 0 1px var(--error-color); }
+.lock-go {
+  font-size: 18px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 12px;
+  color: white;
+  background: var(--accent-fill);
+}
+.lock-go:hover { background: color-mix(in srgb, var(--accent-fill) 90%, white); }
+.lock-go:active { background: color-mix(in srgb, var(--accent-fill) 85%, black); }
+.lock-error { min-height: 21px; margin-top: 10px; font-weight: 600; color: var(--error-color); }
+.lock-link { margin-top: 6px; padding: 8px; border-radius: 8px; font-weight: 700; color: var(--accent-color); }
+
+/* The lock's dialog and its line in Preferences. */
+.lock-step { padding: 8px 20px 20px; }
+.lock-heading { font-size: 20px; font-weight: 800; margin-top: 8px; }
+.lock-code {
+  font: 700 22px monospace;
+  letter-spacing: 0.08em;
+  padding: 14px 0;
+  border-radius: 10px;
+  background: var(--card-bg-color);
+  box-shadow: 0 0 0 1px var(--line2-color);
+}
+.lock-pill { min-height: 36px; border-radius: 10px; font-weight: 700; }
+.lock-wide { min-height: 44px; padding-top: 0; padding-bottom: 0; font-weight: 700; }
+.lock-hint { font-size: 13px; margin: 12px 2px 0; }
+
+.lock-wide:disabled {
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+  color: inherit;
+}

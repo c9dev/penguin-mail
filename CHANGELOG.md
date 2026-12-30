@@ -8,6 +8,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 ### New
 
 - In a dark window, a message whose sender made a dark design now shows it. A message without one keeps its own light look, and so does one whose dark design would be hard to read. Penguin Mail Preview keeps the light look for every such message.
+- A password can lock Penguin Mail. Turn it on in Preferences, under Privacy. It locks with your screen or after a time away, and on Ctrl+L (Command+L on a Mac). A fingerprint, Touch ID or Windows Hello opens it too, and a recovery code gets you back in if you forget the password. While it is locked, mail keeps arriving and notifications leave out who wrote and what. The lock does not encrypt the mail files on the disk. Penguin Mail Preview does not open while a lock is on.
 - The calendar shows the next 2, 3, 4, 5 or 7 days, starting today. Pick 3 Days between Day and Week, and press it again to choose how many; the arrows move by that many days.
 - A new list layout, Above the Message, shows the open message under the list. Drag the line between them to share the height. It is in Preferences, under Appearance.
 - On Linux and macOS, you can now message a contact through Telegram or WhatsApp if the app is installed and the number includes its country code. SMS still works with local numbers.

@@ -3,6 +3,12 @@
 What a screen reader gets from Penguin Mail, how to check it, and what is
 still out of a keyboard's reach.
 
+While the app lock holds, one window shows. The password field has the
+focus, Enter unlocks, Tab reaches the Unlock button and the recovery code
+link, and a wrong answer is announced. Ctrl+L (Command+L on macOS) locks
+from the main window, a conversation window or the composer. Ctrl+W closes
+the lock window and leaves the app locked, and Ctrl+Q quits.
+
 ## Mail navigation
 
 Moving between single rows with the keyboard or pointer sets the direction

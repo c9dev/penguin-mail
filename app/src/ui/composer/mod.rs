@@ -1318,7 +1318,9 @@ impl Composer {
         add("<Primary><Shift>a", Box::new(|c| c.pick_files()));
         add("<Primary><Shift>p", Box::new(|c| c.pick_images()));
         add("<Primary>s", Box::new(|c| c.save_draft(false)));
+        add("<Primary>l", Box::new(|_| crate::app::lock_now()));
         self.window.add_controller(shortcuts);
+        super::window::shortcuts::lock_from_dialogs(&self.window);
         // Bubble phase, so a widget that uses Escape gets it first: the
         // list of suggestions puts itself away, and an input method cancels
         // the word it is composing. Only an Escape nobody took closes.

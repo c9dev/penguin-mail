@@ -140,6 +140,15 @@ fn aside_name(path: &Path, seconds: u64) -> PathBuf {
 /// Replaces `path` with `text` in one step: a temporary file in the same
 /// folder, flushed to disk, then renamed over the old one.
 pub fn write_atomic(path: &Path, text: &str) -> std::io::Result<()> {
+    replace(path, text, false)
+}
+
+/// [`write_atomic`] for a file only this user may read.
+pub(crate) fn write_private(path: &Path, text: &str) -> std::io::Result<()> {
+    replace(path, text, true)
+}
+
+fn replace(path: &Path, text: &str, private: bool) -> std::io::Result<()> {
     let folder = path
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
@@ -150,7 +159,17 @@ pub fn write_atomic(path: &Path, text: &str) -> std::io::Result<()> {
     name.push(format!(".{}.tmp", std::process::id()));
     let temporary = folder.join(name);
     let written = (|| {
-        let mut file = std::fs::File::create(&temporary)?;
+        let mut options = std::fs::OpenOptions::new();
+        options.write(true).create(true).truncate(true);
+        #[cfg(unix)]
+        if private {
+            std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+            // One left by a killed run keeps the mode it was made with.
+            let _ = std::fs::remove_file(&temporary);
+        }
+        #[cfg(not(unix))]
+        let _ = private;
+        let mut file = options.open(&temporary)?;
         file.write_all(text.as_bytes())?;
         file.sync_all()?;
         std::fs::rename(&temporary, path)
