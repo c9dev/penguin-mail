@@ -14506,6 +14506,21 @@ msgstr "확인"
 msgid "Copy confirmation number"
 msgstr "확인 번호 복사"
 
+#: client/src/render/cards.rs:755
+msgid "{count} adult"
+msgid_plural "{count} adults"
+msgstr[0] "성인 {count}명"
+
+#: client/src/render/cards.rs:757
+msgid "{count} child"
+msgid_plural "{count} children"
+msgstr[0] "어린이 {count}명"
+
+#: client/src/render/cards.rs:764
+msgctxt "a hotel stay"
+msgid "Guests"
+msgstr "투숙객"
+
 #: client/src/render/cards.rs:768
 msgid "Room"
 msgstr "객실"
@@ -14619,6 +14634,11 @@ msgstr "오늘 {time}"
 msgid "Placed {date}"
 msgstr "{date} 주문"
 
+#: client/src/render/cards.rs:1225
+msgid "{count} item"
+msgid_plural "{count} items"
+msgstr[0] "상품 {count}개"
+
 #: client/src/render/cards.rs:1269
 msgid "Qty {count}"
 msgstr "수량 {count}"
@@ -14634,6 +14654,11 @@ msgstr "주문 보기"
 #: client/src/render/cards.rs:1351
 msgid "Platform {platform}"
 msgstr "{platform}번 승강장"
+
+#: client/src/render/cards.rs:1419
+msgid "{count} change"
+msgid_plural "{count} changes"
+msgstr[0] "환승 {count}회"
 
 #: client/src/render/cards.rs:1434 client/src/render/cards.rs:1518
 msgid "Copy ticket code"
@@ -14662,6 +14687,11 @@ msgstr "호차"
 #: client/src/render/cards.rs:1536
 msgid "Adds both trains"
 msgstr "두 열차를 모두 추가합니다"
+
+#: client/src/render/cards.rs:1563 client/src/render/cards.rs:2260
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count}일"
 
 #: client/src/render/cards.rs:1579 client/src/render/cards.rs:1668
 msgid "Pick-up"
@@ -14699,6 +14729,11 @@ msgstr "예약됨"
 msgid "The drop-off time is an estimate"
 msgstr "도착 시간은 예상치입니다"
 
+#: client/src/render/cards.rs:1691
+msgid "Table for {count}"
+msgid_plural "Table for {count}"
+msgstr[0] "{count}명 테이블"
+
 #: client/src/render/cards.rs:1709 client/src/render/cards.rs:1847
 #: client/src/render/cards.rs:2153
 msgid "Time"
@@ -14711,6 +14746,11 @@ msgstr "인원"
 #: client/src/render/cards.rs:1780 client/src/render/cards.rs:1813
 msgid "Tickets"
 msgstr "티켓"
+
+#: client/src/render/cards.rs:1781
+msgid "{count} ticket"
+msgid_plural "{count} tickets"
+msgstr[0] "티켓 {count}장"
 
 #: client/src/render/cards.rs:1789
 msgid "Section"
@@ -14740,9 +14780,19 @@ msgstr "참조 복사"
 msgid "Reference"
 msgstr "참조"
 
+#: client/src/render/cards.rs:1866
+msgid "Reminder {count} day before"
+msgid_plural "Reminder {count} days before"
+msgstr[0] "{count}일 전에 알림"
+
 #: client/src/render/cards.rs:1879
 msgid "Due today"
 msgstr "오늘까지"
+
+#: client/src/render/cards.rs:1882
+msgid "Due in {count} day"
+msgid_plural "Due in {count} days"
+msgstr[0] "{count}일 후 마감"
 
 #: client/src/render/cards.rs:1884
 msgid "Overdue"
@@ -14779,6 +14829,16 @@ msgstr "청구서 번호 복사"
 #: client/src/render/cards.rs:1930
 msgid "Pay"
 msgstr "결제"
+
+#: client/src/render/cards.rs:1955
+msgid "Trial ends in {count} day"
+msgid_plural "Trial ends in {count} days"
+msgstr[0] "{count}일 후 체험 종료"
+
+#: client/src/render/cards.rs:1963
+msgid "Renews in {count} day"
+msgid_plural "Renews in {count} days"
+msgstr[0] "{count}일 후 갱신"
 
 #: client/src/render/cards.rs:1975
 msgid "Subscription · Free trial"
@@ -14952,6 +15012,11 @@ msgstr "오류 신고"
 #: client/src/render/cards.rs:2401
 msgid "Cancelled, {card}"
 msgstr "취소됨, {card}"
+
+#: client/src/render/cards.rs:2415
+msgid "{count} more booking"
+msgid_plural "{count} more bookings"
+msgstr[0] "예약 {count}건 더 보기"
 
 #: client/src/render/receipt.rs:35
 msgid "Read receipt requested"
@@ -16990,6 +17055,10 @@ msgstr "읽지 않음"
 msgid "Is flagged"
 msgstr "깃발 표시됨"
 
+#: ffi/src/calendar/manage.rs:517
+msgid "Could not take the holidays off: {reason}"
+msgstr "공휴일을 제거할 수 없습니다: {reason}"
+
 #: ffi/src/calendar/spaces.rs:338
 msgid "Go to Date…"
 msgstr "날짜로 이동…"
@@ -17009,6 +17078,10 @@ msgstr "글자 작게"
 #: ffi/src/commands.rs:204
 msgid "Normal Text Size"
 msgstr "기본 글자 크기"
+
+#: ffi/src/compose.rs:2012
+msgid "this account makes none"
+msgstr "이 계정은 만들 수 없습니다"
 
 #: ffi/src/drafts.rs:57
 msgid "This conversation has no draft."

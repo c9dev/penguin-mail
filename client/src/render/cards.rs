@@ -761,7 +761,7 @@ fn stay(card: &Card, ctx: &Ctx, s: &mailrs_domain::booking::Stay) -> String {
     .collect::<Vec<_>>()
     .join(", ");
     if !guests.is_empty() {
-        cells.push(fact(&gettext("Guests"), guests));
+        cells.push(fact(&pgettext("a hotel stay", "Guests"), guests));
     }
     if !s.rooms.is_empty() {
         let value = s.rooms.join(", ");

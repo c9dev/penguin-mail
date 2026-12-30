@@ -15178,6 +15178,23 @@ msgstr "Επιβεβαίωση"
 msgid "Copy confirmation number"
 msgstr "Αντιγραφή αριθμού επιβεβαίωσης"
 
+#: client/src/render/cards.rs:755
+msgid "{count} adult"
+msgid_plural "{count} adults"
+msgstr[0] "{count} ενήλικας"
+msgstr[1] "{count} ενήλικες"
+
+#: client/src/render/cards.rs:757
+msgid "{count} child"
+msgid_plural "{count} children"
+msgstr[0] "{count} παιδί"
+msgstr[1] "{count} παιδιά"
+
+#: client/src/render/cards.rs:764
+msgctxt "a hotel stay"
+msgid "Guests"
+msgstr "Επισκέπτες"
+
 #: client/src/render/cards.rs:768
 msgid "Room"
 msgstr "Δωμάτιο"
@@ -15291,6 +15308,12 @@ msgstr "Σήμερα, {time}"
 msgid "Placed {date}"
 msgstr "Έγινε στις {date}"
 
+#: client/src/render/cards.rs:1225
+msgid "{count} item"
+msgid_plural "{count} items"
+msgstr[0] "{count} είδος"
+msgstr[1] "{count} είδη"
+
 #: client/src/render/cards.rs:1269
 msgid "Qty {count}"
 msgstr "Ποσότητα {count}"
@@ -15306,6 +15329,12 @@ msgstr "Προβολή παραγγελίας"
 #: client/src/render/cards.rs:1351
 msgid "Platform {platform}"
 msgstr "Αποβάθρα {platform}"
+
+#: client/src/render/cards.rs:1419
+msgid "{count} change"
+msgid_plural "{count} changes"
+msgstr[0] "{count} μετεπιβίβαση"
+msgstr[1] "{count} μετεπιβιβάσεις"
 
 #: client/src/render/cards.rs:1434 client/src/render/cards.rs:1518
 msgid "Copy ticket code"
@@ -15334,6 +15363,12 @@ msgstr "Βαγόνι"
 #: client/src/render/cards.rs:1536
 msgid "Adds both trains"
 msgstr "Προσθέτει και τα δύο τρένα"
+
+#: client/src/render/cards.rs:1563 client/src/render/cards.rs:2260
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} ημέρα"
+msgstr[1] "{count} ημέρες"
 
 #: client/src/render/cards.rs:1579 client/src/render/cards.rs:1668
 msgid "Pick-up"
@@ -15371,6 +15406,12 @@ msgstr "Κρατήθηκε"
 msgid "The drop-off time is an estimate"
 msgstr "Η ώρα άφιξης είναι μόνο εκτίμηση"
 
+#: client/src/render/cards.rs:1691
+msgid "Table for {count}"
+msgid_plural "Table for {count}"
+msgstr[0] "Τραπέζι για {count}"
+msgstr[1] "Τραπέζι για {count}"
+
 #: client/src/render/cards.rs:1709 client/src/render/cards.rs:1847
 #: client/src/render/cards.rs:2153
 msgid "Time"
@@ -15383,6 +15424,12 @@ msgstr "Άτομα"
 #: client/src/render/cards.rs:1780 client/src/render/cards.rs:1813
 msgid "Tickets"
 msgstr "Εισιτήρια"
+
+#: client/src/render/cards.rs:1781
+msgid "{count} ticket"
+msgid_plural "{count} tickets"
+msgstr[0] "{count} εισιτήριο"
+msgstr[1] "{count} εισιτήρια"
 
 #: client/src/render/cards.rs:1789
 msgid "Section"
@@ -15412,9 +15459,21 @@ msgstr "Αντιγραφή αναφοράς"
 msgid "Reference"
 msgstr "Αναφορά"
 
+#: client/src/render/cards.rs:1866
+msgid "Reminder {count} day before"
+msgid_plural "Reminder {count} days before"
+msgstr[0] "Υπενθύμιση {count} ημέρα πριν"
+msgstr[1] "Υπενθύμιση {count} ημέρες πριν"
+
 #: client/src/render/cards.rs:1879
 msgid "Due today"
 msgstr "Λήγει σήμερα"
+
+#: client/src/render/cards.rs:1882
+msgid "Due in {count} day"
+msgid_plural "Due in {count} days"
+msgstr[0] "Λήγει σε {count} ημέρα"
+msgstr[1] "Λήγει σε {count} ημέρες"
 
 #: client/src/render/cards.rs:1884
 msgid "Overdue"
@@ -15451,6 +15510,18 @@ msgstr "Αντιγραφή αριθμού τιμολογίου"
 #: client/src/render/cards.rs:1930
 msgid "Pay"
 msgstr "Πληρωμή"
+
+#: client/src/render/cards.rs:1955
+msgid "Trial ends in {count} day"
+msgid_plural "Trial ends in {count} days"
+msgstr[0] "Η δοκιμή λήγει σε {count} ημέρα"
+msgstr[1] "Η δοκιμή λήγει σε {count} ημέρες"
+
+#: client/src/render/cards.rs:1963
+msgid "Renews in {count} day"
+msgid_plural "Renews in {count} days"
+msgstr[0] "Ανανεώνεται σε {count} ημέρα"
+msgstr[1] "Ανανεώνεται σε {count} ημέρες"
 
 #: client/src/render/cards.rs:1975
 msgid "Subscription · Free trial"
@@ -15624,6 +15695,12 @@ msgstr "Αναφορά λάθους"
 #: client/src/render/cards.rs:2401
 msgid "Cancelled, {card}"
 msgstr "Ακυρώθηκε, {card}"
+
+#: client/src/render/cards.rs:2415
+msgid "{count} more booking"
+msgid_plural "{count} more bookings"
+msgstr[0] "{count} ακόμη κράτηση"
+msgstr[1] "{count} ακόμη κρατήσεις"
 
 #: client/src/render/receipt.rs:35
 msgid "Read receipt requested"
@@ -17742,6 +17819,10 @@ msgstr "Είναι μη αναγνωσμένο"
 msgid "Is flagged"
 msgstr "Έχει σημαία"
 
+#: ffi/src/calendar/manage.rs:517
+msgid "Could not take the holidays off: {reason}"
+msgstr "Δεν ήταν δυνατή η αφαίρεση των αργιών: {reason}"
+
 #: ffi/src/calendar/spaces.rs:338
 msgid "Go to Date…"
 msgstr "Μετάβαση σε ημερομηνία…"
@@ -17761,6 +17842,10 @@ msgstr "Σμίκρυνση κειμένου"
 #: ffi/src/commands.rs:204
 msgid "Normal Text Size"
 msgstr "Κανονικό μέγεθος κειμένου"
+
+#: ffi/src/compose.rs:2012
+msgid "this account makes none"
+msgstr "αυτός ο λογαριασμός δεν δημιουργεί τέτοιες"
 
 #: ffi/src/drafts.rs:57
 msgid "This conversation has no draft."

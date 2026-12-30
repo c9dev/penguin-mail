@@ -15056,6 +15056,25 @@ msgstr "Potwierdzenie"
 msgid "Copy confirmation number"
 msgstr "Kopiuj numer potwierdzenia"
 
+#: client/src/render/cards.rs:755
+msgid "{count} adult"
+msgid_plural "{count} adults"
+msgstr[0] "{count} dorosły"
+msgstr[1] "{count} dorosłych"
+msgstr[2] "{count} dorosłych"
+
+#: client/src/render/cards.rs:757
+msgid "{count} child"
+msgid_plural "{count} children"
+msgstr[0] "{count} dziecko"
+msgstr[1] "{count} dzieci"
+msgstr[2] "{count} dzieci"
+
+#: client/src/render/cards.rs:764
+msgctxt "a hotel stay"
+msgid "Guests"
+msgstr "Goście"
+
 #: client/src/render/cards.rs:768
 msgid "Room"
 msgstr "Pokój"
@@ -15169,6 +15188,13 @@ msgstr "Dziś, {time}"
 msgid "Placed {date}"
 msgstr "Złożono {date}"
 
+#: client/src/render/cards.rs:1225
+msgid "{count} item"
+msgid_plural "{count} items"
+msgstr[0] "{count} produkt"
+msgstr[1] "{count} produkty"
+msgstr[2] "{count} produktów"
+
 #: client/src/render/cards.rs:1269
 msgid "Qty {count}"
 msgstr "Ilość {count}"
@@ -15184,6 +15210,13 @@ msgstr "Zobacz zamówienie"
 #: client/src/render/cards.rs:1351
 msgid "Platform {platform}"
 msgstr "Peron {platform}"
+
+#: client/src/render/cards.rs:1419
+msgid "{count} change"
+msgid_plural "{count} changes"
+msgstr[0] "{count} przesiadka"
+msgstr[1] "{count} przesiadki"
+msgstr[2] "{count} przesiadek"
 
 #: client/src/render/cards.rs:1434 client/src/render/cards.rs:1518
 msgid "Copy ticket code"
@@ -15212,6 +15245,13 @@ msgstr "Wagon"
 #: client/src/render/cards.rs:1536
 msgid "Adds both trains"
 msgstr "Dodaje oba pociągi"
+
+#: client/src/render/cards.rs:1563 client/src/render/cards.rs:2260
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} dzień"
+msgstr[1] "{count} dni"
+msgstr[2] "{count} dni"
 
 #: client/src/render/cards.rs:1579 client/src/render/cards.rs:1668
 msgid "Pick-up"
@@ -15249,6 +15289,13 @@ msgstr "Zarezerwowano"
 msgid "The drop-off time is an estimate"
 msgstr "Godzina przyjazdu jest tylko szacunkowa"
 
+#: client/src/render/cards.rs:1691
+msgid "Table for {count}"
+msgid_plural "Table for {count}"
+msgstr[0] "Stolik dla {count}"
+msgstr[1] "Stolik dla {count}"
+msgstr[2] "Stolik dla {count}"
+
 #: client/src/render/cards.rs:1709 client/src/render/cards.rs:1847
 #: client/src/render/cards.rs:2153
 msgid "Time"
@@ -15261,6 +15308,13 @@ msgstr "Liczba osób"
 #: client/src/render/cards.rs:1780 client/src/render/cards.rs:1813
 msgid "Tickets"
 msgstr "Bilety"
+
+#: client/src/render/cards.rs:1781
+msgid "{count} ticket"
+msgid_plural "{count} tickets"
+msgstr[0] "{count} bilet"
+msgstr[1] "{count} bilety"
+msgstr[2] "{count} biletów"
 
 #: client/src/render/cards.rs:1789
 msgid "Section"
@@ -15290,9 +15344,23 @@ msgstr "Kopiuj numer referencyjny"
 msgid "Reference"
 msgstr "Numer referencyjny"
 
+#: client/src/render/cards.rs:1866
+msgid "Reminder {count} day before"
+msgid_plural "Reminder {count} days before"
+msgstr[0] "Przypomnienie {count} dzień wcześniej"
+msgstr[1] "Przypomnienie {count} dni wcześniej"
+msgstr[2] "Przypomnienie {count} dni wcześniej"
+
 #: client/src/render/cards.rs:1879
 msgid "Due today"
 msgstr "Termin dziś"
+
+#: client/src/render/cards.rs:1882
+msgid "Due in {count} day"
+msgid_plural "Due in {count} days"
+msgstr[0] "Termin za {count} dzień"
+msgstr[1] "Termin za {count} dni"
+msgstr[2] "Termin za {count} dni"
 
 #: client/src/render/cards.rs:1884
 msgid "Overdue"
@@ -15329,6 +15397,20 @@ msgstr "Kopiuj numer faktury"
 #: client/src/render/cards.rs:1930
 msgid "Pay"
 msgstr "Zapłać"
+
+#: client/src/render/cards.rs:1955
+msgid "Trial ends in {count} day"
+msgid_plural "Trial ends in {count} days"
+msgstr[0] "Okres próbny kończy się za {count} dzień"
+msgstr[1] "Okres próbny kończy się za {count} dni"
+msgstr[2] "Okres próbny kończy się za {count} dni"
+
+#: client/src/render/cards.rs:1963
+msgid "Renews in {count} day"
+msgid_plural "Renews in {count} days"
+msgstr[0] "Odnowienie za {count} dzień"
+msgstr[1] "Odnowienie za {count} dni"
+msgstr[2] "Odnowienie za {count} dni"
 
 #: client/src/render/cards.rs:1975
 msgid "Subscription · Free trial"
@@ -15502,6 +15584,13 @@ msgstr "Zgłoś błąd"
 #: client/src/render/cards.rs:2401
 msgid "Cancelled, {card}"
 msgstr "Anulowano, {card}"
+
+#: client/src/render/cards.rs:2415
+msgid "{count} more booking"
+msgid_plural "{count} more bookings"
+msgstr[0] "Jeszcze {count} rezerwacja"
+msgstr[1] "Jeszcze {count} rezerwacje"
+msgstr[2] "Jeszcze {count} rezerwacji"
 
 #: client/src/render/receipt.rs:35
 msgid "Read receipt requested"
@@ -17617,6 +17706,10 @@ msgstr "Jest nieprzeczytane"
 msgid "Is flagged"
 msgstr "Ma flagę"
 
+#: ffi/src/calendar/manage.rs:517
+msgid "Could not take the holidays off: {reason}"
+msgstr "Nie udało się usunąć świąt: {reason}"
+
 #: ffi/src/calendar/spaces.rs:338
 msgid "Go to Date…"
 msgstr "Przejdź do daty…"
@@ -17636,6 +17729,10 @@ msgstr "Pomniejsz tekst"
 #: ffi/src/commands.rs:204
 msgid "Normal Text Size"
 msgstr "Zwykły rozmiar tekstu"
+
+#: ffi/src/compose.rs:2012
+msgid "this account makes none"
+msgstr "to konto ich nie tworzy"
 
 #: ffi/src/drafts.rs:57
 msgid "This conversation has no draft."

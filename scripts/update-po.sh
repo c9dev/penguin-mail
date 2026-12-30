@@ -13,8 +13,9 @@ pot=po/penguin-mail.pot
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 
 # `gettext`, `ngettext` and `pgettext` are what the C library offers;
-# `fill_plural` takes the two forms `ngettext` would and is named beside them.
-keywords=(-kgettext -kngettext:1,2 -kpgettext:1c,2 -kfill_plural:1,2)
+# `fill_plural` and the cards' `plural` take the two forms `ngettext` would
+# and are named beside them.
+keywords=(-kgettext -kngettext:1,2 -kpgettext:1c,2 -kfill_plural:1,2 -kplural:1,2)
 
 if ! command -v xtr >/dev/null; then
     echo "update-po.sh needs xtr: cargo install xtr" >&2
@@ -80,7 +81,7 @@ cat "$work/header.pot" "$work/merged.pot" > "$work/penguin-mail.pot"
 
 # POTFILES.in is what the extraction reads, so a file left out of it may be
 # a file whose words nobody can translate. Say so loudly, and fail the check.
-grep -rlE '(gettext|fill_plural)\(' --include='*.rs' app/src client/src domain/src sync/src |
+grep -rlE '(gettext|plural)\(' --include='*.rs' app/src client/src domain/src ffi/src sync/src |
     LC_ALL=C sort > "$work/rust.txt"
 forgotten=$(LC_ALL=C comm -13 <(echo "$listed") "$work/rust.txt")
 if [ -n "$forgotten" ]; then

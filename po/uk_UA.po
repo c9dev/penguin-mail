@@ -15061,6 +15061,25 @@ msgstr "Підтвердження"
 msgid "Copy confirmation number"
 msgstr "Скопіювати номер підтвердження"
 
+#: client/src/render/cards.rs:755
+msgid "{count} adult"
+msgid_plural "{count} adults"
+msgstr[0] "{count} дорослий"
+msgstr[1] "{count} дорослі"
+msgstr[2] "{count} дорослих"
+
+#: client/src/render/cards.rs:757
+msgid "{count} child"
+msgid_plural "{count} children"
+msgstr[0] "{count} дитина"
+msgstr[1] "{count} дитини"
+msgstr[2] "{count} дітей"
+
+#: client/src/render/cards.rs:764
+msgctxt "a hotel stay"
+msgid "Guests"
+msgstr "Гості"
+
 #: client/src/render/cards.rs:768
 msgid "Room"
 msgstr "Номер"
@@ -15174,6 +15193,13 @@ msgstr "Сьогодні, {time}"
 msgid "Placed {date}"
 msgstr "Оформлено {date}"
 
+#: client/src/render/cards.rs:1225
+msgid "{count} item"
+msgid_plural "{count} items"
+msgstr[0] "{count} товар"
+msgstr[1] "{count} товари"
+msgstr[2] "{count} товарів"
+
 #: client/src/render/cards.rs:1269
 msgid "Qty {count}"
 msgstr "Кількість {count}"
@@ -15189,6 +15215,13 @@ msgstr "Відкрити замовлення"
 #: client/src/render/cards.rs:1351
 msgid "Platform {platform}"
 msgstr "Платформа {platform}"
+
+#: client/src/render/cards.rs:1419
+msgid "{count} change"
+msgid_plural "{count} changes"
+msgstr[0] "{count} пересадка"
+msgstr[1] "{count} пересадки"
+msgstr[2] "{count} пересадок"
 
 #: client/src/render/cards.rs:1434 client/src/render/cards.rs:1518
 msgid "Copy ticket code"
@@ -15217,6 +15250,13 @@ msgstr "Вагон"
 #: client/src/render/cards.rs:1536
 msgid "Adds both trains"
 msgstr "Додає обидва потяги"
+
+#: client/src/render/cards.rs:1563 client/src/render/cards.rs:2260
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} день"
+msgstr[1] "{count} дні"
+msgstr[2] "{count} днів"
 
 #: client/src/render/cards.rs:1579 client/src/render/cards.rs:1668
 msgid "Pick-up"
@@ -15254,6 +15294,13 @@ msgstr "Заброньовано"
 msgid "The drop-off time is an estimate"
 msgstr "Час прибуття приблизний"
 
+#: client/src/render/cards.rs:1691
+msgid "Table for {count}"
+msgid_plural "Table for {count}"
+msgstr[0] "Столик на {count} ос."
+msgstr[1] "Столик на {count} ос."
+msgstr[2] "Столик на {count} ос."
+
 #: client/src/render/cards.rs:1709 client/src/render/cards.rs:1847
 #: client/src/render/cards.rs:2153
 msgid "Time"
@@ -15266,6 +15313,13 @@ msgstr "Гості"
 #: client/src/render/cards.rs:1780 client/src/render/cards.rs:1813
 msgid "Tickets"
 msgstr "Квитки"
+
+#: client/src/render/cards.rs:1781
+msgid "{count} ticket"
+msgid_plural "{count} tickets"
+msgstr[0] "{count} квиток"
+msgstr[1] "{count} квитки"
+msgstr[2] "{count} квитків"
 
 #: client/src/render/cards.rs:1789
 msgid "Section"
@@ -15295,9 +15349,23 @@ msgstr "Скопіювати номер"
 msgid "Reference"
 msgstr "Номер"
 
+#: client/src/render/cards.rs:1866
+msgid "Reminder {count} day before"
+msgid_plural "Reminder {count} days before"
+msgstr[0] "Нагадування за {count} день"
+msgstr[1] "Нагадування за {count} дні"
+msgstr[2] "Нагадування за {count} днів"
+
 #: client/src/render/cards.rs:1879
 msgid "Due today"
 msgstr "Термін сьогодні"
+
+#: client/src/render/cards.rs:1882
+msgid "Due in {count} day"
+msgid_plural "Due in {count} days"
+msgstr[0] "Термін через {count} день"
+msgstr[1] "Термін через {count} дні"
+msgstr[2] "Термін через {count} днів"
 
 #: client/src/render/cards.rs:1884
 msgid "Overdue"
@@ -15334,6 +15402,20 @@ msgstr "Скопіювати номер рахунку"
 #: client/src/render/cards.rs:1930
 msgid "Pay"
 msgstr "Сплатити"
+
+#: client/src/render/cards.rs:1955
+msgid "Trial ends in {count} day"
+msgid_plural "Trial ends in {count} days"
+msgstr[0] "Пробний період закінчиться через {count} день"
+msgstr[1] "Пробний період закінчиться через {count} дні"
+msgstr[2] "Пробний період закінчиться через {count} днів"
+
+#: client/src/render/cards.rs:1963
+msgid "Renews in {count} day"
+msgid_plural "Renews in {count} days"
+msgstr[0] "Поновлення через {count} день"
+msgstr[1] "Поновлення через {count} дні"
+msgstr[2] "Поновлення через {count} днів"
 
 #: client/src/render/cards.rs:1975
 msgid "Subscription · Free trial"
@@ -15507,6 +15589,13 @@ msgstr "Повідомити про помилку"
 #: client/src/render/cards.rs:2401
 msgid "Cancelled, {card}"
 msgstr "Скасовано, {card}"
+
+#: client/src/render/cards.rs:2415
+msgid "{count} more booking"
+msgid_plural "{count} more bookings"
+msgstr[0] "Ще {count} бронювання"
+msgstr[1] "Ще {count} бронювання"
+msgstr[2] "Ще {count} бронювань"
 
 #: client/src/render/receipt.rs:35
 msgid "Read receipt requested"
@@ -17625,6 +17714,10 @@ msgstr "Непрочитане"
 msgid "Is flagged"
 msgstr "З прапорцем"
 
+#: ffi/src/calendar/manage.rs:517
+msgid "Could not take the holidays off: {reason}"
+msgstr "Не вдалося прибрати свята: {reason}"
+
 #: ffi/src/calendar/spaces.rs:338
 msgid "Go to Date…"
 msgstr "Перейти до дати…"
@@ -17644,6 +17737,10 @@ msgstr "Зменшити текст"
 #: ffi/src/commands.rs:204
 msgid "Normal Text Size"
 msgstr "Звичайний розмір тексту"
+
+#: ffi/src/compose.rs:2012
+msgid "this account makes none"
+msgstr "цей обліковий запис їх не створює"
 
 #: ffi/src/drafts.rs:57
 msgid "This conversation has no draft."

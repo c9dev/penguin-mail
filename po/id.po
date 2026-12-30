@@ -14882,6 +14882,23 @@ msgstr "Konfirmasi"
 msgid "Copy confirmation number"
 msgstr "Salin nomor konfirmasi"
 
+#: client/src/render/cards.rs:755
+msgid "{count} adult"
+msgid_plural "{count} adults"
+msgstr[0] "{count} dewasa"
+msgstr[1] "{count} dewasa"
+
+#: client/src/render/cards.rs:757
+msgid "{count} child"
+msgid_plural "{count} children"
+msgstr[0] "{count} anak"
+msgstr[1] "{count} anak"
+
+#: client/src/render/cards.rs:764
+msgctxt "a hotel stay"
+msgid "Guests"
+msgstr "Tamu"
+
 #: client/src/render/cards.rs:768
 msgid "Room"
 msgstr "Kamar"
@@ -14995,6 +15012,12 @@ msgstr "Hari ini, {time}"
 msgid "Placed {date}"
 msgstr "Dipesan {date}"
 
+#: client/src/render/cards.rs:1225
+msgid "{count} item"
+msgid_plural "{count} items"
+msgstr[0] "{count} barang"
+msgstr[1] "{count} barang"
+
 #: client/src/render/cards.rs:1269
 msgid "Qty {count}"
 msgstr "Jml {count}"
@@ -15010,6 +15033,12 @@ msgstr "Lihat Pesanan"
 #: client/src/render/cards.rs:1351
 msgid "Platform {platform}"
 msgstr "Peron {platform}"
+
+#: client/src/render/cards.rs:1419
+msgid "{count} change"
+msgid_plural "{count} changes"
+msgstr[0] "{count} kali transit"
+msgstr[1] "{count} kali transit"
 
 #: client/src/render/cards.rs:1434 client/src/render/cards.rs:1518
 msgid "Copy ticket code"
@@ -15038,6 +15067,12 @@ msgstr "Gerbong"
 #: client/src/render/cards.rs:1536
 msgid "Adds both trains"
 msgstr "Menambahkan kedua kereta"
+
+#: client/src/render/cards.rs:1563 client/src/render/cards.rs:2260
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} hari"
+msgstr[1] "{count} hari"
 
 #: client/src/render/cards.rs:1579 client/src/render/cards.rs:1668
 msgid "Pick-up"
@@ -15075,6 +15110,12 @@ msgstr "Dipesan"
 msgid "The drop-off time is an estimate"
 msgstr "Waktu tiba hanya perkiraan"
 
+#: client/src/render/cards.rs:1691
+msgid "Table for {count}"
+msgid_plural "Table for {count}"
+msgstr[0] "Meja untuk {count}"
+msgstr[1] "Meja untuk {count}"
+
 #: client/src/render/cards.rs:1709 client/src/render/cards.rs:1847
 #: client/src/render/cards.rs:2153
 msgid "Time"
@@ -15087,6 +15128,12 @@ msgstr "Rombongan"
 #: client/src/render/cards.rs:1780 client/src/render/cards.rs:1813
 msgid "Tickets"
 msgstr "Tiket"
+
+#: client/src/render/cards.rs:1781
+msgid "{count} ticket"
+msgid_plural "{count} tickets"
+msgstr[0] "{count} tiket"
+msgstr[1] "{count} tiket"
 
 #: client/src/render/cards.rs:1789
 msgid "Section"
@@ -15116,9 +15163,21 @@ msgstr "Salin referensi"
 msgid "Reference"
 msgstr "Referensi"
 
+#: client/src/render/cards.rs:1866
+msgid "Reminder {count} day before"
+msgid_plural "Reminder {count} days before"
+msgstr[0] "Pengingat {count} hari sebelumnya"
+msgstr[1] "Pengingat {count} hari sebelumnya"
+
 #: client/src/render/cards.rs:1879
 msgid "Due today"
 msgstr "Jatuh tempo hari ini"
+
+#: client/src/render/cards.rs:1882
+msgid "Due in {count} day"
+msgid_plural "Due in {count} days"
+msgstr[0] "Jatuh tempo dalam {count} hari"
+msgstr[1] "Jatuh tempo dalam {count} hari"
 
 #: client/src/render/cards.rs:1884
 msgid "Overdue"
@@ -15155,6 +15214,18 @@ msgstr "Salin nomor faktur"
 #: client/src/render/cards.rs:1930
 msgid "Pay"
 msgstr "Bayar"
+
+#: client/src/render/cards.rs:1955
+msgid "Trial ends in {count} day"
+msgid_plural "Trial ends in {count} days"
+msgstr[0] "Uji coba berakhir dalam {count} hari"
+msgstr[1] "Uji coba berakhir dalam {count} hari"
+
+#: client/src/render/cards.rs:1963
+msgid "Renews in {count} day"
+msgid_plural "Renews in {count} days"
+msgstr[0] "Diperpanjang dalam {count} hari"
+msgstr[1] "Diperpanjang dalam {count} hari"
 
 #: client/src/render/cards.rs:1975
 msgid "Subscription · Free trial"
@@ -15328,6 +15399,12 @@ msgstr "Laporkan Kesalahan"
 #: client/src/render/cards.rs:2401
 msgid "Cancelled, {card}"
 msgstr "Dibatalkan, {card}"
+
+#: client/src/render/cards.rs:2415
+msgid "{count} more booking"
+msgid_plural "{count} more bookings"
+msgstr[0] "{count} pemesanan lagi"
+msgstr[1] "{count} pemesanan lagi"
 
 #: client/src/render/receipt.rs:35
 msgid "Read receipt requested"
@@ -17423,6 +17500,10 @@ msgstr "Belum dibaca"
 msgid "Is flagged"
 msgstr "Berbendera"
 
+#: ffi/src/calendar/manage.rs:517
+msgid "Could not take the holidays off: {reason}"
+msgstr "Tidak dapat menghapus hari libur: {reason}"
+
 #: ffi/src/calendar/spaces.rs:338
 msgid "Go to Date…"
 msgstr "Buka Tanggal…"
@@ -17442,6 +17523,10 @@ msgstr "Perkecil Teks"
 #: ffi/src/commands.rs:204
 msgid "Normal Text Size"
 msgstr "Ukuran Teks Normal"
+
+#: ffi/src/compose.rs:2012
+msgid "this account makes none"
+msgstr "akun ini tidak membuatnya"
 
 #: ffi/src/drafts.rs:57
 msgid "This conversation has no draft."
