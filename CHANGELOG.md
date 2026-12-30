@@ -25,8 +25,6 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
-- The event card in a message with an invitation now stays over its place on high-density screens, where it used to sit too far right and down.
-- A message's menu now opens at the point you right-clicked on high-density screens, instead of at stray positions.
 - When a message or a calendar week does not print, Penguin Mail now says so and why.
 - Subscribing to a Google calendar with the link of its web page now says which link to copy instead. It showed "401 Unauthorized".
 - On Linux, Gmail added through the Google account on your computer shows its Google calendar right away, and you can change it. The Calendar and Contacts switches in Online Accounts now count too.

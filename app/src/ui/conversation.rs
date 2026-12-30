@@ -967,19 +967,12 @@ impl ConversationView {
     }
 
     /// Opens `model` as the menu for one message, at the point the reader
-    /// asked from. The point is the page's own, in CSS pixels, and
-    /// `inner_width` the page's viewport width at that moment: the two
-    /// against the widget's width say how many widget pixels one CSS
-    /// pixel takes, and the engine's zoom level stands in until the page
-    /// has said.
-    pub fn popup_message_menu(&self, model: &gio::Menu, x: f64, y: f64, inner_width: f64) {
+    /// asked from. The page measures in CSS pixels and the widget in its
+    /// own, so the zoom level stands between the two.
+    pub fn popup_message_menu(&self, model: &gio::Menu, x: f64, y: f64) {
         super::link_preview::clear(&self.webview);
-        let factor = web::css_to_widget(
-            f64::from(self.webview.widget().width()),
-            inner_width,
-            self.webview.zoom(),
-        );
-        let at = ((x * factor) as i32, (y * factor) as i32);
+        let zoom = self.webview.zoom();
+        let at = ((x * zoom) as i32, (y * zoom) as i32);
         self.menu_at.set(at);
         self.menu.set_menu_model(Some(model));
         self.menu
@@ -2116,29 +2109,17 @@ impl ConversationView {
         } else if let Some(request) = mailrs_client::open_thread::scripts::request(uri) {
             use mailrs_client::open_thread::scripts::Request;
             actions(match request {
-                Request::Menu {
-                    message_id,
-                    x,
-                    y,
-                    inner_width,
-                } => Action::MessageMenu {
-                    message_id,
-                    x,
-                    y,
-                    inner_width,
-                },
+                Request::Menu { message_id, x, y } => Action::MessageMenu { message_id, x, y },
                 Request::Link {
                     message_id,
                     href,
                     x,
                     y,
-                    inner_width,
                 } => Action::LinkMenu {
                     message_id,
                     href,
                     x,
                     y,
-                    inner_width,
                 },
             });
         } else if let Some(message_id) = mailrs_client::render::source_of(uri) {
