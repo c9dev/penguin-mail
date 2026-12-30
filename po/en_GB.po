@@ -131,7 +131,7 @@ msgstr[0] "{count} unread message"
 msgstr[1] "{count} unread messages"
 
 #. The system words the rest: "Penguin Mail is trying to ...""
-#: app/src/app/fingerprint.rs:257 app/src/app/fingerprint.rs:318
+#: app/src/app/fingerprint.rs:258 app/src/app/fingerprint.rs:319
 msgid "Unlock Penguin Mail"
 msgstr "Unlock Penguin Mail"
 

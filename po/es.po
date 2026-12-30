@@ -184,7 +184,7 @@ msgstr[1] "{count} mensajes sin leer"
 
 #
 #. The system words the rest: "Penguin Mail is trying to ...".
-#: app/src/app/fingerprint.rs:257 app/src/app/fingerprint.rs:318
+#: app/src/app/fingerprint.rs:258 app/src/app/fingerprint.rs:319
 msgid "Unlock Penguin Mail"
 msgstr "Desbloquear Penguin Mail"
 

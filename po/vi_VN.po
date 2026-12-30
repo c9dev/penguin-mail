@@ -180,7 +180,7 @@ msgstr[0] "{count} thư chưa đọc"
 
 #
 #. The system words the rest: "Penguin Mail is trying to ...".
-#: app/src/app/fingerprint.rs:257 app/src/app/fingerprint.rs:318
+#: app/src/app/fingerprint.rs:258 app/src/app/fingerprint.rs:319
 msgid "Unlock Penguin Mail"
 msgstr "Mở khóa Penguin Mail"
 
