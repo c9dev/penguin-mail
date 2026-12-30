@@ -2822,7 +2822,7 @@ msgstr "Neue Nachricht (C)"
 
 #: app/src/ui/contacts/phone.rs:36
 msgid "Message {number}"
-msgstr "Nachricht an {number}"
+msgstr "Nachricht an {number} schreiben"
 
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
@@ -11251,11 +11251,11 @@ msgstr "SMS an {number} schreiben"
 
 #: client/src/contacts/phone.rs:46
 msgid "Message {number} on Telegram"
-msgstr "Nachricht an {number} über Telegram"
+msgstr "Nachricht an {number} über Telegram schreiben"
 
 #: client/src/contacts/phone.rs:51
 msgid "Message {number} on WhatsApp"
-msgstr "Nachricht an {number} über WhatsApp"
+msgstr "Nachricht an {number} über WhatsApp schreiben"
 
 #: client/src/contacts/phone.rs:57
 msgid "Call {number}"

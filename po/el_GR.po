@@ -2834,7 +2834,7 @@ msgstr "Νέο μήνυμα (C)"
 
 #: app/src/ui/contacts/phone.rs:36
 msgid "Message {number}"
-msgstr "Μήνυμα προς {number}"
+msgstr "Σύνταξη μηνύματος προς {number}"
 
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
@@ -11292,11 +11292,11 @@ msgstr "Σύνταξη SMS προς {number}"
 
 #: client/src/contacts/phone.rs:46
 msgid "Message {number} on Telegram"
-msgstr "Μήνυμα προς {number} μέσω Telegram"
+msgstr "Σύνταξη μηνύματος προς {number} μέσω Telegram"
 
 #: client/src/contacts/phone.rs:51
 msgid "Message {number} on WhatsApp"
-msgstr "Μήνυμα προς {number} μέσω WhatsApp"
+msgstr "Σύνταξη μηνύματος προς {number} μέσω WhatsApp"
 
 #: client/src/contacts/phone.rs:57
 msgid "Call {number}"
