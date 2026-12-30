@@ -2453,7 +2453,7 @@ const RULES: &str = "\
 .bx{display:flex;flex-direction:column;box-sizing:border-box;min-height:100px;padding:14px 16px 12px;background:var(--v);border:1px solid var(--l);border-radius:12px;min-width:0}\
 .bn{margin-top:10px;font-size:30px;line-height:30px;font-weight:800;overflow-wrap:anywhere}.bg.sm .bn{margin-top:11px;font-size:28px;line-height:28px}\
 .b1{margin-top:4px;font-size:13px;line-height:17px;font-weight:600}.bg.sm .b1{margin-top:5px}.b2{margin-top:1px;font-size:12.5px;line-height:17px;font-weight:500;color:var(--d)}\
-.bds{position:relative;display:grid;grid-template-columns:236px minmax(0,1fr) 236px;align-items:center;margin-bottom:26px}\
+.bds{position:relative;display:grid;grid-template-columns:minmax(0,236px) minmax(max-content,1fr) minmax(0,236px);column-gap:12px;align-items:center;margin-bottom:26px}\
 .bds:has(+.bpl){margin-bottom:13px}\
 .bds::before{content:\"\";position:absolute;left:248px;right:248px;top:50%;border-top:1.5px dotted var(--l2)}\
 .bd{display:grid;grid-template-columns:minmax(56px,auto) 1fr;grid-template-rows:auto auto;column-gap:10px;align-content:start;align-self:stretch;box-sizing:border-box;min-height:88px;padding:14px 16px 12px;background:var(--v);border:1px solid var(--l);border-radius:12px}\
@@ -2554,7 +2554,7 @@ const RULES: &str = "\
 .rc{font-size:calc(var(--s) * .78);line-height:calc(var(--s) * .86)}\
 .bride{grid-template-columns:1fr;gap:14px;height:auto;padding-bottom:16px}.bstops{margin-top:10px}\
 .bdg{font-size:44px;line-height:56px;gap:20px}.bcb{height:auto;padding-bottom:12px}\
-.bfc{flex-basis:45%;padding-bottom:9px}.bfc .bcp{top:auto;bottom:4px}.bfc:nth-child(odd)::before{display:none}.bnote{margin-left:0;flex-basis:100%}\
+.bfc{flex-basis:45%;padding-bottom:9px}.bfc dd{position:relative}.bfc .bcp{top:-3px;right:-43px;margin-top:0}.bfc:nth-child(odd)::before{display:none}.bnote{margin-left:0;flex-basis:100%}\
 .btr{padding-bottom:8px}.bsteps li:not(.now) b,.bsteps li:not(.now) span{display:none}\
 .bstops{height:auto;margin-top:6px}.bstops p{position:static;margin:0 0 12px}.bstops i{display:none}\
 }\
