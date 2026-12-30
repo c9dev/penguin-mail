@@ -248,6 +248,8 @@ pub struct Settings {
     pub window_size: Option<WindowSize>,
     /// The view the calendar shows: a day, a week, a month or the agenda.
     pub calendar_view: CalendarView,
+    /// The count of the view of days, kept while another view shows.
+    pub calendar_days: u8,
     /// Show events the person said No to, faded and struck through,
     /// rather than leaving them out.
     pub show_declined_events: bool,
@@ -770,6 +772,7 @@ impl Default for Settings {
             list_sort: mailrs_domain::ListSort::default(),
             window_size: None,
             calendar_view: CalendarView::Week,
+            calendar_days: DEFAULT_DAYS,
             show_declined_events: false,
             show_contact_birthdays: false,
             tasks_enabled: true,
@@ -1219,16 +1222,67 @@ pub enum Space {
 /// Which grid the calendar page shows. Lives here, not in `ui`, because
 /// settings imports nothing from it; `mailrs::ui::calendar::range` uses
 /// this type as its `ViewKind`.
+///
+/// The file holds one word, such as "week" or "3-days": a variant with a
+/// count would otherwise be written as a table of its own.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
+#[serde(try_from = "String", into = "String")]
 pub enum CalendarView {
     Day,
+    /// The next few days, today first; one of [`DAY_CHOICES`].
+    Days(u8),
     #[default]
     Week,
     Month,
     /// The upcoming days as a list, which a narrow window shows for Week
     /// and Month as well.
     Agenda,
+}
+
+impl From<CalendarView> for String {
+    fn from(view: CalendarView) -> String {
+        match view {
+            CalendarView::Day => "day".into(),
+            CalendarView::Days(count) => format!("{count}-days"),
+            CalendarView::Week => "week".into(),
+            CalendarView::Month => "month".into(),
+            CalendarView::Agenda => "agenda".into(),
+        }
+    }
+}
+
+impl TryFrom<String> for CalendarView {
+    type Error = String;
+
+    fn try_from(word: String) -> Result<Self, String> {
+        match word.as_str() {
+            "day" => Ok(CalendarView::Day),
+            "week" => Ok(CalendarView::Week),
+            "month" => Ok(CalendarView::Month),
+            "agenda" => Ok(CalendarView::Agenda),
+            // Any count, a bad one too, is a view of days, not the week.
+            other => other
+                .strip_suffix("-days")
+                .map(|count| CalendarView::Days(count.parse().map_or(DEFAULT_DAYS, day_count)))
+                .ok_or_else(|| format!("unknown calendar view {other:?}")),
+        }
+    }
+}
+
+/// How many days a view of the next few days can show.
+pub const DAY_CHOICES: [u8; 5] = [2, 3, 4, 5, 7];
+
+/// The count until the person picks one.
+pub const DEFAULT_DAYS: u8 = 3;
+
+/// `count` if it is one of [`DAY_CHOICES`], else [`DEFAULT_DAYS`], so a
+/// hand-edited file never makes a view of no days.
+pub fn day_count(count: u8) -> u8 {
+    if DAY_CHOICES.contains(&count) {
+        count
+    } else {
+        DEFAULT_DAYS
+    }
 }
 
 /// How often each account checks Gmail, in seconds. These say "every so
@@ -2338,5 +2392,42 @@ mod tests {
         };
         settings.save(&path).unwrap();
         assert!(Settings::open(&path).settings.software_rendering);
+    }
+
+    #[test]
+    fn a_view_of_days_survives_a_save_and_a_load() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings.toml");
+        let mut settings = Settings::default();
+        settings.save(&path).unwrap();
+        let week = std::fs::read_to_string(&path).unwrap();
+        Change::CalendarView(CalendarView::Days(5)).apply(&mut settings);
+        settings.save(&path).unwrap();
+        let days = std::fs::read_to_string(&path).unwrap();
+        // Only the two lines of the view differ, so no other key moved.
+        assert_eq!(
+            days,
+            week.replace("calendar_view = \"week\"", "calendar_view = \"5-days\"")
+                .replace("calendar_days = 3", "calendar_days = 5")
+        );
+        assert_eq!(Settings::load(&path), settings);
+
+        Change::CalendarView(CalendarView::Week).apply(&mut settings);
+        settings.save(&path).unwrap();
+        assert_eq!(Settings::load(&path).calendar_days, 5);
+
+        std::fs::write(
+            &path,
+            "calendar_view = \"nonsense\"\ncalendar_days = 7\nshow_declined_events = true\n",
+        )
+        .unwrap();
+        let read = Settings::load(&path);
+        assert_eq!(read.calendar_view, CalendarView::Week);
+        assert_eq!((read.calendar_days, read.show_declined_events), (7, true));
+
+        for bad in ["6-days", "300-days", "-days"] {
+            std::fs::write(&path, format!("calendar_view = \"{bad}\"\n")).unwrap();
+            assert_eq!(Settings::load(&path).calendar_view, CalendarView::Days(3));
+        }
     }
 }

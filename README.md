@@ -173,7 +173,7 @@ gmail.com. Your Gmail filters still run, and Penguin Mail links to the page.
 ### Calendar
 
 - **A calendar beside your mail.** Every calendar on every account, by
-  day, week, month or a scrolling list, read from this computer.
+  day, next few days, week, month or a scrolling list, read from this computer.
   Answer Yes, Maybe or No on an invitation from its event, and search
   across every account's events.
 - **Trips from your mail.** Add a flight or a hotel stay to a calendar from

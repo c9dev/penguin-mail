@@ -1095,6 +1095,27 @@ menubutton.view-menu > button {
   background-color: var(--pill-bg);
 }
 .app-dark menubutton.view-menu > button { background-color: var(--pill-bg); }
+/* In a narrow window's bottom bar the drop-down is the chosen toggle of a
+   pill of its own, as the switch was there. */
+.calendar-narrow menubutton.view-menu > button {
+  min-height: 30px;
+  margin: 3px;
+  background-color: var(--view-bg-color);
+  box-shadow: 0 0 0 3px var(--pill-bg), 0 1px 3px 0 alpha(black, 0.18);
+}
+/* The view of days' toggle holds its words and an arrow, so it takes its
+   padding inside, where the other toggles have a fixed width. */
+toggle-group.view-switch .days-toggle { margin: 0 13px; }
+/* The menu of views: 36 px entries with a check after the chosen one. */
+popover.view-choices > contents { padding: 6px; border-radius: 12px; min-width: 120px; }
+popover.view-choices button {
+  min-height: 36px;
+  padding: 0 10px 0 12px;
+  border-radius: 8px;
+  font-size: 0.89em;
+  font-weight: 700;
+}
+popover.view-choices button image { color: var(--accent-color); }
 toggle-group.view-switch > toggle:not(:checked),
 toggle-group.space-switch > toggle:not(:checked) { color: color-mix(in srgb, currentColor 64%, transparent); }
 /* The chosen toggle is the view colour on the pill, white in light and
@@ -1149,6 +1170,11 @@ button.event-block:active {
 button.event-block.compact { padding-top: 0; padding-bottom: 0; padding-right: 7px; }
 button.event-block.compact .bar { margin: 3px 0; }
 button.event-block.compact .title { font-size: 0.82em; margin-top: 0; }
+/* A phone's columns past three days: smaller words, closer to the bar. */
+button.event-block.stacked { padding-left: 1px; padding-right: 1px; }
+button.event-block.stacked .bar { min-width: 3px; }
+button.event-block.stacked .title { font-size: 0.75em; line-height: 1.15; margin-top: 1px; }
+button.event-block.stacked .time { font-size: 0.65em; line-height: 1.15; }
 /* An invitation not answered yet: no tint and no bar. The block strokes
    its dashed outline itself (block.rs), since a CSS dashed border cannot
    draw the mockup's 5 and 4 pattern. tint.rs leaves these blocks out of
@@ -1242,6 +1268,9 @@ button.event-block.away {
 .app-dark .day-heading:not(.today) .day-place { opacity: 0.64; }
 .day-heading .date { font-weight: 800; font-size: 0.95em; }
 button.day-heading { min-height: 26px; padding: 0 14px; border-radius: 13px; }
+/* Four days or more in a narrow window: the weekday over the date. */
+button.day-heading.stacked { padding: 4px 2px; min-width: 0; }
+.day-heading.stacked .weekday { font-size: 0.66em; letter-spacing: 0; }
 /* Today's text is the accent darkened to an OKLab lightness of 0.45 at
    most. Scaling a and b with the lightness keeps the hue and stays in
    gamut; lowering the lightness alone clipped Yaru's orange to a red.
@@ -2855,6 +2884,8 @@ levelbar.check-fixed block.filled { background-color: var(--warning-bg-color); }
 button.task-lane-ck { min-width: 22px; min-height: 22px; padding: 0; margin: 0 2px 0 -3px; border-radius: 999px; background: none; box-shadow: none; }
 button.task-lane-ck:hover .tk-ring { background: alpha(var(--tk-c, #8e8e98), 0.25); }
 button.task-lane-title { padding: 0 4px; min-height: 24px; border-radius: 6px; font-size: 0.89em; font-weight: 500; }
+.task-lane-day.compact { padding-left: 0; padding-right: 0; }
+.task-lane-count > button { min-height: 24px; min-width: 24px; padding: 0 4px; font-size: 0.85em; font-weight: 700; }
 .task-lane-more { margin-left: 22px; }
 .task-lane-more > button { min-height: 24px; padding: 0 4px; font-size: 0.85em; font-weight: 700; color: var(--accent-color); }
 .task-lane-more-list { padding: 4px; min-width: 220px; }

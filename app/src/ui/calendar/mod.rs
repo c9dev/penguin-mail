@@ -43,6 +43,7 @@ pub mod sidebar;
 mod task_lane;
 pub mod time_grid;
 pub mod tint;
+mod view_choices;
 
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -54,7 +55,7 @@ use gtk::{gdk, gio, glib};
 use mailrs_domain::calendar::series::RepeatScope;
 use mailrs_domain::calendar::{Access, Calendar, Event, Occurrence};
 use mailrs_domain::invitation::Answer;
-use mailrs_domain::translate::{date_locale, gettext, with_reason};
+use mailrs_domain::translate::{date_locale, fill_plural, gettext, with_reason};
 use mailrs_domain::{Account, AccountId, EpochMillis, Provider};
 use mailrs_sync::Permitted;
 use mailrs_sync::calendar_copy::Held;
@@ -71,7 +72,7 @@ use header::{Extra, HeaderRoom};
 use holding::Holding;
 use mailrs_client::core::Core;
 use mailrs_client::permission::Permission;
-use mailrs_client::settings::{Change, Settings};
+use mailrs_client::settings::{Change, Settings, day_count};
 use month::MonthGrid;
 use popover::EventPopover;
 use quick::Quick;
@@ -80,6 +81,7 @@ use run::{CalendarRun, Outcome, PageId, date_of, day_span};
 use shown::{Refocus, Showing};
 use sidebar::{CalendarSidebar, ListChange};
 use time_grid::{AllDayStrip, GUTTER, TimeGrid};
+use view_choices::ViewChoices;
 
 /// The window's side of the view: what the view cannot do on its own.
 pub struct Hooks {
@@ -183,11 +185,24 @@ pub struct CalendarView {
     previous: gtk::Button,
     next: gtk::Button,
     switch: adw::ToggleGroup,
+    /// The toggle of the view of days, and the words on it.
+    days_button: gtk::Widget,
+    days_text: gtk::Label,
+    /// The menu of counts under that toggle.
+    days_choices: ViewChoices,
+    /// The count the view of days shows, or showed last.
+    days: Cell<u8>,
+    /// Set from the toggle becoming the chosen one until the click that
+    /// chose it arrives, so only a click on the chosen toggle opens the
+    /// menu.
+    chose_days: Cell<bool>,
     /// The switch folded into one button, for a header without room for
-    /// its toggles: it names the view on screen and lists the others.
+    /// its toggles and for a narrow window's bottom bar: it names the view
+    /// on screen and lists the others.
     view_menu: gtk::MenuButton,
-    /// The view the drop-down marks, as the name of its toggle.
-    view_action: gio::SimpleAction,
+    view_choices: ViewChoices,
+    /// The date the view last saw, to notice midnight passing.
+    today: Cell<NaiveDate>,
     /// Holds the switch and the drop-down in the header, one at a time.
     switch_slot: gtk::Box,
     /// Holds the header bar and decides which of its extras fit.
@@ -311,7 +326,15 @@ impl CalendarView {
         hooks: Hooks,
     ) -> Rc<CalendarView> {
         let mut kind = ViewKind::default();
-        settings(&mut |s| kind = s.calendar_view);
+        let mut days = 0;
+        settings(&mut |s| {
+            kind = s.calendar_view;
+            // A file edited by hand may name a count in the view alone.
+            days = match kind {
+                ViewKind::Days(count) => day_count(count),
+                _ => day_count(s.calendar_days),
+            };
+        });
         let today = chrono::Local::now().date_naive();
 
         let title_bold = gtk::Label::builder()
@@ -361,31 +384,41 @@ impl CalendarView {
             .valign(gtk::Align::Center)
             .build();
         crate::ui::name(&switch, &gettext("View"));
-        // The same choice as the switch, for a header too short for its
-        // toggles. The action's state is the name of the toggle on
-        // screen, so the menu marks it.
-        let view_action = gio::SimpleAction::new_stateful(
-            "view",
-            Some(glib::VariantTy::STRING),
-            &"week".to_variant(),
+        // The view of days reads "3 Days" with an arrow, which says the
+        // chosen toggle opens a menu.
+        let days_text = gtk::Label::new(None);
+        let days_face = gtk::Box::builder()
+            .spacing(4)
+            .css_classes(["days-toggle"])
+            .build();
+        days_face.append(&days_text);
+        days_face.append(
+            &gtk::Image::builder()
+                .icon_name("pan-down-symbolic")
+                .pixel_size(12)
+                .accessible_role(gtk::AccessibleRole::Presentation)
+                .build(),
         );
-        let view_actions = gio::SimpleActionGroup::new();
-        view_actions.add_action(&view_action);
-        let view_items = gio::Menu::new();
-        for name in ["day", "week", "month", "agenda"] {
-            let item = gio::MenuItem::new(Some(&shown::toggle_label(name)), None);
-            item.set_action_and_target_value(Some("calendar-view.view"), Some(&name.to_variant()));
-            view_items.append_item(&item);
+        for name in shown::SWITCH {
+            let toggle = adw::Toggle::builder().name(name).build();
+            match name {
+                "days" => toggle.set_child(Some(&days_face)),
+                _ => toggle.set_label(Some(&shown::toggle_label(name))),
+            }
+            switch.add(toggle);
         }
+        // The group draws one button for each toggle, a separator between.
+        let days_button = std::iter::successors(switch.first_child(), |w| w.next_sibling())
+            .filter(|w| w.accessible_role() == gtk::AccessibleRole::Radio)
+            .nth(1)
+            .expect("the switch draws a button for each toggle");
         let view_menu = gtk::MenuButton::builder()
-            .menu_model(&view_items)
             .always_show_arrow(true)
             .tooltip_text(gettext("View"))
             .css_classes(["view-menu"])
             .valign(gtk::Align::Center)
             .visible(false)
             .build();
-        view_menu.insert_action_group("calendar-view", Some(&view_actions));
         let switch_slot = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         switch_slot.append(&switch);
         switch_slot.append(&view_menu);
@@ -615,6 +648,24 @@ impl CalendarView {
                 },
             );
             let sidebar = calendar_sidebar.widget.clone();
+            let picked = weak.clone();
+            let days_choices = ViewChoices::new(move |name| {
+                if let Some(view) = picked.upgrade() {
+                    view.pick(name);
+                }
+            });
+            days_choices.set_names(&shown::DAY_NAMES);
+            days_choices.popover.set_parent(&switch_slot);
+            days_choices.popover.set_position(gtk::PositionType::Bottom);
+            days_choices.popover.set_offset(0, 8);
+            let picked = weak.clone();
+            let view_choices = ViewChoices::new(move |name| {
+                if let Some(view) = picked.upgrade() {
+                    view.pick(name);
+                }
+            });
+            view_choices.set_names(&shown::offered(false));
+            view_menu.set_popover(Some(&view_choices.popover));
             CalendarView {
                 page,
                 sidebar,
@@ -632,8 +683,14 @@ impl CalendarView {
                 previous,
                 next,
                 switch,
+                days_button,
+                days_text,
+                days_choices,
+                days: Cell::new(days),
+                chose_days: Cell::new(false),
                 view_menu,
-                view_action,
+                view_choices,
+                today: Cell::new(today),
                 switch_slot,
                 header_room: header_room.clone(),
                 bottom_row,
@@ -664,7 +721,7 @@ impl CalendarView {
                 day: Cell::new(today),
                 kind: Cell::new(kind),
                 before_day: Cell::new(match kind {
-                    ViewKind::Day | ViewKind::Agenda => ViewKind::Week,
+                    ViewKind::Day | ViewKind::Days(_) | ViewKind::Agenda => ViewKind::Week,
                     other => other,
                 }),
                 narrow: Cell::new(false),
@@ -743,25 +800,7 @@ impl CalendarView {
                 }
             });
         }
-        let weak = Rc::downgrade(&view);
-        view.switch.connect_active_name_notify(move |switch| {
-            let Some(view) = weak.upgrade() else { return };
-            if view.switching.get() {
-                return;
-            }
-            let name = switch.active_name();
-            if let Some(kind) = name.and_then(|n| shown::kind_for(&n, view.before_day.get())) {
-                view.set_kind(kind);
-            }
-        });
-        let weak = Rc::downgrade(&view);
-        view.view_action.connect_activate(move |_, name| {
-            let Some(view) = weak.upgrade() else { return };
-            let name = name.and_then(|n| n.get::<String>());
-            if let Some(kind) = name.and_then(|n| shown::kind_for(&n, view.before_day.get())) {
-                view.set_kind(kind);
-            }
-        });
+        view.connect_switch();
         let weak = Rc::downgrade(&view);
         view.page.connect_map(move |_| {
             if let Some(view) = weak.upgrade()
@@ -834,10 +873,125 @@ impl CalendarView {
 
         view.calendar_sidebar
             .set_muted(view.settings_with(|s| s.muted_calendars.iter().cloned().collect()));
-        view.build_switch();
         view.rebuild_pages();
         view.show_range();
         view
+    }
+
+    /// The switch and the view of days' own menu: a click picks a view,
+    /// and on the days already chosen opens the counts. So do Enter and
+    /// Space, which click, and Alt+Down.
+    fn connect_switch(self: &Rc<Self>) {
+        let weak = Rc::downgrade(self);
+        self.switch.connect_active_name_notify(move |switch| {
+            let Some(view) = weak.upgrade() else { return };
+            if view.switching.get() {
+                return;
+            }
+            let Some(name) = switch.active_name() else {
+                return;
+            };
+            if name == "days" {
+                view.chose_days.set(true);
+                // A change with no click, such as from the keyboard's
+                // arrows, must not eat the next one.
+                let later = Rc::downgrade(&view);
+                glib::idle_add_local_once(move || {
+                    if let Some(view) = later.upgrade() {
+                        view.chose_days.set(false);
+                    }
+                });
+                view.set_kind(ViewKind::Days(view.days.get()));
+            } else {
+                view.pick(&name);
+            }
+        });
+        if let Some(button) = self.days_button.downcast_ref::<gtk::Button>() {
+            let weak = Rc::downgrade(self);
+            button.connect_clicked(move |_| {
+                let Some(view) = weak.upgrade() else { return };
+                if !view.chose_days.replace(false) && view.active_toggle() == "days" {
+                    view.open_days_menu();
+                }
+            });
+        }
+        let keys = gtk::EventControllerKey::new();
+        let weak = Rc::downgrade(self);
+        keys.connect_key_pressed(move |_, key, _, modifiers| {
+            let alt_down = key == gdk::Key::Down && modifiers.contains(gdk::ModifierType::ALT_MASK);
+            match weak.upgrade() {
+                Some(view) if alt_down && view.active_toggle() == "days" => {
+                    view.open_days_menu();
+                    glib::Propagation::Stop
+                }
+                _ => glib::Propagation::Proceed,
+            }
+        });
+        self.days_button.add_controller(keys);
+        let weak = Rc::downgrade(self);
+        self.days_choices.popover.connect_closed(move |_| {
+            if let Some(view) = weak.upgrade()
+                && view.days_button.is_mapped()
+            {
+                view.days_button.grab_focus();
+            }
+        });
+    }
+
+    /// Shows the menu of counts under the view of days' toggle.
+    fn open_days_menu(&self) {
+        let Some(bounds) = self.days_button.compute_bounds(&self.switch_slot) else {
+            return;
+        };
+        self.days_choices
+            .popover
+            .set_pointing_to(Some(&gdk::Rectangle::new(
+                bounds.x() as i32,
+                bounds.y() as i32,
+                bounds.width() as i32,
+                bounds.height() as i32,
+            )));
+        let _ = safe_popup(&self.days_choices.popover);
+    }
+
+    /// Shows the view an entry of either menu names.
+    fn pick(self: &Rc<Self>, name: &str) {
+        if let Some(kind) = shown::kind_for(name, self.before_day.get()) {
+            self.set_kind(kind);
+        }
+    }
+
+    /// Moves a view of days that starts on today to the new today once the
+    /// date changes. It waits while the person is in the middle of
+    /// something, and leaves a view they moved elsewhere.
+    pub(super) fn date_turned(self: &Rc<Self>, today: NaiveDate) {
+        let was = self.today.get();
+        if today == was || self.busy() {
+            return;
+        }
+        self.today.set(today);
+        if matches!(self.kind.get(), ViewKind::Days(_)) && self.day.get() == was {
+            self.go_to(today);
+        }
+    }
+
+    /// Whether a drag, the editor, quick create or a popover is open, or
+    /// the person is typing in a field.
+    fn busy(&self) -> bool {
+        !crate::ui::letters_free(self.page.root())
+            || [
+                &self.more,
+                &self.quick.popover,
+                &self.days_choices.popover,
+                &self.view_choices.popover,
+            ]
+            .iter()
+            .any(|popover| popover.is_visible())
+            || self.popover.is_open()
+            || self.pages.borrow().iter().any(|page| {
+                matches!(&*page.view.borrow(), PageView::Grid(grid)
+                    if grid.grid.is_moving() || grid.strip.is_moving())
+            })
     }
 
     /// Reads the calendars and the ranges on screen again, as after the
@@ -975,12 +1129,20 @@ impl CalendarView {
 
     /// Shows a day, a week or a month, around the day the view is on.
     pub fn set_kind(self: &Rc<Self>, kind: ViewKind) {
-        if !matches!(kind, ViewKind::Day | ViewKind::Agenda) {
+        if matches!(kind, ViewKind::Week | ViewKind::Month) {
             self.before_day.set(kind);
         }
         if kind == self.kind.get() {
             self.show_range();
             return;
+        }
+        if let ViewKind::Days(count) = kind {
+            self.days.set(count);
+            // Picked from another view it starts today; a new count keeps
+            // the first day.
+            if !matches!(self.kind.get(), ViewKind::Days(_)) {
+                self.day.set(chrono::Local::now().date_naive());
+            }
         }
         self.kind.set(kind);
         (self.hooks.change)(Change::CalendarView(kind));
@@ -1069,12 +1231,14 @@ impl CalendarView {
         // switch.
         let layout = crate::ui::narrow_header::header_layout(narrow);
         if narrow {
-            self.switch_slot.remove(&self.switch);
+            // The drop-down stands for the switch down there, which a
+            // phone has no room for.
+            self.switch_slot.remove(&self.view_menu);
             self.header.remove(&self.today_button);
             self.header.remove(&self.arrows);
             self.bottom_row.append(&self.today_button);
             self.bottom_row.append(&self.arrows);
-            self.bottom_row.append(&self.switch);
+            self.bottom_row.append(&self.view_menu);
             if layout.new_below {
                 self.header.remove(&self.new_slot);
                 self.bottom_row.append(&self.new_slot);
@@ -1083,11 +1247,11 @@ impl CalendarView {
             for widget in [
                 self.today_button.upcast_ref::<gtk::Widget>(),
                 self.arrows.upcast_ref(),
-                self.switch.upcast_ref(),
+                self.view_menu.upcast_ref(),
             ] {
                 self.bottom_row.remove(widget);
             }
-            self.switch_slot.prepend(&self.switch);
+            self.switch_slot.append(&self.view_menu);
             self.header.pack_start(&self.today_button);
             self.header.pack_start(&self.arrows);
             if self
@@ -1110,11 +1274,21 @@ impl CalendarView {
             true => self.page.add_css_class("calendar-narrow"),
             false => self.page.remove_css_class("calendar-narrow"),
         }
-        self.build_switch();
+        self.days_choices.popover.popdown();
+        self.view_choices.set_names(&shown::offered(narrow));
+        // In the bottom bar it opens upward, keeping the button's own
+        // down arrow.
+        self.view_choices.popover.set_position(match narrow {
+            true => gtk::PositionType::Top,
+            false => gtk::PositionType::Bottom,
+        });
         self.show_range();
         self.show_extras();
-        if self.showing() == Showing::Agenda {
-            self.run.fill_list();
+        match self.showing() {
+            Showing::Agenda => self.run.fill_list(),
+            // Narrow columns stack their headings.
+            Showing::Days(_) => self.run.fill_all(),
+            _ => {}
         }
         self.run.reach_current();
     }
@@ -1229,6 +1403,7 @@ impl CalendarView {
         match self.showing() {
             Showing::Day => ViewKind::Day,
             Showing::Week => ViewKind::Week,
+            Showing::Days(count) => ViewKind::Days(count),
             Showing::Month | Showing::Agenda => ViewKind::Month,
         }
     }
@@ -1252,21 +1427,24 @@ impl CalendarView {
 
     // ---- The header -----------------------------------------------------
 
-    /// Puts the toggles a window of this width offers in the switch, and
-    /// marks the one on screen.
-    fn build_switch(&self) {
-        self.switching.set(true);
-        self.switch.remove_all();
-        for (name, on) in shown::offered(self.narrow.get()) {
-            if !on {
-                continue;
-            }
-            let label = shown::toggle_label(name);
-            self.switch
-                .add(adw::Toggle::builder().name(name).label(&label).build());
-        }
-        self.switch.set_active_name(Some(self.active_toggle()));
-        self.switching.set(false);
+    /// Puts the count on the view of days' toggle, and in the name a
+    /// screen reader says.
+    fn show_days_toggle(&self) {
+        let count = self.days.get();
+        self.days_text.set_label(&shown::days_label(count));
+        // The group names each button by its content, which GTK reads
+        // before a label set here.
+        self.days_button
+            .reset_relation(gtk::AccessibleRelation::LabelledBy);
+        self.days_button.update_property(&[
+            gtk::accessible::Property::Label(&fill_plural(
+                "{count} Day, opens a menu",
+                "{count} Days, opens a menu",
+                usize::from(count),
+                &[("count", &count.to_string())],
+            )),
+            gtk::accessible::Property::HasPopup(true),
+        ]);
     }
 
     /// Shows the header's extras it has room for and hides the rest.
@@ -1280,8 +1458,11 @@ impl CalendarView {
             subtitle && !self.title_week.label().is_empty() && room.keeps(Extra::Week),
         );
         let whole = room.keeps(Extra::Switch);
-        self.switch.set_visible(whole || self.narrow.get());
-        self.view_menu.set_visible(!whole);
+        self.switch.set_visible(whole);
+        self.view_menu.set_visible(!whole || self.narrow.get());
+        if !whole {
+            self.days_choices.popover.popdown();
+        }
     }
 
     /// Brings the header and the visible view in line with the range.
@@ -1290,9 +1471,11 @@ impl CalendarView {
         self.switching.set(true);
         self.switch.set_active_name(Some(self.active_toggle()));
         self.switching.set(false);
-        let active = self.active_toggle();
-        self.view_action.set_state(&active.to_variant());
-        self.view_menu.set_label(&shown::toggle_label(active));
+        let choice = shown::choice_name(self.kind.get(), self.narrow.get());
+        self.days_choices.mark(choice);
+        self.view_choices.mark(choice);
+        self.view_menu.set_label(&shown::toggle_label(choice));
+        self.show_days_toggle();
         // The list names its month the way a month's title does. So does
         // a narrow window's Day, whose heading under the header already
         // names the day.
@@ -1583,7 +1766,7 @@ impl CalendarView {
                 month.connect_carousel_interactive(move |on| carousel.set_interactive(on));
                 PageView::Month(month)
             }
-            ViewKind::Day | ViewKind::Week => PageView::Grid(self.grid_page()),
+            ViewKind::Day | ViewKind::Week | ViewKind::Days(_) => PageView::Grid(self.grid_page()),
         }
     }
 
@@ -1607,6 +1790,16 @@ impl CalendarView {
         strip_row.add_overlay(&all_day);
         let tasks = task_lane::TaskLane::new(GUTTER as i32);
         let grid = TimeGrid::new();
+        let weak = Rc::downgrade(self);
+        grid.connect_minute(move || {
+            let weak = weak.clone();
+            // The grid also ticks while GTK maps it, too early to move.
+            glib::idle_add_local_once(move || {
+                if let Some(view) = weak.upgrade() {
+                    view.date_turned(chrono::Local::now().date_naive());
+                }
+            });
+        });
         let scroller = gtk::ScrolledWindow::builder()
             .hscrollbar_policy(gtk::PolicyType::Never)
             .vexpand(true)
@@ -1877,13 +2070,15 @@ impl CalendarView {
                 self.fill_headings(&grid.headings, &days, &places);
                 // The Tasks row takes the tasks; the grid and the all-day
                 // row draw the events.
-                grid.tasks.show(&days, &found, &grid.doors);
+                grid.tasks
+                    .show(&days, &found, &grid.doors, self.stacked(&days));
                 let found: Vec<Occurrence> = found
                     .iter()
                     .filter(|o| mailrs_client::tasks::calendar::task_of(o).is_none())
                     .cloned()
                     .collect();
-                grid.strip.show(&days, &found, &calendars);
+                let stacked = self.stacked(&days);
+                grid.strip.show(&days, &found, &calendars, stacked);
                 let now = chrono::Local::now().timestamp_millis();
                 grid.grid.show(
                     &days,
@@ -1892,6 +2087,7 @@ impl CalendarView {
                     now,
                     &chrono::Local,
                     working_hours,
+                    stacked,
                 );
                 Some(grid.scroller.clone())
             }
@@ -1916,6 +2112,12 @@ impl CalendarView {
         }
     }
 
+    /// Whether a grid of `days` has columns too narrow for a line of
+    /// words: a phone's, past three days.
+    fn stacked(&self, days: &[NaiveDate]) -> bool {
+        self.narrow.get() && days.len() > 3
+    }
+
     /// The day headings over a grid: "MON 21", today's in a pill, and
     /// under it where the person works that day, from `places`, which
     /// runs parallel to `days`. Each opens its day.
@@ -1927,6 +2129,7 @@ impl CalendarView {
     ) {
         let mut row = Vec::with_capacity(days.len());
         let today = chrono::Local::now().date_naive();
+        let stacked = self.stacked(days);
         for (index, &day) in days.iter().enumerate() {
             let place = places.get(index).cloned().flatten();
             let weekday = gtk::Label::builder()
@@ -1941,9 +2144,13 @@ impl CalendarView {
                 .css_classes(["date"])
                 .build();
             let inner = gtk::Box::builder().spacing(headings::SPACING).build();
+            if stacked {
+                inner.set_orientation(gtk::Orientation::Vertical);
+                inner.set_spacing(0);
+            }
             inner.append(&weekday);
             inner.append(&date);
-            let place_shown = place.as_deref().map(place_label);
+            let place_shown = place.as_deref().filter(|_| !stacked).map(place_label);
             if let Some(label) = &place_shown {
                 inner.append(label);
             }
@@ -1953,6 +2160,9 @@ impl CalendarView {
                 .halign(gtk::Align::Center)
                 .valign(gtk::Align::Center)
                 .build();
+            if stacked {
+                button.add_css_class("stacked");
+            }
             if day == today {
                 button.add_css_class("today");
             }

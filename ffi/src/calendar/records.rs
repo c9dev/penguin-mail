@@ -24,7 +24,8 @@ impl From<ViewKind> for CalendarViewKind {
     fn from(kind: ViewKind) -> Self {
         match kind {
             ViewKind::Day => CalendarViewKind::Day,
-            ViewKind::Week => CalendarViewKind::Week,
+            // The Mac app has no view of days and shows the week.
+            ViewKind::Week | ViewKind::Days(_) => CalendarViewKind::Week,
             ViewKind::Month => CalendarViewKind::Month,
             ViewKind::Agenda => CalendarViewKind::Agenda,
         }

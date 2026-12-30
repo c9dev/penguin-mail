@@ -923,6 +923,10 @@ impl EventPopover {
         self.popover.popdown();
     }
 
+    pub fn is_open(&self) -> bool {
+        self.popover.is_visible()
+    }
+
     /// Puts "Open the invitation in Mail" on the popover, once the mail
     /// carrying `uid`'s invitation is found; `None` leaves it hidden, for
     /// an event with no mail behind it. Changes nothing once the popover

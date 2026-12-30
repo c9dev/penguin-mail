@@ -45,13 +45,16 @@ impl EventBlock {
     /// occurrence's own length. `day` is the day a view of several days
     /// shows the block under, which its spoken name then says. `on_edit`
     /// runs on a double click or Enter, which opens the editor over the
-    /// popover a single click or Space still opens.
+    /// popover a single click or Space still opens. `fit` is how much room
+    /// the block's column leaves its words.
+    #[expect(clippy::too_many_arguments, reason = "one per fact the card states")]
     pub fn new(
         o: &Occurrence,
         calendar_colour: &str,
         calendar_name: &str,
         compact: bool,
         day: Option<NaiveDate>,
+        fit: Fit,
         zone: &chrono::Local,
         on_edit: Rc<dyn Fn()>,
     ) -> EventBlock {
@@ -87,6 +90,15 @@ impl EventBlock {
             .wrap_mode(pango::WrapMode::Word)
             .lines(1)
             .build();
+        let narrow = fit != Fit::Full;
+        if narrow {
+            button.add_css_class("stacked");
+            title.set_wrap_mode(pango::WrapMode::WordChar);
+            // A hyphen takes room a letter could have.
+            let attrs = pango::AttrList::new();
+            attrs.insert(pango::AttrInt::new_insert_hyphens(false));
+            title.set_attributes(Some(&attrs));
+        }
 
         let text = gtk::Box::new(gtk::Orientation::Vertical, 0);
         // A whole-day out of office comes as midnight to midnight and
@@ -98,8 +110,22 @@ impl EventBlock {
             text.append(&row);
             row
         } else {
-            let clock = time_label(o, compact, zone);
-            if compact {
+            if fit == Fit::Sliver || (narrow && compact) {
+                // Room for neither a time nor an ellipsis: one line, cut
+                // by the block's edge.
+                if compact {
+                    button.add_css_class("compact");
+                    text.set_valign(gtk::Align::Center);
+                } else {
+                    title.set_yalign(0.0);
+                }
+                title.set_wrap(false);
+                title.set_ellipsize(pango::EllipsizeMode::None);
+                let row = TitleRow::new(&title, None);
+                text.append(&row);
+                row
+            } else if compact {
+                let clock = time_label(o, compact, zone);
                 button.add_css_class("compact");
                 // One line centred on a block that may be shorter than
                 // the line, as the mockup's 15-minute Stand-up is.
@@ -110,7 +136,11 @@ impl EventBlock {
             } else {
                 let row = TitleRow::new(&title, None);
                 text.append(&row);
-                text.append(&clock);
+                if narrow {
+                    text.append(&clipped_time(o, fit != Fit::Narrow { end: false }, zone));
+                } else {
+                    text.append(&time_label(o, compact, zone));
+                }
                 row
             }
         };
@@ -118,9 +148,9 @@ impl EventBlock {
         // The bar sits 1 px in and the text 11 px in, as the mockup has
         // them. Focus time and a birthday put their icon between the two,
         // level with the title's first line.
-        let content = RowBox::new(6);
+        let content = RowBox::new(if narrow { 2 } else { 6 });
         content.append(&bar);
-        if let Some(icon) = look.icon() {
+        if let Some(icon) = look.icon().filter(|_| !narrow) {
             let image = gtk::Image::builder()
                 .icon_name(icon)
                 .pixel_size(12)
@@ -514,7 +544,8 @@ mod title_row {
                     } else {
                         -1
                     };
-                    let probes = self.probes.borrow().clone();
+                    // A title that never wraps is its own measure.
+                    let probes = self.probes.borrow().clone().filter(|_| title.wraps());
                     let (one, all) = probes.unzip();
                     let probe = if room >= 0
                         && super::title_lines(self.lines.get(), widest_word(&title), room) == 1
@@ -586,8 +617,12 @@ mod title_row {
         }
     }
 
-    /// The width of the widest word of `title`'s text, in its own font.
+    /// The width of the widest word of `title`'s text, in its own font:
+    /// nothing for a title that may break inside a word.
     fn widest_word(title: &gtk::Label) -> i32 {
+        if title.wrap_mode() == pango::WrapMode::WordChar {
+            return 0;
+        }
         let text = title.text();
         text.split_whitespace()
             .map(|word| title.create_pango_layout(Some(word)).pixel_size().0)
@@ -618,7 +653,10 @@ impl TitleRow {
                 .xalign(0.0)
                 .ellipsize(pango::EllipsizeMode::End)
                 .wrap(true)
-                .wrap_mode(pango::WrapMode::Word)
+                .wrap_mode(title.wrap_mode())
+                // Or a probe hyphenates, counts a line more than the
+                // title draws, and the title centres in the spare room.
+                .attributes(&title.attributes().unwrap_or_default())
                 .lines(lines)
                 .accessible_role(gtk::AccessibleRole::Presentation)
                 .build();
@@ -629,6 +667,19 @@ impl TitleRow {
         row.imp().probes.replace(Some((probe(1), probe(1))));
         row
     }
+}
+
+/// How much room a block's column leaves its words.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Fit {
+    /// A desktop's columns, or a phone's up to three days.
+    Full,
+    /// A phone's past three days: smaller text that breaks inside a word,
+    /// and no kind icon.
+    /// `end` says the block is tall enough for the end time too.
+    Narrow { end: bool },
+    /// A share of such a column too thin for two letters a line.
+    Sliver,
 }
 
 /// How much of its time a block shows, from the room its lane leaves.
@@ -682,6 +733,52 @@ pub fn beside_title(width: i32, clock: i32, title: i32) -> TimeShown {
 /// the last, which alone ends in "…". So such a title keeps one line.
 pub fn title_lines(lines: i32, widest: i32, room: i32) -> i32 {
     if widest > room { 1 } else { lines.max(1) }
+}
+
+/// The lines a title gets in a narrow column's block `height` pixels
+/// tall, and whether the end time shows under the start. The end goes
+/// first: it takes a block that keeps two lines of title beside it.
+pub fn narrow_lines(height: f32) -> (i32, bool) {
+    // As they measure: the padding and the title's margin, a line of
+    // the title and a line of the time.
+    const ABOVE_AND_BELOW: f32 = 7.0;
+    const TITLE_LINE: f32 = 16.0;
+    const TIME_LINE: f32 = 13.0;
+    let end = height >= ABOVE_AND_BELOW + 2.0 * TITLE_LINE + 2.0 * TIME_LINE;
+    let times = if end { 2.0 } else { 1.0 };
+    let title = (height - ABOVE_AND_BELOW - times * TIME_LINE) / TITLE_LINE;
+    ((title.floor() as i32).max(1), end)
+}
+
+/// The time of a block in a narrow column: the start, over the `end`
+/// when the block has room, each cut by the block's side. A label asks for the width of its longest
+/// line, which would widen the title past the block, so it sits in a
+/// viewport that asks for none.
+fn clipped_time<Z: TimeZone>(o: &Occurrence, end: bool, zone: &Z) -> gtk::Widget
+where
+    Z::Offset: std::fmt::Display,
+{
+    let (words, start) = mailrs_client::calendar::block::time_words(o, zone);
+    let words = if end {
+        words.replacen('–', "–\n", 1)
+    } else {
+        start
+    };
+    let label = gtk::Label::builder()
+        .label(words)
+        .css_classes(["time"])
+        .xalign(0.0)
+        .build();
+    gtk::ScrolledWindow::builder()
+        .child(&label)
+        .hscrollbar_policy(gtk::PolicyType::External)
+        .vscrollbar_policy(gtk::PolicyType::Never)
+        .can_target(false)
+        .can_focus(false)
+        // The block's own name says the time.
+        .accessible_role(gtk::AccessibleRole::Presentation)
+        .build()
+        .upcast()
 }
 
 /// The card's own time line: "10:00–11:30", or just the start when
@@ -758,6 +855,14 @@ mod tests {
         // "Gym" is 25 px: its row is 25 + 4 + 26 wide and shows 16:00.
         assert_eq!(beside_title(55, 26, 25), TimeShown::Start);
         assert_eq!(beside_title(54, 26, 25), TimeShown::Nothing);
+    }
+
+    #[test]
+    fn a_narrow_block_of_an_hour_gives_up_the_end_time_for_its_title() {
+        // 59 px is an hour, 43.5 is 45 minutes and 90 is an hour and a half.
+        assert_eq!(narrow_lines(59.0), (2, false));
+        assert_eq!(narrow_lines(43.5), (1, false));
+        assert_eq!(narrow_lines(90.0), (3, true));
     }
 
     #[test]

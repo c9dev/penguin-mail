@@ -615,8 +615,9 @@ def walk_conversation(keys):
 
 def walk_calendar(keys):
     """Switches to the Calendar space and walks each of its views, Day,
-    Week, Month and the narrow List, into a list of its own, so `found`'s
-    own count stays what the mail walk left it. In Week it opens the
+    3 Days, Week, Month and the narrow List, into a list of its own, so
+    `found`'s own count stays what the mail walk left it. In 3 Days it
+    presses the toggle again and walks the menu of counts. In Week it opens the
     popover of an invitation on the range on screen, so Join and Yes,
     Maybe and No are walked; in Month it opens a crowded day's "N more"
     list. It also reads the main menu while the calendar shows, since
@@ -730,9 +731,22 @@ def walk_calendar(keys):
             sys.exit(2)
         settle()
 
-    for view in ("Day", "Week", "Month"):
+    days = "3 Days, opens a menu"
+    for view in ("Day", days, "Week", "Month"):
         show_view(view)
         walk_view(view)
+        if view == days:
+            # Pressed again while it is on, the toggle opens its menu.
+            show_view(view)
+            counts = lambda: find_first(
+                lambda role, name: role == "radio menu item" and name == "7 Days"
+            )
+            if not wait_until(lambda: counts() is not None, 5.0):
+                print("The view of days opened no menu of counts.", file=sys.stderr)
+                sys.exit(2)
+            walk_view("Days menu")
+            keys.escape()
+            settle()
         if view == "Week":
             # An invitation on the range on screen: its popover holds the
             # answer buttons. The ranges either side are hidden from the
@@ -970,7 +984,7 @@ def walk_calendar(keys):
     settle()
 
     unnamed = [row for row in calendar_found if not row[1]]
-    print("calendar: %d controls in four views, two popovers, the editor with out of office and its Custom page, %d unnamed"
+    print("calendar: %d controls in five views, three popovers, the editor with out of office and its Custom page, %d unnamed"
           % (len(calendar_found), len(unnamed)))
     for role, _, path in unnamed:
         print("  %s" % path)

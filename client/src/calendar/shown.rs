@@ -8,10 +8,11 @@ use std::collections::HashSet;
 use chrono::{DateTime, Days, Months, NaiveDate, TimeZone, Utc};
 use mailrs_domain::calendar::Occurrence;
 use mailrs_domain::invitation::Answer;
-use mailrs_domain::translate::gettext;
+use mailrs_domain::translate::{fill_plural, gettext};
 use mailrs_domain::{AccountId, EpochMillis};
 
 pub use super::range::ViewKind;
+use crate::settings::day_count;
 
 /// What the calendar page has on screen.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -19,6 +20,8 @@ pub enum Showing {
     Day,
     Week,
     Month,
+    /// A grid of this many days, in a window of either width.
+    Days(u8),
     /// The agenda, which a narrow window shows in place of a week or a
     /// month.
     Agenda,
@@ -26,50 +29,86 @@ pub enum Showing {
 
 /// The view a window gets for the grid the person picked. A narrow
 /// window has no room for seven columns, so a week or a month becomes the
-/// agenda; a day still fits.
+/// agenda; a day, or a few days picked as such, still draw.
 pub fn showing(kind: ViewKind, narrow: bool) -> Showing {
     match (kind, narrow) {
         (ViewKind::Day, _) => Showing::Day,
+        (ViewKind::Days(count), _) => Showing::Days(day_count(count)),
         (ViewKind::Agenda, _) | (_, true) => Showing::Agenda,
         (ViewKind::Week, false) => Showing::Week,
         (ViewKind::Month, false) => Showing::Month,
     }
 }
 
-/// The view switch's toggles by name, in the order they sit, and whether
-/// each one is offered: "list" and Day in a narrow window, Day, Week,
-/// Month and Agenda in a wider one. Both "list" and "agenda" show the
-/// agenda and both say Agenda; they differ in what a wider window goes
-/// back to (`kind_for`), so a narrow window offers only "list".
-pub fn offered(narrow: bool) -> [(&'static str, bool); 5] {
-    [
-        ("list", narrow),
-        ("day", true),
-        ("week", !narrow),
-        ("month", !narrow),
-        ("agenda", !narrow),
-    ]
+/// The view switch's toggles by name, in the order they sit. "days"
+/// stands for the view of days, whatever its count. A narrow window has
+/// no switch, only the drop-down ([`offered`]).
+pub const SWITCH: [&str; 5] = ["day", "days", "week", "month", "agenda"];
+
+/// The drop-down's entries by name, in order: Day, each count of days,
+/// then what a window of this width can draw. A narrow window shows the
+/// agenda for a week or a month, so it lists "list" in their place.
+pub fn offered(narrow: bool) -> Vec<&'static str> {
+    let mut names = vec!["day"];
+    names.extend(DAY_NAMES);
+    match narrow {
+        true => names.push("list"),
+        false => names.extend(["week", "month", "agenda"]),
+    }
+    names
+}
+
+/// The entry for each of [`crate::settings::DAY_CHOICES`], in its order.
+pub const DAY_NAMES: [&str; 5] = ["2-days", "3-days", "4-days", "5-days", "7-days"];
+
+/// The count a [`DAY_NAMES`] entry stands for.
+fn count_of(name: &str) -> Option<u8> {
+    let at = DAY_NAMES.iter().position(|n| *n == name)?;
+    crate::settings::DAY_CHOICES.get(at).copied()
 }
 
 /// The name of the toggle that stands for `showing`.
 pub fn toggle_name(showing: Showing) -> &'static str {
     match showing {
         Showing::Day => "day",
+        Showing::Days(_) => "days",
         Showing::Week => "week",
         Showing::Month => "month",
         Showing::Agenda => "list",
     }
 }
 
-/// The words on the toggle named `name`, and on the view menu while it
-/// stands for that toggle. Both "list", a narrow window's toggle, and
+/// The drop-down's entry for what a window of this width shows: a view of
+/// days names its count, the others their toggle.
+pub fn choice_name(kind: ViewKind, narrow: bool) -> &'static str {
+    match showing(kind, narrow) {
+        Showing::Days(count) => crate::settings::DAY_CHOICES
+            .iter()
+            .position(|c| *c == count)
+            .map_or(DAY_NAMES[0], |at| DAY_NAMES[at]),
+        _ => active_toggle(kind, narrow),
+    }
+}
+
+/// "3 Days".
+pub fn days_label(count: u8) -> String {
+    fill_plural(
+        "{count} Day",
+        "{count} Days",
+        usize::from(count),
+        &[("count", &count.to_string())],
+    )
+}
+
+/// The words on the entry named `name`, and on the view menu while it
+/// stands for that entry. Both "list", a narrow window's entry, and
 /// "agenda" show the agenda, so both say Agenda.
 pub fn toggle_label(name: &str) -> String {
     match name {
         "day" => gettext("Day"),
         "week" => gettext("Week"),
         "month" => gettext("Month"),
-        _ => gettext("Agenda"),
+        _ => count_of(name).map_or_else(|| gettext("Agenda"), days_label),
     }
 }
 
@@ -83,7 +122,8 @@ pub fn active_toggle(kind: ViewKind, narrow: bool) -> &'static str {
     }
 }
 
-/// The grid a toggle picks. "list" is not a grid of its own: it stands for
+/// The grid a toggle or a drop-down entry picks. "days" alone names no
+/// count, which its caller remembers. "list" is not a grid of its own: it stands for
 /// the week or month the person had before Day, `before_day`, which a
 /// wider window shows again.
 pub fn kind_for(name: &str, before_day: ViewKind) -> Option<ViewKind> {
@@ -93,7 +133,7 @@ pub fn kind_for(name: &str, before_day: ViewKind) -> Option<ViewKind> {
         "month" => Some(ViewKind::Month),
         "agenda" => Some(ViewKind::Agenda),
         "list" => Some(before_day),
-        _ => None,
+        _ => count_of(name).map(ViewKind::Days),
     }
 }
 
@@ -110,6 +150,20 @@ pub fn near_end(value: f64, page: f64, upper: f64, margin: f64) -> bool {
 pub fn arrow_names(showing: Showing) -> (String, String) {
     match showing {
         Showing::Day => (gettext("Previous Day"), gettext("Next Day")),
+        Showing::Days(count) => {
+            let number = count.to_string();
+            let values = [("count", number.as_str())];
+            let count = usize::from(count);
+            (
+                fill_plural(
+                    "Previous {count} Day",
+                    "Previous {count} Days",
+                    count,
+                    &values,
+                ),
+                fill_plural("Next {count} Day", "Next {count} Days", count, &values),
+            )
+        }
         Showing::Week => (gettext("Previous Week"), gettext("Next Week")),
         Showing::Month | Showing::Agenda => (gettext("Previous Month"), gettext("Next Month")),
     }
@@ -120,13 +174,27 @@ pub fn arrow_names(showing: Showing) -> (String, String) {
 /// switching to Day after a few steps lands where the person was looking.
 pub fn stepped(kind: ViewKind, day: NaiveDate, by: i32) -> NaiveDate {
     let count = by.unsigned_abs();
-    let moved = match (kind, by >= 0) {
-        (ViewKind::Day, true) => day.checked_add_days(Days::new(u64::from(count))),
-        (ViewKind::Day, false) => day.checked_sub_days(Days::new(u64::from(count))),
-        (ViewKind::Week, true) => day.checked_add_days(Days::new(7 * u64::from(count))),
-        (ViewKind::Week, false) => day.checked_sub_days(Days::new(7 * u64::from(count))),
-        (ViewKind::Month | ViewKind::Agenda, true) => day.checked_add_months(Months::new(count)),
-        (ViewKind::Month | ViewKind::Agenda, false) => day.checked_sub_months(Months::new(count)),
+    let back = by < 0;
+    let each = match kind {
+        ViewKind::Day => 1,
+        // A view of days steps by its count.
+        ViewKind::Days(days) => day_count(days),
+        ViewKind::Week => 7,
+        ViewKind::Month | ViewKind::Agenda => {
+            let months = Months::new(count);
+            let moved = if back {
+                day.checked_sub_months(months)
+            } else {
+                day.checked_add_months(months)
+            };
+            return moved.unwrap_or(day);
+        }
+    };
+    let days = Days::new(u64::from(each) * u64::from(count));
+    let moved = if back {
+        day.checked_sub_days(days)
+    } else {
+        day.checked_add_days(days)
     };
     moved.unwrap_or(day)
 }
@@ -457,28 +525,53 @@ mod tests {
     }
 
     #[test]
-    fn a_narrow_switch_offers_list_and_day() {
-        let on: Vec<&str> = offered(true)
-            .into_iter()
-            .filter(|(_, on)| *on)
-            .map(|(name, _)| name)
-            .collect();
-        assert_eq!(on, ["list", "day"]);
+    fn a_narrow_drop_down_offers_day_the_counts_and_the_agenda() {
+        assert_eq!(
+            offered(true),
+            [
+                "day", "2-days", "3-days", "4-days", "5-days", "7-days", "list"
+            ]
+        );
     }
 
     #[test]
-    fn a_wide_switch_offers_day_week_and_month() {
-        let on: Vec<&str> = offered(false)
-            .into_iter()
-            .filter(|(_, on)| *on)
-            .map(|(name, _)| name)
-            .collect();
-        assert_eq!(on, ["day", "week", "month", "agenda"]);
+    fn a_wide_drop_down_offers_every_view() {
+        assert_eq!(
+            offered(false),
+            [
+                "day", "2-days", "3-days", "4-days", "5-days", "7-days", "week", "month", "agenda"
+            ]
+        );
     }
 
     #[test]
-    fn a_narrow_switch_has_no_agenda_entry_because_list_is_the_agenda() {
-        assert!(offered(true).iter().all(|(n, on)| *n != "agenda" || !on));
+    fn a_view_of_days_draws_its_grid_in_either_window() {
+        for narrow in [false, true] {
+            assert_eq!(showing(ViewKind::Days(7), narrow), Showing::Days(7));
+            assert_eq!(active_toggle(ViewKind::Days(5), narrow), "days");
+            assert_eq!(choice_name(ViewKind::Days(5), narrow), "5-days");
+        }
+        assert_eq!(showing(ViewKind::Days(0), false), Showing::Days(3));
+    }
+
+    #[test]
+    fn each_count_has_its_entry_its_words_and_its_view() {
+        for (name, count) in DAY_NAMES.into_iter().zip(crate::settings::DAY_CHOICES) {
+            assert_eq!(toggle_label(name), format!("{count} Days"));
+            assert_eq!(kind_for(name, ViewKind::Week), Some(ViewKind::Days(count)));
+            assert_eq!(choice_name(ViewKind::Days(count), false), name);
+        }
+        assert_eq!(
+            arrow_names(Showing::Days(3)),
+            ("Previous 3 Days".to_string(), "Next 3 Days".to_string())
+        );
+    }
+
+    #[test]
+    fn a_view_of_days_steps_by_its_count() {
+        let from = d(2026, 12, 28);
+        assert_eq!(stepped(ViewKind::Days(3), from, 2), d(2027, 1, 3));
+        assert_eq!(stepped(ViewKind::Days(3), from, -1), d(2026, 12, 25));
     }
 
     #[test]
@@ -535,14 +628,15 @@ mod tests {
 
     #[test]
     fn each_view_names_the_toggle_that_shows_it() {
-        for view in [Showing::Day, Showing::Week, Showing::Month, Showing::Agenda] {
-            let name = toggle_name(view);
-            assert!(
-                offered(view == Showing::Agenda)
-                    .iter()
-                    .any(|(n, on)| *n == name && *on)
-            );
+        for view in [
+            Showing::Day,
+            Showing::Days(3),
+            Showing::Week,
+            Showing::Month,
+        ] {
+            assert!(SWITCH.contains(&toggle_name(view)));
         }
+        assert!(offered(true).contains(&toggle_name(Showing::Agenda)));
     }
 
     #[test]

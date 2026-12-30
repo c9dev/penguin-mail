@@ -253,7 +253,11 @@ readers. In a week or a month each event names its day, such as
 "Stand-up, Monday 21, 09:30 to 09:45, Work".
 
 T goes to today; D, W and M switch to Day, Week and Month; Left and
-Right step to the previous or next range. After a change of view or
+Right step to the previous or next range. The view of the next few days
+has no letter. Its toggle, between Day and Week, is read as "3 Days,
+opens a menu"; once it is on, Enter, Space or Alt+Down opens the menu of
+2, 3, 4, 5 and 7 days, the arrows move through it, and Escape closes it
+and returns the focus to the toggle. After a change of view or
 range, the focus goes to the first event on screen, or to Today when
 there is none. Ctrl+F opens the calendar's own search bar, which wins
 over the main window's search while the calendar shows. N opens quick
@@ -292,8 +296,8 @@ row it can scroll to and presses every button that opens a menu, then
 opens each submenu, and reads the items of each menu it sees. It
 reaches the menus of the main window this way, but not the message
 menu, which the page opens, nor the composer's menus. It also switches
-to the calendar and walks Day, Week, Month and the list a narrow
-window shows, opens an invitation's popover in Week and a crowded day's
+to the calendar and walks Day, the next few days and their menu, Week,
+Month and the list a narrow window shows, opens an invitation's popover in Week and a crowded day's
 "N more" list in Month, reads the main menu there, Show Declined Events
 included, opens the New Event button and the editor it shows, expands
 its More section, walks it, then opens the Repeats row's Custom Repeat
