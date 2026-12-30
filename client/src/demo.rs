@@ -3721,9 +3721,9 @@ fn stand_in_message() -> String {
 /// own stored pictures on the All Attachments page.
 fn drawn_picture(attachment_id: &str) -> Option<&'static [u8]> {
     match attachment_id {
-        "lake-1-att-0" => Some(include_bytes!("demo/art/sun.png")),
-        "lake-1-att-1" => Some(include_bytes!("demo/art/lake.png")),
-        "offsite-1-att-0" => Some(include_bytes!("demo/art/fair.png")),
+        "lake-1-att-0" => Some(include_bytes!("../../app/data/demo/sun.png")),
+        "lake-1-att-1" => Some(include_bytes!("../../app/data/demo/lake.png")),
+        "offsite-1-att-0" => Some(include_bytes!("../../app/data/demo/fair.png")),
         _ => None,
     }
 }
