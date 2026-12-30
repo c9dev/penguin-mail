@@ -16,7 +16,6 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 ### Improved
 
 - AI apps you let use Penguin Mail can now save messages in Drafts for you to check and send, and list, change and delete drafts. They cannot open an encrypted draft.
-- After you add Gmail with a password from Google, Penguin Mail offers to set up your own Google project for your calendar and contacts, and walks you through it. You can still continue to Google straight away.
 - After you add Gmail with a password from Google, Penguin Mail offers to set up your own Google project for your calendar and contacts, and walks you through it.
 - A long conversation shows the messages that are open first, without waiting for the older, folded ones. Their pictures, invitation and other cards, and the opening of an encrypted message, no longer wait either.
 - The offer to load pictures from the web counts the messages you have open. A folded one brings it up when you open it.
@@ -32,7 +31,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - When a message or a calendar week does not print, Penguin Mail now says so and why.
 - Subscribing to a Google calendar with the link of its web page now says which link to copy instead. It showed "401 Unauthorized".
 - On Linux, Gmail added through the Google account on your computer shows its Google calendar right away, and you can change it. The Calendar and Contacts switches in Online Accounts now count too.
-- The Help link in the setup of your own Google project opens the written steps. It led to a missing page. The guide also says how to add Gmail with its calendar and contacts without a project.
+- The Help link in the setup of your own Google project opens the written steps. It led to a missing page. The guide also says how to add Gmail with its calendar and contacts without a project on Linux, through Online Accounts.
 - A Google calendar you added by link no longer shows its events a second time when your account shows the same calendar.
 - A notice above the message list no longer squeezes its text into a thin column beside the button. In a narrow list the button goes under the text.
 - A calendar or contacts server with a certificate your computer does not trust, such as one you run at home, is now offered in Preferences instead of being reported as not found. Penguin Mail asks about the certificate before it sends your password.
