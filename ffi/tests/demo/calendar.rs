@@ -468,8 +468,10 @@ fn a_step_while_a_read_is_out_draws_only_the_newer_week() {
             .unwrap();
         running.wait(30, async { reaching.recv().await }).unwrap();
         calendar.step(1);
-        // The newer read is out too before anything is let go.
-        running.wait(30, async { reaching.recv().await }).unwrap();
+        // The step has run once a later call answers. The old week can be read
+        // twice as the calendar opens, so the next read out proves nothing.
+        let mail = Arc::clone(&running.mail);
+        assert!(!running.wait(30, mail.accounts()).unwrap().is_empty());
         let_go.close();
         until("a page", &heard, |h| h.last_page().is_some());
         std::thread::sleep(std::time::Duration::from_millis(500));
