@@ -1264,7 +1264,7 @@ impl NextCard {
 }
 
 /// The local midnight after `now`.
-fn local_midnight_after(now: EpochMillis) -> Option<EpochMillis> {
+pub(crate) fn local_midnight_after(now: EpochMillis) -> Option<EpochMillis> {
     crate::format::local(now)
         .and_then(|today| today.date_naive().succ_opt())
         .and_then(|day| day.and_hms_opt(0, 0, 0))

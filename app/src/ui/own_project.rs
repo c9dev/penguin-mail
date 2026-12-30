@@ -77,6 +77,8 @@ fn switch_words() -> String {
 /// The intro: what the setup gives, and the two ways in.
 struct IntroPage {
     page: adw::NavigationPage,
+    /// What the project gives.
+    gives: gtk::Label,
     start: gtk::Button,
     have_key: gtk::Button,
     other: Other,
@@ -198,6 +200,15 @@ impl OwnProject {
     pub fn signing_again(&self, again: bool) {
         for other in self.others() {
             other.signing_again(again);
+        }
+    }
+
+    /// Fits the pages to a project that is only for an account's calendar
+    /// and contacts: its mail works, so there is no other way to offer.
+    pub fn for_calendar(&self) {
+        self.intro.gives.set_text(&own_project::calendar_intro());
+        for other in self.others() {
+            other.row.set_visible(false);
         }
     }
 
@@ -562,12 +573,18 @@ fn intro_page() -> IntroPage {
     title.set_xalign(0.5);
     title.set_justify(gtk::Justification::Center);
     banded.body.append(&title);
-    for paragraph in &words.checklist {
-        let text = label(paragraph, &["post-lede", "own-intro-text"]);
+    let paragraph = |words: &str| {
+        let text = label(words, &["post-lede", "own-intro-text"]);
         text.set_xalign(0.5);
         text.set_justify(gtk::Justification::Center);
         banded.body.append(&text);
-    }
+        text
+    };
+    let paragraphs: Vec<_> = words
+        .checklist
+        .iter()
+        .map(|words| paragraph(words))
+        .collect();
     let start = button(&gettext("Start"), true);
     let have_key = button(&gettext("I Already Have a Key"), false);
     banded.body.append(&centered_buttons(&[&start, &have_key]));
@@ -575,6 +592,7 @@ fn intro_page() -> IntroPage {
     banded.body.append(&other.row);
     IntroPage {
         page: banded.page,
+        gives: paragraphs[0].clone(),
         start,
         have_key,
         other,

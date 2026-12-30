@@ -192,6 +192,7 @@ async fn nothing_is_written_or_listed_from_a_calendar_account() {
     let message = json!({"account": CALENDARS, "to": ["ann@example.com"], "body": "Friday works."});
     for (tool, input) in [
         ("draft_email", message.clone()),
+        ("save_draft", message.clone()),
         ("send_email", message),
         ("list_drafts", json!({"account": CALENDARS})),
         ("list_newsletters", json!({"account": CALENDARS})),
@@ -1459,7 +1460,9 @@ fn sample(name: &str, later: &str) -> Option<Value> {
         "organize" => json!({"targets": [target("t2")], "action": "mark_read"}),
         "label" => json!({"targets": [target("t2")], "add": ["Kites"]}),
         "remind_me" => json!({"targets": [target("t2")], "at": later}),
-        "draft_email" | "send_email" => json!({"to": ["ann@example.com"], "body": "Hi"}),
+        "draft_email" | "save_draft" | "send_email" => {
+            json!({"to": ["ann@example.com"], "body": "Hi"})
+        }
         "block_sender" => json!({"account": ME, "email": "spam@example.com"}),
         "get_automatic_reply" | "list_rules" | "run_rules" => json!({"account": ME}),
         "set_automatic_reply" => json!({"account": ME, "enabled": false}),

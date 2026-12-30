@@ -22,14 +22,16 @@ struct DiscardGuardTests {
         window.contentView = NSHostingView(rootView: view.frame(width: 300, height: 200))
         window.makeKeyAndOrderFront(nil)
         defer { window.orderOut(nil); window.contentView = nil }
-        try await Task.sleep(for: .milliseconds(100))
         let key = try #require(
             NSEvent.keyEvent(
                 with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
                 windowNumber: window.windowNumber, context: nil, characters: "\u{1b}",
                 charactersIgnoringModifiers: "\u{1b}", isARepeat: false, keyCode: 53))
-        _ = window.performKeyEquivalent(with: key)
-        for _ in 0..<200 where !closed && window.attachedSheet == nil {
+        // A busy machine takes a while to put the button up, and until then
+        // nothing takes the key.
+        var taken = false
+        for _ in 0..<1000 where !closed && window.attachedSheet == nil {
+            if !taken { taken = window.performKeyEquivalent(with: key) }
             try await Task.sleep(for: .milliseconds(10))
         }
         return (closed, window.attachedSheet != nil)

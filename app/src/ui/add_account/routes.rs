@@ -4,6 +4,7 @@
 use super::*;
 use mailrs_client::add_account::run::GmailEnded;
 use mailrs_client::route_choice::RouteNext;
+use mailrs_sync::sign_in::CalendarClient;
 
 impl Dialog {
     // ---- The routes --------------------------------------------------------------
@@ -429,11 +430,9 @@ impl Dialog {
         if !self.asking.wants(ticket) {
             return;
         }
-        self.fit_consent_note(&account);
-        self.consenting.replace(Some(account));
-        self.set_band(route_page::CONSENT_TAG, Step::Address, None, None);
+        self.offer_calendar(account);
         self.push(route_page::CONSENT_TAG);
-        self.window.set_focus(Some(&self.consent.continue_button));
+        self.window.set_focus(self.consent.first_row().as_ref());
     }
 
     pub(super) fn show_gmail_failure(self: &Rc<Self>, failure: &gmail_password::GmailFailure) {
@@ -458,15 +457,64 @@ impl Dialog {
         });
     }
 
-    /// Fits the consent page's note to `account`: hidden until the store
-    /// says whether its consent meets Google through the built-in client.
-    pub(super) fn fit_consent_note(self: &Rc<Self>, account: &Account) {
-        self.consent.fit_note(false);
-        let (this, account) = (Rc::clone(self), account.clone());
+    /// Fills the page that offers `account` its calendar and contacts,
+    /// without showing it. The rows fit an account that has never signed
+    /// in on Google's page until the store and the keyring say otherwise.
+    pub(super) fn offer_calendar(self: &Rc<Self>, account: Account) {
+        self.consenting.replace(Some(account.clone()));
+        self.own.for_calendar();
+        self.set_band(route_page::CONSENT_TAG, Step::Address, None, None);
+        self.show_calendar_choice(CalendarClient::New);
+        let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let built_in = this.core.consent_through_built_in(account).await;
-            this.consent.fit_note(built_in);
+            let client = this.core.calendar_client(account).await;
+            this.saved.replace(this.core.saved_project().await);
+            this.show_calendar_choice(client);
         });
+    }
+
+    fn show_calendar_choice(self: &Rc<Self>, client: CalendarClient) {
+        let choice = route_choice::calendar(client, self.saved.borrow().is_some());
+        let weak = Rc::downgrade(self);
+        self.consent.show(&choice, move |route| {
+            if let Some(this) = weak.upgrade() {
+                this.chose_calendar_route(route);
+            }
+        });
+    }
+
+    fn chose_calendar_route(self: &Rc<Self>, route: Route) {
+        // The setup's pages may lie under this one from the way the mail
+        // signed in, and it would go back to them. Nothing under this page
+        // is offered again.
+        self.nav.replace_with_tags(&[route_page::CONSENT_TAG]);
+        // The project is this account's choice, whatever client the
+        // environment names.
+        match route_choice::after(route, false) {
+            RouteNext::Setup => {
+                self.open_own(OwnStart::Resume);
+            }
+            RouteNext::SavedProject => {
+                let saved = self.saved.borrow().clone();
+                if let Some(own) = saved {
+                    self.open_own(OwnStart::Saved(own));
+                }
+            }
+            _ => {
+                self.connect_calendar(None);
+            }
+        }
+    }
+
+    /// Asks Google for the calendar of the account the dialog offers it
+    /// to, through `chosen` when the person set a project up. Answers
+    /// whether there is such an account.
+    pub(super) fn connect_calendar(self: &Rc<Self>, chosen: Option<OwnClient>) -> bool {
+        let Some(account) = self.consenting.borrow().clone() else {
+            return false;
+        };
+        self.run_browser(Browser::Google, None, Flow::Consent(account), chosen);
+        true
     }
 
     /// Opens `url` in the browser.

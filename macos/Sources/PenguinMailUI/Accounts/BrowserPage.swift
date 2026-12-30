@@ -111,39 +111,27 @@ struct ProjectProblemCard: View {
 /// Offers an account its calendar and contacts.
 struct ConsentPage: View {
     let setup: AccountSetup
-    let account: Int64
-    let warns: Bool
+    let page: CalendarChoicePage
 
     var body: some View {
-        VStack(spacing: 14) {
-            Spacer()
-            Text(tr("Add your Google Calendar and contacts?"))
-                .font(.title2.weight(.semibold))
-                .multilineTextAlignment(.center)
-            Text(
-                tr(
-                    "Penguin Mail asks Google for your calendar, your contacts and the files it adds to Drive. Google will show its own screen. Your mail is already set up."
-                )
-            )
-            .foregroundStyle(.secondary)
-            .multilineTextAlignment(.center)
-            if warns {
-                Text(
-                    tr(
-                        "Google may say \"Google hasn't verified this app\". Click Advanced, then Go to Penguin Mail (unsafe)."
-                    )
-                )
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-            }
-            Spacer()
-            HStack {
+        ScrollView {
+            VStack(spacing: 14) {
+                Text(tr("Add your Google Calendar and contacts?"))
+                    .font(.title2.weight(.semibold))
+                    .multilineTextAlignment(.center)
+                Text(page.lede)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                RouteRows(setup: setup, rows: page.rows)
+                if let note = page.note {
+                    Text(note)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
                 Button(tr("Not Now")) { setup.finished() }
-                Button(tr("Continue to Google")) { Task { await setup.continueConsent(account: account) } }
-                    .buttonStyle(.borderedProminent)
-                    .keyboardShortcut(.defaultAction)
             }
+            .padding(24)
         }
-        .padding(24)
     }
 }

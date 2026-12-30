@@ -31,10 +31,10 @@ use mailrs_sync::sign_in::app_password::{
 };
 use mailrs_sync::sign_in::own_client::{OwnClient, saved_project};
 use mailrs_sync::sign_in::{
-    Browser, BrowserReady, BrowserSignInError, ClientSource, JmapBrowser, KeptClient, NewCalDav,
-    NewImap, NewJmap, NewPop3, Wanted, caldav_signed_in, caldav_signed_in_again, calendar_consent,
-    check_pop3, google_sign_in, imap_signed_in, in_browser, jmap_in_browser, jmap_signed_in,
-    kept_own_client, pop3_signed_in,
+    Browser, BrowserReady, BrowserSignInError, CalendarClient, ClientSource, JmapBrowser,
+    KeptClient, NewCalDav, NewImap, NewJmap, NewPop3, Wanted, caldav_signed_in,
+    caldav_signed_in_again, calendar_consent, check_pop3, google_sign_in, imap_signed_in,
+    in_browser, jmap_in_browser, jmap_signed_in, kept_own_client, pop3_signed_in,
 };
 use mailrs_sync::{
     AccountServices, AccountSettings, AccountSync, Accounts, BackendError, Clients, Connector,
@@ -481,7 +481,6 @@ impl Core {
             return ClientSource::BuiltIn;
         };
         let own = self
-            .db
             .read(move |c| {
                 // The Google account at the address, which may sit beside a
                 // mail account of another provider that holds the same one.
@@ -2338,29 +2337,33 @@ impl Core {
 }
 
 impl Core {
-    /// Whether the calendar consent of `account` meets Google through the
-    /// built-in client. False in the demo and when the store cannot say.
-    pub async fn consent_through_built_in(&self, account: Account) -> bool {
+    /// The client the calendar of `account` already goes through, for the
+    /// page that offers it. New in the demo and when nothing can say.
+    pub async fn calendar_client(&self, account: Account) -> CalendarClient {
         if self.demo {
-            return false;
+            return CalendarClient::New;
         }
         let connector = self.connector();
-        self.call(async move {
-            mailrs_sync::sign_in::consent_through_built_in(&connector, &account).await
-        })
-        .await
-        .unwrap_or(false)
+        self.call(async move { mailrs_sync::sign_in::calendar_client(&connector, &account).await })
+            .await
+            .unwrap_or_else(|err| {
+                tracing::warn!(%err, "could not tell what the calendar signed in through");
+                CalendarClient::New
+            })
     }
 
-    /// Asks Google, through the built-in client, for the calendar,
-    /// contacts and Drive access of `account`, a Gmail account whose mail
-    /// comes over IMAP, and starts the account again with them. Its mail
+    /// Asks Google for the calendar, contacts and Drive access of
+    /// `account`, a Gmail account whose mail comes over IMAP, and starts
+    /// the account again with them. It goes through `chosen`, the project
+    /// the person set up for it, else as
+    /// [`mailrs_sync::sign_in::calendar_consent`] says. Its mail
     /// route stays as it was. `urls` gets Google's page, and closing the
     /// channel behind `cancel` ends the wait and leaves the account as it
     /// was.
     pub async fn connect_calendar(
         &self,
         account: Account,
+        chosen: Option<OwnClient>,
         urls: async_channel::Sender<String>,
         cancel: async_channel::Receiver<()>,
     ) -> Result<Account> {
@@ -2378,7 +2381,7 @@ impl Core {
             let open = move |url: &str| {
                 let _ = urls.try_send(url.to_string());
             };
-            let consent = calendar_consent(&connector, &account, open);
+            let consent = calendar_consent(&connector, &account, chosen, open);
             let signed = tokio::select! {
                 waited = tokio::time::timeout(BROWSER_WAIT, consent) => waited
                     .map_err(|_| BrowserTimedOut)??,

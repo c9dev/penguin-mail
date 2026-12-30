@@ -51,7 +51,8 @@ A new Gmail account signs in one of two ways, and you pick one for it:
   Penguin Mail opens each Google page for you and says what to click.
 - **Use the Google account on this computer** (Linux), signed in through
   your computer's Online Accounts, or **a password from Google** elsewhere.
-  Mail, calendar and contacts, without those four.
+  Mail, calendar and contacts, without those four. With a password, the
+  calendar and contacts need your own Google project.
 
 Preferences shows what each account has. An account keeps the way it signed
 in. To change it, remove the account and add it again.
@@ -240,7 +241,7 @@ uses a tool from outside the app, and it is off until you pick a model.
 
 **Other AI apps** can use your mail too. Turn on Let Other AI Apps Use
 Penguin Mail, paste the settings it shows into Claude Desktop, Claude Code or
-another MCP app, and that app can read, search, send and file your mail and
+another MCP app, and that app can read, search, draft, send and file your mail and
 change your calendar and contacts. It is off until you turn it on, and only
 programs you run can reach it.
 [docs/assistant.md](docs/assistant.md) covers setup.

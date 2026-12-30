@@ -22,7 +22,7 @@ use mailrs_sync::calendar_copy::CalendarCopy;
 use mailrs_sync::fake::{FakeGmail, FakeImap, FakeOneClick, FakeSmtp, fill_store};
 use mailrs_sync::{
     AccountServices, AccountSettings, AccountSync, Accounts, Calendar, ContactBook, Invitations,
-    MailAction, MailActions, Mailboxes, OneClick, Outcome, View,
+    MailAction, MailActions, Mailboxes, OneClick, Outcome, SavedDraft, View,
 };
 use serde_json::Value;
 
@@ -176,6 +176,8 @@ pub struct Asked {
     pub keys: Option<Vec<String>>,
     /// Drafts saved back into Gmail, as the window's Save Draft saves them.
     pub saved_drafts: Vec<Draft>,
+    /// Whether each of those saves left a message on its way out alone.
+    pub saved_apart: Vec<bool>,
 }
 
 /// The window's effects, recorded. The tools do their own mail and Gmail
@@ -473,7 +475,7 @@ impl Effects for FakeEffects {
         })
     }
 
-    fn save_draft(&self, draft: Draft) -> Answer<'_, Result<(), String>> {
+    fn save_draft(&self, draft: Draft, apart: bool) -> Answer<'_, Result<SavedDraft, String>> {
         Box::pin(async move {
             let id = compose::new_message_id(&draft.from.email);
             let raw = match draft.encrypt {
@@ -492,13 +494,16 @@ impl Effects for FakeEffects {
                 .account(draft.account_id)
                 .ok_or("that account is not connected")?;
             let (thread, held) = (draft.thread_id.clone(), draft.draft_id.clone());
-            self.runtime
+            let saved = self
+                .runtime
                 .spawn(async move { account.save_draft(raw, thread, held).await })
                 .await
                 .expect("the save runs")
                 .map_err(|e| e.to_string())?;
-            self.asked.borrow_mut().saved_drafts.push(draft);
-            Ok(())
+            let mut asked = self.asked.borrow_mut();
+            asked.saved_drafts.push(draft);
+            asked.saved_apart.push(apart);
+            Ok(saved)
         })
     }
 }

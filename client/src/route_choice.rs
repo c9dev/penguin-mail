@@ -4,6 +4,7 @@
 
 use mailrs_domain::translate::gettext;
 use mailrs_sync::goa::{self, GoaAccount, GoaError};
+use mailrs_sync::sign_in::CalendarClient;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Platform {
@@ -48,6 +49,8 @@ pub enum Route {
     OwnProject,
     /// The project kept from an earlier setup.
     SavedProject,
+    /// Google's own page at once. Only the calendar page offers it.
+    Google,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -93,7 +96,7 @@ pub fn rows(platform: Platform, ready: Ready) -> Vec<RouteRow> {
     let mut rows = own_rows(ready);
     rows.push(match platform {
         Platform::Linux => goa_row(ready.goa),
-        Platform::MacOs => password_row(false),
+        Platform::MacOs => password_row(),
     });
     rows
 }
@@ -102,8 +105,76 @@ pub fn rows(platform: Platform, ready: Ready) -> Vec<RouteRow> {
 /// leads to: the own project and the app password.
 pub fn other_ways(ready: Ready) -> Vec<RouteRow> {
     let mut rows = own_rows(ready);
-    rows.push(password_row(true));
+    rows.push(password_row());
     rows
+}
+
+/// What the page that offers a Gmail account its calendar and contacts
+/// says, once its mail works.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CalendarChoice {
+    pub lede: String,
+    pub rows: Vec<RouteRow>,
+    /// The line under the rows, about Google's own page.
+    pub note: Option<String>,
+}
+
+/// The calendar page for an account whose calendar goes through `client`.
+/// Google's own page is there for an account that signed in on it before;
+/// any other goes through a project of the person's own. `saved_project`
+/// says one is kept from an earlier setup.
+pub fn calendar(client: CalendarClient, saved_project: bool) -> CalendarChoice {
+    let mut rows = Vec::new();
+    if client != CalendarClient::Own {
+        if saved_project {
+            rows.push(RouteRow {
+                subtitle: gettext("With the project you set up before."),
+                ..saved_project_row(true)
+            });
+        }
+        // Alone on the page, it has nothing to be recommended over.
+        let recommended = !saved_project && client == CalendarClient::BuiltIn;
+        rows.push(RouteRow {
+            subtitle: gettext("Works on any computer. About 10 minutes, once."),
+            ..own_project_row(recommended, saved_project)
+        });
+    }
+    if client != CalendarClient::New {
+        rows.push(RouteRow {
+            route: Route::Google,
+            // Translators: Google is a name; keep it as it is.
+            title: gettext("Continue to Google"),
+            subtitle: match client {
+                CalendarClient::BuiltIn => gettext("Quickest. About 1 minute."),
+                _ => String::new(),
+            },
+            recommended: false,
+        });
+    }
+    CalendarChoice {
+        lede: match client {
+            // Translators: Google is a name; keep it as it is.
+            CalendarClient::Own => gettext(
+                "Penguin Mail asks Google for your calendar, your contacts and the files it adds to Drive. Google will show its own screen. Your mail is already set up.",
+            ),
+            // Translators: Penguin Mail and Drive are names; keep them as they are.
+            CalendarClient::BuiltIn => gettext(
+                "Your mail is already set up. Choose how Penguin Mail reaches your calendar, your contacts and the files it adds to Drive.",
+            ),
+            // Translators: Google, Penguin Mail and Drive are names; keep them as they are.
+            CalendarClient::New => gettext(
+                "Your mail is already set up. Your own Google project adds your calendar, your contacts and the files Penguin Mail puts in Drive.",
+            ),
+        },
+        rows,
+        note: (client != CalendarClient::New).then(|| {
+            // Translators: Google and Penguin Mail are names; keep them as they are. The two
+            // button names are the ones Google's own page shows.
+            gettext(
+                "If Google says it hasn't verified this app, click Advanced, then Go to Penguin Mail (unsafe).",
+            )
+        }),
+    }
 }
 
 /// The line under the list.
@@ -140,16 +211,12 @@ fn goa_row(goa: Goa) -> RouteRow {
     }
 }
 
-fn password_row(goa_listed: bool) -> RouteRow {
+fn password_row() -> RouteRow {
     RouteRow {
         route: Route::AppPassword,
         // Translators: Google is a name; keep it as it is.
         title: gettext("Use a password from Google"),
-        subtitle: if goa_listed {
-            gettext("Quick. Mail, calendar and contacts.")
-        } else {
-            gettext("Quickest. About 2 minutes")
-        },
+        subtitle: gettext("Quickest. About 2 minutes"),
         recommended: false,
     }
 }
@@ -198,6 +265,7 @@ pub enum RouteNext {
 pub fn after(route: Route, environment_client: bool) -> RouteNext {
     match route {
         Route::SavedProject => RouteNext::SavedProject,
+        Route::Google => RouteNext::Browser,
         Route::OwnProject if environment_client => RouteNext::Browser,
         Route::OwnProject => RouteNext::Setup,
         Route::Goa => RouteNext::OnlineAccounts,
@@ -215,6 +283,51 @@ mod tests {
 
     fn routes(rows: &[RouteRow]) -> Vec<Route> {
         rows.iter().map(|r| r.route).collect()
+    }
+
+    fn recommended(rows: &[RouteRow]) -> Vec<Route> {
+        let rows = rows.iter().filter(|r| r.recommended);
+        rows.map(|r| r.route).collect()
+    }
+
+    #[test]
+    fn a_new_calendar_goes_through_the_persons_own_project() {
+        let fresh = calendar(CalendarClient::New, false);
+        assert_eq!(routes(&fresh.rows), [Route::OwnProject]);
+        assert_eq!(recommended(&fresh.rows), [], "there is nothing to weigh");
+        assert_eq!(fresh.note, None, "Google's page is not on offer");
+
+        let kept = calendar(CalendarClient::New, true);
+        assert_eq!(routes(&kept.rows), [Route::SavedProject, Route::OwnProject]);
+        assert_eq!(recommended(&kept.rows), [Route::SavedProject]);
+        for row in fresh.rows.iter().chain(&kept.rows) {
+            assert!(
+                !row.subtitle.contains("Every Gmail feature"),
+                "the mail keeps its password, so {row:?} promises too much"
+            );
+        }
+    }
+
+    #[test]
+    fn a_calendar_that_went_through_google_before_still_can() {
+        let fresh = calendar(CalendarClient::BuiltIn, false).rows;
+        assert_eq!(routes(&fresh), [Route::OwnProject, Route::Google]);
+        assert_eq!(recommended(&fresh), [Route::OwnProject]);
+        let kept = calendar(CalendarClient::BuiltIn, true).rows;
+        assert_eq!(
+            routes(&kept),
+            [Route::SavedProject, Route::OwnProject, Route::Google]
+        );
+        assert_eq!(recommended(&kept), [Route::SavedProject]);
+    }
+
+    #[test]
+    fn a_calendar_on_an_own_project_goes_straight_to_google() {
+        for saved in [false, true] {
+            let page = calendar(CalendarClient::Own, saved);
+            assert_eq!(routes(&page.rows), [Route::Google]);
+        }
+        assert_eq!(after(Route::Google, false), RouteNext::Browser);
     }
 
     #[test]
@@ -280,7 +393,7 @@ mod tests {
     fn other_ways_leave_out_online_accounts() {
         let rows = other_ways(ready(Goa::Holds));
         assert_eq!(routes(&rows), [Route::OwnProject, Route::AppPassword]);
-        assert_eq!(rows[1].subtitle, "Quick. Mail, calendar and contacts.");
+        assert_eq!(rows[1].subtitle, "Quickest. About 2 minutes");
     }
 
     #[test]

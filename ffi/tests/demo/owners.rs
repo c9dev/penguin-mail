@@ -4,7 +4,8 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use crate::common::{BOTH, Listener, Mode, Running, demo_folders, demo_lock};
+use crate::common::{BOTH, Listener, Mode, Running, demo_folders, demo_lock, within};
+use futures::FutureExt;
 use futures::future::LocalBoxFuture;
 use mailrs_client::core::Core;
 use mailrs_domain::{AccountId, MailSet, Role, Target};
@@ -119,6 +120,54 @@ fn a_call_in_flight_when_the_owner_goes_ends_with_closed() {
         assert!(
             matches!(answer, Err(FfiError::Closed)),
             "{mode:?}: {answer:?}"
+        );
+    }
+}
+
+/// The owner's thread stops on a panic. Every call then ends rather than
+/// leave Swift waiting on a window that shows nothing.
+#[test]
+fn every_call_ends_with_closed_once_the_owner_panics() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let in_flight = start_a_call_that_never_answers(&mut running);
+        let (held, holding) = async_channel::bounded::<()>(1);
+        let (go, wait) = std::sync::mpsc::channel::<()>();
+        let mail = Arc::clone(&running.mail);
+        let panicking = running.call(async move {
+            mail.on_owner(move |_core| -> LocalBoxFuture<'static, ()> {
+                let _ = held.try_send(());
+                let _ = wait.recv();
+                panic!("a panic on the owner, on purpose");
+            })
+            .await
+        });
+        running.wait(30, holding.recv()).unwrap();
+        // The job above holds the owner's thread, so this one stays in the
+        // queue. The first poll is what sends it there.
+        let mail = Arc::clone(&running.mail);
+        let mut queued = Box::pin(async move { mail.accounts().await.map(|_| ()) });
+        assert!(queued.as_mut().now_or_never().is_none(), "{mode:?}");
+        go.send(()).unwrap();
+        let mail = Arc::clone(&running.mail);
+        let answers = running.wait(60, async move {
+            let panicking = within(10, panicking.recv()).await;
+            let in_flight = within(10, in_flight.recv()).await;
+            let queued = within(10, queued).await;
+            let after = within(10, mail.accounts()).await;
+            [
+                panicking.map(Result::unwrap),
+                in_flight.map(Result::unwrap),
+                queued,
+                after.map(|answer| answer.map(|_| ())),
+            ]
+        });
+        assert!(
+            answers
+                .iter()
+                .all(|answer| matches!(answer, Some(Err(FfiError::Closed)))),
+            "{mode:?}: the panicking call, one in flight, one queued and one after: {answers:?}"
         );
     }
 }

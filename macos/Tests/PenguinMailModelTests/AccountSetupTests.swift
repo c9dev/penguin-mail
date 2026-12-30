@@ -327,7 +327,6 @@ struct AccountSetupTests {
         #expect(!setup.confirmed, "a yes to other servers is not a yes to these")
         // Rust holds the session again, so a token typed here goes to it
         // and not to the IMAP server as a password.
-        try await Task.sleep(for: .milliseconds(300))
         await setup.editServers()
         #expect(setup.server.protocol == .jmap)
     }
@@ -445,23 +444,55 @@ struct AccountSetupTests {
         #expect(setup.ownReady && setup.ownFileName == "client_secret.json")
     }
 
-    @Test func aConsentOpeningOffersTheCalendarAndGoesToGoogleOnContinue() async throws {
+    @Test func theCalendarPageOffersAnOwnProject() async throws {
         let (setup, mail) = try opened()
         defer { setup.close(); mail.close() }
         let account = try await mail.accounts()[0].id
         await setup.start(.consent(account: account))
-        guard case .consent(let id, let warns) = setup.page else {
-            Issue.record("the consent page opens: \(setup.page)")
+        guard case .consent(let page) = setup.page else {
+            Issue.record("the calendar page opens: \(setup.page)")
             return
         }
-        #expect(id == account)
-        #expect(!warns, "the demo uses no built-in client")
-        await setup.continueConsent(account: account)
+        #expect(page.rows.map(\.route) == [.ownProject])
+        #expect(page.note == nil, "Google's own page is not on offer")
+        // An account that signed in on Google's page before still can.
+        await setup.choose(route: .google)
         guard case .browser = setup.page else {
-            Issue.record("Continue waits for the browser: \(setup.page)")
+            Issue.record("Continue to Google waits for the browser: \(setup.page)")
             return
         }
         #expect(setup.failure != nil, "the demo connects no calendar")
+    }
+
+    @Test func aProjectSetUpForTheCalendarConnectsItAndAddsNoAccount() async throws {
+        let (setup, mail) = try opened()
+        defer { setup.close(); mail.close() }
+        let account = try await mail.accounts()[0].id
+        await setup.start(.consent(account: account))
+        await setup.choose(route: .ownProject)
+        guard case .own = setup.page else {
+            Issue.record("the setup opens: \(setup.page)")
+            return
+        }
+        // The demo's own words say which of the two the setup asked for.
+        await setup.ownSignIn()
+        #expect(setup.failure?.body == "The demo cannot connect a calendar.")
+        await setup.tryBrowserAgain()
+        #expect(setup.failure?.body == "The demo cannot connect a calendar.")
+    }
+
+    @Test func startingTheSetupOverComesBackToTheCalendarPage() async throws {
+        let (setup, mail) = try opened()
+        defer { setup.close(); mail.close() }
+        let account = try await mail.accounts()[0].id
+        await setup.start(.consent(account: account))
+        let calendar = setup.page
+        await setup.choose(route: .ownProject)
+        await setup.ownGo(.apis)
+        await setup.ownStartOver()
+        setup.back()
+        #expect(setup.page == calendar, "Back from the intro: \(setup.page)")
+        #expect(setup.consenting == account)
     }
 
     @Test func aSignInAgainSaysWhichAccountSignedIn() async throws {

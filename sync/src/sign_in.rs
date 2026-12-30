@@ -11,8 +11,8 @@ mod jmap_browser;
 pub mod own_client;
 
 pub use browser::{
-    Browser, BrowserSignInError, ClientChoice, ClientSource, SignedIn, Wanted, calendar_consent,
-    consent_through_built_in, google_sign_in, in_browser, keep_chosen_project,
+    Browser, BrowserSignInError, CalendarClient, ClientChoice, ClientSource, SignedIn, Wanted,
+    calendar_client, calendar_consent, google_sign_in, in_browser, keep_chosen_project,
 };
 pub use browser_grant::{BrowserGrant, browser_grant};
 pub use jmap_browser::{BROWSER_WAIT, BrowserReady, JmapBrowser, browser_ready, jmap_in_browser};
@@ -2145,6 +2145,41 @@ mod tests {
             format!("{}/token", server.uri()),
         );
         assert_eq!(client.refresh("rt").await.unwrap().token, "at");
+    }
+
+    #[tokio::test]
+    async fn a_calendar_consent_through_the_setup_keeps_the_mail_route_and_the_project() {
+        let (_dir, db) = store();
+        let secrets = Secrets::memory();
+        let me = account(&db, "me@gmail.com", SignInClient::BuiltIn).await;
+        let id = me.id;
+        db.write(move |c| {
+            let on_password = GmailSignIn::AppPassword {
+                google: SignInClient::BuiltIn,
+            };
+            accounts::set_gmail_sign_in(c, id, &on_password)
+        })
+        .await
+        .unwrap();
+        let reach = reach(&db, &secrets, Some(own_client()));
+        let choice = google_sign_in(&reach.clients, None).unwrap();
+
+        browser::consented_through(&reach, &choice, &me, authorized("me@gmail.com"))
+            .await
+            .unwrap();
+
+        let sign_in = db
+            .read(move |c| accounts::gmail_sign_in(c, id))
+            .await
+            .unwrap();
+        let own = GmailSignIn::AppPassword {
+            google: SignInClient::Own,
+        };
+        assert_eq!(sign_in, own);
+        let wanted = Some("own.apps.googleusercontent.com");
+        assert_eq!(kept_id(&secrets, id).as_deref(), wanted);
+        let project = own_client::saved_project(&secrets).await;
+        assert_eq!(project.as_ref().map(|own| own.id()), wanted);
     }
 
     #[tokio::test]

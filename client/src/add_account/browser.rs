@@ -96,7 +96,8 @@ pub enum Flow {
         expected: Option<String>,
         again: bool,
     },
-    /// Connects the calendar of an account already signed in.
+    /// Connects the calendar of an account already signed in, through the
+    /// project chosen for it when there is one.
     Consent(Account),
 }
 
@@ -162,11 +163,14 @@ pub async fn run(
 ) -> BrowserEnded {
     let (expected, again) = match &flow {
         Flow::SignIn { expected, again } => (expected.clone(), *again),
-        Flow::Consent(_) => (None, false),
+        Flow::Consent(account) => (Some(account.email.clone()), false),
     };
     let signed = match flow {
         Flow::Consent(account) => {
-            return match core.connect_calendar(account, urls, cancel).await {
+            return match core
+                .connect_calendar(account, chosen.clone(), urls, cancel)
+                .await
+            {
                 Ok(account) => BrowserEnded::Connected(account),
                 Err(_) if !still() => BrowserEnded::Left,
                 Err(err) => failed(&err, browser, chosen, expected, core, &still).await,

@@ -743,6 +743,17 @@ pub(crate) struct Owner {
     pub(crate) menu_bar_icon: bool,
 }
 
+/// Closes `gone` as the owner's thread ends. After a panic the commands
+/// still in the queue would otherwise keep their callers waiting for ever:
+/// the queue lives as long as the handle that sends to it.
+struct Ending(async_channel::Receiver<()>);
+
+impl Drop for Ending {
+    fn drop(&mut self) {
+        self.0.close();
+    }
+}
+
 impl Owner {
     /// Starts a thread, opens the core there and serves commands until
     /// they stop. `serve` runs beside the commands, on the same executor,
@@ -753,12 +764,16 @@ impl Owner {
     /// and in some calls, which panics inside another tokio context. A
     /// `LocalPool` gives the thread what GTK's main loop gives the app's
     /// main thread, local futures with no runtime around them.
+    ///
+    /// `gone` closes when the thread ends, however it ends.
     pub(crate) fn own_thread(
         demo: bool,
         listener: Arc<dyn EngineListener>,
+        gone: async_channel::Receiver<()>,
     ) -> Result<Owner, FfiError> {
         let (commands, inbox) = async_channel::unbounded::<Command>();
         let (opened, open) = std::sync::mpsc::sync_channel::<Result<bool, FfiError>>(1);
+        let ending = Ending(gone);
         let thread = std::thread::Builder::new()
             .name("penguin-mail-core".into())
             // The size of a main thread's stack, which the GTK app runs
@@ -787,6 +802,9 @@ impl Owner {
                 owned.flow.desk().bind(&owned);
                 owned.composing.belong_to(&owned);
                 let mut pool = LocalPool::new();
+                // Declared after the core, so a panic ends the calls before
+                // the core comes down, which may take a while.
+                let _ending = ending;
                 let spawner = pool.spawner();
                 let _ = spawner.spawn_local(events::everything(Rc::clone(&owned), listener));
                 let _ = spawner.spawn_local(owned.tasks.run());

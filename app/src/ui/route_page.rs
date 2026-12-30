@@ -6,7 +6,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 
 use super::add_account::{banded, boxed_list, heading, label};
-use mailrs_client::route_choice::{self, Route, RouteRow};
+use mailrs_client::route_choice::{self, CalendarChoice, Route, RouteRow};
 use mailrs_domain::translate::gettext;
 
 /// The page's tag in the dialog's navigation view.
@@ -27,25 +27,12 @@ impl RoutePage {
         title.add_css_class("post-route-title");
         let list = boxed_list();
         list.add_css_class("post-routes");
-        let footer = gtk::Label::builder()
-            .wrap(true)
-            .wrap_mode(gtk::pango::WrapMode::WordChar)
-            .justify(gtk::Justification::Center)
-            .xalign(0.5)
-            .visible(false)
-            .css_classes(["post-route-foot"])
-            .build();
+        let footer = route_foot();
+        footer.set_visible(false);
         banded.body.append(&title);
         banded.body.append(&list);
         banded.body.append(&footer);
-        // A page pushed on top of a focused button leaves the focus nowhere
-        // in the view, so the first row takes it as the page shows.
-        let first = list.downgrade();
-        banded.page.connect_shown(move |_| {
-            if let Some(row) = first.upgrade().and_then(|list| list.row_at_index(0)) {
-                row.grab_focus();
-            }
-        });
+        focus_first_row_when_shown(&banded.page, &list);
         RoutePage {
             page: banded.page,
             list,
@@ -67,14 +54,7 @@ impl RoutePage {
         footer: Option<String>,
         picked: impl Fn(Route) + 'static,
     ) {
-        let picked: Rc<dyn Fn(Route)> = Rc::new(picked);
-        self.list.remove_all();
-        for shown in rows {
-            let row = route_row(shown);
-            let (route, picked) = (shown.route, Rc::clone(&picked));
-            row.connect_activated(move |_| picked(route));
-            self.list.append(&row);
-        }
+        fill(&self.list, rows, picked);
         self.footer.set_label(footer.as_deref().unwrap_or_default());
         self.footer.set_visible(footer.is_some());
     }
@@ -87,91 +67,105 @@ pub const CONSENT_TAG: &str = "consent";
 /// its mail works.
 pub struct ConsentPage {
     pub page: adw::NavigationPage,
-    #[cfg_attr(not(test), expect(dead_code, reason = "only the checks read it"))]
-    pub title: gtk::Label,
-    #[cfg_attr(not(test), expect(dead_code, reason = "only the checks read it"))]
-    pub body: gtk::Label,
-    pub note: gtk::Label,
-    pub continue_button: gtk::Button,
+    lede: gtk::Label,
+    list: gtk::ListBox,
+    note: gtk::Label,
     pub not_now: gtk::Button,
 }
 
 impl ConsentPage {
-    /// Shows the note about Google's warning screen only to an account
-    /// whose consent goes through the built-in client. It stays hidden
-    /// until the account is known.
-    pub fn fit_note(&self, built_in: bool) {
-        self.note.set_visible(built_in);
-    }
-
     pub fn new() -> ConsentPage {
         let banded = banded(
             CONSENT_TAG,
             &gettext("Add your Google Calendar and contacts?"),
         );
-        let centered = |label: &gtk::Label| {
-            label.set_xalign(0.5);
-            label.set_justify(gtk::Justification::Center);
-        };
         // Translators: Google is a name; keep it as it is.
         let title = heading(&gettext("Add your Google Calendar and contacts?"));
-        centered(&title);
+        title.set_xalign(0.5);
+        title.set_justify(gtk::Justification::Center);
         title.add_css_class("post-route-title");
-        let body = label(
-            // Translators: Google is a name; keep it as it is.
-            &gettext(
-                "Penguin Mail asks Google for your calendar, your contacts and the files it adds to Drive. Google will show its own screen. Your mail is already set up.",
-            ),
-            &["post-lede", "post-consent-text"],
-        );
-        centered(&body);
-        let note = label(
-            // Translators: Google and Penguin Mail are names; keep them as they are. The two
-            // button names are the ones Google's own page shows.
-            &gettext(
-                "Google may say \"Google hasn't verified this app\". Click Advanced, then Go to Penguin Mail (unsafe).",
-            ),
-            &["post-lede", "post-consent-text", "post-consent-note"],
-        );
-        centered(&note);
+        let lede = label("", &["post-lede", "post-consent-text"]);
+        lede.set_xalign(0.5);
+        lede.set_justify(gtk::Justification::Center);
+        let list = boxed_list();
+        list.add_css_class("post-routes");
+        let note = route_foot();
         let not_now = gtk::Button::builder()
             .label(gettext("Not Now"))
+            .halign(gtk::Align::Center)
+            .margin_top(18)
             .css_classes(["post-consent-button"])
             .build();
-        let continue_button = gtk::Button::builder()
-            // Translators: Google is a name; keep it as it is.
-            .label(gettext("Continue to Google"))
-            .css_classes(["suggested-action", "post-consent-button"])
-            .build();
-        let buttons = gtk::Box::builder()
-            .spacing(10)
-            .halign(gtk::Align::Center)
-            .margin_top(20)
-            .build();
-        buttons.append(&not_now);
-        buttons.append(&continue_button);
         banded.body.append(&title);
-        banded.body.append(&body);
+        banded.body.append(&lede);
+        banded.body.append(&list);
         banded.body.append(&note);
-        banded.body.append(&buttons);
-        // A page pushed on top of a focused button leaves the focus nowhere.
-        let first = continue_button.downgrade();
-        banded.page.connect_shown(move |_| {
-            if let Some(button) = first.upgrade() {
-                button.grab_focus();
-            }
-        });
+        banded.body.append(&not_now);
+        focus_first_row_when_shown(&banded.page, &list);
         // The account is added; going back would offer to add it again.
         banded.page.set_can_pop(false);
         ConsentPage {
             page: banded.page,
-            title,
-            body,
+            lede,
+            list,
             note,
-            continue_button,
             not_now,
         }
     }
+
+    /// The first row, which takes the focus when the dialog opens here.
+    pub fn first_row(&self) -> Option<gtk::ListBoxRow> {
+        self.list.row_at_index(0)
+    }
+
+    /// Shows `choice`, and calls `picked` with the route of the row the
+    /// person activates. A second call replaces the rows and the answer.
+    pub fn show(&self, choice: &CalendarChoice, picked: impl Fn(Route) + 'static) {
+        self.lede.set_text(&choice.lede);
+        self.note
+            .set_text(choice.note.as_deref().unwrap_or_default());
+        self.note.set_visible(choice.note.is_some());
+        fill(&self.list, &choice.rows, picked);
+    }
+}
+
+/// Puts `rows` in `list` in place of what it held. The keyboard focus
+/// stays in the list when it was there.
+fn fill(list: &gtk::ListBox, rows: &[RouteRow], picked: impl Fn(Route) + 'static) {
+    let picked: Rc<dyn Fn(Route)> = Rc::new(picked);
+    let focused = list.focus_child().is_some();
+    list.remove_all();
+    for shown in rows {
+        let row = route_row(shown);
+        let (route, picked) = (shown.route, Rc::clone(&picked));
+        row.connect_activated(move |_| picked(route));
+        list.append(&row);
+    }
+    if focused && let Some(row) = list.row_at_index(0) {
+        row.grab_focus();
+    }
+}
+
+/// A page pushed on top of a focused button leaves the focus nowhere in
+/// the view, so the first row takes it as the page shows.
+fn focus_first_row_when_shown(page: &adw::NavigationPage, list: &gtk::ListBox) {
+    let list = list.downgrade();
+    page.connect_shown(move |_| {
+        if let Some(row) = list.upgrade().and_then(|list| list.row_at_index(0)) {
+            row.grab_focus();
+        }
+    });
+}
+
+/// The line under a list of routes.
+fn route_foot() -> gtk::Label {
+    gtk::Label::builder()
+        .wrap(true)
+        .wrap_mode(gtk::pango::WrapMode::WordChar)
+        .justify(gtk::Justification::Center)
+        .xalign(0.5)
+        .css_classes(["post-route-foot"])
+        .build()
 }
 
 /// One row: its words, and a chevron after them. Text from the row is
@@ -223,6 +217,7 @@ fn title_box(row: &gtk::Widget) -> Option<gtk::Box> {
 pub(crate) mod checks {
     use super::*;
     use mailrs_client::route_choice::{Goa, Platform, Ready, Route, footer, rows};
+    use mailrs_sync::sign_in::CalendarClient;
     use std::cell::RefCell;
     use std::rc::Rc;
 
@@ -231,8 +226,7 @@ pub(crate) mod checks {
         a_mac_page_shows_the_tag_and_the_footer();
         an_address_with_an_ampersand_stays_plain();
         showing_again_replaces_the_rows_and_the_answer();
-        the_consent_page_names_both_buttons();
-        the_consent_page_shows_its_note();
+        the_calendar_page_offers_its_rows_and_not_now();
     }
 
     fn everything() -> Ready {
@@ -335,29 +329,26 @@ pub(crate) mod checks {
         assert_eq!(*second.borrow(), [Route::OwnProject]);
     }
 
-    fn the_consent_page_names_both_buttons() {
+    fn the_calendar_page_offers_its_rows_and_not_now() {
         let page = ConsentPage::new();
-        assert_eq!(
-            page.continue_button.label().as_deref(),
-            Some("Continue to Google")
+        let picked = Rc::new(RefCell::new(Vec::new()));
+        let sink = Rc::clone(&picked);
+        page.show(
+            &route_choice::calendar(CalendarClient::BuiltIn, false),
+            move |route| sink.borrow_mut().push(route),
         );
-        assert_eq!(page.not_now.label().as_deref(), Some("Not Now"));
         assert!(!page.page.can_pop(), "Back would add the account again");
-        assert_eq!(page.title.label(), "Add your Google Calendar and contacts?");
-        assert_eq!(
-            page.body.label(),
-            "Penguin Mail asks Google for your calendar, your contacts and the files it adds to Drive. Google will show its own screen. Your mail is already set up."
-        );
-    }
-
-    fn the_consent_page_shows_its_note() {
-        let page = ConsentPage::new();
-        assert!(page.note.get_visible());
-        page.fit_note(false);
-        assert!(!page.note.get_visible());
-        assert_eq!(
-            page.note.label(),
-            "Google may say \"Google hasn't verified this app\". Click Advanced, then Go to Penguin Mail (unsafe)."
-        );
+        assert_eq!(page.not_now.label().as_deref(), Some("Not Now"));
+        let first = page.first_row().expect("a first row");
+        assert_eq!(tags_in(first.upcast_ref()), ["Recommended"]);
+        assert!(page.note.label().starts_with("If Google says"));
+        let google = page.list.row_at_index(1).and_downcast::<adw::ActionRow>();
+        ActionRowExt::activate(&google.expect("a second row"));
+        assert_eq!(*picked.borrow(), [Route::Google]);
+        for client in [CalendarClient::Own, CalendarClient::New] {
+            page.show(&route_choice::calendar(client, false), |_| {});
+            assert!(page.list.row_at_index(1).is_none(), "nothing to choose");
+            assert_eq!(page.note.get_visible(), client == CalendarClient::Own);
+        }
     }
 }

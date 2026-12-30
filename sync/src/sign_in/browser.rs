@@ -16,6 +16,7 @@ use super::{
     JmapSignInError, KeptClient, MicrosoftSignInError, NewMicrosoft, SignInError, google_signed_in,
     google_signed_in_as, kept_own_client, microsoft_signed_in, own_client_of,
 };
+use crate::connect::{STEP_WAIT, read_google_token};
 use crate::passwords::Secrets;
 use crate::{
     AccountServices, Clients, Connected, Connector, SyncError, connect_account, connect_microsoft,
@@ -332,7 +333,7 @@ async fn with_google(
     // that token refreshes with, whatever own client the environment or
     // the setup names.
     if let Some(held) = held_on_imap(db, wanted.address()).await? {
-        let account = calendar_consent(connector, &held, open).await?;
+        let account = calendar_consent(connector, &held, None, open).await?;
         let services = connector.connect(&account).await?;
         return Ok(SignedIn {
             account,
@@ -469,46 +470,13 @@ async fn held_on_imap(
 /// refreshes with: an account on an app password whose token its own
 /// project issued asks that project again, so the project stays in the
 /// keyring. Any other, and one whose project is no longer on this
-/// computer, asks the built-in client.
-/// The own client a calendar consent for `id`, which signs in as
-/// `sign_in`, goes through, or `None` for the built-in client. An account
-/// on Online Accounts that came from its own project keeps the project
-/// while the keyring keeps it.
-async fn consent_own(
-    config: &super::Config,
-    secrets: &Secrets,
-    id: mailrs_domain::AccountId,
-    sign_in: &GmailSignIn,
-) -> Result<Option<OwnClient>, SyncError> {
-    let kept = Arc::clone(&secrets.google_clients);
-    match (sign_in.on_online_accounts(), sign_in.client()) {
-        (true, _) => super::kept_own(kept, id).await,
-        (false, SignInClient::Own) => own_client_of(config, kept, id).await,
-        (false, SignInClient::BuiltIn) => Ok(None),
-    }
-}
-
-/// Whether [`calendar_consent`] for `account` goes through the built-in
-/// client, so Google shows the built-in client's consent screen.
-pub async fn consent_through_built_in(
-    connector: &Connector,
-    account: &Account,
-) -> Result<bool, SyncError> {
-    let id = account.id;
-    let sign_in = connector
-        .db
-        .read(move |c| accounts::gmail_sign_in(c, id))
-        .await?;
-    Ok(
-        consent_own(&connector.config, &connector.secrets, id, &sign_in)
-            .await?
-            .is_none(),
-    )
-}
-
+/// computer, asks the built-in client. `chosen`, the project the person
+/// picked for this consent, wins over both, and the account's token
+/// refreshes through it from then on.
 pub async fn calendar_consent(
     connector: &Connector,
     account: &Account,
+    chosen: Option<OwnClient>,
     open: impl FnOnce(&str),
 ) -> Result<Account, BrowserSignInError> {
     let Connector {
@@ -528,37 +496,119 @@ pub async fn calendar_consent(
     if provider != Provider::Gmail || sign_in.route() != MailRoute::Imap {
         return Err(BrowserSignInError::NeedsRoute);
     }
-    let own = consent_own(config, secrets, id, &sign_in).await?;
-    let (oauth, client) = match &own {
-        Some(own) => (own.oauth(), SignInClient::Own),
-        None => (
-            clients
+    let own = match &chosen {
+        Some(_) => None,
+        None => consent_own(config, secrets, id, &sign_in).await?,
+    };
+    let mut choice = match (&chosen, &own) {
+        (Some(own), _) => ClientChoice::own(own, ClientSource::Setup),
+        (None, Some(own)) => ClientChoice::own(own, ClientSource::Kept),
+        (None, None) => ClientChoice {
+            oauth: clients
                 .google
                 .clone()
                 .ok_or(BrowserSignInError::NoClient(Browser::Google))?,
-            SignInClient::BuiltIn,
-        ),
+            own: None,
+            source: ClientSource::BuiltIn,
+        },
     };
+    // The mail comes over IMAP, so even an own project is asked for the
+    // calendar, contacts and Drive alone.
+    choice.oauth = choice.oauth.asking(ScopeList::BuiltIn);
     let authorized =
-        mailrs_gmail::authorize_hinted(&oauth, GMAIL_API_BASE, Some(&account.email), open)
+        mailrs_gmail::authorize_hinted(&choice.oauth, GMAIL_API_BASE, Some(&account.email), open)
             .await
             .map_err(BrowserSignInError::Google)?;
+    consented_through(connector, &choice, account, authorized).await
+}
+
+/// Keeps the calendar token `authorized` brought for `account` through
+/// `choice`, and then the setup's project.
+pub(crate) async fn consented_through(
+    connector: &Connector,
+    choice: &ClientChoice,
+    account: &Account,
+    authorized: Authorized,
+) -> Result<Account, BrowserSignInError> {
+    let Connector { db, secrets, .. } = connector;
     Wanted::Only(account.email.clone()).check(&authorized.email)?;
     let granted = authorized.granted.as_ref().map(Granted::to_scope);
     // An Online Accounts account stays on Online Accounts, and any other
     // records the client that issued the token.
     let kept = |before: &GmailSignIn| match before {
         GmailSignIn::OnlineAccounts { .. } => before.clone(),
-        other => other.with_google_token(client),
+        other => other.with_google_token(choice.kind()),
     };
-    let asked = oauth.scopes().join(" ");
+    let asked = choice.oauth.scopes().join(" ");
     let token = super::GoogleToken {
         email: &account.email,
         refresh_token: &authorized.refresh_token,
         granted: granted.as_deref(),
         asked: &asked,
     };
-    Ok(google_signed_in_as(db, secrets, token, now_millis(), kept, own.as_ref()).await?)
+    let own = choice.own.as_ref();
+    let signed = google_signed_in_as(db, secrets, token, now_millis(), kept, own).await?;
+    keep_chosen_project(secrets, choice).await;
+    Ok(signed)
+}
+
+/// The own client a calendar consent for `id`, which signs in as
+/// `sign_in`, goes through, or `None` for the built-in client. An account
+/// on Online Accounts that came from its own project keeps the project
+/// while the keyring keeps it.
+async fn consent_own(
+    config: &super::Config,
+    secrets: &Secrets,
+    id: mailrs_domain::AccountId,
+    sign_in: &GmailSignIn,
+) -> Result<Option<OwnClient>, SyncError> {
+    let kept = Arc::clone(&secrets.google_clients);
+    match (sign_in.on_online_accounts(), sign_in.client()) {
+        (true, _) => super::kept_own(kept, id).await,
+        (false, SignInClient::Own) => own_client_of(config, kept, id).await,
+        (false, SignInClient::BuiltIn) => Ok(None),
+    }
+}
+
+/// The client an account's calendar and contacts already go through.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CalendarClient {
+    /// The person's own project.
+    Own,
+    /// The built-in client, which the account signed in through before.
+    BuiltIn,
+    /// None yet.
+    New,
+}
+
+/// The client `account`'s calendar already goes through. The token kept for
+/// the address says whether one ever did: a password or Online Accounts
+/// alone keeps none.
+pub async fn calendar_client(
+    connector: &Connector,
+    account: &Account,
+) -> Result<CalendarClient, SyncError> {
+    let id = account.id;
+    let sign_in = connector
+        .db
+        .read(move |c| accounts::gmail_sign_in(c, id))
+        .await?;
+    if consent_own(&connector.config, &connector.secrets, id, &sign_in)
+        .await?
+        .is_some()
+    {
+        return Ok(CalendarClient::Own);
+    }
+    // A token of a project that went from the keyring is not the built-in
+    // client's.
+    if sign_in.client() == SignInClient::Own {
+        return Ok(CalendarClient::New);
+    }
+    let tokens = Arc::clone(&connector.secrets.google);
+    Ok(match read_google_token(tokens, account, STEP_WAIT).await? {
+        Some(_) => CalendarClient::BuiltIn,
+        None => CalendarClient::New,
+    })
 }
 
 async fn with_microsoft(

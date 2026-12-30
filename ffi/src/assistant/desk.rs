@@ -15,6 +15,7 @@ use mailrs_client::assistant::run::{
     Answer, Desk, Effects, OnScreen, OpenConversation, Permission,
 };
 use mailrs_client::assistant::sources::Verdict;
+use mailrs_client::compose::outgoing::Outgoing;
 use mailrs_client::compose::{Draft, SendWhen};
 use mailrs_client::press::aftermath::Cause;
 use mailrs_client::protection::{Held, Standard};
@@ -23,7 +24,7 @@ use mailrs_client::settings::{AccountUse, Change, Settings};
 use mailrs_client::unsubscribe::{self, ListLine, RequestSent, Way};
 use mailrs_client::unsubscribe_page::{Adviser, Browser, PageError, PageForm, Plan};
 use mailrs_domain::{Account, AccountId, EpochMillis, Label, ThreadSummary};
-use mailrs_sync::{History, MailAction, Outcome, View};
+use mailrs_sync::{History, MailAction, Outcome, SavedDraft, View};
 
 use super::OpenAssistant;
 use crate::events::EngineEvent;
@@ -134,6 +135,21 @@ impl AssistantEffects {
 
     fn open(&self) -> Result<Rc<OpenAssistant>, String> {
         self.open.upgrade().ok_or_else(closing)
+    }
+
+    /// What outgoing mail starts from, for a message no composer holds.
+    fn outgoing<T>(&self, read: impl FnOnce(&Outgoing) -> T) -> Result<T, String> {
+        let owned = self.owned()?;
+        let open = self.open()?;
+        let known = open.known.borrow();
+        let settings = owned.settings.settings();
+        Ok(crate::compose::with_outgoing(
+            &owned.core,
+            &*owned.settings,
+            &settings,
+            &known.accounts,
+            read,
+        ))
     }
 }
 
@@ -310,17 +326,7 @@ impl Effects for AssistantEffects {
     }
 
     fn new_draft(&self, account_id: AccountId) -> Result<Draft, String> {
-        let owned = self.owned()?;
-        let open = self.open()?;
-        let known = open.known.borrow();
-        let settings = owned.settings.settings();
-        Ok(crate::compose::with_outgoing(
-            &owned.core,
-            &*owned.settings,
-            &settings,
-            &known.accounts,
-            |outgoing| outgoing.blank(account_id),
-        ))
+        self.outgoing(|outgoing| outgoing.blank(account_id))
     }
 
     fn compose(&self, draft: Draft) -> Result<(), String> {
@@ -455,17 +461,21 @@ impl Effects for AssistantEffects {
         })
     }
 
-    fn save_draft(&self, draft: Draft) -> Answer<'_, Result<(), String>> {
+    fn save_draft(&self, draft: Draft, apart: bool) -> Answer<'_, Result<SavedDraft, String>> {
         Box::pin(async move {
             let owned = self.owned()?;
-            mailrs_client::protection::saving::save(
-                &owned.core,
-                &draft,
-                draft.encrypt,
-                draft.standard,
-            )
-            .await
-            .map(|_| ())
+            let draft = match draft.draft_id {
+                Some(_) => draft,
+                None => self.outgoing(|outgoing| outgoing.signed(draft))?,
+            };
+            use mailrs_client::protection::saving;
+            let (core, secret, standard) = (&owned.core, draft.encrypt, draft.standard);
+            match apart {
+                true => saving::save_apart(core, &draft, secret, standard).await,
+                false => saving::save(core, &draft, secret, standard)
+                    .await
+                    .map(|saved| saved.draft),
+            }
         })
     }
 }
