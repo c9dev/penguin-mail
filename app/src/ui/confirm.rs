@@ -22,6 +22,14 @@ pub struct Confirm {
 /// The response id of the verb's button. Cancel and closing the dialog
 /// answer anything else.
 const GO: &str = "go";
+const EXPORT: &str = "export";
+
+/// What a question that offers an export came back with.
+pub enum Answer {
+    Go,
+    Export,
+    No,
+}
 
 /// Builds the question. `body` is the line under the heading.
 pub fn confirm(heading: &str, body: &str, verb: &str, tone: Tone) -> Confirm {
@@ -59,6 +67,17 @@ impl Confirm {
         self.dialog.set_extra_child(Some(child));
         self.dialog.set_default_response(Some("cancel"));
         self
+    }
+
+    /// As [`Confirm::ask`], with a third way out, Export, for a question
+    /// about losing the only copy of something.
+    pub async fn or_export(self, parent: &impl IsA<gtk::Widget>) -> Answer {
+        self.dialog.add_response(EXPORT, &gettext("Export…"));
+        match self.dialog.choose_future(Some(parent)).await.as_str() {
+            GO => Answer::Go,
+            EXPORT => Answer::Export,
+            _ => Answer::No,
+        }
     }
 
     /// Shows the question over `parent`. True when the person chose the

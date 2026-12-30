@@ -453,6 +453,10 @@ impl OpenThread {
     /// `text/calendar` part it arrived in.
     pub fn invitation(&self) -> Option<(&MessageMeta, &str)> {
         self.messages.iter().rev().find_map(|meta| {
+            // An imported invitation is not one to answer.
+            if mailrs_domain::is_imported(&meta.id) {
+                return None;
+            }
             let body = self.bodies.get(&meta.id)?.as_ref().ok()?;
             Some((meta, body.calendar.as_deref()?))
         })
@@ -624,7 +628,10 @@ impl OpenThread {
     /// that reads as leaving. The second is why the whole body comes
     /// back rather than the header alone.
     pub fn list_unsubscribe(&self) -> Option<(&MessageMeta, &MessageBody)> {
-        let target = self.reply_target()?;
+        // Nothing an imported message says about leaving a list is acted on.
+        let target = self
+            .reply_target()
+            .filter(|m| !mailrs_domain::is_imported(&m.id))?;
         let body = self.bodies.get(&target.id)?.as_ref().ok()?;
         let mut seen = self.unsubscribe_offered.borrow_mut();
         let offered = match &*seen {
@@ -1003,6 +1010,22 @@ mod tests {
                 "its pictures are fetched again"
             );
             assert_ne!(open.picture_prefix("m1"), address);
+        }
+    }
+
+    #[test]
+    fn an_imported_message_is_not_trusted_to_invite_or_unsubscribe() {
+        let body = MessageBody {
+            calendar: Some("BEGIN:VCALENDAR".into()),
+            list_unsubscribe: Some("<https://example.com/leave>".into()),
+            ..MessageBody::default()
+        };
+        for (id, trusted) in [("m1", true), ("import/1", false)] {
+            let mut open = thread(vec![message(id, false)]);
+            open.bodies
+                .insert(id.into(), Ok(std::sync::Arc::new(body.clone())));
+            assert_eq!(open.invitation().is_some(), trusted, "{id}");
+            assert_eq!(open.list_unsubscribe().is_some(), trusted, "{id}");
         }
     }
 

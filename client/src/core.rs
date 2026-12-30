@@ -11,6 +11,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow, bail};
 use mailrs_discover::{Found, JmapFound, Net, RealNet, Security, SrvRecord};
@@ -38,9 +39,9 @@ use mailrs_sync::sign_in::{
 };
 use mailrs_sync::{
     AccountServices, AccountSettings, AccountSync, Accounts, BackendError, Clients, Connector,
-    ContactBook, Failure, History, Invitations, MailAction, MailActions, Mailboxes, MovedFrom,
-    OneClick, Outbox, Outcome, SyncEngine, SyncError, Undone, connect_caldav, connect_imap,
-    connect_jmap, connect_pop3, now_millis, pop3_servers_for, servers_for,
+    ContactBook, Failure, History, Imported, Invitations, KeptImport, MailAction, MailActions,
+    Mailboxes, MovedFrom, OneClick, Outbox, Outcome, SyncEngine, SyncError, Undone, connect_caldav,
+    connect_imap, connect_jmap, connect_pop3, now_millis, pop3_servers_for, servers_for,
 };
 
 use crate::add_account::lookup::{Check, Heard, check_of_url};
@@ -127,6 +128,9 @@ impl Accounts for RunningEngine {
 pub struct Core {
     runtime: tokio::runtime::Runtime,
     pub db: Db,
+    /// The import under way, or just ended. It is here so that it runs on
+    /// when the dialog closes.
+    pub importing: RefCell<Option<Arc<crate::import::job::Job>>>,
     pub demo: bool,
     /// Where the mail store lives, for About's backup line.
     pub store_path: PathBuf,
@@ -364,6 +368,7 @@ impl Core {
             runtime,
             db,
             demo,
+            importing: RefCell::default(),
             store_path: db_path.clone(),
             demo_mail,
             engine,
@@ -1413,6 +1418,87 @@ impl Core {
         .await
     }
 
+    /// The place imported mail goes to, made and started if this is the
+    /// first import. Keep batches through `account(id)`, then have the
+    /// window read the accounts again.
+    pub async fn import_place(&self) -> Result<AccountId> {
+        let engine = self.running()?;
+        let db = self.db.clone();
+        self.call(async move {
+            let id = mailrs_sync::make_place(&db).await?;
+            if engine.account(id).is_none() {
+                engine.start_account(id, AccountServices::place(db, id));
+            }
+            Ok::<_, anyhow::Error>(id)
+        })
+        .await
+    }
+
+    /// Copies the mail of `job` into the place on this computer. The place
+    /// is made or found once, so a batch that follows its removal fails
+    /// rather than making it again.
+    pub async fn run_import(&self, job: Arc<crate::import::job::Job>) {
+        let place = std::cell::OnceCell::new();
+        crate::import::job::run(job, |batch| {
+            let place = &place;
+            async move {
+                let id = match place.get() {
+                    Some(id) => *id,
+                    None => *place.get_or_init({
+                        let id = self.import_place().await?;
+                        move || id
+                    }),
+                };
+                self.keep_imported(id, batch).await
+            }
+        })
+        .await;
+    }
+
+    /// Ends the import under way, after the batch being written, and forgets
+    /// it.
+    async fn stop_import(&self) {
+        let Some(job) = self.importing.take() else {
+            return;
+        };
+        job.stop();
+        let ended = self
+            .call(async move {
+                while !job.is_over() {
+                    tokio::time::sleep(Duration::from_millis(20)).await;
+                }
+                Ok::<_, anyhow::Error>(())
+            })
+            .await;
+        if let Err(err) = ended {
+            tracing::warn!(%err, "could not wait for the import to stop");
+        }
+    }
+
+    /// Keeps one batch of imported messages in the place `import_place`
+    /// answered with. Keep a batch small: it is held in memory and written
+    /// in one transaction.
+    pub async fn keep_imported(
+        &self,
+        place: AccountId,
+        batch: Vec<Imported>,
+    ) -> Result<Vec<KeptImport>> {
+        let sync = self
+            .account(place)
+            .ok_or_else(|| anyhow::anyhow!(gettext("The account is not connected yet.")))?;
+        self.call(async move { sync.keep_imported(batch).await })
+            .await
+    }
+
+    /// Writes all imported mail under `folder`, one mbox file to a mailbox.
+    pub async fn export_place(&self, account_id: AccountId, folder: PathBuf) -> Result<()> {
+        let sync = self
+            .account(account_id)
+            .ok_or_else(|| anyhow::anyhow!(gettext("The account is not connected yet.")))?;
+        self.call(async move { sync.export_folders(&folder).await })
+            .await
+    }
+
     /// Subscribes to the calendar published at `link`, with no sign-in,
     /// and starts reading it. `name` is empty to take the calendar's own.
     /// Answers the holder of subscriptions and the new calendar's id.
@@ -2058,6 +2144,10 @@ impl Core {
     /// it in: a Google or Microsoft account's refresh token, an IMAP account's
     /// password. An error means the account is still there.
     pub async fn remove_account(&self, account: Account) -> Result<Removed> {
+        // A batch written after the removal would bring the place back.
+        if account.provider == Provider::Local {
+            self.stop_import().await;
+        }
         let (db, secrets, demo) = (self.db.clone(), self.secrets.clone(), self.demo);
         let (engine, actions, calendar_copy) = (
             Arc::clone(&self.engine),
@@ -3188,6 +3278,40 @@ pub(crate) mod tests {
             .unwrap()
         );
         assert!(engine.account(id).is_err());
+    }
+
+    #[test]
+    fn removing_the_place_during_an_import_leaves_nothing_behind() {
+        use crate::import::{files, job};
+        let _demo = DEMO.lock().unwrap_or_else(PoisonError::into_inner);
+        let core = Core::open(true).expect("the demo core opens");
+        let dir = tempfile::tempdir().unwrap();
+        let mbox: String = (0..2_000)
+            .map(|n| format!("From - x\nSubject: {n}\nMessage-ID: <{n}@x>\n\nb\n\n"))
+            .collect();
+        std::fs::write(dir.path().join("Box"), mbox).unwrap();
+        let source = Arc::new(files::scan(dir.path()).unwrap());
+        let job = job::Job::new(source, vec![0], dir.path().to_path_buf());
+        core.importing.replace(Some(Arc::clone(&job)));
+        core.runtime.block_on(async {
+            let remove = async {
+                while job.progress().new == 0 {
+                    tokio::time::sleep(std::time::Duration::from_millis(1)).await;
+                }
+                let held = core.db.read(accounts::list_accounts).await.unwrap();
+                let place = held.into_iter().find(|a| a.provider == Provider::Local);
+                core.remove_account(place.unwrap()).await.unwrap();
+                assert!(job.is_over(), "removal waits for the import");
+            };
+            tokio::join!(core.run_import(Arc::clone(&job)), remove);
+        });
+        assert_eq!(job.progress().end, Some(job::End::Stopped));
+        assert!(core.importing.borrow().is_none());
+        let held = core
+            .runtime
+            .block_on(core.db.read(accounts::list_accounts))
+            .unwrap();
+        assert!(held.iter().all(|a| a.provider != Provider::Local));
     }
 
     #[test]

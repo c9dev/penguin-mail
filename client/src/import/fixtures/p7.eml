@@ -1,0 +1,15 @@
+X-Account-Key: account3
+X-UIDL: u7
+X-Mozilla-Status: 0000
+X-Mozilla-Status2: 00000000
+X-Mozilla-Keys:                                                                                 
+Return-Path: <ann@example.org>
+From: Ann <ann@example.org>
+To: bob@example.net
+Subject: p7
+Message-ID: <p7@example.org>
+Date: Tue, 1 Dec 2020 10:07:00 +0000
+
+lone lf
+From after lf
+end

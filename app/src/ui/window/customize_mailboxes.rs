@@ -638,7 +638,7 @@ impl MainWindow {
         let (_, accounts_list) = section(gettext("Accounts"), "section:accounts");
         let blocks: AccountBlocks = Rc::new(RefCell::new(Vec::new()));
         for account in &accounts {
-            let root = format!("account:{}", account.email.to_ascii_lowercase());
+            let root = format!("account:{}", account.key().to_ascii_lowercase());
             let title = settings
                 .account_names
                 .get(&account.email)

@@ -214,6 +214,7 @@ domain/src/translate.rs
 # Every file holding words a person reads. scripts/update-po.sh rebuilds
 # from what it found.
 domain/src/sign_in_page.rs
+sync/src/account/import.rs
 sync/src/account/receipts.rs
 sync/src/account/writes.rs
 sync/src/account/outbox.rs
@@ -301,6 +302,7 @@ gmail/src/people.rs
 sync/src/services/google/mod.rs
 domain/src/contact.rs
 app/src/ui/composer/ai.rs
+app/src/ui/import_mail.rs
 app/src/ui/window/rule_from.rs
 client/src/seasonal.rs
 client/src/seasonal/look.rs
@@ -419,9 +421,12 @@ client/src/calendar/details.rs
 client/src/calendar/files.rs
 client/src/calendar/manage.rs
 client/src/calendar/quick.rs
+client/src/import/choice.rs
+client/src/import/job.rs
 client/src/unsubscribe_page/hidden.rs
 client/src/shortcuts/edit.rs
 client/src/shortcuts/table.rs
+store/src/accounts.rs
 ffi/src/account_menu.rs
 ffi/src/accounts.rs
 ffi/src/actions.rs

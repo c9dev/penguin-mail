@@ -6,12 +6,12 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::{gio, glib};
-use mailrs_domain::Target;
+use mailrs_domain::{AccountId, Target};
 
 use super::MainWindow;
 use crate::ui::conversation::ConversationView;
-use mailrs_client::open_thread::OpenThread;
 use mailrs_client::export_words as words;
+use mailrs_client::open_thread::OpenThread;
 use mailrs_domain::translate::{fill, gettext};
 
 impl MainWindow {
@@ -44,6 +44,29 @@ impl MainWindow {
             })
             .collect();
         self.save_mbox(wanted, name);
+    }
+
+    /// Asks for a folder, then writes all imported mail under it.
+    pub(super) fn export_place(self: &Rc<Self>, account_id: AccountId) {
+        let dialog = gtk::FileDialog::builder()
+            .title(gettext("Export Mail"))
+            .build();
+        let this = Rc::clone(self);
+        glib::spawn_future_local(async move {
+            let Ok(folder) = dialog.select_folder_future(Some(&this.window)).await else {
+                return;
+            };
+            let Some(path) = folder.path() else { return };
+            this.toast(&gettext("Exporting…"));
+            let name = folder.basename().unwrap_or_default();
+            match this.core.export_place(account_id, path).await {
+                Ok(()) => this.toast(&fill(
+                    &gettext("Saved {file}"),
+                    &[("file", &name.to_string_lossy())],
+                )),
+                Err(err) => this.failed(&gettext("Could not export the mail: {reason}"), &err),
+            }
+        });
     }
 
     /// Writes one message of `view` as the `.eml` file other mail

@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- Import Mail brings your old mail from Thunderbird, from a mailbox exported from Apple Mail, or from saved mail files into a place called On This Computer. It only copies, keeps folders, dates and read, replied and starred marks, and skips what is already here. Find it in the main menu and on the first window. Penguin Mail Preview shows imported mail but has no Import Mail of its own.
 - The calendar shows the next 2, 3, 4, 5 or 7 days, starting today. Pick 3 Days between Day and Week, and press it again to choose how many; the arrows move by that many days.
 - A new list layout, Above the Message, shows the open message under the list. Drag the line between them to share the height. It is in Preferences, under Appearance.
 - On Linux and macOS, you can now message a contact through Telegram or WhatsApp if the app is installed and the number includes its country code. SMS still works with local numbers.

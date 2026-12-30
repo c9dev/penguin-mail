@@ -797,6 +797,10 @@ pub fn remove_account_body(account: &Account, remove: RemoveSetting) -> String {
              and removing the account deletes it with the saved sign-in. Mail \
              still on the server stays there.",
         ),
+        (Provider::Local, _) => gettext(
+            "This is the only copy of the mail in On This Computer. Removing it \
+             deletes that mail for good. Export it first to keep it.",
+        ),
         (Provider::CalDav, _) => gettext(
             "Its calendars and saved sign-in are deleted from this computer. \
              Nothing changes on the server.",

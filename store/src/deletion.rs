@@ -34,13 +34,13 @@ pub(crate) fn allowed(conn: &Connection, account_id: AccountId, cause: Cause) ->
 }
 
 /// Whether the store holds the only copy of the account's mail: a POP3
-/// account's mail lives here and nowhere else.
+/// account's mail and imported mail live here and nowhere else.
 fn holds_only_copy(conn: &Connection, account_id: AccountId) -> Result<bool> {
     let provider: Option<String> = conn
         .prepare_cached("SELECT provider FROM accounts WHERE id = ?1")?
         .query_row(params![account_id], |row| row.get(0))
         .optional()?;
-    Ok(provider.as_deref() == Some(Provider::Pop3.as_str()))
+    Ok(provider.is_some_and(|p| p == Provider::Pop3.as_str() || p == Provider::Local.as_str()))
 }
 
 /// Deletes a message with its memberships, body and bytes. Returns its

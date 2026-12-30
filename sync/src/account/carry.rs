@@ -113,7 +113,10 @@ impl AccountSync {
     /// says, keeping its keywords and its arrival hour. Answers the
     /// copy's name here, which is the name that takes it back.
     pub(crate) async fn land(&self, bytes: &[u8], at: &Landing<'_>) -> Result<String, SyncError> {
-        Ok(self.mail.untranslated().land_copy(bytes, at).await?)
+        let name = self.mail.untranslated().land_copy(bytes, at).await?;
+        // A copy filed in mail that lives here has no sync to announce it.
+        self.tell_local(&name).await;
+        Ok(name)
     }
 
     /// The bytes a copy landed here carried, asked by the name the

@@ -31,6 +31,7 @@ mod goa_connect;
 pub(crate) mod heap;
 mod imap;
 mod imap_services;
+mod import;
 mod incremental;
 mod invitations;
 mod jmap;

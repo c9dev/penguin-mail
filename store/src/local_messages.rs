@@ -3,7 +3,7 @@
 //! trigger deletes a copy with its message row, so Delete Forever and
 //! removing the account take the bytes too.
 
-use mailrs_domain::AccountId;
+use mailrs_domain::{AccountId, EpochMillis};
 use rusqlite::blob::Blob;
 use rusqlite::{Connection, MAIN_DB, OptionalExtension, params};
 
@@ -61,4 +61,45 @@ pub fn open<'c>(
     Ok(row
         .map(|row| conn.blob_open(MAIN_DB, c"local_messages", c"raw", row, true))
         .transpose()?)
+}
+
+/// The date and keywords of one message, as an export writes them.
+pub fn marks(
+    conn: &Connection,
+    account_id: AccountId,
+    message_id: &str,
+) -> Result<(EpochMillis, Vec<String>)> {
+    let date = conn.query_row(
+        "SELECT date FROM messages WHERE account_id = ?1 AND id = ?2",
+        params![account_id, message_id],
+        |row| row.get(0),
+    )?;
+    let keywords = conn
+        .prepare_cached(
+            "SELECT keyword FROM message_keywords WHERE account_id = ?1 AND message_id = ?2",
+        )?
+        .query_map(params![account_id, message_id], |row| row.get(0))?
+        .collect::<std::result::Result<_, _>>()?;
+    Ok((date, keywords))
+}
+
+/// Every message of `account_id` with its conversation and one mailbox that
+/// files it, for writing the whole lot out.
+// shortcut: every id in memory at once, page it if an export of millions
+// of messages needs to stay small.
+pub fn filed(
+    conn: &Connection,
+    account_id: AccountId,
+) -> Result<Vec<(String, String, Option<String>)>> {
+    let mut stmt = conn.prepare(
+        "SELECT m.id, m.thread_id, \
+         (SELECT min(b.id) FROM message_mailboxes mm \
+          JOIN mailboxes b ON b.key = mm.mailbox \
+          WHERE mm.account_id = m.account_id AND mm.message_id = m.id) \
+         FROM messages m WHERE m.account_id = ?1 ORDER BY 3, m.date",
+    )?;
+    let rows = stmt.query_map(params![account_id], |row| {
+        Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+    })?;
+    Ok(rows.collect::<std::result::Result<_, _>>()?)
 }

@@ -41,11 +41,11 @@ const BLOCK_REMOTE_RULES: &str = r#"[
 ]"#;
 
 mod automatic;
-mod gtk_desk;
 mod calendar_file;
 mod composing;
 mod dictionaries;
 mod dock_badge;
+mod gtk_desk;
 mod hidden;
 mod mail_file;
 mod notifications;
@@ -266,7 +266,10 @@ impl App {
             tray: Arc::new(Mutex::new(None)),
             tray_unread: tokio::sync::watch::Sender::new((0, Vec::new())),
             chosen,
-            announcer: notify::run::Announcer::new(gtk_desk::GtkDesk::new(weak.clone(), Rc::clone(&desk_core))),
+            announcer: notify::run::Announcer::new(gtk_desk::GtkDesk::new(
+                weak.clone(),
+                Rc::clone(&desk_core),
+            )),
             notifications: notifications::Notifications::new(gio_app, core_demo),
             automatic: mailrs_client::message_actions::new_mail::NewMail::new(
                 Rc::clone(&desk_core),
@@ -611,7 +614,10 @@ impl App {
     fn read_all(self: &Rc<Self>) {
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let accounts: Vec<_> = this.mail_accounts().into_iter().map(|a| a.id).collect();
+            let accounts: Vec<_> = mailrs_domain::sending_accounts(&this.accounts())
+                .into_iter()
+                .map(|a| a.id)
+                .collect();
             let read = this.core.read_inboxes(accounts).await;
             if read.read > 0 {
                 this.tell_window(Notice::InboxesRead);
@@ -989,7 +995,13 @@ impl App {
     pub fn accounts(&self) -> Vec<Account> {
         let mut accounts = self.accounts.borrow().clone();
         let settings = self.settings.borrow();
-        accounts.sort_by_key(|account| settings.account_rank(&account.email));
+        // Imported mail goes last, after the accounts.
+        accounts.sort_by_key(|account| {
+            (
+                account.provider == mailrs_domain::Provider::Local,
+                settings.account_rank(&account.email),
+            )
+        });
         accounts
     }
 
@@ -1149,7 +1161,7 @@ impl App {
     fn remember_accounts(self: &Rc<Self>, arrived: &[Account]) {
         // The name is the one mail goes out under, and a calendar account
         // sends none.
-        for account in &mailrs_domain::mail_accounts(arrived) {
+        for account in &mailrs_domain::sending_accounts(arrived) {
             if self.names.borrow().contains_key(&account.id) {
                 continue;
             }
@@ -1737,7 +1749,7 @@ impl App {
                     {
                         Ok(Some(account)) => {
                             let mut layout = this.settings().sidebar;
-                            layout.placed(&account.email, moved, order);
+                            layout.placed(account.key(), moved, order);
                             this.change_settings(Change::Sidebar(layout));
                         }
                         Ok(None) => {}
@@ -2199,7 +2211,7 @@ impl App {
     fn show_unread(&self, counted: &Counted) {
         let total = counted.all_inboxes();
         self.dock_badge.show(total);
-        let accounts: Vec<AccountUnread> = mailrs_domain::mail_accounts(&self.accounts.borrow())
+        let accounts: Vec<AccountUnread> = mailrs_domain::sending_accounts(&self.accounts.borrow())
             .into_iter()
             .map(|account| AccountUnread {
                 id: account.id,

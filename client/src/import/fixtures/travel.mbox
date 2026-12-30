@@ -1,0 +1,57 @@
+From - Fri Dec 25 13:33:48 2026
+From: Ann <ann@example.org>
+To: bob@example.net
+Subject: m0
+Message-ID: <m0@example.org>
+Date: Tue, 1 Dec 2020 10:00:00 +0000
+
+Hello
+
+From - Fri Dec 25 13:33:48 2026
+From: Ann <ann@example.org>
+To: bob@example.net
+Subject: m1
+Message-ID: <m1@example.org>
+Date: Tue, 1 Dec 2020 10:01:00 +0000
+
+>From here it goes
+>>From there
+>From ann@example.org Tue Dec  1 10:00:00 2020
+end
+
+From - Fri Dec 25 13:33:48 2026
+From: Ann <ann@example.org>
+To: bob@example.net
+Subject: m2
+Message-ID: <m2@example.org>
+Date: Tue, 1 Dec 2020 10:02:00 +0000
+
+plain
+
+From - Fri Dec 25 13:33:48 2026
+From: Ann <ann@example.org>
+To: bob@example.net
+Subject: m3
+Message-ID: <m3@example.org>
+Date: Tue, 1 Dec 2020 10:03:00 +0000
+
+plain
+
+From - Fri Dec 25 13:33:48 2026
+From: Ann <ann@example.org>
+To: bob@example.net
+Subject: m4
+Message-ID: <m4@example.org>
+Date: Tue, 1 Dec 2020 10:04:00 +0000
+
+to be deleted
+
+From - Fri Dec 25 13:33:48 2026
+From: Ann <ann@example.org>
+To: bob@example.net
+Subject: m5
+Message-ID: <m5@example.org>
+Date: Tue, 1 Dec 2020 10:05:00 +0000
+
+tagged
+

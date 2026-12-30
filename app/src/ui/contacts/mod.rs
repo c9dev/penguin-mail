@@ -662,7 +662,7 @@ impl Contacts {
         let Some(app) = self.app.upgrade() else {
             return Vec::new();
         };
-        app.accounts()
+        mailrs_domain::without_place(&app.accounts())
             .into_iter()
             .filter(|a| self.reads(a))
             .collect()
@@ -701,7 +701,7 @@ impl Contacts {
                     });
                     let loaded = book::build(
                         stored,
-                        &app.accounts(),
+                        &mailrs_domain::without_place(&app.accounts()),
                         app.core.demo,
                         &app.settings(),
                         &switches,

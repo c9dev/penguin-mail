@@ -33,7 +33,7 @@ impl<A: Accounts> MailActions<A> {
                     let Some(account) = accounts.iter().find(|a| a.id == target.account_id) else {
                         continue;
                     };
-                    let Some(query) = smart.query_for(&account.email) else {
+                    let Some(query) = smart.query_for(account.key()) else {
                         continue;
                     };
                     let query = Query::And(vec![

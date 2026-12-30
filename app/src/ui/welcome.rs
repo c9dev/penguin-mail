@@ -5,9 +5,10 @@
 
 use adw::prelude::*;
 
-use crate::ui::add_account::{browser_legend, by_hand_list, tiles};
+use crate::ui::add_account::{browser_legend, by_hand_list, icon_row, tiles};
 use crate::ui::post_band::PostBand;
 use mailrs_client::add_account::post::{Band, Tile};
+use mailrs_domain::translate::gettext;
 
 /// The band's height across the window, with the art at 1.25 times its
 /// size in the dialog.
@@ -25,6 +26,7 @@ pub fn first_account_page(
     on_by_hand: impl Fn() + 'static,
     on_exchange: impl Fn() + 'static,
     on_calendar: impl Fn() + 'static,
+    on_import: impl Fn() + 'static,
 ) -> gtk::Widget {
     let band = PostBand::new(BAND, SCALE);
     band.show(Band::Idle, None, None);
@@ -72,6 +74,15 @@ pub fn first_account_page(
     by_hand.connect_activated(move |_| on_by_hand());
     exchange.connect_activated(move |_| on_exchange());
     calendar.connect_activated(move |_| on_calendar());
+    let import = icon_row(
+        "document-open-symbolic",
+        &gettext("Import mail"),
+        &gettext("Bring your old mail from another app"),
+        true,
+    );
+    import.add_css_class("post-by-hand");
+    import.connect_activated(move |_| on_import());
+    list.append(&import);
     below.append(&list);
     column.append(&below);
     let scroller = gtk::ScrolledWindow::builder()

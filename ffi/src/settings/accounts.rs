@@ -295,6 +295,7 @@ fn offers_of(owned: &Owned, id: AccountId) -> (Offers, Withheld) {
 }
 
 /// The accounts the store lists, in the order the person put them in.
+/// Imported mail has no settings, so its place is left out.
 async fn ordered(owned: &Owned) -> Vec<Account> {
     let settings = owned.settings.settings();
     let mut accounts = owned
@@ -303,7 +304,7 @@ async fn ordered(owned: &Owned) -> Vec<Account> {
         .await
         .unwrap_or_default();
     accounts.sort_by_key(|a| settings.account_rank(&a.email));
-    accounts
+    mailrs_domain::without_place(&accounts)
 }
 
 pub(crate) async fn list(owned: &std::rc::Rc<Owned>) -> AccountsPane {

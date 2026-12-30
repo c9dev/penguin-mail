@@ -2920,3 +2920,46 @@ button.event-block.task-item .bar, .agenda-dot.task-item {
   border: 2px solid color-mix(in srgb, var(--tk-c, #8e8e98) 78%, var(--window-fg-color));
 }
 button.event-block.task-item .bar { margin: 0 6px 0 2px; }
+
+/* ---- Import Mail, in Add Account's dialog. The sizes are its mockup's
+   (docs/superpowers/specs/mockups/2026-12-25-import-mail.html). ---- */
+.tint-1c62a8 { background-color: #1c62a8; }
+.tint-8d3f71 { background-color: #8d3f71; }
+.tint-5e544c { background-color: #5e544c; }
+.import-dialog .post-body { padding: 20px 24px 12px; }
+.import-dialog .post-body.import-flat { padding-top: 8px; }
+.import-dialog .import-foot, .import-dialog .post-bottom.import-foot { margin-top: 0; padding: 2px 24px 22px; }
+.import-dialog .post-lede { margin-top: 6px; line-height: 1.2; }
+.import-dialog .post-lede-small { font-size: 13.5px; margin-top: 6px; }
+.import-dialog .post-body > list.post-list.import-sources { margin-top: 22px; }
+.import-sources > row { min-height: 64px; }
+.import-sources > row .post-mark { margin-right: 0; }
+.import-sources label.title { font-weight: 800; }
+list.post-list.import-sources row image.post-mark.mark-38 { -gtk-icon-size: 16px; color: #ffffff; }
+.import-section { font-size: 13px; font-weight: 700; color: var(--post-dim); margin: 20px 0 8px; }
+.import-list > row { min-height: 46px; }
+.import-flat > .post-lede-small + list { margin-top: 16px; }
+.import-folders > row { padding: 0; }
+.import-folders checkbutton { min-height: 46px; padding: 0 14px; border-spacing: 12px; }
+.import-folders checkbutton > check { min-width: 14px; min-height: 14px; }
+.import-number { font-size: 13px; color: var(--post-dim); }
+row.import-server { min-height: 64px; }
+row.import-server label.title { font-weight: 800; }
+.import-progress { margin-top: 44px; }
+progressbar.import-progress > trough,
+progressbar.import-progress > trough > progress { min-height: 8px; border-radius: 9px; }
+progressbar.import-progress > trough { background-color: var(--post-pill); }
+progressbar.import-progress > trough > progress { background-color: var(--accent-fill); }
+.import-count { font-size: 13px; color: var(--post-dim); }
+.import-dialog .post-body > list.post-list { margin-top: 0; }
+.import-dialog list.post-list.import-result { margin-top: 20px; }
+.import-result > row, .import-result > row > box.header { min-height: 42px; }
+.import-result > row > box.header > box.title { margin-top: 0; margin-bottom: 0; }
+.import-dialog .post-card.import-card { margin-top: 14px; padding: 12px 16px; }
+.import-dialog .import-card > .post-card-icon { margin: 1px 0 0; }
+.import-card-body { font-size: 13px; }
+.import-step { margin-top: 12px; }
+.import-step:first-child { margin-top: 18px; }
+.import-step-number { min-width: 20px; }
+.import-spinner { margin-top: 36px; color: var(--post-acc); }
+.post-first .import-first { margin-top: 2px; }

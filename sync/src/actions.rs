@@ -1190,7 +1190,19 @@ impl<A: Accounts> MailActions<A> {
             MailAction::Triage(triage) => return every(triage.clone()),
             MailAction::Flag(Some(_)) => return every(TriageAction::Star),
             MailAction::Flag(None) => return every(TriageAction::Unstar),
-            MailAction::Remind { .. } => return every(TriageAction::Archive),
+            // Imported mail has no Inbox to come back to, so it waits where
+            // it is.
+            MailAction::Remind { .. } => {
+                return targets
+                    .iter()
+                    .map(|t| {
+                        let stays = self
+                            .sync(t.account_id)
+                            .is_ok_and(|sync| sync.services().is_place());
+                        Ok((!stays).then_some(TriageAction::Archive))
+                    })
+                    .collect();
+            }
             MailAction::Mute { muted: true } => return every(TriageAction::Mute),
             MailAction::Mute { muted: false } => return every(TriageAction::Unmute),
             MailAction::CancelReminder => {

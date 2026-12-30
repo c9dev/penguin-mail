@@ -19,6 +19,8 @@ packaging-flatpak = ["mailrs-gmail/packaging-flatpak"]
 # The fake, and the photo of a JMAP card, which travels as a data URI.
 base64 = { workspace = true }
 mailrs-dav.workspace = true
+# The store id of an imported message.
+sha2.workspace = true
 mailrs-discover.workspace = true
 mailrs-domain.workspace = true
 mailrs-ews.workspace = true

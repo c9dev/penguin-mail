@@ -38,10 +38,13 @@ pub enum Provider {
     /// the person signs in to: one row keeps the subscriptions' calendars
     /// and events in the store, and the app never lists it as an account.
     Feeds,
+    /// Mail imported into this computer: no server, no sign-in and nothing
+    /// to send from. One row at most, holding the only copy.
+    Local,
 }
 
 impl Provider {
-    pub const ALL: [Provider; 8] = [
+    pub const ALL: [Provider; 9] = [
         Provider::Gmail,
         Provider::Imap,
         Provider::Microsoft,
@@ -50,6 +53,7 @@ impl Provider {
         Provider::Ews,
         Provider::CalDav,
         Provider::Feeds,
+        Provider::Local,
     ];
 
     /// The stored form, in `accounts.provider`.
@@ -63,6 +67,7 @@ impl Provider {
             Provider::Ews => "ews",
             Provider::CalDav => "caldav",
             Provider::Feeds => "feeds",
+            Provider::Local => "local",
         }
     }
 
@@ -79,6 +84,8 @@ impl Provider {
             Provider::Ews => "Exchange",
             Provider::CalDav => "CalDAV",
             Provider::Feeds => "Calendar links",
+            // The store names its one row in the person's own language.
+            Provider::Local => "On This Computer",
         }
     }
 
@@ -90,10 +97,16 @@ impl Provider {
     }
 
     /// Whether the person signed in to an account of this provider. The
-    /// subscriptions' holder is no account: Preferences, the account
-    /// pickers and the assistant leave it out.
+    /// subscriptions' holder and the imported mail are no accounts:
+    /// Preferences, the account pickers and the assistant leave them out.
     pub fn is_account(self) -> bool {
-        self != Provider::Feeds
+        !matches!(self, Provider::Feeds | Provider::Local)
+    }
+
+    /// Whether mail can go out from an account of this provider, so it has
+    /// a place in From and can be a default account.
+    pub fn sends_mail(self) -> bool {
+        self.serves_mail() && self != Provider::Local
     }
 }
 
