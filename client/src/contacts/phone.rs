@@ -56,9 +56,10 @@ fn destination(value: &str) -> Option<String> {
             '0'..='9' => number.push(c),
             '.' | '-' | '(' | ')' | ' ' | '\u{a0}' | '\u{2009}' | '\u{202f}' => (),
             // The other hyphens and dashes, and the direction marks that
-            // come along with a pasted number.
-            '\u{2010}'..='\u{2013}' | '\u{200e}' | '\u{200f}' => (),
-            '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}' => (),
+            // come along with a pasted number. The right-to-left ones are
+            // refused: the row would show the digits in another order.
+            '\u{2010}'..='\u{2013}' | '\u{200e}' | '\u{202a}' => (),
+            '\u{202c}' | '\u{202d}' | '\u{2066}' | '\u{2068}' | '\u{2069}' => (),
             // Keep extensions, service codes and multiple recipients out of
             // both the dialer URI and the text message.
             _ => return None,
@@ -130,5 +131,18 @@ mod tests {
         ] {
             assert_eq!(destination(text).as_deref(), Some(number), "{text}");
         }
+    }
+
+    #[test]
+    fn a_number_shown_in_another_order_offers_no_buttons() {
+        for mark in ['\u{200f}', '\u{202b}', '\u{202e}', '\u{2067}'] {
+            let text = format!("{mark}+1 202 555-0101");
+            assert_eq!(destination(&text), None, "{}", mark.escape_unicode());
+        }
+        // Apple's Contacts puts these around a number it copies.
+        assert_eq!(
+            destination("\u{202d}+1 202 555-0101\u{202c}").as_deref(),
+            Some("+12025550101")
+        );
     }
 }
