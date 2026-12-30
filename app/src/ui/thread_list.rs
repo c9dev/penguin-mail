@@ -667,6 +667,10 @@ impl ThreadList {
             .set_height_request(if shows { 7 } else { 0 });
     }
 
+    pub(crate) fn header(&self) -> &adw::HeaderBar {
+        &self.header
+    }
+
     /// Lays the header out for a phone or for a wider window. On a phone
     /// the unread line goes, the title shrinks a step, and New Message
     /// moves to a bar at the foot of the list with its name beside the
@@ -1319,14 +1323,27 @@ impl ThreadList {
     /// on screen again after a conversation stacked over it.
     pub fn focus_selected(&self) {
         let (view, chosen) = (self.view.downgrade(), self.selection.selection());
-        if chosen.is_empty() {
-            return;
-        }
         glib::idle_add_local_once(move || {
             if let Some(view) = view.upgrade() {
-                view.scroll_to(chosen.minimum(), gtk::ListScrollFlags::FOCUS, None);
+                // `FOCUS` alone picks the row and leaves the keyboard in the
+                // message under the list.
+                view.grab_focus();
+                // A message no row holds has none to go to.
+                if !chosen.is_empty() {
+                    view.scroll_to(chosen.minimum(), gtk::ListScrollFlags::FOCUS, None);
+                }
             }
         });
+    }
+
+    /// Scrolls the selected row into view without moving the focus, for a
+    /// list that has just become shorter.
+    pub fn reveal_selected(&self) {
+        let chosen = self.selection.selection();
+        if !chosen.is_empty() {
+            self.view
+                .scroll_to(chosen.minimum(), gtk::ListScrollFlags::NONE, None);
+        }
     }
 
     pub fn unselect(&self) {

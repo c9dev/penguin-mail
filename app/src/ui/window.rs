@@ -51,6 +51,7 @@ use mailrs_client::settings::{Change, Effect, Settings, Space};
 use mailrs_client::tasks::from_mail::FromMail;
 use mailrs_client::unread::Counted;
 
+mod above;
 mod across;
 mod aftermath;
 mod arrange;
@@ -156,6 +157,8 @@ pub struct MainWindow {
     /// switch stay on screen with either.
     spaces: gtk::Stack,
     nav: adw::NavigationSplitView,
+    /// The same two pages with the list above the message.
+    above: Rc<above::Above>,
     pub calendar: Rc<CalendarView>,
     /// Whether the accounts have been read once, when the window goes
     /// back to the space it showed last.
@@ -367,8 +370,15 @@ impl MainWindow {
                     .page
                     .measure(gtk::Orientation::Horizontal, -1)
                     .0
-                    .max(self.nav.min_sidebar_width() as i32);
-                self.split.width() - (list + reading).max(calendar) - controls
+                    .max(match self.above.stacked() {
+                        true => 0,
+                        false => self.nav.min_sidebar_width() as i32,
+                    });
+                let mail = match self.above.stacked() {
+                    true => list.max(reading),
+                    false => list + reading,
+                };
+                self.split.width() - mail.max(calendar) - controls
             }
             mailrs_client::settings::MailColumn::Messages => self.nav.width() - reading - controls,
         };
@@ -480,6 +490,42 @@ impl MainWindow {
                 .invert_boolean()
                 .sync_create()
                 .build();
+            let above = above::Above::new(
+                &nav,
+                &list.page,
+                &conversation.page,
+                &list_divider,
+                list.header(),
+                settings.message_list_height,
+                above::Hooks {
+                    save: Box::new({
+                        let app = Rc::downgrade(app);
+                        move |height| {
+                            if let Some(app) = app.upgrade() {
+                                app.change_settings(
+                                    mailrs_client::settings::Change::MailListHeight(height),
+                                );
+                            }
+                        }
+                    }),
+                    reveal: Box::new({
+                        let list = Rc::downgrade(&list);
+                        move || {
+                            if let Some(list) = list.upgrade() {
+                                list.reveal_selected();
+                            }
+                        }
+                    }),
+                    back: Box::new({
+                        let list = Rc::downgrade(&list);
+                        move || {
+                            if let Some(list) = list.upgrade() {
+                                list.focus_selected();
+                            }
+                        }
+                    }),
+                },
+            );
             let (t, g, n, m) = (weak.clone(), weak.clone(), weak.clone(), weak.clone());
             let (read_settings, change_settings) = (Rc::downgrade(app), Rc::downgrade(app));
             let (contacts_app, push_app) = (Rc::downgrade(app), Rc::downgrade(app));
@@ -588,7 +634,7 @@ impl MainWindow {
                 .hhomogeneous(false)
                 .vhomogeneous(false)
                 .build();
-            spaces.add_named(&nav, Some("mail"));
+            spaces.add_named(&above.stack, Some("mail"));
             spaces.add_named(&calendar.page, Some("calendar"));
             let contacts = {
                 let (search, open) = (weak.clone(), weak.clone());
@@ -841,6 +887,7 @@ impl MainWindow {
                 let list_page = list.page.clone().upcast::<gtk::Widget>().downgrade();
                 let panel = assistant.page.clone().upcast::<gtk::Widget>().downgrade();
                 let sidebar_panes = split.downgrade();
+                let stacks_on = Rc::downgrade(app);
                 let (columns, reading, days) = (
                     nav.downgrade(),
                     Rc::downgrade(&conversation),
@@ -856,14 +903,24 @@ impl MainWindow {
                 // are. The mail needs its list beside the conversation's
                 // bar of buttons, whether or not they stack now: the room
                 // decides from that width when they stack.
-                arranged_room(&split, &assistant_split, &nav, &conversation, move || {
+                arranged_room(&split, &assistant_split, &above, &conversation, move || {
                     let list = list_page.upgrade().map_or(0, |w| least(&w));
-                    let list = columns
-                        .upgrade()
-                        .map_or(list, |nav| list.max(nav.min_sidebar_width() as i32));
+                    let stacks = stacks_on.upgrade().is_some_and(|a| {
+                        a.settings().list_layout == mailrs_client::settings::ListLayout::Above
+                    });
                     let (bar, bar_buttons) =
                         reading.upgrade().map_or((0, 0), |view| view.least_width());
-                    let mail = list + bar;
+                    // One above the other, the two need the wider one, and
+                    // the column's saved width has no say.
+                    // Ask for the least width that stacks too, so the
+                    // mailboxes and the panel give way before the two do.
+                    let mail = if stacks {
+                        list.max(bar).max(room::ABOVE_LEAST_WIDTH)
+                    } else {
+                        bar + columns
+                            .upgrade()
+                            .map_or(list, |nav| list.max(nav.min_sidebar_width() as i32))
+                    };
                     let (calendar, calendar_buttons) =
                         days.upgrade().map_or((0, 0), |view| view.least_width());
                     buttons.set(buttons.get().max(bar_buttons).max(calendar_buttons));
@@ -894,6 +951,7 @@ impl MainWindow {
                             a.settings().list_layout
                                 == mailrs_client::settings::ListLayout::FullWidth
                         }),
+                        above: stacks,
                     }
                 })
             };
@@ -1013,6 +1071,7 @@ impl MainWindow {
                 split,
                 spaces,
                 nav,
+                above,
                 calendar,
                 space_restored: Cell::new(false),
                 startup_account_applied: Cell::new(false),
@@ -3975,13 +4034,34 @@ impl MainWindow {
 
     /// Whether Escape has a selection of several rows or a search to close.
     fn has_selection_to_clear(&self) -> bool {
-        self.list.selected_count() > 1 || self.list.search_open() || self.reading_alone()
+        !self.conversation.finding()
+            && (self.list.selected_count() > 1
+                || self.list.search_open()
+                || self.reading_alone()
+                || self.reading_below())
     }
 
     /// Whether the list has folded behind the open conversation, so Escape
     /// can take the person back to it.
     fn reading_alone(&self) -> bool {
         self.nav.is_collapsed() && self.nav.shows_content()
+    }
+
+    /// Whether the focus is in the message under the list, so Escape can
+    /// take the person back up to it.
+    fn reading_below(&self) -> bool {
+        self.above.stacked()
+            && gtk::prelude::GtkWindowExt::focus(&self.window)
+                .is_some_and(|w| w.is_ancestor(&self.conversation.page))
+    }
+
+    /// Back to the list: a narrow window shows it, and one with the message
+    /// under the list moves the focus up.
+    fn back_to_list(&self) {
+        self.nav.set_show_content(false);
+        if self.above.stacked() {
+            self.list.focus_selected();
+        }
     }
 
     /// Escape: drops a selection of several rows, or else closes the search.
@@ -3993,6 +4073,8 @@ impl MainWindow {
             self.list.close_search();
         } else if self.reading_alone() {
             self.nav.set_show_content(false);
+            self.list.focus_selected();
+        } else if self.reading_below() {
             self.list.focus_selected();
         }
     }
@@ -4121,6 +4203,7 @@ impl MainWindow {
         let docked =
             self.assistant_split.shows_sidebar() && self.assistant_window.borrow().is_none();
         self.conversation.set_assistant_docked(docked);
+        self.above.set_assistant_docked(docked);
         self.calendar.set_assistant_docked(docked);
         let state =
             self.settings_with(|s| mailrs_client::assistant::assistant_toggle(&s.ai, panel_open));
@@ -5339,7 +5422,7 @@ fn panel_in_view(split: &adw::OverlaySplitView) -> bool {
 fn arranged_room(
     split: &adw::OverlaySplitView,
     assistant_split: &adw::OverlaySplitView,
-    columns: &adw::NavigationSplitView,
+    above: &Rc<above::Above>,
     conversation: &Rc<ConversationView>,
     needs: impl Fn() -> room::Needs + 'static,
 ) -> room::Room {
@@ -5373,16 +5456,26 @@ fn arranged_room(
     });
     let open = assistant_split.downgrade();
     let still_closing = Rc::clone(&closing);
-    let decide = move |width: i32| {
+    let decide = move |width: i32, height: i32| {
         let panel_open = open.upgrade().is_some_and(|s| s.shows_sidebar()) || still_closing.get();
-        room::arrange(width, panel_open, needs())
+        room::arrange(width, height, panel_open, needs())
     };
     let (split_weak, assistant_weak) = (split.downgrade(), assistant_split.downgrade());
-    let columns = columns.downgrade();
+    let above = Rc::downgrade(above);
     let conversation = Rc::downgrade(conversation);
     let apply = move |arranged: room::Arrangement| {
-        if let Some(columns) = columns.upgrade() {
-            columns.set_collapsed(arranged.columns_fold);
+        if let (Some(above), Some(view)) = (above.upgrade(), conversation.upgrade()) {
+            // The pages go back to the split view before it folds, so it
+            // knows whether to show the message.
+            let open = view.read(|_| ()).is_some() || view.loading_target().is_some();
+            if !arranged.stacked {
+                above.set_stacked(false, open);
+            }
+            above.nav().set_collapsed(arranged.columns_fold);
+            if arranged.stacked {
+                above.set_stacked(true, open);
+            }
+            view.set_stacked(arranged.stacked);
         }
         // After the columns: folded, the bar also has a Back button to fit.
         if let Some(conversation) = conversation.upgrade() {

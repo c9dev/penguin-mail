@@ -239,6 +239,8 @@ pub struct Settings {
     /// Preferred pane widths in pixels; absent keeps the responsive defaults.
     pub mailbox_width: Option<i32>,
     pub message_list_width: Option<i32>,
+    /// The list's height when it sits above the message.
+    pub message_list_height: Option<i32>,
     /// The order of the message list, for every mailbox the store lists.
     /// One choice for all of them: a per-mailbox key would have to survive
     /// an account signing in again under a new id.
@@ -767,6 +769,7 @@ impl Default for Settings {
             space: Space::Mail,
             mailbox_width: None,
             message_list_width: None,
+            message_list_height: None,
             list_sort: mailrs_domain::ListSort::default(),
             window_size: None,
             calendar_view: CalendarView::Week,
@@ -830,6 +833,11 @@ impl MailColumn {
         width.clamp(least, most)
     }
 }
+
+/// The least height the list takes when it sits above the message.
+pub const LIST_HEIGHT_LEAST: i32 = 208;
+/// The least height the message keeps under the list.
+pub const MESSAGE_HEIGHT_LEAST: i32 = 240;
 
 /// How the composer holds a message while it is being written.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -1045,14 +1053,17 @@ pub struct ShortcutOverride {
 #[serde(rename_all = "kebab-case")]
 pub enum ListLayout {
     Columns,
+    /// The list on top of the open message.
+    Above,
     FullWidth,
 }
 
 impl Choice for ListLayout {
-    const ALL: &'static [Self] = &[Self::Columns, Self::FullWidth];
+    const ALL: &'static [Self] = &[Self::Columns, Self::Above, Self::FullWidth];
     fn label(self) -> String {
         match self {
             Self::Columns => gettext("Beside the Message"),
+            Self::Above => gettext("Above the Message"),
             Self::FullWidth => gettext("Full Window Width"),
         }
     }

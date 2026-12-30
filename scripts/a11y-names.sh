@@ -19,6 +19,7 @@
 # route, app password and consent pages, and reads each. Last it goes
 # through the own Google project setup with the keyboard alone, and checks
 # that a failed sign-in through it leads back to the step that fixes it.
+# One start has the list above the message, to read the line between them.
 #
 # The hidden display needs Xvfb and xvfb-run, dbus-run-session,
 # at-spi2-core, python3 with the GObject and AT-SPI bindings, and the XTest
@@ -1430,6 +1431,10 @@ if sys.argv[1:2] == ["--shown"]:
 
     if not wait_until(stage_read, 30):
         sys.exit("The demo did not show %s %r." % (want_role, want_name))
+if sys.argv[1:] == ["--above"]:
+    conversation_unnamed = walk_conversation(Input())
+    if find_node("separator", "Message list height") is None:
+        sys.exit("The line between the list and the message is not on screen.")
 if sys.argv[1:] == ["--menus"]:
     conversation_unnamed = walk_conversation(Input())
     composer_unnamed = walk_composer()
@@ -1540,6 +1545,9 @@ walk_demo() {
     # the calendar space, where the mail window and its banner do not show.
     # \$WALK_SPACE, when set, names the space the app starts in.
     printf 'last_calendar_account = \"dana@fernwood.example\"\n' >$sandbox/settings.toml
+    if [ -n \"\${WALK_LAYOUT:-}\" ]; then
+        printf 'list_layout = \"%s\"\n' \"\$WALK_LAYOUT\" >>$sandbox/settings.toml
+    fi
     if [ -n \"\${WALK_SPACE:-}\" ]; then
         printf 'space = \"%s\"\n' \"\$WALK_SPACE\" >>$sandbox/settings.toml
     fi
@@ -1556,7 +1564,8 @@ walk_demo() {
 # rest. The page that adds a calendar without mail sits behind a row, and
 # a row answers no AT-SPI action; the demo opens Add Account on that page
 # when asked, as it does for the screenshots, so a second start reads it.
-walk_demo MAILRS_DEMO_CALENDAR_ACCOUNT=1 --menus && WALK_SPACE=calendar walk_demo MAILRS_DEMO_ADD_ACCOUNT=calendar --calendar-page \
+walk_demo MAILRS_DEMO_CALENDAR_ACCOUNT=1 --menus && WALK_LAYOUT=above walk_demo '' --above \
+    && WALK_SPACE=calendar walk_demo MAILRS_DEMO_ADD_ACCOUNT=calendar --calendar-page \
     && walk_demo MAILRS_DEMO_ADD_ACCOUNT=exchange --shown 'button' 'Sign In' \
     && walk_demo MAILRS_DEMO_ADD_ACCOUNT=routes --shown 'list item' 'Use the Google account on this computer' \
     && walk_demo MAILRS_DEMO_ADD_ACCOUNT=consent --shown 'list item' 'Set up your own Google project' \

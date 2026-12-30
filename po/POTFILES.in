@@ -161,6 +161,7 @@ client/src/unsubscribe.rs
 app/src/ui/vacation.rs
 app/src/ui/welcome.rs
 app/src/ui/when.rs
+app/src/ui/window/above.rs
 app/src/ui/window/across.rs
 app/src/ui/window/arrange.rs
 app/src/ui/window/assistant.rs
