@@ -15037,8 +15037,8 @@ msgstr "Peron {platform}"
 #: client/src/render/cards.rs:1419
 msgid "{count} change"
 msgid_plural "{count} changes"
-msgstr[0] "{count} kali ganti kereta"
-msgstr[1] "{count} kali ganti kereta"
+msgstr[0] "{count} kali transit"
+msgstr[1] "{count} kali transit"
 
 #: client/src/render/cards.rs:1434 client/src/render/cards.rs:1518
 msgid "Copy ticket code"
