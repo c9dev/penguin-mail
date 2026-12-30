@@ -230,6 +230,7 @@ impl OpenConversation {
         let core = &self.ports.core;
         let filed = run::filed_events(core, account_id, id).await;
         let spots = run::spots_of(core, account_id, &filed).await;
+        let turned_off = run::turned_off_line(core, account_id).await;
         // The conversation may have left while the copy was read.
         if !self.view.is_showing(target) {
             return CardAnswer::Nothing;
@@ -239,6 +240,9 @@ impl OpenConversation {
             self.view.card_synced(id, None);
             return CardAnswer::Nothing;
         };
+        if let Some(line) = turned_off {
+            return CardAnswer::Said { line, undo: None };
+        }
         let spot = crate::calendar::EventSpotData {
             account: first.account_id,
             calendar: first.calendar.clone(),

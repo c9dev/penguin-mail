@@ -223,9 +223,12 @@ impl MainWindow {
         glib::spawn_future_local(async move {
             let filed = this.filed_events(account_id, id).await;
             let spots = this.spots_of(account_id, &filed).await;
-            match spots.first() {
-                Some(spot) => this.show_spot(spot),
-                None => this.unfile(&view, account_id, id).await,
+            let Some(spot) = spots.first() else {
+                return this.unfile(&view, account_id, id).await;
+            };
+            match run::turned_off_line(&this.core, account_id).await {
+                Some(line) => this.toast(&line),
+                None => this.show_spot(spot),
             }
         });
     }

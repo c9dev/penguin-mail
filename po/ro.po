@@ -390,7 +390,7 @@ msgstr "Încearcă din nou"
 #: app/src/ui/templates.rs:226 app/src/ui/unsubscribe.rs:50
 #: app/src/ui/unsubscribe.rs:113 app/src/ui/vacation.rs:46
 #: app/src/ui/when.rs:52 app/src/ui/window/arrange.rs:166
-#: app/src/ui/window/cards.rs:292 app/src/ui/window/images.rs:60
+#: app/src/ui/window/cards.rs:295 app/src/ui/window/images.rs:60
 #: app/src/ui/window/images.rs:119 app/src/ui/window/organize.rs:79
 #: app/src/ui/window/organize.rs:128 app/src/ui/window/smart_trash.rs:61
 msgid "Cancel"
@@ -732,7 +732,7 @@ msgstr "Detașează"
 
 #: app/src/ui/assistant.rs:118 app/src/ui/key_import.rs:184
 #: app/src/ui/key_import.rs:188 app/src/ui/window.rs:5141
-#: app/src/ui/window/cards.rs:375
+#: app/src/ui/window/cards.rs:378
 msgid "Close"
 msgstr "Închide"
 
@@ -941,7 +941,7 @@ msgstr "Salvează"
 
 #: app/src/ui/assistant_mcp_prefs.rs:322 app/src/ui/calendar/manage.rs:542
 #: app/src/ui/message_actions.rs:362 app/src/ui/tasks/mod.rs:192
-#: app/src/ui/window/cards.rs:293
+#: app/src/ui/window/cards.rs:296
 msgid "Add"
 msgstr "Adaugă"
 
@@ -3613,7 +3613,7 @@ msgid "More Answers"
 msgstr "Mai multe răspunsuri"
 
 #: app/src/ui/invitation.rs:292 app/src/ui/invitation.rs:297
-#: app/src/ui/window/cards.rs:289
+#: app/src/ui/window/cards.rs:292
 msgid "Add to Calendar"
 msgstr "Adaugă în calendar"
 
@@ -6350,19 +6350,19 @@ msgstr "Deschide"
 msgid "Open in Another Program"
 msgstr "Deschide în alt program"
 
-#: app/src/ui/window/cards.rs:325
+#: app/src/ui/window/cards.rs:328
 msgid "Could not add to your calendar: {reason}"
 msgstr "Nu s-a putut adăuga în calendar: {reason}"
 
-#: app/src/ui/window/cards.rs:335
+#: app/src/ui/window/cards.rs:338
 msgid "Could not save the invitation: {reason}"
 msgstr "Invitația nu a putut fi salvată: {reason}"
 
-#: app/src/ui/window/cards.rs:344
+#: app/src/ui/window/cards.rs:347
 msgid "No app on this desktop opens invitations: {reason}"
 msgstr "Nicio aplicație de pe acest desktop nu deschide invitații: {reason}"
 
-#: app/src/ui/window/cards.rs:372
+#: app/src/ui/window/cards.rs:375
 msgid "Boarding Pass"
 msgstr "Cartonaș de îmbarcare"
 
@@ -10223,11 +10223,16 @@ msgstr "Card raportat"
 msgid "Could not report the card. Try again."
 msgstr "Cardul nu a putut fi raportat. Încercați din nou."
 
-#: client/src/cards/run.rs:258
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
+#: client/src/cards/run.rs:202
+msgid "Calendar is turned off for this account in Online Accounts."
+msgstr "Calendarul este oprit pentru acest cont în „Conturi online”."
+
+#: client/src/cards/run.rs:270
 msgid "Updated {calendar}"
 msgstr "{calendar} actualizat"
 
-#: client/src/cards/run.rs:294
+#: client/src/cards/run.rs:306
 msgid "Nothing here can be added, since it has no start time"
 msgstr "Nu se poate adăuga nimic, deoarece nu are oră de început"
 

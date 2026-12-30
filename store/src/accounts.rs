@@ -539,6 +539,16 @@ pub fn set_calendar_off(conn: &Connection, id: AccountId, off: bool) -> Result<(
     Ok(())
 }
 
+/// Whether the person switched the account's calendar off
+/// ([`set_calendar_off`]).
+pub fn calendar_off(conn: &Connection, id: AccountId) -> Result<bool> {
+    Ok(conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM accounts WHERE id = ?1 AND calendar_off = 1)",
+        [id],
+        |row| row.get(0),
+    )?)
+}
+
 /// The sign-in of every Gmail account, read in one query. A row this
 /// build cannot read, such as one a newer build wrote, is left out and
 /// logged, as [`list_accounts`] leaves it out, so it stops no other
