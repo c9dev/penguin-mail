@@ -60,6 +60,7 @@ pub mod rules;
 pub mod safe_popover;
 #[cfg(feature = "packaging-appimage")]
 pub mod sandbox_setup;
+pub mod sealed_page;
 pub mod search_suggest;
 pub mod seasonal;
 pub mod security_marks;

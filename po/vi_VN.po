@@ -1118,7 +1118,7 @@ msgstr "Dịch thư"
 msgid "Reading Bookings"
 msgstr "Đọc đặt chỗ"
 
-#: app/src/ui/assistant_prefs.rs:377 app/src/ui/conversation.rs:668
+#: app/src/ui/assistant_prefs.rs:377 app/src/ui/conversation.rs:680
 #: app/src/ui/window/detached.rs:73
 msgid "Conversation"
 msgstr "Cuộc hội thoại"
@@ -1788,7 +1788,7 @@ msgid "Show Calendars"
 msgstr "Hiện các lịch"
 
 #: app/src/ui/calendar/mod.rs:459 app/src/ui/calendar/mod.rs:463
-#: app/src/ui/conversation.rs:532 app/src/ui/conversation.rs:536
+#: app/src/ui/conversation.rs:544 app/src/ui/conversation.rs:548
 msgid "Assistant (Ctrl+J)"
 msgstr "Trợ lý (Ctrl+J)"
 
@@ -1831,7 +1831,7 @@ msgid "Undo"
 msgstr "Hoàn tác"
 
 #: app/src/ui/calendar/popover.rs:192 app/src/ui/calendar/popover.rs:194
-#: app/src/ui/contacts/person.rs:588 app/src/ui/conversation.rs:544
+#: app/src/ui/contacts/person.rs:588 app/src/ui/conversation.rs:556
 #: app/src/ui/hide_my_email.rs:514 app/src/ui/hide_my_email.rs:544
 #: app/src/ui/queued.rs:58 app/src/ui/tasks/side.rs:179
 #: app/src/ui/templates.rs:136 app/src/ui/window/arrange.rs:128
@@ -2060,7 +2060,7 @@ msgstr "Đổi tên…"
 msgid "Delete…"
 msgstr "Xóa…"
 
-#: app/src/ui/calendar/sidebar.rs:1278 app/src/ui/conversation.rs:604
+#: app/src/ui/calendar/sidebar.rs:1278 app/src/ui/conversation.rs:616
 msgid "Unsubscribe…"
 msgstr "Hủy đăng ký…"
 
@@ -2231,7 +2231,7 @@ msgstr "Đính kèm tệp…"
 msgid "Templates"
 msgstr "Mẫu thư"
 
-#: app/src/ui/composer/mod.rs:163 app/src/ui/composer/mod.rs:1255
+#: app/src/ui/composer/mod.rs:163 app/src/ui/composer/mod.rs:1257
 #: app/src/ui/signature_preview.rs:25
 msgid "Preview"
 msgstr "Xem trước"
@@ -2259,7 +2259,7 @@ msgstr "Yêu cầu xác nhận đã đọc"
 msgid "New Message"
 msgstr "Thư mới"
 
-#: app/src/ui/composer/mod.rs:464 app/src/ui/conversation.rs:1889
+#: app/src/ui/composer/mod.rs:464 app/src/ui/conversation.rs:2006
 msgid "Choose a Time…"
 msgstr "Chọn thời gian…"
 
@@ -2300,7 +2300,7 @@ msgstr "Bản sao ẩn"
 msgid "Cc/Bcc"
 msgstr "Cc/Bcc"
 
-#: app/src/ui/composer/mod.rs:573 app/src/ui/composer/mod.rs:1476
+#: app/src/ui/composer/mod.rs:573 app/src/ui/composer/mod.rs:1480
 msgid "Show Cc and Bcc"
 msgstr "Hiện Cc và Bcc"
 
@@ -2350,7 +2350,7 @@ msgstr "Hiện nội dung đã thu gọn"
 msgid "Formatting"
 msgstr "Định dạng"
 
-#: app/src/ui/composer/mod.rs:788
+#: app/src/ui/composer/mod.rs:788 app/src/ui/composer/mod.rs:1678
 msgid "Forwarded Message"
 msgstr "Thư được chuyển tiếp"
 
@@ -2358,15 +2358,15 @@ msgstr "Thư được chuyển tiếp"
 msgid "Choose a time in the future"
 msgstr "Chọn thời gian trong tương lai"
 
-#: app/src/ui/composer/mod.rs:1474
+#: app/src/ui/composer/mod.rs:1478
 msgid "Hide Cc and Bcc"
 msgstr "Ẩn Cc và Bcc"
 
-#: app/src/ui/composer/mod.rs:1583
+#: app/src/ui/composer/mod.rs:1587
 msgid "Remove Quoted Text"
 msgstr "Xóa văn bản trích dẫn"
 
-#: app/src/ui/composer/mod.rs:1584
+#: app/src/ui/composer/mod.rs:1588
 msgid "Do Not Forward the Original"
 msgstr "Không chuyển tiếp thư gốc"
 
@@ -2427,7 +2427,7 @@ msgid "Save as Draft?"
 msgstr "Lưu làm thư nháp?"
 
 #: app/src/ui/composer/mod.rs:2679 app/src/ui/contacts/mod.rs:1342
-#: app/src/ui/mod.rs:352
+#: app/src/ui/mod.rs:353
 msgid "Discard"
 msgstr "Bỏ"
 
@@ -2784,7 +2784,7 @@ msgstr "Bỏ các thay đổi của liên hệ?"
 msgid "Your changes have not been saved to the account."
 msgstr "Các thay đổi của bạn chưa được lưu vào tài khoản."
 
-#: app/src/ui/contacts/mod.rs:1341 app/src/ui/mod.rs:351
+#: app/src/ui/contacts/mod.rs:1341 app/src/ui/mod.rs:352
 msgid "Keep Editing"
 msgstr "Tiếp tục sửa"
 
@@ -2874,7 +2874,7 @@ msgstr "Dùng {host} cho {account}"
 msgid "Find Again"
 msgstr "Tìm lại"
 
-#: app/src/ui/contacts_prefs.rs:187 app/src/ui/conversation.rs:542
+#: app/src/ui/contacts_prefs.rs:187 app/src/ui/conversation.rs:554
 #: app/src/ui/queued.rs:60 app/src/ui/sidebar.rs:2624
 msgid "Edit…"
 msgstr "Sửa…"
@@ -2916,263 +2916,263 @@ msgstr "Thêm vào Tài khoản trực tuyến…"
 msgid "Add {account} to GNOME Online Accounts"
 msgstr "Thêm {account} vào Tài khoản trực tuyến GNOME"
 
-#: app/src/ui/conversation.rs:165 app/src/ui/conversation.rs:552
+#: app/src/ui/conversation.rs:167 app/src/ui/conversation.rs:564
 #: app/src/ui/tasks/pane.rs:739 app/src/ui/toolbar/customize.rs:16
 msgid "Reply"
 msgstr "Trả lời"
 
-#: app/src/ui/conversation.rs:166 app/src/ui/conversation.rs:553
+#: app/src/ui/conversation.rs:168 app/src/ui/conversation.rs:565
 #: app/src/ui/toolbar/customize.rs:17
 msgid "Reply All"
 msgstr "Trả lời tất cả"
 
-#: app/src/ui/conversation.rs:167 app/src/ui/conversation.rs:554
+#: app/src/ui/conversation.rs:169 app/src/ui/conversation.rs:566
 #: app/src/ui/toolbar/customize.rs:18
 msgid "Forward"
 msgstr "Chuyển tiếp"
 
-#: app/src/ui/conversation.rs:170 app/src/ui/conversation.rs:465
-#: app/src/ui/conversation.rs:587 app/src/ui/toolbar/customize.rs:27
+#: app/src/ui/conversation.rs:172 app/src/ui/conversation.rs:477
+#: app/src/ui/conversation.rs:599 app/src/ui/toolbar/customize.rs:27
 #: app/src/ui/window.rs:3901
 msgid "Print…"
 msgstr "In…"
 
-#: app/src/ui/conversation.rs:171 app/src/ui/conversation.rs:466
-#: app/src/ui/conversation.rs:588 app/src/ui/toolbar/customize.rs:28
+#: app/src/ui/conversation.rs:173 app/src/ui/conversation.rs:478
+#: app/src/ui/conversation.rs:600 app/src/ui/toolbar/customize.rs:28
 msgid "View Source"
 msgstr "Xem nguồn"
 
-#: app/src/ui/conversation.rs:172 app/src/ui/conversation.rs:589
+#: app/src/ui/conversation.rs:174 app/src/ui/conversation.rs:601
 msgid "Export…"
 msgstr "Xuất…"
 
-#: app/src/ui/conversation.rs:175 app/src/ui/conversation.rs:599
+#: app/src/ui/conversation.rs:177 app/src/ui/conversation.rs:611
 #: app/src/ui/window.rs:3929
 msgid "Customize Toolbar…"
 msgstr "Tùy chỉnh thanh công cụ…"
 
-#: app/src/ui/conversation.rs:180 app/src/ui/conversation.rs:606
+#: app/src/ui/conversation.rs:182 app/src/ui/conversation.rs:618
 msgid "Always Load Images…"
 msgstr "Luôn tải hình ảnh…"
 
-#: app/src/ui/conversation.rs:359
+#: app/src/ui/conversation.rs:371
 msgid "No Conversation Selected"
 msgstr "Chưa chọn cuộc hội thoại"
 
-#: app/src/ui/conversation.rs:365
+#: app/src/ui/conversation.rs:377
 msgid "Remote images are hidden to protect your privacy"
 msgstr "Hình ảnh từ xa bị ẩn để bảo vệ quyền riêng tư"
 
-#: app/src/ui/conversation.rs:366 app/src/ui/window/images.rs:61
+#: app/src/ui/conversation.rs:378 app/src/ui/window/images.rs:61
 msgid "Load Images"
 msgstr "Tải hình ảnh"
 
-#: app/src/ui/conversation.rs:378 app/src/ui/conversation.rs:558
-#: app/src/ui/conversation.rs:1128 app/src/ui/smart_editor.rs:112
+#: app/src/ui/conversation.rs:390 app/src/ui/conversation.rs:570
+#: app/src/ui/conversation.rs:1175 app/src/ui/smart_editor.rs:112
 #: app/src/ui/toolbar/customize.rs:20
 msgid "Archive"
 msgstr "Lưu trữ"
 
-#: app/src/ui/conversation.rs:379 app/src/ui/preferences.rs:194
+#: app/src/ui/conversation.rs:391 app/src/ui/preferences.rs:194
 #: app/src/ui/rules.rs:600
 msgid "Mark as Read"
 msgstr "Đánh dấu đã đọc"
 
-#: app/src/ui/conversation.rs:380 app/src/ui/thread_row.rs:252
+#: app/src/ui/conversation.rs:392 app/src/ui/thread_row.rs:252
 #: app/src/ui/thread_row.rs:945 app/src/ui/toolbar/customize.rs:24
 msgid "Flag"
 msgstr "Gắn cờ"
 
-#: app/src/ui/conversation.rs:381 app/src/ui/conversation.rs:568
-#: app/src/ui/conversation.rs:925
+#: app/src/ui/conversation.rs:393 app/src/ui/conversation.rs:580
+#: app/src/ui/conversation.rs:972
 msgid "Mute"
 msgstr "Tắt thông báo"
 
-#: app/src/ui/conversation.rs:382 app/src/ui/conversation.rs:560
+#: app/src/ui/conversation.rs:394 app/src/ui/conversation.rs:572
 #: app/src/ui/smart_editor.rs:113 app/src/ui/toolbar/customize.rs:22
 msgid "Junk"
 msgstr "Thư rác"
 
-#: app/src/ui/conversation.rs:383 app/src/ui/conversation.rs:559
+#: app/src/ui/conversation.rs:395 app/src/ui/conversation.rs:571
 #: app/src/ui/thread_row.rs:250 app/src/ui/toolbar/customize.rs:21
 msgid "Move to Trash"
 msgstr "Chuyển vào Thùng rác"
 
-#: app/src/ui/conversation.rs:410
+#: app/src/ui/conversation.rs:422
 msgid "Several Conversations Selected"
 msgstr "Đã chọn nhiều cuộc hội thoại"
 
-#: app/src/ui/conversation.rs:412
+#: app/src/ui/conversation.rs:424
 msgid "Actions and shortcuts apply to all of them. Esc clears the selection."
 msgstr "Thao tác và phím tắt áp dụng cho tất cả. Esc bỏ chọn."
 
-#: app/src/ui/conversation.rs:472 app/src/ui/conversation.rs:477
-#: app/src/ui/conversation.rs:1991 app/src/ui/tasks/make.rs:101
+#: app/src/ui/conversation.rs:484 app/src/ui/conversation.rs:489
+#: app/src/ui/conversation.rs:2108 app/src/ui/tasks/make.rs:101
 #: app/src/ui/toolbar/customize.rs:29
 msgid "Add Task"
 msgstr "Thêm công việc"
 
-#: app/src/ui/conversation.rs:475
+#: app/src/ui/conversation.rs:487
 msgid "Add a task for this message"
 msgstr "Thêm công việc cho thư này"
 
-#: app/src/ui/conversation.rs:482
+#: app/src/ui/conversation.rs:494
 msgid "Archive (E or Ctrl+Alt+A)"
 msgstr "Lưu trữ (E hoặc Ctrl+Alt+A)"
 
-#: app/src/ui/conversation.rs:484 app/src/ui/conversation.rs:1105
+#: app/src/ui/conversation.rs:496 app/src/ui/conversation.rs:1152
 msgid "Move to Trash (Delete)"
 msgstr "Chuyển vào Thùng rác (Delete)"
 
-#: app/src/ui/conversation.rs:485 app/src/ui/conversation.rs:1115
+#: app/src/ui/conversation.rs:497 app/src/ui/conversation.rs:1162
 msgid "Junk (Ctrl+Shift+J)"
 msgstr "Thư rác (Ctrl+Shift+J)"
 
-#: app/src/ui/conversation.rs:488
+#: app/src/ui/conversation.rs:500
 msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "Đánh dấu chưa đọc (Ctrl+Shift+U)"
 
-#: app/src/ui/conversation.rs:493 app/src/ui/conversation.rs:497
-#: app/src/ui/conversation.rs:1935
+#: app/src/ui/conversation.rs:505 app/src/ui/conversation.rs:509
+#: app/src/ui/conversation.rs:2052
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "Gắn cờ (Ctrl+Shift+L)"
 
-#: app/src/ui/conversation.rs:494 app/src/ui/conversation.rs:500
+#: app/src/ui/conversation.rs:506 app/src/ui/conversation.rs:512
 msgid "Choose Flag Color"
 msgstr "Chọn màu cờ"
 
-#: app/src/ui/conversation.rs:501
+#: app/src/ui/conversation.rs:513
 msgid "Flags it in the color you chose last, or takes the flag off"
 msgstr "Gắn cờ bằng màu chọn lần cuối hoặc bỏ cờ"
 
-#: app/src/ui/conversation.rs:505
+#: app/src/ui/conversation.rs:517
 msgid "Reply (Ctrl+R)"
 msgstr "Trả lời (Ctrl+R)"
 
-#: app/src/ui/conversation.rs:508
+#: app/src/ui/conversation.rs:520
 msgid "Reply All (Ctrl+Shift+R)"
 msgstr "Trả lời tất cả (Ctrl+Shift+R)"
 
-#: app/src/ui/conversation.rs:510
+#: app/src/ui/conversation.rs:522
 msgid "Forward (Ctrl+Shift+F)"
 msgstr "Chuyển tiếp (Ctrl+Shift+F)"
 
-#: app/src/ui/conversation.rs:512 app/src/ui/toolbar/customize.rs:19
+#: app/src/ui/conversation.rs:524 app/src/ui/toolbar/customize.rs:19
 msgid "Edit Draft"
 msgstr "Sửa thư nháp"
 
-#: app/src/ui/conversation.rs:519 app/src/ui/conversation.rs:522
+#: app/src/ui/conversation.rs:531 app/src/ui/conversation.rs:534
 msgid "More Actions"
 msgstr "Thao tác khác"
 
-#: app/src/ui/conversation.rs:543 app/src/ui/queued.rs:56
+#: app/src/ui/conversation.rs:555 app/src/ui/queued.rs:56
 msgid "Send Now"
 msgstr "Gửi ngay"
 
-#: app/src/ui/conversation.rs:563
+#: app/src/ui/conversation.rs:575
 msgid "Flag or Unflag"
 msgstr "Gắn hoặc bỏ cờ"
 
-#: app/src/ui/conversation.rs:565 app/src/ui/toolbar/customize.rs:23
+#: app/src/ui/conversation.rs:577 app/src/ui/toolbar/customize.rs:23
 msgid "Mark Read or Unread"
 msgstr "Đánh dấu đã đọc hoặc chưa đọc"
 
 #. Only an account that keeps tags has this; the item is hidden
 #. while the window disables the action.
-#: app/src/ui/conversation.rs:573
+#: app/src/ui/conversation.rs:585
 msgid "Tags…"
 msgstr "Thẻ…"
 
-#: app/src/ui/conversation.rs:576
+#: app/src/ui/conversation.rs:588
 msgid "Add Task…"
 msgstr "Thêm công việc…"
 
-#: app/src/ui/conversation.rs:580 app/src/ui/sidebar.rs:1891
+#: app/src/ui/conversation.rs:592 app/src/ui/sidebar.rs:1891
 #: app/src/ui/sidebar.rs:2508 app/src/ui/window/reminders.rs:28
 #: app/src/ui/window/reminders.rs:33
 msgid "Remind Me"
 msgstr "Nhắc tôi"
 
-#: app/src/ui/conversation.rs:584
+#: app/src/ui/conversation.rs:596
 msgid "Open in New Window"
 msgstr "Mở trong cửa sổ mới"
 
-#: app/src/ui/conversation.rs:591
+#: app/src/ui/conversation.rs:603
 msgid "Create Rule from This Message…"
 msgstr "Tạo quy tắc từ thư này…"
 
-#: app/src/ui/conversation.rs:603 app/src/ui/conversation.rs:892
+#: app/src/ui/conversation.rs:615 app/src/ui/conversation.rs:939
 msgid "Add Sender to VIPs"
 msgstr "Thêm người gửi vào người quan trọng"
 
 #. Both sender items leave a rule on the server, so an account
 #. without rules turns them off, and the menu leaves them out.
-#: app/src/ui/conversation.rs:611
+#: app/src/ui/conversation.rs:623
 msgid "Block Sender…"
 msgstr "Chặn người gửi…"
 
-#: app/src/ui/conversation.rs:619 app/src/ui/conversation.rs:912
+#: app/src/ui/conversation.rs:631 app/src/ui/conversation.rs:959
 msgid "Categorize Sender"
 msgstr "Phân loại người gửi"
 
-#: app/src/ui/conversation.rs:651 app/src/ui/conversation.rs:653
+#: app/src/ui/conversation.rs:663 app/src/ui/conversation.rs:665
 #: app/src/ui/toolbar/customize.rs:26
 msgid "Tags"
 msgstr "Thẻ"
 
-#: app/src/ui/conversation.rs:890
+#: app/src/ui/conversation.rs:937
 msgid "Remove Sender from VIPs"
 msgstr "Xóa người gửi khỏi người quan trọng"
 
-#: app/src/ui/conversation.rs:923
+#: app/src/ui/conversation.rs:970
 msgid "Unmute"
 msgstr "Bật lại thông báo"
 
-#: app/src/ui/conversation.rs:1104
+#: app/src/ui/conversation.rs:1151
 msgid "Delete Forever (Delete)"
 msgstr "Xóa vĩnh viễn (Delete)"
 
-#: app/src/ui/conversation.rs:1113
+#: app/src/ui/conversation.rs:1160
 msgid "Not Junk (Ctrl+Shift+J)"
 msgstr "Không phải thư rác (Ctrl+Shift+J)"
 
-#: app/src/ui/conversation.rs:1934
+#: app/src/ui/conversation.rs:2051
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "Bỏ cờ (Ctrl+Shift+L)"
 
-#: app/src/ui/conversation.rs:1947
+#: app/src/ui/conversation.rs:2064
 msgid "Mark as Read (U)"
 msgstr "Đánh dấu đã đọc (U)"
 
-#: app/src/ui/conversation.rs:1948
+#: app/src/ui/conversation.rs:2065
 msgid "Mark as Unread (U)"
 msgstr "Đánh dấu chưa đọc (U)"
 
-#: app/src/ui/conversation.rs:1989
+#: app/src/ui/conversation.rs:2106
 msgid "Task Added"
 msgstr "Đã thêm công việc"
 
-#: app/src/ui/conversation.rs:2270
+#: app/src/ui/conversation.rs:2387
 msgid "This message is from a mailing list"
 msgstr "Thư này từ danh sách gửi thư"
 
-#: app/src/ui/conversation.rs:2275 app/src/ui/unsubscribe.rs:114
+#: app/src/ui/conversation.rs:2392 app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "Hủy đăng ký"
 
-#: app/src/ui/conversation.rs:2280
+#: app/src/ui/conversation.rs:2397
 msgid "Hide for This Sender"
 msgstr "Ẩn với người gửi này"
 
-#: app/src/ui/conversation.rs:2286
+#: app/src/ui/conversation.rs:2403
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Ẩn thông báo danh sách gửi thư với người gửi này"
 
-#: app/src/ui/conversation.rs:2348
+#: app/src/ui/conversation.rs:2465
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2365 app/src/ui/window/message_menu.rs:88
+#: app/src/ui/conversation.rs:2482 app/src/ui/window/message_menu.rs:88
 msgid "Clear Flag"
 msgstr "Bỏ cờ"
 
@@ -3727,11 +3727,11 @@ msgstr "Kết quả thử"
 msgid "Edit Action"
 msgstr "Sửa thao tác"
 
-#: app/src/ui/mod.rs:347
+#: app/src/ui/mod.rs:348
 msgid "Discard Changes?"
 msgstr "Bỏ các thay đổi?"
 
-#: app/src/ui/mod.rs:348
+#: app/src/ui/mod.rs:349
 msgid "What you wrote has not been saved."
 msgstr "Nội dung bạn viết chưa được lưu."
 
@@ -10099,77 +10099,77 @@ msgstr "Chuyển sang Cc"
 msgid "Move to Bcc"
 msgstr "Chuyển sang Bcc"
 
-#: client/src/compose.rs:420
+#: client/src/compose.rs:425
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} tệp đính kèm"
 
-#: client/src/compose.rs:430
+#: client/src/compose.rs:435
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: client/src/compose.rs:437
+#: client/src/compose.rs:442
 msgid "Quoted text removed"
 msgstr "Đã xóa văn bản trích dẫn"
 
-#: client/src/compose.rs:498
+#: client/src/compose.rs:503
 msgid "Forwarded message removed"
 msgstr "Đã xóa thư được chuyển tiếp"
 
-#: client/src/compose.rs:788
+#: client/src/compose.rs:793
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr ""
 "Thư trả lời cho thư này sẽ được gửi đến {address}, không phải {sender}."
 
-#: client/src/compose.rs:846 client/src/compose.rs:5970
+#: client/src/compose.rs:851 client/src/compose.rs:5975
 msgid "Add at least one recipient."
 msgstr "Thêm ít nhất một người nhận."
 
-#: client/src/compose.rs:855
+#: client/src/compose.rs:860
 msgid "“{address}” is not an email address."
 msgstr "“{address}” không phải địa chỉ email."
 
-#: client/src/compose.rs:1143
+#: client/src/compose.rs:1148
 msgid "Attachment Missing?"
 msgstr "Thiếu tệp đính kèm?"
 
-#: client/src/compose.rs:1145
+#: client/src/compose.rs:1150
 msgid "The message says “{sentence}” and carries no file."
 msgstr "Thư ghi “{sentence}” nhưng không kèm tệp."
 
-#: client/src/compose.rs:1148
+#: client/src/compose.rs:1153
 msgid "Add Attachment"
 msgstr "Thêm tệp đính kèm"
 
-#: client/src/compose.rs:1149
+#: client/src/compose.rs:1154
 msgid "Send Anyway"
 msgstr "Vẫn gửi"
 
-#: client/src/compose.rs:1157
+#: client/src/compose.rs:1162
 msgid "Send Without Encryption?"
 msgstr "Gửi không mã hóa?"
 
-#: client/src/compose.rs:1159
+#: client/src/compose.rs:1164
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr "Thư này được dự định gửi có mã hóa nhưng không thể mã hóa. {reason}"
 
-#: client/src/compose.rs:1163
+#: client/src/compose.rs:1168
 msgid "Send Readable"
 msgstr "Gửi dạng đọc được"
 
-#: client/src/compose.rs:2048
+#: client/src/compose.rs:2053
 msgid "On {date}, {sender} wrote:"
 msgstr "Vào {date}, {sender} đã viết:"
 
-#: client/src/compose.rs:2054
+#: client/src/compose.rs:2059
 msgid "{sender} wrote:"
 msgstr "{sender} đã viết:"
 
-#: client/src/compose.rs:2592
+#: client/src/compose.rs:2597
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail không thể tạo thư."
 
-#: client/src/compose.rs:2616
+#: client/src/compose.rs:2621
 msgid "The list did not give one address to write to."
 msgstr "Danh sách không cung cấp một địa chỉ duy nhất để gửi thư."
 
@@ -14381,52 +14381,52 @@ msgstr ""
 "Sẽ không gửi. Một số thư ở trong Thư nháp; những thư máy chủ không nhận được "
 "mở để bạn lưu."
 
-#: client/src/render.rs:178
+#: client/src/render.rs:181
 msgid "{count} message"
 msgid_plural "{count} messages"
 msgstr[0] "{count} thư"
 
-#: client/src/render.rs:186
+#: client/src/render.rs:189
 msgid "Summarize"
 msgstr "Tóm tắt"
 
-#: client/src/render.rs:187
+#: client/src/render.rs:190
 msgid "Explain"
 msgstr "Giải thích"
 
-#: client/src/render.rs:316
+#: client/src/render.rs:319
 msgid "Show or hide this message"
 msgstr "Hiện hoặc ẩn thư này"
 
-#: client/src/render.rs:323
+#: client/src/render.rs:326
 msgid "Contact card for {person}"
 msgstr "Thẻ liên hệ của {person}"
 
-#: client/src/render.rs:373
+#: client/src/render.rs:376
 msgid "Has an attachment"
 msgstr "Có tệp đính kèm"
 
-#: client/src/render.rs:426
+#: client/src/render.rs:429
 msgid "{date}, {time}"
 msgstr "{date}, {time}"
 
-#: client/src/render.rs:447
+#: client/src/render.rs:450
 msgid "Loading…"
 msgstr "Đang tải…"
 
-#: client/src/render.rs:452
+#: client/src/render.rs:455
 msgid "This message could not be loaded: {reason}"
 msgstr "Không thể tải thư này: {reason}"
 
-#: client/src/render.rs:464
+#: client/src/render.rs:467
 msgid "This message could not be displayed"
 msgstr "Không thể hiển thị thư này"
 
-#: client/src/render.rs:482
+#: client/src/render.rs:485
 msgid "Possible phishing links"
 msgstr "Liên kết có thể là lừa đảo"
 
-#: client/src/render.rs:484
+#: client/src/render.rs:487
 msgid ""
 "This message contains potentially deceptive links. Check the destination "
 "before opening them."
@@ -14434,85 +14434,85 @@ msgstr ""
 "Thư này chứa các liên kết có thể gây hiểu nhầm. Hãy kiểm tra địa chỉ đích "
 "trước khi mở."
 
-#: client/src/render.rs:557
+#: client/src/render.rs:564
 msgid "from"
 msgstr "từ"
 
-#: client/src/render.rs:568
+#: client/src/render.rs:575
 msgid "to"
 msgstr "đến"
 
-#: client/src/render.rs:582
+#: client/src/render.rs:589
 msgid "delivered-to"
 msgstr "địa chỉ nhận thư"
 
-#: client/src/render.rs:585
+#: client/src/render.rs:592
 msgid "cc"
 msgstr "cc"
 
-#: client/src/render.rs:589
+#: client/src/render.rs:596
 msgid "date"
 msgstr "ngày"
 
-#: client/src/render.rs:591
+#: client/src/render.rs:598
 msgid "subject"
 msgstr "tiêu đề"
 
-#: client/src/render.rs:593
+#: client/src/render.rs:600
 msgid "mailed-by"
 msgstr "gửi qua"
 
-#: client/src/render.rs:596
+#: client/src/render.rs:603
 msgid "signed-by"
 msgstr "ký bởi"
 
-#: client/src/render.rs:600
+#: client/src/render.rs:607
 msgid "security"
 msgstr "bảo mật"
 
-#: client/src/render.rs:602
+#: client/src/render.rs:609
 msgid "Standard encryption (TLS)"
 msgstr "Mã hóa tiêu chuẩn (TLS)"
 
-#: client/src/render.rs:607
+#: client/src/render.rs:614
 msgid "Not encrypted in transit"
 msgstr "Không mã hóa khi truyền"
 
-#: client/src/render.rs:677
+#: client/src/render.rs:684
 msgid "Quick Look"
 msgstr "Xem nhanh"
 
-#: client/src/render.rs:680
+#: client/src/render.rs:687
 msgid "Open {file}, {size}"
 msgstr "Mở {file}, {size}"
 
-#: client/src/render.rs:687
+#: client/src/render.rs:694
 msgid "Save {file}…"
 msgstr "Lưu {file}…"
 
-#: client/src/render.rs:694
+#: client/src/render.rs:701
 msgid "Save All ({count})"
 msgid_plural "Save All ({count})"
 msgstr[0] "Lưu tất cả ({count})"
 
-#: client/src/render.rs:705
+#: client/src/render.rs:712
 msgid "Save every attachment to a folder"
 msgstr "Lưu mọi tệp đính kèm vào một thư mục"
 
-#: client/src/render.rs:783
+#: client/src/render.rs:790
 msgid "undisclosed recipients"
 msgstr "người nhận không được tiết lộ"
 
-#: client/src/render.rs:786
+#: client/src/render.rs:793
 msgid "{named}, and {count} other"
 msgid_plural "{named}, and {count} others"
 msgstr[0] "{named} và {count} người khác"
 
-#: client/src/render.rs:805
+#: client/src/render.rs:812
 msgid "me ({address})"
 msgstr "tôi ({address})"
 
-#: client/src/render.rs:807
+#: client/src/render.rs:814
 msgid "me"
 msgstr "tôi"
 
@@ -18447,13 +18447,6 @@ msgid "Move to {folder}"
 msgstr "Chuyển vào {folder}"
 
 #~ msgid ""
-#~ "Google may say \"Google hasn't verified this app\". Click Advanced, then "
-#~ "Go to Penguin Mail (unsafe)."
-#~ msgstr ""
-#~ "Google có thể hiện \"Google chưa xác minh ứng dụng này\". Hãy nhấp vào "
-#~ "Nâng cao, rồi Chuyển đến Penguin Mail (không an toàn)."
-
-#~ msgid ""
 #~ "A calendar with Google Calendar, Outlook and any CalDAV server: Day, "
 #~ "Week, Month and Agenda views, invitations answered in the mail, and "
 #~ "reminders"
@@ -18461,12 +18454,12 @@ msgstr "Chuyển vào {folder}"
 #~ "Lịch với Google Calendar, Outlook và mọi máy chủ CalDAV: chế độ xem Ngày, "
 #~ "Tuần, Tháng và Lịch trình, trả lời lời mời ngay trong thư và lời nhắc"
 
-#, fuzzy
-#~| msgid "{count} task"
-#~| msgid_plural "{count} tasks"
-#~ msgid "{count} Task"
-#~ msgid_plural "{count} Tasks"
-#~ msgstr[0] "{count} công việc"
+#~ msgid ""
+#~ "Google may say \"Google hasn't verified this app\". Click Advanced, then "
+#~ "Go to Penguin Mail (unsafe)."
+#~ msgstr ""
+#~ "Google có thể hiện \"Google chưa xác minh ứng dụng này\". Hãy nhấp vào "
+#~ "Nâng cao, rồi Chuyển đến Penguin Mail (không an toàn)."
 
 #~ msgid ""
 #~ "Lets Claude Desktop, Claude Code and other MCP apps on this computer "
@@ -18857,3 +18850,10 @@ msgstr "Chuyển vào {folder}"
 
 #~ msgid "Could not print the week: {reason}"
 #~ msgstr "Không thể in tuần: {reason}"
+
+#, fuzzy
+#~| msgid "{count} task"
+#~| msgid_plural "{count} tasks"
+#~ msgid "{count} Task"
+#~ msgid_plural "{count} Tasks"
+#~ msgstr[0] "{count} công việc"

@@ -1134,7 +1134,7 @@ msgstr "Перевод писем"
 msgid "Reading Bookings"
 msgstr "Чтение бронирований"
 
-#: app/src/ui/assistant_prefs.rs:377 app/src/ui/conversation.rs:668
+#: app/src/ui/assistant_prefs.rs:377 app/src/ui/conversation.rs:680
 #: app/src/ui/window/detached.rs:73
 msgid "Conversation"
 msgstr "Цепочка"
@@ -1817,7 +1817,7 @@ msgid "Show Calendars"
 msgstr "Показать календари"
 
 #: app/src/ui/calendar/mod.rs:459 app/src/ui/calendar/mod.rs:463
-#: app/src/ui/conversation.rs:532 app/src/ui/conversation.rs:536
+#: app/src/ui/conversation.rs:544 app/src/ui/conversation.rs:548
 msgid "Assistant (Ctrl+J)"
 msgstr "Ассистент (Ctrl+J)"
 
@@ -1862,7 +1862,7 @@ msgid "Undo"
 msgstr "Отменить"
 
 #: app/src/ui/calendar/popover.rs:192 app/src/ui/calendar/popover.rs:194
-#: app/src/ui/contacts/person.rs:588 app/src/ui/conversation.rs:544
+#: app/src/ui/contacts/person.rs:588 app/src/ui/conversation.rs:556
 #: app/src/ui/hide_my_email.rs:514 app/src/ui/hide_my_email.rs:544
 #: app/src/ui/queued.rs:58 app/src/ui/tasks/side.rs:179
 #: app/src/ui/templates.rs:136 app/src/ui/window/arrange.rs:128
@@ -2091,7 +2091,7 @@ msgstr "Переименовать…"
 msgid "Delete…"
 msgstr "Удалить…"
 
-#: app/src/ui/calendar/sidebar.rs:1278 app/src/ui/conversation.rs:604
+#: app/src/ui/calendar/sidebar.rs:1278 app/src/ui/conversation.rs:616
 msgid "Unsubscribe…"
 msgstr "Отписаться…"
 
@@ -2266,7 +2266,7 @@ msgstr "Прикрепить файлы…"
 msgid "Templates"
 msgstr "Шаблоны"
 
-#: app/src/ui/composer/mod.rs:163 app/src/ui/composer/mod.rs:1255
+#: app/src/ui/composer/mod.rs:163 app/src/ui/composer/mod.rs:1257
 #: app/src/ui/signature_preview.rs:25
 msgid "Preview"
 msgstr "Предпросмотр"
@@ -2294,7 +2294,7 @@ msgstr "Запросить уведомление о прочтении"
 msgid "New Message"
 msgstr "Новое сообщение"
 
-#: app/src/ui/composer/mod.rs:464 app/src/ui/conversation.rs:1889
+#: app/src/ui/composer/mod.rs:464 app/src/ui/conversation.rs:2006
 msgid "Choose a Time…"
 msgstr "Выбрать время…"
 
@@ -2337,7 +2337,7 @@ msgstr "Скрытая копия"
 msgid "Cc/Bcc"
 msgstr "Копия/скрытая"
 
-#: app/src/ui/composer/mod.rs:573 app/src/ui/composer/mod.rs:1476
+#: app/src/ui/composer/mod.rs:573 app/src/ui/composer/mod.rs:1480
 msgid "Show Cc and Bcc"
 msgstr "Показать копию и скрытую копию"
 
@@ -2387,7 +2387,7 @@ msgstr "Показать скрытое содержимое"
 msgid "Formatting"
 msgstr "Форматирование"
 
-#: app/src/ui/composer/mod.rs:788
+#: app/src/ui/composer/mod.rs:788 app/src/ui/composer/mod.rs:1678
 msgid "Forwarded Message"
 msgstr "Пересланное сообщение"
 
@@ -2395,15 +2395,15 @@ msgstr "Пересланное сообщение"
 msgid "Choose a time in the future"
 msgstr "Выберите время в будущем"
 
-#: app/src/ui/composer/mod.rs:1474
+#: app/src/ui/composer/mod.rs:1478
 msgid "Hide Cc and Bcc"
 msgstr "Скрыть копию и скрытую копию"
 
-#: app/src/ui/composer/mod.rs:1583
+#: app/src/ui/composer/mod.rs:1587
 msgid "Remove Quoted Text"
 msgstr "Убрать цитату"
 
-#: app/src/ui/composer/mod.rs:1584
+#: app/src/ui/composer/mod.rs:1588
 msgid "Do Not Forward the Original"
 msgstr "Не пересылать оригинал"
 
@@ -2464,7 +2464,7 @@ msgid "Save as Draft?"
 msgstr "Сохранить как черновик?"
 
 #: app/src/ui/composer/mod.rs:2679 app/src/ui/contacts/mod.rs:1342
-#: app/src/ui/mod.rs:352
+#: app/src/ui/mod.rs:353
 msgid "Discard"
 msgstr "Не сохранять"
 
@@ -2825,7 +2825,7 @@ msgstr "Отменить изменения контакта?"
 msgid "Your changes have not been saved to the account."
 msgstr "Ваши изменения не сохранены в учётной записи."
 
-#: app/src/ui/contacts/mod.rs:1341 app/src/ui/mod.rs:351
+#: app/src/ui/contacts/mod.rs:1341 app/src/ui/mod.rs:352
 msgid "Keep Editing"
 msgstr "Продолжить"
 
@@ -2915,7 +2915,7 @@ msgstr "Использовать {host} для {account}"
 msgid "Find Again"
 msgstr "Найти снова"
 
-#: app/src/ui/contacts_prefs.rs:187 app/src/ui/conversation.rs:542
+#: app/src/ui/contacts_prefs.rs:187 app/src/ui/conversation.rs:554
 #: app/src/ui/queued.rs:60 app/src/ui/sidebar.rs:2624
 msgid "Edit…"
 msgstr "Изменить…"
@@ -2957,264 +2957,264 @@ msgstr "Добавить в сетевые учётные записи…"
 msgid "Add {account} to GNOME Online Accounts"
 msgstr "Добавить {account} в сетевые учётные записи GNOME"
 
-#: app/src/ui/conversation.rs:165 app/src/ui/conversation.rs:552
+#: app/src/ui/conversation.rs:167 app/src/ui/conversation.rs:564
 #: app/src/ui/tasks/pane.rs:739 app/src/ui/toolbar/customize.rs:16
 msgid "Reply"
 msgstr "Ответить"
 
-#: app/src/ui/conversation.rs:166 app/src/ui/conversation.rs:553
+#: app/src/ui/conversation.rs:168 app/src/ui/conversation.rs:565
 #: app/src/ui/toolbar/customize.rs:17
 msgid "Reply All"
 msgstr "Ответить всем"
 
-#: app/src/ui/conversation.rs:167 app/src/ui/conversation.rs:554
+#: app/src/ui/conversation.rs:169 app/src/ui/conversation.rs:566
 #: app/src/ui/toolbar/customize.rs:18
 msgid "Forward"
 msgstr "Переслать"
 
-#: app/src/ui/conversation.rs:170 app/src/ui/conversation.rs:465
-#: app/src/ui/conversation.rs:587 app/src/ui/toolbar/customize.rs:27
+#: app/src/ui/conversation.rs:172 app/src/ui/conversation.rs:477
+#: app/src/ui/conversation.rs:599 app/src/ui/toolbar/customize.rs:27
 #: app/src/ui/window.rs:3901
 msgid "Print…"
 msgstr "Печать…"
 
-#: app/src/ui/conversation.rs:171 app/src/ui/conversation.rs:466
-#: app/src/ui/conversation.rs:588 app/src/ui/toolbar/customize.rs:28
+#: app/src/ui/conversation.rs:173 app/src/ui/conversation.rs:478
+#: app/src/ui/conversation.rs:600 app/src/ui/toolbar/customize.rs:28
 msgid "View Source"
 msgstr "Показать исходный код"
 
-#: app/src/ui/conversation.rs:172 app/src/ui/conversation.rs:589
+#: app/src/ui/conversation.rs:174 app/src/ui/conversation.rs:601
 msgid "Export…"
 msgstr "Экспорт…"
 
-#: app/src/ui/conversation.rs:175 app/src/ui/conversation.rs:599
+#: app/src/ui/conversation.rs:177 app/src/ui/conversation.rs:611
 #: app/src/ui/window.rs:3929
 msgid "Customize Toolbar…"
 msgstr "Настроить панель инструментов…"
 
-#: app/src/ui/conversation.rs:180 app/src/ui/conversation.rs:606
+#: app/src/ui/conversation.rs:182 app/src/ui/conversation.rs:618
 msgid "Always Load Images…"
 msgstr "Всегда загружать изображения…"
 
-#: app/src/ui/conversation.rs:359
+#: app/src/ui/conversation.rs:371
 msgid "No Conversation Selected"
 msgstr "Цепочка не выбрана"
 
-#: app/src/ui/conversation.rs:365
+#: app/src/ui/conversation.rs:377
 msgid "Remote images are hidden to protect your privacy"
 msgstr "Внешние изображения скрыты для защиты вашей конфиденциальности"
 
-#: app/src/ui/conversation.rs:366 app/src/ui/window/images.rs:61
+#: app/src/ui/conversation.rs:378 app/src/ui/window/images.rs:61
 msgid "Load Images"
 msgstr "Загрузить изображения"
 
-#: app/src/ui/conversation.rs:378 app/src/ui/conversation.rs:558
-#: app/src/ui/conversation.rs:1128 app/src/ui/smart_editor.rs:112
+#: app/src/ui/conversation.rs:390 app/src/ui/conversation.rs:570
+#: app/src/ui/conversation.rs:1175 app/src/ui/smart_editor.rs:112
 #: app/src/ui/toolbar/customize.rs:20
 msgid "Archive"
 msgstr "Архивировать"
 
-#: app/src/ui/conversation.rs:379 app/src/ui/preferences.rs:194
+#: app/src/ui/conversation.rs:391 app/src/ui/preferences.rs:194
 #: app/src/ui/rules.rs:600
 msgid "Mark as Read"
 msgstr "Отметить как прочитанное"
 
-#: app/src/ui/conversation.rs:380 app/src/ui/thread_row.rs:252
+#: app/src/ui/conversation.rs:392 app/src/ui/thread_row.rs:252
 #: app/src/ui/thread_row.rs:945 app/src/ui/toolbar/customize.rs:24
 msgid "Flag"
 msgstr "Пометить флажком"
 
-#: app/src/ui/conversation.rs:381 app/src/ui/conversation.rs:568
-#: app/src/ui/conversation.rs:925
+#: app/src/ui/conversation.rs:393 app/src/ui/conversation.rs:580
+#: app/src/ui/conversation.rs:972
 msgid "Mute"
 msgstr "Игнорировать"
 
-#: app/src/ui/conversation.rs:382 app/src/ui/conversation.rs:560
+#: app/src/ui/conversation.rs:394 app/src/ui/conversation.rs:572
 #: app/src/ui/smart_editor.rs:113 app/src/ui/toolbar/customize.rs:22
 msgid "Junk"
 msgstr "Спам"
 
-#: app/src/ui/conversation.rs:383 app/src/ui/conversation.rs:559
+#: app/src/ui/conversation.rs:395 app/src/ui/conversation.rs:571
 #: app/src/ui/thread_row.rs:250 app/src/ui/toolbar/customize.rs:21
 msgid "Move to Trash"
 msgstr "Переместить в корзину"
 
-#: app/src/ui/conversation.rs:410
+#: app/src/ui/conversation.rs:422
 msgid "Several Conversations Selected"
 msgstr "Выбрано несколько цепочек"
 
-#: app/src/ui/conversation.rs:412
+#: app/src/ui/conversation.rs:424
 msgid "Actions and shortcuts apply to all of them. Esc clears the selection."
 msgstr ""
 "Действия и сочетания клавиш применяются ко всем. Esc снимает выделение."
 
-#: app/src/ui/conversation.rs:472 app/src/ui/conversation.rs:477
-#: app/src/ui/conversation.rs:1991 app/src/ui/tasks/make.rs:101
+#: app/src/ui/conversation.rs:484 app/src/ui/conversation.rs:489
+#: app/src/ui/conversation.rs:2108 app/src/ui/tasks/make.rs:101
 #: app/src/ui/toolbar/customize.rs:29
 msgid "Add Task"
 msgstr "Добавить задачу"
 
-#: app/src/ui/conversation.rs:475
+#: app/src/ui/conversation.rs:487
 msgid "Add a task for this message"
 msgstr "Добавить задачу для этого сообщения"
 
-#: app/src/ui/conversation.rs:482
+#: app/src/ui/conversation.rs:494
 msgid "Archive (E or Ctrl+Alt+A)"
 msgstr "В архив (E или Ctrl+Alt+A)"
 
-#: app/src/ui/conversation.rs:484 app/src/ui/conversation.rs:1105
+#: app/src/ui/conversation.rs:496 app/src/ui/conversation.rs:1152
 msgid "Move to Trash (Delete)"
 msgstr "Переместить в корзину (Delete)"
 
-#: app/src/ui/conversation.rs:485 app/src/ui/conversation.rs:1115
+#: app/src/ui/conversation.rs:497 app/src/ui/conversation.rs:1162
 msgid "Junk (Ctrl+Shift+J)"
 msgstr "Спам (Ctrl+Shift+J)"
 
-#: app/src/ui/conversation.rs:488
+#: app/src/ui/conversation.rs:500
 msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "Отметить как непрочитанное (Ctrl+Shift+U)"
 
-#: app/src/ui/conversation.rs:493 app/src/ui/conversation.rs:497
-#: app/src/ui/conversation.rs:1935
+#: app/src/ui/conversation.rs:505 app/src/ui/conversation.rs:509
+#: app/src/ui/conversation.rs:2052
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "Пометить флажком (Ctrl+Shift+L)"
 
-#: app/src/ui/conversation.rs:494 app/src/ui/conversation.rs:500
+#: app/src/ui/conversation.rs:506 app/src/ui/conversation.rs:512
 msgid "Choose Flag Color"
 msgstr "Выбрать цвет флажка"
 
-#: app/src/ui/conversation.rs:501
+#: app/src/ui/conversation.rs:513
 msgid "Flags it in the color you chose last, or takes the flag off"
 msgstr "Ставит флажок последнего выбранного цвета или снимает флажок"
 
-#: app/src/ui/conversation.rs:505
+#: app/src/ui/conversation.rs:517
 msgid "Reply (Ctrl+R)"
 msgstr "Ответить (Ctrl+R)"
 
-#: app/src/ui/conversation.rs:508
+#: app/src/ui/conversation.rs:520
 msgid "Reply All (Ctrl+Shift+R)"
 msgstr "Ответить всем (Ctrl+Shift+R)"
 
-#: app/src/ui/conversation.rs:510
+#: app/src/ui/conversation.rs:522
 msgid "Forward (Ctrl+Shift+F)"
 msgstr "Переслать (Ctrl+Shift+F)"
 
-#: app/src/ui/conversation.rs:512 app/src/ui/toolbar/customize.rs:19
+#: app/src/ui/conversation.rs:524 app/src/ui/toolbar/customize.rs:19
 msgid "Edit Draft"
 msgstr "Изменить черновик"
 
-#: app/src/ui/conversation.rs:519 app/src/ui/conversation.rs:522
+#: app/src/ui/conversation.rs:531 app/src/ui/conversation.rs:534
 msgid "More Actions"
 msgstr "Другие действия"
 
-#: app/src/ui/conversation.rs:543 app/src/ui/queued.rs:56
+#: app/src/ui/conversation.rs:555 app/src/ui/queued.rs:56
 msgid "Send Now"
 msgstr "Отправить сейчас"
 
-#: app/src/ui/conversation.rs:563
+#: app/src/ui/conversation.rs:575
 msgid "Flag or Unflag"
 msgstr "Поставить или снять флажок"
 
-#: app/src/ui/conversation.rs:565 app/src/ui/toolbar/customize.rs:23
+#: app/src/ui/conversation.rs:577 app/src/ui/toolbar/customize.rs:23
 msgid "Mark Read or Unread"
 msgstr "Отметить как прочитанное или непрочитанное"
 
 #. Only an account that keeps tags has this; the item is hidden
 #. while the window disables the action.
-#: app/src/ui/conversation.rs:573
+#: app/src/ui/conversation.rs:585
 msgid "Tags…"
 msgstr "Теги…"
 
-#: app/src/ui/conversation.rs:576
+#: app/src/ui/conversation.rs:588
 msgid "Add Task…"
 msgstr "Добавить задачу…"
 
-#: app/src/ui/conversation.rs:580 app/src/ui/sidebar.rs:1891
+#: app/src/ui/conversation.rs:592 app/src/ui/sidebar.rs:1891
 #: app/src/ui/sidebar.rs:2508 app/src/ui/window/reminders.rs:28
 #: app/src/ui/window/reminders.rs:33
 msgid "Remind Me"
 msgstr "Напомнить"
 
-#: app/src/ui/conversation.rs:584
+#: app/src/ui/conversation.rs:596
 msgid "Open in New Window"
 msgstr "Открыть в новом окне"
 
-#: app/src/ui/conversation.rs:591
+#: app/src/ui/conversation.rs:603
 msgid "Create Rule from This Message…"
 msgstr "Создать правило из этого сообщения…"
 
-#: app/src/ui/conversation.rs:603 app/src/ui/conversation.rs:892
+#: app/src/ui/conversation.rs:615 app/src/ui/conversation.rs:939
 msgid "Add Sender to VIPs"
 msgstr "Добавить отправителя в VIP-контакты"
 
 #. Both sender items leave a rule on the server, so an account
 #. without rules turns them off, and the menu leaves them out.
-#: app/src/ui/conversation.rs:611
+#: app/src/ui/conversation.rs:623
 msgid "Block Sender…"
 msgstr "Заблокировать отправителя…"
 
-#: app/src/ui/conversation.rs:619 app/src/ui/conversation.rs:912
+#: app/src/ui/conversation.rs:631 app/src/ui/conversation.rs:959
 msgid "Categorize Sender"
 msgstr "Назначить категорию отправителю"
 
-#: app/src/ui/conversation.rs:651 app/src/ui/conversation.rs:653
+#: app/src/ui/conversation.rs:663 app/src/ui/conversation.rs:665
 #: app/src/ui/toolbar/customize.rs:26
 msgid "Tags"
 msgstr "Теги"
 
-#: app/src/ui/conversation.rs:890
+#: app/src/ui/conversation.rs:937
 msgid "Remove Sender from VIPs"
 msgstr "Убрать отправителя из VIP-контактов"
 
-#: app/src/ui/conversation.rs:923
+#: app/src/ui/conversation.rs:970
 msgid "Unmute"
 msgstr "Не игнорировать"
 
-#: app/src/ui/conversation.rs:1104
+#: app/src/ui/conversation.rs:1151
 msgid "Delete Forever (Delete)"
 msgstr "Удалить навсегда (Delete)"
 
-#: app/src/ui/conversation.rs:1113
+#: app/src/ui/conversation.rs:1160
 msgid "Not Junk (Ctrl+Shift+J)"
 msgstr "Не спам (Ctrl+Shift+J)"
 
-#: app/src/ui/conversation.rs:1934
+#: app/src/ui/conversation.rs:2051
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "Снять флажок (Ctrl+Shift+L)"
 
-#: app/src/ui/conversation.rs:1947
+#: app/src/ui/conversation.rs:2064
 msgid "Mark as Read (U)"
 msgstr "Отметить как прочитанное (U)"
 
-#: app/src/ui/conversation.rs:1948
+#: app/src/ui/conversation.rs:2065
 msgid "Mark as Unread (U)"
 msgstr "Отметить как непрочитанное (U)"
 
-#: app/src/ui/conversation.rs:1989
+#: app/src/ui/conversation.rs:2106
 msgid "Task Added"
 msgstr "Задача добавлена"
 
-#: app/src/ui/conversation.rs:2270
+#: app/src/ui/conversation.rs:2387
 msgid "This message is from a mailing list"
 msgstr "Это сообщение из списка рассылки"
 
-#: app/src/ui/conversation.rs:2275 app/src/ui/unsubscribe.rs:114
+#: app/src/ui/conversation.rs:2392 app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "Отписаться"
 
-#: app/src/ui/conversation.rs:2280
+#: app/src/ui/conversation.rs:2397
 msgid "Hide for This Sender"
 msgstr "Скрывать для этого отправителя"
 
-#: app/src/ui/conversation.rs:2286
+#: app/src/ui/conversation.rs:2403
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Скрыть уведомление о рассылке для этого отправителя"
 
-#: app/src/ui/conversation.rs:2348
+#: app/src/ui/conversation.rs:2465
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2365 app/src/ui/window/message_menu.rs:88
+#: app/src/ui/conversation.rs:2482 app/src/ui/window/message_menu.rs:88
 msgid "Clear Flag"
 msgstr "Снять флажок"
 
@@ -3776,11 +3776,11 @@ msgstr "Результат проверки"
 msgid "Edit Action"
 msgstr "Изменить действие"
 
-#: app/src/ui/mod.rs:347
+#: app/src/ui/mod.rs:348
 msgid "Discard Changes?"
 msgstr "Отменить изменения?"
 
-#: app/src/ui/mod.rs:348
+#: app/src/ui/mod.rs:349
 msgid "What you wrote has not been saved."
 msgstr "Написанное не сохранено."
 
@@ -10380,80 +10380,80 @@ msgstr "Переместить в «Копия»"
 msgid "Move to Bcc"
 msgstr "Переместить в «Скрытая копия»"
 
-#: client/src/compose.rs:420
+#: client/src/compose.rs:425
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} вложение"
 msgstr[1] "{count} вложения"
 msgstr[2] "{count} вложений"
 
-#: client/src/compose.rs:430
+#: client/src/compose.rs:435
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: client/src/compose.rs:437
+#: client/src/compose.rs:442
 msgid "Quoted text removed"
 msgstr "Цитата убрана"
 
-#: client/src/compose.rs:498
+#: client/src/compose.rs:503
 msgid "Forwarded message removed"
 msgstr "Пересланное сообщение убрано"
 
-#: client/src/compose.rs:788
+#: client/src/compose.rs:793
 msgid "Replies to this message go to {address}, not to {sender}."
 msgstr "Ответы на это сообщение уйдут на {address}, а не на {sender}."
 
-#: client/src/compose.rs:846 client/src/compose.rs:5970
+#: client/src/compose.rs:851 client/src/compose.rs:5975
 msgid "Add at least one recipient."
 msgstr "Добавьте хотя бы одного получателя."
 
-#: client/src/compose.rs:855
+#: client/src/compose.rs:860
 msgid "“{address}” is not an email address."
 msgstr "«{address}» не является адресом электронной почты."
 
-#: client/src/compose.rs:1143
+#: client/src/compose.rs:1148
 msgid "Attachment Missing?"
 msgstr "Забыли вложение?"
 
-#: client/src/compose.rs:1145
+#: client/src/compose.rs:1150
 msgid "The message says “{sentence}” and carries no file."
 msgstr "В письме сказано «{sentence}», но файл не прикреплён."
 
-#: client/src/compose.rs:1148
+#: client/src/compose.rs:1153
 msgid "Add Attachment"
 msgstr "Добавить вложение"
 
-#: client/src/compose.rs:1149
+#: client/src/compose.rs:1154
 msgid "Send Anyway"
 msgstr "Всё равно отправить"
 
-#: client/src/compose.rs:1157
+#: client/src/compose.rs:1162
 msgid "Send Without Encryption?"
 msgstr "Отправить без шифрования?"
 
-#: client/src/compose.rs:1159
+#: client/src/compose.rs:1164
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "Это сообщение должно было уйти зашифрованным, но зашифровать его нельзя. "
 "{reason}"
 
-#: client/src/compose.rs:1163
+#: client/src/compose.rs:1168
 msgid "Send Readable"
 msgstr "Отправить незашифрованным"
 
-#: client/src/compose.rs:2048
+#: client/src/compose.rs:2053
 msgid "On {date}, {sender} wrote:"
 msgstr "{date}, {sender} пишет:"
 
-#: client/src/compose.rs:2054
+#: client/src/compose.rs:2059
 msgid "{sender} wrote:"
 msgstr "{sender} пишет:"
 
-#: client/src/compose.rs:2592
+#: client/src/compose.rs:2597
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail не удалось собрать сообщение."
 
-#: client/src/compose.rs:2616
+#: client/src/compose.rs:2621
 msgid "The list did not give one address to write to."
 msgstr "Список рассылки не указал единственного адреса для писем."
 
@@ -14907,54 +14907,54 @@ msgstr ""
 "Не будут отправлены. Часть сообщений в «Черновиках», а те, что сервер не "
 "смог принять, открыты, чтобы вы могли их сохранить."
 
-#: client/src/render.rs:178
+#: client/src/render.rs:181
 msgid "{count} message"
 msgid_plural "{count} messages"
 msgstr[0] "{count} сообщение"
 msgstr[1] "{count} сообщения"
 msgstr[2] "{count} сообщений"
 
-#: client/src/render.rs:186
+#: client/src/render.rs:189
 msgid "Summarize"
 msgstr "Кратко изложить"
 
-#: client/src/render.rs:187
+#: client/src/render.rs:190
 msgid "Explain"
 msgstr "Объяснить"
 
-#: client/src/render.rs:316
+#: client/src/render.rs:319
 msgid "Show or hide this message"
 msgstr "Показать или скрыть это сообщение"
 
-#: client/src/render.rs:323
+#: client/src/render.rs:326
 msgid "Contact card for {person}"
 msgstr "Карточка контакта {person}"
 
-#: client/src/render.rs:373
+#: client/src/render.rs:376
 msgid "Has an attachment"
 msgstr "Есть вложение"
 
-#: client/src/render.rs:426
+#: client/src/render.rs:429
 msgid "{date}, {time}"
 msgstr "{date}, {time}"
 
-#: client/src/render.rs:447
+#: client/src/render.rs:450
 msgid "Loading…"
 msgstr "Загрузка…"
 
-#: client/src/render.rs:452
+#: client/src/render.rs:455
 msgid "This message could not be loaded: {reason}"
 msgstr "Не удалось загрузить это сообщение: {reason}"
 
-#: client/src/render.rs:464
+#: client/src/render.rs:467
 msgid "This message could not be displayed"
 msgstr "Не удалось показать это сообщение"
 
-#: client/src/render.rs:482
+#: client/src/render.rs:485
 msgid "Possible phishing links"
 msgstr "Возможные фишинговые ссылки"
 
-#: client/src/render.rs:484
+#: client/src/render.rs:487
 msgid ""
 "This message contains potentially deceptive links. Check the destination "
 "before opening them."
@@ -14962,89 +14962,89 @@ msgstr ""
 "Это сообщение содержит ссылки, которые могут вводить в заблуждение. "
 "Проверьте адрес перед тем, как открыть их."
 
-#: client/src/render.rs:557
+#: client/src/render.rs:564
 msgid "from"
 msgstr "от"
 
-#: client/src/render.rs:568
+#: client/src/render.rs:575
 msgid "to"
 msgstr "кому"
 
-#: client/src/render.rs:582
+#: client/src/render.rs:589
 msgid "delivered-to"
 msgstr "адрес доставки"
 
-#: client/src/render.rs:585
+#: client/src/render.rs:592
 msgid "cc"
 msgstr "копия"
 
-#: client/src/render.rs:589
+#: client/src/render.rs:596
 msgid "date"
 msgstr "дата"
 
-#: client/src/render.rs:591
+#: client/src/render.rs:598
 msgid "subject"
 msgstr "тема"
 
-#: client/src/render.rs:593
+#: client/src/render.rs:600
 msgid "mailed-by"
 msgstr "отправлено через"
 
-#: client/src/render.rs:596
+#: client/src/render.rs:603
 msgid "signed-by"
 msgstr "подписано"
 
-#: client/src/render.rs:600
+#: client/src/render.rs:607
 msgid "security"
 msgstr "безопасность"
 
-#: client/src/render.rs:602
+#: client/src/render.rs:609
 msgid "Standard encryption (TLS)"
 msgstr "Стандартное шифрование (TLS)"
 
-#: client/src/render.rs:607
+#: client/src/render.rs:614
 msgid "Not encrypted in transit"
 msgstr "Не зашифровано при передаче"
 
-#: client/src/render.rs:677
+#: client/src/render.rs:684
 msgid "Quick Look"
 msgstr "Быстрый просмотр"
 
-#: client/src/render.rs:680
+#: client/src/render.rs:687
 msgid "Open {file}, {size}"
 msgstr "Открыть {file}, {size}"
 
-#: client/src/render.rs:687
+#: client/src/render.rs:694
 msgid "Save {file}…"
 msgstr "Сохранить {file}…"
 
-#: client/src/render.rs:694
+#: client/src/render.rs:701
 msgid "Save All ({count})"
 msgid_plural "Save All ({count})"
 msgstr[0] "Сохранить все ({count})"
 msgstr[1] "Сохранить все ({count})"
 msgstr[2] "Сохранить все ({count})"
 
-#: client/src/render.rs:705
+#: client/src/render.rs:712
 msgid "Save every attachment to a folder"
 msgstr "Сохранить все вложения в папку"
 
-#: client/src/render.rs:783
+#: client/src/render.rs:790
 msgid "undisclosed recipients"
 msgstr "скрытые получатели"
 
-#: client/src/render.rs:786
+#: client/src/render.rs:793
 msgid "{named}, and {count} other"
 msgid_plural "{named}, and {count} others"
 msgstr[0] "{named} и ещё {count}"
 msgstr[1] "{named} и ещё {count}"
 msgstr[2] "{named} и ещё {count}"
 
-#: client/src/render.rs:805
+#: client/src/render.rs:812
 msgid "me ({address})"
 msgstr "я ({address})"
 
-#: client/src/render.rs:807
+#: client/src/render.rs:814
 msgid "me"
 msgstr "я"
 
@@ -19125,14 +19125,6 @@ msgid "Move to {folder}"
 msgstr "Переместить в {folder}"
 
 #~ msgid ""
-#~ "Google may say \"Google hasn't verified this app\". Click Advanced, then "
-#~ "Go to Penguin Mail (unsafe)."
-#~ msgstr ""
-#~ "Google может показать сообщение «Приложение не проверено Google». Нажмите "
-#~ "«Дополнительные настройки», а затем «Перейти на страницу Penguin Mail "
-#~ "(небезопасно)»."
-
-#~ msgid ""
 #~ "A calendar with Google Calendar, Outlook and any CalDAV server: Day, "
 #~ "Week, Month and Agenda views, invitations answered in the mail, and "
 #~ "reminders"
@@ -19141,14 +19133,13 @@ msgstr "Переместить в {folder}"
 #~ "«День», «Неделя», «Месяц» и «Повестка», ответы на приглашения прямо в "
 #~ "письме и напоминания"
 
-#, fuzzy
-#~| msgid "{count} task"
-#~| msgid_plural "{count} tasks"
-#~ msgid "{count} Task"
-#~ msgid_plural "{count} Tasks"
-#~ msgstr[0] "{count} задача"
-#~ msgstr[1] "{count} задачи"
-#~ msgstr[2] "{count} задач"
+#~ msgid ""
+#~ "Google may say \"Google hasn't verified this app\". Click Advanced, then "
+#~ "Go to Penguin Mail (unsafe)."
+#~ msgstr ""
+#~ "Google может показать сообщение «Приложение не проверено Google». Нажмите "
+#~ "«Дополнительные настройки», а затем «Перейти на страницу Penguin Mail "
+#~ "(небезопасно)»."
 
 #~ msgid ""
 #~ "Lets Claude Desktop, Claude Code and other MCP apps on this computer "
@@ -19529,3 +19520,12 @@ msgstr "Переместить в {folder}"
 
 #~ msgid "Could not print the week: {reason}"
 #~ msgstr "Не удалось напечатать неделю: {reason}"
+
+#, fuzzy
+#~| msgid "{count} task"
+#~| msgid_plural "{count} tasks"
+#~ msgid "{count} Task"
+#~ msgid_plural "{count} Tasks"
+#~ msgstr[0] "{count} задача"
+#~ msgstr[1] "{count} задачи"
+#~ msgstr[2] "{count} задач"
