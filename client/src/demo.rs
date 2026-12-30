@@ -2010,7 +2010,11 @@ fn account0_events(now: EpochMillis) -> Vec<CalendarEvent> {
     // sidebar has something to show whenever the demo starts. Coloured
     // like the mockup's own card (blue) rather than Personal's orange,
     // so the screenshot reads the same way.
+    // The card shows only today's events, so late in the evening it starts
+    // at 23:59 at the latest.
     let soon = now - now.rem_euclid(5 * 60_000) + 10 * 60_000;
+    let soon = crate::calendar::run::local_midnight_after(now)
+        .map_or(soon, |midnight| soon.min(midnight - 60_000));
     events.push(CalendarEvent {
         color: Some("#3584e4".into()),
         ..timed_event(
@@ -4871,6 +4875,24 @@ mod week_anchor_tests {
         assert_eq!(demo_monday(day(9, 30), Weekday::Sun), day(9, 28));
         assert_eq!(demo_monday(day(9, 30), Weekday::Mon), day(9, 28));
         assert_eq!(demo_monday(day(10, 3), Weekday::Sat), day(10, 5));
+    }
+
+    #[test]
+    fn the_next_event_is_today_however_late_the_demo_starts() {
+        use chrono::TimeZone;
+        for (hour, minute) in [(0, 0), (12, 30), (23, 44), (23, 50), (23, 55), (23, 59)] {
+            let today = day(12, 29);
+            let now = chrono::Local
+                .from_local_datetime(&today.and_hms_opt(hour, minute, 30).unwrap())
+                .earliest()
+                .unwrap()
+                .timestamp_millis();
+            let events = crate::demo::account0_events(now);
+            let next = events.iter().find(|e| e.id == "demo-next-event").unwrap();
+            let starts = crate::format::local(next.start).unwrap();
+            assert_eq!(starts.date_naive(), today, "at {hour}:{minute}");
+            assert!(next.end > now, "at {hour}:{minute}");
+        }
     }
 
     #[test]
