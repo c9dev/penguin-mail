@@ -2785,10 +2785,8 @@ msgid "New Message (C)"
 msgstr "Thư mới (C)"
 
 #: app/src/ui/contacts/phone.rs:36
-#, fuzzy
-#| msgid "Leg {number}"
 msgid "Message {number}"
-msgstr "Chặng {number}"
+msgstr "Nhắn tin tới {number}"
 
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
@@ -10902,23 +10900,19 @@ msgstr "Không thể mở ứng dụng nhắn tin."
 
 #: client/src/contacts/phone.rs:33
 msgid "SMS"
-msgstr ""
+msgstr "SMS"
 
 #: client/src/contacts/phone.rs:35
 msgid "Write an SMS to {number}"
 msgstr "Viết SMS tới {number}"
 
 #: client/src/contacts/phone.rs:46
-#, fuzzy
-#| msgid "Message {number}: {words}"
 msgid "Message {number} on Telegram"
-msgstr "Thư {number}: {words}"
+msgstr "Nhắn tin tới {number} qua Telegram"
 
 #: client/src/contacts/phone.rs:51
-#, fuzzy
-#| msgid "Message {number}: {words}"
 msgid "Message {number} on WhatsApp"
-msgstr "Thư {number}: {words}"
+msgstr "Nhắn tin tới {number} qua WhatsApp"
 
 #: client/src/contacts/phone.rs:57
 msgid "Call {number}"

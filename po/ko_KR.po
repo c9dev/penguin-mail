@@ -2770,10 +2770,8 @@ msgid "New Message (C)"
 msgstr "새 메시지 (C)"
 
 #: app/src/ui/contacts/phone.rs:36
-#, fuzzy
-#| msgid "Leg {number}"
 msgid "Message {number}"
-msgstr "구간 {number}"
+msgstr "{number}(으)로 메시지 보내기"
 
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
@@ -10875,23 +10873,19 @@ msgstr "메시지 앱을 열 수 없습니다."
 
 #: client/src/contacts/phone.rs:33
 msgid "SMS"
-msgstr ""
+msgstr "SMS"
 
 #: client/src/contacts/phone.rs:35
 msgid "Write an SMS to {number}"
 msgstr "{number}(으)로 SMS 쓰기"
 
 #: client/src/contacts/phone.rs:46
-#, fuzzy
-#| msgid "Message {number}: {words}"
 msgid "Message {number} on Telegram"
-msgstr "메시지 {number}: {words}"
+msgstr "{number}(으)로 Telegram 메시지 보내기"
 
 #: client/src/contacts/phone.rs:51
-#, fuzzy
-#| msgid "Message {number}: {words}"
 msgid "Message {number} on WhatsApp"
-msgstr "메시지 {number}: {words}"
+msgstr "{number}(으)로 WhatsApp 메시지 보내기"
 
 #: client/src/contacts/phone.rs:57
 msgid "Call {number}"
