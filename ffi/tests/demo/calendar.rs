@@ -487,6 +487,17 @@ fn a_step_while_a_read_is_out_draws_only_the_newer_week() {
             days.iter().all(|d| *d == first),
             "{mode:?}: only one week was drawn: {days:?}"
         );
+        // The headings come from the week on screen whatever was read, so the
+        // events tell: an old read drawn here has none on the new days.
+        assert!(
+            heard
+                .pages
+                .lock()
+                .unwrap()
+                .iter()
+                .all(|p| p.timed.iter().any(|t| t.block.title == "Stand-up")),
+            "{mode:?}: an old read was drawn over the new week"
+        );
         let today = chrono::Local::now().date_naive();
         assert!(
             first.parse::<chrono::NaiveDate>().unwrap() > today,
