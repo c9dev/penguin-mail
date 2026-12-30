@@ -2741,6 +2741,12 @@ msgstr "与此人的所有会话"
 msgid "New Message (C)"
 msgstr "新建邮件（C）"
 
+#: app/src/ui/contacts/phone.rs:36
+#, fuzzy
+#| msgid "Leg {number}"
+msgid "Message {number}"
+msgstr "第 {number} 段"
+
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
 msgstr "选择联系人照片"
@@ -10662,19 +10668,35 @@ msgstr "单位 {value}"
 msgid "Phone {value}"
 msgstr "电话 {value}"
 
-#: client/src/contacts/phone.rs:26
-msgid "Write an SMS to {number}"
-msgstr "给 {number} 写短信"
-
-#: client/src/contacts/phone.rs:27
+#: client/src/contacts/phone.rs:30
 msgid "Could not open the messaging app."
 msgstr "无法打开短信应用。"
 
-#: client/src/contacts/phone.rs:31
+#: client/src/contacts/phone.rs:33
+msgid "SMS"
+msgstr ""
+
+#: client/src/contacts/phone.rs:35
+msgid "Write an SMS to {number}"
+msgstr "给 {number} 写短信"
+
+#: client/src/contacts/phone.rs:46
+#, fuzzy
+#| msgid "Message {number}: {words}"
+msgid "Message {number} on Telegram"
+msgstr "第 {number} 封邮件：{words}"
+
+#: client/src/contacts/phone.rs:51
+#, fuzzy
+#| msgid "Message {number}: {words}"
+msgid "Message {number} on WhatsApp"
+msgstr "第 {number} 封邮件：{words}"
+
+#: client/src/contacts/phone.rs:57
 msgid "Call {number}"
 msgstr "呼叫 {number}"
 
-#: client/src/contacts/phone.rs:32
+#: client/src/contacts/phone.rs:58
 msgid "Could not open the calling app."
 msgstr "无法打开电话应用。"
 

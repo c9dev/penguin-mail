@@ -6,7 +6,10 @@ use mailrs_domain::translate::{fill, gettext};
 use super::page::{Icon, Line};
 
 /// A link for the desktop, named with the number as the person sees it.
+#[derive(Clone)]
 pub struct Action {
+    /// The app name in the message menu. A call has its own button.
+    pub menu_item: Option<String>,
     pub uri: String,
     pub label: String,
     pub failure: String,
@@ -14,24 +17,47 @@ pub struct Action {
 
 impl Line {
     /// The messaging and calling buttons, in reading order.
-    pub fn phone_actions(&self) -> Option<[Action; 2]> {
+    pub fn phone_actions(&self) -> Option<Vec<Action>> {
         if self.icon != Icon::Phone {
             return None;
         }
         let number = destination(&self.text)?;
         let fields = [("number", self.text.as_str())];
-        Some([
-            Action {
-                uri: format!("sms:{number}"),
-                label: fill(&gettext("Write an SMS to {number}"), &fields),
-                failure: gettext("Could not open the messaging app."),
-            },
-            Action {
-                uri: format!("tel:{number}"),
-                label: fill(&gettext("Call {number}"), &fields),
-                failure: gettext("Could not open the calling app."),
-            },
-        ])
+        let message = |app: String, uri: String, label: String| Action {
+            menu_item: Some(app),
+            uri,
+            label: fill(&label, &fields),
+            failure: gettext("Could not open the messaging app."),
+        };
+        let mut actions = vec![message(
+            gettext("SMS"),
+            format!("sms:{number}"),
+            gettext("Write an SMS to {number}"),
+        )];
+        // Chat links take international digits. A local prefix such as 00
+        // depends on where the person is, so only trust an explicit plus.
+        if let Some(digits) = number.strip_prefix('+')
+            && !digits.starts_with('0')
+            && (4..=15).contains(&digits.len())
+        {
+            actions.push(message(
+                "Telegram".into(),
+                format!("tg://resolve?phone={digits}"),
+                gettext("Message {number} on Telegram"),
+            ));
+            actions.push(message(
+                "WhatsApp".into(),
+                format!("whatsapp://send?phone={digits}"),
+                gettext("Message {number} on WhatsApp"),
+            ));
+        }
+        actions.push(Action {
+            menu_item: None,
+            uri: format!("tel:{number}"),
+            label: fill(&gettext("Call {number}"), &fields),
+            failure: gettext("Could not open the calling app."),
+        });
+        Some(actions)
     }
 }
 
@@ -73,7 +99,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn only_a_phone_line_with_one_number_offers_both_links() {
+    fn only_a_phone_line_with_one_number_offers_links() {
         let mut line = Line {
             icon: Icon::Phone,
             text: "+1 (202) 555-0101".into(),
@@ -81,16 +107,51 @@ mod tests {
             tip: None,
             link: None,
         };
-        let [message, call] = line.phone_actions().unwrap();
-        assert_eq!(message.uri, "sms:+12025550101");
-        assert_eq!(call.uri, "tel:+12025550101");
-        assert!(message.label.contains(&line.text));
-        assert!(call.label.contains(&line.text));
+        let actions = line.phone_actions().unwrap();
+        assert_eq!(
+            actions.iter().map(|a| a.uri.as_str()).collect::<Vec<_>>(),
+            [
+                "sms:+12025550101",
+                "tg://resolve?phone=12025550101",
+                "whatsapp://send?phone=12025550101",
+                "tel:+12025550101"
+            ]
+        );
+        assert!(actions.iter().all(|a| a.label.contains(&line.text)));
+        assert!(actions[..3].iter().all(|a| a.menu_item.is_some()));
+        assert!(actions[3].menu_item.is_none());
         line.icon = Icon::Note;
         assert!(line.phone_actions().is_none());
         line.icon = Icon::Phone;
         line.text.push_str("?body=hello");
         assert!(line.phone_actions().is_none());
+    }
+
+    #[test]
+    fn chat_links_need_an_explicit_international_number() {
+        let mut line = Line {
+            icon: Icon::Phone,
+            text: "tel:+44 (0)20 7946 0958".into(),
+            sub: String::new(),
+            tip: None,
+            link: None,
+        };
+        let links = line.phone_actions().unwrap();
+        assert_eq!(links[1].uri, "tg://resolve?phone=442079460958");
+        assert_eq!(links[2].uri, "whatsapp://send?phone=442079460958");
+        for text in [
+            "020 7946 0958",
+            "0044 20 7946 0958",
+            "+01234",
+            "+1",
+            "+1234567890123456",
+        ] {
+            line.text = text.into();
+            let links = line.phone_actions().unwrap();
+            assert_eq!(links.len(), 2, "{text}");
+            assert!(links[0].uri.starts_with("sms:"));
+            assert!(links[1].uri.starts_with("tel:"));
+        }
     }
 
     #[test]

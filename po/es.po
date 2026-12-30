@@ -2810,6 +2810,12 @@ msgstr "Todas las conversaciones con esta persona"
 msgid "New Message (C)"
 msgstr "Mensaje nuevo (C)"
 
+#: app/src/ui/contacts/phone.rs:36
+#, fuzzy
+#| msgid "Leg {number}"
+msgid "Message {number}"
+msgstr "Tramo {number}"
+
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
 msgstr "Elegir foto del contacto"
@@ -11149,19 +11155,35 @@ msgstr "Organización {value}"
 msgid "Phone {value}"
 msgstr "Teléfono {value}"
 
-#: client/src/contacts/phone.rs:26
-msgid "Write an SMS to {number}"
-msgstr "Escribir un SMS a {number}"
-
-#: client/src/contacts/phone.rs:27
+#: client/src/contacts/phone.rs:30
 msgid "Could not open the messaging app."
 msgstr "No se ha podido abrir la aplicación de mensajes."
 
-#: client/src/contacts/phone.rs:31
+#: client/src/contacts/phone.rs:33
+msgid "SMS"
+msgstr ""
+
+#: client/src/contacts/phone.rs:35
+msgid "Write an SMS to {number}"
+msgstr "Escribir un SMS a {number}"
+
+#: client/src/contacts/phone.rs:46
+#, fuzzy
+#| msgid "Message {number}: {words}"
+msgid "Message {number} on Telegram"
+msgstr "Mensaje {number}: {words}"
+
+#: client/src/contacts/phone.rs:51
+#, fuzzy
+#| msgid "Message {number}: {words}"
+msgid "Message {number} on WhatsApp"
+msgstr "Mensaje {number}: {words}"
+
+#: client/src/contacts/phone.rs:57
 msgid "Call {number}"
 msgstr "Llamar a {number}"
 
-#: client/src/contacts/phone.rs:32
+#: client/src/contacts/phone.rs:58
 msgid "Could not open the calling app."
 msgstr "No se ha podido abrir la aplicación de llamadas."
 

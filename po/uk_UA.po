@@ -2820,6 +2820,12 @@ msgstr "Усе листування з цією людиною"
 msgid "New Message (C)"
 msgstr "Нове повідомлення (C)"
 
+#: app/src/ui/contacts/phone.rs:36
+#, fuzzy
+#| msgid "Leg {number}"
+msgid "Message {number}"
+msgstr "Ділянка {number}"
+
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
 msgstr "Вибрати фото контакту"
@@ -11196,19 +11202,35 @@ msgstr "Організація {value}"
 msgid "Phone {value}"
 msgstr "Телефон {value}"
 
-#: client/src/contacts/phone.rs:26
-msgid "Write an SMS to {number}"
-msgstr "Написати SMS на {number}"
-
-#: client/src/contacts/phone.rs:27
+#: client/src/contacts/phone.rs:30
 msgid "Could not open the messaging app."
 msgstr "Не вдалося відкрити програму для повідомлень."
 
-#: client/src/contacts/phone.rs:31
+#: client/src/contacts/phone.rs:33
+msgid "SMS"
+msgstr ""
+
+#: client/src/contacts/phone.rs:35
+msgid "Write an SMS to {number}"
+msgstr "Написати SMS на {number}"
+
+#: client/src/contacts/phone.rs:46
+#, fuzzy
+#| msgid "Message {number}: {words}"
+msgid "Message {number} on Telegram"
+msgstr "Повідомлення {number}: {words}"
+
+#: client/src/contacts/phone.rs:51
+#, fuzzy
+#| msgid "Message {number}: {words}"
+msgid "Message {number} on WhatsApp"
+msgstr "Повідомлення {number}: {words}"
+
+#: client/src/contacts/phone.rs:57
 msgid "Call {number}"
 msgstr "Зателефонувати на {number}"
 
-#: client/src/contacts/phone.rs:32
+#: client/src/contacts/phone.rs:58
 msgid "Could not open the calling app."
 msgstr "Не вдалося відкрити програму для дзвінків."
 

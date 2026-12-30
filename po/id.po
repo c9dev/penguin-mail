@@ -2801,6 +2801,12 @@ msgstr "Semua percakapan dengan orang ini"
 msgid "New Message (C)"
 msgstr "Pesan Baru (C)"
 
+#: app/src/ui/contacts/phone.rs:36
+#, fuzzy
+#| msgid "Leg {number}"
+msgid "Message {number}"
+msgstr "Etape {number}"
+
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
 msgstr "Pilih Foto Kontak"
@@ -11078,19 +11084,35 @@ msgstr "Organisasi {value}"
 msgid "Phone {value}"
 msgstr "Telepon {value}"
 
-#: client/src/contacts/phone.rs:26
-msgid "Write an SMS to {number}"
-msgstr "Tulis SMS ke {number}"
-
-#: client/src/contacts/phone.rs:27
+#: client/src/contacts/phone.rs:30
 msgid "Could not open the messaging app."
 msgstr "Tidak dapat membuka aplikasi pesan."
 
-#: client/src/contacts/phone.rs:31
+#: client/src/contacts/phone.rs:33
+msgid "SMS"
+msgstr ""
+
+#: client/src/contacts/phone.rs:35
+msgid "Write an SMS to {number}"
+msgstr "Tulis SMS ke {number}"
+
+#: client/src/contacts/phone.rs:46
+#, fuzzy
+#| msgid "Message {number}: {words}"
+msgid "Message {number} on Telegram"
+msgstr "Pesan {number}: {words}"
+
+#: client/src/contacts/phone.rs:51
+#, fuzzy
+#| msgid "Message {number}: {words}"
+msgid "Message {number} on WhatsApp"
+msgstr "Pesan {number}: {words}"
+
+#: client/src/contacts/phone.rs:57
 msgid "Call {number}"
 msgstr "Telepon {number}"
 
-#: client/src/contacts/phone.rs:32
+#: client/src/contacts/phone.rs:58
 msgid "Could not open the calling app."
 msgstr "Tidak dapat membuka aplikasi telepon."
 

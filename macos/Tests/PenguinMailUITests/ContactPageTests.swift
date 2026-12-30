@@ -86,7 +86,7 @@ struct ContactPageTests {
         #expect(model.phoneActions(for: line).isEmpty)
         var opened: [URL] = []
         model.openPhone = { url, _ in opened.append(url) }
-        for scheme in ["sms", "tel"] {
+        for scheme in ["sms", "tg", "whatsapp", "tel"] {
             model.canOpenPhone = { $0.scheme == scheme }
             let actions = model.phoneActions(for: line)
             #expect(actions.count == 1)
@@ -94,9 +94,22 @@ struct ContactPageTests {
             #expect(action.label.contains(line.text))
             model.openPhone(action.url, action.failure)
         }
-        #expect(opened.map(\.absoluteString) == ["sms:+351910000000", "tel:+351910000000"])
-        model.canOpenPhone = { _ in true }
-        #expect(model.phoneActions(for: line).map(\.url) == opened)
+        #expect(opened.map(\.absoluteString) == [
+            "sms:+351910000000", "tg://resolve?phone=351910000000",
+            "whatsapp://send?phone=351910000000", "tel:+351910000000",
+        ])
+        var probes: [String] = []
+        model.canOpenPhone = { probes.append($0.absoluteString); return true }
+        let actions = model.phoneActions(for: line)
+        #expect(probes == ["sms:", "tg:", "whatsapp:", "tel:"])
+        #expect(actions.map(\.url) == opened)
+        #expect(actions.compactMap(\.menuItem).count == 3)
+        #expect(actions.last?.menuItem == nil)
+        model.canOpenPhone = { $0.scheme == "tg" || $0.scheme == "whatsapp" }
+        let other = try #require(lines.first { $0.text == "+1 555 0142" })
+        #expect(model.phoneActions(for: other).map { $0.url.absoluteString } == [
+            "tg://resolve?phone=15550142", "whatsapp://send?phone=15550142",
+        ])
         #expect(lines.filter { $0.icon != .phone }.allSatisfy { $0.phoneActions.isEmpty })
     }
 
@@ -124,7 +137,7 @@ struct ContactPageTests {
             PageSection(section: ContactSectionData(title: "Reach", lines: [line]), model: model,
                 writeFrom: page.actions.writeFrom),
             named: "contacts-reach-phone", dark: false, size: size)
-        #expect(schemes == ["sms", "tel"])
+        #expect(schemes == ["sms", "tg", "whatsapp", "tel"])
     }
 
     @Test func aWebsiteOpensInTheBrowser() async throws {
