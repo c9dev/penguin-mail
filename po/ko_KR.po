@@ -363,8 +363,8 @@ msgstr "다시 시도"
 #: app/src/ui/calendar/manage.rs:462 app/src/ui/composer/editor.rs:555
 #: app/src/ui/composer/mod.rs:2680 app/src/ui/composer/mod.rs:3173
 #: app/src/ui/composer/mod.rs:3672 app/src/ui/confirm.rs:29
-#: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1080
-#: app/src/ui/contacts/person.rs:552 app/src/ui/contacts/person.rs:723
+#: app/src/ui/contacts/editor.rs:523 app/src/ui/contacts/mod.rs:1087
+#: app/src/ui/contacts/person.rs:565 app/src/ui/contacts/person.rs:736
 #: app/src/ui/message_actions.rs:366 app/src/ui/preferences/keyboard.rs:166
 #: app/src/ui/rules.rs:701 app/src/ui/rules.rs:909 app/src/ui/rules/run.rs:118
 #: app/src/ui/sender_prefs.rs:187 app/src/ui/sender_prefs/signature.rs:77
@@ -1813,7 +1813,7 @@ msgid "Undo"
 msgstr "실행 취소"
 
 #: app/src/ui/calendar/popover.rs:192 app/src/ui/calendar/popover.rs:194
-#: app/src/ui/contacts/person.rs:578 app/src/ui/conversation.rs:544
+#: app/src/ui/contacts/person.rs:591 app/src/ui/conversation.rs:544
 #: app/src/ui/hide_my_email.rs:514 app/src/ui/hide_my_email.rs:544
 #: app/src/ui/queued.rs:58 app/src/ui/tasks/side.rs:179
 #: app/src/ui/templates.rs:136 app/src/ui/window/arrange.rs:128
@@ -2395,7 +2395,7 @@ msgstr "해당 계정이 연결되어 있지 않습니다."
 msgid "Save as Draft?"
 msgstr "임시보관 메일로 저장할까요?"
 
-#: app/src/ui/composer/mod.rs:2679 app/src/ui/contacts/mod.rs:1335
+#: app/src/ui/composer/mod.rs:2679 app/src/ui/contacts/mod.rs:1342
 #: app/src/ui/mod.rs:352
 msgid "Discard"
 msgstr "버리기"
@@ -2592,7 +2592,7 @@ msgstr "사전에 추가"
 msgid "Ignore"
 msgstr "무시"
 
-#: app/src/ui/contact_card.rs:43 app/src/ui/contacts/mod.rs:244
+#: app/src/ui/contact_card.rs:43 app/src/ui/contacts/mod.rs:249
 msgid "Contact"
 msgstr "연락처"
 
@@ -2617,7 +2617,7 @@ msgid "Add to VIPs"
 msgstr "VIP에 추가"
 
 #: app/src/ui/contact_card.rs:194 app/src/ui/contacts/person.rs:273
-#: app/src/ui/contacts/person.rs:851
+#: app/src/ui/contacts/person.rs:864
 msgid "All Their Mail"
 msgstr "이 사람이 보낸 모든 메일"
 
@@ -2657,13 +2657,13 @@ msgstr "세부 정보"
 msgid "Unsaved changes"
 msgstr "저장하지 않은 변경 사항"
 
-#: app/src/ui/contacts/editor.rs:499 app/src/ui/contacts/mod.rs:229
+#: app/src/ui/contacts/editor.rs:499 app/src/ui/contacts/mod.rs:234
 #: app/src/ui/contacts/person.rs:168 app/src/ui/preferences/dialog.rs:53
 #: app/src/ui/preferences/dialog.rs:56
 msgid "Back"
 msgstr "뒤로"
 
-#: app/src/ui/contacts/editor.rs:516 app/src/ui/contacts/mod.rs:1131
+#: app/src/ui/contacts/editor.rs:516 app/src/ui/contacts/mod.rs:1138
 msgid "New contact"
 msgstr "새 연락처"
 
@@ -2703,7 +2703,7 @@ msgstr "{account}에서 {name} 삭제"
 msgid "Could not save the contact: {reason}"
 msgstr "연락처를 저장하지 못했습니다: {reason}"
 
-#: app/src/ui/contacts/mod.rs:173 app/src/ui/contacts/mod.rs:238
+#: app/src/ui/contacts/mod.rs:178 app/src/ui/contacts/mod.rs:243
 #: app/src/ui/contacts_prefs.rs:253 app/src/ui/contacts_prefs.rs:261
 #: app/src/ui/contacts_prefs.rs:266 app/src/ui/contacts_prefs.rs:275
 #: app/src/ui/preferences/google_route.rs:233 app/src/ui/sidebar.rs:488
@@ -2711,49 +2711,49 @@ msgstr "연락처를 저장하지 못했습니다: {reason}"
 msgid "Contacts"
 msgstr "연락처"
 
-#: app/src/ui/contacts/mod.rs:218 app/src/ui/contacts/side.rs:115
+#: app/src/ui/contacts/mod.rs:223 app/src/ui/contacts/side.rs:115
 msgid "Turn Off Contacts"
 msgstr "연락처 끄기"
 
-#: app/src/ui/contacts/mod.rs:302 app/src/ui/contacts/mod.rs:307
+#: app/src/ui/contacts/mod.rs:307 app/src/ui/contacts/mod.rs:312
 #: app/src/ui/tasks/mod.rs:167 app/src/ui/tasks/mod.rs:172
 msgid "Show Lists"
 msgstr "목록 표시"
 
-#: app/src/ui/contacts/mod.rs:472
+#: app/src/ui/contacts/mod.rs:479
 msgid "Selected"
 msgstr "선택됨"
 
-#: app/src/ui/contacts/mod.rs:717
+#: app/src/ui/contacts/mod.rs:724
 msgid "Could not load contacts: {reason}"
 msgstr "연락처를 불러올 수 없습니다: {reason}"
 
-#: app/src/ui/contacts/mod.rs:903
+#: app/src/ui/contacts/mod.rs:910
 msgid "Turn On"
 msgstr "켜기"
 
-#: app/src/ui/contacts/mod.rs:1071
+#: app/src/ui/contacts/mod.rs:1078
 msgid "{count} selected"
 msgid_plural "{count} selected"
 msgstr[0] "{count}개 선택됨"
 
-#: app/src/ui/contacts/mod.rs:1088
+#: app/src/ui/contacts/mod.rs:1095
 msgid "Delete {count}"
 msgstr "{count}개 삭제"
 
-#: app/src/ui/contacts/mod.rs:1118
+#: app/src/ui/contacts/mod.rs:1125
 msgid "Select several contacts"
 msgstr "연락처 여러 개 선택"
 
-#: app/src/ui/contacts/mod.rs:1330
+#: app/src/ui/contacts/mod.rs:1337
 msgid "Discard Contact Changes?"
 msgstr "연락처 변경 사항을 버릴까요?"
 
-#: app/src/ui/contacts/mod.rs:1331
+#: app/src/ui/contacts/mod.rs:1338
 msgid "Your changes have not been saved to the account."
 msgstr "변경 사항이 계정에 저장되지 않았습니다."
 
-#: app/src/ui/contacts/mod.rs:1334 app/src/ui/mod.rs:351
+#: app/src/ui/contacts/mod.rs:1341 app/src/ui/mod.rs:351
 msgid "Keep Editing"
 msgstr "계속 편집"
 
@@ -2761,13 +2761,29 @@ msgstr "계속 편집"
 msgid "View Photo"
 msgstr "사진 보기"
 
-#: app/src/ui/contacts/person.rs:274 app/src/ui/contacts/person.rs:852
+#: app/src/ui/contacts/person.rs:274 app/src/ui/contacts/person.rs:865
 msgid "Every conversation with this person"
 msgstr "이 사람과의 모든 대화"
 
 #: app/src/ui/contacts/person.rs:301 app/src/ui/thread_list.rs:464
 msgid "New Message (C)"
 msgstr "새 메시지 (C)"
+
+#: app/src/ui/contacts/phone.rs:30
+msgid "Write an SMS to {number}"
+msgstr "{number}(으)로 SMS 쓰기"
+
+#: app/src/ui/contacts/phone.rs:32
+msgid "Call {number}"
+msgstr "{number}(으)로 전화 걸기"
+
+#: app/src/ui/contacts/phone.rs:53
+msgid "Could not open the messaging app."
+msgstr "메시지 앱을 열 수 없습니다."
+
+#: app/src/ui/contacts/phone.rs:54
+msgid "Could not open the calling app."
+msgstr "전화 앱을 열 수 없습니다."
 
 #: app/src/ui/contacts/photo.rs:37
 msgid "Choose Contact Photo"
@@ -10223,42 +10239,42 @@ msgstr "제안을 생성할 수 없습니다: {reason}"
 msgid "The original conversation is no longer available."
 msgstr "원래 대화를 더 이상 사용할 수 없습니다."
 
-#: client/src/contacts.rs:136
+#: client/src/contacts.rs:137
 msgid "from mail"
 msgstr "메일에서"
 
-#: client/src/contacts.rs:158
+#: client/src/contacts.rs:159
 msgid "{account} and {count} more"
 msgid_plural "{account} and {count} more"
 msgstr[0] "{account} 외 {count}개"
 
-#: client/src/contacts.rs:174
+#: client/src/contacts.rs:175
 msgid "contact in {accounts}"
 msgstr "{accounts}의 연락처"
 
-#: client/src/contacts.rs:202
+#: client/src/contacts.rs:203
 msgid "Save {name} to contacts in {account}?"
 msgstr "{account}의 연락처에 {name}을(를) 저장할까요?"
 
-#: client/src/contacts.rs:206
+#: client/src/contacts.rs:207
 msgid "Save {count} person to contacts in {account}?"
 msgid_plural "Save {count} people to contacts in {account}?"
 msgstr[0] "{account}의 연락처에 {count}명을 저장할까요?"
 
-#: client/src/contacts.rs:263
+#: client/src/contacts.rs:264
 msgid "Saved {name} to contacts in {account}"
 msgstr "{account}의 연락처에 {name}을(를) 저장했습니다"
 
-#: client/src/contacts.rs:267
+#: client/src/contacts.rs:268
 msgid "Saved {count} person to contacts in {account}"
 msgid_plural "Saved {count} people to contacts in {account}"
 msgstr[0] "{account}의 연락처에 {count}명을 저장했습니다"
 
-#: client/src/contacts.rs:279
+#: client/src/contacts.rs:280
 msgid "Could not save {name} to contacts in {account}"
 msgstr "{account}의 연락처에 {name}을(를) 저장할 수 없습니다"
 
-#: client/src/contacts.rs:283
+#: client/src/contacts.rs:284
 msgid "Could not save {count} person to contacts in {account}"
 msgid_plural "Could not save {count} people to contacts in {account}"
 msgstr[0] "{account}의 연락처에 {count}명을 저장할 수 없습니다"
@@ -18354,6 +18370,13 @@ msgstr "스팸 아님으로 표시"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "{folder}(으)로 이동"
+
+#~ msgid ""
+#~ "Google may say \"Google hasn't verified this app\". Click Advanced, then "
+#~ "Go to Penguin Mail (unsafe)."
+#~ msgstr ""
+#~ "Google에 \"Google에서 확인하지 않은 앱\"이라고 표시될 수 있습니다. 고급을 "
+#~ "클릭한 다음 Penguin Mail(안전하지 않음)으로 이동을 클릭하세요."
 
 #~ msgid "Could not print the week: {reason}"
 #~ msgstr "주를 인쇄할 수 없습니다: {reason}"

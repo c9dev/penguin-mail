@@ -272,6 +272,7 @@ app/src/ui/thread_list/sort.rs
 app/src/ui/toolbar/customize.rs
 app/src/ui/contacts/mod.rs
 app/src/ui/contacts/editor.rs
+app/src/ui/contacts/phone.rs
 app/src/ui/contacts/photo.rs
 sync/src/services/local_contacts.rs
 app/src/ui/contacts/side.rs

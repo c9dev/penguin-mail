@@ -328,15 +328,28 @@ impl Contacts {
         if let Some(words) = &page.hint {
             body.append(&parts::hint(words));
         }
+        #[cfg(target_os = "linux")]
+        let mut phones = super::phone::Buttons::default();
         for section in &page.sections {
             body.append(&parts::sec(&section.title));
             let lines: Vec<gtk::Widget> = section
                 .lines
                 .iter()
-                .map(|line| self.page_line(line))
+                .map(|line| {
+                    #[cfg(target_os = "linux")]
+                    if line.icon == page::Icon::Phone
+                        && let Some(number) =
+                            mailrs_client::contacts::phone::destination(&line.text)
+                    {
+                        return phones.row(self, line, &number).upcast();
+                    }
+                    self.page_line(line)
+                })
                 .collect();
             body.append(&parts::group(&lines));
         }
+        #[cfg(target_os = "linux")]
+        phones.show_available(self);
         if page.mail_pending {
             self.load_mail(id.to_string(), emails.clone());
         }

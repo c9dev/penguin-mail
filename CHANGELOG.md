@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- On Linux, open a phone number in your calling or messaging app from Contacts.
 - If you never use Tasks, turn it off with Show Tasks in Preferences, under Appearance. It leaves the sidebar, the messages and the calendar, and your saved tasks are there when you turn it on again.
 - Print a week of your calendar: choose Print in the main menu, or press Ctrl+P in the calendar. Each day has a box with its events, places and the start of their notes, and a quiet week leaves room to write by hand.
 - Lists that mix folders, such as All Mail and search, now say which folder each message is in.

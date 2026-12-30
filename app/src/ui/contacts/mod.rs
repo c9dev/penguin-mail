@@ -23,6 +23,8 @@ mod ops;
 pub mod parts;
 mod people;
 mod person;
+#[cfg(target_os = "linux")]
+mod phone;
 mod photo;
 mod side;
 
@@ -106,6 +108,9 @@ pub struct Contacts {
     /// Select's Cancel and Delete, in a window too narrow for them in the
     /// head.
     pick_row: gtk::Box,
+    /// Whether an app here writes an SMS and one makes a call, as last asked.
+    #[cfg(target_os = "linux")]
+    phone_apps: Cell<(bool, bool)>,
     /// Whether the window is that narrow.
     tight: Cell<bool>,
     pub(super) search_row: gtk::Box,
@@ -315,6 +320,8 @@ impl Contacts {
             head,
             top,
             pick_row,
+            #[cfg(target_os = "linux")]
+            phone_apps: Cell::default(),
             tight: Cell::new(false),
             search_row,
             search,
