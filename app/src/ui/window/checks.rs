@@ -204,11 +204,18 @@ async fn the_three_layouts_keep_the_open_message(win: &std::rc::Rc<MainWindow>) 
     win.conversation.show(opened("kept"), false);
     // Escape from the message under the list goes back up to the list,
     // whether or not a row there holds the message.
-    win.conversation.page.grab_focus();
-    win.conversation
-        .page
-        .child_focus(gtk::DirectionType::TabForward);
-    assert!(win.reading_below(), "the focus is not in the message");
+    // The bar still takes the focus while it slides away.
+    let in_message = || {
+        let page = &win.conversation.page;
+        page.grab_focus();
+        page.child_focus(gtk::DirectionType::TabForward);
+        win.reading_below() && !win.typing()
+    };
+    assert!(
+        wait_for(in_message).await,
+        "the focus is in {:?}",
+        gtk::prelude::GtkWindowExt::focus(&win.window)
+    );
     assert_eq!(
         win.letter_pressed(gdk::Key::Escape, none),
         gtk::glib::Propagation::Stop
@@ -217,7 +224,10 @@ async fn the_three_layouts_keep_the_open_message(win: &std::rc::Rc<MainWindow>) 
         gtk::prelude::GtkWindowExt::focus(&win.window)
             .is_some_and(|focus| focus.is_ancestor(&win.list.page))
     };
-    assert!(wait_for(in_list).await, "Escape left the focus where it was");
+    assert!(
+        wait_for(in_list).await,
+        "Escape left the focus where it was"
+    );
     choose_layout(win, ListLayout::Columns);
     assert!(wait_for(|| !win.above.stacked()).await);
     assert!(!win.reading_below());
