@@ -15141,6 +15141,25 @@ msgstr "Confirmare"
 msgid "Copy confirmation number"
 msgstr "Copiază numărul de confirmare"
 
+#: client/src/render/cards.rs:755
+msgid "{count} adult"
+msgid_plural "{count} adults"
+msgstr[0] "{count} adult"
+msgstr[1] "{count} adulți"
+msgstr[2] "{count} de adulți"
+
+#: client/src/render/cards.rs:757
+msgid "{count} child"
+msgid_plural "{count} children"
+msgstr[0] "{count} copil"
+msgstr[1] "{count} copii"
+msgstr[2] "{count} de copii"
+
+#: client/src/render/cards.rs:764
+msgctxt "a hotel stay"
+msgid "Guests"
+msgstr "Oaspeți"
+
 #: client/src/render/cards.rs:768
 msgid "Room"
 msgstr "Cameră"
@@ -15254,6 +15273,13 @@ msgstr "Azi, {time}"
 msgid "Placed {date}"
 msgstr "Plasată pe {date}"
 
+#: client/src/render/cards.rs:1225
+msgid "{count} item"
+msgid_plural "{count} items"
+msgstr[0] "{count} articol"
+msgstr[1] "{count} articole"
+msgstr[2] "{count} de articole"
+
 #: client/src/render/cards.rs:1269
 msgid "Qty {count}"
 msgstr "Cant. {count}"
@@ -15269,6 +15295,13 @@ msgstr "Vezi comanda"
 #: client/src/render/cards.rs:1351
 msgid "Platform {platform}"
 msgstr "Peron {platform}"
+
+#: client/src/render/cards.rs:1419
+msgid "{count} change"
+msgid_plural "{count} changes"
+msgstr[0] "{count} schimbare"
+msgstr[1] "{count} schimbări"
+msgstr[2] "{count} de schimbări"
 
 #: client/src/render/cards.rs:1434 client/src/render/cards.rs:1518
 msgid "Copy ticket code"
@@ -15297,6 +15330,13 @@ msgstr "Vagon"
 #: client/src/render/cards.rs:1536
 msgid "Adds both trains"
 msgstr "Adaugă ambele trenuri"
+
+#: client/src/render/cards.rs:1563 client/src/render/cards.rs:2260
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} zi"
+msgstr[1] "{count} zile"
+msgstr[2] "{count} de zile"
 
 #: client/src/render/cards.rs:1579 client/src/render/cards.rs:1668
 msgid "Pick-up"
@@ -15334,6 +15374,13 @@ msgstr "Rezervată"
 msgid "The drop-off time is an estimate"
 msgstr "Ora de sosire este doar estimată"
 
+#: client/src/render/cards.rs:1691
+msgid "Table for {count}"
+msgid_plural "Table for {count}"
+msgstr[0] "Masă pentru {count}"
+msgstr[1] "Masă pentru {count}"
+msgstr[2] "Masă pentru {count}"
+
 #: client/src/render/cards.rs:1709 client/src/render/cards.rs:1847
 #: client/src/render/cards.rs:2153
 msgid "Time"
@@ -15346,6 +15393,13 @@ msgstr "Persoane"
 #: client/src/render/cards.rs:1780 client/src/render/cards.rs:1813
 msgid "Tickets"
 msgstr "Bilete"
+
+#: client/src/render/cards.rs:1781
+msgid "{count} ticket"
+msgid_plural "{count} tickets"
+msgstr[0] "{count} bilet"
+msgstr[1] "{count} bilete"
+msgstr[2] "{count} de bilete"
 
 #: client/src/render/cards.rs:1789
 msgid "Section"
@@ -15375,9 +15429,23 @@ msgstr "Copiază referința"
 msgid "Reference"
 msgstr "Referință"
 
+#: client/src/render/cards.rs:1866
+msgid "Reminder {count} day before"
+msgid_plural "Reminder {count} days before"
+msgstr[0] "Memento cu {count} zi înainte"
+msgstr[1] "Memento cu {count} zile înainte"
+msgstr[2] "Memento cu {count} de zile înainte"
+
 #: client/src/render/cards.rs:1879
 msgid "Due today"
 msgstr "Scadentă azi"
+
+#: client/src/render/cards.rs:1882
+msgid "Due in {count} day"
+msgid_plural "Due in {count} days"
+msgstr[0] "Scadent în {count} zi"
+msgstr[1] "Scadent în {count} zile"
+msgstr[2] "Scadent în {count} de zile"
 
 #: client/src/render/cards.rs:1884
 msgid "Overdue"
@@ -15414,6 +15482,20 @@ msgstr "Copiază numărul facturii"
 #: client/src/render/cards.rs:1930
 msgid "Pay"
 msgstr "Plătește"
+
+#: client/src/render/cards.rs:1955
+msgid "Trial ends in {count} day"
+msgid_plural "Trial ends in {count} days"
+msgstr[0] "Perioada de probă se încheie în {count} zi"
+msgstr[1] "Perioada de probă se încheie în {count} zile"
+msgstr[2] "Perioada de probă se încheie în {count} de zile"
+
+#: client/src/render/cards.rs:1963
+msgid "Renews in {count} day"
+msgid_plural "Renews in {count} days"
+msgstr[0] "Se reînnoiește în {count} zi"
+msgstr[1] "Se reînnoiește în {count} zile"
+msgstr[2] "Se reînnoiește în {count} de zile"
 
 #: client/src/render/cards.rs:1975
 msgid "Subscription · Free trial"
@@ -15587,6 +15669,13 @@ msgstr "Raportează o greșeală"
 #: client/src/render/cards.rs:2401
 msgid "Cancelled, {card}"
 msgstr "Anulată, {card}"
+
+#: client/src/render/cards.rs:2415
+msgid "{count} more booking"
+msgid_plural "{count} more bookings"
+msgstr[0] "Încă {count} rezervare"
+msgstr[1] "Încă {count} rezervări"
+msgstr[2] "Încă {count} de rezervări"
 
 #: client/src/render/receipt.rs:35
 msgid "Read receipt requested"
@@ -17712,6 +17801,10 @@ msgstr "Este necitit"
 msgid "Is flagged"
 msgstr "Are steguleț"
 
+#: ffi/src/calendar/manage.rs:517
+msgid "Could not take the holidays off: {reason}"
+msgstr "Sărbătorile nu au putut fi eliminate: {reason}"
+
 #: ffi/src/calendar/spaces.rs:338
 msgid "Go to Date…"
 msgstr "Mergi la dată…"
@@ -17731,6 +17824,10 @@ msgstr "Micșorează textul"
 #: ffi/src/commands.rs:204
 msgid "Normal Text Size"
 msgstr "Dimensiune normală a textului"
+
+#: ffi/src/compose.rs:2012
+msgid "this account makes none"
+msgstr "acest cont nu creează astfel de adrese"
 
 #: ffi/src/drafts.rs:57
 msgid "This conversation has no draft."

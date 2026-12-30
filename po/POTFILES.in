@@ -423,6 +423,7 @@ ffi/src/account_menu.rs
 ffi/src/accounts.rs
 ffi/src/actions.rs
 ffi/src/auto_reply.rs
+ffi/src/calendar/manage.rs
 ffi/src/calendar_file.rs
 ffi/src/autosave.rs
 ffi/src/calendar/page.rs
@@ -431,6 +432,7 @@ ffi/src/calendar/quick.rs
 ffi/src/calendar/records.rs
 ffi/src/calendar/spaces.rs
 ffi/src/body.rs
+ffi/src/compose.rs
 ffi/src/drafts.rs
 ffi/src/templates.rs
 ffi/src/hidden.rs
@@ -459,3 +461,9 @@ ffi/src/tasks/records.rs
 ffi/src/tasks/mail.rs
 ffi/src/thread.rs
 ffi/src/thread/files.rs
+ffi/src/assistant.rs
+ffi/src/calendar/changes.rs
+ffi/src/settings/ai.rs
+ffi/src/signature.rs
+ffi/src/thread/lists.rs
+ffi/src/words.rs

@@ -14605,6 +14605,21 @@ msgstr "確認"
 msgid "Copy confirmation number"
 msgstr "確認番号をコピー"
 
+#: client/src/render/cards.rs:755
+msgid "{count} adult"
+msgid_plural "{count} adults"
+msgstr[0] "大人 {count} 名"
+
+#: client/src/render/cards.rs:757
+msgid "{count} child"
+msgid_plural "{count} children"
+msgstr[0] "子ども {count} 名"
+
+#: client/src/render/cards.rs:764
+msgctxt "a hotel stay"
+msgid "Guests"
+msgstr "宿泊者"
+
 #: client/src/render/cards.rs:768
 msgid "Room"
 msgstr "部屋"
@@ -14718,6 +14733,11 @@ msgstr "今日 {time}"
 msgid "Placed {date}"
 msgstr "{date}に注文"
 
+#: client/src/render/cards.rs:1225
+msgid "{count} item"
+msgid_plural "{count} items"
+msgstr[0] "{count} 点"
+
 #: client/src/render/cards.rs:1269
 msgid "Qty {count}"
 msgstr "数量 {count}"
@@ -14733,6 +14753,11 @@ msgstr "注文を表示"
 #: client/src/render/cards.rs:1351
 msgid "Platform {platform}"
 msgstr "{platform} 番線"
+
+#: client/src/render/cards.rs:1419
+msgid "{count} change"
+msgid_plural "{count} changes"
+msgstr[0] "乗り換え {count} 回"
 
 #: client/src/render/cards.rs:1434 client/src/render/cards.rs:1518
 msgid "Copy ticket code"
@@ -14761,6 +14786,11 @@ msgstr "号車"
 #: client/src/render/cards.rs:1536
 msgid "Adds both trains"
 msgstr "両方の列車を追加します"
+
+#: client/src/render/cards.rs:1563 client/src/render/cards.rs:2260
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} 日"
 
 #: client/src/render/cards.rs:1579 client/src/render/cards.rs:1668
 msgid "Pick-up"
@@ -14798,6 +14828,11 @@ msgstr "予約済み"
 msgid "The drop-off time is an estimate"
 msgstr "到着時刻は目安です"
 
+#: client/src/render/cards.rs:1691
+msgid "Table for {count}"
+msgid_plural "Table for {count}"
+msgstr[0] "{count} 名の席"
+
 #: client/src/render/cards.rs:1709 client/src/render/cards.rs:1847
 #: client/src/render/cards.rs:2153
 msgid "Time"
@@ -14810,6 +14845,11 @@ msgstr "人数"
 #: client/src/render/cards.rs:1780 client/src/render/cards.rs:1813
 msgid "Tickets"
 msgstr "チケット"
+
+#: client/src/render/cards.rs:1781
+msgid "{count} ticket"
+msgid_plural "{count} tickets"
+msgstr[0] "チケット {count} 枚"
 
 #: client/src/render/cards.rs:1789
 msgid "Section"
@@ -14839,9 +14879,19 @@ msgstr "参照番号をコピー"
 msgid "Reference"
 msgstr "参照番号"
 
+#: client/src/render/cards.rs:1866
+msgid "Reminder {count} day before"
+msgid_plural "Reminder {count} days before"
+msgstr[0] "{count} 日前にリマインド"
+
 #: client/src/render/cards.rs:1879
 msgid "Due today"
 msgstr "本日が期限"
+
+#: client/src/render/cards.rs:1882
+msgid "Due in {count} day"
+msgid_plural "Due in {count} days"
+msgstr[0] "期限まであと {count} 日"
 
 #: client/src/render/cards.rs:1884
 msgid "Overdue"
@@ -14878,6 +14928,16 @@ msgstr "請求書番号をコピー"
 #: client/src/render/cards.rs:1930
 msgid "Pay"
 msgstr "支払う"
+
+#: client/src/render/cards.rs:1955
+msgid "Trial ends in {count} day"
+msgid_plural "Trial ends in {count} days"
+msgstr[0] "無料体験の終了まであと {count} 日"
+
+#: client/src/render/cards.rs:1963
+msgid "Renews in {count} day"
+msgid_plural "Renews in {count} days"
+msgstr[0] "更新まであと {count} 日"
 
 #: client/src/render/cards.rs:1975
 msgid "Subscription · Free trial"
@@ -15051,6 +15111,11 @@ msgstr "誤りを報告"
 #: client/src/render/cards.rs:2401
 msgid "Cancelled, {card}"
 msgstr "キャンセル済み、{card}"
+
+#: client/src/render/cards.rs:2415
+msgid "{count} more booking"
+msgid_plural "{count} more bookings"
+msgstr[0] "ほかの予約 {count} 件"
 
 #: client/src/render/receipt.rs:35
 msgid "Read receipt requested"
@@ -17112,6 +17177,10 @@ msgstr "未読"
 msgid "Is flagged"
 msgstr "フラグあり"
 
+#: ffi/src/calendar/manage.rs:517
+msgid "Could not take the holidays off: {reason}"
+msgstr "祝日を削除できませんでした: {reason}"
+
 #: ffi/src/calendar/spaces.rs:338
 msgid "Go to Date…"
 msgstr "日付へ移動…"
@@ -17131,6 +17200,10 @@ msgstr "文字を小さくする"
 #: ffi/src/commands.rs:204
 msgid "Normal Text Size"
 msgstr "標準の文字サイズ"
+
+#: ffi/src/compose.rs:2012
+msgid "this account makes none"
+msgstr "このアカウントでは作成できません"
 
 #: ffi/src/drafts.rs:57
 msgid "This conversation has no draft."

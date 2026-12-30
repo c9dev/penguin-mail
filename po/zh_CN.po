@@ -14225,6 +14225,21 @@ msgstr "确认"
 msgid "Copy confirmation number"
 msgstr "复制确认号"
 
+#: client/src/render/cards.rs:755
+msgid "{count} adult"
+msgid_plural "{count} adults"
+msgstr[0] "{count} 位成人"
+
+#: client/src/render/cards.rs:757
+msgid "{count} child"
+msgid_plural "{count} children"
+msgstr[0] "{count} 名儿童"
+
+#: client/src/render/cards.rs:764
+msgctxt "a hotel stay"
+msgid "Guests"
+msgstr "住客"
+
 #: client/src/render/cards.rs:768
 msgid "Room"
 msgstr "房间"
@@ -14338,6 +14353,11 @@ msgstr "今天，{time}"
 msgid "Placed {date}"
 msgstr "{date} 下单"
 
+#: client/src/render/cards.rs:1225
+msgid "{count} item"
+msgid_plural "{count} items"
+msgstr[0] "{count} 件商品"
+
 #: client/src/render/cards.rs:1269
 msgid "Qty {count}"
 msgstr "数量 {count}"
@@ -14353,6 +14373,11 @@ msgstr "查看订单"
 #: client/src/render/cards.rs:1351
 msgid "Platform {platform}"
 msgstr "{platform} 站台"
+
+#: client/src/render/cards.rs:1419
+msgid "{count} change"
+msgid_plural "{count} changes"
+msgstr[0] "换乘 {count} 次"
 
 #: client/src/render/cards.rs:1434 client/src/render/cards.rs:1518
 msgid "Copy ticket code"
@@ -14381,6 +14406,11 @@ msgstr "车厢"
 #: client/src/render/cards.rs:1536
 msgid "Adds both trains"
 msgstr "会添加两趟列车"
+
+#: client/src/render/cards.rs:1563 client/src/render/cards.rs:2260
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} 天"
 
 #: client/src/render/cards.rs:1579 client/src/render/cards.rs:1668
 msgid "Pick-up"
@@ -14418,6 +14448,11 @@ msgstr "已预订"
 msgid "The drop-off time is an estimate"
 msgstr "到达时间只是估计"
 
+#: client/src/render/cards.rs:1691
+msgid "Table for {count}"
+msgid_plural "Table for {count}"
+msgstr[0] "{count} 人桌"
+
 #: client/src/render/cards.rs:1709 client/src/render/cards.rs:1847
 #: client/src/render/cards.rs:2153
 msgid "Time"
@@ -14430,6 +14465,11 @@ msgstr "人数"
 #: client/src/render/cards.rs:1780 client/src/render/cards.rs:1813
 msgid "Tickets"
 msgstr "票"
+
+#: client/src/render/cards.rs:1781
+msgid "{count} ticket"
+msgid_plural "{count} tickets"
+msgstr[0] "{count} 张票"
 
 #: client/src/render/cards.rs:1789
 msgid "Section"
@@ -14459,9 +14499,19 @@ msgstr "复制参考号"
 msgid "Reference"
 msgstr "参考号"
 
+#: client/src/render/cards.rs:1866
+msgid "Reminder {count} day before"
+msgid_plural "Reminder {count} days before"
+msgstr[0] "提前 {count} 天提醒"
+
 #: client/src/render/cards.rs:1879
 msgid "Due today"
 msgstr "今天到期"
+
+#: client/src/render/cards.rs:1882
+msgid "Due in {count} day"
+msgid_plural "Due in {count} days"
+msgstr[0] "{count} 天后到期"
 
 #: client/src/render/cards.rs:1884
 msgid "Overdue"
@@ -14498,6 +14548,16 @@ msgstr "复制账单号"
 #: client/src/render/cards.rs:1930
 msgid "Pay"
 msgstr "付款"
+
+#: client/src/render/cards.rs:1955
+msgid "Trial ends in {count} day"
+msgid_plural "Trial ends in {count} days"
+msgstr[0] "试用将在 {count} 天后结束"
+
+#: client/src/render/cards.rs:1963
+msgid "Renews in {count} day"
+msgid_plural "Renews in {count} days"
+msgstr[0] "{count} 天后续订"
 
 #: client/src/render/cards.rs:1975
 msgid "Subscription · Free trial"
@@ -14669,6 +14729,11 @@ msgstr "举报错误"
 #: client/src/render/cards.rs:2401
 msgid "Cancelled, {card}"
 msgstr "已取消，{card}"
+
+#: client/src/render/cards.rs:2415
+msgid "{count} more booking"
+msgid_plural "{count} more bookings"
+msgstr[0] "另外 {count} 个预订"
 
 #: client/src/render/receipt.rs:35
 msgid "Read receipt requested"
@@ -16676,6 +16741,10 @@ msgstr "未读"
 msgid "Is flagged"
 msgstr "有标记"
 
+#: ffi/src/calendar/manage.rs:517
+msgid "Could not take the holidays off: {reason}"
+msgstr "无法移除节假日：{reason}"
+
 #: ffi/src/calendar/spaces.rs:338
 msgid "Go to Date…"
 msgstr "跳至日期…"
@@ -16695,6 +16764,10 @@ msgstr "缩小文字"
 #: ffi/src/commands.rs:204
 msgid "Normal Text Size"
 msgstr "正常文本大小"
+
+#: ffi/src/compose.rs:2012
+msgid "this account makes none"
+msgstr "此账号无法创建"
 
 #: ffi/src/drafts.rs:57
 msgid "This conversation has no draft."
