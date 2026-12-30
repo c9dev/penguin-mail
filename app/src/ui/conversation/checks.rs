@@ -524,10 +524,11 @@ pub(crate) async fn menu_button_asks_for_the_menu() {
     );
 }
 
-/// Styles that keep the page's process busy for minutes.
+/// Styles that keep the page's process busy for minutes. No `b` matches
+/// the first part, so each one looks at every `b` before it.
 pub(crate) fn endless() -> String {
     let rules: String = (2..30)
-        .map(|n| format!("b:nth-last-child({n}n+1) ~ b{{color:red}}"))
+        .map(|n| format!("b:nth-last-child({n}n+1):not(b) ~ b{{color:red}}"))
         .collect();
     format!("<style>{rules}</style>{}", "<b>a</b>".repeat(19_000))
 }
