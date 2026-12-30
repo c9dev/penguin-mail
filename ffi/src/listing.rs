@@ -1097,6 +1097,7 @@ impl OpenList {
             // the rows.
             ChangeEvent::AccountStateChanged { .. } => self.read_accounts(false),
             ChangeEvent::LabelsChanged { .. } => self.read_accounts(true),
+            ChangeEvent::FilesChanged { .. } => {}
             ChangeEvent::ThreadsChanged {
                 account_id,
                 thread_ids,

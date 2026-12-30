@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- Attachments, a new line in the sidebar, shows the files from every account on one page, newest first. Search by file name or sender, filter by kind, and open, save or jump to the message. The first time you open it, Penguin Mail looks through older mail for the names of its files. Penguin Mail Preview does not have this page.
 - The calendar shows the next 2, 3, 4, 5 or 7 days, starting today. Pick 3 Days between Day and Week, and press it again to choose how many; the arrows move by that many days.
 - A new list layout, Above the Message, shows the open message under the list. Drag the line between them to share the height. It is in Preferences, under Appearance.
 - On Linux and macOS, you can now message a contact through Telegram or WhatsApp if the app is installed and the number includes its country code. SMS still works with local numbers.

@@ -77,7 +77,13 @@ impl MainWindow {
     /// Sets the main window's gated actions from `scene`, and tells the
     /// conversation whether Categorize Sender shows.
     pub(super) fn gate(&self, scene: &Scene) {
-        let table = gates::table(scene);
+        let mut table = gates::table(scene);
+        // Menus and buttons too: the mail they would act on is hidden.
+        if self.files_up() {
+            for (name, on) in &mut table {
+                *on = *on && mailrs_client::files::runs_on_page(name);
+            }
+        }
         gates::apply(&self.actions, &table);
         if scene.open.is_some() {
             self.conversation

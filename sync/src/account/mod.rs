@@ -4,6 +4,7 @@
 pub(crate) mod bookings;
 pub(crate) mod carry;
 mod fetch;
+pub(crate) mod files;
 mod held;
 mod history;
 mod labels;
@@ -116,6 +117,8 @@ pub struct AccountSync {
     /// Set once this run has listed the account's mailboxes; see
     /// `list_mailboxes_once`.
     mailboxes_listed: std::sync::atomic::AtomicBool,
+    /// When the All Attachments page was last told of new names.
+    files_said: Mutex<Option<Instant>>,
 }
 
 /// How long a finished history replay speaks for the whole mailbox. The
@@ -152,6 +155,7 @@ impl AccountSync {
             mail_changes: tokio::sync::watch::Sender::new(0),
             window_followed: std::sync::atomic::AtomicBool::new(false),
             mailboxes_listed: std::sync::atomic::AtomicBool::new(false),
+            files_said: Mutex::default(),
         }
     }
 

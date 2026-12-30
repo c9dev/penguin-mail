@@ -186,6 +186,10 @@ fn merge(events: &mut VecDeque<Entry>, event: ChangeEvent) {
             (
                 ChangeEvent::LabelsChanged { account_id: a },
                 ChangeEvent::LabelsChanged { account_id: b },
+            )
+            | (
+                ChangeEvent::FilesChanged { account_id: a },
+                ChangeEvent::FilesChanged { account_id: b },
             ) if a == b => {
                 return;
             }

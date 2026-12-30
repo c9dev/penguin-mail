@@ -68,6 +68,7 @@ pub(crate) use customize_mailboxes::check_released;
 mod attention;
 mod detached;
 mod export;
+mod files;
 mod flags;
 mod followup;
 mod gates;
@@ -157,6 +158,8 @@ pub struct MainWindow {
     /// switch stay on screen with either.
     spaces: gtk::Stack,
     nav: adw::NavigationSplitView,
+    /// The All Attachments page, in the mail space's place.
+    files: Rc<super::files::FilesPage>,
     /// The same two pages with the list above the message.
     above: Rc<above::Above>,
     pub calendar: Rc<CalendarView>,
@@ -700,6 +703,26 @@ impl MainWindow {
                 )
             };
             spaces.add_named(&tasks.page, Some("tasks"));
+            let files = super::files::FilesPage::new(
+                Rc::clone(&app.core),
+                Box::new({
+                    let weak = weak.clone();
+                    move |file| {
+                        if let Some(win) = weak.upgrade() {
+                            win.open_file_dialog(file);
+                        }
+                    }
+                }),
+            );
+            spaces.add_named(&files.page, Some("files"));
+            sidebar.connect_files({
+                let weak = weak.clone();
+                move || {
+                    if let Some(win) = weak.upgrade() {
+                        win.show_files();
+                    }
+                }
+            });
             let split = adw::OverlaySplitView::builder()
                 .sidebar_width_unit(adw::LengthUnit::Px)
                 .sidebar(&sidebar.page)
@@ -761,6 +784,15 @@ impl MainWindow {
                 .build();
             split
                 .bind_property("show-sidebar", &calendar.sidebar_button, "active")
+                .bidirectional()
+                .sync_create()
+                .build();
+            split
+                .bind_property("collapsed", &files.sidebar_button, "visible")
+                .sync_create()
+                .build();
+            split
+                .bind_property("show-sidebar", &files.sidebar_button, "active")
                 .bidirectional()
                 .sync_create()
                 .build();
@@ -1071,6 +1103,7 @@ impl MainWindow {
                 split,
                 spaces,
                 nav,
+                files,
                 above,
                 calendar,
                 space_restored: Cell::new(false),
@@ -1438,6 +1471,9 @@ impl MainWindow {
     // ---- Engine events -------------------------------------------------
 
     fn handle(self: &Rc<Self>, event: &ChangeEvent) {
+        if self.files_up() {
+            self.files.refresh();
+        }
         match event {
             // An account going offline and back changes the banner and the
             // sidebar, not the rows. Listing again would cost a Gmail
@@ -1450,6 +1486,8 @@ impl MainWindow {
             }
             ChangeEvent::LabelsChanged { .. } => self.refresh_accounts(Reload::Yes),
             ChangeEvent::LabelsPlaced { .. } => {}
+            // `handle` refreshes the page for any change.
+            ChangeEvent::FilesChanged { .. } => {}
             ChangeEvent::ThreadsChanged {
                 account_id,
                 thread_ids,
@@ -1920,6 +1958,7 @@ impl MainWindow {
 
     /// Puts `mailbox` on screen.
     fn show_mailbox(self: &Rc<Self>, mailbox: Mailbox) {
+        self.leave_files();
         let search_open = self.list.search_open();
         self.listing
             .change(|screen| Some(screen.show(mailbox, search_open)));
@@ -1966,6 +2005,7 @@ impl MainWindow {
     }
 
     fn search(self: &Rc<Self>, query: String) {
+        self.leave_files();
         self.listing.search(query);
     }
 
@@ -2975,6 +3015,8 @@ impl MainWindow {
         else {
             return;
         };
+        // Before the line is picked, which the page would take back.
+        self.leave_files();
         self.sidebar.select(&mailbox);
         self.show_mailbox(mailbox);
     }
@@ -4026,8 +4068,9 @@ impl MainWindow {
     /// search the mailbox everywhere else. The two share the key and
     /// never the focus. A separate window has no mailbox to search.
     fn find(self: &Rc<Self>, view: &ConversationView) {
-        match view.detached() || view.has_focus() {
+        match view.detached() || view.has_focus() && !self.files_up() {
             true => view.open_find(),
+            false if self.files_up() => self.files.focus_search(),
             false => self.list.open_search(),
         }
     }
@@ -4679,6 +4722,7 @@ impl MainWindow {
     /// assistant does and leaves the list on the mailbox it showed. The
     /// row is selected only when the list holds it.
     fn open_invitation_mail(self: &Rc<Self>, account_id: AccountId, thread_id: String) {
+        self.leave_files();
         self.show_space(mailrs_client::settings::Space::Mail);
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {

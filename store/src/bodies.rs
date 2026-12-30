@@ -8,6 +8,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use crate::Result;
 
 /// Stores a body and its attachment list. The message must already be stored.
+/// The list stays when the body is evicted (see [`crate::files`]).
 pub fn put_body(
     conn: &Connection,
     account_id: AccountId,
@@ -119,35 +120,7 @@ fn put_body_at(
             body.read_report.as_ref().and_then(|r| serde_json::to_string(r).ok())
         ],
     )?;
-    conn.execute(
-        "UPDATE messages SET protection = ?3 WHERE account_id = ?1 AND id = ?2",
-        params![
-            account_id,
-            message_id,
-            body.protection.map(Protection::as_str)
-        ],
-    )?;
-    conn.execute(
-        "DELETE FROM attachments WHERE account_id = ?1 AND message_id = ?2",
-        params![account_id, message_id],
-    )?;
-    let mut insert = conn.prepare_cached(
-        "INSERT INTO attachments (account_id, message_id, part_id, filename, mime_type, size, attachment_id, \
-         content_id) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
-    )?;
-    for a in &body.attachments {
-        insert.execute(params![
-            account_id,
-            message_id,
-            a.part_id,
-            a.filename,
-            a.mime_type,
-            a.size,
-            a.attachment_id,
-            a.content_id
-        ])?;
-    }
-    Ok(())
+    crate::files::put(conn, account_id, message_id, body)
 }
 
 /// Drops the cached body and attachment list of a message stored as a
@@ -158,10 +131,14 @@ pub(crate) fn forget_if_draft(
     account_id: AccountId,
     message_id: &str,
 ) -> Result<()> {
-    for table in ["attachments", "bodies"] {
+    for forget in [
+        "DELETE FROM attachments WHERE account_id = ?1 AND message_id = ?2",
+        "DELETE FROM bodies WHERE account_id = ?1 AND message_id = ?2",
+        // Its files are looked for again, or the page would not list them.
+        "UPDATE messages SET files_tries = NULL WHERE account_id = ?1 AND id = ?2",
+    ] {
         conn.prepare_cached(&format!(
-            "DELETE FROM {table} WHERE account_id = ?1 AND message_id = ?2 \
-             AND EXISTS (SELECT 1 FROM message_keywords k WHERE k.account_id = ?1 \
+            "{forget} AND EXISTS (SELECT 1 FROM message_keywords k WHERE k.account_id = ?1 \
              AND k.message_id = ?2 AND k.keyword = ?3)"
         ))?
         .execute(params![account_id, message_id, keyword::DRAFT])?;
@@ -331,10 +308,6 @@ pub fn evict_bodies(conn: &Connection, max_bytes: i64) -> Result<usize> {
     if total <= max_bytes {
         return Ok(0);
     }
-    conn.execute(
-        &format!("DELETE FROM attachments WHERE (account_id, message_id) IN ({OVER_CAP})"),
-        [max_bytes],
-    )?;
     Ok(conn.execute(
         &format!("DELETE FROM bodies WHERE (account_id, message_id) IN ({OVER_CAP})"),
         [max_bytes],

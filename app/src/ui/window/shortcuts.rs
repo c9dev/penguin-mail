@@ -260,8 +260,11 @@ pub(super) type ViewRun = fn(&Rc<MainWindow>, &Rc<ConversationView>);
 /// The main window's own actions without an argument, by name.
 pub(super) static MAIN_ACTIONS: &[(&str, WindowRun)] = &[
     ("compose", |win| win.compose_new()),
-    ("search", |win| win.list.open_search()),
-    ("show-mail", |win| win.show_space(Space::Mail)),
+    ("search", |win| match win.files_up() {
+        true => win.files.focus_search(),
+        false => win.list.open_search(),
+    }),
+    ("show-mail", |win| win.show_mail()),
     ("show-calendar", |win| win.show_space(Space::Calendar)),
     ("show-tasks", |win| win.show_space(Space::Tasks)),
     ("show-contacts", |win| win.show_space(Space::Contacts)),
@@ -521,7 +524,7 @@ impl MainWindow {
                 // A separate window shows its conversation whatever the
                 // main window shows.
                 let own = Rc::ptr_eq(&view, &win.conversation);
-                match own.then(|| route(win.space(), name)) {
+                match own.then(|| win.route(name)) {
                     None | Some(Route::Run) => run(&win, &view),
                     Some(Route::Calendar) => win.calendar.focus_search(),
                     Some(Route::Contacts) => win.contacts_page_key(name),
@@ -560,7 +563,7 @@ impl MainWindow {
             let weak = Rc::downgrade(self);
             action.connect_activate(move |_, _| {
                 let Some(win) = weak.upgrade() else { return };
-                match route(win.space(), name) {
+                match win.route(name) {
                     Route::Run => run(&win),
                     Route::Calendar => win.calendar.focus_search(),
                     Route::Contacts => win.contacts_page_key(name),
@@ -615,6 +618,9 @@ impl MainWindow {
         match step {
             Step::Wait => return glib::Propagation::Stop,
             Step::Fire(key) => {
+                if !self.letter_runs(key.action) {
+                    return glib::Propagation::Proceed;
+                }
                 let argument = key.argument.map(Argument::variant);
                 let _ = WidgetExt::activate_action(&self.window, key.action, argument.as_ref());
                 return glib::Propagation::Stop;
@@ -624,6 +630,10 @@ impl MainWindow {
         let Some(key) = letter_for(pressed, modifiers) else {
             return glib::Propagation::Proceed;
         };
+        // A key the page has no use for stays with whatever has the focus.
+        if !self.letter_runs(key.action) {
+            return glib::Propagation::Proceed;
+        }
         // In the message itself, Control keys select and copy its text.
         if modifiers.contains(PRIMARY) && self.reading_text() {
             return glib::Propagation::Proceed;
@@ -636,6 +646,12 @@ impl MainWindow {
         let argument = key.argument.map(Argument::variant);
         let _ = WidgetExt::activate_action(&self.window, key.action, argument.as_ref());
         glib::Propagation::Stop
+    }
+
+    /// Whether a letter's action runs on what is on screen.
+    pub(super) fn letter_runs(&self, action: &str) -> bool {
+        let name = action.strip_prefix("win.").unwrap_or(action);
+        !self.files_up() || mailrs_client::files::runs_on_page(name)
     }
 }
 

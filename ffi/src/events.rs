@@ -217,6 +217,8 @@ impl EngineEvent {
                 account: *account_id,
                 state: (*state).into(),
             },
+            // The Mac app has no All Attachments page.
+            ChangeEvent::FilesChanged { .. } => return None,
             ChangeEvent::LabelsChanged { account_id }
             | ChangeEvent::LabelsPlaced { account_id, .. } => EngineEvent::LabelsChanged {
                 account: *account_id,

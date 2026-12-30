@@ -454,7 +454,11 @@ impl Effects for Ports {
                     return None;
                 }
                 let png = scaler.shrink(bytes, mailrs_client::attachments::THUMBNAIL_EDGE)?;
-                Some(mailrs_client::attachments::data_uri("image/png", &png))
+                Some(mailrs_client::attachments::Shrunk {
+                    row: mailrs_client::attachments::data_uri("image/png", &png),
+                    // The Mac app has no All Attachments page.
+                    tile: None,
+                })
             });
             mailrs_client::attachments::thumbnails(
                 &self.core,

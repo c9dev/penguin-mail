@@ -492,6 +492,37 @@ impl Text {
     }
 }
 
+/// Whether the message already shows each attachment where the reader is
+/// looking, so a row for it would be a second copy. Only an image the HTML
+/// points at by `cid:` counts. A `Content-ID` on its own does not: Apple
+/// Mail and Outlook put one on files they mean you to save, and treating
+/// that as shown is what made an attached photo vanish from the message it
+/// arrived in.
+///
+/// Answers for every attachment of `body` at once, in the order of its list,
+/// by reading the HTML once however many pictures it holds.
+pub fn shown_images(body: &mailrs_domain::MessageBody) -> Vec<bool> {
+    let mut shown = vec![false; body.attachments.len()];
+    let Some(html) = body.html.as_deref() else {
+        return shown;
+    };
+    let candidates: Vec<(usize, &str)> = body
+        .attachments
+        .iter()
+        .enumerate()
+        .filter(|(_, a)| a.mime_type.starts_with("image/"))
+        .filter_map(|(i, a)| Some((i, a.content_id.as_deref()?)))
+        .collect();
+    let cids: Vec<&str> = candidates.iter().map(|(_, cid)| *cid).collect();
+    for ((i, _), named) in candidates
+        .iter()
+        .zip(refers_to_cids(html, &cids))
+    {
+        shown[*i] = named;
+    }
+    shown
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

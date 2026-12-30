@@ -12,6 +12,7 @@ pub mod booking;
 pub mod calendar;
 pub mod category;
 pub mod contact;
+pub mod files;
 mod folder;
 pub mod invitation;
 mod location;
@@ -1295,6 +1296,11 @@ pub enum ChangeEvent {
         state: AccountState,
     },
     LabelsChanged {
+        account_id: AccountId,
+    },
+    /// The look through older mail found more files or finished more
+    /// messages.
+    FilesChanged {
         account_id: AccountId,
     },
     /// A local rename or move committed these mailbox IDs and sibling positions.

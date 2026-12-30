@@ -12,6 +12,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
+use mailrs_domain::files::Kind;
 use mailrs_domain::{AccountId, Attachment};
 
 use super::MainWindow;
@@ -61,9 +62,16 @@ impl MainWindow {
         ) else {
             return;
         };
+        // A picture opened here is one the Attachments page need not fetch.
+        // A loose message's files are in no account's store.
+        let keeps = view
+            .read(mailrs_client::open_thread::loose::account_of)
+            .is_none()
+            && Kind::of(&attachment.mime_type, &attachment.filename) == Kind::Pictures;
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             let name = attachment.filename.clone();
+            let kept = keeps.then(|| (message_id.clone(), attachment_id.clone()));
             let fetched = this
                 .core
                 .call_for(account_id, async move {
@@ -77,7 +85,22 @@ impl MainWindow {
                     has_account,
                     subject,
                 )),
-                Ok(data) => this.show_attachment(attachment, data, false),
+                Ok(data) => {
+                    if let Some((message_id, attachment_id)) = kept {
+                        let (this, data) = (Rc::clone(&this), data.clone());
+                        glib::spawn_future_local(async move {
+                            crate::ui::files::thumbs::keep(
+                                &this.core,
+                                account_id,
+                                message_id,
+                                attachment_id,
+                                data,
+                            )
+                            .await;
+                        });
+                    }
+                    this.show_attachment(attachment, data, false)
+                }
                 Err(err) => this.toast(&with_reason(
                     &gettext("Could not open {file}: {reason}"),
                     &err,
@@ -199,6 +222,17 @@ impl MainWindow {
             });
             return;
         }
+        self.save_fetched(account_id, message_id, attachment, parent);
+    }
+
+    /// Fetches a file from its account and saves it where the person says.
+    pub(super) fn save_fetched(
+        self: &Rc<Self>,
+        account_id: AccountId,
+        message_id: String,
+        attachment: Attachment,
+        parent: gtk::Window,
+    ) {
         let (Some(sync), Some(attachment_id)) =
             (self.core.account(account_id), attachment.attachment_id)
         else {
@@ -236,6 +270,54 @@ impl MainWindow {
                     &[("file", &attachment.filename)],
                 )),
             }
+        });
+    }
+
+    /// Fetches a file from its account and hands a scratch copy of it to
+    /// the program the person picks.
+    pub(super) fn open_fetched_with(
+        self: &Rc<Self>,
+        account_id: AccountId,
+        message_id: String,
+        attachment: Attachment,
+    ) {
+        let (Some(sync), Some(attachment_id)) =
+            (self.core.account(account_id), attachment.attachment_id)
+        else {
+            return;
+        };
+        let (this, name) = (Rc::clone(self), attachment.filename);
+        glib::spawn_future_local(async move {
+            let fetched = this
+                .core
+                .call_for(account_id, async move {
+                    sync.attachment(&message_id, &attachment_id).await
+                })
+                .await;
+            let data = match fetched {
+                Ok(data) => data,
+                Err(err) => {
+                    return this.toast(&with_reason(
+                        &gettext("Could not open {file}: {reason}"),
+                        &err,
+                        &[("file", &name)],
+                    ));
+                }
+            };
+            let wanted = name.clone();
+            let made = gio::spawn_blocking(move || {
+                super::previews::write(&super::previews::folder(), &wanted, &data)
+            })
+            .await;
+            let Ok(Ok(path)) = made else {
+                return this.toast(&fill(&gettext("Could not open {file}"), &[("file", &name)]));
+            };
+            this.previews.kept(path.clone(), false);
+            this.open_file(
+                &this.window.clone().upcast(),
+                &gio::File::for_path(&path),
+                true,
+            );
         });
     }
 

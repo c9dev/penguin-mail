@@ -47,6 +47,9 @@ pub fn reader_for(ai: &AiSettings, demo: bool) -> Option<Arc<dyn BookingReader>>
 /// Hands the booking preferences to the sync engine. The start calls it
 /// as well as the window, so a start in the tray reads bookings too.
 pub fn apply(settings: &crate::settings::Settings, demo: bool) {
+    // Not a booking preference, but every start and every change of the
+    // settings goes through here.
+    mailrs_sync::set_looking(settings.files_opened);
     mailrs_sync::set_reading(settings.show_booking_cards);
     mailrs_sync::set_file_away(settings.file_away_alerts);
     mailrs_sync::set_reader(

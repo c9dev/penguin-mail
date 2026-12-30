@@ -255,6 +255,9 @@ pub struct Settings {
     /// Show events the person said No to, faded and struck through,
     /// rather than leaving them out.
     pub show_declined_events: bool,
+    /// Set the first time the All Attachments page opens. Only then does
+    /// the app look through older mail for the names of its files.
+    pub files_opened: bool,
     /// Show a local calendar derived from contact birthdays.
     pub show_contact_birthdays: bool,
     /// Offer the Tasks space and its actions.
@@ -777,6 +780,7 @@ impl Default for Settings {
             calendar_view: CalendarView::Week,
             calendar_days: DEFAULT_DAYS,
             show_declined_events: false,
+            files_opened: false,
             show_contact_birthdays: false,
             tasks_enabled: true,
             show_tasks_in_calendar: true,

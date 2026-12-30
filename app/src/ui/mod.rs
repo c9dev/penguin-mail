@@ -27,6 +27,7 @@ pub mod dav_edit;
 pub mod disclosure;
 pub mod eml_file;
 pub mod file_window;
+pub mod files;
 pub mod find;
 pub mod gmail_password_page;
 pub mod goa_page;

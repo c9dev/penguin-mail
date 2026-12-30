@@ -136,7 +136,7 @@ fn a_cache_under_the_cap_keeps_every_body() {
     let attachments: i64 = conn
         .query_row("SELECT COUNT(*) FROM attachments", [], |r| r.get(0))
         .unwrap();
-    assert_eq!(attachments, 1, "the evicted body took its attachments");
+    assert_eq!(attachments, 2, "the evicted body took its attachments");
 }
 
 #[test]

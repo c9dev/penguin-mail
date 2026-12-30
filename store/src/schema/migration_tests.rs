@@ -16,15 +16,15 @@ use crate::StoreError;
 
 const TO_MAILBOXES: &str = include_str!("26-mailboxes.sql");
 
-/// `put_body` writes the receipt columns migration 57 adds and the wrapper
-/// column the last migration adds, which a store held back to an older
+/// `put_body` writes the receipt columns migration 57 adds and columns later
+/// migrations add, which a store held back to an older
 /// version lacks. This gives it the columns for the write, then takes them
 /// away so the migration finds the store as it was.
 fn put_body_before_57(conn: &Connection, message_id: &str, body: &mailrs_domain::MessageBody) {
-    conn.execute_batch("ALTER TABLE bodies ADD COLUMN receipt_to TEXT; ALTER TABLE bodies ADD COLUMN read_report TEXT; ALTER TABLE messages ADD COLUMN protection TEXT;").unwrap();
+    conn.execute_batch("ALTER TABLE bodies ADD COLUMN receipt_to TEXT; ALTER TABLE bodies ADD COLUMN read_report TEXT; ALTER TABLE messages ADD COLUMN protection TEXT; ALTER TABLE attachments ADD COLUMN drawn INTEGER; ALTER TABLE attachments ADD COLUMN thumb BLOB; ALTER TABLE messages ADD COLUMN files_tries INTEGER;").unwrap();
     crate::bodies::put_body(conn, 1, message_id, body, 1).unwrap();
     conn.execute_batch(
-        "ALTER TABLE bodies DROP COLUMN receipt_to; ALTER TABLE bodies DROP COLUMN read_report; ALTER TABLE messages DROP COLUMN protection;",
+        "ALTER TABLE bodies DROP COLUMN receipt_to; ALTER TABLE bodies DROP COLUMN read_report; ALTER TABLE messages DROP COLUMN protection; ALTER TABLE attachments DROP COLUMN drawn; ALTER TABLE attachments DROP COLUMN thumb; ALTER TABLE messages DROP COLUMN files_tries;",
     )
     .unwrap();
 }
@@ -1542,7 +1542,7 @@ fn an_old_store_reads_every_account_as_holding_no_online_accounts_id() {
 fn the_wrapper_of_a_cached_body_moves_onto_its_message() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 15]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 16]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO messages (account_id, id, thread_id, from_addr, to_addrs, cc_addrs, subject, date, snippet, size, has_attachments, sync_gen)
@@ -1575,7 +1575,7 @@ fn the_wrapper_of_a_cached_body_moves_onto_its_message() {
 fn events_filed_before_the_sync_mark_count_as_filed_from_version_zero() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 13]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 14]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO bookings (id, account_id, kind, sender, reference, state, source, verified, body, brief, version_at)
@@ -1598,7 +1598,7 @@ fn events_filed_before_the_sync_mark_count_as_filed_from_version_zero() {
 fn threads_get_the_date_of_their_newest_sent_message() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 9]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 10]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO mailboxes (key, account_id, id, name, kind, role) VALUES
@@ -1665,7 +1665,7 @@ fn opening_repairs_the_sent_date_of_threads_a_downgrade_left_at_zero() {
 fn the_subscriptions_migration_keeps_existing_calendars_and_cascades_a_removal() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 8]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 9]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO calendars (account_id, id, name, color, access, zone, is_primary)
@@ -1755,7 +1755,7 @@ fn rows(conn: &Connection, table: &str) -> i64 {
 fn migration_83_lets_two_accounts_share_an_address_and_keeps_everything_else() {
     let mut conn = Connection::open_in_memory().unwrap();
     configure(&conn).unwrap();
-    migrate(&mut conn, &MIGRATIONS[..MIGRATIONS.len() - 7]).unwrap();
+    migrate(&mut conn, &MIGRATIONS[..MIGRATIONS.len() - 8]).unwrap();
     conn.execute_batch(BEFORE_MAIL_OFF).unwrap();
     let before = accounts_dump(&conn);
     let columns_before: Vec<String> = conn
@@ -1879,7 +1879,7 @@ fn deleting_the_account_a_choice_names_clears_the_choice() {
 fn the_task_tables_arrive_beside_the_mail_already_stored() {
     let mut conn = Connection::open_in_memory().unwrap();
     configure(&conn).unwrap();
-    migrate(&mut conn, &MIGRATIONS[..MIGRATIONS.len() - 5]).unwrap();
+    migrate(&mut conn, &MIGRATIONS[..MIGRATIONS.len() - 6]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');",
     )
@@ -1994,4 +1994,32 @@ fn a_store_a_newer_version_changed_says_so() {
     conn.pragma_update(None, "user_version", MIGRATIONS.len() as i64 + 1)
         .unwrap();
     assert!(from_newer(&conn).unwrap());
+}
+
+/// A store from before the All Attachments page holds rows whose pictures
+/// nobody sorted into drawn and attached: none is listed until the look
+/// through older mail has read its message again.
+#[test]
+fn an_old_store_gets_its_files_looked_at_again() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("mailrs.db");
+    let before = MIGRATIONS.len() - 1;
+    let old = open_with(&path, &MIGRATIONS[..before]).unwrap();
+    old.execute_batch(
+        "INSERT INTO accounts (id, email, added_at) VALUES (1, 'me@example.com', 0);
+         INSERT INTO messages (account_id, id, thread_id, to_addrs, cc_addrs, subject, date,
+             snippet, size, has_attachments, sync_gen)
+             VALUES (1, 'm', 't', '[]', '[]', 's', 1, '', 1, 1, 1);
+         INSERT INTO attachments (account_id, message_id, part_id, filename, mime_type, size,
+             attachment_id) VALUES (1, 'm', '2', 'a.pdf', 'application/pdf', 1, '2');",
+    )
+    .unwrap();
+    drop(old);
+    let conn = open_with(&path, MIGRATIONS).unwrap();
+    let all = crate::files::Filter::default();
+    assert_eq!(crate::files::count(&conn, &all).unwrap(), 0);
+    assert_eq!(
+        crate::files::to_look_at(&conn, 1, 10).unwrap(),
+        [("m".to_string(), 0)]
+    );
 }
