@@ -22,6 +22,7 @@ use mailrs_client::listing::Work;
 use mailrs_client::open_thread::pictures::Inline;
 use mailrs_client::sending::Sending;
 use mailrs_client::settings::{Effect, Effects, Settings};
+use mailrs_domain::translate::gettext;
 use mailrs_domain::{AccountId, ChangeEvent};
 
 use crate::actions::Undos;
@@ -780,6 +781,10 @@ impl Owner {
             // `Core` on.
             .stack_size(mailrs_sync::WORKER_STACK)
             .spawn(move || {
+                if !demo && let Some(reason) = kept_shut(&Settings::path_for(None)) {
+                    let _ = opened.send(Err(FfiError::Failed { reason }));
+                    return;
+                }
                 // Before any executor: opening blocks on the core's own
                 // runtime.
                 let core = match Core::open(demo) {
@@ -894,11 +899,37 @@ pub(crate) fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
         .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
+/// Why this app does not open the mail when Penguin Mail has a lock beside
+/// `settings`: it shares the mail and has no way to ask for the password.
+fn kept_shut(settings: &std::path::Path) -> Option<String> {
+    use mailrs_client::lock;
+    match lock::load(&settings.with_file_name(lock::FILE)) {
+        lock::State::Off => None,
+        lock::State::On(_) | lock::State::Broken(_) => Some(gettext(
+            "Penguin Mail is locked with a password, and this app cannot ask for it. To use this app, turn the lock off in Penguin Mail, in Preferences, under Privacy.",
+        )),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use mailrs_client::settings::Change;
 
     use super::{Preferences, SettingsFile};
+
+    #[test]
+    fn a_locked_penguin_mail_is_not_opened_here() {
+        let folder = tempfile::tempdir().unwrap();
+        let settings = folder.path().join("settings.toml");
+        assert_eq!(super::kept_shut(&settings), None);
+        let path = folder.path().join(mailrs_client::lock::FILE);
+        let (lock, _) = mailrs_client::lock::Lock::new("a password");
+        lock.save(&path).unwrap();
+        assert!(super::kept_shut(&settings).is_some());
+        // A file that does not read keeps the mail shut, as in Penguin Mail.
+        std::fs::write(&path, "{").unwrap();
+        assert!(super::kept_shut(&settings).is_some());
+    }
 
     #[test]
     fn a_change_survives_the_accounts_being_read_again_before_it_is_saved() {

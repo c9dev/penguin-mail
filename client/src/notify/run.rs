@@ -118,6 +118,11 @@ pub trait Desk {
     /// Whether to announce at all: notifications are on, and this is no
     /// demo.
     fn on(&self) -> bool;
+    /// Whether the app lock is on and shut, so a notice may say nothing
+    /// of the mail.
+    fn locked(&self) -> bool {
+        false
+    }
     fn settings(&self) -> Settings;
     /// The conversations on screen, which need no notification: the
     /// person is looking at them.
@@ -276,6 +281,10 @@ impl<D: Desk> Announcer<D> {
         }
         let viewed = self.desk.viewed();
         found.retain(|m| eligible(m, &settings, &viewed));
+        // Locked, nothing of the mail is fetched for the notice.
+        if self.desk.locked() {
+            return self.announce_ready(account_id, found).await;
+        }
         let targets = preview_targets(&found, &settings);
         if targets.is_empty() {
             return self.announce_ready(account_id, found).await;
@@ -331,6 +340,11 @@ impl<D: Desk> Announcer<D> {
             .filter(|m| mailrs_domain::booking::account::find_code(&m.snippet).is_some())
             .map(|m| m.id.clone())
             .collect();
+        let coded = if self.desk.locked() {
+            Vec::new()
+        } else {
+            coded
+        };
         let mut accepted = HashSet::new();
         for id in coded {
             if self.desk.code(account_id, id.clone()).await.is_some() {
@@ -351,18 +365,27 @@ impl<D: Desk> Announcer<D> {
         with_code: &HashSet<String>,
     ) {
         use rand::distr::{Alphanumeric, SampleString};
-        for mut notice in notices(
+        let mut posting = notices(
             messages,
             settings.notification_previews,
             settings.notification_message_preview,
             settings.notification_bold_subject,
             settings.notification_preview_length,
             settings.notification_buttons.clone(),
-        ) {
-            if notice
-                .target
-                .as_ref()
-                .and_then(|t| t.message_id.as_ref())
+        );
+        // Asked here, with nothing awaited before the post, so a lock that
+        // shut while the previews were read still counts. One notice stands
+        // for the batch and leads where the newest mail's would have.
+        let locked = self.desk.locked();
+        if locked {
+            posting = posting.pop().map(crate::lock::locked_mail).into_iter().collect();
+        }
+        for mut notice in posting {
+            if !locked
+                && notice
+                    .target
+                    .as_ref()
+                    .and_then(|t| t.message_id.as_ref())
                 .is_some_and(|id| with_code.contains(id))
             {
                 notice.offer_code();
@@ -721,6 +744,9 @@ mod tests {
         codes: RefCell<HashMap<String, String>>,
         posted: RefCell<Vec<(String, Notice)>>,
         withdrawn: RefCell<Vec<String>>,
+        locked: std::cell::Cell<bool>,
+        /// Previews and codes asked for.
+        fetched: std::cell::Cell<usize>,
     }
 
     impl Fake {
@@ -762,10 +788,15 @@ mod tests {
                 .cloned()
                 .collect())
         }
+        fn locked(&self) -> bool {
+            self.locked.get()
+        }
         async fn previews(&self, _: Vec<Target>, _: usize) -> HashMap<String, String> {
+            self.fetched.set(self.fetched.get() + 1);
             HashMap::new()
         }
         async fn code(&self, _: AccountId, id: String) -> Option<String> {
+            self.fetched.set(self.fetched.get() + 1);
             self.codes.borrow().get(&id).cloned()
         }
         async fn unread_among(
@@ -818,6 +849,24 @@ mod tests {
         fake.settings.borrow_mut().muted_inboxes.clear();
         run(flow.announce(mail.account_id, vec!["a".into()]));
         assert_eq!(fake.posted.borrow().len(), 1);
+    }
+
+    #[test]
+    fn a_locked_app_posts_one_notice_and_reads_nothing_of_the_mail() {
+        let mail = unread("a", "t1");
+        let fake = Rc::new(Fake::with(vec![mail.clone(), unread("b", "t2")]));
+        fake.locked.set(true);
+        let flow = Announcer::new(Rc::clone(&fake));
+        run(flow.announce(mail.account_id, vec!["a".into(), "b".into()]));
+
+        let posted = fake.posted.borrow();
+        assert_eq!(posted.len(), 1);
+        let notice = &posted[0].1;
+        assert_eq!(notice.title, "New mail");
+        assert_eq!(notice.subtitle, "");
+        assert_eq!(notice.body, "Unlock Penguin Mail to see it");
+        assert!(notice.buttons.is_empty());
+        assert_eq!(fake.fetched.get(), 0, "no preview or code was fetched");
     }
 
     #[test]

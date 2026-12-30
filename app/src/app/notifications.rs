@@ -1,6 +1,9 @@
 //! Desktop delivery. Both platforms use the same app actions and their
 //! validation; only macOS uses UserNotifications instead of GIO.
 
+use std::cell::RefCell;
+use std::collections::HashSet;
+
 use gtk::gio;
 use serde::{Deserialize, Serialize};
 
@@ -25,15 +28,25 @@ mod linux;
 #[cfg(not(any(target_os = "macos", windows)))]
 use linux::Desktop;
 
-pub(super) struct Notifications(Desktop);
+pub(super) struct Notifications {
+    desktop: Desktop,
+    /// The ids posted and not taken back, which locking takes off the
+    /// screen: their words and buttons would still be there.
+    posted: RefCell<HashSet<String>>,
+}
 
 impl Notifications {
     pub fn new(app: &gio::Application, demo: bool) -> Self {
-        Self(Desktop::new(app, demo))
+        Self {
+            desktop: Desktop::new(app, demo),
+            posted: RefCell::default(),
+        }
     }
 
-    pub fn mail(&self, id: &str, notice: &notify::Notice) {
-        self.0.post(
+    /// Posts `notice` as `id`. A click hands back `token`.
+    pub fn mail(&self, id: &str, token: &str, notice: &notify::Notice) {
+        self.posted.borrow_mut().insert(id.to_string());
+        self.desktop.post(
             id,
             &notice.title,
             &notice.subtitle,
@@ -41,7 +54,7 @@ impl Notifications {
             Actions {
                 open: notice.target.as_ref().map(|_| Action::OpenMail),
                 shows: notice.target.as_ref().map(notify::thread_shown_for),
-                target: id.to_string(),
+                target: token.to_string(),
                 buttons: notify::Button::ALL
                     .into_iter()
                     .chain([notify::Button::CopyCode])
@@ -54,6 +67,7 @@ impl Notifications {
 
     /// Posts a reminder and says whether the desktop accepted it.
     pub async fn reminder(&self, notice: &reminder::Notice) -> bool {
+        self.posted.borrow_mut().insert(notice.id.clone());
         let actions = Actions {
             open: Some(Action::OpenEvent),
             shows: None,
@@ -69,13 +83,13 @@ impl Notifications {
         };
         #[cfg(not(any(target_os = "macos", windows)))]
         return self
-            .0
+            .desktop
             .post_checked(&notice.id, &notice.title, "", &notice.body, actions)
             .await;
         // These two report nothing back.
         #[cfg(any(target_os = "macos", windows))]
         {
-            self.0
+            self.desktop
                 .post(&notice.id, &notice.title, "", &notice.body, actions);
             true
         }
@@ -83,32 +97,43 @@ impl Notifications {
 
     /// Posts a task's reminder, with Mark Done and Snooze, and says whether
     /// the desktop accepted it. A click opens the task.
-    pub async fn task_reminder(&self, notice: &reminding::Notice) -> bool {
+    pub async fn task_reminder(&self, notice: &reminding::Notice, locked: bool) -> bool {
+        self.posted.borrow_mut().insert(notice.id.clone());
         let actions = Actions {
             open: Some(Action::OpenTask),
             shows: None,
             target: notice.task.to_string(),
             buttons: reminding::Button::ALL
+                .into_iter()
+                .filter(|_| !locked)
                 .map(|button| match button {
                     reminding::Button::Done => Action::TaskDone,
                     reminding::Button::Snooze => Action::TaskSnooze,
                 })
-                .into(),
+                .collect(),
         };
         let reminding::Notice {
             id, title, body, ..
         } = notice;
         #[cfg(not(any(target_os = "macos", windows)))]
-        return self.0.post_checked(id, title, "", body, actions).await;
+        return self.desktop.post_checked(id, title, "", body, actions).await;
         #[cfg(any(target_os = "macos", windows))]
         {
-            self.0.post(id, title, "", body, actions);
+            self.desktop.post(id, title, "", body, actions);
             true
         }
     }
 
     pub fn withdraw(&self, id: &str) {
-        self.0.withdraw(id);
+        self.posted.borrow_mut().remove(id);
+        self.desktop.withdraw(id);
+    }
+
+    pub fn withdraw_all(&self) {
+        let posted = self.posted.take();
+        for id in posted {
+            self.desktop.withdraw(&id);
+        }
     }
 }
 

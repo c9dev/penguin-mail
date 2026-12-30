@@ -1206,6 +1206,85 @@ def walk_add_account(keys):
     return len(unnamed) + missing
 
 
+def walk_lock(keys):
+    """Turns the app lock on in Preferences, locks, and walks each page on
+    the way: the group, both turn-on pages, the lock window and its
+    recovery page. Gives back how many controls have no name, counting as
+    one a page that did not open."""
+    lock_found = []
+
+    def wait_for(role, name):
+        if not wait_until(lambda: find_node(role, name) is not None, 15.0):
+            raise LookupError("%s %r did not show" % (role, name))
+        time.sleep(0.5)
+        return find_node(role, name)
+
+    def read(label):
+        for app in penguins()[0]:
+            walk(app, [label], lock_found)
+
+    def click(node):
+        box = node.get_component_iface().get_extents(Atspi.CoordType.WINDOW)
+        keys.click(box.x + box.width // 2, box.y + box.height // 2)
+
+    def press(node):
+        actions = node.get_action_iface()
+        if actions is not None and actions.get_n_actions():
+            actions.do_action(0)
+        else:
+            click(node)
+
+    missing = 0
+    try:
+        keys.focus_largest()
+        keys.key(0x2C, held=(0xFFE3,))
+        # The sidebar's rows answer no action, so the pointer picks the page.
+        row = wait_for("list item", "Privacy")
+        click(row)
+        switch = wait_for("switch", "Lock Penguin Mail")
+        read("Preferences, Privacy")
+        press(switch)
+        wait_for("button", "Continue")
+        read("Lock, password")
+        fields = [n for app in penguins()[0] for n in nodes(app)
+                  if n.get_role_name() == "password text"
+                  and n.get_state_set().contains(Atspi.StateType.SHOWING)]
+        for field in fields[-2:]:
+            field.get_editable_text_iface().set_text_contents("walk the lock")
+        press(find_node("button", "Continue"))
+        kept = wait_for("check box", "I have kept the code")
+        read("Lock, code")
+        # A check box answers no action either; Tab reaches it.
+        for _ in range(12):
+            if focused_name() == "I have kept the code":
+                break
+            keys.key(0xFF09)
+        keys.key(0x20)
+        time.sleep(0.5)
+        press(wait_for("button", "Turn On the Lock"))
+        if not wait_until(lambda: find_node("button", "Turn On the Lock") is None, 15.0):
+            raise LookupError("the lock did not turn on")
+        for _ in range(2):
+            keys.escape()
+            time.sleep(0.4)
+        keys.focus_largest()
+        keys.key(0x6C, held=(0xFFE3,))
+        forgot = wait_for("button", "Forgot your password?")
+        read("Lock window")
+        press(forgot)
+        wait_for("button", "Use the password")
+        read("Lock window, recovery")
+    except LookupError as problem:
+        print("The lock walk stopped: %s." % problem, file=sys.stderr)
+        missing = 1
+    unnamed = [row for row in lock_found if not row[1]]
+    print("app lock: %d controls in Preferences, the turn-on pages and the lock window, %d unnamed"
+          % (len(lock_found), len(unnamed)))
+    for role, _, path in unnamed:
+        print("  %s" % path)
+    return len(unnamed) + missing
+
+
 def walk_switch_jmap(keys):
     """Opens Switch to JMAP from the demo's Fastmail account menu and walks
     the dialog into a list of its own, then closes it with Escape.
@@ -1489,6 +1568,9 @@ if sys.argv[1:2] == ["--shown"]:
         sys.exit("The demo did not show %s %r." % (want_role, want_name))
 if sys.argv[1:] == ["--files"]:
     sys.exit(1 if walk_attachments(Input()) else 0)
+lock_problems = 0
+if sys.argv[1:] == ["--lock"]:
+    lock_problems = walk_lock(Input())
 if sys.argv[1:] == ["--above"]:
     conversation_unnamed = walk_conversation(Input())
     if find_node("separator", "Message list height") is None:
@@ -1512,7 +1594,7 @@ print("%d controls, %d named, %d unnamed" % (len(found), len(found) - len(unname
 for role, _, path in unnamed:
     print("  %s" % path)
 sys.exit(1 if (unnamed or calendar_unnamed or conversation_unnamed or composer_unnamed or added_unnamed
-             or switch_unnamed or own_problems) else 0)
+             or switch_unnamed or own_problems or lock_problems) else 0)
 PYTHON
 
 if [ "$here" = --here ]; then
@@ -1602,6 +1684,7 @@ walk_demo() {
     # Each start gets fresh settings: the calendar walk leaves the app in
     # the calendar space, where the mail window and its banner do not show.
     # \$WALK_SPACE, when set, names the space the app starts in.
+    rm -f $sandbox/lock.json
     printf 'last_calendar_account = \"dana@fernwood.example\"\n' >$sandbox/settings.toml
     if [ -n \"\${WALK_LAYOUT:-}\" ]; then
         printf 'list_layout = \"%s\"\n' \"\$WALK_LAYOUT\" >>$sandbox/settings.toml
@@ -1637,7 +1720,8 @@ walk_demo MAILRS_DEMO_CALENDAR_ACCOUNT=1 --menus && walk_demo MAILRS_DEMO_CALEND
     && walk_demo MAILRS_DEMO_ADD_ACCOUNT=goa-other --shown 'button' 'Use It' \
     && walk_demo MAILRS_DEMO_ADD_ACCOUNT=goa-snap --shown 'button' 'Copy' \
     && walk_demo 'MAILRS_DEMO_ADD_ACCOUNT=own-intro GDK_DEBUG=no-portals' --own-project \
-    && walk_demo MAILRS_DEMO_ADD_ACCOUNT=own-denied --own-denied
+    && walk_demo MAILRS_DEMO_ADD_ACCOUNT=own-denied --own-denied \
+    && walk_demo DBUS_SYSTEM_BUS_ADDRESS=unix:path=/nonexistent --lock
 status=\$?
 # A failed run says why the app did what it did: a crash or a warning in
 # its log is often the whole answer, and CI keeps nothing else.

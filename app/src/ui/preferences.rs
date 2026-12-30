@@ -105,6 +105,7 @@ pub fn present(
     dialog.add(&keyboard::page(app, &settings));
     let pending = Rc::new(RefCell::new(app.core.sync_config()));
     dialog.add(&sync_page(app, &pending, &narrow));
+    dialog.add(&super::lock_prefs::page(app));
     dialog.add(&super::assistant_prefs::page(app, &dialog.toasts));
     if focus.is_some() {
         dialog.set_visible_page(&accounts_page);

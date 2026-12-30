@@ -40,6 +40,10 @@ impl App {
     /// Opens `path` as a loose message, acting as the default account,
     /// or says why the file will not open.
     pub(super) fn open_mail_file(self: &Rc<Self>, path: &Path) {
+        if self.is_locked() {
+            let path = path.to_path_buf();
+            return self.when_unlocked(move |app| app.open_mail_file(&path));
+        }
         crate::ensure_gtk();
         self.apply_style();
         let path = path.to_path_buf();

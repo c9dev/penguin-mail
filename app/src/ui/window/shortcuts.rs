@@ -188,6 +188,30 @@ pub(crate) fn apply(settings: &mailrs_client::settings::Settings) {
     }
 }
 
+/// Lets the lock's chord work inside `window`'s dialogs, which the
+/// window's own controllers hear nothing from. The key goes on, so a dialog
+/// that records a new chord still hears it.
+pub(crate) fn lock_from_dialogs(window: &adw::Window) {
+    window.connect_visible_dialog_notify(|window| {
+        let Some(dialog) = window.visible_dialog() else {
+            return;
+        };
+        if dialog.has_css_class("lock-chord") {
+            return;
+        }
+        dialog.add_css_class("lock-chord");
+        let chord = gtk::EventControllerKey::new();
+        chord.set_propagation_phase(gtk::PropagationPhase::Capture);
+        chord.connect_key_pressed(|_, pressed, _, modifiers| {
+            if keys().any(|k| k.action == "win.lock" && k.pressed(pressed, modifiers)) {
+                crate::app::lock_now();
+            }
+            glib::Propagation::Proceed
+        });
+        dialog.add_controller(chord);
+    });
+}
+
 /// The chords of the main window. They work wherever its focus is.
 pub(super) fn main_chords() -> gtk::ShortcutController {
     let controller = chords(Place::Main);
@@ -337,6 +361,7 @@ pub(super) static MAIN_ACTIONS: &[(&str, WindowRun)] = &[
 /// What a conversation's keys and menus reach, in the main window and in a
 /// window of its own alike.
 pub(super) static VIEW_ACTIONS: &[(&str, ViewRun)] = &[
+    ("lock", |_, _| crate::app::lock_now()),
     ("customize-toolbar", |win, view| {
         if let Some(app) = win.app.upgrade() {
             crate::ui::toolbar::customize::present(&app, &view.page);
@@ -955,19 +980,19 @@ mod tests {
         for (name, _) in VIEW_ACTIONS {
             let expected = match *name {
                 "find" => Route::Calendar,
-                "customize-toolbar" | "customize-mailboxes" => Route::Run,
+                "customize-toolbar" | "customize-mailboxes" | "lock" => Route::Run,
                 _ => Route::Skip,
             };
             assert_eq!(route(Space::Calendar, name), expected, "{name}");
             let expected = match *name {
                 "find" => Route::Contacts,
-                "customize-toolbar" | "customize-mailboxes" => Route::Run,
+                "customize-toolbar" | "customize-mailboxes" | "lock" => Route::Run,
                 _ => Route::Skip,
             };
             assert_eq!(route(Space::Contacts, name), expected, "{name}");
             let expected = match *name {
                 "find" => Route::Tasks,
-                "customize-toolbar" | "customize-mailboxes" => Route::Run,
+                "customize-toolbar" | "customize-mailboxes" | "lock" => Route::Run,
                 _ => Route::Skip,
             };
             assert_eq!(route(Space::Tasks, name), expected, "{name}");

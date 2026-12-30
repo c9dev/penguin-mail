@@ -17,6 +17,10 @@ impl App {
     /// already open and unchanged is brought forward; a changed one gets a
     /// fresh window, since the mail window's Add rewrites files by title.
     pub(super) fn open_calendar_file(self: &Rc<Self>, path: &Path) {
+        if self.is_locked() {
+            let path = path.to_path_buf();
+            return self.when_unlocked(move |app| app.open_calendar_file(&path));
+        }
         let path = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
         let stamp = Stamp::of(&path);
         let held = self

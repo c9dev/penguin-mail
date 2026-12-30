@@ -5,6 +5,7 @@ client/src/add_account/lookup.rs
 client/src/add_account/post.rs
 app/src/app.rs
 app/src/app/dock_badge/windows.rs
+app/src/app/fingerprint.rs
 app/src/app/mail_file.rs
 app/src/app/notifications.rs
 app/src/app/sending.rs
@@ -44,6 +45,7 @@ client/src/goa_notice.rs
 app/src/keyring_plug.rs
 client/src/language_names.rs
 app/src/main.rs
+client/src/lock.rs
 client/src/notices.rs
 client/src/notify.rs
 client/src/offered.rs
@@ -108,6 +110,8 @@ app/src/ui/copied.rs
 app/src/ui/conversation.rs
 app/src/ui/eml_file.rs
 app/src/ui/link_preview.rs
+app/src/ui/lock_prefs.rs
+app/src/ui/lock_window.rs
 app/src/ui/manage_folders.rs
 app/src/ui/message_actions.rs
 client/src/message_actions/words.rs
@@ -453,6 +457,7 @@ ffi/src/menus.rs
 ffi/src/message_actions.rs
 ffi/src/message_menus.rs
 ffi/src/organize.rs
+ffi/src/owner.rs
 ffi/src/queued.rs
 ffi/src/settings.rs
 ffi/src/smart.rs

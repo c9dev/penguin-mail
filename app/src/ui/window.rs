@@ -3940,6 +3940,7 @@ impl MainWindow {
 
         shortcuts::apply(&self.settings());
         self.window.add_controller(shortcuts::main_chords());
+        shortcuts::lock_from_dialogs(&self.window);
         self.watch_seen(&self.conversation, self.window.upcast_ref());
 
         let weak = Rc::downgrade(self);

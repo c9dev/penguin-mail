@@ -671,6 +671,11 @@ pub static SHORTCUTS: &[Shortcut] = &[
     },
     Shortcut {
         section: Section::General,
+        description: || gettext("Lock Penguin Mail"),
+        keys: &[both("<Primary>l", "win.lock"), composer("<Primary>l")],
+    },
+    Shortcut {
+        section: Section::General,
         description: || gettext("Preferences"),
         keys: &[main("<Primary>comma", "win.preferences")],
     },
