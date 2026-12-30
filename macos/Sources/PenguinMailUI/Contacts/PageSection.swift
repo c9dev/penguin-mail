@@ -14,7 +14,7 @@ struct PageSection: View {
                 .font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
                 .accessibilityAddTraits(.isHeader)
             ForEach(Array(section.lines.enumerated()), id: \.offset) { _, line in
-                PageLine(line: line, model: model, writeFrom: writeFrom)
+                PageLine(line: line, model: model, writeFrom: writeFrom, showsPhoneButtons: true)
             }
         }
     }
