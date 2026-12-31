@@ -6,6 +6,7 @@ use std::{
     future::Future,
     io,
     num::NonZeroUsize,
+    pin::pin,
     sync::{
         Arc, OnceLock, Weak,
         atomic::{AtomicBool, AtomicUsize, Ordering},
@@ -13,7 +14,7 @@ use std::{
     time::Duration,
 };
 #[cfg(feature = "comms")]
-use zruntime::{
+use zruntime::sync::{
     Event, EventListener,
     broadcast::{InactiveReceiver, Receiver, Sender as Broadcaster, channel},
 };
@@ -31,11 +32,7 @@ use crate::{
     log::{Instrument, trace_span},
     message::{self, Flags, Message, Type},
     names::{BusName, ErrorName, InterfaceName, MemberName, OwnedUniqueName, WellKnownName},
-    runtime::{
-        Runtime, Task,
-        locks::{Mutex, MutexGuard},
-        traits,
-    },
+    runtime::{Runtime, Task, locks::Mutex, traits},
 };
 #[cfg(feature = "service")]
 use crate::{
@@ -118,12 +115,11 @@ pub(crate) struct ConnectionInner {
     name_watches: Arc<handover::NameWatches>,
 
     socket_status: Arc<SocketStatus>,
-    /// In an `Arc`, so that the task that writes what the connection that this one took over left
-    /// unwritten can hold it rather than the connection, whose drop then ends that task.
-    #[cfg(all(target_os = "linux", feature = "handover"))]
+    /// In an `Arc`, so that a task of the connection can hold it rather than the connection, whose
+    /// drop then ends that task. The socket reader closes the socket through it. With the
+    /// `handover` feature, another task writes what the connection that this one took over left
+    /// unwritten.
     socket_write: Arc<Mutex<SocketWrite>>,
-    #[cfg(not(all(target_os = "linux", feature = "handover")))]
-    socket_write: Mutex<SocketWrite>,
     /// Whether the connection can be prepared for a hand-over, as
     /// [`Connection::prepare_hand_over`] tells.
     #[cfg(all(target_os = "linux", feature = "handover"))]
@@ -157,14 +153,19 @@ pub(crate) struct ConnectionInner {
     object_server: OnceLock<ObjectServer>,
     #[cfg(feature = "service")]
     object_server_dispatch_task: OnceLock<Task<()>>,
+    /// Whether the object server serves method calls one at a time
+    /// ([`ObjectServer::serve_calls_sequentially`]). This isn't in the `ObjectServer`, as the
+    /// builder can set it for a connection that only gets its object server later.
+    #[cfg(feature = "service")]
+    pub(crate) serves_calls_sequentially: AtomicBool,
     /// The method calls that the object server has under way, and those that it leaves as the
     /// connection is handed over.
     #[cfg(all(target_os = "linux", feature = "handover"))]
     calls: CallsSlot,
     /// The task that writes what the connection that this one took over left unwritten, if any
-    /// ([`Connection::write_left`]), which a close of the connection, or its drop, cancels.
+    /// ([`Connection::write_left`]), which the drop of the connection cancels.
     #[cfg(all(target_os = "linux", feature = "handover"))]
-    writing_left: std::sync::Mutex<Option<Task<()>>>,
+    writing_left: OnceLock<Task<()>>,
 
     // The runtime that runs our tasks and times our calls out. Declared after the task handles
     // so that it outlives them.
@@ -344,6 +345,11 @@ impl Connection {
     /// the rest, for the next send or [`Connection::flush`] to write, or for the hand-over to hand
     /// over.
     ///
+    /// If the connection is closed ([`Connection::close`]) while this waits for the socket, this
+    /// tries the socket once more. If it still has to wait, it fails with an I/O error of kind
+    /// [`NotConnected`](io::ErrorKind::NotConnected). The same goes for a connection whose socket
+    /// zbus closes after an invalid message ([`Connection::is_closed`]).
+    ///
     /// # Cancellation
     ///
     /// The future can be dropped before it resolves, such as to bound the send by a timeout, as a
@@ -352,8 +358,9 @@ impl Connection {
     /// ahead of anything else that it sends: the next send does, and so does
     /// [`Connection::flush`], which waits for the socket to take it. The same goes for a send that
     /// fails midway, on an I/O error. So the peer gets each message whole, or not at all, and in
-    /// the order that they were sent, unless [`Connection::close`] closes the connection with part
-    /// of one left to write. [`Connection::unwritten_len`] tells how much is left.
+    /// the order that they were sent, unless the socket is closed with part of one left to write.
+    /// [`Connection::close`] closes it, and so does zbus after an invalid message
+    /// ([`Connection::is_closed`]). [`Connection::unwritten_len`] tells how much is left.
     ///
     /// That is so over the sockets that zbus creates, and over a [`Socket`] of your own whose write
     /// half can resume writes ([`WriteHalf::can_resume_writes`]). A send over any other hands
@@ -369,9 +376,8 @@ impl Connection {
             return Err(Error::Unsupported);
         }
 
-        let mut write = self.lock_for_send().await;
-
-        write.send_message(msg).await
+        self.write_until_closing(async |half| half.send_message(msg).await)
+            .await
     }
 
     /// Send `msgs` to the peer, in order, with as few writes as the socket allows.
@@ -390,6 +396,9 @@ impl Connection {
     /// connection has left to write, then `msgs`, as far as the socket takes them at once, and
     /// keeps the rest, for the next send or [`Connection::flush`] to write, or for the hand-over to
     /// hand over.
+    ///
+    /// If the connection is closed while this waits for the socket, this does the same as
+    /// [`Connection::send`].
     ///
     /// # Cancellation
     ///
@@ -418,9 +427,8 @@ impl Connection {
             return Ok(());
         }
 
-        let mut write = self.lock_for_send().await;
-
-        write.send_messages(msgs).await
+        self.write_until_closing(async |half| half.send_messages(msgs).await)
+            .await
     }
 
     /// Write all that the connection hasn't written yet, waiting on the socket for as long as it
@@ -441,8 +449,11 @@ impl Connection {
     /// write, which the peer may be waiting for.
     ///
     /// On a connection closed with [`Connection::close`], which lets go of what is left, this fails
-    /// with an I/O error of kind [`NotConnected`](io::ErrorKind::NotConnected). A connection whose
-    /// peer went away keeps it, and this tries to write it, as a send would.
+    /// with an I/O error of kind [`NotConnected`](io::ErrorKind::NotConnected). So does a flush
+    /// that still has to wait for the socket as the connection is closed. The same goes for a
+    /// connection whose socket zbus closed after an invalid message ([`Connection::is_closed`]). A
+    /// connection whose peer went away keeps what is left, and this tries to write it, as a send
+    /// would.
     ///
     /// This takes the turn to write that a send takes, so it waits for the sends before it, and
     /// those after it wait for it.
@@ -455,17 +466,29 @@ impl Connection {
     ///
     /// [`WriteHalf::flush`]: socket::WriteHalf::flush
     pub async fn flush(&self) -> Result<()> {
-        let mut write = self.lock_for_send().await;
-
-        write.flush().await
+        self.write_until_closing(async |half| half.flush().await)
+            .await
     }
 
-    /// Lock the write half of the connection for a send, which counts as activity on the
+    /// Run `write` with the write half of the connection locked. This counts as activity on the
     /// connection ([`Connection::monitor_activity`]).
-    async fn lock_for_send(&self) -> MutexGuard<'_, SocketWrite> {
-        self.inner.socket_status.activity_event.notify(usize::MAX);
+    ///
+    /// A close of the connection waits for the same lock. So `write` fails if it has to wait for
+    /// the socket while the connection is being closed.
+    async fn write_until_closing<F>(&self, write: F) -> Result<()>
+    where
+        F: AsyncFnOnce(&mut SocketWrite) -> Result<()>,
+    {
+        let status = &self.inner.socket_status;
+        status.activity_event.notify(usize::MAX);
+        let mut half = self.inner.socket_write.lock().await;
+        let writing = pin!(write(&mut half));
 
-        self.inner.socket_write.lock().await
+        status
+            .closing
+            .run_until_raised(writing)
+            .await
+            .unwrap_or_else(|| Err(socket_write::closed().into()))
     }
 
     /// How many bytes the connection took to send and hasn't written yet.
@@ -484,7 +507,8 @@ impl Connection {
     /// (`Builder::take_over`), it also counts what that one took to send and didn't write, from the
     /// moment that it is built.
     ///
-    /// [`Connection::close`] lets go of these bytes. The peer going away doesn't, so they stay
+    /// [`Connection::close`] lets go of these bytes, and so does zbus if it closes the socket after
+    /// an invalid message ([`Connection::is_closed`]). The peer going away doesn't, so they stay
     /// counted for as long as no write takes them.
     pub fn unwritten_len(&self) -> usize {
         self.inner.socket_status.unwritten.load(Ordering::Relaxed)
@@ -528,7 +552,7 @@ impl Connection {
         if !inner.can_prepare_hand_over {
             return false;
         }
-        inner.socket_status.prepared.set();
+        inner.socket_status.prepared.raise_permanently();
 
         true
     }
@@ -967,7 +991,11 @@ impl Connection {
                     let stream = match weak_conn.upgrade() {
                         Some(conn) => {
                             let mut builder = MatchRule::builder().msg_type(Type::MethodCall);
-                            if let Some(unique_name) = conn.unique_name() {
+                            // Without a bus, the unique name can still be set later. The loop below
+                            // then checks the destination of each call.
+                            if conn.is_bus()
+                                && let Some(unique_name) = conn.unique_name()
+                            {
                                 builder = builder.destination(&**unique_name);
                             }
                             let rule = builder
@@ -1019,27 +1047,13 @@ impl Connection {
                         };
                         if let Some(conn) = weak_conn.upgrade() {
                             let hdr = msg.header();
-                            // If we're connected to a bus, skip the destination check as the
-                            // server will only send us method calls destined to us.
-                            if !conn.is_bus() {
-                                match hdr.destination() {
-                                    // Unique name is already checked by the match rule.
-                                    Some(BusName::Unique(_)) | None => (),
-                                    Some(BusName::WellKnown(dest)) => {
-                                        let names = conn.inner.registered_names.lock().await;
-                                        // destination doesn't matter if no name has been registered
-                                        // (probably means the name is registered through external
-                                        // means).
-                                        if !names.is_empty() && !names.contains_key(dest) {
-                                            trace!(
-                                                "Got a method call for a different destination: {}",
-                                                dest
-                                            );
+                            if !conn.serves_calls_to(hdr.destination()).await {
+                                trace!(
+                                    "Got a method call for a different destination: {:?}",
+                                    hdr.destination()
+                                );
 
-                                            continue;
-                                        }
-                                    }
-                                }
+                                continue;
                             }
                             let server = conn.object_server();
                             let dispatched = server.dispatch_call(
@@ -1066,6 +1080,27 @@ impl Connection {
                 .instrument(info_span!("obj_server_task")),
             )
         });
+    }
+
+    /// Whether the object server serves the method calls to `destination` that come in.
+    #[cfg(feature = "service")]
+    async fn serves_calls_to(&self, destination: Option<&BusName<'_>>) -> bool {
+        // A bus only sends us method calls destined to us.
+        if self.is_bus() {
+            return true;
+        }
+
+        match destination {
+            None => true,
+            Some(BusName::Unique(name)) => self.unique_name().is_none_or(|ours| ours == name),
+            Some(BusName::WellKnown(name)) => {
+                let names = self.inner.registered_names.lock().await;
+
+                // The destination doesn't matter if no name has been registered. The name is then
+                // probably registered through external means.
+                names.is_empty() || names.contains_key(name)
+            }
+        }
     }
 
     pub(crate) async fn add_match(
@@ -1284,6 +1319,7 @@ impl Connection {
             closed: AtomicBool::new(false),
             closed_event: Event::new(),
             unwritten: AtomicUsize::new(0),
+            closing: Default::default(),
             #[cfg(all(target_os = "linux", feature = "handover"))]
             stop: StopStatus::new(),
             #[cfg(all(target_os = "linux", feature = "handover"))]
@@ -1306,10 +1342,7 @@ impl Connection {
         let connection = Self {
             inner: Arc::new(ConnectionInner {
                 socket_status,
-                #[cfg(all(target_os = "linux", feature = "handover"))]
                 socket_write: Arc::new(Mutex::new(socket_write)),
-                #[cfg(not(all(target_os = "linux", feature = "handover")))]
-                socket_write: Mutex::new(socket_write),
                 #[cfg(all(target_os = "linux", feature = "handover"))]
                 can_prepare_hand_over,
                 #[cfg(all(target_os = "linux", feature = "handover"))]
@@ -1327,10 +1360,12 @@ impl Connection {
                 object_server: OnceLock::new(),
                 #[cfg(feature = "service")]
                 object_server_dispatch_task: OnceLock::new(),
+                #[cfg(feature = "service")]
+                serves_calls_sequentially: AtomicBool::new(false),
                 #[cfg(all(target_os = "linux", feature = "handover"))]
                 calls: CallsSlot::default(),
                 #[cfg(all(target_os = "linux", feature = "handover"))]
-                writing_left: Default::default(),
+                writing_left: OnceLock::new(),
                 socket_reader_task: OnceLock::new(),
                 msg_senders,
                 pending_method_calls,
@@ -1377,22 +1412,45 @@ impl Connection {
 
     /// Returns `true` if the connection has been closed.
     ///
-    /// A connection is considered closed either when the remote peer disconnects, an I/O error
-    /// occurs on the socket, or [`Connection::close`] is called.
+    /// A connection is considered closed either when the remote peer disconnects or sends an
+    /// invalid message, an I/O error occurs on the socket, or [`Connection::close`] is called.
+    ///
+    /// A connection to a bus ignores an invalid message instead, unless it's one of these:
+    ///
+    /// * A message of another version of the D-Bus protocol, or of an unknown byte order.
+    /// * A message that is longer than D-Bus allows, or whose header fields are.
+    /// * A message whose header fields aren't laid out as the D-Bus specification requires.
+    /// * A message with an invalid or repeated `REPLY_SERIAL` or `UNIX_FDS` header field.
+    /// * A message that came in without all of its file descriptors.
+    /// * A message that a [`ReadHalf::receive_message`] of your own fails on, unless it leaves the
+    ///   whole message in `already_received_bytes`, and its file descriptors in
+    ///   `already_received_fds`.
+    /// * A message whose body `Builder::validate_bodies` finds invalid.
+    ///
+    /// If an ignored message is a reply, the method call that its reply serial refers to fails.
+    ///
+    /// If an invalid message ends the connection, zbus then closes the socket, as
+    /// [`Connection::close`] does. The peer sees the end of the connection, even if your program
+    /// keeps the `Connection`. The close ends any send that still has to wait for the socket, and
+    /// discards what the connection hasn't written yet ([`Connection::unwritten_len`]), such as the
+    /// rest of a message whose send was dropped.
+    ///
+    /// zbus also closes the socket on an I/O error of the kind [`io::ErrorKind::InvalidData`], such
+    /// as the one for too many file descriptors that belong to no message. If the peer disconnects,
+    /// or if any other I/O error occurs, the socket stays open until your program closes the
+    /// connection, or drops it.
     ///
     /// With the `handover` feature, on Linux, it is also closed once it was handed over
     /// (`Connection::hand_over`).
+    ///
+    /// [`ReadHalf::receive_message`]: socket::ReadHalf::receive_message
     pub fn is_closed(&self) -> bool {
         self.inner.is_closed()
     }
 
     /// Waits until the connection is closed.
     ///
-    /// A connection is considered closed either when the remote peer disconnects, an I/O error
-    /// occurs on the socket, or [`Connection::close`] is called.
-    ///
-    /// With the `handover` feature, on Linux, it is also closed once it was handed over
-    /// (`Connection::hand_over`).
+    /// See [`Connection::is_closed`] for what closes a connection.
     ///
     /// Returns immediately if the connection is already closed.
     pub async fn closed(&self) {
@@ -1448,28 +1506,39 @@ impl Connection {
     /// written yet ([`Connection::unwritten_len`]) is let go of. Call [`Connection::flush`] first
     /// to have it written.
     ///
+    /// This doesn't wait for the peer to read. A send, a flush or a method call that waits for the
+    /// socket tries it once more. If it still has to wait, it fails with an I/O error of kind
+    /// [`NotConnected`](io::ErrorKind::NotConnected).
+    ///
+    /// The close waits until then. So keep polling the future of such a send, flush or call, or
+    /// drop it first. If you keep the future without polling it, such as in a `select!` whose
+    /// branch awaits the close, the close waits for as long as you keep it.
+    ///
+    /// If the connection writes through a [`socket::WriteHalf`] of your own, the close takes as
+    /// long as its [`close`](socket::WriteHalf::close) does.
+    ///
     /// With the `handover` feature, on Linux, this does nothing to the socket of a connection that
     /// was handed over (`Connection::hand_over`), as the socket is no longer the connection's.
+    ///
+    /// # Cancellation
+    ///
+    /// If the future is dropped before it resolves, the connection can stay open. A send that
+    /// waited for the socket can have failed all the same.
     pub async fn close(self) -> Result<()> {
         self.inner.socket_status.activity_event.notify(usize::MAX);
-        // What the connection that this one took over left unwritten is let go of with the rest,
-        // rather than have the close wait for the peer to take it.
-        #[cfg(all(target_os = "linux", feature = "handover"))]
-        self.stop_writing_left();
-        let result = self
-            .inner
-            .socket_write
-            .lock()
-            .await
-            .close()
-            .await
-            .map_err(Into::into);
+        let result = socket_write::close(&self.inner.socket_write, &self.inner.socket_status).await;
         self.inner
             .socket_status
             .closed
             .store(true, Ordering::Release);
         self.inner.socket_status.closed_event.notify(usize::MAX);
-        result
+
+        match result {
+            // The socket isn't connected any more, so nothing is left to close. That's the case if
+            // the socket reader closed it after an invalid message, and the peer is gone too.
+            Err(e) if e.kind() == io::ErrorKind::NotConnected => Ok(()),
+            result => result.map_err(Into::into),
+        }
     }
 
     /// Gracefully close the connection, waiting for all other references to be dropped.
@@ -1545,13 +1614,11 @@ impl Connection {
             .can_stop
             .store(socket_read.can_take_unread(), Ordering::Release);
         let reader = SocketReader::new(
+            self,
             socket_read,
-            inner.msg_senders.clone(),
-            inner.pending_method_calls.clone(),
             already_read,
             #[cfg(unix)]
             already_received_fds,
-            inner.socket_status.clone(),
             #[cfg(feature = "bus-impl")]
             validate_bodies,
         );

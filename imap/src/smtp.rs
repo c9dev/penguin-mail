@@ -327,9 +327,16 @@ async fn within<T>(
 
 fn envelope(from: &str, to: &[String]) -> Result<Envelope, ImapError> {
     let address = |text: &str| {
-        text.trim()
-            .parse::<Address>()
-            .map_err(|_| ImapError::Refused(format!("{text} is not an email address")))
+        let refused = |_| ImapError::Refused(format!("{text} is not an email address"));
+        match text.trim().rsplit_once('@') {
+            // lettre refuses an underscore, which company networks have in
+            // their domains, so it checks the rest without it.
+            Some((user, domain)) if domain.contains('_') => {
+                Address::new(user, domain.replace('_', "x")).map_err(refused)?;
+                Ok(Address::new_dangerous(user, domain))
+            }
+            _ => text.trim().parse::<Address>().map_err(refused),
+        }
     };
     let recipients = to
         .iter()
@@ -694,6 +701,24 @@ mod tests {
             envelope("me@example.com", &["not an address".into()]),
             Err(ImapError::Refused(_))
         ));
+    }
+
+    /// Company networks have such domains, for the account itself too.
+    #[test]
+    fn a_domain_with_an_underscore_still_takes_mail() {
+        let to = "bob@mail_server.corp.example";
+        let ok = envelope("me@my_corp.example", &[to.into()]).unwrap();
+        assert_eq!(ok.from().unwrap().to_string(), "me@my_corp.example");
+        assert_eq!(ok.to()[0].to_string(), to);
+        for bad in [
+            "bob@mail_server.example>\r\nRCPT TO:<eve@example.com",
+            "bob@mail_server example",
+            "bob@[mail_server]",
+            "b ob@mail_server.example",
+            "@mail_server.example",
+        ] {
+            assert!(envelope("me@example.com", &[bad.into()]).is_err(), "{bad}");
+        }
     }
 
     #[test]
