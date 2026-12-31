@@ -447,7 +447,8 @@ pub(super) static MESSAGE_ACTIONS: &[(&str, MessageRun)] = &[
         win.copy_link_text(view, link, &gettext("Link copied"))
     }),
     ("link-copy-clean", |win, view, link| {
-        win.copy_link_text(view, link, &gettext("Link copied without trackers"))
+        win.copy_link_text(view, link, &gettext("Link copied without trackers"));
+        win.count_cleaned_link()
     }),
     ("link-copy-address", |win, view, address| {
         win.copy_link_text(

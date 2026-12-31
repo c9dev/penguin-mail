@@ -73,6 +73,7 @@ pub struct SyncEngine {
     /// Whether the main window is open, which sets how often an account
     /// looks at mail nobody is watching.
     window_open: AtomicBool,
+    give_back: AtomicBool,
     /// The raw messages of every account, under one byte budget.
     raw: Arc<Mutex<RawCache>>,
 }
@@ -94,10 +95,17 @@ impl SyncEngine {
                 running: Mutex::new(HashMap::new()),
                 network: Arc::new(AtomicBool::new(true)),
                 window_open: AtomicBool::new(true),
+                give_back: AtomicBool::new(false),
                 raw: Arc::new(Mutex::new(RawCache::new(RAW_CACHE_BYTES))),
             },
             receiver,
         )
+    }
+
+    /// Has the accounts started from now on rewrite the store once all of
+    /// them followed a shorter window. Never set at app start.
+    pub fn give_back_when_followed(&self) {
+        self.give_back.store(true, Ordering::SeqCst);
     }
 
     /// Starts the account's loop, replacing one that is already running.
@@ -112,6 +120,7 @@ impl SyncEngine {
         let sync = Arc::new(
             AccountSync::new(account_id, services, self.db.clone(), self.events.clone())
                 .with_limits(self.config.window_days, self.config.body_cache_bytes)
+                .with_give_back(self.give_back.load(Ordering::SeqCst))
                 .with_raw_cache(Arc::clone(&self.raw))
                 .with_network(Arc::clone(&self.network)),
         );
@@ -343,7 +352,8 @@ async fn supervise(
     // doing. Here it says once that it started, then waits to be stopped.
     // Imported mail has no server either: it never goes offline, and its
     // writes are whole once the store has them. Only the look for
-    // attachments runs on it, now and at each poke.
+    // attachments runs on it, now, at each poke and
+    // as often as a server is polled.
     if !sync.services().serves_mail() || sync.services().is_place() {
         if let Err(err) = sync.restate().await {
             tracing::warn!(account = sync.account_id(), error = %err, "could not read the account state");
@@ -352,7 +362,8 @@ async fn supervise(
             while looking_for_files(&sync).await.unwrap_or(false) {
                 tokio::time::sleep(config.backfill_pause).await;
             }
-            poke.notified().await;
+            // Mail put back from the Trash, or by Undo, pokes nothing.
+            let _ = tokio::time::timeout(config.poll_interval, poke.notified()).await;
         }
         return std::future::pending().await;
     }

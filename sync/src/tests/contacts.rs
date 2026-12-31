@@ -104,6 +104,29 @@ async fn a_refresh_walks_every_page_and_downloads_each_photo_once() {
 }
 
 #[tokio::test]
+async fn a_photo_whose_file_went_is_downloaded_again() {
+    let h = harness().await;
+    let b = book(&h);
+    h.fake.with(|s| {
+        s.contacts = vec![person(
+            "people/c1",
+            "Mara",
+            &["mara@example.org"],
+            Some("p/mara"),
+        )];
+        s.photos.insert("p/mara".into(), b"jpeg".to_vec());
+    });
+    b.book.refresh(h.account_id).await.unwrap();
+    let card = b.book.card("mara@example.org").await.unwrap().unwrap();
+    let photo = card.photo.expect("on disk");
+    std::fs::remove_file(&photo).unwrap();
+
+    b.book.refresh(h.account_id).await.unwrap();
+
+    assert_eq!(std::fs::read(&photo).unwrap(), b"jpeg");
+}
+
+#[tokio::test]
 async fn an_empty_photo_is_recorded_as_none_and_not_asked_again() {
     let h = harness().await;
     let b = book(&h);

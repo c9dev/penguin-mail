@@ -31,6 +31,8 @@ pub enum Action {
     MarkRead,
     MarkUnread,
     LoadImages,
+    /// A folded message opened in place.
+    Unfolded,
     Unsubscribe,
     /// Close the mailing list band, for good when the message names a
     /// sender to remember it for.

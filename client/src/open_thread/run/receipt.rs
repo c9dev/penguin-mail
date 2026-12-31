@@ -53,8 +53,10 @@ impl ThreadRun {
         if self.loose_on_screen(wanted) {
             return;
         }
-        if wanted.on_screen(|_| self.desk.preferences().offers_receipts) != Some(true) {
-            return;
+        match wanted.on_screen(|_| self.desk.preferences().offers_receipts) {
+            Some(true) => {}
+            Some(false) => return self.keep_receipt_back(wanted).await,
+            None => return,
         }
         // A redraw while the answer goes out must not offer the buttons
         // again.
@@ -83,6 +85,28 @@ impl ThreadRun {
             .unwrap_or(false);
         if !answered && !answered_here && !self.receipt_working() {
             wanted.on_screen(|effects| effects.receipt_card(ReceiptCard::Asked { message_id, to }));
+        }
+    }
+
+    /// "Never ask" keeps back the receipt an open message asks for, which
+    /// the Privacy page counts.
+    async fn keep_receipt_back(&self, wanted: &Want<'_>) {
+        let Some(Some((message_id, _))) = wanted.on_screen(|_| self.find(OpenThread::asks_receipt))
+        else {
+            return;
+        };
+        let account_id = wanted.target().account_id;
+        let asked = message_id.clone();
+        let answered = wanted
+            .ask(
+                |effects| effects.receipt_answered(account_id, asked),
+                "could not read whether the receipt was answered",
+            )
+            .await;
+        if answered == Some(false) {
+            wanted
+                .wait(|effects| effects.receipt_kept(account_id, message_id))
+                .await;
         }
     }
 

@@ -619,6 +619,36 @@ impl OpenThread {
         }
     }
 
+    /// The messages with web pictures: those on the page open with them
+    /// held back, and those allowed to load them. `None` for a message
+    /// that is in no mailbox, which the Privacy page does not count.
+    pub fn pictures_seen(&self) -> Option<(Vec<String>, Vec<String>)> {
+        if self.is_loose() || mailrs_sync::outbox_id(&self.thread_id).is_some() {
+            return None;
+        }
+        let remote = self
+            .messages
+            .iter()
+            .filter(|meta| self.loads_from_web(&meta.id));
+        if self.images_allowed {
+            // A folded one loads them too once its body is on the page.
+            return Some((Vec::new(), remote.map(|meta| meta.id.clone()).collect()));
+        }
+        let held = remote
+            .filter(|meta| self.expanded.contains(&meta.id))
+            // The person's own mail tells no sender anything.
+            .filter(|meta| {
+                !meta.from.as_ref().is_some_and(|from| {
+                    self.me
+                        .iter()
+                        .any(|me| me.eq_ignore_ascii_case(&from.email))
+                })
+            })
+            .map(|meta| meta.id.clone())
+            .collect();
+        Some((held, Vec::new()))
+    }
+
     /// Whether a reply can quote the message it answers: that message's
     /// body has arrived, or failed for good.
     pub fn quotable(&self) -> bool {

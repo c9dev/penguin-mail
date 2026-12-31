@@ -1246,9 +1246,15 @@ def walk_lock(keys):
         # The sidebar's rows answer no action, so the pointer picks the page.
         row = wait_for("list item", "Privacy")
         click(row)
-        switch = wait_for("switch", "Lock Penguin Mail")
+        wait_for("switch", "Lock Penguin Mail")
         read("Preferences, Privacy")
-        press(switch)
+        # The lock is the page's last group, below what shows at first.
+        box = find_node("button", "Start Again").get_component_iface().get_extents(
+            Atspi.CoordType.WINDOW)
+        for _ in range(PAGES):
+            keys.scroll_down(box.x + box.width // 2, box.y + box.height // 2)
+        time.sleep(1.0)
+        press(find_node("switch", "Lock Penguin Mail"))
         wait_for("button", "Continue")
         read("Lock, password")
         fields = [n for app in penguins()[0] for n in nodes(app)
@@ -1714,6 +1720,8 @@ walk_demo MAILRS_DEMO_CALENDAR_ACCOUNT=1 --menus && walk_demo MAILRS_DEMO_CALEND
     && WALK_LAYOUT=above walk_demo '' --above \
     && WALK_SPACE=calendar walk_demo MAILRS_DEMO_ADD_ACCOUNT=calendar --calendar-page \
     && walk_demo MAILRS_DEMO_ADD_ACCOUNT=exchange --shown 'button' 'Sign In' \
+    && walk_demo MAILRS_DEMO_PREFERENCES=storage --shown 'button' 'Clear downloaded files' \
+    && walk_demo MAILRS_DEMO_PREFERENCES=privacy --shown 'button' 'Start Again' \
     && walk_demo MAILRS_DEMO_ADD_ACCOUNT=routes --shown 'list item' 'Use the Google account on this computer' \
     && walk_demo MAILRS_DEMO_ADD_ACCOUNT=consent --shown 'list item' 'Set up your own Google project' \
     && walk_demo MAILRS_DEMO_ADD_ACCOUNT=gmail-password-filled --shown 'link' 'Open App passwords' \

@@ -709,12 +709,15 @@ impl OpenThread {
     /// does not count: the offer would push the page down for pictures the
     /// reader cannot see.
     pub fn has_remote_images(&self) -> bool {
-        self.messages.iter().any(|meta| {
-            self.expanded.contains(&meta.id)
-                && self
-                    .cleaned_of(&meta.id)
-                    .is_some_and(|cleaned| cleaned.remote)
-        })
+        self.messages
+            .iter()
+            .any(|meta| self.expanded.contains(&meta.id) && self.loads_from_web(&meta.id))
+    }
+
+    /// Whether this message's cleaned body loads anything from the web.
+    pub(super) fn loads_from_web(&self, message_id: &str) -> bool {
+        self.cleaned_of(message_id)
+            .is_some_and(|cleaned| cleaned.remote)
     }
 }
 

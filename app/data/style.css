@@ -2921,6 +2921,14 @@ button.event-block.task-item .bar, .agenda-dot.task-item {
 }
 button.event-block.task-item .bar { margin: 0 6px 0 2px; }
 
+/* Preferences: Storage and Privacy. The sides match an action row's. */
+.mail-preferences .storage-head { padding: 14px 12px; }
+.mail-preferences .storage-total { font-size: 17px; font-weight: 800; }
+.mail-preferences .privacy-count { font-size: 17px; font-weight: 700; }
+/* A list row inside a list row pads twice; the settings around it pad once. */
+.mail-preferences row.privacy-senders > box > list > row.header { padding: 0; }
+.mail-preferences .privacy-note label.title { font-size: 0.93em; opacity: 0.75; }
+
 /* ---- All Attachments ---------------------------------------------------- */
 .files-page headerbar { min-height: 56px; }
 .files-page .files-title { margin-left: 12px; }
@@ -3004,6 +3012,8 @@ progressbar.import-progress > trough > progress { background-color: var(--accent
 
 /* The lock window, as the app lock mockup draws it. */
 .lock-gate { padding-bottom: 56px; }
+/* The rows dim only their words while the lock is off. */
+.lock-chevron:disabled { opacity: var(--disabled-opacity); }
 .lock-title { font-size: 24px; font-weight: 800; margin-top: 20px; }
 .lock-lede { margin-top: 6px; }
 .lock-field { margin-top: 24px; }

@@ -242,7 +242,7 @@ body_cache_mb = 1024
 body_prefetch_count = 0
 ```
 
-**Preferences → Sync → Storage → Download Recent Inbox Messages** can keep
+**Preferences → Storage → Recent inbox messages** can keep
 text for the newest 100, 300, or 1,000 Inbox messages per account before you
 open them. Off is the default. A custom `body_prefetch_count` in the config
 file uses the same setting. The existing message cache limit still applies,

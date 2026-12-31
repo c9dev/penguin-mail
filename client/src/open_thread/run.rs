@@ -278,6 +278,16 @@ pub trait Effects {
         account_id: AccountId,
         message_id: String,
     ) -> Answer<'_, Result<bool, String>>;
+    /// Tells the store which messages on the page had web pictures held
+    /// back, and which may load them.
+    fn pictures_seen(
+        &self,
+        account_id: AccountId,
+        held: Vec<String>,
+        loaded: Vec<String>,
+    ) -> Answer<'_, ()>;
+    /// Counts the read receipt `message_id` asked for and did not get.
+    fn receipt_kept(&self, account_id: AccountId, message_id: String) -> Answer<'_, ()>;
     /// The booking cards of the thread: files what the bodies hold when
     /// nobody has read them for bookings yet, and answers the message that
     /// carries the newest ones with its cards.
@@ -948,6 +958,29 @@ impl ThreadRun {
         Some(true)
     }
 
+    /// Counts again after the reader opened a folded message or let the
+    /// thread's pictures load.
+    pub async fn pictures_changed(&self) {
+        if let Some(wanted) = self.on_screen() {
+            self.count_pictures(&wanted).await;
+        }
+    }
+
+    async fn count_pictures(&self, wanted: &Want<'_>) {
+        let Some(Some(Some((held, loaded)))) =
+            wanted.on_screen(|_| self.thread(OpenThread::pictures_seen))
+        else {
+            return;
+        };
+        if held.is_empty() && loaded.is_empty() {
+            return;
+        }
+        let account_id = wanted.target().account_id;
+        wanted
+            .wait(|effects| effects.pictures_seen(account_id, held, loaded))
+            .await;
+    }
+
     /// Brings up to date whatever `event` left stale.
     async fn follow(&self, wanted: &Want<'_>, event: Event) {
         let stale = Stale::after(event);
@@ -963,6 +996,7 @@ impl ThreadRun {
         let unread = stale.unread
             && wanted.on_screen(|_| self.thread(OpenThread::unread)) == Some(Some(true));
         futures::join!(
+            self.count_pictures(wanted),
             async {
                 if stale.invitation {
                     self.invitation(wanted).await;

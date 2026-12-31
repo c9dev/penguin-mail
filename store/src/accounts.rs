@@ -712,6 +712,15 @@ pub fn set_window_days(conn: &Connection, id: AccountId, days: i64) -> Result<()
     Ok(())
 }
 
+/// How many accounts have stored mail for a window other than `days`.
+pub fn windows_other_than(conn: &Connection, days: i64) -> Result<i64> {
+    Ok(conn.query_row(
+        "SELECT COUNT(*) FROM accounts WHERE window_days != ?1",
+        params![days],
+        |row| row.get(0),
+    )?)
+}
+
 /// Starts a new sync generation from the sync state `state`, clears the
 /// backfill cursor, and returns the new generation number.
 pub fn start_generation(conn: &Connection, id: AccountId, state: &str) -> Result<i64> {

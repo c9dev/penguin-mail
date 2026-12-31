@@ -1542,7 +1542,7 @@ fn an_old_store_reads_every_account_as_holding_no_online_accounts_id() {
 fn the_wrapper_of_a_cached_body_moves_onto_its_message() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 16]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 17]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO messages (account_id, id, thread_id, from_addr, to_addrs, cc_addrs, subject, date, snippet, size, has_attachments, sync_gen)
@@ -1575,7 +1575,7 @@ fn the_wrapper_of_a_cached_body_moves_onto_its_message() {
 fn events_filed_before_the_sync_mark_count_as_filed_from_version_zero() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 14]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 15]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO bookings (id, account_id, kind, sender, reference, state, source, verified, body, brief, version_at)
@@ -1598,7 +1598,7 @@ fn events_filed_before_the_sync_mark_count_as_filed_from_version_zero() {
 fn threads_get_the_date_of_their_newest_sent_message() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 10]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 11]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO mailboxes (key, account_id, id, name, kind, role) VALUES
@@ -1665,7 +1665,7 @@ fn opening_repairs_the_sent_date_of_threads_a_downgrade_left_at_zero() {
 fn the_subscriptions_migration_keeps_existing_calendars_and_cascades_a_removal() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 9]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 10]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO calendars (account_id, id, name, color, access, zone, is_primary)
@@ -1755,7 +1755,7 @@ fn rows(conn: &Connection, table: &str) -> i64 {
 fn migration_83_lets_two_accounts_share_an_address_and_keeps_everything_else() {
     let mut conn = Connection::open_in_memory().unwrap();
     configure(&conn).unwrap();
-    migrate(&mut conn, &MIGRATIONS[..MIGRATIONS.len() - 8]).unwrap();
+    migrate(&mut conn, &MIGRATIONS[..MIGRATIONS.len() - 9]).unwrap();
     conn.execute_batch(BEFORE_MAIL_OFF).unwrap();
     let before = accounts_dump(&conn);
     let columns_before: Vec<String> = conn
@@ -1879,7 +1879,7 @@ fn deleting_the_account_a_choice_names_clears_the_choice() {
 fn the_task_tables_arrive_beside_the_mail_already_stored() {
     let mut conn = Connection::open_in_memory().unwrap();
     configure(&conn).unwrap();
-    migrate(&mut conn, &MIGRATIONS[..MIGRATIONS.len() - 6]).unwrap();
+    migrate(&mut conn, &MIGRATIONS[..MIGRATIONS.len() - 7]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');",
     )
@@ -1988,6 +1988,32 @@ fn sent_outlook_mail_kept_as_a_draft_is_read_again() {
 }
 
 #[test]
+fn the_privacy_tables_arrive_empty_and_go_with_their_account() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("mail.db");
+    let conn = open_with(&path, &MIGRATIONS[..87]).unwrap();
+    conn.execute(
+        "INSERT INTO accounts (id, email, added_at) VALUES (1, 'me@example.com', 0)",
+        [],
+    )
+    .unwrap();
+    drop(conn);
+    let conn = open_connection(&path).unwrap();
+    assert_eq!(schema_version(&conn).unwrap(), MIGRATIONS.len() as i64);
+    crate::privacy::pictures_held(&conn, 1, "m").unwrap();
+    crate::privacy::receipt_declined(&conn, 1, "m").unwrap();
+    let counts = crate::privacy::counts(&conn, 5).unwrap();
+    assert_eq!((counts.pictures, counts.receipts), (1, 1));
+    crate::accounts::delete_account(&conn, 1).unwrap();
+    for table in ["pictures_held", "receipts_held"] {
+        let left: i64 = conn
+            .query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(left, 0, "{table}");
+    }
+}
+
+#[test]
 fn a_store_a_newer_version_changed_says_so() {
     let conn = super::open_in_memory().unwrap();
     assert!(!from_newer(&conn).unwrap());
@@ -2003,7 +2029,7 @@ fn a_store_a_newer_version_changed_says_so() {
 fn an_old_store_gets_its_files_looked_at_again() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mailrs.db");
-    let before = MIGRATIONS.len() - 1;
+    let before = MIGRATIONS.len() - 2;
     let old = open_with(&path, &MIGRATIONS[..before]).unwrap();
     old.execute_batch(
         "INSERT INTO accounts (id, email, added_at) VALUES (1, 'me@example.com', 0);

@@ -105,7 +105,12 @@ desktop's keyring, as described below.
   gets the logo from the server the domain names, which sees your IP
   address. It asks again after a week, or after a day when it found none. A
   sender who uses a separate domain for each person can tell that their mail
-  arrived. You can turn this off with Show Sender Logos in Preferences.
+  arrived. You can turn this off with Show sender logos in Preferences, on
+  the Privacy page.
+- The Privacy page counts the messages whose web pictures were held back,
+  the links cleaned of tracking codes and the read receipts you declined.
+  The counts and the message ids behind them stay on your computer, and
+  Start Again deletes them.
 - When you add an account from a provider other than Google or Microsoft, Penguin Mail
   looks for its mail servers using the part of your address after the @,
   never the whole address. For a provider it knows, such as Fastmail or

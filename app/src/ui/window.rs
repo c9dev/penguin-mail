@@ -88,6 +88,7 @@ mod outbox;
 mod pgp;
 mod pictures;
 pub(super) mod previews;
+pub(crate) use previews::folder as previews_folder;
 mod reach;
 mod read_folder;
 mod reminders;
@@ -2137,6 +2138,7 @@ impl MainWindow {
                 }
             }
             Action::LoadImages => self.load_images_once(view),
+            Action::Unfolded => self.count_pictures(view),
             Action::SaveAttachment { message_id, index } => {
                 self.save_attachment_from(view, message_id, index)
             }

@@ -116,6 +116,9 @@ pub struct AccountSync {
     /// Set once this run has compared its window with the one the stored
     /// mail was loaded for; see `follow_window`.
     window_followed: std::sync::atomic::AtomicBool,
+    /// Whether the person shortened the window while the app ran, so the
+    /// file is worth rewriting once every account followed.
+    give_back: bool,
     /// Set once this run has listed the account's mailboxes; see
     /// `list_mailboxes_once`.
     mailboxes_listed: std::sync::atomic::AtomicBool,
@@ -156,6 +159,7 @@ impl AccountSync {
             raw: Arc::new(Mutex::new(RawCache::new(RAW_CACHE_BYTES))),
             mail_changes: tokio::sync::watch::Sender::new(0),
             window_followed: std::sync::atomic::AtomicBool::new(false),
+            give_back: false,
             mailboxes_listed: std::sync::atomic::AtomicBool::new(false),
             files_said: Mutex::default(),
         }
@@ -164,6 +168,12 @@ impl AccountSync {
     pub fn with_limits(mut self, window_days: i64, body_cache_bytes: i64) -> Self {
         self.window_days = window_days;
         self.body_cache_bytes = body_cache_bytes;
+        self
+    }
+
+    /// Rewrites the store after the last account dropped its older mail.
+    pub fn with_give_back(mut self, give_back: bool) -> Self {
+        self.give_back = give_back;
         self
     }
 

@@ -6,8 +6,10 @@ mod destinations;
 pub(crate) mod dialog;
 pub(crate) mod google_route;
 mod keyboard;
+mod privacy;
 mod shared_mailbox;
 pub(crate) mod space;
+pub(crate) mod storage;
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -24,17 +26,14 @@ use crate::app::App;
 use crate::autostart;
 use crate::ui::window::Notice;
 use mailrs_client::language;
+use mailrs_client::offered::missing_lines;
 use mailrs_client::preferences::hours::{
     WEEK_MONDAY_FIRST, end_hours, ending_at, start_hours, starting_at, weekday_words,
     words as working_hours_words,
 };
 use mailrs_client::preferences::signature_preview as preview;
 use mailrs_client::preferences::space::line as state_line;
-use mailrs_client::offered::missing_lines;
-use mailrs_client::settings::{
-    Change, Choice, Settings, cache_choices, nearest, nearest_window, poll_choices, window_choices,
-    window_note,
-};
+use mailrs_client::settings::{Change, Choice, Settings, nearest, poll_choices};
 use mailrs_domain::translate::{fill, fill_plural, gettext, with_reason};
 
 #[derive(Clone, Copy)]
@@ -87,6 +86,7 @@ pub fn present(
     );
     dialog.add(&accounts_page);
     dialog.add(&reading_page(app, &settings));
+    dialog.add(&privacy::page(app));
     dialog.add(&writing_page(
         app,
         &settings,
@@ -104,8 +104,8 @@ pub fn present(
     dialog.add(&appearance_page(app, &settings));
     dialog.add(&keyboard::page(app, &settings));
     let pending = Rc::new(RefCell::new(app.core.sync_config()));
-    dialog.add(&sync_page(app, &pending, &narrow));
-    dialog.add(&super::lock_prefs::page(app));
+    dialog.add(&sync_page(app, &pending));
+    dialog.add(&storage::page(app, &pending, &narrow));
     dialog.add(&super::assistant_prefs::page(app, &dialog.toasts));
     if focus.is_some() {
         dialog.set_visible_page(&accounts_page);
@@ -256,47 +256,6 @@ fn reading_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
         Change::FileAwayAlerts,
     ));
     page.add(&bookings);
-    let images = adw::PreferencesGroup::builder()
-        .title(gettext("Images and Receipts"))
-        .build();
-    images.add(&combo(
-        app,
-        &gettext("Remote Images"),
-        Some(&gettext(
-            "Loading them can tell senders when you read their mail",
-        )),
-        settings.remote_images,
-        Change::RemoteImages,
-    ));
-    images.add(&allowed_image_senders(app));
-    images.add(&switch(
-        app,
-        &gettext("Show Sender Logos"),
-        Some(&gettext(
-            "Show a sender's logo, looked up once for each sender domain, for mail that passed the sender checks",
-        )),
-        settings.show_logos,
-        Change::ShowLogos,
-    ));
-    images.add(&switch(
-        app,
-        &gettext("Remove Trackers From Links"),
-        Some(&gettext(
-            "Open links without the tracking codes senders add to them",
-        )),
-        settings.remove_trackers,
-        Change::RemoveTrackers,
-    ));
-    images.add(&combo(
-        app,
-        &gettext("Read Receipts"),
-        Some(&gettext(
-            "When a sender asks to know you read their message",
-        )),
-        settings.read_receipts,
-        Change::ReadReceipts,
-    ));
-    page.add(&images);
     let translation = adw::PreferencesGroup::builder()
         .title(gettext("Translation"))
         .build();
@@ -1233,11 +1192,7 @@ fn spelling_group(
     group
 }
 
-fn sync_page(
-    app: &Rc<App>,
-    pending: &Rc<RefCell<SyncConfig>>,
-    narrow: &adw::Breakpoint,
-) -> adw::PreferencesPage {
+fn sync_page(app: &Rc<App>, pending: &Rc<RefCell<SyncConfig>>) -> adw::PreferencesPage {
     let page = adw::PreferencesPage::builder()
         .title(gettext("Sync"))
         // Calls that open Sync use this name.
@@ -1260,76 +1215,6 @@ fn sync_page(
         |c, v| c.poll_seconds = Some(v as u64),
     ));
     page.add(&checking);
-
-    let storage = adw::PreferencesGroup::builder()
-        .title(gettext("Storage"))
-        .build();
-    let windows = window_choices();
-    let days = current
-        .window_days
-        .unwrap_or(mailrs_sync::DEFAULT_WINDOW_DAYS);
-    let window = sync_combo(
-        &windows,
-        &gettext("Keep Mail on This Computer For"),
-        Some(&window_note(days)),
-        nearest_window(&windows, days),
-        pending,
-        |c, v| c.window_days = Some(v),
-    );
-    // The line under the row says what the choice on show costs, except
-    // on a phone, where the value needs the room.
-    let notes_shown = Rc::new(Cell::new(true));
-    let picked: Vec<i64> = windows.iter().map(|(days, _)| *days).collect();
-    let shown = Rc::clone(&notes_shown);
-    window.connect_selected_notify(move |row| {
-        if !shown.get() {
-            return;
-        }
-        if let Some(days) = picked.get(row.selected() as usize) {
-            row.set_subtitle(&window_note(*days));
-        }
-    });
-    storage.add(&window);
-    let caches = cache_choices();
-    let cache_note = gettext("Message text kept for opening offline");
-    let cache = sync_combo(
-        &caches,
-        &gettext("Message Cache"),
-        Some(&cache_note),
-        nearest(&caches, current.body_cache_mb.unwrap_or(1024)),
-        pending,
-        |c, v| c.body_cache_mb = Some(v),
-    );
-    storage.add(&cache);
-    let downloads = mailrs_client::preferences::prefetch_choices();
-    storage.add(&sync_combo(
-        &downloads,
-        &gettext("Download Recent Inbox Messages"),
-        Some(&gettext("Download message text in each account for faster opening and offline reading. Attachments and remote images aren't downloaded.")),
-        nearest(&downloads, i64::try_from(current.body_prefetch_count.unwrap_or(0)).unwrap_or(i64::MAX)),
-        pending,
-        |c, v| c.body_prefetch_count = Some(v as usize),
-    ));
-    page.add(&storage);
-    // On a phone the two lines under these rows took the room their values
-    // need, and Message Cache read "1 …". They go below 450 sp.
-    {
-        let (shown, rows) = (Rc::clone(&notes_shown), (window.clone(), cache.clone()));
-        narrow.connect_apply(move |_| {
-            shown.set(false);
-            rows.0.set_subtitle("");
-            rows.1.set_subtitle("");
-        });
-        let (shown, rows) = (Rc::clone(&notes_shown), (window.clone(), cache.clone()));
-        let windows = window_choices();
-        narrow.connect_unapply(move |_| {
-            shown.set(true);
-            if let Some((days, _)) = windows.get(rows.0.selected() as usize) {
-                rows.0.set_subtitle(&window_note(*days));
-            }
-            rows.1.set_subtitle(&cache_note);
-        });
-    }
 
     let startup = adw::PreferencesGroup::builder()
         .title(gettext("Startup"))
@@ -1392,7 +1277,7 @@ fn sync_page(
 fn allowed_image_senders(app: &Rc<App>) -> adw::ExpanderRow {
     let row = crate::ui::disclosure::row(
         adw::ExpanderRow::builder()
-            .title(gettext("Senders Who May Load Images"))
+            .title(gettext("Senders who may load images"))
             .subtitle(gettext("Nobody yet"))
             .build(),
     );

@@ -73,7 +73,7 @@ struct SettingsModelTests {
     @Test func forgettingAnImageSenderLeavesTheListAsRustHasIt() async throws {
         let (model, mail) = try await opened()
         defer { model.close(); mail.close() }
-        await model.load(.reading)
+        await model.load(.privacy)
         let before = try #require(model.imageSenders)
         #expect(before.rows.isEmpty, "the demo allows no sender")
         await model.forgetImageSender("someone@example.com")
@@ -153,13 +153,13 @@ struct SettingsModelTests {
     @Test func aSyncChoiceAppliesAtOnce() async throws {
         let (model, mail) = try await opened()
         defer { model.close(); mail.close() }
-        await model.load(.sync)
-        guard case .choice(_, _, _, _, _, _)? = row(model.sync, "window") else {
+        await model.load(.storage)
+        guard case .choice(_, _, _, _, _, _)? = row(model.storage, "window") else {
             Issue.record("no sync window choice")
             return
         }
         await model.setSync("window", 1)
-        guard case .choice(_, _, _, _, let selected, _)? = row(model.sync, "window") else { return }
+        guard case .choice(_, _, _, _, let selected, _)? = row(model.storage, "window") else { return }
         #expect(selected == 1)
     }
 
@@ -171,7 +171,7 @@ struct SettingsModelTests {
         model.close()
         await loading.value
         try await Task.sleep(for: .milliseconds(300))
-        #expect(model.sync.isEmpty, "the answer reached a window that is gone")
+        #expect(model.storage.isEmpty, "the answer reached a window that is gone")
     }
 
     @Test func aTemplateWithoutANameSaysRustsWords() async throws {

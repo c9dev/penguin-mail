@@ -325,7 +325,7 @@ fn the_sync_pane_has_no_startup_rows_and_a_choice_applies_at_once() {
                 PaneRow::Switch { key, .. } | PaneRow::Choice { key, .. } => key.as_str(),
             })
             .collect();
-        assert_eq!(keys, ["poll", "window", "cache", "prefetch"]);
+        assert_eq!(keys, ["poll"]);
         let s = Arc::clone(&settings);
         assert!(
             running
@@ -333,7 +333,7 @@ fn the_sync_pane_has_no_startup_rows_and_a_choice_applies_at_once() {
                 .unwrap()
         );
         let s = Arc::clone(&settings);
-        let groups = running.wait(30, async move { s.sync().await }).unwrap();
+        let groups = running.wait(30, async move { s.storage().await }).unwrap();
         assert!(matches!(
             row(&groups, "window"),
             PaneRow::Choice { selected: 1, .. }
@@ -527,6 +527,33 @@ fn a_change_made_just_before_closing_is_kept() {
             row(&groups, "threading"),
             PaneRow::Switch { on: false, .. }
         ));
+        running.mail.close();
+    }
+}
+
+#[test]
+fn only_a_shorter_time_asks_and_the_counts_start_at_zero() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let settings = open_settings(&mut running);
+        let ask = |running: &mut Running, index| {
+            let s = Arc::clone(&settings);
+            running
+                .wait(30, async move {
+                    s.storage_question("window".into(), index).await
+                })
+                .unwrap()
+        };
+        assert!(ask(&mut running, 0).is_some(), "two weeks is the least");
+        assert!(ask(&mut running, 7).is_none(), "All mail keeps more");
+        let s = Arc::clone(&settings);
+        let counts = running
+            .wait(30, async move { s.start_privacy_again().await })
+            .unwrap();
+        let shown: Vec<&str> = counts.rows.iter().map(|r| r.count.as_str()).collect();
+        assert_eq!(shown, ["0", "0", "0"]);
+        assert_eq!(counts.since, "Since today");
         running.mail.close();
     }
 }

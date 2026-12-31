@@ -142,6 +142,19 @@ async fn all_mail_is_never_pruned() {
     assert_eq!(h.all_threads().await, ["ta", "tb", "tc"]);
 }
 
+#[tokio::test]
+async fn a_prune_goes_on_past_its_first_batch() {
+    let h = gmail().await;
+    for n in 0..250 {
+        let (id, thread) = (format!("m{n}"), format!("old{n}"));
+        h.fake.seed(meta(&id, &thread, days_ago(400), &[]));
+    }
+    load(&h.sync_for(ALL_MAIL), &h.db).await;
+    assert_eq!(h.all_threads().await.len(), 253);
+    h.sync_for(30).prune(now_millis()).await.unwrap();
+    assert_eq!(h.all_threads().await, ["ta"]);
+}
+
 /// Remind Me keeps the thread's place, and the refs that say where its
 /// mail sits now, until the reminder is due.
 #[tokio::test]
@@ -838,4 +851,68 @@ async fn a_label_server_with_refs_lists_its_window_per_label() {
     h.sync.rebootstrap().await.unwrap();
 
     assert_eq!(h.labels_of("18c2f0a1b2c3d4e5").await, ["INBOX", "Label_2"]);
+}
+
+/// Four accounts stored for all mail, a file with 80 MB of free pages, and
+/// the page count before anyone followed a 30 day window.
+async fn four_accounts_to_follow(h: &super::Harness) -> i64 {
+    h.db.write(|c| {
+        for n in 2..=4 {
+            accounts::insert_account(c, &format!("{n}@example.com"), 0)?;
+        }
+        for id in 1..=4 {
+            accounts::set_window_days(c, id, ALL_MAIL)?;
+        }
+        c.execute_batch(
+            "CREATE TABLE junk (b BLOB);
+             INSERT INTO junk VALUES (zeroblob(80 * 1024 * 1024));
+             DROP TABLE junk;",
+        )?;
+        Ok(())
+    })
+    .await
+    .unwrap();
+    pages(h).await
+}
+
+async fn pages(h: &super::Harness) -> i64 {
+    h.db.read(|c| Ok(c.pragma_query_value(None, "page_count", |r| r.get(0))?))
+        .await
+        .unwrap()
+}
+
+async fn follow(h: &super::Harness, account_id: i64, give_back: bool) {
+    AccountSync::new(
+        account_id,
+        AccountServices::google(Arc::clone(&h.fake)),
+        h.db.clone(),
+        h.sender.clone(),
+    )
+    .with_limits(30, DEFAULT_BODY_CACHE_BYTES)
+    .with_give_back(give_back)
+    .follow_window()
+    .await
+    .unwrap();
+}
+
+#[tokio::test]
+async fn the_file_shrinks_once_after_the_last_account_followed() {
+    let h = harness().await;
+    let before = four_accounts_to_follow(&h).await;
+    for account_id in 1..=3 {
+        follow(&h, account_id, true).await;
+        assert_eq!(pages(&h).await, before, "account {account_id} rewrote");
+    }
+    follow(&h, 4, true).await;
+    assert!(pages(&h).await < before / 2);
+}
+
+#[tokio::test]
+async fn following_a_window_at_start_rewrites_nothing() {
+    let h = harness().await;
+    let before = four_accounts_to_follow(&h).await;
+    for account_id in 1..=4 {
+        follow(&h, account_id, false).await;
+    }
+    assert_eq!(pages(&h).await, before);
 }

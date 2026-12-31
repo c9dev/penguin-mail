@@ -15,9 +15,11 @@ pub mod gmail_signature;
 pub mod hours;
 pub mod keyboard;
 pub mod pane;
+pub mod privacy;
 pub mod protection;
 pub mod search;
 pub mod space;
+pub mod storage;
 pub mod typed_servers;
 
 /// The first line of a signature, for the row's subtitle.

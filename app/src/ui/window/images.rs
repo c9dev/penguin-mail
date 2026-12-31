@@ -70,6 +70,7 @@ impl MainWindow {
                 return;
             }
             view.allow_images();
+            this.count_pictures(&view);
             this.offer_to_remember_images(&view);
         });
     }
@@ -172,6 +173,7 @@ impl MainWindow {
                         .unwrap_or(false)
                 {
                     view.allow_images();
+                    self.count_pictures(view);
                 }
                 self.toast(&images::remembered_line(&sender, whole_domain));
             }

@@ -51,16 +51,26 @@ pub fn open<'c>(
     account_id: AccountId,
     message_id: &str,
 ) -> Result<Option<Blob<'c>>> {
-    let row: Option<i64> = conn
-        .query_row(
+    let row = || {
+        conn.query_row(
             "SELECT rowid FROM local_messages WHERE account_id = ?1 AND message_id = ?2",
             params![account_id, message_id],
-            |row| row.get(0),
+            |row| row.get::<_, i64>(0),
         )
-        .optional()?;
-    Ok(row
-        .map(|row| conn.blob_open(MAIN_DB, c"local_messages", c"raw", row, true))
-        .transpose()?)
+        .optional()
+    };
+    loop {
+        let Some(found) = row()? else {
+            return Ok(None);
+        };
+        let blob = conn.blob_open(MAIN_DB, c"local_messages", c"raw", found, true)?;
+        // A VACUUM between the two statements may renumber the rows, and
+        // the blob would be another message's. The open blob holds the
+        // snapshot this second look reads.
+        if row()? == Some(found) {
+            return Ok(Some(blob));
+        }
+    }
 }
 
 /// The date and keywords of one message, as an export writes them.

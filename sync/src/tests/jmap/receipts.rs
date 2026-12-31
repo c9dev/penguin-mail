@@ -309,3 +309,33 @@ async fn an_answered_receipt_is_open_no_longer() {
     h.sync.answer_receipt(&id, false).await.unwrap();
     assert!(!h.sync.receipt_open(&id).await.unwrap());
 }
+
+#[tokio::test]
+async fn a_refusal_is_counted_and_sending_after_never_takes_it_back() {
+    let h = over(FakeJmap::new().with_capability(mailrs_jmap::MDN)).await;
+    let id = asked(&h).await;
+    let counted = async || {
+        h.db.write(|c| mailrs_store::privacy::counts(c, 0))
+            .await
+            .unwrap()
+            .receipts
+    };
+    // "Never ask" counts without recording an answer, so the person can
+    // still send it later.
+    let (account, kept) = (h.account_id, id.clone());
+    h.db.write(move |c| mailrs_store::privacy::receipt_declined(c, account, &kept))
+        .await
+        .unwrap();
+    h.sync.answer_receipt(&id, true).await.unwrap();
+    assert_eq!(counted().await, 0);
+
+    let h = over(FakeJmap::new().with_capability(mailrs_jmap::MDN)).await;
+    let id = asked(&h).await;
+    h.sync.answer_receipt(&id, false).await.unwrap();
+    h.sync.answer_receipt(&id, false).await.unwrap();
+    let counts =
+        h.db.write(|c| mailrs_store::privacy::counts(c, 0))
+            .await
+            .unwrap();
+    assert_eq!(counts.receipts, 1);
+}

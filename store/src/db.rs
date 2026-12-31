@@ -168,6 +168,20 @@ impl Db {
         result.await.map_err(|_| StoreError::Closed)?
     }
 
+    /// [`crate::space::give_back`] on the writer thread, outside the
+    /// transaction every [`Db::write`] runs in, which VACUUM refuses.
+    pub async fn give_back(&self) -> Result<bool> {
+        let (done, result) = tokio::sync::oneshot::channel();
+        let job: Job = Box::new(move |conn| {
+            let _ = done.send(crate::space::give_back(conn));
+        });
+        self.inner
+            .writer
+            .send(job)
+            .map_err(|_| StoreError::Closed)?;
+        result.await.map_err(|_| StoreError::Closed)?
+    }
+
     /// Runs `f` on a read-only connection.
     ///
     /// The blocking task gets one boxed type, as a write's job does, and

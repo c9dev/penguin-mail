@@ -2283,6 +2283,7 @@ impl ConversationView {
     fn follow(&self, uri: &str, actions: &Rc<dyn Fn(Action)>) {
         if let Some(id) = uri.strip_prefix("mailrs:toggle/") {
             self.toggle(id);
+            actions(Action::Unfolded);
         } else if let Some(rest) = uri.strip_prefix("mailrs:attachment/") {
             if let Some((message_id, index)) = rest.rsplit_once('/')
                 && let Ok(index) = index.parse()

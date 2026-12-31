@@ -7,6 +7,8 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- Preferences has a Storage page. It shows how much space each account takes, clears downloaded pictures and previews, and asks before a shorter time removes older mail from this computer. You can now keep 6 months.
+- Preferences has a Privacy page. It counts the messages whose web pictures were held back, the links cleaned of tracking codes and the read receipts you declined. The counts stay on this computer.
 - Attachments, a new line in the sidebar, shows the files from every account on one page, newest first. Search by file name or sender, filter by kind, and open, save or jump to the message. The first time you open it, Penguin Mail looks through older mail for the names of its files. Penguin Mail Preview does not have this page.
 - Import Mail brings your old mail from Thunderbird, from a mailbox exported from Apple Mail, or from saved mail files into a place called On This Computer. It only copies, keeps folders, dates and read, replied and starred marks, and skips what is already here. Find it in the main menu and on the first window. Penguin Mail Preview shows imported mail but has no Import Mail of its own.
 - In a dark window, a message whose sender made a dark design now shows it. A message without one keeps its own light look, and so does one whose dark design would be hard to read. Penguin Mail Preview keeps the light look for every such message.

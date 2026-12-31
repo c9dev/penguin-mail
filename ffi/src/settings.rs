@@ -41,6 +41,7 @@ pub use panes::{
     KeySectionData, KeyboardPane, NeverRowData, PaneGroup, PaneKind, PaneRow, SettingsHit,
     TemplateData, TemplateRow, TemplateSaved, TemplatesWords, WorkingHoursData,
 };
+pub use panes::{PrivacyCounts, PrivacyRow, StorageQuestion};
 pub use servers::{TypedServerGroupData, TypedServerInput, TypedServersData, TypedServersOutcome};
 
 /// Lets this crate's tests hold an answer back until the handle closed.
@@ -357,6 +358,73 @@ impl SettingsHandle {
             Box::pin(async move { panes::groups(pane::sync(&owned.core.sync_config())) })
         })
         .await
+    }
+
+    /// The Storage pane's choices about keeping mail.
+    pub async fn storage(&self) -> Result<Vec<PaneGroup>, FfiError> {
+        self.ask(|owned, _| {
+            Box::pin(async move { panes::groups(pane::storage(&owned.core.sync_config())) })
+        })
+        .await
+    }
+
+    /// The question to ask before `index` of the choice `key` applies, or
+    /// nothing when it takes no mail away.
+    pub async fn storage_question(
+        &self,
+        key: String,
+        index: u32,
+    ) -> Result<Option<StorageQuestion>, FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                if key != "window" {
+                    return None;
+                }
+                let now = owned.core.sync_config();
+                let next = pane::set_sync(&now, &key, index as usize)?;
+                let days = |c: &mailrs_sync::config::SyncConfig| {
+                    c.window_days.unwrap_or(mailrs_sync::DEFAULT_WINDOW_DAYS)
+                };
+                let question = preferences::storage::shorter(days(&now), days(&next))?;
+                Some(StorageQuestion {
+                    title: question.title,
+                    body: question.body,
+                    confirm: question.confirm,
+                    cancel: gettext("Cancel"),
+                })
+            })
+        })
+        .await
+    }
+
+    /// The Privacy pane's own settings.
+    pub async fn privacy(&self) -> Result<Vec<PaneGroup>, FfiError> {
+        self.ask(|owned, _| {
+            Box::pin(async move { panes::groups(pane::privacy(&owned.settings.settings())) })
+        })
+        .await
+    }
+
+    /// The counts of what was kept from senders.
+    pub async fn privacy_counts(&self) -> Result<PrivacyCounts, FfiError> {
+        self.ask(|owned, _| Box::pin(async move { privacy_counts(&owned).await }))
+            .await?
+    }
+
+    /// Sets the counts to zero and starts them again today.
+    pub async fn start_privacy_again(&self) -> Result<PrivacyCounts, FfiError> {
+        self.ask(|owned, _| {
+            Box::pin(async move {
+                let now = chrono::Utc::now().timestamp_millis();
+                owned
+                    .core
+                    .write(move |c| mailrs_store::privacy::start_again(c, now))
+                    .await
+                    .map_err(FfiError::failed)?;
+                privacy_counts(&owned).await
+            })
+        })
+        .await?
     }
 
     /// Changes a switch. False for a key that is no switch.
@@ -710,6 +778,8 @@ impl SettingsHandle {
                             Place::Appearance => PaneKind::Appearance,
                             Place::Keyboard => PaneKind::Keyboard,
                             Place::Sync => PaneKind::Sync,
+                            Place::Storage => PaneKind::Storage,
+                            Place::Privacy => PaneKind::Privacy,
                             Place::Rules => PaneKind::Rules,
                             Place::Ai => PaneKind::Ai,
                         },
@@ -1113,6 +1183,29 @@ pub(crate) async fn account_of(owned: &Owned, id: i64) -> Option<mailrs_domain::
         .flatten()
 }
 
+async fn privacy_counts(owned: &Owned) -> Result<PrivacyCounts, FfiError> {
+    let now = chrono::Local::now();
+    let at = now.timestamp_millis();
+    let counts = owned
+        .core
+        .write(move |c| mailrs_store::privacy::counts(c, at))
+        .await
+        .map_err(FfiError::failed)?;
+    Ok(PrivacyCounts {
+        since: preferences::privacy::since(&counts, now),
+        rows: preferences::privacy::rows(&counts)
+            .into_iter()
+            .map(|row| PrivacyRow {
+                title: row.title,
+                line: row.line,
+                count: row.count,
+            })
+            .collect(),
+        note: gettext("Counted on this computer. Nothing is sent anywhere."),
+        start_again: gettext("Start Again"),
+    })
+}
+
 async fn image_senders(owned: &Owned) -> ImageSenders {
     let list = owned
         .core
@@ -1120,7 +1213,7 @@ async fn image_senders(owned: &Owned) -> ImageSenders {
         .await
         .unwrap_or_default();
     ImageSenders {
-        title: gettext("Senders Who May Load Images"),
+        title: gettext("Senders who may load images"),
         summary: match list.len() {
             0 => gettext("Nobody yet"),
             count => fill_plural(

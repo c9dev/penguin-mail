@@ -332,6 +332,25 @@ pub fn thumb(
         .flatten())
 }
 
+/// The bytes of every small picture kept.
+pub fn thumbs_size(conn: &Connection) -> Result<u64> {
+    let bytes: i64 = conn.query_row(
+        "SELECT COALESCE(SUM(length(thumb)), 0) FROM attachments",
+        [],
+        |row| row.get(0),
+    )?;
+    Ok(bytes.max(0) as u64)
+}
+
+/// Forgets every small picture. Opening a file makes its picture again.
+pub fn drop_thumbs(conn: &Connection) -> Result<()> {
+    conn.execute(
+        "UPDATE attachments SET thumb = NULL WHERE thumb IS NOT NULL",
+        [],
+    )?;
+    Ok(())
+}
+
 #[cfg(test)]
 #[path = "files_tests.rs"]
 mod tests;

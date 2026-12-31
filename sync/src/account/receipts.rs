@@ -21,7 +21,7 @@ use mailrs_domain::mailbox::keyword::MDN_SENT;
 use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{EpochMillis, MessageMeta};
 use mailrs_store::receipts::{self, Answered};
-use mailrs_store::{accounts, bodies, messages};
+use mailrs_store::{accounts, bodies, messages, privacy};
 
 use super::AccountSync;
 use crate::{AnyMail, BackendError, IdentityService, MailOp, ReceiptOut, SyncError, now_millis};
@@ -216,7 +216,14 @@ impl AccountSync {
         // card and the assistant at once, find the first one kept.
         if !self
             .db
-            .write(move |c| receipts::record(c, account, &id, answered, now))
+            .write(move |c| {
+                let kept = receipts::record(c, account, &id, answered, now)?;
+                // Counted here, so a no is counted however the reader moves on.
+                if kept && !send {
+                    privacy::receipt_declined(c, account, &id)?;
+                }
+                Ok(kept)
+            })
             .await?
         {
             return Ok(());
@@ -249,6 +256,15 @@ impl AccountSync {
                         .await?;
                 }
                 return Err(err);
+            }
+            // Sent after "Never ask" had counted it as kept back.
+            let id = message_id.to_string();
+            let counted = self
+                .db
+                .write(move |c| privacy::receipt_sent(c, account, &id))
+                .await;
+            if let Err(err) = counted {
+                tracing::debug!(error = %err, "could not take a sent receipt off the count");
             }
         }
         self.mark_mdn_sent(message_id).await;

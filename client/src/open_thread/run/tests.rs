@@ -1956,10 +1956,9 @@ async fn never_ask_puts_nothing_up() {
     let window = FakeWindow::with_body(asking());
     window.with(|s| s.offers_receipts = false);
     window.run().open(row(THREAD)).await;
-    assert!(
-        !window.took(Step::ReceiptAnswered),
-        "the store is not even asked"
-    );
+    window.run().open(row(THREAD)).await;
+    assert!(window.with(|s| s.receipt_cards.is_empty()));
+    assert_eq!(window.with(|s| s.receipts_kept.len()), 1, "counted once");
     assert!(
         window.page().contains("Read receipt requested"),
         "the message still says it asked"
@@ -2360,4 +2359,48 @@ async fn a_loose_message_is_parsed_away_from_the_window_before_it_shows() {
     let steps = window.steps();
     let at = |step| steps.iter().position(|s| *s == step).expect("step taken");
     assert!(at(Step::Parse) < at(Step::Show));
+}
+
+const TRACKED: &str = r#"<p>News</p><img src="https://example.com/open.gif">"#;
+
+#[tokio::test]
+async fn a_held_back_picture_counts_once_the_message_opens() {
+    let window = FakeWindow::with_body(html_body(TRACKED));
+    window.run().open(row(THREAD)).await;
+    window.run().open(row(THREAD)).await;
+    assert_eq!(window.with(|s| s.pictures_held.len()), 1);
+}
+
+#[tokio::test]
+async fn letting_the_pictures_load_takes_the_count_back() {
+    let window = FakeWindow::with_body(html_body(TRACKED));
+    let run = window.run();
+    run.open(row(THREAD)).await;
+    window.with(|s| s.open.as_mut().unwrap().images_allowed = true);
+    run.pictures_changed().await;
+    assert!(window.with(|s| s.pictures_held.is_empty()));
+    assert!(window.with(|s| s.pictures_loaded.contains("m1")));
+}
+
+#[tokio::test]
+async fn a_folded_message_counts_nothing() {
+    let window = FakeWindow::with_body(html_body(TRACKED));
+    window.with(|screen| {
+        screen.gmail.insert("m2".to_string(), body("Plain"));
+        let stored = screen.stored.get_mut(THREAD).unwrap();
+        for messages in [&mut screen.messages, &mut stored.messages] {
+            messages[0] = meta("m1", false);
+            messages.push(meta("m2", true));
+        }
+    });
+    window.run().open(row(THREAD)).await;
+    assert!(window.with(|s| s.pictures_held.is_empty()));
+}
+
+#[tokio::test]
+async fn an_allowed_sender_counts_nothing() {
+    let window = FakeWindow::with_body(html_body(TRACKED));
+    window.with(|s| s.image_senders.push("ann@example.com".to_string()));
+    window.run().open(row(THREAD)).await;
+    assert!(window.with(|s| s.pictures_held.is_empty()));
 }

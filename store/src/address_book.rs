@@ -360,6 +360,43 @@ pub fn set_photo_file(
     Ok(())
 }
 
+/// Forgets the photo files of `account_id` that can be downloaded again,
+/// and answers their names for the caller to delete. A photo added on this
+/// computer has no server to come from and stays.
+pub fn drop_photo_files(conn: &Connection, account_id: AccountId) -> Result<Vec<String>> {
+    let files = downloaded_photos(conn, account_id)?;
+    conn.execute(
+        "UPDATE contacts SET photo_file = NULL \
+         WHERE account_id = ?1 AND photo_file != '' AND photo_url IS NOT NULL \
+         AND photo_url NOT LIKE 'local-photo-%'",
+        [account_id],
+    )?;
+    Ok(files.into_iter().map(|(_, file)| file).collect())
+}
+
+/// The photos on disk that a server can give again, as resource and file.
+pub fn downloaded_photos(
+    conn: &Connection,
+    account_id: AccountId,
+) -> Result<Vec<(String, String)>> {
+    let mut stmt = conn.prepare(
+        "SELECT resource, photo_file FROM contacts \
+         WHERE account_id = ?1 AND photo_file != '' AND photo_url IS NOT NULL \
+         AND photo_url NOT LIKE 'local-photo-%'",
+    )?;
+    let rows = stmt.query_map([account_id], |row| Ok((row.get(0)?, row.get(1)?)))?;
+    Ok(rows.collect::<rusqlite::Result<_>>()?)
+}
+
+/// Asks for `resource`'s photo again on the next refresh.
+pub fn forget_photo_file(conn: &Connection, account_id: AccountId, resource: &str) -> Result<()> {
+    conn.execute(
+        "UPDATE contacts SET photo_file = NULL WHERE account_id = ?1 AND resource = ?2",
+        params![account_id, resource],
+    )?;
+    Ok(())
+}
+
 /// Records that `resource` has no photo, so the next refresh does not ask
 /// again. An empty `photo_file` stands for none, and every reader turns it
 /// into `None`.
@@ -570,6 +607,34 @@ fn read<P: rusqlite::Params>(conn: &Connection, filter: &str, params: P) -> Resu
 mod tests {
     use super::*;
     use crate::{accounts, open_in_memory};
+
+    #[test]
+    fn clearing_keeps_the_photos_no_server_can_give_again() {
+        let conn = open_in_memory().unwrap();
+        let id = accounts::insert_account(&conn, "me@example.com", 0).unwrap();
+        let held = [
+            ("people/server", Some("https://example.com/a.jpg"), "a.jpg"),
+            ("local/added", Some("local-photo-1"), "b.jpg"),
+            ("people/nowhere", None, "c.jpg"),
+        ];
+        for (resource, url, file) in held {
+            let mut person = contact(id, resource, resource, &[]);
+            person.photo_url = url.map(Into::into);
+            save(&conn, &[person]).unwrap();
+            set_photo_file(&conn, id, resource, file).unwrap();
+        }
+
+        assert_eq!(drop_photo_files(&conn, id).unwrap(), ["a.jpg"]);
+
+        let files: Vec<Option<String>> = conn
+            .prepare("SELECT photo_file FROM contacts ORDER BY resource")
+            .unwrap()
+            .query_map([], |r| r.get(0))
+            .unwrap()
+            .collect::<std::result::Result<_, _>>()
+            .unwrap();
+        assert_eq!(files, [Some("b.jpg".into()), Some("c.jpg".into()), None]);
+    }
 
     fn contact(account_id: AccountId, resource: &str, name: &str, emails: &[&str]) -> Contact {
         Contact {
