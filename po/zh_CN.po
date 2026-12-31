@@ -2231,7 +2231,7 @@ msgstr "要求已读回执"
 msgid "New Message"
 msgstr "新建邮件"
 
-#: app/src/ui/composer/mod.rs:464 app/src/ui/conversation.rs:2114
+#: app/src/ui/composer/mod.rs:464 app/src/ui/conversation.rs:2116
 msgid "Choose a Time…"
 msgstr "选择时间…"
 
@@ -2974,7 +2974,7 @@ msgid "Actions and shortcuts apply to all of them. Esc clears the selection."
 msgstr "操作与快捷键会应用至所有选择的对话。Esc 可清除选择。"
 
 #: app/src/ui/conversation.rs:511 app/src/ui/conversation.rs:516
-#: app/src/ui/conversation.rs:2216 app/src/ui/tasks/make.rs:101
+#: app/src/ui/conversation.rs:2218 app/src/ui/tasks/make.rs:101
 #: app/src/ui/toolbar/customize.rs:29
 msgid "Add Task"
 msgstr "添加任务"
@@ -3000,7 +3000,7 @@ msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "标记为未读（Ctrl+Shift+U）"
 
 #: app/src/ui/conversation.rs:532 app/src/ui/conversation.rs:536
-#: app/src/ui/conversation.rs:2160
+#: app/src/ui/conversation.rs:2162
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "标记（Ctrl+Shift+L）"
 
@@ -3103,43 +3103,43 @@ msgstr "永久删除（Delete）"
 msgid "Not Junk (Ctrl+Shift+J)"
 msgstr "非垃圾邮件（Ctrl+Shift+J）"
 
-#: app/src/ui/conversation.rs:2159
+#: app/src/ui/conversation.rs:2161
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "移除标记（Ctrl+Shift+L）"
 
-#: app/src/ui/conversation.rs:2172
+#: app/src/ui/conversation.rs:2174
 msgid "Mark as Read (U)"
 msgstr "标记为已读（U）"
 
-#: app/src/ui/conversation.rs:2173
+#: app/src/ui/conversation.rs:2175
 msgid "Mark as Unread (U)"
 msgstr "标记为未读（U）"
 
-#: app/src/ui/conversation.rs:2214
+#: app/src/ui/conversation.rs:2216
 msgid "Task Added"
 msgstr "任务已添加"
 
-#: app/src/ui/conversation.rs:2500
+#: app/src/ui/conversation.rs:2502
 msgid "This message is from a mailing list"
 msgstr "此邮件来自邮件群组"
 
-#: app/src/ui/conversation.rs:2505 app/src/ui/unsubscribe.rs:114
+#: app/src/ui/conversation.rs:2507 app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "取消订阅"
 
-#: app/src/ui/conversation.rs:2510
+#: app/src/ui/conversation.rs:2512
 msgid "Hide for This Sender"
 msgstr "对此发件人隐藏"
 
-#: app/src/ui/conversation.rs:2516
+#: app/src/ui/conversation.rs:2518
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "对此发件人隐藏邮件群组提示"
 
-#: app/src/ui/conversation.rs:2578
+#: app/src/ui/conversation.rs:2580
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color}（Ctrl+Alt+{number}）"
 
-#: app/src/ui/conversation.rs:2595 app/src/ui/window/message_menu.rs:88
+#: app/src/ui/conversation.rs:2597 app/src/ui/window/message_menu.rs:88
 msgid "Clear Flag"
 msgstr "清除标记"
 
@@ -14902,136 +14902,136 @@ msgid ""
 msgstr ""
 "邮件将不会发送。部分已移至 [草稿]，服务器无法接收的邮件则已打开供手动保存。"
 
-#: client/src/render.rs:185
+#: client/src/render.rs:188
 msgid "{count} message"
 msgid_plural "{count} messages"
 msgstr[0] "{count} 封邮件"
 
-#: client/src/render.rs:193
+#: client/src/render.rs:196
 msgid "Summarize"
 msgstr "生成摘要"
 
-#: client/src/render.rs:194
+#: client/src/render.rs:197
 msgid "Explain"
 msgstr "解释"
 
-#: client/src/render.rs:323
+#: client/src/render.rs:326
 msgid "Show or hide this message"
 msgstr "显示或隐藏此邮件"
 
-#: client/src/render.rs:330
+#: client/src/render.rs:333
 msgid "Contact card for {person}"
 msgstr "{person} 的联系人名片"
 
-#: client/src/render.rs:380
+#: client/src/render.rs:383
 msgid "Has an attachment"
 msgstr "有附件"
 
-#: client/src/render.rs:433
+#: client/src/render.rs:436
 msgid "{date}, {time}"
 msgstr "{date} {time}"
 
-#: client/src/render.rs:454
+#: client/src/render.rs:457
 msgid "Loading…"
 msgstr "正在加载…"
 
-#: client/src/render.rs:459
+#: client/src/render.rs:462
 msgid "This message could not be loaded: {reason}"
 msgstr "无法加载此邮件：{reason}"
 
-#: client/src/render.rs:471
+#: client/src/render.rs:474
 msgid "This message could not be displayed"
 msgstr "无法显示此邮件"
 
-#: client/src/render.rs:493
+#: client/src/render.rs:496
 msgid "Possible phishing links"
 msgstr "可能的网络钓鱼链接"
 
-#: client/src/render.rs:495
+#: client/src/render.rs:498
 msgid ""
 "This message contains potentially deceptive links. Check the destination "
 "before opening them."
 msgstr "这封邮件包含可能具有误导性的链接。打开前请先确认目标地址。"
 
-#: client/src/render.rs:572
+#: client/src/render.rs:575
 msgid "from"
 msgstr "发件人"
 
-#: client/src/render.rs:583
+#: client/src/render.rs:586
 msgid "to"
 msgstr "收件人"
 
-#: client/src/render.rs:597
+#: client/src/render.rs:600
 msgid "delivered-to"
 msgstr "投递地址"
 
-#: client/src/render.rs:600
+#: client/src/render.rs:603
 msgid "cc"
 msgstr "抄送"
 
-#: client/src/render.rs:604
+#: client/src/render.rs:607
 msgid "date"
 msgstr "日期"
 
-#: client/src/render.rs:606
+#: client/src/render.rs:609
 msgid "subject"
 msgstr "主题"
 
-#: client/src/render.rs:608
+#: client/src/render.rs:611
 msgid "mailed-by"
 msgstr "邮寄域名"
 
-#: client/src/render.rs:611
+#: client/src/render.rs:614
 msgid "signed-by"
 msgstr "签名域名"
 
-#: client/src/render.rs:615
+#: client/src/render.rs:618
 msgid "security"
 msgstr "安全性"
 
-#: client/src/render.rs:617
+#: client/src/render.rs:620
 msgid "Standard encryption (TLS)"
 msgstr "标准加密（TLS）"
 
-#: client/src/render.rs:622
+#: client/src/render.rs:625
 msgid "Not encrypted in transit"
 msgstr "传输过程未加密"
 
-#: client/src/render.rs:692
+#: client/src/render.rs:695
 msgid "Quick Look"
 msgstr "快速查看"
 
-#: client/src/render.rs:695
+#: client/src/render.rs:698
 msgid "Open {file}, {size}"
 msgstr "打开 {file}，{size}"
 
-#: client/src/render.rs:702
+#: client/src/render.rs:705
 msgid "Save {file}…"
 msgstr "保存 {file}…"
 
-#: client/src/render.rs:709
+#: client/src/render.rs:712
 msgid "Save All ({count})"
 msgid_plural "Save All ({count})"
 msgstr[0] "全部保存（{count}）"
 
-#: client/src/render.rs:720
+#: client/src/render.rs:723
 msgid "Save every attachment to a folder"
 msgstr "将所有附件保存至文件夹"
 
-#: client/src/render.rs:767
+#: client/src/render.rs:770
 msgid "undisclosed recipients"
 msgstr "未公开的收件人"
 
-#: client/src/render.rs:770
+#: client/src/render.rs:773
 msgid "{named}, and {count} other"
 msgid_plural "{named}, and {count} others"
 msgstr[0] "{named} 与其他 {count} 位"
 
-#: client/src/render.rs:789
+#: client/src/render.rs:792
 msgid "me ({address})"
 msgstr "我 ({address})"
 
-#: client/src/render.rs:791
+#: client/src/render.rs:794
 msgid "me"
 msgstr "我"
 

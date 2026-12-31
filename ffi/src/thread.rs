@@ -24,7 +24,7 @@ use mailrs_client::inline::{Address, Served};
 use mailrs_client::open_thread::run::{Fetched, InlinePictures, ThreadRun};
 use mailrs_client::open_thread::{BodyState, Cleaned, ImagesAsked, OpenThread, Page, Unsent};
 use mailrs_client::press::aftermath::Flag;
-use mailrs_client::render::{self, Theme};
+use mailrs_client::render::Theme;
 use mailrs_domain::translate::{fill, gettext, with_reason};
 use mailrs_domain::{ChangeEvent, FlagColor, MessageMeta, Target, ThreadSummary};
 
@@ -910,10 +910,12 @@ impl View {
         self.render();
     }
 
-    /// The pictures change no article: the page asks for them by address.
+    /// The page asks for the pictures by address. One that would not come
+    /// gets a row, which is the only change to an article.
     pub(crate) fn images_arrived(&self, found: InlinePictures) {
         self.change(|open| open.take_images(found));
         self.release_held();
+        self.render();
     }
 
     /// What the page gets for the picture at `address`, from the thread
@@ -1082,7 +1084,7 @@ fn attachments(open: &OpenThread) -> Vec<AttachmentRow> {
         .iter()
         .filter_map(|meta| Some((meta, open.bodies.get(&meta.id)?.as_ref().ok()?)))
         .flat_map(|(meta, body)| {
-            let shown = render::shown_images(body);
+            let shown = open.shown(&meta.id, body);
             body.attachments
                 .iter()
                 .enumerate()

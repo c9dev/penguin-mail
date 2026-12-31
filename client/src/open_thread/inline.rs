@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use crate::inline::{InlineImage, Served, prefix};
-use mailrs_domain::MessageBody;
+use mailrs_domain::{Attachment, MessageBody};
 
 use super::OpenThread;
 
@@ -43,6 +43,26 @@ impl OpenThread {
         for (message_id, pictures) in found {
             self.inline_images.entry(message_id).or_insert(pictures);
         }
+    }
+
+    /// Whether the page shows each attachment of the message in place, so
+    /// that a row for it would be a second copy. A picture that would not
+    /// come is not shown, and needs its row.
+    pub fn shown(&self, message_id: &str, body: &MessageBody) -> Vec<bool> {
+        let mut shown = crate::render::shown_images(body);
+        for (shown, file) in shown.iter_mut().zip(&body.attachments) {
+            *shown &= !self.lacks(message_id, file);
+        }
+        shown
+    }
+
+    /// Whether the message's inline pictures arrived without this one.
+    pub(super) fn lacks(&self, message_id: &str, file: &Attachment) -> bool {
+        let (Some(pictures), Some(cid)) = (self.inline_images.get(message_id), &file.content_id)
+        else {
+            return false;
+        };
+        !pictures.contains_key(cid.trim_matches(['<', '>']))
     }
 
     /// Puts the pictures cut from a message's own files in place of any it

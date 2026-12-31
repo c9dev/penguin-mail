@@ -2092,7 +2092,7 @@ msgstr "Request Read Receipt"
 msgid "New Message"
 msgstr "New Message"
 
-#: app/src/ui/composer/mod.rs:464 app/src/ui/conversation.rs:2114
+#: app/src/ui/composer/mod.rs:464 app/src/ui/conversation.rs:2116
 msgid "Choose a Time…"
 msgstr "Choose a Time…"
 
@@ -2829,7 +2829,7 @@ msgid "Actions and shortcuts apply to all of them. Esc clears the selection."
 msgstr "Actions and shortcuts apply to all of them. Esc clears the selection."
 
 #: app/src/ui/conversation.rs:511 app/src/ui/conversation.rs:516
-#: app/src/ui/conversation.rs:2216 app/src/ui/tasks/make.rs:101
+#: app/src/ui/conversation.rs:2218 app/src/ui/tasks/make.rs:101
 #: app/src/ui/toolbar/customize.rs:29
 msgid "Add Task"
 msgstr "Add Task"
@@ -2855,7 +2855,7 @@ msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "Mark as Unread (Ctrl+Shift+U)"
 
 #: app/src/ui/conversation.rs:532 app/src/ui/conversation.rs:536
-#: app/src/ui/conversation.rs:2160
+#: app/src/ui/conversation.rs:2162
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "Flag (Ctrl+Shift+L)"
 
@@ -2958,43 +2958,43 @@ msgstr "Delete Forever (Delete)"
 msgid "Not Junk (Ctrl+Shift+J)"
 msgstr "Not Junk (Ctrl+Shift+J)"
 
-#: app/src/ui/conversation.rs:2159
+#: app/src/ui/conversation.rs:2161
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "Unflag (Ctrl+Shift+L)"
 
-#: app/src/ui/conversation.rs:2172
+#: app/src/ui/conversation.rs:2174
 msgid "Mark as Read (U)"
 msgstr "Mark as Read (U)"
 
-#: app/src/ui/conversation.rs:2173
+#: app/src/ui/conversation.rs:2175
 msgid "Mark as Unread (U)"
 msgstr "Mark as Unread (U)"
 
-#: app/src/ui/conversation.rs:2214
+#: app/src/ui/conversation.rs:2216
 msgid "Task Added"
 msgstr "Task Added"
 
-#: app/src/ui/conversation.rs:2500
+#: app/src/ui/conversation.rs:2502
 msgid "This message is from a mailing list"
 msgstr "This message is from a mailing list"
 
-#: app/src/ui/conversation.rs:2505 app/src/ui/unsubscribe.rs:114
+#: app/src/ui/conversation.rs:2507 app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "Unsubscribe"
 
-#: app/src/ui/conversation.rs:2510
+#: app/src/ui/conversation.rs:2512
 msgid "Hide for This Sender"
 msgstr "Hide for This Sender"
 
-#: app/src/ui/conversation.rs:2516
+#: app/src/ui/conversation.rs:2518
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Hide the Mailing List Notice for This Sender"
 
-#: app/src/ui/conversation.rs:2578
+#: app/src/ui/conversation.rs:2580
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2595 app/src/ui/window/message_menu.rs:88
+#: app/src/ui/conversation.rs:2597 app/src/ui/window/message_menu.rs:88
 msgid "Clear Flag"
 msgstr "Clear Flag"
 
@@ -14081,137 +14081,137 @@ msgstr "Won't be sent. The messages are in Drafts."
 msgid "Won't be sent. Some are in Drafts, and the ones the server could not take are open for you to save."
 msgstr "Won't be sent. Some are in Drafts, and the ones the server could not take are open for you to save."
 
-#: client/src/render.rs:185
+#: client/src/render.rs:188
 msgid "{count} message"
 msgid_plural "{count} messages"
 msgstr[0] "{count} message"
 msgstr[1] "{count} messages"
 
-#: client/src/render.rs:193
+#: client/src/render.rs:196
 msgid "Summarize"
 msgstr "Summarise"
 
-#: client/src/render.rs:194
+#: client/src/render.rs:197
 msgid "Explain"
 msgstr "Explain"
 
-#: client/src/render.rs:323
+#: client/src/render.rs:326
 msgid "Show or hide this message"
 msgstr "Show or hide this message"
 
-#: client/src/render.rs:330
+#: client/src/render.rs:333
 msgid "Contact card for {person}"
 msgstr "Contact card for {person}"
 
-#: client/src/render.rs:380
+#: client/src/render.rs:383
 msgid "Has an attachment"
 msgstr "Has an attachment"
 
-#: client/src/render.rs:433
+#: client/src/render.rs:436
 msgid "{date}, {time}"
 msgstr "{date}, {time}"
 
-#: client/src/render.rs:454
+#: client/src/render.rs:457
 msgid "Loading…"
 msgstr "Loading…"
 
-#: client/src/render.rs:459
+#: client/src/render.rs:462
 msgid "This message could not be loaded: {reason}"
 msgstr "This message could not be loaded: {reason}"
 
-#: client/src/render.rs:471
+#: client/src/render.rs:474
 msgid "This message could not be displayed"
 msgstr "This message could not be displayed"
 
-#: client/src/render.rs:493
+#: client/src/render.rs:496
 msgid "Possible phishing links"
 msgstr "Possible phishing links"
 
-#: client/src/render.rs:495
+#: client/src/render.rs:498
 msgid "This message contains potentially deceptive links. Check the destination before opening them."
 msgstr "This message contains potentially deceptive links. Check the destination before opening them."
 
-#: client/src/render.rs:572
+#: client/src/render.rs:575
 msgid "from"
 msgstr "from"
 
-#: client/src/render.rs:583
+#: client/src/render.rs:586
 msgid "to"
 msgstr "to"
 
-#: client/src/render.rs:597
+#: client/src/render.rs:600
 msgid "delivered-to"
 msgstr "delivered-to"
 
-#: client/src/render.rs:600
+#: client/src/render.rs:603
 msgid "cc"
 msgstr "cc"
 
-#: client/src/render.rs:604
+#: client/src/render.rs:607
 msgid "date"
 msgstr "date"
 
-#: client/src/render.rs:606
+#: client/src/render.rs:609
 msgid "subject"
 msgstr "subject"
 
-#: client/src/render.rs:608
+#: client/src/render.rs:611
 msgid "mailed-by"
 msgstr "mailed-by"
 
-#: client/src/render.rs:611
+#: client/src/render.rs:614
 msgid "signed-by"
 msgstr "signed-by"
 
-#: client/src/render.rs:615
+#: client/src/render.rs:618
 msgid "security"
 msgstr "security"
 
-#: client/src/render.rs:617
+#: client/src/render.rs:620
 msgid "Standard encryption (TLS)"
 msgstr "Standard encryption (TLS)"
 
-#: client/src/render.rs:622
+#: client/src/render.rs:625
 msgid "Not encrypted in transit"
 msgstr "Not encrypted in transit"
 
-#: client/src/render.rs:692
+#: client/src/render.rs:695
 msgid "Quick Look"
 msgstr "Quick Look"
 
-#: client/src/render.rs:695
+#: client/src/render.rs:698
 msgid "Open {file}, {size}"
 msgstr "Open {file}, {size}"
 
-#: client/src/render.rs:702
+#: client/src/render.rs:705
 msgid "Save {file}…"
 msgstr "Save {file}…"
 
-#: client/src/render.rs:709
+#: client/src/render.rs:712
 msgid "Save All ({count})"
 msgid_plural "Save All ({count})"
 msgstr[0] "Save All ({count})"
 msgstr[1] "Save All ({count})"
 
-#: client/src/render.rs:720
+#: client/src/render.rs:723
 msgid "Save every attachment to a folder"
 msgstr "Save every attachment to a folder"
 
-#: client/src/render.rs:767
+#: client/src/render.rs:770
 msgid "undisclosed recipients"
 msgstr "undisclosed recipients"
 
-#: client/src/render.rs:770
+#: client/src/render.rs:773
 msgid "{named}, and {count} other"
 msgid_plural "{named}, and {count} others"
 msgstr[0] "{named}, and {count} other"
 msgstr[1] "{named}, and {count} others"
 
-#: client/src/render.rs:789
+#: client/src/render.rs:792
 msgid "me ({address})"
 msgstr "me ({address})"
 
-#: client/src/render.rs:791
+#: client/src/render.rs:794
 msgid "me"
 msgstr "me"
 

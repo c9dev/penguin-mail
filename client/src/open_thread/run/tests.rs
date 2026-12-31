@@ -1491,6 +1491,18 @@ async fn inline_pictures_arrive_after_the_text_and_change_no_article() {
     assert!(matches!(served, Some(Served::Ready(picture)) if *picture.bytes == [1, 2, 3]));
 }
 
+/// A message can hold nothing but a photo. When the photo cannot be
+/// fetched, its row is all there is to see, and to try again with.
+#[tokio::test]
+async fn an_inline_picture_that_would_not_come_gets_a_row() {
+    let window = FakeWindow::with_body(with_inline_picture());
+    window.with(|screen| screen.pictures.clear());
+    window.run().open(row(THREAD)).await;
+    assert!(page(&window).contains("1 attachment"), "{}", page(&window));
+    let all = window.open(|open| crate::attachments::save_all_of(open, "m1"));
+    assert_eq!(all.flatten().map(|all| all.files.len()), Some(1));
+}
+
 /// A scheme reads the same in any case, and some mail writes `CID:`. The
 /// page asks for that picture as it does for any other, so it has to be
 /// fetched like any other.

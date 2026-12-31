@@ -1533,11 +1533,13 @@ impl ConversationView {
     }
 
     /// The pictures the bodies name, which the page has been waiting for.
-    /// They change no article: the requests waiting for them are answered,
-    /// and WebKit draws each where it belongs.
+    /// The requests waiting for them are answered, and WebKit draws each
+    /// where it belongs. The redraw gives a row to one that would not come,
+    /// and changes no other article.
     pub fn images_arrived(&self, found: InlinePictures) {
         self.change(|open| open.take_images(found));
         self.release_held();
+        self.render(false);
     }
 
     /// The pictures for the attachment rows, and the redraw that shows

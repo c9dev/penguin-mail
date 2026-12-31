@@ -27,8 +27,6 @@ use crate::inline::InlineImage;
 use crate::open_thread::run::InlinePictures as Found;
 use crate::recent::Weighed;
 
-pub use mailrs_mime::INLINE_LIMIT;
-
 /// How large a picture may be before the row shows a paperclip instead.
 /// Past this the thumbnail costs more to fetch than it earns.
 pub const THUMBNAIL_LIMIT: i64 = 8 * 1024 * 1024;
@@ -68,20 +66,17 @@ pub fn inline_wanted(bodies: &[(String, Arc<MessageBody>)]) -> Vec<Picture> {
         {
             continue;
         }
-        for attachment in &body.attachments {
-            let (Some(cid), Some(attachment_id)) =
-                (&attachment.content_id, &attachment.attachment_id)
-            else {
+        let shown = crate::render::shown_images(body);
+        for (attachment, _) in body.attachments.iter().zip(shown).filter(|(_, s)| *s) {
+            let Some(attachment_id) = &attachment.attachment_id else {
                 continue;
             };
-            if attachment.mime_type.starts_with("image/") && attachment.size <= INLINE_LIMIT {
-                wanted.push(Picture {
-                    message_id: message_id.clone(),
-                    attachment_id: attachment_id.clone(),
-                    mime_type: attachment.mime_type.clone(),
-                    cid: Some(cid.clone()),
-                });
-            }
+            wanted.push(Picture {
+                message_id: message_id.clone(),
+                attachment_id: attachment_id.clone(),
+                mime_type: attachment.mime_type.clone(),
+                cid: attachment.content_id.clone(),
+            });
         }
     }
     wanted
@@ -183,12 +178,14 @@ impl Inline {
             let (core, sync) = (Rc::clone(&self.core), Arc::clone(sync));
             Box::pin(async move {
                 let mime = picture.mime_type.clone();
+                let message = picture.message_id.clone();
                 let bytes = core
                     .call(async move {
                         sync.attachment(&picture.message_id, &picture.attachment_id)
                             .await
                     })
                     .await
+                    .inspect_err(|err| tracing::warn!(message, %err, "no inline picture"))
                     .ok()?;
                 Some(InlineImage {
                     mime,
@@ -263,7 +260,7 @@ mod tests {
                     vec![
                         image("a1", Some("logo"), 1_000),
                         image("a2", None, 1_000),
-                        image("a3", Some("huge"), INLINE_LIMIT + 1),
+                        image("a3", Some("huge"), mailrs_mime::INLINE_LIMIT + 1),
                     ],
                 ),
             ),
@@ -276,6 +273,21 @@ mod tests {
         assert_eq!(wanted.len(), 1);
         assert_eq!(wanted[0].attachment_id, "a1");
         assert_eq!(wanted[0].cid.as_deref(), Some("logo"));
+    }
+
+    /// Apple Mail and Outlook give attached files a Content-ID too.
+    #[test]
+    fn an_attached_photo_beside_an_inline_logo_is_not_fetched() {
+        let mail = body(
+            Some(r#"<img src="cid:logo">"#),
+            vec![
+                image("a1", Some("logo"), 1_000),
+                image("a2", Some("photo"), 12_000_000),
+            ],
+        );
+        let wanted = inline_wanted(&[("m1".into(), mail)]);
+        let ids: Vec<&str> = wanted.iter().map(|w| w.attachment_id.as_str()).collect();
+        assert_eq!(ids, ["a1"]);
     }
 
     #[test]
