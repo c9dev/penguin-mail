@@ -11271,41 +11271,41 @@ msgid "Penguin Mail could not update its mail store, and kept the old one."
 msgstr "Penguin Mail 無法更新郵件資料庫，已保留舊資料庫。"
 
 #: client/src/core.rs:1194 client/src/core.rs:1264 client/src/core.rs:1337
-#: client/src/core.rs:1582 client/src/core.rs:1605 client/src/core.rs:1655
-#: client/src/core.rs:1707 client/src/core.rs:1803 client/src/core.rs:2115
+#: client/src/core.rs:1585 client/src/core.rs:1608 client/src/core.rs:1658
+#: client/src/core.rs:1710 client/src/core.rs:1806 client/src/core.rs:2118
 msgid "Demo mode cannot add real accounts."
 msgstr "示範模式無法新增真實帳號。"
 
-#: client/src/core.rs:1488 client/src/core.rs:1502
+#: client/src/core.rs:1488 client/src/core.rs:1505
 msgid "The account is not connected yet."
 msgstr "帳號尚未連線。"
 
-#: client/src/core.rs:2009 client/src/core.rs:2060
+#: client/src/core.rs:2012 client/src/core.rs:2063
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr "此帳號沒有保存行事曆或聯絡人伺服器接受的密碼。"
 
-#: client/src/core.rs:2185
+#: client/src/core.rs:2188
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr "請先移除此帳號的共用信箱，再移除用於登入的帳號。"
 
-#: client/src/core.rs:2243
+#: client/src/core.rs:2246
 msgid "Removed {account}"
 msgstr "已移除 {account}"
 
-#: client/src/core.rs:2245
+#: client/src/core.rs:2248
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
 msgstr "已移除 {account}，但無法刪除儲存的登入資料：{reason}"
 
-#: client/src/core.rs:2408 client/src/core.rs:2509
+#: client/src/core.rs:2411 client/src/core.rs:2512
 msgid "The demo cannot switch accounts."
 msgstr "示範模式無法切換帳號。"
 
-#: client/src/core.rs:2466
+#: client/src/core.rs:2469
 msgid "The demo cannot connect a calendar."
 msgstr "示範模式下無法連接行事曆。"
 
-#: client/src/core.rs:2529
+#: client/src/core.rs:2532
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "已等候瀏覽器五分鐘，停止等候。"
 

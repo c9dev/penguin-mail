@@ -11837,47 +11837,47 @@ msgstr ""
 "Penguin Mail nie mógł zaktualizować magazynu poczty i zachował poprzedni."
 
 #: client/src/core.rs:1194 client/src/core.rs:1264 client/src/core.rs:1337
-#: client/src/core.rs:1582 client/src/core.rs:1605 client/src/core.rs:1655
-#: client/src/core.rs:1707 client/src/core.rs:1803 client/src/core.rs:2115
+#: client/src/core.rs:1585 client/src/core.rs:1608 client/src/core.rs:1658
+#: client/src/core.rs:1710 client/src/core.rs:1806 client/src/core.rs:2118
 msgid "Demo mode cannot add real accounts."
 msgstr "W trybie demonstracyjnym nie można dodawać prawdziwych kont."
 
-#: client/src/core.rs:1488 client/src/core.rs:1502
+#: client/src/core.rs:1488 client/src/core.rs:1505
 msgid "The account is not connected yet."
 msgstr "Konto nie jest jeszcze połączone."
 
-#: client/src/core.rs:2009 client/src/core.rs:2060
+#: client/src/core.rs:2012 client/src/core.rs:2063
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "To konto nie przechowuje hasła akceptowanego przez serwer kalendarza lub "
 "kontaktów."
 
-#: client/src/core.rs:2185
+#: client/src/core.rs:2188
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Usuń udostępnione skrzynki tego konta przed usunięciem konta używanego do "
 "logowania."
 
-#: client/src/core.rs:2243
+#: client/src/core.rs:2246
 msgid "Removed {account}"
 msgstr "Usunięto konto {account}"
 
-#: client/src/core.rs:2245
+#: client/src/core.rs:2248
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
 msgstr ""
 "Usunięto konto {account}, ale nie udało się usunąć zapisanych danych "
 "logowania: {reason}"
 
-#: client/src/core.rs:2408 client/src/core.rs:2509
+#: client/src/core.rs:2411 client/src/core.rs:2512
 msgid "The demo cannot switch accounts."
 msgstr "W trybie demonstracyjnym nie można przełączać kont."
 
-#: client/src/core.rs:2466
+#: client/src/core.rs:2469
 msgid "The demo cannot connect a calendar."
 msgstr "W trybie demonstracyjnym nie można połączyć kalendarza."
 
-#: client/src/core.rs:2529
+#: client/src/core.rs:2532
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Przerwano oczekiwanie na przeglądarkę po pięciu minutach."
 

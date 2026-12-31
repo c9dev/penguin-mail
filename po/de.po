@@ -11877,47 +11877,47 @@ msgstr ""
 "alten behalten."
 
 #: client/src/core.rs:1194 client/src/core.rs:1264 client/src/core.rs:1337
-#: client/src/core.rs:1582 client/src/core.rs:1605 client/src/core.rs:1655
-#: client/src/core.rs:1707 client/src/core.rs:1803 client/src/core.rs:2115
+#: client/src/core.rs:1585 client/src/core.rs:1608 client/src/core.rs:1658
+#: client/src/core.rs:1710 client/src/core.rs:1806 client/src/core.rs:2118
 msgid "Demo mode cannot add real accounts."
 msgstr "Im Demo-Modus können keine echten Konten hinzugefügt werden."
 
-#: client/src/core.rs:1488 client/src/core.rs:1502
+#: client/src/core.rs:1488 client/src/core.rs:1505
 msgid "The account is not connected yet."
 msgstr "Das Konto ist noch nicht verbunden."
 
-#: client/src/core.rs:2009 client/src/core.rs:2060
+#: client/src/core.rs:2012 client/src/core.rs:2063
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "Dieses Konto speichert kein Passwort, das ein Kalender- oder Kontaktserver "
 "annimmt."
 
-#: client/src/core.rs:2185
+#: client/src/core.rs:2188
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Entfernen Sie die freigegebenen Postfächer dieses Kontos, bevor Sie das zur "
 "Anmeldung verwendete Konto entfernen."
 
-#: client/src/core.rs:2243
+#: client/src/core.rs:2246
 msgid "Removed {account}"
 msgstr "{account} entfernt"
 
-#: client/src/core.rs:2245
+#: client/src/core.rs:2248
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
 msgstr ""
 "{account} entfernt, aber die gespeicherte Anmeldung konnte nicht gelöscht "
 "werden: {reason}"
 
-#: client/src/core.rs:2408 client/src/core.rs:2509
+#: client/src/core.rs:2411 client/src/core.rs:2512
 msgid "The demo cannot switch accounts."
 msgstr "Im Demo-Modus lassen sich keine Konten umstellen."
 
-#: client/src/core.rs:2466
+#: client/src/core.rs:2469
 msgid "The demo cannot connect a calendar."
 msgstr "Im Demo-Modus lässt sich kein Kalender verbinden."
 
-#: client/src/core.rs:2529
+#: client/src/core.rs:2532
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Nach fünf Minuten Warten auf den Browser aufgegeben."
 

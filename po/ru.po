@@ -11842,47 +11842,47 @@ msgstr ""
 "прежним."
 
 #: client/src/core.rs:1194 client/src/core.rs:1264 client/src/core.rs:1337
-#: client/src/core.rs:1582 client/src/core.rs:1605 client/src/core.rs:1655
-#: client/src/core.rs:1707 client/src/core.rs:1803 client/src/core.rs:2115
+#: client/src/core.rs:1585 client/src/core.rs:1608 client/src/core.rs:1658
+#: client/src/core.rs:1710 client/src/core.rs:1806 client/src/core.rs:2118
 msgid "Demo mode cannot add real accounts."
 msgstr "В демо-режиме нельзя добавлять настоящие учётные записи."
 
-#: client/src/core.rs:1488 client/src/core.rs:1502
+#: client/src/core.rs:1488 client/src/core.rs:1505
 msgid "The account is not connected yet."
 msgstr "Учётная запись ещё не подключена."
 
-#: client/src/core.rs:2009 client/src/core.rs:2060
+#: client/src/core.rs:2012 client/src/core.rs:2063
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "В этой учётной записи нет пароля, который принял бы сервер календарей или "
 "контактов."
 
-#: client/src/core.rs:2185
+#: client/src/core.rs:2188
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Удалите общие почтовые ящики этой учётной записи, прежде чем удалять учётную "
 "запись для входа."
 
-#: client/src/core.rs:2243
+#: client/src/core.rs:2246
 msgid "Removed {account}"
 msgstr "Учётная запись {account} удалена"
 
-#: client/src/core.rs:2245
+#: client/src/core.rs:2248
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
 msgstr ""
 "Учётная запись {account} удалена, но не удалось удалить сохранённые данные "
 "для входа: {reason}"
 
-#: client/src/core.rs:2408 client/src/core.rs:2509
+#: client/src/core.rs:2411 client/src/core.rs:2512
 msgid "The demo cannot switch accounts."
 msgstr "В демо-режиме нельзя переключать учётные записи."
 
-#: client/src/core.rs:2466
+#: client/src/core.rs:2469
 msgid "The demo cannot connect a calendar."
 msgstr "В демонстрационном режиме нельзя подключить календарь."
 
-#: client/src/core.rs:2529
+#: client/src/core.rs:2532
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Ожидание браузера прекращено через пять минут."
 

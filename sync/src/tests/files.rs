@@ -204,3 +204,52 @@ async fn a_microsoft_account_gets_names_and_no_body() {
     assert_eq!(names(&h.db).await, ["quote.pdf"]);
     assert!(!stored_body(&h.db, &id).await);
 }
+
+/// Imported mail has no server and no poll, so its loop looks when it
+/// starts and again when poked.
+#[tokio::test]
+async fn imported_mail_gets_names_when_its_loop_starts_and_when_poked() {
+    let _turn = looking(true).await;
+    let dir = tempfile::tempdir().unwrap();
+    let db = Db::open(&dir.path().join("mail.db")).unwrap();
+    let place = crate::make_place(&db).await.unwrap();
+    let config = crate::EngineConfig {
+        backfill_pause: std::time::Duration::from_millis(1),
+        ..Default::default()
+    };
+    let (engine, _events) = crate::SyncEngine::new(db.clone(), config);
+    let letter = |n: usize| crate::Imported {
+        folder: vec!["Old".into()],
+        raw: format!(
+            "From: Ann <ann@example.com>\r\nSubject: {n}\r\nMessage-ID: <{n}@x>\r\n\
+             MIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=\"b\"\r\n\r\n\
+             --b\r\nContent-Type: text/plain\r\n\r\nAttached.\r\n\
+             --b\r\nContent-Type: application/pdf; name=\"{n}.pdf\"\r\n\
+             Content-Disposition: attachment; filename=\"{n}.pdf\"\r\n\r\nabc\r\n--b--\r\n"
+        )
+        .into_bytes(),
+        ..Default::default()
+    };
+    let (sender, _held) = async_channel::unbounded();
+    let services = crate::AccountServices::place(db.clone(), place);
+    let sync = AccountSync::new(place, services, db.clone(), sender);
+    let looked = async |total: i64| {
+        let done = async {
+            while progress(&db).await != (total, total) {
+                tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+            }
+        };
+        tokio::time::timeout(std::time::Duration::from_secs(20), done)
+            .await
+            .expect("the look through imported mail never ended");
+    };
+    // More than one step, so the loop has to go on by itself.
+    sync.keep_imported((0..12).map(letter).collect()).await.unwrap();
+    engine.start_account(place, crate::AccountServices::place(db.clone(), place));
+    looked(12).await;
+    sync.keep_imported(vec![letter(12)]).await.unwrap();
+    engine.poke(place);
+    looked(13).await;
+    assert_eq!(names(&db).await.len(), 13);
+    engine.stop_account(place);
+}

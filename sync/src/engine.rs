@@ -342,10 +342,17 @@ async fn supervise(
     // calendar copy, which alone talks to its server, says how it is
     // doing. Here it says once that it started, then waits to be stopped.
     // Imported mail has no server either: it never goes offline, and its
-    // writes are whole once the store has them.
+    // writes are whole once the store has them. Only the look for
+    // attachments runs on it, now and at each poke.
     if !sync.services().serves_mail() || sync.services().is_place() {
         if let Err(err) = sync.restate().await {
             tracing::warn!(account = sync.account_id(), error = %err, "could not read the account state");
+        }
+        while sync.services().is_place() {
+            while looking_for_files(&sync).await.unwrap_or(false) {
+                tokio::time::sleep(config.backfill_pause).await;
+            }
+            poke.notified().await;
         }
         return std::future::pending().await;
     }

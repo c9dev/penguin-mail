@@ -1486,8 +1486,16 @@ impl Core {
         let sync = self
             .account(place)
             .ok_or_else(|| anyhow::anyhow!(gettext("The account is not connected yet.")))?;
-        self.call(async move { sync.keep_imported(batch).await })
-            .await
+        let engine = self.engine.current();
+        self.call(async move {
+            let kept = sync.keep_imported(batch).await?;
+            // Its loop then looks for the files in what is new.
+            if let Some(engine) = engine {
+                engine.poke(place);
+            }
+            Ok::<_, anyhow::Error>(kept)
+        })
+        .await
     }
 
     /// Writes all imported mail under `folder`, one mbox file to a mailbox.

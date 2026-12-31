@@ -48,7 +48,7 @@ impl MainWindow {
         let here = self
             .accounts()
             .iter()
-            .filter(|a| a.provider == Provider::Pop3)
+            .filter(|a| matches!(a.provider, Provider::Pop3 | Provider::Local))
             .map(|a| a.id)
             .collect();
         self.files.show(here);
