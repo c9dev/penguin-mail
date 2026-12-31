@@ -6,7 +6,7 @@
 //! Gmail charges 20 units for each attachment and a conversation is often
 //! opened again, so [`Inline`] keeps what it fetched, the most recently
 //! used first, up to a number of bytes rather than a number of pictures:
-//! one inline photo can be 5 MB and a row's picture a few kilobytes. An
+//! one inline photo can be 25 MB and a row's picture a few kilobytes. An
 //! inline picture is kept as the bytes Gmail sent, shared with the open
 //! thread that serves them to the page. [`gather`] fetches what a cache
 //! lacks a few at a time.
@@ -27,8 +27,7 @@ use crate::inline::InlineImage;
 use crate::open_thread::run::InlinePictures as Found;
 use crate::recent::Weighed;
 
-/// Largest inline image a page shows.
-pub const INLINE_LIMIT: i64 = 5 * 1024 * 1024;
+pub use mailrs_mime::INLINE_LIMIT;
 
 /// How large a picture may be before the row shows a paperclip instead.
 /// Past this the thumbnail costs more to fetch than it earns.
@@ -38,7 +37,7 @@ pub const THUMBNAIL_LIMIT: i64 = 8 * 1024 * 1024;
 /// of the same thread may be arriving beside them.
 pub const FETCHES: usize = 6;
 
-/// Bytes of inline images kept: about nine of the largest, or hundreds
+/// Bytes of inline images kept: a few full-size photos, or hundreds
 /// of the logos most mail carries.
 const INLINE_BYTES: usize = 48 * 1024 * 1024;
 
@@ -277,6 +276,15 @@ mod tests {
         assert_eq!(wanted.len(), 1);
         assert_eq!(wanted[0].attachment_id, "a1");
         assert_eq!(wanted[0].cid.as_deref(), Some("logo"));
+    }
+
+    #[test]
+    fn a_full_size_phone_photo_is_fetched_inline() {
+        let mail = body(
+            Some(r#"<img src="cid:photo">"#),
+            vec![image("a1", Some("photo"), 15_000_000)],
+        );
+        assert_eq!(inline_wanted(&[("m1".into(), mail)]).len(), 1);
     }
 
     #[test]

@@ -38,6 +38,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- A photo larger than 5 MB sent inside the message now shows. Before, the message looked empty and the photo was not listed as an attachment either.
 - A message whose styles would keep the reading pane busy for minutes now shows after a few seconds, without those styles. It left the pane blank, and every conversation opened after it. Penguin Mail Preview does not do this.
 - Styles a message keeps for printing or for phones no longer apply to it on screen at every width.
 - Printing from a dark window no longer covers the paper in black. The page prints dark on white.
