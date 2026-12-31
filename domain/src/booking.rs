@@ -20,7 +20,7 @@ mod thing;
 pub mod time;
 
 pub use change::{Change, Field, changes, merge};
-pub use likely::{Meta, is_boarding_file, likely, registrable};
+pub use likely::{Meta, fold, is_boarding_file, likely, registrable};
 pub use pass::Pass;
 pub use schema::{Mail, from_pass, from_things, group};
 pub use thing::{HttpsUrl, Thing, Value};

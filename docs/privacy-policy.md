@@ -244,6 +244,13 @@ https://myaccount.google.com/permissions. On Microsoft's side, visit
 https://account.live.com/consent/Manage for a personal account, or your
 organization's My Apps page for a work or school account.
 
+To warn you about a sender who may not be who they seem, Penguin Mail keeps
+a list on your computer of the addresses and domains you wrote to or heard
+from, with the date of the first message from each address. An address stays
+on that list after its mail is removed from your computer, until you remove
+the account. Addresses you marked with I Know This Address stay until you
+press Undo or delete Penguin Mail's data. The list is never sent anywhere.
+
 ## Google API Services User Data Policy
 
 Penguin Mail's use and transfer of information received from Google APIs

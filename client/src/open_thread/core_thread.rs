@@ -13,7 +13,7 @@ use mailrs_domain::translate::gettext;
 use mailrs_domain::{AccountId, EpochMillis, FlagColor, MessageBody, MessageMeta};
 use mailrs_store::calendar::CalendarScope;
 use mailrs_store::outbox::Queued;
-use mailrs_store::{messages, privacy, threads, unsubscribes};
+use mailrs_store::{known_senders, messages, privacy, threads, unsubscribes};
 use mailrs_sync::{Opened, Spot};
 
 use super::loose::{self, Parsed};
@@ -25,6 +25,7 @@ use crate::invitation::AddTo;
 use crate::invitation::strip::{self, Strip};
 use crate::protection::run::Installed;
 use crate::protection::{Engine, Read};
+use crate::sender_warning::{self, Judged, Received};
 use crate::settings::{Feature, Settings};
 use crate::translation;
 use crate::wanted::Answer;
@@ -247,6 +248,40 @@ impl CoreThread {
             self.0
                 .call_for(account_id, async move {
                     sync.receipt_open(&message_id).await.map(|open| !open)
+                })
+                .await
+                .map_err(|err| err.to_string())
+        })
+    }
+
+    /// The sender warnings for `received`, from the store.
+    pub fn warnings(
+        &self,
+        account_id: AccountId,
+        own: Vec<String>,
+        received: Vec<Received>,
+    ) -> Answer<'_, Result<Judged, String>> {
+        Box::pin(async move {
+            self.0
+                .read(move |c| {
+                    Ok(Judged {
+                        warnings: sender_warning::of_thread(c, account_id, &own, &received)?,
+                        counting: mailrs_store::contacts::counting(c)?,
+                    })
+                })
+                .await
+                .map_err(|err| err.to_string())
+        })
+    }
+
+    /// Keeps that the person knows `address`, or takes that back.
+    pub fn know_sender(&self, address: String, known: bool) -> Answer<'_, Result<(), String>> {
+        Box::pin(async move {
+            let now = chrono::Utc::now().timestamp_millis();
+            self.0
+                .write(move |c| match known {
+                    true => known_senders::add(c, &address, now),
+                    false => known_senders::forget(c, &address),
                 })
                 .await
                 .map_err(|err| err.to_string())

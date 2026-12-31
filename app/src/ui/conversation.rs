@@ -1632,6 +1632,32 @@ impl ConversationView {
         }
     }
 
+    /// Puts the sender warnings above their messages.
+    pub fn warnings_known(
+        &self,
+        warnings: std::collections::HashMap<String, mailrs_client::sender_warning::Warned>,
+    ) {
+        if self.change(|open| open.take_warnings(warnings)) == Some(true) {
+            self.render(false);
+        }
+    }
+
+    /// Says on a warning that its address is known, or brings it back.
+    pub fn sender_known(&self, message_id: &str, known: bool) {
+        if self
+            .change(|open| open.take_sender_known(message_id, known))
+            .is_some()
+        {
+            self.render(false);
+            // The button pressed is gone, so its opposite takes the focus.
+            let id = script_id(message_id);
+            self.webview.run(&format!(
+                "document.getElementById({id})?.querySelector(\
+                 'a[href^=\"mailrs:sender/know/\"],a[href^=\"mailrs:sender/undo/\"]')?.focus()"
+            ));
+        }
+    }
+
     /// Puts the booking and account cards in the message they belong to.
     pub fn bookings_known(
         &self,
@@ -2337,6 +2363,8 @@ impl ConversationView {
                 message_id: message_id.to_string(),
                 send,
             });
+        } else if let Some(action) = mailrs_client::render::sender::action_of(uri) {
+            actions(action);
         } else if let Some(act) = mailrs_client::render::cards::action_of(uri) {
             actions(Action::Card(act));
         } else if let Some(address) = uri.strip_prefix("mailto:") {

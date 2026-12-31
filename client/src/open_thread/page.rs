@@ -602,6 +602,9 @@ impl OpenThread {
                 Some(Receipt::Asked { to, working }) => Asks::Card(to.to_string(), working),
             },
             read_by: self.read_by(&meta.id).is_some(),
+            warning: self
+                .sender_note(&meta.id)
+                .map(|note| (note.warned.clone(), note.known)),
             drawing: self.drawing,
         }
     }
@@ -686,6 +689,7 @@ impl OpenThread {
             images: self.images_allowed,
             receipt: self.receipt_view(meta),
             read_by: self.read_by(&meta.id),
+            warning: self.sender_note(&meta.id),
         }
     }
 
@@ -821,6 +825,7 @@ struct Inputs {
     images: bool,
     receipt: Asks,
     read_by: bool,
+    warning: Option<(crate::sender_warning::Warned, bool)>,
     drawing: Drawing,
 }
 
@@ -840,6 +845,7 @@ impl PartialEq for Inputs {
             && self.images == other.images
             && self.receipt == other.receipt
             && self.read_by == other.read_by
+            && self.warning == other.warning
             && self.drawing == other.drawing
             && self.meta == other.meta
     }

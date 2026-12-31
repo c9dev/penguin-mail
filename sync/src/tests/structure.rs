@@ -607,6 +607,8 @@ async fn the_limit_decides_the_path() {
 async fn a_seeded_provenance_reads_back_on_the_raw_message() {
     let h = harness().await;
     let provenance = mailrs_domain::Provenance {
+        list: Some(false),
+        forwarded: Some(false),
         delivered_to: Some(vec![]),
         reply_to: Some(vec![mailrs_domain::Address {
             name: Some("Sam".into()),
@@ -805,5 +807,45 @@ async fn an_old_cached_body_gains_delivery_headers_once_and_survives_offline() {
     let calls = h.fake.with(|s| (s.structure_fetches, s.raw_fetches));
     let again = h.sync.body_with_delivery("delivery").await.unwrap();
     assert_eq!(again, filled);
+    assert_eq!(h.fake.with(|s| (s.structure_fetches, s.raw_fetches)), calls);
+}
+
+#[tokio::test]
+async fn a_failed_check_cached_before_lists_were_noted_is_read_again() {
+    let h = harness().await;
+    h.fake
+        .seed(meta("kept", "kept-thread", crate::now_millis(), &["INBOX"]));
+    h.fake.with(|s| {
+        s.raws.insert("kept".into(), b"From: news@example.net\r\nTo: list@example.net\r\nList-Id: <news.example.net>\r\n\r\nNews".to_vec());
+    });
+    h.bootstrap_all().await;
+    let account = h.account_id;
+    h.db.write(move |c| {
+        let body = MessageBody {
+            text: Some("Cached text".into()),
+            provenance: mailrs_domain::Provenance {
+                delivered_to: Some(Vec::new()),
+                reply_to: Some(Vec::new()),
+                authentication: Some(mailrs_domain::Authentication {
+                    dmarc: Some(false),
+                    ..Default::default()
+                }),
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        mailrs_store::bodies::put_body(c, account, "kept", &body, 1)
+    })
+    .await
+    .unwrap();
+    h.fake.fail_next(GmailError::Network("offline".into()));
+    let offline = h.sync.body_with_delivery("kept").await.unwrap();
+    assert_eq!(offline.text.as_deref(), Some("Cached text"));
+    assert_eq!(offline.provenance.list, None);
+    let read = h.sync.body_with_delivery("kept").await.unwrap();
+    assert_eq!(read.text.as_deref(), Some("Cached text"));
+    assert_eq!(read.provenance.list, Some(true));
+    let calls = h.fake.with(|s| (s.structure_fetches, s.raw_fetches));
+    h.sync.body_with_delivery("kept").await.unwrap();
     assert_eq!(h.fake.with(|s| (s.structure_fetches, s.raw_fetches)), calls);
 }

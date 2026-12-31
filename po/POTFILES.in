@@ -51,6 +51,7 @@ client/src/notify.rs
 client/src/offered.rs
 client/src/open_thread/run/receipt.rs
 client/src/open_thread/run/translation.rs
+client/src/open_thread/run/warnings.rs
 client/src/own_project.rs
 client/src/packaging.rs
 client/src/permission.rs
@@ -60,6 +61,7 @@ client/src/protection.rs
 client/src/render.rs
 client/src/render/cards.rs
 client/src/render/receipt.rs
+client/src/render/sender.rs
 client/src/richtext/choices.rs
 client/src/route_choice.rs
 client/src/rules.rs

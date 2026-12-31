@@ -59,6 +59,22 @@ fn pruning_goes_on_from_the_last_thread_it_dropped() {
 }
 
 #[test]
+fn only_the_first_batch_of_a_pruning_counts_the_senders() {
+    let (conn, id) = db();
+    store(&conn, &[meta(id, "a", "t1", 100, &[])]);
+    let stale = || -> bool {
+        conn.query_row("SELECT stale FROM contact_marks", [], |row| row.get(0))
+            .unwrap()
+    };
+    conn.execute("UPDATE contact_marks SET stale = 1, counted_row = 0", [])
+        .unwrap();
+    window::prune_window(&conn, id, 1_000, "t1", 2).unwrap();
+    assert!(stale());
+    window::prune_window(&conn, id, 1_000, "", 2).unwrap();
+    assert!(!stale());
+}
+
+#[test]
 fn a_thread_with_a_recent_message_survives_pruning() {
     let (conn, id) = db();
     store(

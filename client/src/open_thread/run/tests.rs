@@ -2361,6 +2361,78 @@ async fn a_loose_message_is_parsed_away_from_the_window_before_it_shows() {
     assert!(at(Step::Parse) < at(Step::Show));
 }
 
+/// The sender is judged when the thread opens, saying the address is known
+/// keeps it and leaves the line with its Undo, and Undo forgets it.
+#[tokio::test]
+async fn a_warned_sender_can_be_said_known_and_taken_back() {
+    let window = FakeWindow::new();
+    window.with(|screen| screen.doubted.push("ann@example.com".to_string()));
+    window.run().open(row(THREAD)).await;
+    let address = |window: &FakeWindow| window.open(|open| open.warned_address("m1")).flatten();
+    assert_eq!(address(&window).as_deref(), Some("ann@example.com"));
+
+    let line = |window: &FakeWindow| {
+        window
+            .open(|open| open.sender_note("m1").map(|note| note.known))
+            .flatten()
+    };
+    window.run().know_sender("m1".to_string(), true).await;
+    assert_eq!(line(&window), Some(true));
+    window.run().know_sender("m1".to_string(), false).await;
+    assert_eq!(line(&window), Some(false));
+    assert_eq!(
+        window.with(|screen| screen.known.clone()),
+        [
+            ("ann@example.com".to_string(), true),
+            ("ann@example.com".to_string(), false)
+        ]
+    );
+}
+
+/// Once as the open messages arrive, so a warning waits for nothing else,
+/// and once more for what the server's answer brought.
+#[tokio::test]
+async fn a_plain_open_asks_about_the_senders_twice() {
+    let window = FakeWindow::new();
+    window.run().open(row(THREAD)).await;
+    assert_eq!(window.with(|screen| screen.warning_asks), 2);
+}
+
+/// Saying the address is known leaves a failed check's warning up.
+#[tokio::test]
+async fn a_failed_check_stays_when_its_address_is_said_known() {
+    let window = FakeWindow::new();
+    window.with(|screen| screen.doubted.push("ann@example.com".to_string()));
+    window.with(|screen| screen.failed_check = true);
+    window.run().open(row(THREAD)).await;
+    window.run().know_sender("m1".to_string(), true).await;
+    let known = window.open(|open| open.sender_note("m1").map(|note| note.known));
+    assert_eq!(known.flatten(), Some(false));
+}
+
+/// While the store counts who is known it doubts nobody, so a warning on
+/// screen stays until it can say.
+#[tokio::test]
+async fn a_warning_stays_while_the_senders_are_counted() {
+    let window = FakeWindow::new();
+    window.with(|screen| screen.doubted.push("ann@example.com".to_string()));
+    window.run().open(row(THREAD)).await;
+    let warned = |window: &FakeWindow| window.open(|open| open.warned_address("m1")).flatten();
+    window.with(|screen| screen.doubted.clear());
+    window.with(|screen| screen.counting = true);
+    window
+        .run()
+        .warnings(&window.run().on_screen().unwrap())
+        .await;
+    assert_eq!(warned(&window).as_deref(), Some("ann@example.com"));
+    window.with(|screen| screen.counting = false);
+    window
+        .run()
+        .warnings(&window.run().on_screen().unwrap())
+        .await;
+    assert_eq!(warned(&window), None);
+}
+
 const TRACKED: &str = r#"<p>News</p><img src="https://example.com/open.gif">"#;
 
 #[tokio::test]

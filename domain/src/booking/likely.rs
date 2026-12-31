@@ -32,7 +32,7 @@ pub fn registrable(address: &str) -> Option<String> {
 
 /// Lower case, accents dropped, anything that is not a letter or a digit
 /// a single space, with a space at each end so a phrase matches whole words.
-pub(crate) fn fold(text: &str) -> String {
+pub fn fold(text: &str) -> String {
     let mut out = String::with_capacity(text.len() + 2);
     out.push(' ');
     for c in text.chars().flat_map(char::to_lowercase) {

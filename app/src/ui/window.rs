@@ -2032,6 +2032,20 @@ impl MainWindow {
             .unwrap_or_default()
     }
 
+    /// Every address of every account, the ones they send as among them.
+    fn every_address(&self) -> Vec<String> {
+        let Some(app) = self.app.upgrade() else {
+            return Vec::new();
+        };
+        let settings = app.settings();
+        app.accounts()
+            .iter()
+            // The account's own address is among them.
+            .flat_map(|account| settings.senders(&account.email))
+            .map(|sender| sender.email)
+            .collect()
+    }
+
     /// Whether the person gets mail at more than one address: across the
     /// mail accounts, their own addresses and the ones they send as.
     fn several_addresses(&self) -> bool {
@@ -2115,6 +2129,8 @@ impl MainWindow {
             Action::Summarize => self.analyze(view, mailrs_client::assistant::Analysis::Summarize),
             Action::Explain => self.analyze(view, mailrs_client::assistant::Analysis::Explain),
             Action::Receipt { message_id, send } => self.answer_receipt(view, message_id, send),
+            Action::KnowSender { message_id, known } => self.know_sender(view, message_id, known),
+            Action::MoveToJunk => self.press(view, Press::Label(TriageAction::Junk)),
             Action::Card(act) => self.card_action(view, act),
             Action::Reply(kind) => self.reply(view, kind),
             Action::EditDraft => self.edit_draft_from(view),

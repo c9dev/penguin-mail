@@ -841,7 +841,9 @@ impl View {
 
     /// Puts a thread on screen. Swift hears the offer and the files
     /// afresh with it, whatever the thread before said.
-    pub(crate) fn show(&self, thread: OpenThread) {
+    pub(crate) fn show(&self, mut thread: OpenThread) {
+        // Swift reads no `mailrs:sender/` link, so the warning has no buttons.
+        thread.bare_warnings = true;
         *self.open.borrow_mut() = Some(thread);
         self.offered.replace(None);
         self.held.take();

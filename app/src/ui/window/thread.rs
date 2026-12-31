@@ -32,6 +32,7 @@ use mailrs_client::open_thread::run::{
 };
 use mailrs_client::open_thread::{Cleaned, OpenThread, ToClean, Translation, Unsent};
 use mailrs_client::protection::Read;
+use mailrs_client::sender_warning::{Judged, Received, Warned};
 use mailrs_client::wanted::Screen;
 
 impl MainWindow {
@@ -155,6 +156,17 @@ impl MainWindow {
         glib::spawn_future_local(async move { run.translate().await });
     }
 
+    /// I Know This Address on a sender warning, and its Undo.
+    pub(super) fn know_sender(
+        self: &Rc<Self>,
+        view: &Rc<ConversationView>,
+        message_id: String,
+        known: bool,
+    ) {
+        let run = self.thread_run(view);
+        glib::spawn_future_local(async move { run.know_sender(message_id, known).await });
+    }
+
     /// The read receipt card's buttons. A card already at work has no
     /// message to answer for, so a second press sends nothing.
     pub(super) fn answer_receipt(
@@ -214,6 +226,12 @@ impl Desk for Ports {
 
     fn still_loading(&self, ticket: u64) -> bool {
         self.view.still_loading(ticket)
+    }
+
+    fn own_addresses(&self) -> Vec<String> {
+        self.window()
+            .map(|window| window.every_address())
+            .unwrap_or_default()
     }
 
     fn me(&self, account_id: AccountId) -> Vec<String> {
@@ -490,6 +508,19 @@ impl Effects for Ports {
         self.reads.bookings(account_id, thread_id, bodies, reader)
     }
 
+    fn warnings(
+        &self,
+        account_id: AccountId,
+        own: Vec<String>,
+        received: Vec<Received>,
+    ) -> Answer<'_, Result<Judged, String>> {
+        self.reads.warnings(account_id, own, received)
+    }
+
+    fn know_sender(&self, address: String, known: bool) -> Answer<'_, Result<(), String>> {
+        self.reads.know_sender(address, known)
+    }
+
     fn answer_receipt(
         &self,
         account_id: AccountId,
@@ -589,6 +620,14 @@ impl Effects for Ports {
 
     fn receipt_card(&self, card: ReceiptCard) {
         self.view.receipt_card(card);
+    }
+
+    fn warnings_known(&self, warnings: HashMap<String, Warned>) {
+        self.view.warnings_known(warnings);
+    }
+
+    fn sender_known(&self, message_id: String, known: bool) {
+        self.view.sender_known(&message_id, known);
     }
 
     fn bookings_known(&self, message_id: String, cards: Vec<mailrs_client::render::cards::Card>) {

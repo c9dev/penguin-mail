@@ -20,6 +20,7 @@ use mailrs_discover::{
     Candidate, Found, PasswordKind, ProviderInfo, Security, Server, Source, Unreachable, UserName,
     Verdict,
 };
+use mailrs_domain::alike::one_slip_apart;
 use mailrs_domain::translate::{fill, fill_plural, gettext};
 use mailrs_domain::{Account, Provider, RemoveSetting};
 use mailrs_imap::{CheckError, ImapError};
@@ -80,37 +81,6 @@ pub fn suggestion(address: &Address) -> Option<Address> {
         local: address.local.clone(),
         domain: domain.to_string(),
     })
-}
-
-/// Whether one insertion, deletion, substitution or swap of two
-/// neighbours turns `a` into `b`.
-fn one_slip_apart(a: &str, b: &str) -> bool {
-    let (a, b): (Vec<char>, Vec<char>) = (a.chars().collect(), b.chars().collect());
-    if a == b {
-        return false;
-    }
-    let (short, long) = if a.len() <= b.len() {
-        (&a, &b)
-    } else {
-        (&b, &a)
-    };
-    match long.len() - short.len() {
-        0 => {
-            let differ: Vec<usize> = (0..a.len()).filter(|&i| a[i] != b[i]).collect();
-            match differ[..] {
-                [_] => true,
-                [i, j] => j == i + 1 && a[i] == b[j] && a[j] == b[i],
-                _ => false,
-            }
-        }
-        1 => {
-            let at = (0..short.len())
-                .find(|&i| short[i] != long[i])
-                .unwrap_or(short.len());
-            short[at..] == long[at + 1..]
-        }
-        _ => false,
-    }
 }
 
 /// The line step 1 shows above the button that takes the suggestion.

@@ -65,6 +65,7 @@ chrono-tz.workspace = true
 # The folders a frontend that names none gets.
 dirs.workspace = true
 gettext-rs.workspace = true
+idna.workspace = true
 # The demo draws its sample pictures and writes them as PNG.
 png.workspace = true
 psl.workspace = true

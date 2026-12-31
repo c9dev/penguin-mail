@@ -258,7 +258,7 @@ impl AccountSync {
     /// Previews and rules keep using body(), which never refreshes a cache hit.
     pub async fn body_with_delivery(&self, message_id: &str) -> Result<MessageBody, SyncError> {
         let mut body = self.body(message_id).await?;
-        if !body.provenance.outer_headers_read() {
+        if body.provenance.wants_refresh() {
             match self.download_body(message_id, true).await {
                 Ok((fresh, true)) => {
                     body.provenance.take_outer_headers(&fresh.provenance);
@@ -351,7 +351,7 @@ impl AccountSync {
                 let size = size.filter(|s| *s > 0 && *s < RAW_LIMIT)?;
                 let usable = cached
                     .as_ref()
-                    .is_some_and(|body| body.provenance.outer_headers_read());
+                    .is_some_and(|body| !body.provenance.wants_refresh());
                 (!usable && self.cached_raw(&id).is_none()).then_some((id, cached, size))
             })
             .collect();

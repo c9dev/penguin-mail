@@ -17,7 +17,10 @@ use mailrs_domain::{Authentication, Hop, Provenance};
 /// an answer.
 pub fn provenance(header: impl Fn(&str) -> Option<String>) -> Provenance {
     let authentication = header("Authentication-Results").unwrap_or_default();
+    let any = |names: &[&str]| Some(names.iter().any(|name| header(name).is_some()));
     Provenance {
+        list: any(&["List-Id", "List-Post", "List-Unsubscribe"]),
+        forwarded: any(&["Resent-From", "X-Forwarded-For", "X-Forwarded-To"]),
         delivered_to: None,
         reply_to: None,
         mailed_by: mailed_by(header("Return-Path").as_deref(), &authentication),
@@ -417,5 +420,20 @@ mod tests {
         assert_eq!(signed_by(signed).as_deref(), Some("evil.example"));
         let mailed = "mx.example; spf=pass (domain of \"x smtp.mailfrom=a@bank.example y\"@evil.example) smtp.mailfrom=z@evil.example";
         assert_eq!(mailed_by(None, mailed), None);
+    }
+
+    #[test]
+    fn list_and_forwarding_headers_are_noted() {
+        let read = |name: &'static str| {
+            let read = provenance(move |asked| (asked == name).then(|| "<x@y.example>".into()));
+            (read.list, read.forwarded)
+        };
+        assert_eq!(read("List-Id"), (Some(true), Some(false)));
+        assert_eq!(read("List-Post"), (Some(true), Some(false)));
+        assert_eq!(read("List-Unsubscribe"), (Some(true), Some(false)));
+        assert_eq!(read("Resent-From"), (Some(false), Some(true)));
+        assert_eq!(read("X-Forwarded-For"), (Some(false), Some(true)));
+        assert_eq!(read("X-Forwarded-To"), (Some(false), Some(true)));
+        assert_eq!(read("Subject"), (Some(false), Some(false)));
     }
 }

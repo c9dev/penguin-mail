@@ -1512,6 +1512,47 @@ CREATE TRIGGER privacy_message_gone AFTER DELETE ON messages BEGIN
     DELETE FROM receipts_held WHERE account_id = old.account_id AND message_id = old.id;
 END;
 "#,
+    // What the sender warnings read (`sender_facts`). Pruning, a sweep and
+    // a recount of the tally leave these alone, so whom the person knows
+    // outlasts the mail that told it: a row only gains. Each address by
+    // account, whether it was written to and when it first wrote, and each
+    // domain with whether it was written to and wrote back. The tally is
+    // counted again to fill them. `known_senders` holds the addresses the
+    // person said they know.
+    r#"
+CREATE TABLE sender_history (
+    address        TEXT NOT NULL,
+    account_id     INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    email          TEXT NOT NULL,
+    name_key       TEXT,
+    domain         TEXT NOT NULL,
+    written        INTEGER NOT NULL,
+    first_received INTEGER,
+    last_seen      INTEGER NOT NULL,
+    PRIMARY KEY (address, account_id)
+) WITHOUT ROWID;
+CREATE INDEX sender_history_by_name ON sender_history(name_key)
+    WHERE written AND name_key IS NOT NULL;
+CREATE INDEX sender_history_by_domain ON sender_history(domain, last_seen) WHERE written;
+CREATE TABLE sender_domains (
+    domain          TEXT NOT NULL,
+    account_id      INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    suffix          TEXT NOT NULL,
+    skeleton        TEXT NOT NULL,
+    skeleton_length INTEGER NOT NULL,
+    length          INTEGER NOT NULL,
+    written         INTEGER NOT NULL,
+    received        INTEGER NOT NULL,
+    PRIMARY KEY (domain, account_id)
+) WITHOUT ROWID;
+CREATE INDEX sender_domains_by_look ON sender_domains(suffix, skeleton);
+CREATE INDEX sender_domains_by_length ON sender_domains(suffix, skeleton_length, length, skeleton);
+CREATE TABLE known_senders (
+    address  TEXT PRIMARY KEY,
+    added_at INTEGER NOT NULL
+);
+UPDATE contact_marks SET stale = 1, counted_row = 0;
+"#,
 ];
 
 /// How long the copy taken before a migration stays once the store has

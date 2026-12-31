@@ -19,6 +19,7 @@ use mailrs_domain::translate::{fill, fill_plural, gettext};
 mod card_icons;
 pub mod cards;
 pub mod receipt;
+pub mod sender;
 
 pub use receipt::Receipt;
 
@@ -81,6 +82,8 @@ pub struct MessageView<'a> {
     /// The receipt this message is, drawn as one line in place of its
     /// body. Set only for a receipt about mail the person sent.
     pub read_by: Option<&'a ReadReport>,
+    /// The warning about the sender, or `None` for a sender nobody doubts.
+    pub warning: Option<sender::Note<'a>>,
 }
 
 /// A body's cleaned HTML, and whether it chooses its own colours. Mail
@@ -472,6 +475,10 @@ fn render_body(html: &mut String, view: &MessageView) {
         }
         BodyState::Loaded(body) => {
             render_attachments(html, &view.meta.id, body, view.thumbnails);
+            if let Some(warning) = view.warning {
+                let in_junk = view.meta.in_role(mailrs_domain::Role::Junk);
+                sender::note(html, &view.meta.id, warning, in_junk);
+            }
             let suspicious = match &view.sanitized {
                 Some(clean) => crate::link_safety::suspicious_html(clean.html),
                 None => body
@@ -1264,7 +1271,7 @@ body:has(.expanded .loading)>*{{opacity:var(--settle,1)}}\
 .unreadable .pill{{font-style:normal}}\
 blockquote.quote{{margin:6px 0;padding:0 0 0 12px;border-left:3px solid color-mix(in srgb,var(--accent) 45%,transparent);color:var(--dim)}}\
 .signature{{color:var(--dim)}}{trimmed}{receipts}\
-a{{color:var(--accent-text)}}\
+a{{color:var(--accent-text)}}{sender}\
 .attachments{{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0 52px}}\
 .attachments:has(+.body.text){{margin-left:0}}\
 .attachment{{display:inline-flex;align-items:center;border-radius:10px;background:var(--card);\
@@ -1286,6 +1293,7 @@ color:inherit;text-decoration:none;min-width:0}}\
         fold = FOLD_MS,
         trimmed = TRIMMED_CSS,
         receipts = receipt::css(theme.dark),
+        sender = sender::css(theme.dark),
         cards = cards::css(theme.dark),
         scheme = if theme.dark { "dark" } else { "light" },
         accent = theme.accent,
@@ -1614,6 +1622,7 @@ mod tests {
                 images: false,
                 receipt: None,
                 read_by: None,
+                warning: None,
                 sanitized: None,
             }],
         );
@@ -1639,6 +1648,7 @@ mod tests {
             images: false,
             receipt: None,
             read_by: None,
+            warning: None,
             sanitized: body.html.as_deref().map(|html| Sanitized {
                 html,
                 paints,
@@ -1695,6 +1705,7 @@ mod tests {
                 images: false,
                 receipt: None,
                 read_by: None,
+                warning: None,
                 sanitized: None,
             }],
         );
@@ -1760,6 +1771,7 @@ mod tests {
             images: false,
             receipt: None,
             read_by: None,
+            warning: None,
             sanitized: None,
         };
         let initials = page("Hi", vec![view()]);
@@ -1809,6 +1821,7 @@ mod tests {
                 images: false,
                 receipt: None,
                 read_by: None,
+                warning: None,
                 sanitized: None,
             })
             .collect();
@@ -1839,6 +1852,7 @@ mod tests {
                     images: false,
                     receipt: None,
                     read_by: None,
+                    warning: None,
                     sanitized: None,
                 },
                 MessageView {
@@ -1851,6 +1865,7 @@ mod tests {
                     images: false,
                     receipt: None,
                     read_by: None,
+                    warning: None,
                     sanitized: None,
                 },
             ],
@@ -1907,6 +1922,7 @@ mod tests {
             images: false,
             receipt: None,
             read_by: None,
+            warning: None,
         };
         let html = page("Hello", vec![view(&first, false), view(&second, true)]);
         assert_eq!(html.matches("class=\"event-slot\"").count(), 1);
@@ -1946,6 +1962,7 @@ mod tests {
                 images: false,
                 receipt: None,
                 read_by: None,
+                warning: None,
             }],
         );
         assert!(html.contains(
@@ -1973,6 +1990,7 @@ mod tests {
                 images: false,
                 receipt: None,
                 read_by: None,
+                warning: None,
                 sanitized: Some(Sanitized {
                     html: "<p>Hi</p>",
                     paints: false,
@@ -2025,6 +2043,7 @@ mod tests {
                 images: false,
                 receipt: None,
                 read_by: None,
+                warning: None,
                 sanitized: None,
             }],
         );
@@ -2071,6 +2090,7 @@ mod tests {
                 images: false,
                 receipt: None,
                 read_by: None,
+                warning: None,
                 sanitized: None,
             }],
         );
@@ -2117,6 +2137,7 @@ mod tests {
                 images: false,
                 receipt: None,
                 read_by: None,
+                warning: None,
                 sanitized: None,
             }],
         );
@@ -2163,6 +2184,7 @@ mod tests {
                 images: false,
                 receipt: None,
                 read_by: None,
+                warning: None,
                 sanitized: None,
             }],
         );
@@ -2196,6 +2218,7 @@ mod tests {
             images: false,
             receipt: None,
             read_by: None,
+            warning: None,
             sanitized: None,
         };
         let html = page("x", vec![view(true)]);
@@ -2243,6 +2266,7 @@ mod tests {
                 images: false,
                 receipt: None,
                 read_by: None,
+                warning: None,
                 sanitized: None,
             }],
         );
@@ -2278,6 +2302,7 @@ mod tests {
                 images: false,
                 receipt: None,
                 read_by: None,
+                warning: None,
                 sanitized: None,
             }],
         );
@@ -2321,6 +2346,7 @@ mod tests {
                 images: false,
                 receipt: None,
                 read_by: None,
+                warning: None,
                 sanitized: None,
             }],
         );
@@ -2355,6 +2381,7 @@ mod tests {
                 images: false,
                 receipt: None,
                 read_by: None,
+                warning: None,
                 sanitized: None,
             }],
         );
@@ -2391,6 +2418,7 @@ mod tests {
                 images: false,
                 receipt: None,
                 read_by: None,
+                warning: None,
                 sanitized: None,
             }],
         );
@@ -2426,6 +2454,7 @@ mod tests {
                 images: false,
                 receipt: None,
                 read_by: None,
+                warning: None,
                 sanitized: None,
             }],
         );
@@ -2448,6 +2477,7 @@ mod tests {
                 images: false,
                 receipt: None,
                 read_by: None,
+                warning: None,
                 sanitized: None,
             }],
         );
@@ -2465,6 +2495,7 @@ mod tests {
                 images: false,
                 receipt: None,
                 read_by: None,
+                warning: None,
                 sanitized: None,
             }],
         );
@@ -2511,6 +2542,7 @@ mod tests {
                 images: false,
                 receipt: None,
                 read_by: None,
+                warning: None,
                 sanitized: None,
             }],
         );
@@ -2692,6 +2724,7 @@ mod tests {
                 images: false,
                 receipt: None,
                 read_by: None,
+                warning: None,
             }],
         );
         assert!(
@@ -2713,6 +2746,7 @@ mod tests {
             body: BodyState::Loaded(body),
             expanded: true,
             thumbnails: no_thumbs,
+            warning: None,
             sanitized: None,
             event_slot: false,
             cards: &[],
@@ -2819,6 +2853,33 @@ mod tests {
             .expect("a deceptive link warns the reader");
         assert!(warning < page.find("<template shadowrootmode").unwrap());
         assert!(page.contains("Check the destination before opening them."));
+    }
+
+    #[test]
+    fn the_sender_warning_comes_before_the_one_about_links() {
+        let one = meta("m1", "Ann", &[]);
+        let body = MessageBody::default();
+        let no_thumbs = HashMap::new();
+        let warned = crate::sender_warning::Warned {
+            address: "ann@example.com".into(),
+            name: "Ann".into(),
+            doubt: crate::sender_warning::Warning::Unconfirmed,
+        };
+        let mut view = receipt_view(&one, &body, &no_thumbs);
+        view.sanitized = Some(Sanitized {
+            html: "<a href=\"https://evil.example\">https://bank.example</a>",
+            paints: true,
+            history: None,
+            styled: true,
+        });
+        view.warning = Some(sender::Note {
+            bare: false,
+            warned: &warned,
+            known: false,
+        });
+        let page = page("Rota", vec![view]);
+        let at = |class| page.find(class).expect("the note is on the page");
+        assert!(at("class=\"sender-warning\"") < at("class=\"link-warning\""));
     }
 
     #[test]

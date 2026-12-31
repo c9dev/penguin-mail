@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use crate::mailbox::keyword;
 use crate::translate::gettext;
 
+pub mod alike;
 pub mod booking;
 pub mod calendar;
 pub mod category;
@@ -812,6 +813,13 @@ pub struct Provenance {
     /// with the body.
     #[serde(skip)]
     pub hops: Vec<Hop>,
+    /// Whether the message came through a mailing list, and whether a
+    /// server or a person forwarded it on. `None` from a cache that
+    /// predates reading them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub list: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub forwarded: Option<bool>,
 }
 
 /// One `Received` line: the server that wrote it and whether it says the
@@ -850,11 +858,24 @@ impl Provenance {
         self.delivered_to.is_some() && self.reply_to.is_some()
     }
 
+    /// Whether a cached body should be asked for again, whole. A body kept
+    /// before lists were noted is, when the sender check failed, since list
+    /// mail fails it often and is not warned about.
+    pub fn wants_refresh(&self) -> bool {
+        let failed = self
+            .authentication
+            .as_ref()
+            .is_some_and(|auth| auth.dmarc == Some(false));
+        !self.outer_headers_read() || self.list.is_none() && failed
+    }
+
     /// Takes those headers from `fresh`, which read them from the whole
     /// message, and keeps the rest.
     pub fn take_outer_headers(&mut self, fresh: &Provenance) {
         self.delivered_to.clone_from(&fresh.delivered_to);
         self.reply_to.clone_from(&fresh.reply_to);
+        self.list = fresh.list;
+        self.forwarded = fresh.forwarded;
     }
 
     /// Whether there is no provenance or delivery-header cache state to store.
@@ -865,6 +886,8 @@ impl Provenance {
             && self.delivered_to.is_none()
             && self.reply_to.is_none()
             && self.authentication.is_none()
+            && self.list.is_none()
+            && self.forwarded.is_none()
     }
 }
 
@@ -1388,4 +1411,30 @@ pub enum ChangeEvent {
         account_id: AccountId,
         name: String,
     },
+}
+
+#[cfg(test)]
+mod refresh_tests {
+    use super::*;
+
+    #[test]
+    fn a_body_from_before_lists_were_noted_is_asked_for_again_only_if_it_failed() {
+        let mut kept = Provenance {
+            delivered_to: Some(Vec::new()),
+            reply_to: Some(Vec::new()),
+            authentication: Some(Authentication {
+                dmarc: Some(false),
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        assert!(kept.wants_refresh());
+        kept.list = Some(false);
+        assert!(!kept.wants_refresh());
+        kept.list = None;
+        kept.authentication = Some(Authentication::default());
+        assert!(!kept.wants_refresh());
+        kept.reply_to = None;
+        assert!(kept.wants_refresh());
+    }
 }
