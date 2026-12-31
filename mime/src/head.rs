@@ -24,6 +24,42 @@ pub struct Envelope {
     pub recipients: Vec<String>,
 }
 
+/// Takes `X-Mozilla-*`, `X-Account-Key`, `X-UIDL`, `Status` and `X-Status`,
+/// which a mail program adds for its own use, out of the header block,
+/// folded lines and all. The body stays as it is.
+pub fn strip_marks(raw: &mut Vec<u8>) {
+    let end = header_end(raw);
+    let (mut read, mut write) = (0, 0);
+    let mut dropping = false;
+    while read < end {
+        let next = raw[read..end]
+            .iter()
+            .position(|b| *b == b'\n')
+            .map_or(end, |at| read + at + 1);
+        let line = &raw[read..next];
+        if !matches!(line.first(), Some(b' ' | b'\t')) {
+            dropping = is_program_header(line);
+        }
+        if !dropping {
+            raw.copy_within(read..next, write);
+            write += next - read;
+        }
+        read = next;
+    }
+    raw.drain(write..end);
+}
+
+fn is_program_header(line: &[u8]) -> bool {
+    let Some(colon) = line.iter().position(|b| *b == b':') else {
+        return false;
+    };
+    let name = &line[..colon];
+    name.len() >= 10 && name[..10].eq_ignore_ascii_case(b"X-Mozilla-")
+        || ["X-Account-Key", "X-UIDL", "Status", "X-Status"]
+            .iter()
+            .any(|own| name.eq_ignore_ascii_case(own.as_bytes()))
+}
+
 /// Where the header block of `raw` ends, after its blank line: the whole
 /// of `raw` when it has none.
 pub fn header_end(raw: &[u8]) -> usize {

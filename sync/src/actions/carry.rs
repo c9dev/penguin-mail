@@ -14,6 +14,7 @@ use std::sync::atomic::Ordering;
 
 use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{MailSet, Role, Target};
+use mailrs_store::Db;
 
 use super::{CrossReversal, Failure, History, MailActions, Outcome, Reversal, Undo};
 use crate::account::carry::CopyOut;
@@ -202,7 +203,11 @@ impl<A: Accounts> MailActions<A> {
         let undoable = self
             .accounts
             .services(target.account_id)
-            .is_some_and(|services| services.offers().lands_mail);
+            .is_some_and(|services| services.offers().lands_mail || services.is_place());
+        // Imported mail takes back only what left it, through Undo.
+        if dest.services().is_place() {
+            return Err(failed(gettext("Mail cannot go there")));
+        }
         if !undoable {
             return Err(failed(gettext(
                 "That account cannot take its mail back, so this move cannot be undone.",
@@ -235,6 +240,7 @@ impl<A: Accounts> MailActions<A> {
                 mailboxes: std::slice::from_ref(&place),
                 keywords: &copy.keywords,
                 at: Some(copy.at),
+                was: None,
             };
             let landed = match dest.land(&bytes, &landing).await {
                 Ok(name) => name,
@@ -304,8 +310,16 @@ impl<A: Accounts> MailActions<A> {
         };
         let mut stuck: Option<String> = None;
         for (landed, copy) in &reversal.carried {
-            if let Err(reason) =
-                bring_home(&home, &dest, landed, copy, &reversal.at, &reversal.place).await
+            if let Err(reason) = bring_home(
+                &self.db,
+                &home,
+                &dest,
+                landed,
+                copy,
+                &reversal.at,
+                &reversal.place,
+            )
+            .await
             {
                 // One message's way back can fail while its siblings
                 // make theirs, so each is tried and the first
@@ -338,6 +352,7 @@ impl<A: Accounts> MailActions<A> {
 /// with the destination named, because the copy over there is the one
 /// the person has to delete by hand.
 async fn bring_home(
+    db: &Db,
     home: &AccountSync,
     dest: &AccountSync,
     landed: &str,
@@ -369,16 +384,28 @@ async fn bring_home(
         mailboxes: &copy.mailboxes,
         keywords: &copy.keywords,
         at: Some(copy.at),
+        was: Some(&copy.id),
     };
     home.land(&bytes, &landing)
         .await
         .map_err(|err| err.to_string())?;
-    dest.take_back(landed, place).await.map_err(|err| {
+    let stayed = |reason: String| {
         let mailbox = at.title();
-        let reason = err.to_string();
         fill(
             &gettext("Back where it started, but the copy in {mailbox} stayed behind: {reason}"),
             &[("mailbox", &mailbox), ("reason", &reason)],
         )
-    })
+    };
+    // Imported mail has this one copy once the server's goes, so it must be
+    // on disk first.
+    if home.services().is_place() {
+        match db.checkpoint().await {
+            Ok(true) => {}
+            Ok(false) => return Err(stayed(gettext("it is not saved to disk yet"))),
+            Err(err) => return Err(stayed(err.to_string())),
+        }
+    }
+    dest.take_back(landed, place)
+        .await
+        .map_err(|err| stayed(err.to_string()))
 }

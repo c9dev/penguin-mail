@@ -300,6 +300,7 @@ pub(super) static MAIN_ACTIONS: &[(&str, WindowRun)] = &[
     ("refresh-calendar", |win| win.calendar.refresh_now()),
     ("print-week", |win| win.calendar.print_week()),
     ("add-account", |win| win.add_account()),
+    ("import-mail", |win| win.import_mail()),
     ("shortcuts", |win| win.show_shortcuts()),
     ("mute", |win| win.toggle_mute()),
     ("label", |win| {

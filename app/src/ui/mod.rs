@@ -33,6 +33,7 @@ pub mod goa_page;
 pub mod hide_my_email;
 mod icon_style_prefs;
 pub mod ics_file;
+pub mod import_mail;
 pub mod invitation;
 pub mod key_import;
 pub mod link_preview;

@@ -15,6 +15,15 @@ struct ConditionRow {
     _choices: Rc<Vec<(MailboxChoice, gtk::CheckButton)>>,
 }
 
+/// The words for the account filed under `key`: its address, or the name
+/// of the place for imported mail.
+fn shown(key: &str) -> String {
+    match key {
+        mailrs_domain::PLACE_ADDRESS => gettext("On This Computer"),
+        _ => key.to_string(),
+    }
+}
+
 /// Shows the editor. `accounts` lists addresses for the scope menu;
 /// `on_save` receives the finished mailbox.
 pub fn present(
@@ -31,7 +40,7 @@ pub fn present(
     let name = adw::EntryRow::builder().title(gettext("Name")).build();
     name.set_text(&mailbox.name);
     let mut scopes = vec![gettext("All Accounts")];
-    scopes.extend(accounts.iter().cloned());
+    scopes.extend(accounts.iter().map(|key| shown(key)));
     let scope_refs: Vec<&str> = scopes.iter().map(String::as_str).collect();
     let scope = adw::ComboRow::builder()
         .title(gettext("Accounts"))
@@ -192,7 +201,7 @@ pub fn present(
                     .map(|(id, title)| {
                         let account = id
                             .account()
-                            .map(str::to_string)
+                            .map(shown)
                             .unwrap_or_else(|| gettext("All Accounts"));
                         if group.as_ref() != Some(&account) {
                             let heading = gtk::Label::builder()
@@ -296,9 +305,7 @@ pub fn present(
         add_row(condition);
     }
     let adder = Rc::clone(&add_row);
-    add.connect_clicked(move |_| {
-        adder(&mailrs_client::smart::new_condition())
-    });
+    add.connect_clicked(move |_| adder(&mailrs_client::smart::new_condition()));
 
     let page = adw::PreferencesPage::new();
     page.add(&about);

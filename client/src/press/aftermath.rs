@@ -179,6 +179,16 @@ fn moves_mail(action: &MailAction) -> bool {
     }
 }
 
+/// Whether `action` leaves imported mail where it is. It has no Inbox to
+/// come back to, so Remind Me and Mute keep it in its folder, and the row
+/// stays on screen.
+pub fn keeps_imported(action: &MailAction) -> bool {
+    matches!(
+        action,
+        MailAction::Remind { .. } | MailAction::Mute { muted: true }
+    )
+}
+
 /// Whether `action` takes its targets out of `mailbox`'s list.
 pub fn leaves(action: &MailAction, mailbox: &Mailbox) -> bool {
     match action {

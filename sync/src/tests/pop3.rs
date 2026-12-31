@@ -232,6 +232,16 @@ async fn junk_and_trash_list_messages_kept_on_this_computer() {
 }
 
 #[tokio::test]
+async fn archive_from_a_search_leaves_a_trashed_message_in_the_trash() {
+    let h = pop3_harness(FakePop3::default(), RemoveSetting::Never).await;
+    let id = h.keep("u1", &pop3_mail(1), "trash", now_millis()).await;
+    let target = Target::thread(h.account_id, h.thread_of(&id).await);
+    let archive = MailAction::Triage(TriageAction::Archive);
+    h.actions().run(&[target], archive, History::Record).await;
+    assert_eq!(h.ids_in(MailSet::Role(Role::Trash)).await, [id]);
+}
+
+#[tokio::test]
 async fn moving_and_flagging_change_the_store_and_reach_no_server() {
     let h = pop3_harness(FakePop3::default(), RemoveSetting::Never).await;
     let id = h.keep("u1", &pop3_mail(1), "inbox", now_millis()).await;

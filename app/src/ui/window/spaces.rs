@@ -6,10 +6,10 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
+use mailrs_client::calendar::keeper::{Changed, turned_down_words};
 use mailrs_domain::Account;
 use mailrs_domain::translate::gettext;
 use mailrs_store::calendar as store;
-use mailrs_client::calendar::keeper::{Changed, turned_down_words};
 use mailrs_sync::calendar_copy::TurnedDown;
 
 use super::shortcuts::{CalendarKey, Route, calendar_key, route};
@@ -206,7 +206,8 @@ impl MainWindow {
             self.space_restored.set(true);
             self.show_space(remembered);
         }
-        let calendar_accounts = accounts
+        // Imported mail has no calendar to list.
+        let calendar_accounts = mailrs_domain::without_place(accounts)
             .iter()
             .map(|account| {
                 (

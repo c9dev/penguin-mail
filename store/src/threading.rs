@@ -131,10 +131,25 @@ fn naming(conn: &Connection, account_id: AccountId, msgid: &str) -> Result<Optio
         .optional()?)
 }
 
+/// `by_subject`'s statement: the nearest message on each side of ?5, each
+/// the first row of a walk along the index, so a conversation of thousands
+/// costs no more than one of two. `INDEXED BY` pins that plan.
+const BY_SUBJECT_SQL: &str = "SELECT thread_id FROM ( \
+     SELECT * FROM (SELECT thread_id, ?5 - date AS away FROM messages \
+         INDEXED BY messages_local_by_subject \
+         WHERE account_id = ?1 AND base_subject = ?2 AND date BETWEEN ?3 AND ?5 \
+         ORDER BY date DESC LIMIT 1) \
+     UNION ALL \
+     SELECT * FROM (SELECT thread_id, date - ?5 AS away FROM messages \
+         INDEXED BY messages_local_by_subject \
+         WHERE account_id = ?1 AND base_subject = ?2 AND date BETWEEN ?5 AND ?4 \
+         ORDER BY date ASC LIMIT 1) \
+     ) ORDER BY away, thread_id LIMIT 1";
+
 /// The thread of the message threaded here nearest in time to `date`
 /// whose base subject is `base`, within 30 days either side. `thread_id`
-/// breaks a tie between two candidates equally far from `date`, so the
-/// choice does not depend on the order SQLite happens to visit rows in.
+/// breaks a tie between the nearest before and the nearest after. Among
+/// messages of the same instant, the one stored first or last is taken.
 fn by_subject(
     conn: &Connection,
     account_id: AccountId,
@@ -142,10 +157,7 @@ fn by_subject(
     date: EpochMillis,
 ) -> Result<Option<String>> {
     Ok(conn
-        .prepare_cached(
-            "SELECT thread_id FROM messages WHERE account_id = ?1 AND base_subject = ?2 \
-             AND date BETWEEN ?3 AND ?4 ORDER BY abs(date - ?5), thread_id LIMIT 1",
-        )?
+        .prepare_cached(BY_SUBJECT_SQL)?
         .query_row(
             params![account_id, base, date - WINDOW, date + WINDOW, date],
             |row| row.get(0),
@@ -155,7 +167,7 @@ fn by_subject(
 
 #[cfg(test)]
 mod tests {
-    use super::{BY_MSGID_SQL, NAMING_SQL};
+    use super::{BY_MSGID_SQL, BY_SUBJECT_SQL, NAMING_SQL};
 
     /// `INDEXED BY` fails at prepare, not merely at query time, when the
     /// named index does not exist or cannot serve the query. A store
@@ -178,6 +190,20 @@ mod tests {
         assert!(by_msgid.contains("messages_local_by_msgid"), "{by_msgid}");
         let naming = plan(&conn, NAMING_SQL, 2);
         assert!(naming.contains("message_links_by_msgid"), "{naming}");
+    }
+
+    /// Both sides walk the index from the date asked for, and the only
+    /// sort left is the one that picks between their two rows.
+    #[test]
+    fn by_subject_sorts_two_rows_and_not_the_conversation() {
+        let conn = crate::open_in_memory().unwrap();
+        let steps = plan(&conn, BY_SUBJECT_SQL, 5);
+        assert_eq!(
+            steps.matches("messages_local_by_subject").count(),
+            2,
+            "{steps}"
+        );
+        assert_eq!(steps.matches("TEMP B-TREE").count(), 1, "{steps}");
     }
 
     /// `EXPLAIN QUERY PLAN` for `sql`, bound to `params` placeholder

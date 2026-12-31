@@ -34,7 +34,7 @@ impl Defaults {
         let all = adw::SwitchRow::builder()
             .title(gettext("Use Default Account for All Tasks"))
             .active(app.settings().account_defaults.use_for_all)
-            .sensitive(!app.mail_accounts().is_empty())
+            .sensitive(!mailrs_domain::sending_accounts(&app.accounts()).is_empty())
             .build();
         group.add(&all);
         let tasks = crate::ui::disclosure::row(
@@ -278,7 +278,10 @@ impl Order {
     /// The accounts the page lists, which leave out a calendar account,
     /// so a step moves past a row the person can see.
     fn emails(&self, app: &App) -> Vec<String> {
-        app.mail_accounts().into_iter().map(|a| a.email).collect()
+        mailrs_domain::without_place(&app.mail_accounts())
+            .into_iter()
+            .map(|a| a.email)
+            .collect()
     }
 
     fn step(&self, email: &str, step: isize) {

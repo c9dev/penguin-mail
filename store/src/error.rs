@@ -29,3 +29,13 @@ pub enum StoreError {
 }
 
 pub type Result<T, E = StoreError> = std::result::Result<T, E>;
+
+/// Whether `err` is SQLite saying the disk holding the store has no room.
+pub fn is_disk_full(err: &(dyn std::error::Error + 'static)) -> bool {
+    err.downcast_ref::<rusqlite::Error>()
+        .or_else(|| match err.downcast_ref::<StoreError>() {
+            Some(StoreError::Sqlite(sqlite)) => Some(sqlite),
+            _ => None,
+        })
+        .is_some_and(|sqlite| sqlite.sqlite_error_code() == Some(rusqlite::ErrorCode::DiskFull))
+}

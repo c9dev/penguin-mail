@@ -1606,7 +1606,7 @@ impl Sidebar {
         extras: &Extras,
         account_offers: Offers,
     ) {
-        let root = format!("account:{}", account.email.to_ascii_lowercase());
+        let root = format!("account:{}", account.key().to_ascii_lowercase());
         if !extras.sidebar.visible(&root, true) {
             return;
         }
@@ -1766,6 +1766,9 @@ impl Sidebar {
                 )
             }))
             .collect();
+        if account.provider == Provider::Local {
+            roots.retain(|(_, mailbox, _, _, _)| mailbox.holds_imported());
+        }
         if let Some(order) = extras.sidebar.account_roots.get(&root) {
             roots.sort_by_key(|(key, _, _, _, _)| order.iter().position(|item| item == key));
         }
@@ -2537,7 +2540,7 @@ pub fn mailbox_choices(
         );
     }
     for (account, labels) in accounts {
-        let root = format!("account:{}", account.email.to_ascii_lowercase());
+        let root = format!("account:{}", account.key().to_ascii_lowercase());
         for which in Standard::ALL {
             add(
                 format!("{root}:{}", which.key()),
@@ -3107,12 +3110,20 @@ fn heading(
         }
         item
     };
-    menu.append_item(&item(&gettext("Check for Mail"), "win.account-check"));
+    // Imported mail has no server to check, settings to change, address to
+    // rename or place among the accounts: it takes folders, and leaves.
+    let place = account.provider == Provider::Local;
     let settings = gio::Menu::new();
-    for (label, action) in account_settings(offers) {
-        settings.append_item(&item(&label, action));
+    if place {
+        let new_folder = Filing::of([offers]).new_item();
+        settings.append_item(&item(&new_folder, "win.account-new-label"));
+    } else {
+        menu.append_item(&item(&gettext("Check for Mail"), "win.account-check"));
+        for (label, action) in account_settings(offers) {
+            settings.append_item(&item(&label, action));
+        }
+        settings.append_item(&item(&gettext("Manage Folders…"), "account.manage-folders"));
     }
-    settings.append_item(&item(&gettext("Manage Folders…"), "account.manage-folders"));
     menu.append_section(None, &settings);
     let look = gio::Menu::new();
     look.append_item(&item(&gettext("Rename…"), "win.account-rename"));
@@ -3128,7 +3139,9 @@ fn heading(
     look.append_submenu(Some(&gettext("Color")), &colors);
     look.append_item(&item(&gettext("Move Up"), "win.account-up"));
     look.append_item(&item(&gettext("Move Down"), "win.account-down"));
-    menu.append_section(None, &look);
+    if !place {
+        menu.append_section(None, &look);
+    }
     let access = gio::Menu::new();
     access.append_item(&item(&gettext("Sign In Again…"), "win.account-reconnect"));
     access.append_item(&item(&gettext("Switch to JMAP…"), "account.switch-jmap"));
@@ -3136,9 +3149,15 @@ fn heading(
         &gettext("Messages That Will Not Download…"),
         "account.not-downloading",
     ));
-    menu.append_section(None, &access);
+    if !place {
+        menu.append_section(None, &access);
+    }
     let danger = gio::Menu::new();
-    danger.append_item(&item(&gettext("Remove Account…"), "win.account-remove"));
+    let remove = match place {
+        true => gettext("Remove…"),
+        false => gettext("Remove Account…"),
+    };
+    danger.append_item(&item(&remove, "win.account-remove"));
     menu.append_section(None, &danger);
     let options = gtk::MenuButton::builder()
         .icon_name("view-more-symbolic")

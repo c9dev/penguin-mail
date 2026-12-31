@@ -577,7 +577,13 @@ impl ThreadRun {
         let senders = thread.senders();
         let named: Vec<String> = senders.iter().filter(|s| !s.is_empty()).cloned().collect();
         thread.images_always_allowed = self.desk.images_always_allowed();
-        thread.images_allowed = self.desk.images_allowed(&senders);
+        // A sender allowed to load pictures is taken at its From line,
+        // which imported mail can say anything in.
+        let imported = thread
+            .messages
+            .iter()
+            .any(|m| mailrs_domain::is_imported(&m.id));
+        thread.images_allowed = !imported && self.desk.images_allowed(&senders);
         thread.checked_senders = self
             .effects
             .checked_senders(target.account_id, target.thread_id.clone())

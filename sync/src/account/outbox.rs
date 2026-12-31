@@ -61,7 +61,7 @@ impl AccountSync {
     /// On an account whose mailboxes are local the adapter wrote the
     /// change to the store itself, and no sync follows to say so, so the
     /// window hears of the thread here.
-    async fn tell_local(&self, message_id: &str) {
+    pub(super) async fn tell_local(&self, message_id: &str) {
         if !self.mail.capabilities().local_mailboxes {
             return;
         }

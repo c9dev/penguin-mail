@@ -60,6 +60,16 @@ const PARSERS: &[Parser] = &[
         hide(mailrs_mime::head::head(b));
         hide(mailrs_mime::head::without_header(b, "bcc"));
     }),
+    ("import", Kind::Mail, |b| {
+        let mut file = mailrs_client::import::mbox::Reader::new(b);
+        while let Ok(Some(entry)) = file.next() {
+            if let mailrs_client::import::mbox::Entry::Message(mut raw) = entry {
+                hide(mailrs_client::import::status::marks(&raw, None));
+                hide(mailrs_client::import::status::date(&raw));
+                mailrs_client::import::status::strip(&mut raw);
+            }
+        }
+    }),
     ("rules::forwarded", Kind::Mail, |b| {
         hide(
             mailrs_sync::rules::forward::forwarded(b, "me@example.com", "you@example.com", 0)

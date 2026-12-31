@@ -182,6 +182,17 @@ pub fn vip() -> Menu {
 /// a message a POP3 server refused three times, `switchable` while a look
 /// found a JMAP session for this IMAP account.
 pub fn heading(account: &Account, offers: Offers, not_downloading: bool, switchable: bool) -> Menu {
+    let new_folder = item(ItemId::NewFolder, Filing::of([offers]).new_item(), true);
+    let rename = item(ItemId::Rename, gettext("Rename…"), true);
+    let mut colors = item(ItemId::Color(0), gettext("Color"), true);
+    colors.children = (0..PALETTE.len())
+        .map(|index| item(ItemId::Color(index), palette_name(index), true))
+        .collect();
+    // Imported mail has no server or settings. This may be its only copy
+    // and nothing here exports it, so there is no Remove either.
+    if account.provider == Provider::Local {
+        return vec![vec![new_folder], vec![rename, colors]];
+    }
     let mut settings = Vec::new();
     let own = account_menu_actions(offers);
     let on = |name: &str| {
@@ -201,21 +212,12 @@ pub fn heading(account: &Account, offers: Offers, not_downloading: bool, switcha
         gettext("Hide My Email…"),
         on("hide-my-email"),
     ));
-    settings.push(item(
-        ItemId::NewFolder,
-        Filing::of([offers]).new_item(),
-        true,
-    ));
+    settings.push(new_folder);
     settings.push(item(
         ItemId::ManageFolders,
         gettext("Manage Folders…"),
         account.provider == Provider::Imap,
     ));
-    let rename = item(ItemId::Rename, gettext("Rename…"), true);
-    let mut colors = item(ItemId::Color(0), gettext("Color"), true);
-    colors.children = (0..PALETTE.len())
-        .map(|index| item(ItemId::Color(index), palette_name(index), true))
-        .collect();
     let mut remove = item(ItemId::RemoveAccount, gettext("Remove Account…"), true);
     remove.destructive = true;
     vec![
@@ -285,6 +287,15 @@ mod tests {
         assert!(
             !find(&gmail, ItemId::ManageFolders).on,
             "only IMAP keeps subscriptions"
+        );
+    }
+
+    #[test]
+    fn imported_mail_offers_a_folder_a_name_and_a_color() {
+        let place = heading(&account(Provider::Local), Offers::EVERYTHING, false, false);
+        assert_eq!(
+            titles(&place),
+            [vec!["New Label…"], vec!["Rename…", "Color"]]
         );
     }
 

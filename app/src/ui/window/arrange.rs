@@ -31,7 +31,10 @@ impl MainWindow {
             .map(|e| e.to_string())
             .collect();
         let mut sorted = data;
-        sorted.sort_by_key(|(a, _)| order.iter().position(|e| *e == a.email));
+        sorted.sort_by_key(|(a, _)| {
+            let last = a.provider == mailrs_domain::Provider::Local;
+            (last, order.iter().position(|e| *e == a.email))
+        });
         let find = |email: &str| {
             sorted
                 .iter()
@@ -80,13 +83,17 @@ impl MainWindow {
         let existing = id.and_then(|id| {
             self.settings_with(|s| s.smart_mailboxes.iter().find(|m| m.id == id).cloned())
         });
-        let accounts: Vec<String> = self.mail_accounts().into_iter().map(|a| a.email).collect();
+        let accounts: Vec<String> = self
+            .mail_accounts()
+            .iter()
+            .map(|a| a.key().to_string())
+            .collect();
         let mailboxes: Vec<(String, Vec<String>)> = self
             .mail_accounts()
             .iter()
             .map(|a| {
                 (
-                    a.email.clone(),
+                    a.key().to_string(),
                     self.labels_of(a.id)
                         .into_iter()
                         .filter(|label| label.kind == mailrs_domain::LabelKind::User)
@@ -185,7 +192,10 @@ impl MainWindow {
     pub(super) fn move_account(self: &Rc<Self>, account: Account, step: isize) {
         // The mail sidebar's own accounts: a step past a calendar account,
         // which it does not show, would move nothing on screen.
-        let emails: Vec<String> = self.mail_accounts().into_iter().map(|a| a.email).collect();
+        let emails: Vec<String> = mailrs_domain::without_place(&self.mail_accounts())
+            .into_iter()
+            .map(|a| a.email)
+            .collect();
         if let Some(app) = self.app.upgrade() {
             app.change_settings(Change::MoveAccount {
                 emails,

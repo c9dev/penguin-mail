@@ -24,6 +24,19 @@ pub(super) struct Other {
     _events: async_channel::Receiver<ChangeEvent>,
 }
 
+impl Other {
+    /// The place for imported mail as the second account, beside the
+    /// harness's Gmail.
+    pub(super) fn new(fake: Arc<FakeGmail>, sync: Arc<AccountSync>) -> Other {
+        let (_, _events) = async_channel::unbounded();
+        Other {
+            fake,
+            sync,
+            _events,
+        }
+    }
+}
+
 pub(super) async fn other(h: &Harness) -> Other {
     let account_id =
         h.db.write(|c| accounts::insert_account(c, "you@example.org", 0))
@@ -62,8 +75,11 @@ pub(super) async fn other(h: &Harness) -> Other {
     }
 }
 
-fn actions(h: &Harness, other: &Other) -> MailActions<Connected> {
-    let connected = HashMap::from([(h.account_id, Arc::clone(&h.sync)), (2, other.sync.clone())]);
+pub(super) fn actions(h: &Harness, other: &Other) -> MailActions<Connected> {
+    let connected = HashMap::from([
+        (h.account_id, Arc::clone(&h.sync)),
+        (other.sync.account_id(), other.sync.clone()),
+    ]);
     MailActions::new(
         Arc::new(Connected(connected)),
         h.db.clone(),
@@ -81,7 +97,7 @@ fn travel() -> Mailbox {
 }
 
 /// What the fake holds on each of its messages, as `id: labels, date`.
-fn held(fake: &FakeGmail) -> Vec<String> {
+pub(super) fn held(fake: &FakeGmail) -> Vec<String> {
     fake.with(|s| {
         let mut lines: Vec<String> = s
             .messages
@@ -265,7 +281,7 @@ async fn a_move_from_an_account_that_cannot_take_its_mail_back_never_starts() {
     let thread = graph.with(|s| s.messages[&id].message.conversation_id.clone().unwrap());
     let connected = HashMap::from([
         (h.account_id, Arc::clone(&h.sync)),
-        (2, other.sync.clone()),
+        (other.sync.account_id(), other.sync.clone()),
         (account_id, sync),
     ]);
     let actions = MailActions::new(

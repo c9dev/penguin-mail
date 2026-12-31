@@ -34,6 +34,8 @@ Terms the code and its docs use for Gmail mail. The `domain` crate holds the cod
 
 **Unread counts**: the counts the sidebar, the space badge, the tray and the Dock badge show, made once per burst of changes in one grouped read of local mail and the servers' own counts, and handed to each of them, so the tray says what the sidebar says. The app asks for every account's inbox and All Inboxes; the main window adds the mailboxes its sidebar shows. A server's answer arriving or growing old reads only the answers already kept unless the window is open, so the tray and the Dock add no polling. `mailrs_client::unread::Unread`. _Avoid_: badge count, tray count.
 
+**On This Computer**: the place imported mail goes to, one row in `accounts` with `Provider::Local` and no server, address or password, made by the first import (`mailrs_sync::make_place`). It holds the only copy of its mail, so removing it asks first and offers an export. It never notifies, runs rules, sends or lists in From, and the assistant's account tools leave it out. An imported message's id starts with `import/` (`mailrs_domain::is_imported`), made from its folder and bytes, so a second import skips it; nothing it says about its own delivery, invitations or unsubscribing is acted on. _Avoid_: local account, local folders.
+
 **System label**: a label Gmail defines, with the same id in every account, such as `INBOX`, `SPAM`, `UNREAD`, and the category labels. `mailrs_gmail::labels` names them and maps each to a role, a keyword or a category; only the Google adapter and the Gmail fake read them. _Avoid_: system folder.
 
 **User label**: a label the account owner made, with an id like `Label_12` that only that account knows. _Avoid_: custom label, tag.

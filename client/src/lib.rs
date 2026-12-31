@@ -38,6 +38,7 @@ pub mod gmail_password;
 pub mod goa_notice;
 pub mod hidden;
 pub mod images;
+pub mod import;
 pub mod inline;
 pub mod invitation;
 pub mod key_import;

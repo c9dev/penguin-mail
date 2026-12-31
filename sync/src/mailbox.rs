@@ -182,6 +182,21 @@ pub enum Mailbox {
 }
 
 impl Mailbox {
+    /// Whether the place for imported mail can hold this standard mailbox
+    /// or folder: it has no Inbox, Sent, Drafts or All Mail.
+    pub fn holds_imported(&self) -> bool {
+        matches!(
+            self,
+            Mailbox::Standard {
+                which: Standard::Flagged,
+                ..
+            } | Mailbox::Folder {
+                folder: Folder::Archive | Folder::Junk | Folder::Trash,
+                ..
+            }
+        )
+    }
+
     pub fn title(&self) -> String {
         match self {
             Mailbox::Unified(which) => which.unified_name(),
@@ -1056,11 +1071,7 @@ impl<A: Accounts> Mailboxes<A> {
             Mailbox::Smart(smart) => scope
                 .searched(None)
                 .into_iter()
-                .filter_map(|account| {
-                    smart
-                        .query_for(&account.email)
-                        .map(|query| (account, query))
-                })
+                .filter_map(|account| smart.query_for(account.key()).map(|query| (account, query)))
                 .collect(),
             _ => Vec::new(),
         }

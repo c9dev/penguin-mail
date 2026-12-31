@@ -5,6 +5,7 @@
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::rc::{Rc, Weak};
+use std::sync::Arc;
 
 use adw::prelude::*;
 use gtk::{gio, glib};
@@ -22,7 +23,7 @@ use mailrs_sync::{
 
 use super::add_account::{Done, Opening, OwnStart};
 use super::calendar::{CalendarView, Hooks};
-use super::confirm::{Tone, confirm};
+use super::confirm::{Answer, Tone, confirm};
 use super::contact_card;
 use super::conversation::{Action, ConversationView};
 use super::notices;
@@ -38,12 +39,13 @@ use mailrs_client::assistant::ToolRequest;
 use mailrs_client::compose::{self, ReplyKind};
 use mailrs_client::core::Core;
 use mailrs_client::drafts::editing::{self, Ask};
+use mailrs_client::import::job::Job;
 use mailrs_client::listing::ListingRun;
 use mailrs_client::listing::on_screen::{self, OnScreen, Redraw, Reveal};
 use mailrs_client::offered::Filing;
 use mailrs_client::open_thread::{BodyState, OpenThread};
 use mailrs_client::permission::{Occasion, Permission};
-use mailrs_client::press::aftermath::{Cause, covers, leaves, some_stayed};
+use mailrs_client::press::aftermath::{Cause, covers, keeps_imported, leaves, some_stayed};
 use mailrs_client::press::reach::Reach;
 use mailrs_client::press::triage;
 use mailrs_client::press::{self, Press, PressEffects, Pressed, Question};
@@ -148,6 +150,8 @@ pub struct MainWindow {
     /// Preferences while it is open, so another press brings it back
     /// rather than stacking a second one.
     preferences: RefCell<Option<Rc<super::preferences::dialog::Dialog>>>,
+    /// Import Mail is up, so the end of an import needs no toast.
+    import_open: Cell<bool>,
     /// The keyring notice while there is no account, and so no bell.
     keyring_banner: adw::Banner,
     stack: gtk::Stack,
@@ -786,6 +790,7 @@ impl MainWindow {
             let w = weak.clone();
             let microsoft = super::add_account::signs_in_to_microsoft(&app.core);
             let (by_hand, exchange, calendar_alone) = (weak.clone(), weak.clone(), weak.clone());
+            let import = weak.clone();
             let first_page = welcome::first_account_page(
                 microsoft,
                 move |tile| {
@@ -809,6 +814,11 @@ impl MainWindow {
                 move || {
                     if let Some(win) = calendar_alone.upgrade() {
                         win.present_add_account(Opening::Calendar);
+                    }
+                },
+                move || {
+                    if let Some(win) = import.upgrade() {
+                        win.import_mail();
                     }
                 },
             );
@@ -1066,6 +1076,7 @@ impl MainWindow {
                 contacts,
                 tasks,
                 preferences: RefCell::new(None),
+                import_open: Cell::new(false),
                 keyring_banner,
                 stack,
                 split,
@@ -1519,7 +1530,10 @@ impl MainWindow {
         };
         // The demo shows the first-run page on request, for screenshots.
         let first_run = self.core.demo && std::env::var_os("MAILRS_DEMO_FIRST_RUN").is_some();
-        let signed_in = data.iter().any(|(a, _)| a.provider.is_account());
+        // Imported mail alone is still mail to read.
+        let signed_in = data
+            .iter()
+            .any(|(a, _)| a.provider.is_account() || a.serves_mail());
         let page = if !signed_in || first_run {
             "first-account"
         } else {
@@ -1984,8 +1998,7 @@ impl MainWindow {
             return false;
         };
         let settings = app.settings();
-        let addresses: Vec<String> = app
-            .mail_accounts()
+        let addresses: Vec<String> = mailrs_domain::sending_accounts(&app.accounts())
             .iter()
             .flat_map(|account| settings.senders(&account.email))
             .map(|sender| sender.email)
@@ -2520,7 +2533,12 @@ impl MainWindow {
             } else {
                 Vec::new()
             };
-        let leaving = leaves(&action, &self.shown()).then(|| {
+        let stays = keeps_imported(&action)
+            && targets.iter().all(|t| {
+                self.account(t.account_id)
+                    .is_some_and(|a| a.provider == Provider::Local)
+            });
+        let leaving = (leaves(&action, &self.shown()) && !stays).then(|| {
             self.list
                 .retain(|row| !targets.iter().any(|target| covers(target, row)));
             self.follow_selection();
@@ -3037,6 +3055,10 @@ impl MainWindow {
             }
             Some(_) => {}
         }
+        // Imported mail is answered from a real account, when there is one.
+        if app.default_account(None).is_none() {
+            return self.toast(&gettext("Add an account to reply or forward"));
+        }
         let Some(answering) = view.find(|open| open.answering(only, kind == ReplyKind::Forward))
         else {
             return;
@@ -3265,6 +3287,105 @@ impl MainWindow {
                     }
                 }
             }
+        });
+    }
+
+    /// Import Mail, on the import under way if there is one.
+    pub(super) fn import_mail(self: &Rc<Self>) {
+        if self.import_open.replace(true) {
+            return;
+        }
+        let (starts, adds, shows) = (
+            Rc::downgrade(self),
+            Rc::downgrade(self),
+            Rc::downgrade(self),
+        );
+        let dialog = super::import_mail::present(
+            &self.core,
+            &self.window,
+            super::import_mail::Hooks {
+                start: Box::new(move |job| {
+                    if let Some(win) = starts.upgrade() {
+                        win.run_import(job);
+                    }
+                }),
+                add_account: Box::new(move |address| {
+                    if let Some(win) = adds.upgrade() {
+                        win.present_add_account(Opening::Address(address));
+                    }
+                }),
+                show_mail: Box::new(move || {
+                    if let Some(win) = shows.upgrade() {
+                        win.show_imported();
+                    }
+                }),
+            },
+        );
+        let weak = Rc::downgrade(self);
+        dialog.connect_closed(move |_| {
+            if let Some(win) = weak.upgrade() {
+                win.import_open.set(false);
+            }
+        });
+    }
+
+    /// Copies an import's mail into the place on this computer. It holds
+    /// only the window weakly, and each batch is one write, so quitting
+    /// leaves whole messages and a second run finishes.
+    fn run_import(self: &Rc<Self>, job: Arc<Job>) {
+        self.core.importing.replace(Some(Arc::clone(&job)));
+        let core = Rc::clone(&self.core);
+        let weak = Rc::downgrade(self);
+        glib::spawn_future_local(async move {
+            core.run_import(Arc::clone(&job)).await;
+            if let Some(win) = weak.upgrade() {
+                win.refresh_accounts(Reload::Yes);
+                // Removing the place ends the import and forgets it.
+                let held = core.importing.borrow().is_some();
+                if held && !win.import_open.get() {
+                    win.toast(&gettext(
+                        "The import has ended. Open Import Mail to see how it went.",
+                    ));
+                }
+            }
+        });
+    }
+
+    /// Shows the first imported folder, once the accounts are read.
+    fn show_imported(self: &Rc<Self>) {
+        self.refresh_accounts(Reload::No);
+        let read = self.accounts_read.borrow().clone();
+        let win = Rc::clone(self);
+        glib::spawn_future_local(async move {
+            if let Some(read) = read {
+                read.await;
+            }
+            let Some(place) = win
+                .mail_accounts()
+                .into_iter()
+                .find(|a| a.provider == Provider::Local)
+            else {
+                return;
+            };
+            let folder = win
+                .labels_of(place.id)
+                .into_iter()
+                .filter(|label| label.kind == mailrs_domain::LabelKind::User)
+                .min_by_key(|label| label.name.to_lowercase());
+            let mailbox = match folder {
+                Some(label) => Mailbox::Label {
+                    account_id: place.id,
+                    label_id: label.id,
+                    name: label.name,
+                },
+                None => Mailbox::Folder {
+                    account_id: Some(place.id),
+                    folder: mailrs_domain::Folder::Archive,
+                },
+            };
+            win.show_space(mailrs_client::settings::Space::Mail);
+            win.sidebar.select(&mailbox);
+            win.show_mailbox(mailbox);
         });
     }
 
@@ -3587,7 +3708,7 @@ impl MainWindow {
                 .settings()
                 .sidebar
                 .label_order
-                .get(&format!("account:{}", account.email.to_ascii_lowercase()))
+                .get(&format!("account:{}", account.key().to_ascii_lowercase()))
         {
             return ids
                 .iter()
@@ -3667,9 +3788,20 @@ impl MainWindow {
                 &gettext("Remove {account}?"),
                 &[("account", &account.email)],
             );
-            let question = confirm(&title, &body, &gettext("Remove"), Tone::Destructive);
-            if !question.ask(&this.window).await {
-                return;
+            if account.provider == Provider::Local {
+                match confirm(&title, &body, &gettext("Remove"), Tone::Destructive)
+                    .or_export(&this.window)
+                    .await
+                {
+                    Answer::Go => {}
+                    Answer::Export => return this.export_place(account.id),
+                    Answer::No => return,
+                }
+            } else {
+                let question = confirm(&title, &body, &gettext("Remove"), Tone::Destructive);
+                if !question.ask(&this.window).await {
+                    return;
+                }
             }
             if unsent > 0 {
                 let outbox = this.core.outbox();
@@ -3978,6 +4110,7 @@ impl MainWindow {
         first.append(Some(&gettext("Check for Mail")), Some("win.check"));
         first.append(Some(&gettext("Contacts")), Some("win.contacts"));
         first.append(Some(&gettext("Add Account…")), Some("win.add-account"));
+        first.append(Some(&gettext("Import Mail…")), Some("win.import-mail"));
         first.append(Some(&gettext("New Smart Mailbox…")), Some("win.smart-new"));
         first.append(Some(&gettext("Hide My Email…")), Some("win.hide-my-email"));
         menu.append_section(None, &first);
@@ -4285,6 +4418,38 @@ impl MainWindow {
         reveal::reply_when_open(&waiting, account_id, thread_id, reveal::REVEAL_WAIT).await;
     }
 
+    /// Imports a little old mail into the demo, for screenshots.
+    fn demo_place(self: &Rc<Self>) {
+        let this = Rc::clone(self);
+        glib::spawn_future_local(async move {
+            let batch = [
+                ("Archive 2019", false),
+                ("Family", false),
+                ("Invoices", true),
+            ]
+            .map(|(folder, read)| mailrs_sync::Imported {
+                folder: vec![folder.to_string()],
+                raw: format!(
+                    "From: Sam Reed <sam@example.org>\r\nSubject: {folder}, spring\r\n\
+                         Message-ID: <{folder}@example.org>\r\n\r\nThe papers you asked for.\r\n"
+                )
+                .into_bytes(),
+                read,
+                date: Some(1_550_000_000_000),
+                ..Default::default()
+            })
+            .to_vec();
+            let kept = async {
+                let place = this.core.import_place().await?;
+                this.core.keep_imported(place, batch).await
+            };
+            match kept.await {
+                Ok(_) => this.refresh_accounts(Reload::Yes),
+                Err(err) => tracing::warn!(%err, "could not fill the demo's imported mail"),
+            }
+        });
+    }
+
     /// Screenshot hooks, honoured only in demo mode: `MAILRS_DEMO_OPEN`
     /// opens a thread by id, `MAILRS_DEMO_SEARCH` runs a search,
     /// `MAILRS_DEMO_COMPOSE=reply` opens a reply to the open thread,
@@ -4314,6 +4479,9 @@ impl MainWindow {
             }
             if let Ok(stage) = std::env::var("MAILRS_DEMO_ADD_ACCOUNT") {
                 this.present_add_account(Opening::Preview(stage));
+            }
+            if std::env::var_os("MAILRS_DEMO_PLACE").is_some() {
+                this.demo_place();
             }
             if std::env::var_os("MAILRS_DEMO_OFFLINE").is_some() {
                 this.calendar.synced(true);
@@ -4752,7 +4920,7 @@ impl MainWindow {
             return;
         }
         // Preferences puts each account on the pages that apply to it.
-        let accounts = app.accounts();
+        let accounts = mailrs_domain::without_place(&app.accounts());
         let weak = Rc::downgrade(self);
         let dialog = super::preferences::present(
             &app,
@@ -4849,7 +5017,7 @@ impl MainWindow {
             open.set_visible_page_name(page);
             return;
         }
-        let accounts = app.accounts();
+        let accounts = mailrs_domain::without_place(&app.accounts());
         let weak = Rc::downgrade(self);
         let dialog = super::preferences::present_page(
             &app,

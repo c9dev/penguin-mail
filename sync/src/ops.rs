@@ -133,6 +133,13 @@ pub fn ops_for(
     // nothing to take it out of.
     let leave = |role| id(role).ok().map(MailOp::RemoveFromMailbox);
     let moves = !caps.labels;
+    // Imported mail has no Inbox. It goes back to the Archive, and Remind Me
+    // and Mute leave it in its own folder.
+    let place = caps.local_mailboxes && !roles.contains_key(&Role::Inbox);
+    let back = match place {
+        true => Role::Archive,
+        false => Role::Inbox,
+    };
     Ok(match action {
         TriageAction::MarkRead => vec![keyword(SEEN, true)],
         TriageAction::MarkUnread => vec![keyword(SEEN, false)],
@@ -147,15 +154,17 @@ pub fn ops_for(
             .into_iter()
             .chain(leave(Role::Junk))
             .collect(),
-        TriageAction::Untrash if moves => vec![MailOp::MoveToRole(Role::Inbox)],
+        TriageAction::Untrash if moves => vec![MailOp::MoveToRole(back)],
         TriageAction::Untrash => vec![add(Role::Inbox)?, remove(Role::Trash)?],
         TriageAction::Junk if moves => vec![MailOp::MoveToRole(Role::Junk)],
         TriageAction::Junk => [add(Role::Junk)?, remove(Role::Inbox)?]
             .into_iter()
             .chain(leave(Role::Trash))
             .collect(),
-        TriageAction::NotJunk if moves => vec![MailOp::MoveToRole(Role::Inbox)],
+        TriageAction::NotJunk if moves => vec![MailOp::MoveToRole(back)],
         TriageAction::NotJunk => vec![add(Role::Inbox)?, remove(Role::Junk)?],
+        TriageAction::Mute if place => vec![keyword(MUTED, true)],
+        TriageAction::Unmute if place => vec![keyword(MUTED, false)],
         TriageAction::Mute if moves => {
             vec![keyword(MUTED, true), MailOp::MoveToRole(Role::Archive)]
         }
@@ -172,7 +181,15 @@ pub fn ops_for(
         TriageAction::AddLabel(id) => vec![set_op(&set_of(id), true, roles)?],
         TriageAction::RemoveLabel(id) if moves => moved(&[], &[set_of(id)], roles, tags)?,
         TriageAction::RemoveLabel(id) => vec![set_op(&set_of(id), false, roles)?],
-        TriageAction::Relabel { add, remove } if moves => moved(add, remove, roles, tags)?,
+        // A reminder calls mail back to the Inbox.
+        TriageAction::Relabel { add, remove } if moves => {
+            let add: Vec<MailSet> = add
+                .iter()
+                .filter(|wanted| !(place && **wanted == MailSet::Role(Role::Inbox)))
+                .cloned()
+                .collect();
+            moved(&add, remove, roles, tags)?
+        }
         TriageAction::Relabel { add, remove } => add
             .iter()
             .map(|set| set_op(set, true, roles))
@@ -359,12 +376,11 @@ fn only_role(mailboxes: &[String], roles: &Roles) -> Option<Role> {
 /// (Untrash, Not Junk, a reminder coming due), and Junk mail goes to
 /// Trash as any other message does.
 fn move_leaves_alone(role: Role, ops: &[MailOp], roles: &Roles) -> bool {
+    let back = targets_role(ops, Role::Inbox, roles);
     match role {
         Role::Sent | Role::Drafts => true,
-        Role::Trash => !targets_role(ops, Role::Inbox, roles),
-        Role::Junk => {
-            !targets_role(ops, Role::Inbox, roles) && !targets_role(ops, Role::Trash, roles)
-        }
+        Role::Trash => !back,
+        Role::Junk => !back && !targets_role(ops, Role::Trash, roles),
         _ => false,
     }
 }

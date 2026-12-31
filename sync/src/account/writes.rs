@@ -7,7 +7,9 @@ use std::time::Duration;
 use futures::StreamExt;
 use mailrs_domain::mailbox::keyword::SEEN;
 use mailrs_domain::translate::{fill, fill_plural, gettext};
-use mailrs_domain::{Applied, ChangeEvent, Location, MailSet, Memberships, Role, Target};
+use mailrs_domain::{
+    AccountId, Applied, ChangeEvent, Location, MailSet, Memberships, Role, Target,
+};
 use mailrs_store::messages::Change;
 use mailrs_store::{labels, mailboxes, messages, reminders, remote_refs, threads};
 
@@ -252,7 +254,16 @@ impl AccountSync {
         let set_of = |id: &str| mail.set_of(id);
         let tags = self.tags().await?;
         let ops = ops_for(action, &mail.capabilities(), &self.roles(), &tags, set_of)?;
-        let from = moved_out_of(action, &tags, set_of).or_else(|| from.cloned());
+        // With no Inbox to aim at, Untrash and Not Junk on imported mail
+        // say which folder they take it out of.
+        let emptied = match action {
+            TriageAction::Untrash => Some(MailSet::Role(Role::Trash)),
+            TriageAction::NotJunk => Some(MailSet::Role(Role::Junk)),
+            _ => None,
+        };
+        let from = moved_out_of(action, &tags, set_of)
+            .or_else(|| from.cloned())
+            .or_else(|| emptied.filter(|_| self.services.is_place()));
         let what = self.describe_named(action).await;
         self.change_all(targets, &ops, &what, from.as_ref()).await
     }
@@ -368,8 +379,9 @@ impl AccountSync {
         // Held from the store's change until the server has it, so no sync
         // pass reads the server in between and writes the mail back.
         let moves = self.mail.hold_moves().await;
+        let place = self.services.is_place();
         let (ids, applied) = {
-            let (wanted, ops, roles) = (wanted.clone(), ops.to_vec(), self.roles());
+            let (wanted, mut ops, roles) = (wanted.clone(), ops.to_vec(), self.roles());
             let from = from.and_then(|set| source_mailbox(set, &roles, &tags));
             self.db
                 .write(move |c| {
@@ -391,6 +403,11 @@ impl AccountSync {
                         }
                     }
                     let held = messages::memberships_of(c, account_id, &ids)?;
+                    // Here the store holds the only copy, and mail filed in a
+                    // folder since deleted would be listed nowhere.
+                    if place {
+                        archive_what_is_gone(c, account_id, &roles, &mut ops)?;
+                    }
                     let ids = drop_protected(
                         ids,
                         &whole_thread,
@@ -893,6 +910,28 @@ fn roughly(waited: Duration) -> String {
         ),
         _ => gettext("a minute"),
     }
+}
+
+/// Turns a move into a folder that is no longer listed into one into the
+/// Archive.
+fn archive_what_is_gone(
+    c: &rusqlite::Connection,
+    account_id: AccountId,
+    roles: &Roles,
+    ops: &mut [MailOp],
+) -> mailrs_store::Result<()> {
+    let Some(archive) = roles.get(&Role::Archive) else {
+        return Ok(());
+    };
+    let listed = mailrs_store::mailboxes::listed(c, account_id)?;
+    for op in ops {
+        if let MailOp::AddToMailbox(id) | MailOp::MoveToMailbox(id) = op
+            && !listed.iter().any(|m| m.id == *id)
+        {
+            id.clone_from(archive);
+        }
+    }
+    Ok(())
 }
 
 #[cfg(test)]

@@ -72,9 +72,11 @@ pub async fn tick(rules: &impl Ticking, accounts: &[Account]) -> Ticked {
         }
         match rules.send(account.id).await {
             Ok(sent) => {
-                ticked
-                    .refused
-                    .extend(sent.refused.iter().map(|words| crate::notices::rule_refused(words)));
+                ticked.refused.extend(
+                    sent.refused
+                        .iter()
+                        .map(|words| crate::notices::rule_refused(words)),
+                );
                 if let Some(script) = sent.would_replace {
                     ticked.would_replace.push((account.id, script));
                 }
@@ -164,7 +166,12 @@ mod tests {
             online: true,
             ..Fake::default()
         };
-        let accounts = [account(1, Provider::Imap), account(2, Provider::Jmap)];
+        // Imported mail runs no rules.
+        let accounts = [
+            account(1, Provider::Imap),
+            account(2, Provider::Jmap),
+            account(3, Provider::Local),
+        ];
         futures::executor::block_on(tick(&fake, &accounts));
         assert_eq!(*fake.calls.borrow(), ["run 1", "send 2"]);
     }
