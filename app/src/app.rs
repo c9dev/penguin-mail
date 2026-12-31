@@ -1668,6 +1668,11 @@ impl App {
         });
     }
 
+    #[cfg(test)]
+    pub(crate) fn composers_open(&self) -> usize {
+        self.composers.borrow().len()
+    }
+
     /// Whether a message or a contact form is open that would ask before
     /// its window closed. Reads no GTK state, so a copy running in the
     /// tray, which never started GTK, answers no.

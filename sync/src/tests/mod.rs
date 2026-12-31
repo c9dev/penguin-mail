@@ -25,6 +25,7 @@ mod event_change;
 mod event_types;
 mod ews;
 mod export;
+mod files;
 mod feeds;
 mod finding;
 mod goa_connect;

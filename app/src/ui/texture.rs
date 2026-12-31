@@ -83,6 +83,12 @@ pub async fn decode(bytes: glib::Bytes) -> Option<gdk::Texture> {
     off_thread(WAIT, move || load(&bytes)).await.flatten()
 }
 
+/// `bytes` as a texture, decoded on a thread of its own whatever the
+/// format, for a list that draws many at once.
+pub async fn decode_off_thread(bytes: glib::Bytes) -> Option<gdk::Texture> {
+    off_thread(WAIT, move || load(&bytes)).await.flatten()
+}
+
 /// What `work` returns, run on a new thread, or `None` once `wait` has
 /// passed without an answer. A thread still stuck after that stays stuck,
 /// but the caller goes on.

@@ -1474,6 +1474,18 @@ DROP TABLE sent_as_draft;
     // events stay stored, for when it is switched on again, and no view
     // reads them.
     "ALTER TABLE accounts ADD COLUMN calendar_off INTEGER NOT NULL DEFAULT 0 CHECK (calendar_off IN (0, 1));",
+    // The All Attachments page. A row of `attachments` now outlives its
+    // body, `drawn` says the HTML draws the picture (unknown until the
+    // message is read or looked through again), `thumb` holds a small
+    // copy of a picture seen here, and `files_tries` follows the look
+    // through older mail: NULL not yet, -1 done, then failures.
+    r#"
+ALTER TABLE attachments ADD COLUMN drawn INTEGER;
+ALTER TABLE attachments ADD COLUMN thumb BLOB;
+ALTER TABLE messages ADD COLUMN files_tries INTEGER;
+CREATE INDEX messages_to_look_through ON messages(account_id, date DESC)
+    WHERE has_attachments = 1 AND (files_tries IS NULL OR files_tries > 0);
+"#,
 ];
 
 /// How long the copy taken before a migration stays once the store has
@@ -1752,6 +1764,15 @@ pub(crate) fn configure(conn: &Connection) -> Result<()> {
                 .get::<Option<String>>(0)?
                 .unwrap_or_default()
                 .to_lowercase())
+        },
+    )?;
+    conn.create_scalar_function(
+        crate::files::KIND,
+        2,
+        FunctionFlags::SQLITE_UTF8 | FunctionFlags::SQLITE_DETERMINISTIC,
+        |ctx| {
+            let (mime, name): (String, String) = (ctx.get(0)?, ctx.get(1)?);
+            Ok(mailrs_domain::files::Kind::of(&mime, &name) as i64)
         },
     )?;
     // An event description may be the HTML Google Calendar's own editor

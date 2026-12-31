@@ -292,10 +292,17 @@ pub fn thumbnail_cache() -> RefCell<Recent> {
     RefCell::new(Recent::new(THUMBNAIL_BYTES))
 }
 
-/// Shrinks one picture's bytes to a `data:` URI, or says it cannot.
+/// A picture made small: the row's `data:` URI, and the stored copy the
+/// All Attachments page draws.
+pub struct Shrunk {
+    pub row: String,
+    pub tile: Option<Vec<u8>>,
+}
+
+/// Shrinks one picture's bytes, or says it cannot.
 /// Blocking: it runs on a worker thread, since a large photo takes long
 /// enough to decode to hold up everything drawn on the one that asked.
-pub type Shrink = Arc<dyn Fn(Vec<u8>) -> Option<String> + Send + std::marker::Sync>;
+pub type Shrink = Arc<dyn Fn(Vec<u8>) -> Option<Shrunk> + Send + std::marker::Sync>;
 
 /// Small pictures for the attachment rows of `bodies`, by Gmail's
 /// attachment id. They come from the background share of the quota, since
@@ -310,9 +317,12 @@ pub async fn thumbnails(
 ) -> HashMap<String, String> {
     let fetch = |picture: Picture| -> LocalBoxFuture<'static, Option<String>> {
         let (core, sync, shrink) = (Rc::clone(core), Arc::clone(sync), Arc::clone(&shrink));
+        let db = core.db.clone();
         Box::pin(async move {
             let made = core
                 .call(async move {
+                    let (message_id, attachment_id) =
+                        (picture.message_id.clone(), picture.attachment_id.clone());
                     let bytes = mailrs_sync::background(async move {
                         sync.attachment(&picture.message_id, &picture.attachment_id)
                             .await
@@ -323,7 +333,28 @@ pub async fn thumbnails(
                         tokio::task::spawn_blocking(move || shrink(bytes)),
                     )
                     .await??;
-                    Ok::<_, anyhow::Error>(shrunk)
+                    let Some(Shrunk { row, tile }) = shrunk else {
+                        return Ok(None);
+                    };
+                    if let Some(tile) = tile {
+                        let kept = db
+                            .write(move |c| {
+                                mailrs_store::files::set_thumb(
+                                    c,
+                                    account_id,
+                                    &message_id,
+                                    &attachment_id,
+                                    &tile,
+                                )
+                            })
+                            .await;
+                        // The row has its picture whether or not the page's
+                        // was stored.
+                        if let Err(err) = kept {
+                            tracing::warn!(%err, "could not keep a file's small picture");
+                        }
+                    }
+                    Ok::<_, anyhow::Error>(Some(row))
                 })
                 .await;
             made.ok().flatten()

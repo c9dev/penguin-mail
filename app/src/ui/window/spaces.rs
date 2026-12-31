@@ -12,7 +12,7 @@ use mailrs_domain::translate::gettext;
 use mailrs_store::calendar as store;
 use mailrs_sync::calendar_copy::TurnedDown;
 
-use super::shortcuts::{CalendarKey, Route, calendar_key, route};
+use super::shortcuts::{CalendarKey, Route, calendar_key};
 use super::{MainWindow, toast_title};
 use crate::ui::calendar::range::ViewKind;
 use mailrs_client::settings::{Change, Space};
@@ -31,7 +31,7 @@ impl MainWindow {
     /// Whether a main window action runs while the space on screen shows,
     /// for the actions installed outside [`super::shortcuts::MAIN_ACTIONS`].
     pub(super) fn runs_here(&self, name: &str) -> bool {
-        route(self.space(), name) == Route::Run
+        self.route(name) == Route::Run
     }
 
     /// Shows `space` through the switch, which then shows it and
@@ -60,6 +60,7 @@ impl MainWindow {
     /// from switching back to the space remembered from last time.
     pub(in crate::ui) fn show_mail(self: &Rc<Self>) {
         self.space_restored.set(true);
+        self.leave_files();
         self.show_space(Space::Mail);
     }
 
@@ -74,6 +75,12 @@ impl MainWindow {
         if space == self.space() {
             return;
         }
+        if self.files_up() {
+            self.files.forget();
+        }
+        // The page goes with the mail space, and its line with it.
+        self.sidebar.set_files_up(false);
+        self.sidebar.select(&self.shown());
         match space {
             Space::Mail => {
                 self.spaces.set_visible_child_name("mail");

@@ -288,6 +288,14 @@ it a quarter hour earlier or later, and Shift+Alt+Up and Shift+Alt+Down
 shorten or lengthen it by the same step. A card that offers this says so
 in the line read after its name.
 
+## All Attachments
+
+The Attachments line in the sidebar opens a page of files. Tab reaches the
+search field, the kind chips and the files; the arrows move between files,
+and Enter opens one. A file is announced as its name, sender, date and
+size. While the page is up, the keys that act on mail do nothing, since the
+list and conversation they would act on are hidden.
+
 ## Checking it
 
 ```
@@ -308,7 +316,7 @@ Month and the list a narrow window shows, opens an invitation's popover in Week 
 included, opens the New Event button and the editor it shows, expands
 its More section, walks it, then opens the Repeats row's Custom Repeat
 page and walks that too before closing the editor, and reports the
-calendar's own line of controls apart from the mail walk's. `--here`
+calendar's own line of controls apart from the mail walk's. It opens All Attachments and a file's dialog as well. `--here`
 reads the copy already on your screen instead, which is how to check a
 dialog or the composer: open it, then run the script.
 

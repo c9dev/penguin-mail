@@ -135,6 +135,8 @@ pub enum Change {
     /// The grid the calendar shows.
     CalendarView(super::CalendarView),
     ShowDeclinedEvents(bool),
+    /// The All Attachments page has been opened.
+    FilesOpened,
     ShowContactBirthdays(bool),
     TasksEnabled(bool),
     ShowTasksInCalendar(bool),
@@ -481,6 +483,7 @@ impl Change {
                 settings.calendar_view = view;
             }
             Change::ShowDeclinedEvents(on) => settings.show_declined_events = on,
+            Change::FilesOpened => settings.files_opened = true,
             Change::ShowContactBirthdays(on) => settings.show_contact_birthdays = on,
             Change::TasksEnabled(on) => settings.tasks_enabled = on,
             Change::ShowTasksInCalendar(on) => settings.show_tasks_in_calendar = on,
@@ -967,6 +970,8 @@ settable! {
         // Hiding declined events is the person's own view of the calendar,
         // and so is which space the window opened on.
         show_declined_events,
+        // Set by opening the page.
+        files_opened,
         show_contact_birthdays,
         tasks_enabled,
         show_tasks_in_calendar,
@@ -1253,6 +1258,8 @@ impl Effects {
             calendar_view,
             calendar_days,
             show_declined_events,
+            // Nothing on screen reads it: the page is open when it changes.
+            files_opened: _,
             show_contact_birthdays,
             tasks_enabled,
             show_tasks_in_calendar,

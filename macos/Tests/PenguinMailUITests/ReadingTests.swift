@@ -158,6 +158,7 @@ struct ReadingTests {
         #expect(conversation.zoom == 1)
     }
 
+    /// The photos make the source several megabytes long.
     @Test func theSourceWindowRenders() async throws {
         let (model, mail) = try await shown("Photos from the lake")
         defer { model.stop(); mail.close() }
@@ -165,6 +166,7 @@ struct ReadingTests {
         model.conversation.showSource = { opened.append($0) }
         await model.conversation.viewSource()
         let found = try #require(opened.first)
+        #expect(found.text.utf8.count > 2_000_000, "\(found.text.utf8.count)")
         let pictures = ThreadRowRenderTests()
         for dark in [false, true] {
             let drawn = try pictures.render(

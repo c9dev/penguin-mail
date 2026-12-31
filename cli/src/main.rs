@@ -358,7 +358,7 @@ fn print_event(emails: &HashMap<AccountId, String>, event: &ChangeEvent) {
         ChangeEvent::AccountStateChanged { account_id, state } => {
             println!("{}: {}", who(emails, *account_id), state.as_str());
         }
-        ChangeEvent::LabelsPlaced { .. } => {}
+        ChangeEvent::LabelsPlaced { .. } | ChangeEvent::FilesChanged { .. } => {}
         ChangeEvent::LabelsChanged { account_id } => {
             println!("{}: labels updated", who(emails, *account_id))
         }

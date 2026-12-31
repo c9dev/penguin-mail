@@ -363,6 +363,9 @@ pub struct Sidebar {
     /// The row the arrow keys last moved the focus to (`mark_keyed`).
     keyed: RefCell<Option<gtk::ListBoxRow>>,
     rows: RefCell<Vec<Row>>,
+    files_row: RefCell<Option<gtk::ListBoxRow>>,
+    files_up: Cell<bool>,
+    on_files: RefCell<Option<Rc<dyn Fn()>>>,
     headings: RefCell<Vec<Heading>>,
     /// What the rows were last built from, to see what a read changed.
     seen: RefCell<Option<diff::Seen>>,
@@ -724,6 +727,9 @@ impl Sidebar {
             },
             rows: RefCell::new(Vec::new()),
             headings: RefCell::new(Vec::new()),
+            files_row: RefCell::new(None),
+            files_up: Cell::new(false),
+            on_files: RefCell::new(None),
             expanded: RefCell::new(HashMap::new()),
             collapsed: RefCell::new(Vec::new()),
             on_fold: Rc::new(on_fold),
@@ -740,6 +746,13 @@ impl Sidebar {
                 return;
             };
             if sidebar.muted.get() {
+                return;
+            }
+            if sidebar.files_row.borrow().as_ref() == Some(row) {
+                let open = sidebar.on_files.borrow().clone();
+                if let Some(open) = open {
+                    open();
+                }
                 return;
             }
             let chosen = sidebar
@@ -1562,6 +1575,8 @@ impl Sidebar {
                 }
             }
         }
+        // Not a mailbox, so hiding that section leaves it.
+        self.add_files_row();
         if !extras.smart.is_empty() && extras.sidebar.visible("section:smart", true) {
             self.list.append(&section_title(&Section::Smart.title()));
             for smart in &extras.smart {
@@ -2168,8 +2183,63 @@ impl Sidebar {
         row
     }
 
+    /// The All Attachments line. It is not a mailbox, so it is not one of
+    /// `rows`, and the Mac app, which has no such page, does not list it.
+    fn add_files_row(&self) {
+        let content = gtk::Box::builder()
+            .spacing(10)
+            .margin_start(12)
+            .css_classes(["mailbox-row"])
+            .build();
+        content.append(&gtk::Image::from_icon_name("mail-attachment-symbolic"));
+        content.append(
+            &gtk::Label::builder()
+                .label(gettext("Attachments"))
+                .xalign(0.0)
+                .hexpand(true)
+                .ellipsize(pango::EllipsizeMode::End)
+                .build(),
+        );
+        let row = gtk::ListBoxRow::builder().child(&content).build();
+        super::name(&row, &gettext("Attachments"));
+        self.put(&row);
+        *self.files_row.borrow_mut() = Some(row);
+    }
+
+    #[cfg(test)]
+    pub(super) fn files_line_listed(&self) -> bool {
+        let row = self.files_row.borrow();
+        row.as_ref().is_some_and(|row| row.parent().is_some())
+    }
+
+    #[cfg(test)]
+    pub(super) fn files_line_selected(&self) -> bool {
+        self.files_row.borrow().is_some() && self.list.selected_row() == *self.files_row.borrow()
+    }
+
+    /// What choosing the Attachments line does.
+    pub fn connect_files(&self, open: impl Fn() + 'static) {
+        *self.on_files.borrow_mut() = Some(Rc::new(open));
+    }
+
+    /// While the page is up its line stays selected, whatever mailbox the
+    /// hidden list holds.
+    pub fn set_files_up(&self, up: bool) {
+        self.files_up.set(up);
+        if up {
+            let was_muted = self.muted.replace(true);
+            let row = self.files_row.borrow().clone();
+            self.list.select_row(row.as_ref());
+            self.muted.set(was_muted);
+        }
+    }
+
     /// Selects `mailbox` without reporting it as a user choice.
     pub fn select(&self, mailbox: &Mailbox) {
+        if self.files_up.get() {
+            self.set_files_up(true);
+            return;
+        }
         let was_muted = self.muted.replace(true);
         let rows = self.rows.borrow();
         let row = rows.iter().find(|r| &r.mailbox == mailbox).or(rows.first());
@@ -2179,6 +2249,9 @@ impl Sidebar {
 
     /// Deselects everything, as when showing search results.
     pub fn clear_selection(&self) {
+        if self.files_up.get() {
+            return;
+        }
         let was_muted = self.muted.replace(true);
         self.list.unselect_all();
         self.muted.set(was_muted);

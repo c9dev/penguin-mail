@@ -12,7 +12,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use mailrs_client::attachments::{THUMBNAIL_EDGE, data_uri, thumbnail_cache};
+use mailrs_client::attachments::{Shrunk, THUMBNAIL_EDGE, data_uri, thumbnail_cache};
 use mailrs_client::core::{Core, Sync};
 use mailrs_client::open_thread::pictures::{Inline, Recent};
 use mailrs_client::open_thread::run::InlinePictures as Found;
@@ -72,24 +72,13 @@ impl Pictures {
 /// machine can read. Runs on
 /// a worker thread: GdkPixbuf needs no GTK thread, and a large photo
 /// takes long enough to decode to hold up everything drawn on that one.
-fn shrink(data: &[u8]) -> Option<String> {
-    use gtk::prelude::TextureExt;
-    use gtk::{gio, glib};
-    if !crate::ui::texture::small_enough(data) {
-        return None;
-    }
-    let stream = gio::MemoryInputStream::from_bytes(&glib::Bytes::from(data));
-    let pixbuf = gtk::gdk_pixbuf::Pixbuf::from_stream_at_scale(
-        &stream,
-        THUMBNAIL_EDGE as i32,
-        THUMBNAIL_EDGE as i32,
-        true,
-        gio::Cancellable::NONE,
-    )
-    .ok()?;
-    // GDK writes the PNG in this process; gdk-pixbuf would start a
-    // second sandboxed glycin process just to encode 64 pixels.
-    #[allow(deprecated)]
-    let png = gtk::gdk::Texture::for_pixbuf(&pixbuf).save_to_png_bytes();
-    Some(data_uri("image/png", &png))
+fn shrink(data: &[u8]) -> Option<Shrunk> {
+    use crate::ui::files::thumbs;
+    // One decode, at the page's size, and the row's is scaled from it.
+    let pixbuf = thumbs::decoded(data)?;
+    let png = thumbs::png(&thumbs::scaled(&pixbuf, THUMBNAIL_EDGE as i32)?);
+    Some(Shrunk {
+        row: data_uri("image/png", &png),
+        tile: thumbs::encode(&pixbuf),
+    })
 }

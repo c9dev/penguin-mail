@@ -199,6 +199,13 @@ fn fill_categorize(menu: &gio::Menu, set: &[Category]) {
     }
 }
 
+/// A message to scroll to once its thread is on screen.
+struct Reveal {
+    account_id: AccountId,
+    thread_id: String,
+    message_id: String,
+}
+
 pub struct ConversationView {
     pub page: adw::NavigationPage,
     /// Applies or removes labels; the window fills its popover. A split
@@ -310,6 +317,8 @@ pub struct ConversationView {
     /// later can push it down, so it is scrolled to again when the load
     /// finishes, unless the reader has moved.
     scrolled: RefCell<Option<String>>,
+    /// A message to open and scroll to once its thread is on screen.
+    revealing: RefCell<Option<Reveal>>,
     /// The number of the latest whole page given to WebKit.
     loads: Cell<u64>,
     /// The number of the latest page WebKit has parsed.
@@ -792,6 +801,7 @@ impl ConversationView {
             ending: Cell::new(None),
             scroll_to: RefCell::new(None),
             scrolled: RefCell::new(None),
+            revealing: RefCell::new(None),
             loads: Cell::new(0),
             ready: Cell::new(0),
             waiting: RefCell::new(Vec::new()),
@@ -1724,6 +1734,16 @@ impl ConversationView {
         // The card belongs to the thread that is leaving.
         self.translate.hide();
         *self.loading_for.borrow_mut() = None;
+        // A message waited for is forgotten once some other thread opens,
+        // which the one already on screen drawn again is not.
+        let again = self.open.borrow().as_ref().is_some_and(|open| {
+            (open.account_id, &open.thread_id) == (thread.account_id, &thread.thread_id)
+        });
+        if !again {
+            self.revealing.borrow_mut().take_if(|wanted| {
+                (wanted.account_id, &wanted.thread_id) != (thread.account_id, &thread.thread_id)
+            });
+        }
         if let Some(most) = STUCK.with_borrow(|stuck| stuck.get(&key(&thread)).copied()) {
             thread.draw_at_most(most);
         }
@@ -1732,6 +1752,22 @@ impl ConversationView {
         self.refuse_held();
         self.stack.set_visible_child_name("thread");
         self.render(scroll);
+    }
+
+    #[cfg(test)]
+    pub(super) fn awaits_a_message(&self) -> bool {
+        self.revealing.borrow().is_some()
+    }
+
+    /// Opens `message_id` and scrolls to it, now when its thread is on
+    /// screen and otherwise when it arrives.
+    pub fn reveal(&self, account_id: AccountId, thread_id: String, message_id: String) {
+        *self.revealing.borrow_mut() = Some(Reveal {
+            account_id,
+            thread_id,
+            message_id,
+        });
+        self.render(false);
     }
 
     /// Brings the page up to date with the open thread, for example after
@@ -1746,6 +1782,14 @@ impl ConversationView {
         let drawn = {
             let mut open = self.open.borrow_mut();
             let Some(open) = open.as_mut() else { return };
+            let wanted = self
+                .revealing
+                .borrow_mut()
+                .take_if(|wanted| open.messages.iter().any(|m| m.id == wanted.message_id))
+                .map(|wanted| wanted.message_id);
+            if let Some(id) = &wanted {
+                open.expanded.insert(id.clone());
+            }
             let page = open.page(&theme);
             let first_open = (scroll && open.messages.len() > 2).then(|| {
                 open.messages
@@ -1753,7 +1797,9 @@ impl ConversationView {
                     .find(|m| open.expanded.contains(&m.id))
                     .map(|m| script_id(&m.id))
             });
+            let revealed = wanted.map(|id| script_id(&id));
             Drawn {
+                revealed,
                 page,
                 first_open,
                 images_allowed: open.images_allowed,
@@ -1795,6 +1841,16 @@ impl ConversationView {
                 true => self.patch(patch),
                 false => self.waiting.borrow_mut().extend(patch),
             },
+        }
+        if let Some(id) = drawn.revealed {
+            match self.ready.get() == self.loads.get() {
+                true => self.webview.run(&format!(
+                    "(function(){{var m=document.getElementById({id});\
+                     if(m)m.scrollIntoView({{block:'start'}});}})()"
+                )),
+                // `page_ready` scrolls once the new page is parsed.
+                false => *self.scroll_to.borrow_mut() = Some(id),
+            }
         }
         match &drawn.card {
             Some(mark) => self.seal.show(mark),
@@ -2365,6 +2421,8 @@ struct Drawn {
     /// Set when a whole load scrolls: the first open message to scroll to,
     /// if any.
     first_open: Option<Option<String>>,
+    /// A message asked for by id, to scroll to now.
+    revealed: Option<String>,
     images_allowed: bool,
     remote: bool,
     card: Option<protection::Mark>,

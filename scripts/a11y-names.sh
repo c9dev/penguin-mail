@@ -14,8 +14,9 @@
 # conversation to read its message view and invitation card, opens a
 # reply and a forward in the composer with their history shown, opens Add
 # Account on its tiles and its Other page, opens Switch to JMAP from the
-# Fastmail account's menu, and walks the calendar. Then it starts the demo
-# again for the Add Account page for a calendar without mail, the Gmail
+# Fastmail account's menu, and walks the calendar. A fresh start of the
+# demo opens All Attachments and a file's dialog, and more starts read the
+# Add Account page for a calendar without mail, the Gmail
 # route, app password and consent pages, and reads each. Last it goes
 # through the own Google project setup with the keyboard alone, and checks
 # that a failed sign-in through it leads back to the step that fixes it.
@@ -610,6 +611,51 @@ def walk_conversation(keys):
     unnamed = [row for row in conversation_found if not row[1]]
     print("conversation: %d controls, %d unnamed" % (len(conversation_found), len(unnamed)))
     for role, _, path in unnamed:
+        print("  %s" % path)
+    return len(unnamed)
+
+
+def walk_attachments(keys):
+    """Opens the All Attachments page from the sidebar and walks it, then
+    opens its first file and walks the dialog. Gives back how many of
+    their controls came back with no name."""
+    if not wait_until(lambda: find_node("list item", "Attachments") is not None, 20.0):
+        sys.exit("The sidebar has no Attachments line.")
+
+    def tile():
+        for app in penguins()[0]:
+            for node in nodes(app):
+                try:
+                    if (node.get_role_name() == "button" and "Theo Lindqvist" in (node.get_name() or "")
+                            and node.get_state_set().contains(Atspi.StateType.SHOWING)):
+                        return node
+                except Exception:
+                    continue
+        return None
+
+    # AT-SPI puts a sidebar line about 15 px above where it is drawn, so its
+    # middle can fall on the line before. Near its bottom is inside both.
+    box = find_node("list item", "Attachments").get_component_iface().get_extents(
+        Atspi.CoordType.WINDOW)
+    keys.click(box.x + box.width // 2, box.y + box.height - 4)
+    if not wait_until(lambda: tile() is not None, 20.0):
+        chosen = [n.get_name() for app in penguins()[0] for n in nodes(app)
+                  if n.get_role_name() == "list item"
+                  and n.get_state_set().contains(Atspi.StateType.SELECTED)]
+        sys.exit("The All Attachments page showed no file. Chosen lines: %r" % chosen)
+    seen = []
+    for app in penguins()[0]:
+        walk(app, ["All Attachments"], seen)
+    tile().get_action_iface().do_action(0)
+    if not wait_until(lambda: find_node("button", "Show Message") is not None, 10.0):
+        sys.exit("A file's dialog did not open.")
+    for app in penguins()[0]:
+        walk(app, ["attachment dialog"], seen)
+    keys.escape()
+    time.sleep(0.6)
+    unnamed = sorted({row[2] for row in seen if not row[1]})
+    print("attachments: %d controls, %d unnamed" % (len(seen), len(unnamed)))
+    for path in unnamed:
         print("  %s" % path)
     return len(unnamed)
 
@@ -1489,6 +1535,7 @@ def walk_own_project(keys):
 
 
 calendar_unnamed = conversation_unnamed = composer_unnamed = added_unnamed = switch_unnamed = 0
+files_unnamed = 0
 own_problems = 0
 if sys.argv[1:] == ["--own-project"]:
     own_problems = walk_own_project(Input())
@@ -1524,6 +1571,8 @@ if sys.argv[1:2] == ["--shown"]:
 
     if not wait_until(stage_read, 30):
         sys.exit("The demo did not show %s %r." % (want_role, want_name))
+if sys.argv[1:] == ["--files"]:
+    sys.exit(1 if walk_attachments(Input()) else 0)
 lock_problems = 0
 if sys.argv[1:] == ["--lock"]:
     lock_problems = walk_lock(Input())
@@ -1661,7 +1710,8 @@ walk_demo() {
 # rest. The page that adds a calendar without mail sits behind a row, and
 # a row answers no AT-SPI action; the demo opens Add Account on that page
 # when asked, as it does for the screenshots, so a second start reads it.
-walk_demo MAILRS_DEMO_CALENDAR_ACCOUNT=1 --menus && WALK_LAYOUT=above walk_demo '' --above \
+walk_demo MAILRS_DEMO_CALENDAR_ACCOUNT=1 --menus && walk_demo MAILRS_DEMO_CALENDAR_ACCOUNT=1 --files \
+    && WALK_LAYOUT=above walk_demo '' --above \
     && WALK_SPACE=calendar walk_demo MAILRS_DEMO_ADD_ACCOUNT=calendar --calendar-page \
     && walk_demo MAILRS_DEMO_ADD_ACCOUNT=exchange --shown 'button' 'Sign In' \
     && walk_demo MAILRS_DEMO_ADD_ACCOUNT=routes --shown 'list item' 'Use the Google account on this computer' \

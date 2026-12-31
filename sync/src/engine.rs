@@ -342,10 +342,17 @@ async fn supervise(
     // calendar copy, which alone talks to its server, says how it is
     // doing. Here it says once that it started, then waits to be stopped.
     // Imported mail has no server either: it never goes offline, and its
-    // writes are whole once the store has them.
+    // writes are whole once the store has them. Only the look for
+    // attachments runs on it, now and at each poke.
     if !sync.services().serves_mail() || sync.services().is_place() {
         if let Err(err) = sync.restate().await {
             tracing::warn!(account = sync.account_id(), error = %err, "could not read the account state");
+        }
+        while sync.services().is_place() {
+            while looking_for_files(&sync).await.unwrap_or(false) {
+                tokio::time::sleep(config.backfill_pause).await;
+            }
+            poke.notified().await;
         }
         return std::future::pending().await;
     }
@@ -588,7 +595,8 @@ pub(crate) async fn tick(
     if local {
         // Mail that lives only in the store is read for bookings too, from
         // the store; there is nothing to prefetch or prune.
-        return reading_for_bookings(sync).await;
+        let more = reading_for_bookings(sync).await?;
+        return Ok(looking_for_files(sync).await? || more);
     }
     // Also after the look at new mail, for the same reason.
     sync.list_mailboxes_once().await?;
@@ -604,10 +612,10 @@ pub(crate) async fn tick(
         return Ok(true);
     }
     let more = reading_for_bookings(sync).await?;
-    Ok(sync
+    let prefetched = sync
         .prefetch_bodies_step(config.body_prefetch_count)
-        .await?
-        || more)
+        .await?;
+    Ok(looking_for_files(sync).await? || prefetched || more)
 }
 
 /// One step of reading mail for bookings. A failure is logged and the tick
@@ -623,6 +631,23 @@ async fn reading_for_bookings(sync: &AccountSync) -> Result<bool, SyncError> {
         ) => Err(err),
         Err(err) => {
             tracing::debug!(account = sync.account_id(), %err, "reading for bookings failed");
+            Ok(false)
+        }
+        Ok(more) => Ok(more),
+    }
+}
+
+/// One step of the look for attachments, as [`reading_for_bookings`] takes
+/// a failure.
+async fn looking_for_files(sync: &AccountSync) -> Result<bool, SyncError> {
+    match sync.files_step().await {
+        Err(
+            err @ SyncError::Backend(
+                crate::BackendError::NeedsReauth | crate::BackendError::NeedsPermission,
+            ),
+        ) => Err(err),
+        Err(err) => {
+            tracing::debug!(account = sync.account_id(), %err, "looking for attachments failed");
             Ok(false)
         }
         Ok(more) => Ok(more),
