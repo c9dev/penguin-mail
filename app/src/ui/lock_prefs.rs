@@ -71,13 +71,8 @@ pub(crate) fn wait_words(left: Duration) -> String {
     )
 }
 
-pub(crate) fn page(app: &Rc<App>) -> adw::PreferencesPage {
-    let page = adw::PreferencesPage::builder()
-        .title(gettext("Privacy"))
-        .icon_name("penguin-mail-lock-symbolic")
-        .build();
-    page.add(&Group::build(app));
-    page
+pub(super) fn group(app: &Rc<App>) -> adw::PreferencesGroup {
+    Group::build(app)
 }
 
 struct Group {
@@ -113,9 +108,9 @@ impl Group {
                 .title(title)
                 .activatable(true)
                 .build();
-            row.add_suffix(&gtk::Image::from_icon_name(
-                "penguin-mail-chevron-right-symbolic",
-            ));
+            let chevron = gtk::Image::from_icon_name("penguin-mail-chevron-right-symbolic");
+            chevron.add_css_class("lock-chevron");
+            row.add_suffix(&chevron);
             row
         };
         let password = action(gettext("Change password"));

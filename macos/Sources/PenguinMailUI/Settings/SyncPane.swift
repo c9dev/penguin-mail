@@ -2,8 +2,8 @@ import PenguinMailFFI
 import PenguinMailModel
 import SwiftUI
 
-/// Sync: how often mail is checked, how far back it reaches and what is
-/// kept. A choice applies at once.
+/// Sync: how often mail is checked, and what happens at login. A choice
+/// applies at once.
 struct SyncPane: View {
     let model: SettingsModel
 

@@ -1,5 +1,5 @@
 //! The rows of Settings' general panes as plain data: Reading, Appearance,
-//! Notifications, Calendar, Writing and Sync. Each row carries its title
+//! Notifications, Calendar, Writing, Sync, Storage and Privacy. Each row carries its title
 //! and the line under it in the GTK page's words, whether it can be
 //! changed now, and an opaque key the pane hands back to change it, so
 //! the Mac window draws any pane with one view and decides nothing.
@@ -244,41 +244,6 @@ pub fn reading(settings: &Settings) -> Vec<Group> {
                         "Archive a new sign-in alert and a code that has stopped working as they are read",
                     )),
                     settings.file_away_alerts,
-                ),
-            ],
-        ),
-        group(
-            Some(gettext("Images and Receipts")),
-            vec![
-                choice(
-                    "remote-images",
-                    gettext("Remote Images"),
-                    Some(gettext(
-                        "Loading them can tell senders when you read their mail",
-                    )),
-                    settings.remote_images,
-                ),
-                switch(
-                    "show-logos",
-                    gettext("Show Sender Logos"),
-                    Some(gettext(
-                        "Show a sender's logo, looked up once for each sender domain, for mail that passed the sender checks",
-                    )),
-                    settings.show_logos,
-                ),
-                switch(
-                    "remove-trackers",
-                    gettext("Remove Trackers From Links"),
-                    Some(gettext(
-                        "Open links without the tracking codes senders add to them",
-                    )),
-                    settings.remove_trackers,
-                ),
-                choice(
-                    "read-receipts",
-                    gettext("Read Receipts"),
-                    Some(gettext("When a sender asks to know you read their message")),
-                    settings.read_receipts,
                 ),
             ],
         ),
@@ -604,54 +569,96 @@ fn sync_choice(key: &str, title: String, line: Option<String>, choices: &[(i64, 
 
 pub fn sync(config: &SyncConfig) -> Vec<Group> {
     let polls = poll_choices();
+    let poll = config.poll_seconds.map_or(30, |s| s as i64);
+    vec![group(
+        Some(gettext("Checking")),
+        vec![sync_choice(
+            "poll",
+            gettext("Check for New Mail"),
+            None,
+            &polls,
+            nearest(&polls, poll),
+        )],
+    )]
+}
+
+/// The Storage page's three choices about keeping mail. What takes up
+/// space is read from the disk and drawn apart.
+pub fn storage(config: &SyncConfig) -> Vec<Group> {
     let windows = window_choices();
     let caches = cache_choices();
     let downloads = super::prefetch_choices();
-    let days = config.window_days.unwrap_or(mailrs_sync::DEFAULT_WINDOW_DAYS);
-    let poll = config.poll_seconds.map_or(30, |s| s as i64);
-    vec![
-        group(
-            Some(gettext("Checking")),
-            vec![sync_choice(
-                "poll",
-                gettext("Check for New Mail"),
-                None,
-                &polls,
-                nearest(&polls, poll),
-            )],
-        ),
-        group(
-            Some(gettext("Storage")),
-            vec![
-                sync_choice(
-                    "window",
-                    gettext("Keep Mail on This Computer For"),
-                    Some(window_note(days)),
-                    &windows,
-                    nearest_window(&windows, days),
-                ),
-                sync_choice(
-                    "cache",
-                    gettext("Message Cache"),
-                    Some(gettext("Message text kept for opening offline")),
-                    &caches,
-                    nearest(&caches, config.body_cache_mb.unwrap_or(1024)),
-                ),
-                sync_choice(
-                    "prefetch",
-                    gettext("Download Recent Inbox Messages"),
-                    Some(gettext(
-                        "Download message text in each account for faster opening and offline reading. Attachments and remote images aren't downloaded.",
-                    )),
+    let days = config
+        .window_days
+        .unwrap_or(mailrs_sync::DEFAULT_WINDOW_DAYS);
+    vec![Group {
+        title: Some(gettext("Keep on this computer")),
+        description: Some(gettext(
+            "Attachments are not kept here. They download when you open them.",
+        )),
+        rows: vec![
+            sync_choice(
+                "window",
+                gettext("Mail for"),
+                Some(window_note(days)),
+                &windows,
+                nearest_window(&windows, days),
+            ),
+            sync_choice(
+                "cache",
+                gettext("Message text up to"),
+                Some(gettext("For opening mail offline")),
+                &caches,
+                nearest(&caches, config.body_cache_mb.unwrap_or(1024)),
+            ),
+            sync_choice(
+                "prefetch",
+                gettext("Recent inbox messages"),
+                Some(gettext("Downloaded ahead for each account")),
+                &downloads,
+                nearest(
                     &downloads,
-                    nearest(
-                        &downloads,
-                        i64::try_from(config.body_prefetch_count.unwrap_or(0)).unwrap_or(i64::MAX),
-                    ),
+                    i64::try_from(config.body_prefetch_count.unwrap_or(0)).unwrap_or(i64::MAX),
                 ),
-            ],
-        ),
-    ]
+            ),
+        ],
+    }]
+}
+
+/// The Privacy page's settings. Its counts are read from the store and
+/// drawn apart, from [`super::privacy`].
+pub fn privacy(settings: &Settings) -> Vec<Group> {
+    vec![group(
+        Some(gettext("What senders can learn")),
+        vec![
+            choice(
+                "remote-images",
+                gettext("Pictures from the web"),
+                None,
+                settings.remote_images,
+            ),
+            choice(
+                "read-receipts",
+                gettext("Read receipts"),
+                None,
+                settings.read_receipts,
+            ),
+            switch(
+                "remove-trackers",
+                gettext("Remove tracking codes from links"),
+                Some(gettext("The link still opens the same page")),
+                settings.remove_trackers,
+            ),
+            switch(
+                "show-logos",
+                gettext("Show sender logos"),
+                Some(gettext(
+                    "Asks the sender's website for its logo, once the mail has passed its checks",
+                )),
+                settings.show_logos,
+            ),
+        ],
+    )]
 }
 
 /// The rows about the app when no window is open. Start at Login is the
@@ -791,6 +798,7 @@ mod tests {
             .chain(notifications(settings))
             .chain(calendar(settings))
             .chain(writing(settings))
+            .chain(privacy(settings))
             .flat_map(|g| g.rows)
             .collect()
     }
@@ -921,7 +929,33 @@ mod tests {
     fn the_sync_pane_has_no_startup_rows_on_a_mac() {
         let groups = sync(&SyncConfig::default());
         let keys: Vec<&str> = groups.iter().flat_map(|g| &g.rows).map(Row::key).collect();
-        assert_eq!(keys, ["poll", "window", "cache", "prefetch"]);
+        assert_eq!(keys, ["poll"]);
+    }
+
+    #[test]
+    fn a_moved_setting_keeps_its_key() {
+        let keys = |groups: Vec<Group>| -> Vec<String> {
+            groups
+                .iter()
+                .flat_map(|g| &g.rows)
+                .map(|row| row.key().to_string())
+                .collect()
+        };
+        assert_eq!(
+            keys(storage(&SyncConfig::default())),
+            ["window", "cache", "prefetch"]
+        );
+        assert_eq!(
+            keys(privacy(&Settings::default())),
+            [
+                "remote-images",
+                "read-receipts",
+                "remove-trackers",
+                "show-logos"
+            ]
+        );
+        let config = set_sync(&SyncConfig::default(), "window", 3).unwrap();
+        assert_eq!(config.window_days, Some(180));
     }
 
     #[test]

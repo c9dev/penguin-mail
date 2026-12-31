@@ -568,7 +568,7 @@ fn answers() -> String {
         "pruned".into(),
         format!(
             "{:?}",
-            window::prune_window(&conn, a, NOW - 30 * DAY).unwrap()
+            window::prune_window(&conn, a, NOW - 30 * DAY, "", 100).unwrap()
         ),
     );
     say(

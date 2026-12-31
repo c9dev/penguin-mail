@@ -273,6 +273,34 @@ pub enum PaneKind {
     Sync,
     Rules,
     Ai,
+    Storage,
+    Privacy,
+}
+
+/// What a shorter time to keep mail asks before it takes effect.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct StorageQuestion {
+    pub title: String,
+    pub body: String,
+    pub confirm: String,
+    pub cancel: String,
+}
+
+/// One count of the Privacy pane.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PrivacyRow {
+    pub title: String,
+    pub line: String,
+    pub count: String,
+}
+
+/// The Privacy pane's counts and the words around them.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PrivacyCounts {
+    pub since: String,
+    pub rows: Vec<PrivacyRow>,
+    pub note: String,
+    pub start_again: String,
 }
 
 /// A thing Settings has that a search found, and the pane it is in.

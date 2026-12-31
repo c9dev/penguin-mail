@@ -13,12 +13,14 @@ use crate::settings::Settings;
 pub enum Place {
     Accounts,
     Reading,
+    Privacy,
     Writing,
     Notifications,
     Calendar,
     Appearance,
     Keyboard,
     Sync,
+    Storage,
     Rules,
     Ai,
 }
@@ -70,11 +72,12 @@ pub fn index(settings: &Settings, sync: &SyncConfig, engines: bool, updates: boo
         heading(Place::Accounts, title, &mut out);
     }
     rows(Place::Reading, pane::reading(settings), &mut out);
-    out.push(Hit {
-        place: Place::Reading,
-        title: gettext("Senders Who May Load Images"),
-        line: None,
-    });
+    rows(Place::Privacy, pane::privacy(settings), &mut out);
+    heading(
+        Place::Privacy,
+        gettext("Senders who may load images"),
+        &mut out,
+    );
     rows(Place::Writing, pane::writing(settings), &mut out);
     heading(Place::Reading, gettext("Message Actions"), &mut out);
     if engines {
@@ -100,6 +103,9 @@ pub fn index(settings: &Settings, sync: &SyncConfig, engines: bool, updates: boo
     rows(Place::Sync, pane::sync(sync), &mut out);
     heading(Place::Sync, gettext("Start at Login"), &mut out);
     rows(Place::Sync, pane::startup(settings, updates), &mut out);
+    heading(Place::Storage, gettext("Space used"), &mut out);
+    heading(Place::Storage, gettext("Downloaded files"), &mut out);
+    rows(Place::Storage, pane::storage(sync), &mut out);
     let ai_page = ai::page(settings);
     for group in [&ai_page.safety, &ai_page.reasoning] {
         if let Some(title) = &group.title {

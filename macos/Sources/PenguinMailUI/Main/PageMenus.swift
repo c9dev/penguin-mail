@@ -22,20 +22,21 @@ enum PageMenuBuilder {
     ) async -> NSMenu? {
         switch request {
         case .link(let messageId, let href, _, _):
-            if let link = conversation.linkMenu(href) { return linkMenu(link) }
+            if let link = conversation.linkMenu(href) { return linkMenu(link, conversation: conversation) }
             return await messageMenu(messageId, conversation: conversation, host: host)
         case .menu(let messageId, _, _):
             return await messageMenu(messageId, conversation: conversation, host: host)
         }
     }
 
-    private static func linkMenu(_ link: LinkMenuData) -> NSMenu {
+    private static func linkMenu(_ link: LinkMenuData, conversation: Conversation) -> NSMenu {
         let menu = NSMenu(title: link.heading)
         menu.addItem(NSMenuItem.sectionHeader(title: link.heading))
         for item in link.items {
             let entry = ClosureItem(title: item.title) {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(item.value, forType: .string)
+                if item.kind == .copyLinkWithoutTrackers { conversation.linkCopiedWithoutTrackers() }
             }
             menu.addItem(entry)
         }

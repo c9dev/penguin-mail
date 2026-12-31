@@ -10,7 +10,7 @@ use std::rc::Rc;
 
 use gtk::gio;
 use gtk::prelude::*;
-use mailrs_client::open_thread::links::{Kind, entries, opened};
+use mailrs_client::open_thread::links::{Kind, count_cleaned, entries, opened};
 
 use super::MainWindow;
 use crate::ui::conversation::ConversationView;
@@ -53,6 +53,10 @@ impl MainWindow {
         view.popup_message_menu(&menu, x, y);
     }
 
+    pub(super) fn count_cleaned_link(self: &Rc<Self>) {
+        count_cleaned(&self.core);
+    }
+
     /// Copies `text` and says so.
     pub(super) fn copy_link_text(&self, view: &ConversationView, text: &str, said: &str) {
         view.page.clipboard().set_text(text);
@@ -61,8 +65,12 @@ impl MainWindow {
 
     /// Opens a web link the reader clicked, without its tracking
     /// parameters when the preference asks for that.
-    pub(super) fn open_link(&self, view: &ConversationView, href: &str) {
+    pub(super) fn open_link(self: &Rc<Self>, view: &ConversationView, href: &str) {
+        let asked = href;
         let href = opened(href, self.settings_with(|s| s.remove_trackers));
+        if href != asked {
+            self.count_cleaned_link();
+        }
         let window = view.page.root().and_downcast::<gtk::Window>();
         gtk::UriLauncher::new(&href).launch(window.as_ref(), gio::Cancellable::NONE, |_| {});
     }

@@ -1486,6 +1486,32 @@ ALTER TABLE messages ADD COLUMN files_tries INTEGER;
 CREATE INDEX messages_to_look_through ON messages(account_id, date DESC)
     WHERE has_attachments = 1 AND (files_tries IS NULL OR files_tries > 0);
 "#,
+    // What the Privacy page counts. A message is remembered by its id
+    // alone, so that it counts once.
+    r#"
+CREATE TABLE privacy_counts (
+    kind  TEXT PRIMARY KEY CHECK (kind IN ('pictures', 'links', 'receipts')),
+    count INTEGER NOT NULL DEFAULT 0
+) WITHOUT ROWID;
+CREATE TABLE privacy_since (id INTEGER PRIMARY KEY CHECK (id = 1), at INTEGER NOT NULL);
+CREATE TABLE pictures_held (
+    account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    message_id TEXT NOT NULL,
+    loaded     INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (account_id, message_id)
+) WITHOUT ROWID;
+CREATE TABLE receipts_held (
+    account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    message_id TEXT NOT NULL,
+    PRIMARY KEY (account_id, message_id)
+) WITHOUT ROWID;
+-- A trigger, not a foreign key: a file opened from disk and a queued send
+-- count too, and neither has a message row. The totals stay.
+CREATE TRIGGER privacy_message_gone AFTER DELETE ON messages BEGIN
+    DELETE FROM pictures_held WHERE account_id = old.account_id AND message_id = old.id;
+    DELETE FROM receipts_held WHERE account_id = old.account_id AND message_id = old.id;
+END;
+"#,
 ];
 
 /// How long the copy taken before a migration stays once the store has

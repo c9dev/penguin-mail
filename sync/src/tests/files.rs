@@ -205,16 +205,17 @@ async fn a_microsoft_account_gets_names_and_no_body() {
     assert!(!stored_body(&h.db, &id).await);
 }
 
-/// Imported mail has no server and no poll, so its loop looks when it
-/// starts and again when poked.
+/// Imported mail has no server, so its loop looks when it starts, when
+/// poked and now and then.
 #[tokio::test]
-async fn imported_mail_gets_names_when_its_loop_starts_and_when_poked() {
+async fn imported_mail_gets_names_at_the_start_when_poked_and_later() {
     let _turn = looking(true).await;
     let dir = tempfile::tempdir().unwrap();
     let db = Db::open(&dir.path().join("mail.db")).unwrap();
     let place = crate::make_place(&db).await.unwrap();
     let config = crate::EngineConfig {
         backfill_pause: std::time::Duration::from_millis(1),
+        poll_interval: std::time::Duration::from_millis(200),
         ..Default::default()
     };
     let (engine, _events) = crate::SyncEngine::new(db.clone(), config);
@@ -250,6 +251,9 @@ async fn imported_mail_gets_names_when_its_loop_starts_and_when_poked() {
     sync.keep_imported(vec![letter(12)]).await.unwrap();
     engine.poke(place);
     looked(13).await;
-    assert_eq!(names(&db).await.len(), 13);
+    // Mail put back by Undo pokes nothing.
+    sync.keep_imported(vec![letter(13)]).await.unwrap();
+    looked(14).await;
+    assert_eq!(names(&db).await.len(), 14);
     engine.stop_account(place);
 }

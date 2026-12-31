@@ -18,6 +18,9 @@ extension Conversation {
     /// The menu of a link in a message body, or nil for a link with none.
     public func linkMenu(_ href: String) -> LinkMenuData? { mail.linkMenu(href: href) }
 
+    /// Counts a link copied without its tracking codes, for the Privacy page.
+    public func linkCopiedWithoutTrackers() { mail.linkCopiedWithoutTrackers() }
+
     /// The address a click on `url` opens: without its trackers when the
     /// person asked for that.
     public func linkToOpen(_ url: URL) async -> URL {

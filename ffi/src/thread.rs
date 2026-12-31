@@ -427,7 +427,10 @@ impl ThreadHandle {
     /// it when open, as a click on its header does, and sends the page's
     /// article for it as a patch.
     pub fn toggle(&self, message_id: String) {
-        self.on_thread(move |open| open.view.toggle(&message_id));
+        self.on_thread(move |open| {
+            open.view.toggle(&message_id);
+            open.count_pictures();
+        });
     }
 
     /// Draws what is on screen again in `theme`, as the window's
@@ -634,6 +637,14 @@ impl OpenConversation {
     fn run(&self) -> ThreadRun {
         let desk = Rc::clone(&self.ports);
         ThreadRun::new(desk, Rc::clone(&self.ports) as _)
+    }
+
+    /// Counts again after a folded message opened or the pictures were
+    /// let load.
+    fn count_pictures(&self) {
+        let run = self.run();
+        self.ports
+            .spawn(Box::pin(async move { run.pictures_changed().await }));
     }
 
     fn show(&self, key: ThreadKey) {

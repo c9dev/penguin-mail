@@ -42,7 +42,11 @@ fn kept(conn: &Connection, id: AccountId) -> bool {
 #[test]
 fn pruning_the_window_keeps_a_pop3_accounts_mail() {
     let (conn, id) = pop3_mail();
-    assert!(window::prune_window(&conn, id, 1_000).unwrap().is_empty());
+    assert!(
+        window::prune_window(&conn, id, 1_000, "", 100)
+            .unwrap()
+            .is_empty()
+    );
     assert!(kept(&conn, id));
     assert!(threads::get_thread(&conn, id, "t1").unwrap().is_some());
 }
@@ -132,7 +136,10 @@ fn a_server_accounts_thread_the_server_no_longer_has_leaves_the_store() {
 fn a_server_accounts_old_mail_leaves_with_the_window() {
     let (conn, id) = db();
     store(&conn, &[meta(id, "a", "t1", 100, &[])]);
-    assert_eq!(window::prune_window(&conn, id, 1_000).unwrap(), ["t1"]);
+    assert_eq!(
+        window::prune_window(&conn, id, 1_000, "", 100).unwrap(),
+        ["t1"]
+    );
     store(&conn, &[meta(id, "b", "t2", 100, &[])]);
     assert_eq!(window::sweep_stale(&conn, id, 2).unwrap(), ["t2"]);
     assert_eq!(messages::thread_id_of(&conn, id, "b").unwrap(), None);

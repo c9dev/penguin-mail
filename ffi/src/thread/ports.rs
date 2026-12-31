@@ -573,6 +573,19 @@ impl Effects for Ports {
         self.reads.receipt_answered(account_id, message_id)
     }
 
+    fn pictures_seen(
+        &self,
+        account_id: AccountId,
+        held: Vec<String>,
+        loaded: Vec<String>,
+    ) -> Answer<'_, ()> {
+        self.reads.pictures_seen(account_id, held, loaded)
+    }
+
+    fn receipt_kept(&self, account_id: AccountId, message_id: String) -> Answer<'_, ()> {
+        self.reads.receipt_kept(account_id, message_id)
+    }
+
     fn bookings(
         &self,
         account_id: AccountId,

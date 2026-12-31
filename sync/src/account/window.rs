@@ -14,6 +14,9 @@ use crate::{BackendError, MailBackend, RemoteRef, SyncError, Want};
 
 const DAY_MILLIS: i64 = 24 * 60 * 60 * 1000;
 
+/// How many conversations one write of [`AccountSync::prune`] deletes.
+const PRUNED_AT_ONCE: u32 = 100;
+
 /// The mailboxes the messages in `listed` sit in, each with the names of
 /// its messages there. A folder server's name for a message says which
 /// mailbox holds it, so a relisting compares only these: every other
@@ -104,9 +107,26 @@ impl AccountSync {
             }
         }
         if stored != Some(now) {
-            self.db
-                .write(move |c| accounts::set_window_days(c, account_id, now))
+            let behind = self
+                .db
+                .write(move |c| {
+                    accounts::set_window_days(c, account_id, now)?;
+                    accounts::windows_other_than(c, now)
+                })
                 .await?;
+            // The last account to follow gives the space back, once for all
+            // of them, and only after the person asked for less. A failure
+            // costs disk space and nothing else.
+            // shortcut: writes wait while the file is rewritten, and an
+            // account that never follows (signed out, offline) holds the
+            // rewrite off until the next shorter choice. Move to
+            // incremental auto_vacuum if either hurts.
+            if self.give_back
+                && behind == 0
+                && let Err(err) = self.db.give_back().await
+            {
+                tracing::warn!(error = %err, "could not give back the free disk space");
+            }
         }
         self.window_followed.store(true, Ordering::SeqCst);
         Ok(())
@@ -321,12 +341,28 @@ impl AccountSync {
             return Ok(());
         }
         let cutoff = now - days * DAY_MILLIS;
-        let pruned = self
-            .db
-            .write(move |c| window::prune_window(c, account_id, cutoff))
-            .await?;
-        self.emit_threads(pruned.into_iter().collect());
-        Ok(())
+        // In batches, so a flag or a send waits for one batch and not for
+        // months of old mail.
+        let mut gone: BTreeSet<String> = BTreeSet::new();
+        let outcome = loop {
+            let after = gone.last().cloned().unwrap_or_default();
+            match self
+                .db
+                .write(move |c| window::prune_window(c, account_id, cutoff, &after, PRUNED_AT_ONCE))
+                .await
+            {
+                Ok(pruned) => {
+                    let full = pruned.len() == PRUNED_AT_ONCE as usize;
+                    gone.extend(pruned);
+                    if !full {
+                        break Ok(());
+                    }
+                }
+                Err(err) => break Err(err.into()),
+            }
+        };
+        self.emit_threads(gone);
+        outcome
     }
 
     /// Starts keeping `mailbox` in step, as a person opening it asks: its

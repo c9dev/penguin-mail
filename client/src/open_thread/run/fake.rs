@@ -205,6 +205,10 @@ pub struct Screen {
     pub clean_fails: bool,
     pub image_senders: Vec<String>,
     pub images_always_allowed: bool,
+    /// The messages the store holds as held back, and as loaded.
+    pub pictures_held: std::collections::BTreeSet<String>,
+    pub pictures_loaded: std::collections::BTreeSet<String>,
+    pub receipts_kept: std::collections::BTreeSet<String>,
 }
 
 pub struct FakeWindow(pub RefCell<Screen>);
@@ -525,6 +529,9 @@ impl FakeWindow {
             clean_fails: false,
             image_senders: Vec::new(),
             images_always_allowed: false,
+            pictures_held: Default::default(),
+            pictures_loaded: Default::default(),
+            receipts_kept: Default::default(),
         })))
     }
 
@@ -976,6 +983,31 @@ impl Effects for FakeWindow {
             }
             answered
         })
+    }
+
+    fn pictures_seen(
+        &self,
+        _account_id: AccountId,
+        held: Vec<String>,
+        loaded: Vec<String>,
+    ) -> Answer<'_, ()> {
+        self.with(|screen| {
+            for id in held {
+                if !screen.pictures_loaded.contains(&id) {
+                    screen.pictures_held.insert(id);
+                }
+            }
+            for id in loaded {
+                screen.pictures_held.remove(&id);
+                screen.pictures_loaded.insert(id);
+            }
+        });
+        Box::pin(async {})
+    }
+
+    fn receipt_kept(&self, _account_id: AccountId, message_id: String) -> Answer<'_, ()> {
+        self.with(|screen| screen.receipts_kept.insert(message_id));
+        Box::pin(async {})
     }
 
     fn bookings(

@@ -60,7 +60,7 @@ pub struct Adopted {
 }
 
 /// Every table that names a message by `(account_id, message_id)`.
-const MESSAGE_TABLES: [&str; 12] = [
+const MESSAGE_TABLES: [&str; 14] = [
     "attachments",
     "bodies",
     "drafts",
@@ -72,12 +72,21 @@ const MESSAGE_TABLES: [&str; 12] = [
     "message_keywords",
     "message_links",
     "message_mailboxes",
+    "pictures_held",
     "receipts",
+    "receipts_held",
 ];
 
 /// The tables in `MESSAGE_TABLES` whose rows no foreign key removes with
 /// their message, so the swap removes a dropped message's rows itself.
-const LOOSE_MESSAGE_TABLES: [&str; 4] = ["drafts", "invitations", "local_rules_ran", "receipts"];
+const LOOSE_MESSAGE_TABLES: [&str; 6] = [
+    "drafts",
+    "invitations",
+    "local_rules_ran",
+    "pictures_held",
+    "receipts",
+    "receipts_held",
+];
 
 /// Every table that names a thread and holds something the person did.
 const THREAD_TABLES: [&str; 2] = ["reminders", "follow_up_dismissals"];

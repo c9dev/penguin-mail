@@ -141,6 +141,8 @@ app/src/ui/preferences/accounts.rs
 app/src/ui/preferences/google_route.rs
 app/src/ui/preferences/destinations.rs
 app/src/ui/preferences/keyboard.rs
+app/src/ui/preferences/privacy.rs
+app/src/ui/preferences/storage.rs
 app/src/ui/sender_prefs.rs
 app/src/ui/sender_prefs/signature.rs
 app/src/ui/queued.rs
@@ -379,9 +381,11 @@ client/src/preferences/ai/skills.rs
 client/src/preferences/ai/web.rs
 client/src/preferences/ai.rs
 client/src/preferences/pane.rs
+client/src/preferences/privacy.rs
 client/src/preferences/protection.rs
 client/src/preferences/search.rs
 client/src/preferences/space.rs
+client/src/preferences/storage.rs
 client/src/preferences/typed_servers.rs
 client/src/press.rs
 client/src/empty_folder.rs

@@ -102,6 +102,18 @@ pub fn opened(href: &str, strip_trackers: bool) -> String {
         .unwrap_or_else(|| href.to_string())
 }
 
+/// Counts, for the Privacy page, a link that lost its tracking codes on
+/// the way out. Nothing waits for it, so a busy store never holds the link
+/// back, and a failure never stops it.
+pub fn count_cleaned(core: &crate::core::Core) {
+    let db = core.db.clone();
+    core.spawn(async move {
+        if let Err(err) = db.write(mailrs_store::privacy::link_cleaned).await {
+            tracing::debug!(error = %err, "could not count a cleaned link");
+        }
+    });
+}
+
 /// What a hovered link shows: the site, the address, and why it looks
 /// unsafe in words, or none when it does not.
 #[derive(Debug, Clone, PartialEq, Eq)]

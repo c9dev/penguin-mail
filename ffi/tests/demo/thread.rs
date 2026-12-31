@@ -11,8 +11,8 @@ use mailrs_client::core::Core;
 use mailrs_client::settings::{MarkRead, RemoteImages};
 use mailrs_ffi::Scaler;
 use mailrs_ffi::{
-    ArticlePatch, AttachmentRow, ImageOffer, PenguinMail, PreviewData, ThemeKind, ThreadHandle,
-    ThreadHold, ThreadKey, ThreadSink,
+    ArticlePatch, AttachmentRow, ImageOffer, PenguinMail, PreviewData, SettingsHandle, ThemeKind,
+    ThreadHandle, ThreadHold, ThreadKey, ThreadSink,
 };
 
 /// One call the sink heard.
@@ -2955,6 +2955,109 @@ fn zooming_the_text_is_kept_in_the_settings() {
             1.0,
             "{mode:?}"
         );
+    }
+}
+
+/// Reads the Privacy counts until they are `want`: nothing waits for the
+/// writes behind them.
+fn wait_counts(running: &mut Running, settings: &Arc<SettingsHandle>, want: [&str; 3]) {
+    for _ in 0..100 {
+        let s = Arc::clone(settings);
+        let read = running.wait(30, async move { s.privacy_counts().await });
+        if read.unwrap().rows.iter().map(|r| r.count.as_str()).eq(want) {
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    panic!("the counts never read {want:?}");
+}
+
+const TRACKED_LINK: &str = "https://example.com/offer?utm_source=mail&id=7";
+
+#[test]
+fn opening_and_copying_a_tracked_link_each_count() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        crate::common::change_settings(&mut running, |s| s.remove_trackers = true);
+        let mail = Arc::clone(&running.mail);
+        let settings = running.wait(30, mail.open_settings()).unwrap();
+        let mail = Arc::clone(&running.mail);
+        let opened = running
+            .wait(30, async move { mail.open_link(TRACKED_LINK.into()).await })
+            .unwrap();
+        assert_eq!(opened, "https://example.com/offer?id=7", "{mode:?}");
+        wait_counts(&mut running, &settings, ["0", "1", "0"]);
+        running.mail.link_copied_without_trackers();
+        wait_counts(&mut running, &settings, ["0", "2", "0"]);
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_link_with_nothing_to_remove_counts_nothing() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        crate::common::change_settings(&mut running, |s| s.remove_trackers = true);
+        let mail = Arc::clone(&running.mail);
+        let settings = running.wait(30, mail.open_settings()).unwrap();
+        for link in ["https://example.com/offer?id=7", TRACKED_LINK] {
+            let mail = Arc::clone(&running.mail);
+            running
+                .wait(30, async move { mail.open_link(link.into()).await })
+                .unwrap();
+        }
+        // The tracked one counts; a count for the other would make two.
+        wait_counts(&mut running, &settings, ["0", "1", "0"]);
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        wait_counts(&mut running, &settings, ["0", "1", "0"]);
+        running.mail.close();
+    }
+}
+
+#[test]
+fn what_was_kept_from_a_sender_is_counted() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        crate::common::change_settings(&mut running, |s| {
+            s.read_receipts = mailrs_client::settings::ReadReceipts::Ask;
+        });
+        running.mail.accounts_changed();
+        let mail = Arc::clone(&running.mail);
+        let settings = running.wait(30, mail.open_settings()).unwrap();
+        let bank = demo_thread(&mut running, BANK);
+        let mut open = Shown::open(&running);
+        open.thread.show(bank.key.clone());
+        open.until(&mut running, "the offer to load pictures", |o| {
+            o.offer().is_some()
+        });
+        wait_counts(&mut running, &settings, ["1", "0", "0"]);
+        let thread = Arc::clone(&open.thread);
+        running
+            .wait(30, async move {
+                thread
+                    .always_load_images("statements@juniper.example".into(), true)
+                    .await
+            })
+            .expect("remembered");
+        wait_counts(&mut running, &settings, ["0", "0", "0"]);
+
+        let seeds = demo_thread(&mut running, "Seed order");
+        open.thread.show(seeds.key.clone());
+        open.until(&mut running, "the receipt card in the page", |o| {
+            o.log.iter().any(|s| match s {
+                Seen::Whole { html, .. } => html.contains("mailrs:receipt/send/"),
+                Seen::Patch(articles) => articles
+                    .iter()
+                    .any(|a| a.html.contains("mailrs:receipt/send/")),
+                _ => false,
+            })
+        });
+        open.thread.answer_receipt(seeds.messages[0].clone(), false);
+        wait_counts(&mut running, &settings, ["0", "0", "1"]);
+        running.mail.close();
     }
 }
 

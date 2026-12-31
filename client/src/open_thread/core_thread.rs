@@ -13,7 +13,7 @@ use mailrs_domain::translate::gettext;
 use mailrs_domain::{AccountId, EpochMillis, FlagColor, MessageBody, MessageMeta};
 use mailrs_store::calendar::CalendarScope;
 use mailrs_store::outbox::Queued;
-use mailrs_store::{messages, threads, unsubscribes};
+use mailrs_store::{messages, privacy, threads, unsubscribes};
 use mailrs_sync::{Opened, Spot};
 
 use super::loose::{self, Parsed};
@@ -250,6 +250,43 @@ impl CoreThread {
                 })
                 .await
                 .map_err(|err| err.to_string())
+        })
+    }
+
+    pub fn pictures_seen(
+        &self,
+        account_id: AccountId,
+        held: Vec<String>,
+        loaded: Vec<String>,
+    ) -> Answer<'_, ()> {
+        Box::pin(async move {
+            let counted = self
+                .0
+                .write(move |c| {
+                    for id in &held {
+                        privacy::pictures_held(c, account_id, id)?;
+                    }
+                    for id in &loaded {
+                        privacy::pictures_loaded(c, account_id, id)?;
+                    }
+                    Ok(())
+                })
+                .await;
+            if let Err(err) = counted {
+                tracing::debug!(error = %err, "could not count the pictures held back");
+            }
+        })
+    }
+
+    pub fn receipt_kept(&self, account_id: AccountId, message_id: String) -> Answer<'_, ()> {
+        Box::pin(async move {
+            let counted = self
+                .0
+                .write(move |c| privacy::receipt_declined(c, account_id, &message_id))
+                .await;
+            if let Err(err) = counted {
+                tracing::debug!(error = %err, "could not count the receipt kept back");
+            }
         })
     }
 

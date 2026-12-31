@@ -23,7 +23,10 @@ fn pruning_drops_old_threads_outside_the_inbox() {
             meta(id, "new", "tnew", 5_000, &[]),
         ],
     );
-    assert_eq!(window::prune_window(&conn, id, 1_000).unwrap(), ["told"]);
+    assert_eq!(
+        window::prune_window(&conn, id, 1_000, "", 100).unwrap(),
+        ["told"]
+    );
     assert!(threads::get_thread(&conn, id, "told").unwrap().is_none());
     assert!(
         messages::thread_messages(&conn, id, "told")
@@ -39,6 +42,23 @@ fn pruning_drops_old_threads_outside_the_inbox() {
 }
 
 #[test]
+fn pruning_goes_on_from_the_last_thread_it_dropped() {
+    let (conn, id) = db();
+    store(
+        &conn,
+        &[
+            meta(id, "a", "t1", 100, &[]),
+            meta(id, "b", "t2", 100, &[]),
+            meta(id, "c", "t3", 100, &[]),
+        ],
+    );
+    let prune = |after: &str| window::prune_window(&conn, id, 1_000, after, 2).unwrap();
+    assert_eq!(prune(""), ["t1", "t2"]);
+    assert_eq!(prune("t2"), ["t3"]);
+    assert!(prune("t3").is_empty());
+}
+
+#[test]
 fn a_thread_with_a_recent_message_survives_pruning() {
     let (conn, id) = db();
     store(
@@ -48,7 +68,11 @@ fn a_thread_with_a_recent_message_survives_pruning() {
             meta(id, "b", "t1", 5_000, &[]),
         ],
     );
-    assert!(window::prune_window(&conn, id, 1_000).unwrap().is_empty());
+    assert!(
+        window::prune_window(&conn, id, 1_000, "", 100)
+            .unwrap()
+            .is_empty()
+    );
     assert_eq!(
         threads::get_thread(&conn, id, "t1")
             .unwrap()
@@ -124,5 +148,9 @@ fn a_recent_draft_keeps_its_old_thread_from_pruning() {
             meta(id, "draft", "t1", 5_000, &["DRAFT"]),
         ],
     );
-    assert!(window::prune_window(&conn, id, 1_000).unwrap().is_empty());
+    assert!(
+        window::prune_window(&conn, id, 1_000, "", 100)
+            .unwrap()
+            .is_empty()
+    );
 }

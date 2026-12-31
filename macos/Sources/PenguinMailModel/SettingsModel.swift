@@ -11,7 +11,7 @@ import PenguinMailFFI
 public final class SettingsModel {
     /// The window's panes, in the toolbar's order.
     public enum Pane: String, CaseIterable, Identifiable, Sendable {
-        case accounts, reading, writing, notifications, calendar, appearance, keyboard, sync, rules, ai
+        case accounts, reading, writing, notifications, calendar, appearance, keyboard, sync, rules, ai, storage, privacy
         public var id: String { rawValue }
     }
 
@@ -31,6 +31,11 @@ public final class SettingsModel {
     public private(set) var sync: [PaneGroup] = []
     /// The Startup rows, under the Sync pane's own.
     public private(set) var startup: [PaneGroup] = []
+    public private(set) var storage: [PaneGroup] = []
+    public private(set) var privacy: [PaneGroup] = []
+    public private(set) var privacyCounts: PrivacyCounts?
+    /// A shorter time to keep mail, waiting for the person's answer.
+    public var shorter: ShorterWindow?
     /// Start at Login. The host sets it.
     public var login: LoginItemModel?
     public private(set) var keyboard: KeyboardPane?
@@ -155,17 +160,68 @@ public final class SettingsModel {
         spelling = spoken
     }
 
+    /// A choice that takes mail off this computer, and what asks about it.
+    public struct ShorterWindow: Identifiable, Sendable {
+        public let question: StorageQuestion
+        let key: String
+        let index: UInt32
+        public var id: String { question.title }
+    }
+
+    /// Changes a Storage choice, asking first when it takes mail away.
+    public func setStorage(_ key: String, _ index: UInt32) async {
+        guard let handle else { return }
+        let question: StorageQuestion?
+        do {
+            question = try await handle.storageQuestion(key: key, index: index)
+        } catch {
+            // Not knowing whether mail would go is no reason to change it.
+            await load(.storage)
+            return
+        }
+        guard !closed else { return }
+        if let question {
+            shorter = ShorterWindow(question: question, key: key, index: index)
+        } else {
+            await setSync(key, index)
+        }
+    }
+
+    /// The person agreed to keep less.
+    public func keepLess(_ asked: ShorterWindow) async {
+        shorter = nil
+        await setSync(asked.key, asked.index)
+    }
+
+    /// Sets the Privacy counts to zero.
+    public func startPrivacyAgain() async {
+        guard let handle else { return }
+        let counts = try? await handle.startPrivacyAgain()
+        guard !closed, let counts else { return }
+        privacyCounts = counts
+    }
+
     /// Reads `pane` again from the core.
     public func load(_ pane: Pane) async {
         guard let handle else { return }
         switch pane {
         case .reading:
             let rows = try? await handle.reading()
-            let senders = try? await handle.imageSenders()
             guard !closed else { return }
             if let rows { reading = rows }
-            if let senders { imageSenders = senders }
             await actions.load()
+        case .privacy:
+            let rows = try? await handle.privacy()
+            let senders = try? await handle.imageSenders()
+            let counts = try? await handle.privacyCounts()
+            guard !closed else { return }
+            if let rows { privacy = rows }
+            if let senders { imageSenders = senders }
+            if let counts { privacyCounts = counts }
+        case .storage:
+            let rows = try? await handle.storage()
+            guard !closed, let rows else { return }
+            storage = rows
         case .appearance:
             let rows = try? await handle.appearanceRows()
             let never = try? await handle.neverTranslate()
@@ -300,7 +356,7 @@ public final class SettingsModel {
     public func setSync(_ key: String, _ index: UInt32) async {
         guard let handle else { return }
         _ = try? await handle.setSync(key: key, index: index)
-        await load(.sync)
+        await load(key == "poll" ? .sync : .storage)
     }
 
     /// Reads one account's page, and the space its server reports.
@@ -339,6 +395,8 @@ public final class SettingsModel {
             case .sync: .sync
             case .rules: .rules
             case .ai: .ai
+            case .storage: .storage
+            case .privacy: .privacy
             }
         selected = pane
         query = ""

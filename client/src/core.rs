@@ -198,6 +198,9 @@ pub struct Core {
     /// than the window's; a new engine, after a change to the sync
     /// settings, starts from this rather than reopening as the window.
     window_open: Cell<bool>,
+    /// The person chose to keep less mail since the app started. It stays
+    /// set, so a later settings change cannot drop the pending rewrite.
+    kept_less: Cell<bool>,
     /// Keeps `penguin-mail-cli sync` off this store while the app runs.
     /// Changing the sync settings restarts the engine in this process, so
     /// the lock stays with the core rather than with one engine.
@@ -409,6 +412,7 @@ impl Core {
                         .unwrap_or(true),
             ),
             window_open: Cell::new(false),
+            kept_less: Cell::new(false),
             _sync_lock: sync_lock,
             demo_folder,
         });
@@ -582,7 +586,11 @@ impl Core {
             if config.sync == sync {
                 return Ok(());
             }
+            let before = config.engine_config().window_days;
             config.sync = sync;
+            if mailrs_sync::window_longer(before, config.engine_config().window_days) {
+                self.kept_less.set(true);
+            }
             config.clone()
         };
         if !self.demo {
@@ -601,6 +609,9 @@ impl Core {
         let engine = Arc::new(engine);
         engine.set_network(self.network.get());
         engine.set_window_open(self.window_open.get());
+        if self.kept_less.get() {
+            engine.give_back_when_followed();
+        }
         self.engine.replace(Some(Arc::clone(&engine)));
         let forward = self.events_tx.clone();
         self.runtime.spawn(async move {

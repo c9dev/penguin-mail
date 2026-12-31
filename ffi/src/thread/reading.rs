@@ -206,6 +206,7 @@ impl OpenConversation {
             return;
         }
         self.view.allow_images(asked);
+        self.count_pictures();
         let newest = self.view.read(|open| open.newest_sender()).flatten();
         let offer = images::offer_after_load(newest.as_deref(), &self.ports.image_senders());
         self.view.sink.offer_remember(offer.map(Into::into));
@@ -240,17 +241,15 @@ impl OpenConversation {
                 // Only on the thread the person agreed for: another one
                 // opened since then may be from someone else entirely.
                 if self.view.is_showing(&asked_on)
-                    && self
-                        .view
-                        .read(|open| {
-                            open.trust_loads_images()
-                                && Desk::images_allowed(&*self.ports, &open.senders())
-                        })
-                        == Some(true)
+                    && self.view.read(|open| {
+                        open.trust_loads_images()
+                            && Desk::images_allowed(&*self.ports, &open.senders())
+                    }) == Some(true)
                 {
                     let asked = self.view.read(|open| open.images_asked());
                     if let Some(asked) = asked {
                         self.view.allow_images(&asked);
+                        self.count_pictures();
                     }
                 }
                 images::remembered_line(&name, whole_domain)

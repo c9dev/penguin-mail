@@ -619,6 +619,7 @@ impl<A: Accounts> ContactBook<A> {
         contacts: &AnyContacts,
         account_id: AccountId,
     ) -> Result<usize, SyncError> {
+        self.forget_lost_photos(account_id).await?;
         let wanted = self
             .db
             .read(move |c| address_book::missing_photos(c, account_id))
@@ -659,6 +660,23 @@ impl<A: Accounts> ContactBook<A> {
             fetched += 1;
         }
         Ok(fetched)
+    }
+
+    /// A photo whose file is gone (cleared while it was arriving, or the
+    /// cache folder emptied) is asked for again.
+    async fn forget_lost_photos(&self, account_id: AccountId) -> Result<(), SyncError> {
+        let held = self
+            .db
+            .read(move |c| address_book::downloaded_photos(c, account_id))
+            .await?;
+        for (resource, file) in held {
+            if !self.photos.join(file).exists() {
+                self.db
+                    .write(move |c| address_book::forget_photo_file(c, account_id, &resource))
+                    .await?;
+            }
+        }
+        Ok(())
     }
 
     fn contacts(&self, account_id: AccountId) -> Result<AnyContacts, SyncError> {

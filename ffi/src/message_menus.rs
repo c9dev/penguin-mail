@@ -236,10 +236,20 @@ impl PenguinMail {
         self.run(move |owned| -> LocalBoxFuture<'static, String> {
             Box::pin(async move {
                 let strip = owned.settings.settings().remove_trackers;
-                links::opened(&href, strip)
+                let opened = links::opened(&href, strip);
+                if opened != href {
+                    links::count_cleaned(&owned.core);
+                }
+                opened
             })
         })
         .await
+    }
+
+    /// Counts a link copied without its tracking codes, for the Privacy
+    /// page. Nothing waits for it.
+    pub fn link_copied_without_trackers(&self) {
+        self.post(|owned| links::count_cleaned(&owned.core));
     }
 
     /// What hovering `href`, shown as `text`, says: the site, the
