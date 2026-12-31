@@ -912,7 +912,7 @@ msgstr "Mã thông báo Bearer (không bắt buộc)"
 msgid "Test the Server"
 msgstr "Thử máy chủ"
 
-#: app/src/ui/assistant_mcp_prefs.rs:270 app/src/ui/assistant_prefs.rs:600
+#: app/src/ui/assistant_mcp_prefs.rs:270 app/src/ui/assistant_prefs.rs:601
 #: app/src/ui/assistant_web_prefs.rs:70
 msgid "Test"
 msgstr "Thử"
@@ -1072,39 +1072,39 @@ msgstr "Thiết lập Claude Code trong gói snap"
 msgid "Open Guide"
 msgstr "Mở hướng dẫn"
 
-#: app/src/ui/assistant_prefs.rs:237 app/src/ui/assistant_prefs.rs:322
+#: app/src/ui/assistant_prefs.rs:238 app/src/ui/assistant_prefs.rs:323
 msgid "Removed the key"
 msgstr "Đã xóa khóa"
 
-#: app/src/ui/assistant_prefs.rs:239 app/src/ui/assistant_prefs.rs:324
+#: app/src/ui/assistant_prefs.rs:240 app/src/ui/assistant_prefs.rs:325
 msgid "Saved in the keyring"
 msgstr "Đã lưu trong kho khóa"
 
-#: app/src/ui/assistant_prefs.rs:246 app/src/ui/assistant_prefs.rs:554
+#: app/src/ui/assistant_prefs.rs:247 app/src/ui/assistant_prefs.rs:555
 msgid "Key saved in the keyring"
 msgstr "Đã lưu khóa trong kho khóa"
 
-#: app/src/ui/assistant_prefs.rs:248 app/src/ui/assistant_prefs.rs:561
+#: app/src/ui/assistant_prefs.rs:249 app/src/ui/assistant_prefs.rs:562
 msgid "No key saved"
 msgstr "Chưa lưu khóa"
 
-#: app/src/ui/assistant_prefs.rs:262
+#: app/src/ui/assistant_prefs.rs:263
 msgid "Anthropic API Key (Saved)"
 msgstr "Khóa API Anthropic (đã lưu)"
 
-#: app/src/ui/assistant_prefs.rs:266
+#: app/src/ui/assistant_prefs.rs:267
 msgid "Used For"
 msgstr "Dùng cho"
 
-#: app/src/ui/assistant_prefs.rs:268
+#: app/src/ui/assistant_prefs.rs:269
 msgid "Each feature sends what it reads to the model chosen for it."
 msgstr "Mỗi tính năng gửi nội dung nó đọc tới mô hình được chọn."
 
-#: app/src/ui/assistant_prefs.rs:341
+#: app/src/ui/assistant_prefs.rs:342
 msgid "Reasoning"
 msgstr "Suy luận"
 
-#: app/src/ui/assistant_prefs.rs:343
+#: app/src/ui/assistant_prefs.rs:344
 msgid ""
 "Ask supported models to think before answering. Turning this off can make "
 "replies faster. With it on, Claude Code thinks as its own settings say. The "
@@ -1114,36 +1114,36 @@ msgstr ""
 "có thể giúp trả lời nhanh hơn. Khi bật, Claude Code suy nghĩ theo cài đặt "
 "riêng của nó. Các công cụ lập trình khác luôn dùng cài đặt riêng của chúng."
 
-#: app/src/ui/assistant_prefs.rs:350
+#: app/src/ui/assistant_prefs.rs:351
 msgid "Assistant Chats"
 msgstr "Trò chuyện với trợ lý"
 
-#: app/src/ui/assistant_prefs.rs:355
+#: app/src/ui/assistant_prefs.rs:356
 msgid "Email Translations"
 msgstr "Dịch thư"
 
-#: app/src/ui/assistant_prefs.rs:360
+#: app/src/ui/assistant_prefs.rs:361
 msgid "Reading Bookings"
 msgstr "Đọc đặt chỗ"
 
-#: app/src/ui/assistant_prefs.rs:377 app/src/ui/conversation.rs:707
+#: app/src/ui/assistant_prefs.rs:378 app/src/ui/conversation.rs:707
 #: app/src/ui/window/detached.rs:73
 msgid "Conversation"
 msgstr "Cuộc hội thoại"
 
-#: app/src/ui/assistant_prefs.rs:380
+#: app/src/ui/assistant_prefs.rs:381
 msgid "Show Details Expanded"
 msgstr "Mở rộng chi tiết"
 
-#: app/src/ui/assistant_prefs.rs:382
+#: app/src/ui/assistant_prefs.rs:383
 msgid "Open the model's thinking and each tool it runs as they appear"
 msgstr "Mở phần suy nghĩ của mô hình và từng công cụ khi chúng xuất hiện"
 
-#: app/src/ui/assistant_prefs.rs:397 app/src/ui/assistant_prefs.rs:403
+#: app/src/ui/assistant_prefs.rs:398 app/src/ui/assistant_prefs.rs:404
 msgid "Model Requests per Answer"
 msgstr "Số yêu cầu mô hình cho mỗi câu trả lời"
 
-#: app/src/ui/assistant_prefs.rs:399
+#: app/src/ui/assistant_prefs.rs:400
 msgid ""
 "How many times a turn may ask the model before the assistant gives up. Each "
 "tool it runs costs one."
@@ -1151,11 +1151,11 @@ msgstr ""
 "Số lần một lượt có thể hỏi mô hình trước khi trợ lý dừng lại. Mỗi công cụ "
 "được chạy tính là một yêu cầu."
 
-#: app/src/ui/assistant_prefs.rs:488
+#: app/src/ui/assistant_prefs.rs:489
 msgid "Always Allowed"
 msgstr "Luôn được cho phép"
 
-#: app/src/ui/assistant_prefs.rs:490
+#: app/src/ui/assistant_prefs.rs:491
 msgid ""
 "Tools from outside sources that run without asking. Remove one to be asked "
 "again next time."
@@ -1163,98 +1163,98 @@ msgstr ""
 "Công cụ từ nguồn bên ngoài chạy mà không hỏi. Xóa công cụ để được hỏi lại "
 "lần sau."
 
-#: app/src/ui/assistant_prefs.rs:506
+#: app/src/ui/assistant_prefs.rs:507
 msgid "Ask Again"
 msgstr "Hỏi lại"
 
-#: app/src/ui/assistant_prefs.rs:510
+#: app/src/ui/assistant_prefs.rs:511
 msgid "Ask again before {tool}"
 msgstr "Hỏi lại trước khi dùng {tool}"
 
-#: app/src/ui/assistant_prefs.rs:532
+#: app/src/ui/assistant_prefs.rs:533
 msgid "Not found. Install {tool} and sign in by running {command}."
 msgstr ""
 "Không tìm thấy. Hãy cài đặt {tool} và đăng nhập bằng cách chạy {command}."
 
-#: app/src/ui/assistant_prefs.rs:537
+#: app/src/ui/assistant_prefs.rs:538
 msgid "Uses your {tool} login through {path}"
 msgstr "Dùng thông tin đăng nhập {tool} của bạn qua {path}"
 
-#: app/src/ui/assistant_prefs.rs:557
+#: app/src/ui/assistant_prefs.rs:558
 msgid "Using the key in {variable}"
 msgstr "Đang dùng khóa trong {variable}"
 
-#: app/src/ui/assistant_prefs.rs:568
+#: app/src/ui/assistant_prefs.rs:569
 msgid "{provider} API Key"
 msgstr "Khóa API {provider}"
 
-#: app/src/ui/assistant_prefs.rs:573
+#: app/src/ui/assistant_prefs.rs:574
 msgid "{provider} API Key (Saved)"
 msgstr "Khóa API {provider} (đã lưu)"
 
-#: app/src/ui/assistant_prefs.rs:604
+#: app/src/ui/assistant_prefs.rs:605
 msgid "Test the Connection"
 msgstr "Thử kết nối"
 
-#: app/src/ui/assistant_prefs.rs:633
+#: app/src/ui/assistant_prefs.rs:634
 msgid "No answer: {reason}"
 msgstr "Không có phản hồi: {reason}"
 
-#: app/src/ui/assistant_prefs.rs:688
+#: app/src/ui/assistant_prefs.rs:689
 msgid "Connection"
 msgstr "Kết nối"
 
-#: app/src/ui/assistant_prefs.rs:818
+#: app/src/ui/assistant_prefs.rs:822
 msgid "Claude Code's own default"
 msgstr "Mặc định của Claude Code"
 
-#: app/src/ui/assistant_prefs.rs:821
+#: app/src/ui/assistant_prefs.rs:825
 msgid "{tool}'s own default"
 msgstr "Mặc định của {tool}"
 
-#: app/src/ui/assistant_prefs.rs:833
+#: app/src/ui/assistant_prefs.rs:837
 msgid "Model"
 msgstr "Mô hình"
 
-#: app/src/ui/assistant_prefs.rs:852 app/src/ui/assistant_prefs.rs:856
+#: app/src/ui/assistant_prefs.rs:856 app/src/ui/assistant_prefs.rs:860
 msgid "Models You Can Use"
 msgstr "Các mô hình có thể dùng"
 
-#: app/src/ui/assistant_prefs.rs:877
+#: app/src/ui/assistant_prefs.rs:881
 msgid "Search models"
 msgstr "Tìm mô hình"
 
-#: app/src/ui/assistant_prefs.rs:894
+#: app/src/ui/assistant_prefs.rs:898
 msgid "Asking for the model list…"
 msgstr "Đang yêu cầu danh sách mô hình…"
 
-#: app/src/ui/assistant_prefs.rs:1013
+#: app/src/ui/assistant_prefs.rs:1017
 msgid "This provider lists no models. Type a name in the field instead."
 msgstr "Nhà cung cấp này không liệt kê mô hình. Hãy nhập tên vào trường."
 
-#: app/src/ui/assistant_prefs.rs:1048
+#: app/src/ui/assistant_prefs.rs:1052
 msgid "alias"
 msgstr "bí danh"
 
-#: app/src/ui/assistant_prefs.rs:1079
+#: app/src/ui/assistant_prefs.rs:1083
 msgid "Found on This Computer"
 msgstr "Tìm thấy trên máy tính này"
 
-#: app/src/ui/assistant_prefs.rs:1083
+#: app/src/ui/assistant_prefs.rs:1087
 msgid "Looking for local servers, coding-agent tools, and API keys…"
 msgstr "Đang tìm máy chủ cục bộ, công cụ lập trình và khóa API…"
 
-#: app/src/ui/assistant_prefs.rs:1100
+#: app/src/ui/assistant_prefs.rs:1104
 msgid "Nothing found"
 msgstr "Không tìm thấy"
 
-#: app/src/ui/assistant_prefs.rs:1103
+#: app/src/ui/assistant_prefs.rs:1107
 msgid "Start a local model server or open Claude Subscription for snap setup."
 msgstr ""
 "Khởi động máy chủ mô hình cục bộ hoặc mở «Gói đăng ký Claude» để thiết lập "
 "trong gói snap."
 
-#: app/src/ui/assistant_prefs.rs:1107
+#: app/src/ui/assistant_prefs.rs:1111
 msgid ""
 "Start LM Studio's server or Ollama, install Claude Code, Grok, Copilot, or "
 "OpenCode, or set an API key variable such as OPENAI_API_KEY, then open "
@@ -1264,21 +1264,21 @@ msgstr ""
 "hoặc OpenCode, hoặc đặt một biến khóa API như OPENAI_API_KEY, rồi mở lại Tùy "
 "chọn."
 
-#: app/src/ui/assistant_prefs.rs:1120
+#: app/src/ui/assistant_prefs.rs:1124
 msgid ""
 "Not signed in. Run {command} in a terminal, then open Preferences again."
 msgstr "Chưa đăng nhập. Chạy {command} trong terminal, rồi mở lại Tùy chọn."
 
-#: app/src/ui/assistant_prefs.rs:1127
+#: app/src/ui/assistant_prefs.rs:1131
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} và {count} mô hình khác"
 
-#: app/src/ui/assistant_prefs.rs:1139
+#: app/src/ui/assistant_prefs.rs:1143
 msgid "Use"
 msgstr "Dùng"
 
-#: app/src/ui/assistant_prefs.rs:1144
+#: app/src/ui/assistant_prefs.rs:1148
 msgid "Use {provider}"
 msgstr "Dùng {provider}"
 

@@ -5,7 +5,7 @@ use mailrs_client::preferences::ai::connections::{self as conn, Entered};
 use mailrs_client::preferences::ai::mcp as servers;
 use mailrs_client::preferences::ai::skills as skill_group;
 use mailrs_client::preferences::ai::{self, Value, web as websearch};
-use mailrs_client::settings::{AiProvider, AiSettings};
+use mailrs_client::settings::AiProvider;
 use mailrs_domain::translate::{fill, gettext};
 
 use super::SettingsHandle;
@@ -336,17 +336,31 @@ pub struct PickRowData {
     pub subtitle: Option<String>,
 }
 
+/// How a Test ended.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct TestedData {
+    pub words: String,
+    /// The provider answered, so the window may keep what it was asked with.
+    pub answered: bool,
+}
+
 /// What a feature's model picker offers.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct ModelPickerData {
+    /// The provider answered, so the window may keep what it was asked with.
+    pub answered: bool,
+    /// The key of the connection that was asked.
+    pub connection: String,
     pub rows: Vec<PickRowData>,
     pub note: Option<String>,
     pub searchable: bool,
 }
 
-impl From<conn::Picker> for ModelPickerData {
-    fn from(p: conn::Picker) -> ModelPickerData {
+impl ModelPickerData {
+    fn new(answered: bool, connection: AiProvider, p: conn::Picker) -> ModelPickerData {
         ModelPickerData {
+            answered,
+            connection: conn::connection_key(connection).into(),
             rows: p
                 .rows
                 .into_iter()
@@ -436,32 +450,31 @@ impl SettingsHandle {
         &self,
         connection: String,
         entered: EnteredData,
-    ) -> Result<String, FfiError> {
+    ) -> Result<TestedData, FfiError> {
         let Some(which) = conn::connection_of(&connection) else {
             return Err(not_a_connection(&connection));
         };
         self.ask(move |owned, _| {
             Box::pin(async move {
                 let ai = owned.settings.settings().ai;
-                let entered = Entered::from(entered);
-                let config = match conn::test_config(&ai, &entered, which) {
+                let config = match conn::test_config(&ai, &entered.into(), which) {
                     Ok(config) => config,
-                    Err(problem) => return problem,
+                    Err(problem) => {
+                        return TestedData {
+                            words: problem,
+                            answered: false,
+                        };
+                    }
                 };
                 let tested = owned
                     .core
                     .call(async move { conn::test(&config).await })
                     .await;
-                match tested {
-                    Ok(answer) => keep_answered(&owned, &ai, &entered, which)
-                        .await
-                        .err()
-                        .unwrap_or_else(|| conn::test_words(Ok(answer))),
-                    Err(err) => conn::test_words(Err(
-                        mailrs_client::preferences::ai::connections::AiError::Other(
-                            err.to_string(),
-                        ),
-                    )),
+                TestedData {
+                    answered: tested.is_ok(),
+                    words: conn::test_words(
+                        tested.map_err(|err| conn::AiError::Other(err.to_string())),
+                    ),
                 }
             })
         })
@@ -508,8 +521,7 @@ impl SettingsHandle {
             Box::pin(async move {
                 let ai = owned.settings.settings().ai;
                 let (connection, chosen) = ai.resolved(which);
-                let entered = Entered::from(entered);
-                let listed = match conn::listing_config(&ai, &entered, connection) {
+                let listed = match conn::listing_config(&ai, &entered.into(), connection) {
                     Err(problem) => Err(problem),
                     Ok(config) => owned
                         .core
@@ -517,15 +529,11 @@ impl SettingsHandle {
                         .await
                         .map_err(|err| conn::sentence(&err)),
                 };
-                let kept = match &listed {
-                    Ok(_) => keep_answered(&owned, &ai, &entered, connection).await,
-                    Err(_) => Ok(()),
-                };
-                let mut picker = conn::picker(connection, &chosen, listed);
-                if let Err(problem) = kept {
-                    picker.note = Some(problem);
-                }
-                picker.into()
+                ModelPickerData::new(
+                    listed.is_ok(),
+                    connection,
+                    conn::picker(connection, &chosen, listed),
+                )
             })
         })
         .await
@@ -982,43 +990,15 @@ async fn keyring<T: Send + 'static>(
 /// the line for the field: saved, removed, or why the keychain refused.
 async fn kept_words(owned: &crate::owner::Owned, name: String, text: String) -> String {
     let words = conn::saved_words(&text);
-    keep_key(owned, name, text).await.err().unwrap_or(words)
-}
-
-/// Saves a key, or answers why the keychain did not keep it.
-async fn keep_key(owned: &crate::owner::Owned, name: String, text: String) -> Result<(), String> {
     let kept = keyring(owned, move || {
         mailrs_client::assistant::store_key(&name, &text)
     })
     .await;
     match kept {
-        Some(Ok(())) => Ok(()),
-        Some(Err(reason)) => Err(conn::not_kept_words(&reason)),
-        None => Err(conn::not_kept_words("the keychain did not answer")),
+        Some(Ok(())) => words,
+        Some(Err(reason)) => conn::not_kept_words(&reason),
+        None => conn::not_kept_words("the keychain did not answer"),
     }
-}
-
-/// Keeps the address and key a local server just answered with, or answers
-/// why the keychain did not keep the key. `ai` is the settings the server
-/// was asked under: an address saved since then stays.
-async fn keep_answered(
-    owned: &crate::owner::Owned,
-    ai: &AiSettings,
-    entered: &Entered,
-    connection: AiProvider,
-) -> Result<(), String> {
-    if connection != AiProvider::Local || owned.settings.settings().ai.base_url != ai.base_url {
-        return Ok(());
-    }
-    if let Some(change) = conn::keep_address(ai, entered) {
-        owned.change_settings(change);
-    }
-    let key = entered.local_key.trim();
-    if key.is_empty() {
-        return Ok(());
-    }
-    let name = mailrs_client::assistant::LOCAL_KEY.to_string();
-    keep_key(owned, name, key.to_string()).await
 }
 
 fn saved_server(
@@ -1114,12 +1094,13 @@ impl SettingsHandle {
                         return Ok(mcp_page(&owned));
                     };
                     let (ops, change) = servers::plan_remove(&server);
-                    let refused =
-                        match keyring(&owned, move || servers::apply_keys_checked(&ops)).await {
-                            Some(Ok(())) => None,
-                            Some(Err(reason)) => Some(reason),
-                            None => Some("the keychain did not answer".to_string()),
-                        };
+                    let refused = match keyring(&owned, move || servers::apply_keys_checked(&ops))
+                        .await
+                    {
+                        Some(Ok(())) => None,
+                        Some(Err(reason)) => Some(reason),
+                        None => Some("the keychain did not answer".to_string()),
+                    };
                     if let Some(reason) = refused {
                         return Err(fill(
                             &gettext("Could not remove {account}: {reason}"),

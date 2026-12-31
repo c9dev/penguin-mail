@@ -228,11 +228,12 @@ pub fn page(app: &Rc<App>, dialog: &adw::ToastOverlay) -> adw::PreferencesPage {
     let save = move |name: &'static str, row: &adw::PasswordEntryRow| {
         let toasts = toasts.clone();
         row.connect_apply(move |row| {
+            let key = row.text();
+            assistant::save_key(name, &key);
+            // A model list can answer after Preferences closed.
             let Some(toasts) = toasts.upgrade() else {
                 return;
             };
-            let key = row.text();
-            assistant::save_key(name, &key);
             toasts.add_toast(crate::ui::toast(&if key.trim().is_empty() {
                 gettext("Removed the key")
             } else {
@@ -767,7 +768,10 @@ impl Typed {
     /// Applies the local server's address and key, now that it answered
     /// `asked`. Fields changed since then have not been tried.
     fn keep(&self, asked: &conn::Entered, connection: AiProvider) {
-        if connection == AiProvider::Local && self.entered() == *asked {
+        let now = self.entered();
+        if connection == AiProvider::Local
+            && (&now.base_url, &now.local_key) == (&asked.base_url, &asked.local_key)
+        {
             press_enter(&self.base_url);
             press_enter(&self.local_key);
         }
@@ -792,9 +796,9 @@ impl Typed {
 }
 
 /// Applies a row's text as Enter in it does, which also hides its apply
-/// button. An empty row is left alone: applying one removes a saved key.
+/// button. A blank row is left alone: applying one removes a saved key.
 fn press_enter(row: &impl IsA<gtk::Editable>) {
-    if !row.text().is_empty()
+    if !row.text().trim().is_empty()
         && let Some(text) = row.delegate()
     {
         text.emit_by_name::<()>("activate", &[]);

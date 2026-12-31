@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use mailrs_ffi::{AiPageData, AiValue, EnteredData, FfiError, PaneRow, SettingsHandle};
+use mailrs_ffi::{AiPageData, AiValue, EnteredData, FfiError, PaneRow, SettingsHandle, TestedData};
 
 use crate::assistant::Model;
 
@@ -222,7 +222,7 @@ fn test_of(
     running: &mut Running,
     settings: &Arc<SettingsHandle>,
     entered: EnteredData,
-) -> Result<String, FfiError> {
+) -> Result<TestedData, FfiError> {
     let settings = Arc::clone(settings);
     running.wait(60, async move {
         settings.ai_test("local".into(), entered).await
@@ -230,40 +230,23 @@ fn test_of(
 }
 
 #[test]
-fn testing_uses_what_the_sheet_shows_and_keeps_what_answered() {
+fn testing_uses_what_the_sheet_shows_not_what_was_saved() {
     let _demo = demo_lock();
-    mailrs_client::assistant::keep_keys_in_memory();
-    mailrs_client::assistant::forget_keys();
     let model = Model::serving(Vec::new());
     let mut running = Running::open(BOTH[0]);
     saved_local_server(&mut running);
     let settings = open(&mut running);
     let shown = EnteredData {
         base_url: format!("{}/", model.base),
-        local_key: "typed".into(),
         ..EnteredData::default()
     };
+    let said = test_of(&mut running, &settings, shown).unwrap();
+    assert_eq!(said.words, "Connected, 2 models available");
+    assert!(said.answered);
     // The saved address is dead, so testing what was saved fails, and says why.
     let said = test_of(&mut running, &settings, EnteredData::default()).unwrap();
-    assert!(said.starts_with("No answer: "), "{said}");
-    assert_eq!(
-        test_of(&mut running, &settings, shown).unwrap(),
-        "Connected, 2 models available"
-    );
-    // The address that answered is kept, and one that does not is not.
-    let dead = EnteredData {
-        base_url: "http://127.0.0.1:9/v1".into(),
-        local_key: "refused".into(),
-        ..EnteredData::default()
-    };
-    let said = test_of(&mut running, &settings, dead).unwrap();
-    assert!(said.starts_with("No answer: "), "{said}");
-    assert_eq!(
-        test_of(&mut running, &settings, EnteredData::default()).unwrap(),
-        "Connected, 2 models available"
-    );
-    let kept = mailrs_client::assistant::load_key(mailrs_client::assistant::LOCAL_KEY);
-    assert_eq!(kept.as_deref(), Some("typed"));
+    assert!(said.words.starts_with("No answer: "), "{said:?}");
+    assert!(!said.answered);
     settings.close();
 }
 
@@ -370,6 +353,8 @@ fn the_model_picker_lists_what_the_sheet_s_server_offers() {
         .map(|r| (r.id.as_str(), r.chosen))
         .collect();
     assert_eq!(rows, [("a-model", true), ("other-model", false)]);
+    assert!(picker.answered);
+    assert_eq!(picker.connection, "local");
     assert!(picker.note.is_none());
     settings.close();
 }

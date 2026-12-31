@@ -423,14 +423,6 @@ pub fn listing_config(
     config(ai, entered, connection, "list")
 }
 
-/// Keeps the address typed for the local server, once a server answered
-/// there. Until then a wrong one must not replace the one that works.
-pub fn keep_address(ai: &AiSettings, entered: &Entered) -> Option<Change> {
-    let address = entered.base_url.trim().trim_end_matches('/');
-    let new = !address.is_empty() && address != ai.base_url;
-    new.then(|| Change::Ai(AiChange::BaseUrl(address.to_string())))
-}
-
 /// A one-line check that the provider answers.
 pub async fn test(config: &ProviderConfig) -> Result<String, AiError> {
     mailrs_ai::test(config).await

@@ -234,7 +234,7 @@ pub use settings::{
     RoundsData, SchemeKind, SenderData, SenderListRow, SenderSignatureData, SendersData,
     ServerLineData, ServersData, ServiceKindData, SettingsHandle, SettingsHit, SharedData,
     SkillNetworkData, SkillRowData, SkillsData, SpaceData, SubscribedData, TemplateData,
-    TemplateRow, TemplateSaved, TemplatesWords, TypedServerGroupData, TypedServerInput,
+    TemplateRow, TemplateSaved, TemplatesWords, TestedData, TypedServerGroupData, TypedServerInput,
     TypedServersData, TypedServersOutcome, UseRowData, UsedForData, WebData, WebKeyData,
     WebShowsData, WorkingHoursData,
 };

@@ -28,7 +28,7 @@ struct AIBackend {
     var connections: @MainActor () async throws -> ConnectionsData
     var usedFor: @MainActor () async throws -> UsedForData
     var found: @MainActor () async throws -> FoundData
-    var test: @MainActor (String, EnteredData) async throws -> String
+    var test: @MainActor (String, EnteredData) async throws -> TestedData
     var saveKey: @MainActor (String, UInt32?, String) async throws -> String
     var models: @MainActor (String, EnteredData) async throws -> ModelPickerData
     var chooseUse: @MainActor (String, UInt32) async throws -> UsedForData
@@ -111,6 +111,8 @@ public final class AIConnectionsModel {
     public func use(found index: Int) async {
         guard let backend, !closed else { return }
         guard (try? await backend.useFound(UInt32(index))) != nil, !closed else { return }
+        // The row shows the address that was just set up, not one typed before.
+        clearAddress("local")
         await load()
     }
 
@@ -122,9 +124,32 @@ public final class AIConnectionsModel {
         let said = try? await backend.test(connection, entered)
         guard !closed else { return }
         testing.remove(connection)
-        if let said { lines[connection] = said }
-        // A local server that answered was saved, and its row shows that.
-        if let now = try? await backend.connections(), !closed { connections = now }
+        guard let said else { return }
+        lines[connection] = said.words
+        guard said.answered, connection == "local" else { return }
+        if let kept = await keepLocal(entered) { lines[connection] = "\(said.words)\n\(kept)" }
+    }
+
+    /// Saves the local server's address and key, now that it answered
+    /// `asked`, and answers what saving the key said. Fields changed since
+    /// then have not been tried. A blank field is left alone: saving one
+    /// would remove what is saved.
+    private func keepLocal(_ asked: EnteredData) async -> String? {
+        let now = entered()
+        guard now.baseUrl == asked.baseUrl, now.localKey == asked.localKey else { return nil }
+        if !blank(now.baseUrl) { await commitAddress("local") }
+        guard !blank(now.localKey), draft("local").key == asked.localKey else { return nil }
+        await apply(key: "local")
+        return lines["local"]
+    }
+
+    private func blank(_ text: String) -> Bool {
+        text.allSatisfy(\.isWhitespace)
+    }
+
+    private func clearAddress(_ connection: String) {
+        drafts[connection]?.addressEdited = false
+        drafts[connection]?.address = ""
     }
 
     /// Saves the key typed in a row, or removes the saved one when the
@@ -144,8 +169,7 @@ public final class AIConnectionsModel {
         guard let backend, !closed, draft(connection).addressEdited else { return }
         let text = draft(connection).address
         guard (try? await backend.change(AIKeys.serverAddress, .text(text: text))) != nil, !closed else { return }
-        drafts[connection]?.addressEdited = false
-        drafts[connection]?.address = ""
+        clearAddress(connection)
         await load()
     }
 
@@ -198,6 +222,7 @@ public final class AIConnectionsModel {
         let answer = try? await backend.models(feature, entered)
         guard !closed, mine == pickerTickets[feature], let answer else { return }
         pickers[feature] = answer
+        if answer.answered, answer.connection == "local" { _ = await keepLocal(entered) }
     }
 
     public func close() {
