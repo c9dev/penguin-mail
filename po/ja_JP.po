@@ -17577,21 +17577,21 @@ msgstr "中国語"
 msgid "English"
 msgstr "英語"
 
-#: client/src/translation.rs:938 client/src/translation.rs:954
-#: client/src/translation.rs:963
+#: client/src/translation.rs:944 client/src/translation.rs:960
+#: client/src/translation.rs:969
 msgid "The message goes to {host}, for {model} to read."
 msgstr "メッセージを {host} に送り、{model} が読み取ります。"
 
-#: client/src/translation.rs:942
+#: client/src/translation.rs:948
 msgid "The message goes to {model} on this computer and no further."
 msgstr ""
 "このコンピューターの {model} がメッセージを読み取り、外部には送りません。"
 
-#: client/src/translation.rs:947
+#: client/src/translation.rs:953
 msgid "The message goes to Anthropic, for {model} to read."
 msgstr "メッセージを Anthropic に送り、{model} が読み取ります。"
 
-#: client/src/translation.rs:951
+#: client/src/translation.rs:957
 msgid ""
 "The message goes to Anthropic, for Claude to read through your subscription."
 msgstr ""

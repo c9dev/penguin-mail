@@ -709,8 +709,14 @@ impl Prose {
     pub fn rebuild(&self, translated: &[Option<String>]) -> String {
         let mut out = String::with_capacity(self.parts.len() * 16);
         let mut piece = 0;
+        // The translation may run the other way from the sender's words.
+        let turn = self.html && translated.iter().any(Option::is_some);
         for part in &self.parts {
             match part {
+                Part::Kept(tag) if turn && tag.starts_with('<') => out.push_str(
+                    &tag.replace(" dir=\"rtl\"", " dir=\"auto\"")
+                        .replace(" dir=\"ltr\"", " dir=\"auto\""),
+                ),
                 Part::Kept(text) => out.push_str(text),
                 Part::Words { text, .. } => {
                     let said = translated
@@ -1289,6 +1295,18 @@ mod tests {
              należy do niej. Proszę dać znać, jeśli potrzebne jest coś jeszcze przed \
              piątkiem, z góry dziękuję za pomoc.";
         assert_eq!(read_language(polish, ENGLISH), Reading::Other(None));
+    }
+
+    /// Hebrew mail runs from the right. Its English translation must not.
+    #[test]
+    fn a_translation_takes_the_direction_of_its_own_words() {
+        let html = "<div class=\"mailrs-body\" dir=\"rtl\"><p dir=\"ltr\">שלום.</p></div>";
+        let prose = Prose::read(Body::Html(html));
+        assert_eq!(
+            prose.rebuild(&[Some("Hello.".into())]),
+            "<div class=\"mailrs-body\" dir=\"auto\"><p dir=\"auto\">Hello.</p></div>"
+        );
+        assert_eq!(prose.rebuild(&[None]), html, "nothing was translated");
     }
 
     #[test]

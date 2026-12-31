@@ -17822,20 +17822,20 @@ msgstr "Çince"
 msgid "English"
 msgstr "İngilizce"
 
-#: client/src/translation.rs:938 client/src/translation.rs:954
-#: client/src/translation.rs:963
+#: client/src/translation.rs:944 client/src/translation.rs:960
+#: client/src/translation.rs:969
 msgid "The message goes to {host}, for {model} to read."
 msgstr "İleti, {model} tarafından okunmak üzere {host} sunucusuna gider."
 
-#: client/src/translation.rs:942
+#: client/src/translation.rs:948
 msgid "The message goes to {model} on this computer and no further."
 msgstr "İleti, bu bilgisayardaki {model} modeline gider ve buradan çıkmaz."
 
-#: client/src/translation.rs:947
+#: client/src/translation.rs:953
 msgid "The message goes to Anthropic, for {model} to read."
 msgstr "İleti, {model} tarafından okunmak üzere Anthropic'e gider."
 
-#: client/src/translation.rs:951
+#: client/src/translation.rs:957
 msgid ""
 "The message goes to Anthropic, for Claude to read through your subscription."
 msgstr ""

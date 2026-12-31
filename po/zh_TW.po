@@ -17139,20 +17139,20 @@ msgstr "中文"
 msgid "English"
 msgstr "英文"
 
-#: client/src/translation.rs:938 client/src/translation.rs:954
-#: client/src/translation.rs:963
+#: client/src/translation.rs:944 client/src/translation.rs:960
+#: client/src/translation.rs:969
 msgid "The message goes to {host}, for {model} to read."
 msgstr "郵件會傳送至 {host}，供 {model} 讀取。"
 
-#: client/src/translation.rs:942
+#: client/src/translation.rs:948
 msgid "The message goes to {model} on this computer and no further."
 msgstr "郵件僅供此電腦上的 {model} 讀取，不會傳送至其他地方。"
 
-#: client/src/translation.rs:947
+#: client/src/translation.rs:953
 msgid "The message goes to Anthropic, for {model} to read."
 msgstr "郵件會傳送至 Anthropic，供 {model} 讀取。"
 
-#: client/src/translation.rs:951
+#: client/src/translation.rs:957
 msgid ""
 "The message goes to Anthropic, for Claude to read through your subscription."
 msgstr "郵件會傳送至 Anthropic，透過 Claude 訂閱供 Claude 讀取。"
