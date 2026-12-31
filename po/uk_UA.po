@@ -20016,8 +20016,8 @@ msgid ""
 "{tenant} is not a tenant. Use a directory id or a domain name, like "
 "contoso.com."
 msgstr ""
-"{tenant} не є клієнтом Entra ID. Укажіть ідентифікатор каталогу або доменне "
-"ім’я, наприклад contoso.com."
+"{tenant} не є орендарем. Укажіть ідентифікатор каталогу або доменне ім’я, "
+"наприклад contoso.com."
 
 #: sync/src/triage.rs:53
 msgid "Mark read"
