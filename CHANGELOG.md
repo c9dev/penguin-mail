@@ -38,6 +38,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- Some newsletters lost the background and text colors their sender set for the whole message. They now show as designed. Hebrew and Arabic mail that sets its direction for the whole message now reads from right to left.
 - A photo larger than 5 MB sent inside the message now shows. Before, the message looked empty and the photo was not listed as an attachment either. A picture that could not be downloaded is now listed as an attachment, so you can try again.
 - A message whose styles would keep the reading pane busy for minutes now shows after a few seconds, without those styles. It left the pane blank, and every conversation opened after it. Penguin Mail Preview does not do this.
 - Styles a message keeps for printing or for phones no longer apply to it on screen at every width.
