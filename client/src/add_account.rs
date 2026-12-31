@@ -2271,7 +2271,9 @@ pub fn failure_kind(err: &anyhow::Error) -> &'static str {
             | BrowserSignInError::KeptMicrosoft(_)
             | BrowserSignInError::KeptJmap(_) => "keeping the account",
             BrowserSignInError::Connect(_) => "connect",
-            BrowserSignInError::OwnClient(_) => "own client",
+            BrowserSignInError::OwnClient(_) | BrowserSignInError::MicrosoftOwnClient(_) => {
+                "own client"
+            }
             BrowserSignInError::OwnClientMissing => "own client missing",
             BrowserSignInError::Jmap(_) => "jmap",
             BrowserSignInError::NotOffered => "not offered",

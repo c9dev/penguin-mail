@@ -153,18 +153,17 @@ pub(crate) async fn kept_own<P: PasswordStore + 'static>(
 }
 
 /// The own Microsoft client the keyring keeps for `id`, if the account
-/// signed in through one. A keyring that cannot be read counts as none,
-/// so a broken keyring never stops an account from starting; the sign-in
-/// that kept the client is the only place that learns of the failure.
-pub(crate) async fn kept_microsoft_client<P: PasswordStore + 'static>(
+/// signed in through one. A keyring that cannot be read is an error, so
+/// the engine retries the start later rather than running an account
+/// through a client its token was not issued for.
+pub async fn kept_microsoft_client<P: PasswordStore + 'static>(
     kept: Arc<P>,
     id: AccountId,
-) -> Option<MicrosoftOwnClient> {
-    read_secret(kept, id, STEP_WAIT)
-        .await
-        .ok()?
+) -> Result<Option<MicrosoftOwnClient>, SyncError> {
+    Ok(read_secret(kept, id, STEP_WAIT)
+        .await?
         .as_deref()
-        .and_then(MicrosoftOwnClient::decode)
+        .and_then(MicrosoftOwnClient::decode))
 }
 
 async fn own_client_of<P: PasswordStore + 'static>(
@@ -1496,10 +1495,23 @@ pub async fn microsoft_signed_in<P: PasswordStore + 'static>(
         address: address.clone(),
         provider: provider.unwrap_or_default(),
     })?;
-    save_microsoft_client(Arc::clone(&clients), id, own).await?;
-    if let Err(err) = save_token(Arc::clone(&tokens), id, refresh_token).await {
-        db.write(move |c| accounts::delete_account(c, id)).await?;
-        return Err(err);
+    if before.is_none() {
+        // A new account keeps its client beside the token, client first,
+        // as a token beside the wrong client cannot refresh; when either
+        // save fails the row goes again, so nothing is left that could
+        // never start. An account that was already here keeps its row
+        // whatever the keyring says: the saves above already put the new
+        // token and client in place, and a refusal here only means the
+        // sign-in reports an error the person can retry.
+        let saved = async {
+            save_microsoft_client(Arc::clone(&clients), id, own).await?;
+            save_token(Arc::clone(&tokens), id, refresh_token.clone()).await
+        }
+        .await;
+        if let Err(err) = saved {
+            db.write(move |c| accounts::delete_account(c, id)).await?;
+            return Err(err);
+        }
     }
     db.read(move |c| accounts::account_by_microsoft_address(c, &address))
         .await?
@@ -2489,7 +2501,8 @@ mod tests {
         .unwrap();
         let kept = crate::sign_in::kept_microsoft_client(Arc::clone(&clients), account.id)
             .await
-            .expect("the client is kept");
+            .expect("the client is kept")
+            .expect("an own client is kept");
         assert_eq!(kept.id(), "00000000-0000-0000-0000-000000000001");
     }
 
@@ -2526,11 +2539,82 @@ mod tests {
         )
         .await
         .unwrap();
-        assert!(
-            crate::sign_in::kept_microsoft_client(Arc::clone(&clients), id)
-                .await
-                .is_none()
+        let kept = crate::sign_in::kept_microsoft_client(Arc::clone(&clients), id)
+            .await
+            .expect("the keyring reads");
+        assert!(kept.is_none());
+    }
+
+    #[tokio::test]
+    async fn a_new_microsoft_account_whose_keyring_refuses_leaves_no_row_behind() {
+        let (_dir, db) = store();
+        let tokens = Arc::new(crate::passwords::MemoryPasswords::default());
+        let own = crate::sign_in::own_microsoft_client::MicrosoftOwnClient::new(
+            "00000000-0000-0000-0000-000000000001",
         );
+        // The keyring refuses once the row is written, so the client save
+        // fails and the row goes again.
+        let refusing = crate::passwords::MemoryPasswords::default();
+        refusing.refuse_saves();
+        let refusing = Arc::new(refusing);
+        let account = microsoft_signed_in(
+            &db,
+            Arc::clone(&tokens),
+            Arc::clone(&refusing),
+            new_microsoft("dana@outlook.com"),
+            0,
+            "",
+            Some(&own),
+        )
+        .await;
+        assert!(account.is_err(), "a refused keyring fails the sign-in");
+        let held = db
+            .read(|c| accounts::account_by_microsoft_address(c, "dana@outlook.com"))
+            .await
+            .unwrap();
+        assert!(held.is_none(), "no row is left behind");
+    }
+
+    #[tokio::test]
+    async fn an_existing_microsoft_account_keeps_its_row_when_the_keyring_refuses() {
+        let (_dir, db) = store();
+        let tokens = Arc::new(crate::passwords::MemoryPasswords::default());
+        let clients = Arc::new(crate::passwords::MemoryPasswords::default());
+        let first = microsoft_signed_in(
+            &db,
+            Arc::clone(&tokens),
+            Arc::clone(&clients),
+            new_microsoft("dana@outlook.com"),
+            0,
+            "",
+            None,
+        )
+        .await
+        .unwrap();
+        // The row is already here, so a refusal on the sign-in again only
+        // reports an error; the account stays. The refusal lands on the
+        // token store, which the sign-in again saves before the row is
+        // touched; the client store still takes the sign-in's client.
+        let refusing = crate::passwords::MemoryPasswords::default();
+        refusing.refuse_saves();
+        let refusing = Arc::new(refusing);
+        let refused = microsoft_signed_in(
+            &db,
+            Arc::clone(&refusing),
+            Arc::clone(&clients),
+            new_microsoft("dana@outlook.com"),
+            1,
+            "",
+            None,
+        )
+        .await;
+        assert!(refused.is_err(), "a refused keyring fails the sign-in");
+        let held = db
+            .read(|c| accounts::account_by_microsoft_address(c, "dana@outlook.com"))
+            .await
+            .unwrap();
+        assert!(held.is_some(), "the account is still here");
+        assert_eq!(held.unwrap().id, first.id);
     }
 
     #[tokio::test]

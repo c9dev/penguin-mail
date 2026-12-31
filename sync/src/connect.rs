@@ -20,9 +20,9 @@ use mailrs_store::{Db, accounts};
 use crate::config::Config;
 use crate::passwords::{PasswordError, PasswordStore, Secrets};
 use crate::services::{Beside, FoundServer};
+use crate::sign_in::account_client;
 use crate::sign_in::own_client::{self, OwnClient, OwnClientError};
-use crate::sign_in::own_microsoft_client::{self, MicrosoftOwnClient};
-use crate::sign_in::{account_client, microsoft_sign_in};
+use crate::sign_in::own_microsoft_client::{self, MicrosoftOwnClient, MicrosoftOwnClientError};
 use crate::{
     AccountClient, AccountServices, BackendError, ImapSettings, JmapSettings, LocalRules,
     MicrosoftSettings, Pop3Settings, SyncError,
@@ -137,9 +137,11 @@ pub struct Clients {
     pub chosen_google: Option<OwnClient>,
     /// The own Microsoft client the environment names, which wins over
     /// the build's client for a Microsoft sign-in. A Microsoft client
-    /// carries no secret, so one variable names it and there is no
-    /// "half" error to carry, unlike the Google client beside it.
-    pub own_microsoft: Option<MicrosoftOwnClient>,
+    /// carries no secret, so one variable names it; the optional tenant
+    /// variable rides along with it, and a tenant without a client is an
+    /// error rather than a quiet fall back, as the Google client's half
+    /// pair is.
+    pub own_microsoft: Option<Result<MicrosoftOwnClient, MicrosoftOwnClientError>>,
 }
 
 impl Clients {
@@ -259,17 +261,16 @@ impl Connector {
             Provider::Microsoft => {
                 // An account that signed in through an own client keeps
                 // it in the keyring, and its refresh token belongs to that
-                // client, so the kept client comes first. The environment
-                // names the client for accounts that signed in through the
-                // build's; a kept client always wins for its own account.
+                // client, so the kept client comes first. An account that
+                // signed in through the build's takes the build's client:
+                // an own client in the environment belongs to the sign-in
+                // that chose it, not to accounts that already signed in
+                // through another. A kept client always wins for its own
+                // account.
                 let kept = Arc::clone(&self.secrets.microsoft_clients);
                 let kept_client =
-                    crate::sign_in::kept_microsoft_client(Arc::clone(&kept), account.id).await;
-                let client = match kept_client {
-                    Some(own) => Some(MicrosoftClient::new(own.id())),
-                    None => microsoft_sign_in(&self.clients).ok(),
-                };
-                let Some(client) = client else {
+                    crate::sign_in::kept_microsoft_client(Arc::clone(&kept), account.id).await?;
+                let Some(client) = connect_client(&self.clients, kept_client.as_ref()) else {
                     tracing::warn!(account = account.id, "no Microsoft client in this build");
                     return Ok(Connected::NeedsSignIn(Lacks::Client));
                 };
@@ -349,6 +350,18 @@ impl Connector {
     /// Deletes what signs `account` in. See [`Secrets::forget`].
     pub async fn forget(&self, account: &Account) -> Result<(), PasswordError> {
         self.secrets.forget(account).await
+    }
+}
+
+/// The client a Microsoft account connects through: the own client it
+/// kept in the keyring when it signed in through one, and the build's
+/// client otherwise. An own client in the environment belongs to the
+/// sign-in that chose it, not to accounts that already signed in through
+/// another client, so the environment is not read here.
+fn connect_client(clients: &Clients, kept: Option<&MicrosoftOwnClient>) -> Option<MicrosoftClient> {
+    match kept {
+        Some(own) => Some(own.client()),
+        None => clients.microsoft.clone(),
     }
 }
 
@@ -1505,5 +1518,49 @@ pub fn server_of(saved: &Saved) -> Server {
             servers::Security::StartTls => Security::StartTls,
         },
         user_name: UserName::Address,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::sign_in::own_microsoft_client::MicrosoftOwnClient;
+
+    /// The client an account connects through: the own client it kept in
+    /// the keyring, else the build's. An own client in the environment
+    /// belongs to the sign-in that chose it, not to accounts that already
+    /// signed in through another client, so it never reaches an account
+    /// that kept none.
+    #[test]
+    fn a_kept_own_client_connects_through_itself() {
+        let own = MicrosoftOwnClient::new("11111111-1111-1111-1111-111111111111");
+        let clients = Clients {
+            microsoft: Some(MicrosoftClient::new("00000000-0000-0000-0000-000000000000")),
+            own_microsoft: Some(Ok(MicrosoftOwnClient::new(
+                "22222222-2222-2222-2222-222222222222",
+            ))),
+            ..Clients::default()
+        };
+        let client = connect_client(&clients, Some(&own)).expect("a kept client connects");
+        assert_eq!(client.id(), "11111111-1111-1111-1111-111111111111");
+    }
+
+    #[test]
+    fn an_account_without_a_kept_client_connects_through_the_built_in_one() {
+        let clients = Clients {
+            microsoft: Some(MicrosoftClient::new("00000000-0000-0000-0000-000000000000")),
+            own_microsoft: Some(Ok(MicrosoftOwnClient::new(
+                "22222222-2222-2222-2222-222222222222",
+            ))),
+            ..Clients::default()
+        };
+        let client = connect_client(&clients, None).expect("the build has a client");
+        assert_eq!(client.id(), "00000000-0000-0000-0000-000000000000");
+    }
+
+    #[test]
+    fn a_build_without_a_client_and_no_kept_one_connects_through_neither() {
+        let clients = Clients::default();
+        assert!(connect_client(&clients, None).is_none());
     }
 }

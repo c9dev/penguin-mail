@@ -2139,10 +2139,11 @@ impl Core {
         let connector = self.connector();
         let events = self.events_tx.clone();
         self.call(async move {
-            let client = microsoft_sign_in(&connector.clients)?;
+            let client = microsoft_sign_in(&connector.clients, None)?;
             let (account, services) = mailrs_sync::shared_mailbox::add(
                 &connector.db,
                 connector.secrets.microsoft,
+                Arc::clone(&connector.secrets.microsoft_clients),
                 client,
                 owner,
                 address,

@@ -17,6 +17,7 @@ use crate::connect::gmail_route::google_side;
 use crate::passwords::{PasswordStore, Secrets};
 use crate::services::{AnyIdentities, AnyMail};
 use crate::sign_in::own_client::{ID_VAR, OwnClient, OwnClientError, SECRET_VAR};
+use crate::sign_in::own_microsoft_client::MicrosoftOwnClient;
 use crate::sign_in::{
     Browser, BrowserSignInError, CalendarClient, ClientSource, Wanted, calendar_client,
     calendar_consent, google_sign_in, google_signed_in, in_browser,
@@ -250,6 +251,48 @@ async fn a_build_without_a_microsoft_client_asks_its_microsoft_accounts_to_sign_
     reach.secrets.microsoft.save(dana.id, "refresh").unwrap();
     let connected = reach.connect(&dana).await.unwrap();
     assert!(matches!(connected, Connected::NeedsSignIn(Lacks::Client)));
+}
+
+#[tokio::test]
+async fn a_kept_own_client_wins_over_the_environment_at_connect() {
+    let (db, _dir) = store().await;
+    let dana = microsoft_account(&db).await;
+    let own = MicrosoftOwnClient::new("11111111-1111-1111-1111-111111111111");
+    let reach = connector(&db, both_clients());
+    reach.secrets.microsoft.save(dana.id, "refresh").unwrap();
+    reach
+        .secrets
+        .microsoft_clients
+        .save(dana.id, &own.encode())
+        .unwrap();
+    let connected = reach.connect(&dana).await.unwrap();
+    assert!(
+        matches!(connected, Connected::Ready(_)),
+        "an account with a kept client connects"
+    );
+}
+
+#[tokio::test]
+async fn an_own_client_in_the_environment_does_not_replace_the_built_in_client_at_connect() {
+    let (db, _dir) = store().await;
+    let dana = microsoft_account(&db).await;
+    let clients = Clients {
+        own_microsoft: Some(Ok(MicrosoftOwnClient::new(
+            "11111111-1111-1111-1111-111111111111",
+        ))),
+        ..both_clients()
+    };
+    let reach = connector(&db, clients);
+    reach.secrets.microsoft.save(dana.id, "refresh").unwrap();
+    let connected = reach.connect(&dana).await.unwrap();
+    // The account signed in through the build's client, so it connects
+    // through the build's client: the environment's own client belongs to
+    // the sign-in that chose it, not to accounts that signed in through
+    // another.
+    assert!(
+        matches!(connected, Connected::Ready(_)),
+        "an account signed in through the built-in client connects with it"
+    );
 }
 
 #[tokio::test]
@@ -1004,6 +1047,62 @@ async fn signing_a_microsoft_account_in_again_opens_microsofts_page_for_its_addr
         "{url}"
     );
     assert!(url.contains("login_hint=dana%40outlook.com"), "{url}");
+}
+
+#[tokio::test]
+async fn a_microsoft_sign_in_again_prefers_the_kept_client_over_the_built_in_one() {
+    let (db, _dir) = store().await;
+    let dana = microsoft_account(&db).await;
+    // The account signed in through an own client and kept it beside the
+    // token; signing it in again takes that client over the build's.
+    let own = MicrosoftOwnClient::new("11111111-1111-1111-1111-111111111111");
+    let reach = connector(&db, both_clients());
+    reach
+        .secrets
+        .microsoft_clients
+        .save(dana.id, &own.encode())
+        .unwrap();
+    let (tx, rx) = tokio::sync::oneshot::channel();
+    let run = crate::sign_in::in_browser(
+        &reach,
+        Browser::Microsoft,
+        Wanted::Only(dana.email),
+        move |url: &str| {
+            let _ = tx.send(url.to_string());
+        },
+    );
+    let url = tokio::select! {
+        _ = run => panic!("the sign-in ended before anyone came back from the page"),
+        url = rx => url.unwrap(),
+    };
+    assert!(
+        url.contains("client_id=11111111-1111-1111-1111-111111111111"),
+        "the page names the kept client: {url}"
+    );
+}
+
+#[tokio::test]
+async fn a_microsoft_sign_in_again_without_a_kept_client_takes_the_built_in_one() {
+    let (db, _dir) = store().await;
+    let dana = microsoft_account(&db).await;
+    let reach = connector(&db, both_clients());
+    let (tx, rx) = tokio::sync::oneshot::channel();
+    let run = crate::sign_in::in_browser(
+        &reach,
+        Browser::Microsoft,
+        Wanted::Only(dana.email),
+        move |url: &str| {
+            let _ = tx.send(url.to_string());
+        },
+    );
+    let url = tokio::select! {
+        _ = run => panic!("the sign-in ended before anyone came back from the page"),
+        url = rx => url.unwrap(),
+    };
+    assert!(
+        url.contains("client_id=00000000-0000-0000-0000-000000000000"),
+        "the page names the built-in client: {url}"
+    );
 }
 
 #[tokio::test]

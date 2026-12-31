@@ -398,6 +398,34 @@ A copy installed with `scripts/install-macos.sh` also needs
 the command when started from Terminal. Finder sets this through the
 app's `Info.plist`.
 
+### Using your own Microsoft client
+
+Penguin Mail also takes a Microsoft client from two environment variables,
+`PENGUIN_MAIL_MICROSOFT_OWN_CLIENT_ID` and, when your tenant needs its own
+sign-in page, `PENGUIN_MAIL_MICROSOFT_OWN_TENANT_ID`. When the client id is
+set, signing in to Microsoft goes through that client; the tenant, when set,
+names the tenant whose sign-in page it uses, and the sign-in goes through
+`/common/` when it is not.
+
+```sh
+PENGUIN_MAIL_MICROSOFT_OWN_CLIENT_ID=12345678-1234-1234-1234-123456789abc \
+penguin-mail
+```
+
+Register an app in your own Microsoft Entra ID (Azure AD) first: add the
+Microsoft Graph delegated permissions Penguin Mail asks for, and make the
+app available to your organization. The client id is the application (client)
+id from that app's overview page. The tenant is your directory (tenant) id,
+or your domain, when your organization signs in through its own page rather
+than `/common/`.
+
+Once the account is added, the client stays in the keyring beside its
+refresh token, under the service `penguin-mail-microsoft-client`, and the
+account refreshes through that client at every start, with or without the
+variables. You need them again only to add another account. Signing an
+account in again keeps its client. Removing the account deletes its client
+from the keyring.
+
 ### What Penguin Mail keeps
 
 An account added this way keeps its client in the keyring beside its
