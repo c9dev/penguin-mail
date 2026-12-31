@@ -633,17 +633,12 @@ def walk_attachments(keys):
                     continue
         return None
 
-    # The sidebar draws its lines again while the accounts load, and a line
-    # replaced under the pointer takes the click with it. A click on the
-    # line already chosen does nothing, so a page that opened empty fails.
-    for _ in range(4):
-        row = find_node("list item", "Attachments")
-        if row is not None:
-            box = row.get_component_iface().get_extents(Atspi.CoordType.WINDOW)
-            keys.click(box.x + box.width // 2, box.y + box.height // 2)
-        if wait_until(lambda: tile() is not None, 8.0):
-            break
-    else:
+    # AT-SPI puts a sidebar line about 15 px above where it is drawn, so its
+    # middle can fall on the line before. Near its bottom is inside both.
+    box = find_node("list item", "Attachments").get_component_iface().get_extents(
+        Atspi.CoordType.WINDOW)
+    keys.click(box.x + box.width // 2, box.y + box.height - 4)
+    if not wait_until(lambda: tile() is not None, 20.0):
         chosen = [n.get_name() for app in penguins()[0] for n in nodes(app)
                   if n.get_role_name() == "list item"
                   and n.get_state_set().contains(Atspi.StateType.SELECTED)]
