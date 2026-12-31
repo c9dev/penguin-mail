@@ -7,7 +7,7 @@ use std::sync::Arc;
 use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{Account, GmailSignIn, MailRoute, Provider, SignInClient};
 use mailrs_gmail::{Authorized, GMAIL_API_BASE, GmailError, Granted, OAuthClient, ScopeList};
-use mailrs_graph::GraphError;
+use mailrs_graph::{GraphError, MicrosoftClient};
 use mailrs_jmap::JmapError;
 use mailrs_store::accounts;
 
@@ -612,6 +612,22 @@ pub async fn calendar_client(
     })
 }
 
+/// The client a Microsoft sign-in goes through: the own client the
+/// environment names, then the build's. There is no setup step and no
+/// kept step here, unlike a Google sign-in: the environment variable is
+/// the only way a person names a Microsoft client, and an account that
+/// signed in through an own client finds it again at connect from the
+/// keyring, not from a sign-in choice.
+pub fn microsoft_sign_in(clients: &Clients) -> Result<MicrosoftClient, BrowserSignInError> {
+    match &clients.own_microsoft {
+        Some(own) => Ok(MicrosoftClient::new(own.id())),
+        None => clients
+            .microsoft
+            .clone()
+            .ok_or(BrowserSignInError::NoClient(Browser::Microsoft)),
+    }
+}
+
 async fn with_microsoft(
     connector: &Connector,
     wanted: Wanted,
@@ -625,10 +641,8 @@ async fn with_microsoft(
         ..
     } = connector;
     let wanted = microsoft_wanted(db, wanted).await?;
-    let client = clients
-        .microsoft
-        .clone()
-        .ok_or(BrowserSignInError::NoClient(Browser::Microsoft))?;
+    let own = clients.own_microsoft.clone();
+    let client = microsoft_sign_in(clients)?;
     let client = if matches!(wanted, Wanted::SharedMail(_)) {
         client.with_shared_mail()
     } else {
@@ -649,8 +663,17 @@ async fn with_microsoft(
             .map(mailrs_graph::Granted::to_scope),
     };
     let tokens = Arc::clone(&secrets.microsoft);
-    let account =
-        microsoft_signed_in(db, Arc::clone(&tokens), new, now_millis(), &client.scopes()).await?;
+    let clients_store = Arc::clone(&secrets.microsoft_clients);
+    let account = microsoft_signed_in(
+        db,
+        Arc::clone(&tokens),
+        Arc::clone(&clients_store),
+        new,
+        now_millis(),
+        &client.scopes(),
+        own.as_ref(),
+    )
+    .await?;
     let window_days = config.engine_config().window_days;
     let services = connect_microsoft(db, tokens, client, &account, window_days).await?;
     Ok(SignedIn {

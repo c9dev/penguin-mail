@@ -9,10 +9,12 @@ pub(crate) mod change;
 pub mod goa_link;
 mod jmap_browser;
 pub mod own_client;
+pub mod own_microsoft_client;
 
 pub use browser::{
     Browser, BrowserSignInError, CalendarClient, ClientChoice, ClientSource, SignedIn, Wanted,
     calendar_client, calendar_consent, google_sign_in, in_browser, keep_chosen_project,
+    microsoft_sign_in,
 };
 pub use browser_grant::{BrowserGrant, browser_grant};
 pub use jmap_browser::{BROWSER_WAIT, BrowserReady, JmapBrowser, browser_ready, jmap_in_browser};
@@ -40,6 +42,7 @@ use crate::services::finding::{self, ServiceProbe};
 use crate::{BackendError, SyncError};
 use change::{Change, ChangeError, NewToken, Whose, change_sign_in};
 use own_client::OwnClient;
+use own_microsoft_client::MicrosoftOwnClient;
 
 /// The client `account` signs in with, from what the store recorded for
 /// it. An own account takes the client `kept` holds under its id, and
@@ -147,6 +150,21 @@ pub(crate) async fn kept_own<P: PasswordStore + 'static>(
         .await?
         .as_deref()
         .and_then(OwnClient::decode))
+}
+
+/// The own Microsoft client the keyring keeps for `id`, if the account
+/// signed in through one. A keyring that cannot be read counts as none,
+/// so a broken keyring never stops an account from starting; the sign-in
+/// that kept the client is the only place that learns of the failure.
+pub(crate) async fn kept_microsoft_client<P: PasswordStore + 'static>(
+    kept: Arc<P>,
+    id: AccountId,
+) -> Option<MicrosoftOwnClient> {
+    read_secret(kept, id, STEP_WAIT)
+        .await
+        .ok()?
+        .as_deref()
+        .and_then(MicrosoftOwnClient::decode)
 }
 
 async fn own_client_of<P: PasswordStore + 'static>(
@@ -1418,9 +1436,11 @@ pub fn in_imap_words(err: Pop3Error) -> ImapError {
 pub async fn microsoft_signed_in<P: PasswordStore + 'static>(
     db: &Db,
     tokens: Arc<P>,
+    clients: Arc<P>,
     new: NewMicrosoft,
     now: EpochMillis,
     asked: &str,
+    own: Option<&MicrosoftOwnClient>,
 ) -> Result<Account, MicrosoftSignInError> {
     let _turn = secrets_turn().await;
     let NewMicrosoft {
@@ -1445,6 +1465,7 @@ pub async fn microsoft_signed_in<P: PasswordStore + 'static>(
                 provider: held.provider_name().to_string(),
             });
         }
+        save_microsoft_client(Arc::clone(&clients), held.id, own).await?;
         save_token(Arc::clone(&tokens), held.id, refresh_token.clone()).await?;
     }
     let (email, asked_scopes) = (address.clone(), asked.to_string());
@@ -1475,9 +1496,8 @@ pub async fn microsoft_signed_in<P: PasswordStore + 'static>(
         address: address.clone(),
         provider: provider.unwrap_or_default(),
     })?;
-    if before.is_none()
-        && let Err(err) = save_token(Arc::clone(&tokens), id, refresh_token).await
-    {
+    save_microsoft_client(Arc::clone(&clients), id, own).await?;
+    if let Err(err) = save_token(Arc::clone(&tokens), id, refresh_token).await {
         db.write(move |c| accounts::delete_account(c, id)).await?;
         return Err(err);
     }
@@ -1496,6 +1516,29 @@ async fn save_token<P: PasswordStore + 'static>(
     tokio::task::spawn_blocking(move || tokens.save(id, &token))
         .await
         .map_err(|err| PasswordError::Keyring(err.to_string()))??;
+    Ok(())
+}
+
+/// Keeps the own Microsoft client an account signed in through, beside
+/// its refresh token, so a later start refreshes through the same client
+/// whether or not the environment still names it. `None` removes any
+/// client kept for the account, as a sign-in through the build's client
+/// does. A Google account's own client is kept the same way, in
+/// `google_clients`; this is the Microsoft half of that. The client goes
+/// in before the token, as a token beside the wrong client cannot
+/// refresh, the order `keep_secrets` keeps for a Google account.
+pub(crate) async fn save_microsoft_client<P: PasswordStore + 'static>(
+    clients: Arc<P>,
+    id: AccountId,
+    own: Option<&MicrosoftOwnClient>,
+) -> Result<(), MicrosoftSignInError> {
+    let encoded = own.map(MicrosoftOwnClient::encode);
+    tokio::task::spawn_blocking(move || match encoded {
+        Some(own) => clients.save(id, &own),
+        None => clients.delete(id),
+    })
+    .await
+    .map_err(|err| PasswordError::Keyring(err.to_string()))??;
     Ok(())
 }
 
@@ -2337,12 +2380,15 @@ mod tests {
     async fn a_microsoft_sign_in_keeps_the_row_the_token_and_the_consent() {
         let (_dir, db) = store();
         let tokens = Arc::new(crate::passwords::MemoryPasswords::default());
+        let clients = Arc::new(crate::passwords::MemoryPasswords::default());
         let account = microsoft_signed_in(
             &db,
             Arc::clone(&tokens),
+            Arc::clone(&clients),
             new_microsoft("dana@outlook.com"),
             0,
             "openid mail.readwrite",
+            None,
         )
         .await
         .unwrap();
@@ -2364,12 +2410,15 @@ mod tests {
             .await
             .unwrap();
         let tokens = Arc::new(crate::passwords::MemoryPasswords::default());
+        let clients = Arc::new(crate::passwords::MemoryPasswords::default());
         let refused = microsoft_signed_in(
             &db,
             Arc::clone(&tokens),
+            Arc::clone(&clients),
             new_microsoft("dana@contoso.com"),
             0,
             "",
+            None,
         )
         .await
         .expect_err("Gmail holds the address");
@@ -2384,12 +2433,15 @@ mod tests {
     async fn signing_a_microsoft_account_in_again_ends_needs_sign_in() {
         let (_dir, db) = store();
         let tokens = Arc::new(crate::passwords::MemoryPasswords::default());
+        let clients = Arc::new(crate::passwords::MemoryPasswords::default());
         let first = microsoft_signed_in(
             &db,
             Arc::clone(&tokens),
+            Arc::clone(&clients),
             new_microsoft("dana@outlook.com"),
             0,
             "",
+            None,
         )
         .await
         .unwrap();
@@ -2400,18 +2452,85 @@ mod tests {
         let again = microsoft_signed_in(
             &db,
             Arc::clone(&tokens),
+            Arc::clone(&clients),
             NewMicrosoft {
                 refresh_token: "refresh-2".into(),
                 ..new_microsoft("dana@outlook.com")
             },
             1,
             "",
+            None,
         )
         .await
         .unwrap();
         assert_eq!(again.id, id);
         assert_eq!(again.state, AccountState::Ok);
         assert_eq!(tokens.load(id).unwrap().as_deref(), Some("refresh-2"));
+    }
+
+    #[tokio::test]
+    async fn a_microsoft_sign_in_through_an_own_client_keeps_it_beside_the_token() {
+        let (_dir, db) = store();
+        let tokens = Arc::new(crate::passwords::MemoryPasswords::default());
+        let clients = Arc::new(crate::passwords::MemoryPasswords::default());
+        let own = crate::sign_in::own_microsoft_client::MicrosoftOwnClient::new(
+            "00000000-0000-0000-0000-000000000001",
+        );
+        let account = microsoft_signed_in(
+            &db,
+            Arc::clone(&tokens),
+            Arc::clone(&clients),
+            new_microsoft("dana@outlook.com"),
+            0,
+            "",
+            Some(&own),
+        )
+        .await
+        .unwrap();
+        let kept = crate::sign_in::kept_microsoft_client(Arc::clone(&clients), account.id)
+            .await
+            .expect("the client is kept");
+        assert_eq!(kept.id(), "00000000-0000-0000-0000-000000000001");
+    }
+
+    #[tokio::test]
+    async fn a_microsoft_sign_in_through_the_built_in_client_keeps_no_client() {
+        let (_dir, db) = store();
+        let tokens = Arc::new(crate::passwords::MemoryPasswords::default());
+        let clients = Arc::new(crate::passwords::MemoryPasswords::default());
+        let own = crate::sign_in::own_microsoft_client::MicrosoftOwnClient::new(
+            "00000000-0000-0000-0000-000000000001",
+        );
+        let account = microsoft_signed_in(
+            &db,
+            Arc::clone(&tokens),
+            Arc::clone(&clients),
+            new_microsoft("dana@outlook.com"),
+            0,
+            "",
+            Some(&own),
+        )
+        .await
+        .unwrap();
+        let id = account.id;
+        // Signing in again through the build's client replaces the kept
+        // one, as the new token belongs to it.
+        microsoft_signed_in(
+            &db,
+            Arc::clone(&tokens),
+            Arc::clone(&clients),
+            new_microsoft("dana@outlook.com"),
+            1,
+            "",
+            None,
+        )
+        .await
+        .unwrap();
+        assert!(
+            crate::sign_in::kept_microsoft_client(Arc::clone(&clients), id)
+                .await
+                .is_none()
+        );
     }
 
     #[tokio::test]

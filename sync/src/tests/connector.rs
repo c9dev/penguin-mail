@@ -42,6 +42,7 @@ fn both_clients() -> Clients {
         microsoft: Some(MicrosoftClient::new("00000000-0000-0000-0000-000000000000")),
         own_google: None,
         chosen_google: None,
+        own_microsoft: None,
     }
 }
 

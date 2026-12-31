@@ -635,6 +635,7 @@ async fn a_rotated_token_goes_to_the_keyring() {
     let account = crate::sign_in::microsoft_signed_in(
         &db,
         Arc::clone(&tokens),
+        Arc::new(MemoryPasswords::default()),
         crate::sign_in::NewMicrosoft {
             address: "dana@outlook.com".into(),
             provider_name: "Outlook".into(),
@@ -643,6 +644,7 @@ async fn a_rotated_token_goes_to_the_keyring() {
         },
         0,
         "",
+        None,
     )
     .await
     .unwrap();

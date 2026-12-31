@@ -35,7 +35,8 @@ use mailrs_sync::sign_in::{
     Browser, BrowserReady, BrowserSignInError, CalendarClient, ClientSource, JmapBrowser,
     KeptClient, NewCalDav, NewImap, NewJmap, NewPop3, Wanted, caldav_signed_in,
     caldav_signed_in_again, calendar_consent, check_pop3, google_sign_in, imap_signed_in,
-    in_browser, jmap_in_browser, jmap_signed_in, kept_own_client, pop3_signed_in,
+    in_browser, jmap_in_browser, jmap_signed_in, kept_own_client, microsoft_sign_in,
+    pop3_signed_in,
 };
 use mailrs_sync::{
     AccountServices, AccountSettings, AccountSync, Accounts, BackendError, Clients, Connector,
@@ -436,7 +437,13 @@ impl Core {
                         Err(BrowserSignInError::NoClient(_))
                     )
             }
-            Browser::Microsoft => clients.microsoft.is_some(),
+            Browser::Microsoft => {
+                // An own client named in the environment counts as a
+                // client even in a build without the built-in one, as a
+                // Google sign-in takes the environment's own client even
+                // when the build has none.
+                clients.own_microsoft.is_some() || clients.microsoft.is_some()
+            }
         }
     }
 
@@ -2132,10 +2139,7 @@ impl Core {
         let connector = self.connector();
         let events = self.events_tx.clone();
         self.call(async move {
-            let client = connector
-                .clients
-                .microsoft
-                .ok_or(BrowserSignInError::NoClient(Browser::Microsoft))?;
+            let client = microsoft_sign_in(&connector.clients)?;
             let (account, services) = mailrs_sync::shared_mailbox::add(
                 &connector.db,
                 connector.secrets.microsoft,
