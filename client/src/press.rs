@@ -11,7 +11,7 @@
 //! reads the same table to word the Delete button in each mailbox.
 
 use mailrs_domain::translate::{fill, fill_plural, gettext};
-use mailrs_domain::{Account, AccountId, FlagColor, Target};
+use mailrs_domain::{Account, AccountId, FlagColor, Provider, Target};
 use mailrs_sync::{History, MailAction, MovedFrom, Offers, TriageAction};
 
 pub mod action;
@@ -129,6 +129,8 @@ pub struct Reached {
     /// Its server keeps a message in one folder, so mail moves between
     /// folders rather than gaining labels.
     pub moves: bool,
+    /// The account is the place imported mail goes to.
+    pub place: bool,
 }
 
 /// The accounts `targets` belong to, each once, in the order they first
@@ -146,9 +148,15 @@ pub fn reached(
             continue;
         }
         let offered = offers(id);
-        let (email, provider) = account(id).map_or_else(
-            || (String::new(), String::new()),
-            |a| (a.email.clone(), a.provider_name().to_string()),
+        let (email, provider, place) = account(id).map_or_else(
+            || (String::new(), String::new(), false),
+            |a| {
+                (
+                    a.email.clone(),
+                    a.provider_name().to_string(),
+                    a.provider == Provider::Local,
+                )
+            },
         );
         reached.push(Reached {
             account_id: id,
@@ -156,6 +164,7 @@ pub fn reached(
             provider,
             erases: offered.delete_forever,
             moves: !offered.labels,
+            place,
         });
     }
     reached
@@ -269,12 +278,14 @@ pub fn plan(pressed: Pressed) -> Plan {
         };
     }
     let mailbox = &reach.mailbox;
+    let imported = !accounts.is_empty() && accounts.iter().all(|a| a.place);
     let act = |action: MailAction, history: History, words: Option<String>| {
         let move_on = match scope {
             Scope::Shown => true,
             Scope::Carried { open } => open,
             Scope::Message { alone } => alone,
-        } && aftermath::leaves(&action, mailbox);
+        } && aftermath::leaves(&action, mailbox)
+            && !(imported && aftermath::keeps_imported(&action));
         Step::Act {
             action,
             history,
@@ -288,7 +299,12 @@ pub fn plan(pressed: Pressed) -> Plan {
         Press::Button(button) => match decide(&button.action(), mailbox, reach.marks, erases) {
             None => Step::Nothing,
             Some(Decision::Triage(triage)) => {
-                act(MailAction::Triage(triage), History::Record, None)
+                // Imported mail has no Inbox: what comes out of its Trash
+                // or Junk lands in its Archive, and the toast says so.
+                let archived =
+                    matches!(triage, TriageAction::Untrash | TriageAction::NotJunk) && imported;
+                let words = archived.then(|| moved_to(&gettext("Archive")));
+                act(MailAction::Triage(triage), History::Record, words)
             }
             Some(Decision::Flag(on)) => act(
                 MailAction::Flag(on.then_some(flag_color)),
@@ -324,7 +340,10 @@ pub fn plan(pressed: Pressed) -> Plan {
             Some(Decision::Cancel(Cancel::Reminder)) => {
                 let mut step = act(MailAction::CancelReminder, History::Skip, None);
                 if let Step::Act { said, .. } = &mut step {
-                    *said = Some(gettext("Back in the Inbox"));
+                    *said = Some(match imported {
+                        true => gettext("Reminder canceled"),
+                        false => gettext("Back in the Inbox"),
+                    });
                 }
                 step
             }
@@ -645,6 +664,7 @@ mod tests {
             provider: "Gmail".into(),
             erases: true,
             moves: false,
+            place: false,
         }
     }
 
@@ -701,6 +721,22 @@ mod tests {
         );
         assert!(move_on, "the inbox no longer lists the mail");
         assert_eq!(words.as_deref(), Some("Moved to Receipts"));
+    }
+
+    #[test]
+    fn imported_mail_stays_on_screen_under_remind_me_and_mute() {
+        let place = |press| {
+            let mut press = pressed(press, inbox(), Scope::Shown);
+            press.accounts[0].place = true;
+            plan(press).step
+        };
+        let remind = Press::Remind {
+            at: 1,
+            when: "Tomorrow".into(),
+        };
+        assert!(moves_on(&step(remind.clone(), inbox(), Scope::Shown)));
+        assert!(!moves_on(&place(remind)));
+        assert!(!moves_on(&place(Press::Mute)));
     }
 
     #[test]
@@ -788,6 +824,7 @@ mod tests {
     fn mail_dropped_on_a_folder_of_a_folder_account_moves_there_from_anywhere() {
         let folders = Reached {
             moves: true,
+            place: false,
             ..gmail(1)
         };
         let search = Mailbox::Search {
@@ -842,6 +879,7 @@ mod tests {
                 Reached {
                     erases: false,
                     moves: true,
+                    place: false,
                     ..unnamed(2)
                 },
             ]
@@ -1191,6 +1229,7 @@ mod tests {
             let folders = Pressed {
                 accounts: vec![Reached {
                     moves: true,
+                    place: false,
                     ..gmail(1)
                 }],
                 ..press.clone()

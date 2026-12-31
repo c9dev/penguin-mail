@@ -417,7 +417,11 @@ pub(crate) async fn read(core: &Core, settings: &Settings) -> anyhow::Result<Rea
         })
         .await?;
     // Stable, so accounts the person never placed keep the store's order.
-    read.sort_by_key(|(account, ..)| settings.account_rank(&account.email));
+    // Imported mail goes last, after the accounts.
+    read.sort_by_key(|(account, ..)| {
+        let place = account.provider == mailrs_domain::Provider::Local;
+        (place, settings.account_rank(&account.email))
+    });
     let every = read.iter().map(|(account, ..)| account.clone()).collect();
     let mut shown = HashMap::new();
     let mut visible = Vec::new();
@@ -578,6 +582,9 @@ fn rows(read: &Read, settings: &Settings) -> Vec<(MailboxKey, Mailbox, MailboxKi
                 )
             }))
             .collect();
+        if account.provider == mailrs_domain::Provider::Local {
+            roots.retain(|(_, _, mailbox, _)| mailbox.holds_imported());
+        }
         if let Some(order) = settings.sidebar.account_roots.get(&root) {
             roots.sort_by_key(|(name, ..)| order.iter().position(|item| item == name));
         }
@@ -618,8 +625,7 @@ fn label_mailbox(account: &Account, label: &Label) -> Mailbox {
 /// The colour the sidebar gives `account`: the one chosen for it, or one
 /// by the order accounts were added.
 fn color(account: &Account, settings: &Settings) -> String {
-    let index =
-        mailrs_client::format::color_index(account.id, chosen_color(account, settings));
+    let index = mailrs_client::format::color_index(account.id, chosen_color(account, settings));
     mailrs_client::format::PALETTE[index].to_string()
 }
 

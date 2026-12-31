@@ -847,6 +847,13 @@ impl PostBand {
         self.marks.queue_draw();
     }
 
+    /// Names the picture in other words, for a dialog that signs in to
+    /// nothing.
+    pub fn describe(&self, words: &str) {
+        self.widget
+            .update_property(&[gtk::accessible::Property::Label(words)]);
+    }
+
     /// Flies the stamp in from `from`, a point in `widget`, on a
     /// critically damped spring with a 0.35 s response.
     pub fn fly_from(&self, widget: &impl IsA<gtk::Widget>, from: &graphene::Point) {

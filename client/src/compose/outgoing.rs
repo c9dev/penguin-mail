@@ -48,8 +48,9 @@ impl Outgoing<'_> {
     /// Every address every account may send from, accounts in sidebar
     /// order and each account's own address first.
     pub fn identities(&self) -> Vec<Identity> {
-        // A calendar account sends nothing, so it has no place in From.
-        let accounts = mailrs_domain::mail_accounts(self.accounts);
+        // A calendar account and imported mail send nothing, so neither
+        // has a place in From.
+        let accounts = mailrs_domain::sending_accounts(self.accounts);
         let emails: Vec<&str> = accounts.iter().map(|a| a.email.as_str()).collect();
         let mut identities = Vec::new();
         for email in self.settings.ordered(&emails) {
@@ -201,7 +202,16 @@ impl Outgoing<'_> {
             ..
         } = answering;
         let account_id = *account_id;
-        let mine = self.my_addresses(account_id, target, delivered_to);
+        // Imported mail has no address of its own, so every address the
+        // person sends from counts as theirs.
+        let sends = self
+            .accounts
+            .iter()
+            .any(|a| a.id == account_id && a.sends_mail());
+        let mine = match sends {
+            true => self.my_addresses(account_id, target, delivered_to),
+            false => self.identities().into_iter().map(|i| i.address).collect(),
+        };
         let mut draft = respond(
             kind,
             account_id,
@@ -238,13 +248,13 @@ impl Outgoing<'_> {
 
 /// The account a new message comes from: the one set in Preferences,
 /// else `hint`, the account on screen, else the first. Only an account
-/// with mail counts, so a calendar account never writes.
+/// that sends counts, so a calendar account or imported mail never writes.
 fn choose_account(
     accounts: &[Account],
     preferred: Option<&str>,
     hint: Option<AccountId>,
 ) -> Option<AccountId> {
-    let writers = mailrs_domain::mail_accounts(accounts);
+    let writers = mailrs_domain::sending_accounts(accounts);
     preferred
         .and_then(|email| writers.iter().find(|a| a.email.eq_ignore_ascii_case(email)))
         .or_else(|| hint.and_then(|id| writers.iter().find(|a| a.id == id)))
@@ -290,6 +300,14 @@ mod tests {
         let gone = Some("old@example.com");
         assert_eq!(choose_account(&accounts(), gone, Some(2)), Some(2));
         assert_eq!(choose_account(&accounts(), gone, None), Some(1));
+    }
+
+    #[test]
+    fn imported_mail_never_writes() {
+        let mut all = accounts();
+        all[0].provider = mailrs_domain::Provider::Local;
+        assert_eq!(choose_account(&all, None, Some(1)), Some(2));
+        assert_eq!(choose_account(&all[..1], None, Some(1)), None);
     }
 
     #[test]

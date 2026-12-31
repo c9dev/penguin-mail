@@ -51,14 +51,22 @@ impl<A: Accounts> Mailboxes<A> {
                 let mut jobs = HashMap::new();
                 for smart in wanted {
                     let mut count = 0;
+                    let mut here = 0;
                     let mut queries = Vec::new();
                     for account in &accounts {
-                        let Some(query) = smart.query_for(&account.email) else {
+                        let Some(query) = smart.query_for(account.key()) else {
                             continue;
                         };
                         match smart.unread_count {
                             UnreadCount::Local => {
                                 count +=
+                                    mailrs_store::query::unread_count(c, account.id, &query, &now)?
+                            }
+                            // Imported mail has no server to ask.
+                            UnreadCount::Server
+                                if account.provider == mailrs_domain::Provider::Local =>
+                            {
+                                here +=
                                     mailrs_store::query::unread_count(c, account.id, &query, &now)?
                             }
                             UnreadCount::Server => queries.push((account.id, with_unread(query))),
@@ -70,7 +78,7 @@ impl<A: Accounts> Mailboxes<A> {
                             local.insert(Mailbox::Smart(smart), count);
                         }
                         UnreadCount::Server => {
-                            jobs.insert(smart, queries);
+                            jobs.insert(smart, (queries, here));
                         }
                         UnreadCount::Hidden => {}
                     }
@@ -87,10 +95,10 @@ impl<A: Accounts> Mailboxes<A> {
         let mut cached = self.smart_unread.lock().expect("smart counts poisoned");
         cached.retain(|(smart, id), _| {
             jobs.get(smart)
-                .is_some_and(|queries| queries.iter().any(|(account, _)| account == id))
+                .is_some_and(|(queries, _)| queries.iter().any(|(account, _)| account == id))
         });
-        for (smart, queries) in jobs {
-            let mut total = 0;
+        for (smart, (queries, here)) in jobs {
+            let mut total = here;
             let mut status = SmartCountState::Server;
             for (id, query) in queries {
                 let key = (smart.clone(), id);

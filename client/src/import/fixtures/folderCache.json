@@ -1,0 +1,80 @@
+{
+ "/w/sandboxhome/.thunderbird/ltn0jkvk.default-esr/ImapMail/imap.example.net": {
+  "flags": 0
+ },
+ "/w/sandboxhome/.thunderbird/ltn0jkvk.default-esr/ImapMail/imap.example.net/INBOX.msf": {
+  "flags": 134230036
+ },
+ "/w/sandboxhome/.thunderbird/ltn0jkvk.default-esr/Mail/Local Folders": {
+  "folderName": "Local Folders",
+  "flags": 28
+ },
+ "/w/sandboxhome/.thunderbird/ltn0jkvk.default-esr/Mail/Local Folders/Trash.msf": {
+  "folderName": "Trash",
+  "flags": 260
+ },
+ "/w/sandboxhome/.thunderbird/ltn0jkvk.default-esr/Mail/Local Folders/Travel.msf": {
+  "folderName": "Travel",
+  "flags": 4
+ },
+ "/w/sandboxhome/.thunderbird/ltn0jkvk.default-esr/Mail/Local Folders/Travel.sbd/Paris.msf": {
+  "folderName": "Paris",
+  "flags": 4
+ },
+ "/w/sandboxhome/.thunderbird/ltn0jkvk.default-esr/Mail/Local Folders/Unsent Messages.msf": {
+  "folderName": "Unsent Messages",
+  "flags": 2052
+ },
+ "/w/sandboxhome/.thunderbird/ltn0jkvk.default-esr/Mail/Local Folders/Very long folder name that goes on and on past 3ff3113c.msf": {
+  "folderName": "Very long folder name that goes on and on past fifty five characters for sure",
+  "flags": 4
+ },
+ "/w/sandboxhome/.thunderbird/ltn0jkvk.default-esr/Mail/Local Folders/ac11b08ad.msf": {
+  "folderName": "a/b: c?",
+  "flags": 4
+ },
+ "/w/sandboxhome/.thunderbird/ltn0jkvk.default-esr/Mail/Local Folders/x.sbd.msf": {
+  "folderName": "x.sbd",
+  "flags": 4
+ },
+ "/w/sandboxhome/.thunderbird/ltn0jkvk.default-esr/Mail/Local Folders/Ünïcode Földer.msf": {
+  "folderName": "Ünïcode Földer",
+  "flags": 4
+ },
+ "/w/sandboxhome/.thunderbird/ltn0jkvk.default-esr/Mail/pop.example.net": {
+  "folderName": "",
+  "flags": 28
+ },
+ "/w/sandboxhome/.thunderbird/ltn0jkvk.default-esr/Mail/pop.example.net/Inbox.msf": {
+  "folderName": "Inbox",
+  "flags": 4100
+ },
+ "/w/sandboxhome/.thunderbird/ltn0jkvk.default-esr/Mail/pop.example.net/Trash.msf": {
+  "folderName": "Trash",
+  "flags": 260
+ },
+ "/w/sandboxhome/.thunderbird/ltn0jkvk.default-esr/Mail/pop.example.net/Travel.msf": {
+  "folderName": "Travel",
+  "flags": 4
+ },
+ "/w/sandboxhome/.thunderbird/ltn0jkvk.default-esr/Mail/pop.example.net/Travel.sbd/Paris.msf": {
+  "folderName": "Paris",
+  "flags": 4
+ },
+ "/w/sandboxhome/.thunderbird/ltn0jkvk.default-esr/Mail/pop.example.net/Very long folder name that goes on and on past 3ff3113c.msf": {
+  "folderName": "Very long folder name that goes on and on past fifty five characters for sure",
+  "flags": 4
+ },
+ "/w/sandboxhome/.thunderbird/ltn0jkvk.default-esr/Mail/pop.example.net/ac11b08ad.msf": {
+  "folderName": "a/b: c?",
+  "flags": 4
+ },
+ "/w/sandboxhome/.thunderbird/ltn0jkvk.default-esr/Mail/pop.example.net/x.sbd.msf": {
+  "folderName": "x.sbd",
+  "flags": 4
+ },
+ "/w/sandboxhome/.thunderbird/ltn0jkvk.default-esr/Mail/pop.example.net/Ünïcode Földer.msf": {
+  "folderName": "Ünïcode Földer",
+  "flags": 4
+ }
+}

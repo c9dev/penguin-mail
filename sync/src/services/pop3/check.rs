@@ -89,7 +89,7 @@ impl<S, P: Pop3Api> Pop3<S, P> {
         quiet: &mut Option<Quiet>,
         done: &mut Done,
     ) -> Result<(), BackendError> {
-        let pop3 = &*self.client;
+        let pop3 = self.server()?;
         // The setting is read at each check: Server Settings for the
         // account can change it between checks. Work the store owes the
         // server makes the check list the server whatever `STAT` says.
@@ -176,7 +176,7 @@ impl<S, P: Pop3Api> Pop3<S, P> {
         remove: RemoveSetting,
         done: &mut Done,
     ) -> Result<(), BackendError> {
-        let pop3 = &*self.client;
+        let pop3 = self.server()?;
         let account_id = self.account_id;
         // Decided by the marker, not by whether anything is downloaded: a
         // first download that failed partway leaves mail here that is still
@@ -255,7 +255,7 @@ impl<S, P: Pop3Api> Pop3<S, P> {
         handled: &mut HashSet<String>,
         done: &mut Done,
     ) -> Result<Option<UidlListing>, BackendError> {
-        let pop3 = &*self.client;
+        let pop3 = self.server()?;
         let account_id = self.account_id;
         let listing = pop3.uidl().await?;
         let listed = &listing.messages;
@@ -373,7 +373,7 @@ impl<S, P: Pop3Api> Pop3<S, P> {
             done.menu_changed |= counted.shown;
             return Ok(counted.session_kept);
         }
-        let answer = self.client.retr(*id, size.unwrap_or(0)).await;
+        let answer = self.server()?.retr(*id, size.unwrap_or(0)).await;
         if answer.is_err() {
             handled.insert(uidl.clone());
         }
@@ -492,7 +492,7 @@ impl<S, P: Pop3Api> Pop3<S, P> {
     /// any failure but `-ERR`, and the next command would fail and be
     /// charged to a message that did nothing wrong.
     async fn name_failing(&self, id: u32, uidl: &str) -> Result<bool, BackendError> {
-        match self.client.top(id, 0).await {
+        match self.server()?.top(id, 0).await {
             Ok(head) => {
                 let summary = mailrs_mime::summary(&head);
                 let sender = summary.from.map(|from| from.display().to_string());
@@ -537,7 +537,7 @@ impl<S, P: Pop3Api> Pop3<S, P> {
                 let Some(id) = numbers.get(uidl.as_str()) else {
                     continue;
                 };
-                match self.client.dele(*id).await {
+                match self.server()?.dele(*id).await {
                     Ok(()) => done.removed.push(uidl),
                     Err(Pop3Error::Refused(_)) => {}
                     Err(err) => return Err(err.into()),

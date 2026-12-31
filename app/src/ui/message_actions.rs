@@ -11,9 +11,7 @@ use gtk::{gio, glib};
 use crate::app::App;
 use mailrs_client::message_actions::form::{self, listed};
 use mailrs_client::message_actions::hand::{Handing, hand_over};
-use mailrs_client::message_actions::{
-    self as runner, Event, Leave, MessageAction, Outcome, words,
-};
+use mailrs_client::message_actions::{self as runner, Event, Leave, MessageAction, Outcome, words};
 use mailrs_client::packaging::BUILT_FOR;
 use mailrs_client::settings::Change;
 use mailrs_domain::translate::gettext;
@@ -222,8 +220,7 @@ fn test_run(app: &Rc<App>, action: MessageAction, answer: &gtk::Label) {
     let Some(target) = app.window().and_then(|window| window.viewed()) else {
         return answer.set_label(&words::nothing_to_test());
     };
-    let Some(account) = app
-        .mail_accounts()
+    let Some(account) = mailrs_domain::without_place(&app.mail_accounts())
         .into_iter()
         .find(|account| account.id == target.account_id)
         .map(|account| account.email)
@@ -298,8 +295,7 @@ fn editor(
         .subtitle(&runs_on.new_mail_detail)
         .active(typed.on_new_mail)
         .build();
-    let addresses: Vec<String> = app
-        .mail_accounts()
+    let addresses: Vec<String> = mailrs_domain::without_place(&app.mail_accounts())
         .into_iter()
         .map(|account| account.email)
         .collect();

@@ -18,8 +18,8 @@ use std::time::Duration;
 use mailrs_domain::mailbox::keyword;
 use mailrs_domain::translate::gettext;
 use mailrs_domain::{
-    AccountId, EpochMillis, MailSet, MailboxKind, Memberships, MessageMeta, RemoteMailbox,
-    RemoveSetting, Role,
+    AccountId, EpochMillis, IMPORTED_PREFIX, MailSet, MailboxKind, Memberships, MessageMeta,
+    RemoteMailbox, RemoveSetting, Role,
 };
 use mailrs_gmail::LabelColor;
 use mailrs_mime::{Parts, Spans};
@@ -32,9 +32,9 @@ use rusqlite::Connection;
 
 use super::imap::submit_over;
 use super::{
-    Backfill, Changes, Found, IdentityService, KeywordsPage, Look, MailBackend, MailCapabilities,
-    RawMessage, Relocated, RemoteRef, SearchQuery, SendAsAddress, Submit, SyncState, Unapplied,
-    Want,
+    Backfill, Changes, Found, IdentityService, KeywordsPage, Landing, Look, Looked, MailBackend,
+    MailCapabilities, RawMessage, Relocated, RemoteRef, SearchQuery, SendAsAddress, Submit,
+    SyncState, Unapplied, Want,
 };
 use crate::api::{DraftRef, SavedDraft};
 use crate::{BackendError, MailOp, now_millis};
@@ -49,6 +49,32 @@ const ROLES: [(&str, &str, Role); 6] = [
     ("junk", "Junk", Role::Junk),
     ("archive", "Archive", Role::Archive),
 ];
+
+/// The role mailboxes the place for imported mail has, as the store lists
+/// them.
+pub(crate) fn place_mailboxes() -> impl Iterator<Item = RemoteMailbox> {
+    ROLES
+        .iter()
+        .filter(|(_, _, role)| in_place(*role))
+        .map(|(id, name, role)| role_mailbox(id, name, *role))
+}
+
+/// Imported mail has no Inbox, so none of it reaches All Inboxes, and no
+/// Sent or Drafts, since nothing is written there.
+fn in_place(role: Role) -> bool {
+    matches!(role, Role::Trash | Role::Junk | Role::Archive)
+}
+
+fn role_mailbox(id: &str, name: &str, role: Role) -> RemoteMailbox {
+    RemoteMailbox {
+        id: id.to_string(),
+        name: name.to_string(),
+        kind: MailboxKind::System,
+        role: Some(role),
+        color: None,
+        hidden: false,
+    }
+}
 
 /// The gap between checks while the window is open, and with only the
 /// tray (spec section 3).
@@ -191,8 +217,11 @@ fn stored(err: StoreError) -> BackendError {
 pub struct Pop3<S, P> {
     db: Db,
     account_id: AccountId,
-    smtp: Arc<S>,
-    client: Arc<P>,
+    /// The server to send through and to check, both absent for the place
+    /// that holds imported mail, which is this same store-only mailbox
+    /// with no server behind it.
+    smtp: Option<Arc<S>>,
+    client: Option<Arc<P>>,
     settings: Arc<Pop3Settings>,
     tray_only: Arc<AtomicBool>,
     /// Held for a whole check. Most POP3 servers lock the maildrop for one
@@ -211,8 +240,8 @@ impl<S, P> Clone for Pop3<S, P> {
         Pop3 {
             db: self.db.clone(),
             account_id: self.account_id,
-            smtp: Arc::clone(&self.smtp),
-            client: Arc::clone(&self.client),
+            smtp: self.smtp.clone(),
+            client: self.client.clone(),
             settings: Arc::clone(&self.settings),
             tray_only: Arc::clone(&self.tray_only),
             checking: Arc::clone(&self.checking),
@@ -230,15 +259,49 @@ impl<S, P> Pop3<S, P> {
         settings: Pop3Settings,
     ) -> Self {
         Pop3 {
+            smtp: Some(smtp),
+            client: Some(client),
+            settings: Arc::new(settings),
+            ..Pop3::place(db, account_id)
+        }
+    }
+
+    /// The mailbox of imported mail: Trash, Junk, Archive and folders, with
+    /// nothing to check and nothing to send through.
+    pub fn place(db: Db, account_id: AccountId) -> Self {
+        Pop3 {
             db,
             account_id,
-            smtp,
-            client,
-            settings: Arc::new(settings),
+            smtp: None,
+            client: None,
+            settings: Arc::new(Pop3Settings {
+                address: String::new(),
+                provider_name: gettext("On This Computer"),
+            }),
             tray_only: Arc::default(),
             checking: Arc::default(),
             outlines: Arc::default(),
         }
+    }
+
+    pub fn is_place(&self) -> bool {
+        self.client.is_none()
+    }
+
+    /// The role mailboxes it has.
+    fn roles(&self) -> impl Iterator<Item = &'static (&'static str, &'static str, Role)> {
+        let place = self.is_place();
+        ROLES
+            .iter()
+            .filter(move |(_, _, role)| !place || in_place(*role))
+    }
+
+    fn server(&self) -> Result<&P, BackendError> {
+        self.client.as_deref().ok_or(BackendError::Unsupported)
+    }
+
+    fn sender(&self) -> Result<&S, BackendError> {
+        self.smtp.as_deref().ok_or(BackendError::Unsupported)
     }
 
     async fn read<T: Send + 'static>(
@@ -427,16 +490,9 @@ impl<S: Submit, P: Pop3Api> MailBackend for Pop3<S, P> {
 
     /// The six role mailboxes, then the folders a person made.
     async fn mailboxes(&self) -> Result<Vec<RemoteMailbox>, BackendError> {
-        let mut all: Vec<RemoteMailbox> = ROLES
-            .iter()
-            .map(|(id, name, role)| RemoteMailbox {
-                id: id.to_string(),
-                name: name.to_string(),
-                kind: MailboxKind::System,
-                role: Some(*role),
-                color: None,
-                hidden: false,
-            })
+        let mut all: Vec<RemoteMailbox> = self
+            .roles()
+            .map(|(id, name, role)| role_mailbox(id, name, *role))
             .collect();
         let made = self.read(mailboxes::listed).await?;
         all.extend(
@@ -537,6 +593,9 @@ impl<S: Submit, P: Pop3Api> MailBackend for Pop3<S, P> {
 
     /// How often the engine runs a check (spec section 3).
     fn poll_interval(&self) -> Option<Duration> {
+        if self.is_place() {
+            return None;
+        }
         Some(match self.tray_only.load(Ordering::Relaxed) {
             true => POLL_TRAY,
             false => POLL_OPEN,
@@ -550,7 +609,10 @@ impl<S: Submit, P: Pop3Api> MailBackend for Pop3<S, P> {
 
     /// The check: what is new on the server comes down into the store.
     async fn look_for_mail(&self) -> Look {
-        Look::Done(self.check().await)
+        match self.is_place() {
+            true => Look::Done(Looked::default()),
+            false => Look::Done(self.check().await),
+        }
     }
 
     async fn keywords_in(
@@ -718,8 +780,7 @@ impl<S: Submit, P: Pop3Api> MailBackend for Pop3<S, P> {
     }
 
     fn mailbox_for(&self, role: Role) -> Option<String> {
-        ROLES
-            .iter()
+        self.roles()
             .find(|(_, _, r)| *r == role)
             .map(|(id, _, _)| id.to_string())
     }
@@ -729,6 +790,44 @@ impl<S: Submit, P: Pop3Api> MailBackend for Pop3<S, P> {
             Some(role) => MailSet::Role(role),
             None => MailSet::Mailbox(id.to_string()),
         }
+    }
+
+    /// Takes back a message moved out of the place to another account, so
+    /// that move can be undone. Nothing else is ever filed here this way.
+    async fn land_copy(&self, raw: &[u8], at: &Landing<'_>) -> Result<String, BackendError> {
+        if !self.is_place() {
+            return Err(BackendError::Unsupported);
+        }
+        let Some(mailbox) = at.mailboxes.first() else {
+            return Err(BackendError::Unsupported);
+        };
+        let id = match at.was {
+            Some(id) => id.to_string(),
+            None => format!("{IMPORTED_PREFIX}back/{:016x}", rand::random::<u64>()),
+        };
+        let keywords: Vec<&str> = at.keywords.iter().map(String::as_str).collect();
+        let now = now_millis();
+        let (mut meta, links) =
+            local_meta(self.account_id, &id, raw, mailbox, &keywords, now, true);
+        meta.date = at.at.unwrap_or(meta.date);
+        let (raw, kept) = (raw.to_vec(), id.clone());
+        self.write(move |c, a| {
+            // The folder it left may be gone, and it would be listed nowhere.
+            let listed = mailboxes::listed(c, a)?;
+            meta.held
+                .mailboxes
+                .retain(|held| listed.iter().any(|m| m.id == *held));
+            if meta.held.mailboxes.is_empty() {
+                meta.held.mailboxes.push("archive".to_string());
+            }
+            // A second import may have brought it back meanwhile.
+            if messages::thread_id_of(c, a, &kept)?.is_none() {
+                keep_local(c, a, meta, links, &raw)?;
+            }
+            Ok(())
+        })
+        .await?;
+        Ok(id)
     }
 
     /// The engine sends this account nothing but Delete Forever, after the
@@ -756,7 +855,7 @@ impl<S: Submit, P: Pop3Api> MailBackend for Pop3<S, P> {
     }
 
     async fn send(&self, raw: &[u8], _thread_id: Option<&str>) -> Result<String, BackendError> {
-        submit_over(&*self.smtp, &self.settings.address, raw).await
+        submit_over(self.sender()?, &self.settings.address, raw).await
     }
 
     /// A draft is a message in Drafts, read and marked `$draft`. Saving
@@ -767,6 +866,7 @@ impl<S: Submit, P: Pop3Api> MailBackend for Pop3<S, P> {
         raw: &[u8],
         _thread_id: Option<&str>,
     ) -> Result<SavedDraft, BackendError> {
+        self.sender()?;
         let id = made_here_id();
         let (meta, links) = local_meta(
             self.account_id,
@@ -796,7 +896,7 @@ impl<S: Submit, P: Pop3Api> MailBackend for Pop3<S, P> {
 
     async fn send_draft(&self, draft_id: &str) -> Result<String, BackendError> {
         let raw = self.raw(draft_id).await?;
-        let sent = submit_over(&*self.smtp, &self.settings.address, &raw).await?;
+        let sent = submit_over(self.sender()?, &self.settings.address, &raw).await?;
         // The message has gone out, so nothing after this may fail the send:
         // the outbox would send it again.
         if let Err(err) = self.delete_draft(draft_id).await {
@@ -837,6 +937,9 @@ impl<S: Submit, P: Pop3Api> MailBackend for Pop3<S, P> {
 impl<S: Submit, P: Pop3Api> IdentityService for Pop3<S, P> {
     /// The account's own address; POP3 keeps no list of others.
     async fn identities(&self) -> Result<Vec<SendAsAddress>, BackendError> {
+        if self.is_place() {
+            return Ok(Vec::new());
+        }
         Ok(vec![SendAsAddress {
             email: self.settings.address.clone(),
             name: None,

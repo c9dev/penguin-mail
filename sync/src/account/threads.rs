@@ -377,7 +377,8 @@ impl AccountSync {
                     id.clone(),
                     Arc::clone(&bytes),
                 );
-                let fresh = mailrs_mime::read(&bytes);
+                let mut fresh = mailrs_mime::read(&bytes);
+                self.doubt(&mut fresh);
                 // A body kept from before keeps everything but the delivery
                 // headers, as `body_with_delivery` keeps it.
                 let body = match cached.clone() {
@@ -442,11 +443,26 @@ impl AccountSync {
         message_id: &str,
         read_small_whole: bool,
     ) -> Result<(MessageBody, bool), SyncError> {
-        if read_small_whole && self.small(message_id).await? {
-            return Ok((mailrs_mime::read(&self.raw(message_id).await?), true));
+        let (mut body, complete) = if read_small_whole && self.small(message_id).await? {
+            (mailrs_mime::read(&self.raw(message_id).await?), true)
+        } else {
+            let parts = self.mail.fetch_structure(message_id).await?;
+            (mailrs_mime::body(&parts), !parts.incomplete)
+        };
+        self.doubt(&mut body);
+        Ok((body, complete))
+    }
+
+    /// Drops what a message says about its own delivery when it was
+    /// imported: no server of this person's wrote any of it.
+    fn doubt(&self, body: &mut MessageBody) {
+        if self.services.is_place() {
+            body.provenance.mailed_by = None;
+            body.provenance.signed_by = None;
+            body.provenance.encrypted = None;
+            body.provenance.authentication = None;
+            body.provenance.hops = Vec::new();
         }
-        let parts = self.mail.fetch_structure(message_id).await?;
-        Ok((mailrs_mime::body(&parts), !parts.incomplete))
     }
 
     pub(super) async fn store_body(

@@ -49,6 +49,7 @@ pub use microsoft::{GraphApi, Microsoft, MicrosoftSettings};
 pub use no_mail::NoMail;
 pub use pacing::{Priority, background, priority};
 pub use pop3::{Pop3, Pop3Settings};
+pub(crate) use pop3::{local_meta, place_mailboxes};
 pub(crate) use setup::{Beside, FoundServer};
 pub use sieve::SieveRules;
 
@@ -433,6 +434,9 @@ pub struct Landing<'a> {
     pub mailboxes: &'a [String],
     pub keywords: &'a [String],
     pub at: Option<EpochMillis>,
+    /// The store id it had here before it left, when Undo brings it back.
+    /// Only imported mail keeps it, so a second import knows the message.
+    pub was: Option<&'a str>,
 }
 
 /// A search. A backend that speaks the syntax takes what the person typed
@@ -753,6 +757,26 @@ impl AccountServices {
             auto_reply: None,
             identities: AnyIdentities::Pop3(adapter),
         }
+    }
+
+    /// The place imported mail lives: its mail over the store, and nothing
+    /// else.
+    pub fn place(db: Db, account_id: AccountId) -> Self {
+        let adapter = Pop3::<AnySmtp, AnyPop3>::place(db, account_id);
+        AccountServices {
+            mail: AnyMail::Pop3(adapter.clone()),
+            calendar: None,
+            contacts: None,
+            rules: None,
+            auto_reply: None,
+            identities: AnyIdentities::Pop3(adapter),
+        }
+    }
+
+    /// Whether these are the services of the imported mail, which has no
+    /// server to watch, check or send through.
+    pub fn is_place(&self) -> bool {
+        matches!(&self.mail, AnyMail::Pop3(mail) if mail.is_place())
     }
 
     /// An on-premises Exchange account over EWS. Contacts and rules live on

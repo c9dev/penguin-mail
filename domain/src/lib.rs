@@ -143,6 +143,21 @@ impl Account {
         self.provider.serves_mail() && !self.mail_off
     }
 
+    /// Whether mail can go out from the account.
+    pub fn sends_mail(&self) -> bool {
+        self.serves_mail() && self.provider.sends_mail()
+    }
+
+    /// What a setting kept for this account is filed under: its address.
+    /// The place for imported mail shows its name there, in the person's
+    /// language, so it has a fixed key of its own.
+    pub fn key(&self) -> &str {
+        match self.provider {
+            Provider::Local => PLACE_ADDRESS,
+            _ => &self.email,
+        }
+    }
+
     /// Who serves the account's mail, in the words the window and the
     /// assistant use: "Gmail", or the provider an IMAP account was added
     /// under. A brand, so it is not translated.
@@ -165,8 +180,45 @@ pub fn mail_accounts(accounts: &[Account]) -> Vec<Account> {
         .collect()
 }
 
+/// The accounts mail can go out from: From, the default account and what
+/// writes or sends mail read these.
+pub fn sending_accounts(accounts: &[Account]) -> Vec<Account> {
+    accounts
+        .iter()
+        .filter(|account| account.sends_mail())
+        .cloned()
+        .collect()
+}
+
+/// `accounts` without the place for imported mail, which has no calendar,
+/// contacts, tasks or settings to show.
+pub fn without_place(accounts: &[Account]) -> Vec<Account> {
+    accounts
+        .iter()
+        .filter(|account| account.provider != Provider::Local)
+        .cloned()
+        .collect()
+}
+
+/// Whether the message with this store id was imported, so nothing it says
+/// about itself is acted on: no unsubscribe, no invitation to answer.
+pub fn is_imported(message_id: &str) -> bool {
+    message_id.starts_with(IMPORTED_PREFIX)
+}
+
+/// The address column of the one [`Provider::Local`] row. It has no `@`,
+/// so no account can collide with it.
+pub const PLACE_ADDRESS: &str = "local";
+
+/// What an imported message's store id starts with.
+pub const IMPORTED_PREFIX: &str = "import/";
+
+/// The file that marks a folder as an export of imported mail.
+pub const EXPORT_MARKER: &str = ".penguin-mail-export";
+
 /// The accounts the person signed in to: every one but the holder of the
-/// calendars subscribed to by link ([`Provider::Feeds`]). Preferences, the
+/// calendars subscribed to by link ([`Provider::Feeds`]) and the imported
+/// mail ([`Provider::Local`]). Preferences, the
 /// account pickers and the assistant list these.
 pub fn signed_in_accounts(accounts: &[Account]) -> Vec<Account> {
     accounts

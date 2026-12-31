@@ -48,7 +48,7 @@ pub mod unsubscribes;
 pub mod window;
 
 pub use db::Db;
-pub use error::{Result, StoreError};
+pub use error::{Result, StoreError, is_disk_full};
 pub use schema::{from_newer, open_connection, open_in_memory, schema_version};
 
 #[cfg(test)]

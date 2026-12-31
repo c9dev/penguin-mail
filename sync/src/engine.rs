@@ -341,7 +341,9 @@ async fn supervise(
     // backfill. Its calendar is read on the app's own timer, and the
     // calendar copy, which alone talks to its server, says how it is
     // doing. Here it says once that it started, then waits to be stopped.
-    if !sync.services().serves_mail() {
+    // Imported mail has no server either: it never goes offline, and its
+    // writes are whole once the store has them.
+    if !sync.services().serves_mail() || sync.services().is_place() {
         if let Err(err) = sync.restate().await {
             tracing::warn!(account = sync.account_id(), error = %err, "could not read the account state");
         }

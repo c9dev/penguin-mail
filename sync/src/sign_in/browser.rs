@@ -43,7 +43,8 @@ impl Browser {
             | Provider::Jmap
             | Provider::Ews
             | Provider::CalDav
-            | Provider::Feeds => None,
+            | Provider::Feeds
+            | Provider::Local => None,
         }
     }
 }

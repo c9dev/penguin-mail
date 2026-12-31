@@ -21,6 +21,7 @@ async fn a_landed_copy_keeps_its_flags_and_arrives_under_its_old_date() {
                 mailboxes: &["Work".to_string()],
                 keywords: &["$seen".to_string(), "$flagged".to_string()],
                 at: Some(at),
+                was: None,
             },
         )
         .await

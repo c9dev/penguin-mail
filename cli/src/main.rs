@@ -279,6 +279,10 @@ async fn list_accounts(db: &Db) -> Result<()> {
 
 async fn remove_account(db: &Db, email: &str) -> Result<()> {
     let account = find_account(db, email).await?;
+    // It holds the only copy, and the app asks first and offers an export.
+    if account.provider == Provider::Local {
+        bail!("Remove {email} from the app, which asks first and offers an export.");
+    }
     let id = account.id;
     db.write(move |c| accounts::delete_account(c, id)).await?;
     Secrets::keyring().forget(&account).await?;
@@ -293,7 +297,8 @@ async fn remove_account(db: &Db, email: &str) -> Result<()> {
             | Provider::Jmap
             | Provider::Ews
             | Provider::CalDav
-            | Provider::Feeds => format!("Removed {email} and its password or token."),
+            | Provider::Feeds
+            | Provider::Local => format!("Removed {email} and its password or token."),
             Provider::Microsoft => format!(
                 "Removed {email} and its sign-in. Revoke Microsoft's side at https://account.live.com/consent/Manage if you want."
             ),

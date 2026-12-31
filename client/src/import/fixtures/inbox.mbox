@@ -1,0 +1,127 @@
+From - Fri Dec 25 13:35:51 2026
+X-Account-Key: account2
+X-UIDL: u0
+X-Mozilla-Status: 0001
+X-Mozilla-Status2: 00000000
+X-Mozilla-Keys:                                                                                 
+Return-Path: <ann@example.org>
+From: Ann <ann@example.org>
+To: bob@example.net
+Subject: p0
+Message-ID: <p0@example.org>
+Date: Tue, 1 Dec 2020 10:00:00 +0000
+
+plain
+
+From - Fri Dec 25 13:35:51 2026
+X-Account-Key: account2
+X-UIDL: u1
+X-Mozilla-Status: 0000
+X-Mozilla-Status2: 00000000
+X-Mozilla-Keys:                                                                                 
+Return-Path: <ann@example.org>
+From: Ann <ann@example.org>
+To: bob@example.net
+Subject: p1
+Message-ID: <p1@example.org>
+Date: Tue, 1 Dec 2020 10:01:00 +0000
+
+>From the start
+>>From quoted
+>>>From twice
+>From ann@example.org Tue Dec  1 10:00:00 2020
+X-Header: like
+
+
+From - Fri Dec 25 13:35:51 2026
+X-Account-Key: account2
+X-UIDL: u2
+X-Mozilla-Status: 0004
+X-Mozilla-Status2: 00000000
+X-Mozilla-Keys:                                                                                 
+Return-Path: <ann@example.org>
+From: Ann <ann@example.org>
+To: bob@example.net
+Subject: p2
+Message-ID: <p2@example.org>
+Date: Tue, 1 Dec 2020 10:02:00 +0000
+
+plain
+
+From - Fri Dec 25 13:35:51 2026
+X-Account-Key: account2
+X-UIDL: u3
+X-Mozilla-Status: 0002
+X-Mozilla-Status2: 00000000
+X-Mozilla-Keys:                                                                                 
+Return-Path: <ann@example.org>
+From: Ann <ann@example.org>
+To: bob@example.net
+Subject: p3
+Message-ID: <p3@example.org>
+Date: Tue, 1 Dec 2020 10:03:00 +0000
+
+plain
+
+From - Fri Dec 25 13:35:51 2026
+X-Account-Key: account2
+X-UIDL: u4
+X-Mozilla-Status: 0008
+X-Mozilla-Status2: 00000000
+X-Mozilla-Keys:                                                                                 
+Return-Path: <ann@example.org>
+From: Ann <ann@example.org>
+To: bob@example.net
+Subject: p4
+Message-ID: <p4@example.org>
+Date: Tue, 1 Dec 2020 10:04:00 +0000
+
+to be deleted
+
+From - Fri Dec 25 13:35:51 2026
+X-Account-Key: account2
+X-UIDL: u5
+X-Mozilla-Status: 0000
+X-Mozilla-Status2: 00000000
+X-Mozilla-Keys: $label1 mytag                                                                   
+Return-Path: <ann@example.org>
+From: Ann <ann@example.org>
+To: bob@example.net
+Subject: p5
+Message-ID: <p5@example.org>
+Date: Tue, 1 Dec 2020 10:05:00 +0000
+
+tagged
+
+From - Fri Dec 25 13:35:51 2026
+X-Account-Key: account2
+X-UIDL: u6
+X-Mozilla-Status: 0000
+X-Mozilla-Status2: 00000000
+X-Mozilla-Keys:                                                                                 
+Return-Path: <ann@example.org>
+From: Ann <ann@example.org>
+To: bob@example.net
+Subject: p6
+Message-ID: <p6@example.org>
+Date: Tue, 1 Dec 2020 10:06:00 +0000
+
+long tags
+
+From - Fri Dec 25 13:35:51 2026
+X-Account-Key: account2
+X-UIDL: u7
+X-Mozilla-Status: 0000
+X-Mozilla-Status2: 00000000
+X-Mozilla-Keys:                                                                                 
+Return-Path: <ann@example.org>
+From: Ann <ann@example.org>
+To: bob@example.net
+Subject: p7
+Message-ID: <p7@example.org>
+Date: Tue, 1 Dec 2020 10:07:00 +0000
+
+lone lf
+>From after lf
+end
+

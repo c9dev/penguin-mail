@@ -22,7 +22,10 @@ pub enum PasswordError {
     /// The keychain would not give the password up: the person clicked
     /// Deny, or the other app's owner declined. Reading it again would
     /// ask the same question, so only a new sign-in helps.
-    #[error("{}", gettext("The keychain would not give Penguin Mail this account’s password."))]
+    #[error(
+        "{}",
+        gettext("The keychain would not give Penguin Mail this account’s password.")
+    )]
     Refused,
 }
 
@@ -579,7 +582,7 @@ impl Secrets {
                 })
             }
             // The holder of subscriptions signs in nowhere and keeps no secret.
-            Provider::Feeds => Box::new(|| Ok(())),
+            Provider::Feeds | Provider::Local => Box::new(|| Ok(())),
             Provider::Microsoft => {
                 let tokens = Arc::clone(&self.microsoft);
                 Box::new(move || tokens.delete(id))

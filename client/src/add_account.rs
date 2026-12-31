@@ -1399,7 +1399,7 @@ pub fn shows_folder(provider: Provider, role: mailrs_domain::Role) -> bool {
         Provider::Gmail => role != mailrs_domain::Role::Archive,
         Provider::Pop3 => role == mailrs_domain::Role::Inbox,
         Provider::Imap | Provider::Microsoft | Provider::Jmap | Provider::Ews => true,
-        Provider::CalDav | Provider::Feeds => false,
+        Provider::CalDav | Provider::Feeds | Provider::Local => false,
     }
 }
 

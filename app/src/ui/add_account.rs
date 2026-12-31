@@ -51,8 +51,8 @@ use mailrs_sync::sign_in::{BrowserSignInError, ClientSource};
 mod routes;
 
 /// The dialog's size, the mockup's.
-const WIDTH: i32 = 480;
-const HEIGHT: i32 = 700;
+pub(super) const WIDTH: i32 = 480;
+pub(super) const HEIGHT: i32 = 700;
 /// The band's height in the dialog.
 const BAND: i32 = 196;
 /// A lookup that answers within this never shows its page, which would
@@ -76,6 +76,8 @@ pub enum Opening {
     /// The Exchange Server page, from the first-run window's "Exchange
     /// Server".
     Exchange,
+    /// The address page with this address in it, from Import Mail.
+    Address(String),
     /// The password page for an IMAP account that needs to sign in again,
     /// or the calendar page for a calendar account that does.
     Again(Account),
@@ -164,7 +166,7 @@ pub fn present(
         Opening::Browser(Browser::Google) => route_page::TAG,
         Opening::Consent(_) => route_page::CONSENT_TAG,
         Opening::Pick | Opening::Preview(_) => "pick",
-        Opening::Tile(_) | Opening::ByHand => "address",
+        Opening::Tile(_) | Opening::ByHand | Opening::Address(_) => "address",
         Opening::Browser(_) => "browser",
         Opening::Calendar => "calendar",
         Opening::Exchange => "exchange",
@@ -214,6 +216,10 @@ pub fn present(
         Opening::Pick => {}
         Opening::Tile(tile) => this.open_address(Some(tile), false),
         Opening::ByHand => this.open_address(None, true),
+        Opening::Address(address) => {
+            this.open_address(None, false);
+            this.address.address.set_text(&address);
+        }
         Opening::Browser(Browser::Google) => this.offer_routes(None),
         Opening::Browser(browser) => this.start_browser(browser, None),
         Opening::Consent(_) => {}
@@ -314,6 +320,22 @@ pub(super) fn banded(tag: &str, title: &str) -> Banded {
         body,
         toolbar,
     }
+}
+
+/// The band with `nav`'s pages laid over it. A banded page leaves the
+/// band's height clear; any other page covers it.
+pub(super) fn band_under(nav: &adw::NavigationView) -> (PostBand, gtk::Overlay) {
+    let band = PostBand::new(BAND, 1.0);
+    let under = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .build();
+    under.append(&band.widget);
+    // The space under the band takes what is left, so the band keeps its
+    // own height.
+    under.append(&filler());
+    let stack = gtk::Overlay::builder().child(&under).build();
+    stack.add_overlay(nav);
+    (band, stack)
 }
 
 pub(super) fn label(text: &str, classes: &[&str]) -> gtk::Label {
@@ -565,7 +587,7 @@ pub(super) fn boxed_list() -> gtk::ListBox {
 
 /// A row with an icon before it and, when it leads somewhere, a chevron
 /// after it.
-fn icon_row(icon: &str, title: &str, subtitle: &str, leads: bool) -> adw::ActionRow {
+pub(super) fn icon_row(icon: &str, title: &str, subtitle: &str, leads: bool) -> adw::ActionRow {
     let row = adw::ActionRow::builder()
         .title(title)
         .subtitle(subtitle)
@@ -2136,16 +2158,7 @@ impl Dialog {
 
     fn new(core: &Rc<Core>, again: Option<Account>, done: Box<dyn Fn(Done)>) -> Rc<Dialog> {
         let nav = adw::NavigationView::new();
-        let band = PostBand::new(BAND, 1.0);
-        let under = gtk::Box::builder()
-            .orientation(gtk::Orientation::Vertical)
-            .build();
-        under.append(&band.widget);
-        // The space under the band takes what is left, so the band keeps
-        // its own height.
-        under.append(&filler());
-        let stack = gtk::Overlay::builder().child(&under).build();
-        stack.add_overlay(&nav);
+        let (band, stack) = band_under(&nav);
         let browser = browser_page();
         let window = adw::Dialog::builder()
             .title(gettext("Add Account"))
