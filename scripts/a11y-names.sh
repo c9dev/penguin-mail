@@ -619,11 +619,8 @@ def walk_attachments(keys):
     """Opens the All Attachments page from the sidebar and walks it, then
     opens its first file and walks the dialog. Gives back how many of
     their controls came back with no name."""
-    row = find_node("list item", "Attachments")
-    if row is None:
+    if not wait_until(lambda: find_node("list item", "Attachments") is not None, 20.0):
         sys.exit("The sidebar has no Attachments line.")
-    box = row.get_component_iface().get_extents(Atspi.CoordType.WINDOW)
-    keys.click(box.x + box.width // 2, box.y + box.height // 2)
 
     def tile():
         for app in penguins()[0]:
@@ -636,8 +633,21 @@ def walk_attachments(keys):
                     continue
         return None
 
-    if not wait_until(lambda: tile() is not None, 20.0):
-        sys.exit("The All Attachments page showed no file.")
+    # The sidebar draws its lines again while the accounts load, and a line
+    # replaced under the pointer takes the click with it. A click on the
+    # line already chosen does nothing, so a page that opened empty fails.
+    for _ in range(4):
+        row = find_node("list item", "Attachments")
+        if row is not None:
+            box = row.get_component_iface().get_extents(Atspi.CoordType.WINDOW)
+            keys.click(box.x + box.width // 2, box.y + box.height // 2)
+        if wait_until(lambda: tile() is not None, 8.0):
+            break
+    else:
+        chosen = [n.get_name() for app in penguins()[0] for n in nodes(app)
+                  if n.get_role_name() == "list item"
+                  and n.get_state_set().contains(Atspi.StateType.SELECTED)]
+        sys.exit("The All Attachments page showed no file. Chosen lines: %r" % chosen)
     seen = []
     for app in penguins()[0]:
         walk(app, ["All Attachments"], seen)
