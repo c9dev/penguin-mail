@@ -1,15 +1,15 @@
-#[cfg(feature = "service")]
-use std::collections::HashMap;
 #[cfg(all(target_os = "linux", feature = "handover"))]
 use std::os::fd::OwnedFd;
+#[cfg(feature = "service")]
+use std::{collections::HashMap, sync::atomic::Ordering};
 use std::{collections::HashSet, mem, num::NonZeroUsize, vec};
 #[cfg(all(target_os = "linux", feature = "handover"))]
 use std::{fmt, num::NonZeroU32};
 #[cfg(all(target_os = "linux", feature = "handover"))]
 use zoter::Restored;
 #[cfg(feature = "service")]
-use zruntime::Event;
-use zruntime::broadcast::Receiver as ActiveReceiver;
+use zruntime::sync::Event;
+use zruntime::sync::broadcast::Receiver as ActiveReceiver;
 
 // The stream constructors take an owned socket of the platform's own type, whichever runtime the
 // connection ends up on.
@@ -101,6 +101,8 @@ pub struct Builder<'a> {
     p2p: bool,
     #[cfg(feature = "service")]
     interfaces: Interfaces<'a>,
+    #[cfg(feature = "service")]
+    serve_calls_sequentially: bool,
     names: HashSet<WellKnownName<'a>>,
     auth_mechanism: Option<AuthMechanism>,
     #[cfg(feature = "bus-impl")]
@@ -381,10 +383,11 @@ impl<'a> Builder<'a> {
     /// that on a task of its own, which a hand-over of the connection cuts short as it prepares
     /// ([`Connection::prepare_hand_over`]), so that the write holds up no hand-over. A close of the
     /// connection ([`Connection::close`]), or its drop, ends the write too, and lets go of the
-    /// rest, as of anything else that the connection is yet to write. A send of the build, such as
-    /// of the signals of an `ObjectManager` about the interfaces of the builder, writes what was
-    /// left first, as any send does, so on a peer-to-peer connection, a peer that doesn't read
-    /// holds such a build up.
+    /// rest, as of anything else that the connection is yet to write. So does an invalid message
+    /// that ends the connection ([`Connection::is_closed`]). A send of the build, such as of the
+    /// signals of an `ObjectManager` about the interfaces of the builder, writes what was left
+    /// first, as any send does, so on a peer-to-peer connection, a peer that doesn't read holds
+    /// such a build up.
     ///
     /// Once the connection is built, the messages that this process builds get serial numbers
     /// from the one that the other connection was to give its next message on, unless they
@@ -424,6 +427,7 @@ impl<'a> Builder<'a> {
     ///
     /// [`Connection::close`]: crate::Connection::close
     /// [`Connection::hand_over`]: crate::Connection::hand_over
+    /// [`Connection::is_closed`]: crate::Connection::is_closed
     /// [`Connection::prepare_hand_over`]: crate::Connection::prepare_hand_over
     /// [`Connection::unwritten_len`]: crate::Connection::unwritten_len
     /// [`Store::from_env`]: crate::connection::handover::Store::from_env
@@ -504,6 +508,16 @@ impl<'a> Builder<'a> {
     /// The to-be-created connection will be a peer-to-peer connection.
     ///
     /// This method is only available when the `p2p` feature is enabled.
+    ///
+    /// # The method calls of the peer
+    ///
+    /// By default, zbus spawns a task for each method call, which keeps the call in memory until
+    /// its reply is sent. zbus doesn't limit the number of these tasks, so the peer decides how
+    /// much memory they need.
+    ///
+    /// If you don't trust the peer, use `Builder::serve_calls_sequentially` (requires the `service`
+    /// feature). zbus then serves one call at a time. The calls that come in meanwhile wait in a
+    /// queue of limited size.
     #[cfg(feature = "p2p")]
     pub fn p2p(mut self) -> Self {
         self.p2p = true;
@@ -515,6 +529,9 @@ impl<'a> Builder<'a> {
     ///
     /// The to-be-created connection will wait for incoming client authentication handshake and
     /// negotiation messages, for peer-to-peer communications after successful creation.
+    ///
+    /// It waits for as long as the client takes. So if a server can have clients that it doesn't
+    /// trust, put a timeout around [`Builder::build`], and accept other connections meanwhile.
     ///
     /// This method is only available when the `p2p` feature is enabled.
     ///
@@ -621,6 +638,17 @@ impl<'a> Builder<'a> {
         self.serve(path, I::name(), ArcInterface::new_fallback(iface))
     }
 
+    /// Set whether method calls are served one at a time, in the order in which they arrive.
+    ///
+    /// This is similar to [`zbus::ObjectServer::serve_calls_sequentially`], except that it applies
+    /// from the first call on. See there for how to avoid deadlocks.
+    #[cfg(feature = "service")]
+    pub fn serve_calls_sequentially(mut self, sequentially: bool) -> Self {
+        self.serve_calls_sequentially = sequentially;
+
+        self
+    }
+
     /// Register a well-known name for this connection on the bus.
     ///
     /// This is similar to [`zbus::Connection::request_name`], except the name is requested as part
@@ -710,6 +738,9 @@ impl<'a> Builder<'a> {
     /// this on the connections of its peers, so as to pass on well-formed messages only, as
     /// dbus-daemon and dbus-broker do. [`Body::validate`] makes the same check of a single message.
     /// Both cover the values of header fields that zbus doesn't know as well.
+    ///
+    /// The connection ignores a message of a type that zbus doesn't know, as the D-Bus
+    /// specification requires. The body of such a message isn't checked.
     ///
     /// This is mainly provided for bus implementations, and hence only available when the
     /// `bus-impl` feature is enabled.
@@ -998,6 +1029,10 @@ impl<'a> Builder<'a> {
             conn.take_over_names(held_names).await?;
         }
         conn.set_max_queued(self.max_queued.unwrap_or(DEFAULT_MAX_QUEUED));
+        #[cfg(feature = "service")]
+        conn.inner
+            .serves_calls_sequentially
+            .store(self.serve_calls_sequentially, Ordering::Relaxed);
 
         #[cfg(feature = "service")]
         if !self.interfaces.is_empty() {
@@ -1033,6 +1068,11 @@ impl<'a> Builder<'a> {
         // caller cannot miss early messages due to a race with the reader task.
         let msg_receiver = activate_msg_stream.then(|| conn.inner.msg_receiver.activate_cloned());
 
+        #[cfg(all(target_os = "linux", feature = "handover"))]
+        if settled == Some(Settled::TakesOver) {
+            conn.write_left();
+        }
+
         // Start the socket reader task.
         conn.init_socket_reader(
             socket_read,
@@ -1043,10 +1083,6 @@ impl<'a> Builder<'a> {
             self.validate_bodies,
         );
 
-        #[cfg(all(target_os = "linux", feature = "handover"))]
-        if settled == Some(Settled::TakesOver) {
-            conn.write_left();
-        }
         let (names, flags) = (self.names, self.request_name_flags);
         let requesting = async {
             #[cfg(all(target_os = "linux", feature = "handover"))]
@@ -1096,6 +1132,8 @@ impl<'a> Builder<'a> {
             guid: None,
             #[cfg(feature = "service")]
             interfaces: HashMap::new(),
+            #[cfg(feature = "service")]
+            serve_calls_sequentially: false,
             names: HashSet::new(),
             auth_mechanism: None,
             #[cfg(feature = "bus-impl")]
@@ -1598,7 +1636,8 @@ impl fmt::Debug for TakenOver {
     }
 }
 
-#[cfg(all(test, unix, feature = "p2p"))]
+// Elsewhere than on Unix, only the tests of the object server use this.
+#[cfg(all(test, any(unix, feature = "service"), feature = "p2p"))]
 impl<'a> Builder<'a> {
     /// Have the connection run on `runtime`, the runtime that a test runs on, as it is.
     ///

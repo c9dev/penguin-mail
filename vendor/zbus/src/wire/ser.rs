@@ -153,16 +153,38 @@ where
 {
     let signature = signature.try_into().map_err(Into::into)?;
 
+    // SAFETY: The caller has to meet the same requirement for the returned `Written`.
+    unsafe { to_writer_in(writer, ctxt, &signature, value, ContainerDepths::default()) }
+}
+
+/// Serialize `T` that has the given signature, as [`to_writer_for_signature`] does, in the
+/// containers of `container_depths`.
+///
+/// # Safety
+///
+/// The same as for [`to_writer_for_signature`].
+pub(crate) unsafe fn to_writer_in<W, T>(
+    writer: &mut W,
+    ctxt: Context,
+    signature: &Signature,
+    value: &T,
+    container_depths: ContainerDepths,
+) -> Result<Written>
+where
+    W: Write + Seek,
+    T: ?Sized + Serialize,
+{
     #[cfg(unix)]
     let mut fds = FdList::Fds(vec![]);
 
     let mut ser = DBusSerializer::<W>::new(
-        &signature,
+        signature,
         writer,
         #[cfg(unix)]
         &mut fds,
         ctxt,
     )?;
+    ser.0.container_depths = container_depths;
     value.serialize(&mut ser)?;
     let len = ser.0.bytes_written;
 
@@ -289,6 +311,13 @@ where
         self.writer.write(buf).inspect(|&n| {
             self.bytes_written += n;
         })
+    }
+
+    fn write_all(&mut self, buf: &[u8]) -> std::io::Result<()> {
+        self.writer.write_all(buf)?;
+        self.bytes_written += buf.len();
+
+        Ok(())
     }
 
     fn flush(&mut self) -> std::io::Result<()> {

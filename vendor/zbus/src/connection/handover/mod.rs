@@ -192,8 +192,8 @@
 //!   the object server that the connection that goes on is built with, which answers them through
 //!   the interfaces that `Builder::serve_at` adds. It takes the method calls one after the other,
 //!   waits for the method of a call before it takes the next one where the interface says so
-//!   (`spawn = false`), and takes none from when the hand-over starts, so there can be calls that
-//!   it didn't take.
+//!   (`spawn = false`) or it serves calls sequentially (`Builder::serve_calls_sequentially`), and
+//!   takes none from when the hand-over starts, so there can be calls that it didn't take.
 //! * Everything else gets each message that the connection read until it stopped, and none of those
 //!   is handed over for it. The streams of the connection, those of its proxies included, yield
 //!   what was queued for them, and then end. The signals for their match rules that come in after
@@ -325,7 +325,7 @@ use std::{
 };
 
 use futures_core::Stream;
-use zruntime::{
+use zruntime::sync::{
     Event, EventListener,
     broadcast::{Receiver, channel},
 };
@@ -446,10 +446,11 @@ impl Connection {
     /// The object server takes the method calls that the connection reads one after the other, in
     /// the order that they came in. A call is under way from then until it is answered: until its
     /// reply is sent, or, if it expects none, until its method returned. The object server runs
-    /// the methods of an interface that says `spawn = false` (see `#[interface]`) itself, so it
-    /// only takes the call after such a call once it is done with that one. It hands every other
-    /// call to a task of its own, and goes on to the next one, so any number of those can be under
-    /// way at once.
+    /// the methods of an interface that says `spawn = false` (see `#[interface]`) itself, and all
+    /// methods if it serves calls sequentially (`Builder::serve_calls_sequentially`). It only
+    /// takes the call after such a call once it is done with that one. It hands every other call to
+    /// a task of its own, and goes on to the next one, so any number of those can be under way at
+    /// once.
     ///
     /// The hand-over waits for those calls, so that each is answered as at any other time: the
     /// connection reads on meanwhile, for the replies to the calls that their methods make to come
@@ -920,16 +921,17 @@ impl Connection {
     /// hand-over of this connection is prepared, which leaves the rest for the hand-over.
     ///
     /// The task holds the write half of the connection, and the connection holds the task, so
-    /// that the drop of the connection ends the write, as a close does
-    /// ([`Connection::stop_writing_left`]).
+    /// that the drop of the connection ends the write. A close of the connection ends it too.
     pub(super) fn write_left(&self) {
         if self.unwritten_len() == 0 {
             return;
         }
+        let status = self.inner.socket_status.clone();
         let socket_write = self.inner.socket_write.clone();
         let writing = async move {
             let mut write = socket_write.lock().await;
-            if let Err(e) = write.write_left().await {
+            let writing = pin!(write.write_left());
+            if let Some(Err(e)) = status.closing.run_until_raised(writing).await {
                 debug!("Failed to write what the connection that was handed over left: {e}");
             }
         };
@@ -938,25 +940,8 @@ impl Connection {
             .inner
             .runtime
             .spawn(task_name, writing.instrument(trace_span!("write_left")));
-        *self
-            .inner
-            .writing_left
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner) = Some(task);
-    }
-
-    /// End the write of what the connection that this one took over left unwritten
-    /// ([`Connection::write_left`]), if it is under way, which lets go of the rest, as a close of
-    /// the connection lets go of anything else that it is yet to write.
-    pub(super) fn stop_writing_left(&self) {
-        // Dropped as this returns, clear of the lock of its slot, which cancels the task, and so
-        // lets go of the write half that it locked.
-        let _writing = self
-            .inner
-            .writing_left
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .take();
+        // This is called once, as the connection is built.
+        let _ = self.inner.writing_left.set(task);
     }
 
     /// Request each of `names` with `flags`, for a connection that a build connects afresh in place
@@ -2504,7 +2489,7 @@ mod tests {
     use futures_util::StreamExt;
     use ntest::timeout;
     use test_log::test;
-    use zruntime::Event;
+    use zruntime::sync::Event;
 
     use zoter::{Restore, Restored, Save, testing::Manager};
 
@@ -2521,7 +2506,7 @@ mod tests {
             names::{NameSignals, NameStatus, RegisteredName},
             socket::{BoxedSplit, Channel, ReadHalf, RecvmsgResult, Split, WriteHalf},
             socket_write::Unwritten,
-            test_utils::ping,
+            test_utils::{big_signal, ping},
         },
         fdo::{ReleaseNameReply, RequestNameFlags, RequestNameReply},
         message::{Flags, Sequence, Type, header::next_serial},
@@ -2952,6 +2937,55 @@ mod tests {
         });
     }
 
+    /// A connection to a bus can stop for a hand-over in the middle of an invalid message. It hands
+    /// over the part of the message that it read. The connection that takes over ignores the
+    /// message once it's whole.
+    #[test]
+    #[timeout(15000)]
+    fn an_invalid_message_cut_short_is_handed_over() {
+        let mut invalid = signal(0).data().to_vec();
+        // The serial number of a message can't be 0.
+        invalid[8..12].fill(0);
+        let (start, end) = invalid.split_at(20);
+        let msgs = [signal(1), signal(2)];
+
+        under_every_runtime(|runtime| {
+            let (invalid, msgs) = (&invalid, &msgs);
+
+            async move {
+                let (bus, ours) = UnixStream::pair().unwrap();
+                let probe = ours.try_clone().unwrap();
+                let handover = handover(HandoverSocket::UnixStream(ours), false);
+                let mut stream = Builder::handover(handover)
+                    .on_runtime(&runtime)
+                    .build_message_stream()
+                    .await
+                    .unwrap();
+                (&bus)
+                    .write_all(&[invalid, &msgs[0].data()[..], start].concat())
+                    .unwrap();
+                let received = stream.next().await.unwrap().unwrap();
+                assert_eq!(&received.data()[..], &msgs[0].data()[..]);
+                // The reader waits for the rest of the message.
+                wait_until(|| unread_len(&probe) == 0);
+
+                let handover = Connection::from(&stream).take_handover().await.unwrap();
+
+                assert_eq!(unread(&handover), start);
+                let mut stream = Builder::handover(handover)
+                    .on_runtime(&runtime)
+                    .build_message_stream()
+                    .await
+                    .unwrap();
+                (&bus)
+                    .write_all(&[end, &msgs[1].data()[..]].concat())
+                    .unwrap();
+                let received = stream.next().await.unwrap().unwrap();
+                assert_eq!(&received.data()[..], &msgs[1].data()[..]);
+            }
+        });
+    }
+
     /// The file descriptors that came in with the part of a message that was read are handed over
     /// with it, in the order that they came in, and the message carries them once a connection
     /// that takes over has the rest of it.
@@ -3285,7 +3319,9 @@ mod tests {
             // of them.
             let fds: Vec<_> = lacking.data().fds().iter().map(|fd| fd.as_fd()).collect();
             let bytes = [IoSlice::new(&before.data()[..]), IoSlice::new(start)];
-            zocket::sendmsg(&peer, &bytes, &fds).unwrap();
+            zocket::Socket::new(&peer)
+                .send(&zocket::Message::vectored(&bytes).with_fds(&fds))
+                .unwrap();
             let received = stream.next().await.unwrap().unwrap();
             assert_eq!(&received.data()[..], &before.data()[..]);
             let conn = Connection::from(&stream);
@@ -3345,7 +3381,7 @@ mod tests {
             let msg = with_fds(1);
             let start = &msg.data()[..msg.data().len() / 2];
             let fds: Vec<_> = msg.data().fds().iter().map(|fd| fd.as_fd()).collect();
-            zocket::sendmsg(&peer, &[IoSlice::new(start)], &fds).unwrap();
+            send_with_fds(&peer, start, &fds);
             wait_until(|| unread_len(&probe) == 0);
             released.open();
 
@@ -5951,17 +5987,24 @@ mod tests {
     /// on from it (`Builder::take_over`), as what any connection is yet to write goes with
     /// it: neither a close of the connection nor its drop waits for a peer that doesn't read to
     /// take it, and the peer, once it reads, gets what the socket held, then the end of the input.
+    /// The same goes for an invalid message, even if the program still has the connection.
     #[test]
     #[timeout(15000)]
     fn what_was_left_unwritten_goes_with_the_connection_that_took_it_over() {
+        enum End {
+            Close,
+            Drop,
+            InvalidMessage,
+        }
+
         under_every_runtime(|runtime| async move {
-            for closes in [true, false] {
+            for end in [End::Close, End::Drop, End::InvalidMessage] {
                 let (ours, peer) = UnixStream::pair().unwrap();
                 let left = big_signal();
                 let mut handover = handover(HandoverSocket::UnixStream(ours), true);
                 handover.unwritten.kept = VecDeque::from([left.clone()]);
                 let restored = through_the_store([(0, handover)]);
-                {
+                let _kept = {
                     let conn = next_instance(restored)
                         .on_runtime(&runtime)
                         .build()
@@ -5970,10 +6013,20 @@ mod tests {
                     while unread_len(&peer) == 0 {
                         runtime.sleep(Duration::from_millis(1)).await;
                     }
-                    if closes {
-                        conn.close().await.unwrap();
+                    match end {
+                        End::Close => {
+                            conn.close().await.unwrap();
+
+                            None
+                        }
+                        End::Drop => None,
+                        End::InvalidMessage => {
+                            (&peer).write_all(&[0; 16]).unwrap();
+
+                            Some(conn)
+                        }
                     }
-                }
+                };
                 // Dropping the connection cancels the task that writes what was left, but another
                 // thread may be polling the task's future, which writes on for as long as the
                 // socket has room. A peer that read now would make room for all of it, so the
@@ -7668,7 +7721,9 @@ mod tests {
 
     /// Writes `bytes` to `socket`, with `fds` along with them.
     fn send_with_fds(socket: &UnixStream, bytes: &[u8], fds: &[BorrowedFd<'_>]) {
-        let sent = zocket::sendmsg(socket, &[IoSlice::new(bytes)], fds).unwrap();
+        let sent = zocket::Socket::new(socket)
+            .send(&zocket::Message::new(bytes).with_fds(fds))
+            .unwrap();
         assert_eq!(sent, bytes.len());
     }
 
@@ -8063,13 +8118,6 @@ mod tests {
         msgs.iter()
             .map(|msg| msg.header().member().unwrap().to_string())
             .collect()
-    }
-
-    /// A signal longer than the buffer of a socket holds.
-    fn big_signal() -> Message {
-        Message::signal(PATH, INTERFACE, "Big")
-            .build(&vec![0u8; 1024 * 1024])
-            .unwrap()
     }
 
     /// Poll `first`, a hand-over of `conn`, until the connection stopped reading and the task of

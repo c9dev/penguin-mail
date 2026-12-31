@@ -135,7 +135,11 @@ impl<'de, 'sig> de::Deserializer<'de> for ValueDeserializer<'de, 'sig> {
             }
             #[cfg(unix)]
             Variant::Fd(fd) => visitor.visit_i32(std::os::fd::AsRawFd::as_raw_fd(fd)),
-            Variant::Variant(_) => unreachable!("variants are handled above"),
+            // This is in the variant that `check` unwrapped.
+            Variant::Variant(_) => Err(crate::Error::signature_mismatch(
+                &Signature::Variant,
+                &self.expected.to_string(),
+            )),
         }
     }
 
@@ -889,6 +893,36 @@ mod tests {
     }
 
     #[test]
+    fn rejects_variants_in_unwrapped_variants() {
+        // An untagged enum tells its variants apart by the type of the value, so it deserializes
+        // a value of any type.
+        #[derive(Debug, PartialEq, Deserialize, Type)]
+        #[serde(untagged)]
+        #[zbus(signature = "u")]
+        enum Untagged {
+            Number(u32),
+        }
+
+        let in_variant = |value| Variant::Variant(Box::new(value));
+        let array_of = |value| {
+            let mut array = Array::new(&Signature::Variant);
+            array.append(value).unwrap();
+            Variant::Array(array)
+        };
+
+        let array = array_of(in_variant(Variant::from(42_u32)));
+        assert_eq!(
+            convert_property_value::<Vec<Untagged>>(&array),
+            [Untagged::Number(42)]
+        );
+        assert_eq!(convert_property_value::<Vec<u32>>(&array), [42]);
+
+        let array = array_of(in_variant(in_variant(Variant::from(42_u32))));
+        deserialize_for_property::<Vec<Untagged>>(&array).unwrap_err();
+        deserialize_for_property::<Vec<u32>>(&array).unwrap_err();
+    }
+
+    #[test]
     fn unwraps_variants_in_nested_containers() {
         let mut inner = Array::new(&Signature::Variant);
         inner
@@ -979,6 +1013,12 @@ mod tests {
             Second { y: u8, value: OwnedVariant },
         }
 
+        #[derive(Debug, PartialEq, serde::Deserialize, serde::Serialize, crate::Type)]
+        enum WithStruct {
+            First(WithValue),
+            Second(WithValue),
+        }
+
         let value = WithValue(7, OwnedVariant::from(42_u32));
         let serialized = Variant::from(super::super::to_owned_variant(&value).unwrap());
         assert_eq!(convert_property_value::<WithValue>(&serialized), value);
@@ -993,6 +1033,10 @@ mod tests {
         };
         let serialized = Variant::from(super::super::to_owned_variant(&value).unwrap());
         assert_eq!(convert_property_value::<Fields>(&serialized), value);
+
+        let value = WithStruct::Second(WithValue(7, OwnedVariant::from(42_u32)));
+        let serialized = Variant::from(super::super::to_owned_variant(&value).unwrap());
+        assert_eq!(convert_property_value::<WithStruct>(&serialized), value);
     }
 
     #[test]

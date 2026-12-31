@@ -1,13 +1,18 @@
 //! The object server API.
 
-use std::{any::Any, marker::PhantomData, sync::Arc};
+use std::{
+    any::Any,
+    io,
+    marker::PhantomData,
+    sync::{Arc, atomic::Ordering},
+};
 
 use crate::{
     BoxDBusError, Connection, Error, ObjectPath, OwnedObjectPath, Result,
     connection::WeakConnection,
     fdo,
     log::{Instrument, debug, trace, trace_span},
-    message::{Header, Message},
+    message::{Flags, Header, Message},
     names::InterfaceName,
     runtime::locks::RwLock,
 };
@@ -49,6 +54,12 @@ pub(crate) use node::{Node, Unknown};
 /// All object paths will have the standard interfaces implemented on your behalf, such as
 /// `org.freedesktop.DBus.Introspectable` or `org.freedesktop.DBus.Properties`.
 ///
+/// A clone of an `ObjectServer` doesn't keep its [`Connection`] open.
+/// [`Connection::graceful_shutdown`] doesn't wait for such a clone either. Once all references to
+/// the connection are dropped, the methods that register, look up or unregister an interface fail
+/// with an I/O error ([`Error::InputOutput`]) of kind
+/// [`NotConnected`](io::ErrorKind::NotConnected).
+///
 /// # Example
 ///
 /// This example exposes the `org.myiface.Example.Quit` method on the `/org/zbus/path`
@@ -57,7 +68,7 @@ pub(crate) use node::{Node, Unknown};
 /// ```no_run
 /// # use std::error::Error;
 /// use zbus::{Connection, interface};
-/// use zruntime::Event;
+/// use zruntime::sync::Event;
 /// # use zbus::block_on;
 ///
 /// struct Example {
@@ -291,6 +302,8 @@ impl ObjectServer {
     {
         let path = path.try_into().map_err(Into::into)?;
         let mut root = self.root().write().await;
+        // If the connection is gone, this fails before anything changes.
+        let connection = self.connection()?;
         let existing_depth = root.existing_depth(&path);
         let (node, manager_path) = root.get_child_mut(&path, true);
         let manager_path = manager_path.map(OwnedObjectPath::from);
@@ -303,7 +316,7 @@ impl ObjectServer {
         }
         let added = node.add_arc_interface(name.clone(), make());
         debug_assert!(added);
-        self.interfaces_added(&root, path, name, existing_depth, manager_path)
+        self.interfaces_added(&connection, &root, path, name, existing_depth, manager_path)
             .await?;
 
         Ok(true)
@@ -341,6 +354,8 @@ impl ObjectServer {
     {
         let path = path.try_into().map_err(Into::into)?;
         let mut root = self.root.write().await;
+        // If the connection is gone, this fails before anything changes.
+        let connection = self.connection()?;
         let (node, manager_path) = root.get_child_mut(&path, false);
         let manager_path = manager_path.map(OwnedObjectPath::from);
         let node = node.ok_or(Error::InterfaceNotFound)?;
@@ -350,8 +365,15 @@ impl ObjectServer {
         // Prune before emitting the (fallible) signals, so that an emission failure can't leave
         // empty nodes behind.
         let pruned = root.remove_node(&path);
-        self.interfaces_removed(&root, path, interface_name, removed, &pruned, manager_path)
-            .await?;
+        self.interfaces_removed(
+            &connection,
+            &root,
+            path,
+            (interface_name, removed),
+            &pruned,
+            manager_path,
+        )
+        .await?;
 
         Ok(!pruned.is_empty())
     }
@@ -366,6 +388,7 @@ impl ObjectServer {
     #[cfg(feature = "object-manager")]
     async fn interfaces_added(
         &self,
+        connection: &Connection,
         root: &Node,
         path: ObjectPath<'_>,
         name: InterfaceName<'static>,
@@ -376,9 +399,9 @@ impl ObjectServer {
             // Just added an object manager. Need to signal all managed objects under it.
             let (node, fallbacks) = root.with_fallbacks(&path);
             let node = node.expect("the object manager was registered at an existing node");
-            let emitter = SignalEmitter::new(&self.connection(), path.clone())?;
+            let emitter = SignalEmitter::new(connection, path.clone())?;
             let objects = node
-                .get_managed_objects(fallbacks, self, &self.connection())
+                .get_managed_objects(fallbacks, self, connection)
                 .await?;
             for (path, owned_interfaces) in objects {
                 let interfaces = owned_interfaces
@@ -396,12 +419,13 @@ impl ObjectServer {
         }
         let signals = root.added_signals(&path, &name, existing_depth, manager_path.as_ref());
 
-        self.emit_manager_signals(signals).await
+        self.emit_manager_signals(connection, signals).await
     }
 
     #[cfg(not(feature = "object-manager"))]
     async fn interfaces_added(
         &self,
+        _connection: &Connection,
         _root: &Node,
         _path: ObjectPath<'_>,
         _name: InterfaceName<'static>,
@@ -419,25 +443,25 @@ impl ObjectServer {
     #[cfg(feature = "object-manager")]
     async fn interfaces_removed(
         &self,
+        connection: &Connection,
         root: &Node,
         path: ObjectPath<'_>,
-        name: InterfaceName<'static>,
-        removed: ArcInterface,
+        (name, removed): (InterfaceName<'static>, ArcInterface),
         pruned: &[OwnedObjectPath],
         manager_path: Option<OwnedObjectPath>,
     ) -> Result<()> {
         let signals = root.removed_signals(&path, &name, &removed, pruned, manager_path.as_ref());
 
-        self.emit_manager_signals(signals).await
+        self.emit_manager_signals(connection, signals).await
     }
 
     #[cfg(not(feature = "object-manager"))]
     async fn interfaces_removed(
         &self,
+        _connection: &Connection,
         _root: &Node,
         _path: ObjectPath<'_>,
-        _name: InterfaceName<'static>,
-        _removed: ArcInterface,
+        _removed: (InterfaceName<'static>, ArcInterface),
         _pruned: &[OwnedObjectPath],
         _manager_path: Option<OwnedObjectPath>,
     ) -> Result<()> {
@@ -446,8 +470,11 @@ impl ObjectServer {
 
     /// Emit `signals` from the `ObjectManager`s that they are for.
     #[cfg(feature = "object-manager")]
-    async fn emit_manager_signals(&self, signals: Vec<ManagerSignal>) -> Result<()> {
-        let connection = self.connection();
+    async fn emit_manager_signals(
+        &self,
+        connection: &Connection,
+        signals: Vec<ManagerSignal>,
+    ) -> Result<()> {
         for signal in signals {
             match signal {
                 ManagerSignal::Added {
@@ -457,7 +484,7 @@ impl ObjectServer {
                 } => {
                     let mut owned_interfaces = Vec::with_capacity(interfaces.len());
                     for (name, iface) in interfaces {
-                        let props = node::properties(&iface, &path, self, &connection).await?;
+                        let props = node::properties(&iface, &path, self, connection).await?;
                         owned_interfaces.push((name, props));
                     }
                     let interfaces = owned_interfaces
@@ -470,7 +497,7 @@ impl ObjectServer {
                             Ok((name.clone(), props))
                         })
                         .collect::<Result<_>>()?;
-                    let emitter = SignalEmitter::new(&connection, manager)?;
+                    let emitter = SignalEmitter::new(connection, manager)?;
                     ObjectManager::interfaces_added(&emitter, path.into(), interfaces).await?;
                 }
                 ManagerSignal::Removed {
@@ -478,7 +505,7 @@ impl ObjectServer {
                     path,
                     interfaces,
                 } => {
-                    let emitter = SignalEmitter::new(&connection, manager)?;
+                    let emitter = SignalEmitter::new(connection, manager)?;
                     ObjectManager::interfaces_removed(&emitter, path.into(), interfaces.into())
                         .await?;
                 }
@@ -542,6 +569,7 @@ impl ObjectServer {
     {
         let path = path.try_into().map_err(Into::into)?;
         let root = self.root().read().await;
+        let conn = self.connection()?;
         let lock = root
             .interface_at(&path, &I::name())
             .map_err(|_| Error::InterfaceNotFound)?
@@ -550,7 +578,6 @@ impl ObjectServer {
         // Ensure what we return can later be downcast safely.
         <dyn Any>::downcast_ref::<I>(&*lock.read().await).ok_or(Error::InterfaceNotFound)?;
 
-        let conn = self.connection();
         // SAFETY: We know that there is a valid path on the node as we already converted w/o error.
         let emitter = SignalEmitter::new(&conn, path).unwrap().into_owned();
 
@@ -559,6 +586,52 @@ impl ObjectServer {
             lock,
             phantom: PhantomData,
         })
+    }
+
+    /// Whether method calls are served one at a time, in the order in which they arrive.
+    ///
+    /// This is `false` by default. Use [`ObjectServer::serve_calls_sequentially`] to change it.
+    pub fn serves_calls_sequentially(&self) -> bool {
+        // An object server that outlives its connection has no calls to serve.
+        self.conn
+            .upgrade()
+            .is_some_and(|conn| conn.inner.serves_calls_sequentially.load(Ordering::Relaxed))
+    }
+
+    /// Set whether method calls are served one at a time, in the order in which they arrive.
+    ///
+    /// By default, zbus spawns a task for each call, unless the interface sets `spawn = false` (see
+    /// [`interface`]). So it can serve several calls at the same time.
+    ///
+    /// If `sequentially` is `true`, zbus finishes serving each call before it starts with the next
+    /// one. That includes sending the reply. It doesn't include work that goes on after the reply,
+    /// such as that of [`ResponseDispatchNotifier::followed_by`].
+    ///
+    /// This applies to all interfaces, whatever their `spawn` setting. It includes the standard
+    /// ones, such as `org.freedesktop.DBus.Properties`.
+    ///
+    /// This helps with clients that make calls that depend on each other, but don't wait for the
+    /// replies. For example, such a client sets a property, and then calls a method that needs the
+    /// new value.
+    ///
+    /// The calls that zbus is already serving aren't affected.
+    ///
+    /// # Deadlocks
+    ///
+    /// If `sequentially` is `true`, avoid making D-Bus method calls over the same connection from
+    /// your interface methods, property getters and property setters. Such a call may never get its
+    /// reply, for example if its recipient calls one of your methods first.
+    ///
+    /// [`interface`]: crate::interface
+    pub fn serve_calls_sequentially(&self, sequentially: bool) {
+        // An object server that outlives its connection has no calls to serve.
+        let Some(conn) = self.conn.upgrade() else {
+            return;
+        };
+
+        conn.inner
+            .serves_calls_sequentially
+            .store(sequentially, Ordering::Relaxed);
     }
 
     async fn dispatch_call_to_iface(
@@ -652,7 +725,10 @@ impl ObjectServer {
                         fdo::Error::UnknownInterface(format!("Unknown interface '{iface_name}'"))
                     }
                 })?;
-            (iface.instance, iface.spawn_tasks_for_methods)
+            let sequentially = &connection.inner.serves_calls_sequentially;
+            let with_spawn = iface.spawn_tasks_for_methods && !sequentially.load(Ordering::Relaxed);
+
+            (iface.instance, with_spawn)
         };
 
         if with_spawn {
@@ -676,8 +752,7 @@ impl ObjectServer {
                     .await
                 {
                     // When not spawning a task, this error is handled by the caller.
-                    debug!("Returning error: {}", e);
-                    if let Err(e) = connection.reply_dbus_error(&hdr, e).await {
+                    if let Err(e) = Self::return_error(&connection, &hdr, e).await {
                         debug!(
                             "Error dispatching message. Message: {:?}, error: {:?}",
                             msg, e
@@ -735,17 +810,31 @@ impl ObjectServer {
             )
             .await
         {
-            debug!("Returning error: {}", e);
-            conn.reply_dbus_error(hdr, e).await?;
+            Self::return_error(conn, hdr, e).await?;
         }
         trace!("Handled: {}", msg);
 
         Ok(())
     }
 
-    pub(crate) fn connection(&self) -> Connection {
+    /// Answer the call with the header `hdr` with `error`, unless the call expects no reply.
+    async fn return_error(conn: &Connection, hdr: &Header<'_>, error: BoxDBusError) -> Result<()> {
+        if hdr.primary().flags().contains(Flags::NO_REPLY_EXPECTED) {
+            debug!("A call that expects no reply failed: {}", error);
+            return Ok(());
+        }
+
+        debug!("Returning error: {}", error);
+        conn.reply_dbus_error(hdr, error).await
+    }
+
+    /// The connection that this object server belongs to, or an error if it's gone.
+    fn connection(&self) -> Result<Connection> {
         self.conn
             .upgrade()
-            .expect("ObjectServer can't exist w/o an associated Connection")
+            .ok_or_else(|| io::Error::from(io::ErrorKind::NotConnected).into())
     }
 }
+
+#[cfg(all(test, feature = "p2p"))]
+mod tests;
