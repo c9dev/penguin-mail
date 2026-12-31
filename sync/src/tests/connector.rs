@@ -254,45 +254,34 @@ async fn a_build_without_a_microsoft_client_asks_its_microsoft_accounts_to_sign_
 }
 
 #[tokio::test]
-async fn a_kept_own_client_wins_over_the_environment_at_connect() {
+async fn a_microsoft_account_refreshes_through_the_client_it_signed_in_with() {
     let (db, _dir) = store().await;
-    let dana = microsoft_account(&db).await;
-    let own = MicrosoftOwnClient::new("11111111-1111-1111-1111-111111111111");
-    let reach = connector(&db, both_clients());
-    reach.secrets.microsoft.save(dana.id, "refresh").unwrap();
-    reach
-        .secrets
-        .microsoft_clients
-        .save(dana.id, &own.encode())
+    let owner = db
+        .write(|c| accounts::insert_microsoft_account(c, "dana@contoso.com", "Microsoft 365", 0))
+        .await
+        .unwrap()
         .unwrap();
-    let connected = reach.connect(&dana).await.unwrap();
-    assert!(
-        matches!(connected, Connected::Ready(_)),
-        "an account with a kept client connects"
-    );
-}
-
-#[tokio::test]
-async fn an_own_client_in_the_environment_does_not_replace_the_built_in_client_at_connect() {
-    let (db, _dir) = store().await;
-    let dana = microsoft_account(&db).await;
+    let shared = db
+        .write(move |c| accounts::insert_shared_microsoft(c, owner, "sales@contoso.com", 0))
+        .await
+        .unwrap()
+        .unwrap();
+    // The environment names a client of its own throughout.
     let clients = Clients {
-        own_microsoft: Some(Ok(MicrosoftOwnClient::new(
-            "11111111-1111-1111-1111-111111111111",
-        ))),
+        own_microsoft: Some(Ok(MicrosoftOwnClient::new("environment"))),
         ..both_clients()
     };
     let reach = connector(&db, clients);
-    reach.secrets.microsoft.save(dana.id, "refresh").unwrap();
-    let connected = reach.connect(&dana).await.unwrap();
-    // The account signed in through the build's client, so it connects
-    // through the build's client: the environment's own client belongs to
-    // the sign-in that chose it, not to accounts that signed in through
-    // another.
-    assert!(
-        matches!(connected, Connected::Ready(_)),
-        "an account signed in through the built-in client connects with it"
-    );
+    for id in [owner, shared] {
+        let client = reach.microsoft_client(id).await.unwrap().unwrap();
+        assert_eq!(client.id(), "00000000-0000-0000-0000-000000000000");
+    }
+    let own = MicrosoftOwnClient::new("kept").encode();
+    reach.secrets.microsoft_clients.save(owner, &own).unwrap();
+    for id in [owner, shared] {
+        let client = reach.microsoft_client(id).await.unwrap().unwrap();
+        assert_eq!(client.id(), "kept", "account {id}");
+    }
 }
 
 #[tokio::test]

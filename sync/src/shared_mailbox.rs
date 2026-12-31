@@ -11,11 +11,9 @@ use mailrs_store::{Db, accounts};
 use crate::passwords::PasswordStore;
 use crate::{AccountServices, BackendError, MicrosoftSettings, SyncError};
 
-#[allow(clippy::too_many_arguments)]
 pub async fn add<P: PasswordStore + 'static>(
     db: &Db,
     tokens: Arc<P>,
-    clients: Arc<P>,
     client: MicrosoftClient,
     owner: AccountId,
     address: String,
@@ -25,7 +23,6 @@ pub async fn add<P: PasswordStore + 'static>(
     add_at(
         db,
         tokens,
-        clients,
         client,
         owner,
         address,
@@ -40,7 +37,6 @@ pub async fn add<P: PasswordStore + 'static>(
 async fn add_at<P: PasswordStore + 'static>(
     db: &Db,
     tokens: Arc<P>,
-    clients: Arc<P>,
     client: MicrosoftClient,
     owner: AccountId,
     address: String,
@@ -63,11 +59,6 @@ async fn add_at<P: PasswordStore + 'static>(
                 "Choose a Microsoft 365 account that has access to this shared mailbox.",
             ))
         })?;
-    // The shared mailbox signs in as its owner, so it refreshes through
-    // the client the owner signed in with: the own client the owner kept
-    // in the keyring, when there is one, and `client`, the one a sign-in
-    // would choose, otherwise.
-    let client = microsoft_client_for(Arc::clone(&clients), owner, client).await?;
     let graph = crate::connect::microsoft_graph_within(
         db,
         tokens,
@@ -119,22 +110,6 @@ async fn add_at<P: PasswordStore + 'static>(
         },
     );
     Ok((account, services))
-}
-
-/// The client a shared mailbox refreshes through: the own client its
-/// owner kept in the keyring when it signed in through one, and `fallback`
-/// — the client a sign-in would choose — when the owner kept none.
-pub(crate) async fn microsoft_client_for<P: PasswordStore + 'static>(
-    clients: Arc<P>,
-    owner: AccountId,
-    fallback: MicrosoftClient,
-) -> Result<MicrosoftClient, SyncError> {
-    Ok(
-        match crate::sign_in::kept_microsoft_client(clients, owner).await? {
-            Some(own) => own.client(),
-            None => fallback,
-        },
-    )
 }
 
 #[cfg(test)]
@@ -195,7 +170,6 @@ mod tests {
             add_at(
                 &store,
                 tokens,
-                Arc::new(MemoryPasswords::default()),
                 client,
                 owner,
                 "sales@contoso.com".into(),
@@ -263,7 +237,6 @@ mod tests {
         let (account, services) = add_at(
             &db,
             tokens.clone(),
-            Arc::new(MemoryPasswords::default()),
             client.clone(),
             owner,
             "sales@contoso.com".into(),
@@ -324,7 +297,6 @@ mod tests {
         let denied = add_at(
             &db,
             tokens,
-            Arc::new(MemoryPasswords::default()),
             client,
             owner,
             "denied@contoso.com".into(),
@@ -335,32 +307,5 @@ mod tests {
         .await;
         assert!(denied.is_err());
         assert_eq!(db.read(accounts::list_accounts).await.unwrap().len(), 2);
-    }
-
-    #[tokio::test]
-    async fn a_shared_mailbox_refreshes_through_the_owner_kept_client() {
-        let clients = Arc::new(MemoryPasswords::default());
-        // The owner signed in through an own client and kept it beside
-        // the token; the shared mailbox refreshes through it, not through
-        // the client a sign-in would choose.
-        let own = crate::sign_in::own_microsoft_client::MicrosoftOwnClient::new(
-            "11111111-1111-1111-1111-111111111111",
-        );
-        clients.save(7, &own.encode()).unwrap();
-        let fallback = MicrosoftClient::new("22222222-2222-2222-2222-222222222222");
-        let client = microsoft_client_for(Arc::clone(&clients), 7, fallback)
-            .await
-            .expect("the keyring reads");
-        assert_eq!(client.id(), "11111111-1111-1111-1111-111111111111");
-    }
-
-    #[tokio::test]
-    async fn a_shared_mailbox_falls_back_to_the_sign_in_client_when_the_owner_kept_none() {
-        let clients = Arc::new(MemoryPasswords::default());
-        let fallback = MicrosoftClient::new("22222222-2222-2222-2222-222222222222");
-        let client = microsoft_client_for(Arc::clone(&clients), 7, fallback.clone())
-            .await
-            .expect("the keyring reads");
-        assert_eq!(client.id(), "22222222-2222-2222-2222-222222222222");
     }
 }

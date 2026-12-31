@@ -161,35 +161,17 @@ pub fn from_id(value: Option<&str>) -> Option<MicrosoftOwnClient> {
         .map(MicrosoftOwnClient::new)
 }
 
-/// Whether `tenant` names a tenant Microsoft's sign-in endpoints accept:
-/// a directory id (a GUID) or a domain name. The well-known tenants
-/// `common`, `organizations`, `consumers` and `clients` are domain-shaped
-/// and pass the domain rule too.
+/// Whether `tenant` has the shape of a domain name: labels of letters,
+/// digits and hyphens, joined by dots. A directory id has that shape too.
+/// Nothing else reaches the sign-in address, so a tenant cannot change
+/// its host or its path.
 pub fn valid_tenant(tenant: &str) -> bool {
-    is_guid(tenant) || is_domain(tenant)
-}
-
-/// A directory id: five groups of hex digits, eight, four, four, four and
-/// twelve long, joined by hyphens, as Entra ID prints one.
-fn is_guid(tenant: &str) -> bool {
-    let parts: Vec<&str> = tenant.split('-').collect();
-    parts.len() == 5
-        && parts
-            .iter()
-            .zip([8, 4, 4, 4, 12])
-            .all(|(part, len)| part.len() == len && part.chars().all(|c| c.is_ascii_hexdigit()))
-}
-
-/// A domain name: labels of letters, digits and hyphens, joined by dots,
-/// with no empty label and no label starting or ending in a hyphen.
-fn is_domain(tenant: &str) -> bool {
-    !tenant.is_empty()
-        && tenant.split('.').all(|label| {
-            !label.is_empty()
-                && label.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
-                && !label.starts_with('-')
-                && !label.ends_with('-')
-        })
+    tenant.split('.').all(|label| {
+        !label.is_empty()
+            && label.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+            && !label.starts_with('-')
+            && !label.ends_with('-')
+    })
 }
 
 #[cfg(test)]
@@ -269,9 +251,8 @@ mod tests {
         assert!(!valid_tenant(""));
         assert!(!valid_tenant("contoso com"));
         assert!(!valid_tenant("con_toso"));
-        // A near-miss GUID is still a domain, hyphens and all, so it is
-        // a valid tenant; only the shape rules above decide.
-        assert!(valid_tenant("0000000-0000-0000-0000-000000000000"));
+        assert!(!valid_tenant("contoso.com/../common"));
+        assert!(!valid_tenant("contoso.com@example.com"));
     }
 
     #[test]

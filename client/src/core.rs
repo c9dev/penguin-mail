@@ -35,8 +35,7 @@ use mailrs_sync::sign_in::{
     Browser, BrowserReady, BrowserSignInError, CalendarClient, ClientSource, JmapBrowser,
     KeptClient, NewCalDav, NewImap, NewJmap, NewPop3, Wanted, caldav_signed_in,
     caldav_signed_in_again, calendar_consent, check_pop3, google_sign_in, imap_signed_in,
-    in_browser, jmap_in_browser, jmap_signed_in, kept_own_client, microsoft_sign_in,
-    pop3_signed_in,
+    in_browser, jmap_in_browser, jmap_signed_in, kept_own_client, pop3_signed_in,
 };
 use mailrs_sync::{
     AccountServices, AccountSettings, AccountSync, Accounts, BackendError, Clients, Connector,
@@ -2139,11 +2138,13 @@ impl Core {
         let connector = self.connector();
         let events = self.events_tx.clone();
         self.call(async move {
-            let client = microsoft_sign_in(&connector.clients, None)?;
+            let client = connector
+                .microsoft_client(owner)
+                .await?
+                .ok_or(BrowserSignInError::NoClient(Browser::Microsoft))?;
             let (account, services) = mailrs_sync::shared_mailbox::add(
                 &connector.db,
                 connector.secrets.microsoft,
-                Arc::clone(&connector.secrets.microsoft_clients),
                 client,
                 owner,
                 address,

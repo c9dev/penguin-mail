@@ -668,22 +668,14 @@ async fn with_microsoft(
         match wanted.address() {
             Some(address) => {
                 let address = address.to_string();
-                let id = db
-                    .read(move |c| {
-                        let Some(account) = accounts::account_by_microsoft_address(c, &address)?
-                        else {
-                            return Ok(None);
-                        };
-                        Ok(match accounts::microsoft_owner(c, account.id)? {
-                            Some(owner) => Some(owner),
-                            None => Some(account.id),
-                        })
-                    })
+                let held = db
+                    .read(move |c| accounts::account_by_microsoft_address(c, &address))
                     .await
                     .map_err(SyncError::from)?;
-                match id {
-                    Some(id) => {
-                        kept_microsoft_client(Arc::clone(&secrets.microsoft_clients), id).await?
+                match held {
+                    Some(held) => {
+                        kept_microsoft_client(db, Arc::clone(&secrets.microsoft_clients), held.id)
+                            .await?
                     }
                     None => None,
                 }
