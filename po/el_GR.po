@@ -1220,67 +1220,67 @@ msgstr "Κλειδί API {provider} (αποθηκευμένο)"
 msgid "Test the Connection"
 msgstr "Δοκιμή της σύνδεσης"
 
-#: app/src/ui/assistant_prefs.rs:631
+#: app/src/ui/assistant_prefs.rs:633
 msgid "No answer: {reason}"
 msgstr "Καμία απάντηση: {reason}"
 
-#: app/src/ui/assistant_prefs.rs:683
+#: app/src/ui/assistant_prefs.rs:688
 msgid "Connection"
 msgstr "Σύνδεση"
 
-#: app/src/ui/assistant_prefs.rs:796
+#: app/src/ui/assistant_prefs.rs:818
 msgid "Claude Code's own default"
 msgstr "Προεπιλογή του Claude Code"
 
-#: app/src/ui/assistant_prefs.rs:799
+#: app/src/ui/assistant_prefs.rs:821
 msgid "{tool}'s own default"
 msgstr "Προεπιλογή του {tool}"
 
-#: app/src/ui/assistant_prefs.rs:811
+#: app/src/ui/assistant_prefs.rs:833
 msgid "Model"
 msgstr "Μοντέλο"
 
-#: app/src/ui/assistant_prefs.rs:830 app/src/ui/assistant_prefs.rs:834
+#: app/src/ui/assistant_prefs.rs:852 app/src/ui/assistant_prefs.rs:856
 msgid "Models You Can Use"
 msgstr "Μοντέλα που μπορείτε να χρησιμοποιήσετε"
 
-#: app/src/ui/assistant_prefs.rs:855
+#: app/src/ui/assistant_prefs.rs:877
 msgid "Search models"
 msgstr "Αναζήτηση μοντέλων"
 
-#: app/src/ui/assistant_prefs.rs:872
+#: app/src/ui/assistant_prefs.rs:894
 msgid "Asking for the model list…"
 msgstr "Αίτημα για τη λίστα μοντέλων…"
 
-#: app/src/ui/assistant_prefs.rs:988
+#: app/src/ui/assistant_prefs.rs:1013
 msgid "This provider lists no models. Type a name in the field instead."
 msgstr ""
 "Αυτός ο πάροχος δεν παραθέτει μοντέλα. Πληκτρολογήστε ένα όνομα στο πεδίο."
 
-#: app/src/ui/assistant_prefs.rs:1023
+#: app/src/ui/assistant_prefs.rs:1048
 msgid "alias"
 msgstr "ψευδώνυμο"
 
-#: app/src/ui/assistant_prefs.rs:1054
+#: app/src/ui/assistant_prefs.rs:1079
 msgid "Found on This Computer"
 msgstr "Βρέθηκαν σε αυτόν τον υπολογιστή"
 
-#: app/src/ui/assistant_prefs.rs:1058
+#: app/src/ui/assistant_prefs.rs:1083
 msgid "Looking for local servers, coding-agent tools, and API keys…"
 msgstr ""
 "Αναζήτηση τοπικών διακομιστών, εργαλείων προγραμματισμού και κλειδιών API…"
 
-#: app/src/ui/assistant_prefs.rs:1075
+#: app/src/ui/assistant_prefs.rs:1100
 msgid "Nothing found"
 msgstr "Δεν βρέθηκε τίποτα"
 
-#: app/src/ui/assistant_prefs.rs:1078
+#: app/src/ui/assistant_prefs.rs:1103
 msgid "Start a local model server or open Claude Subscription for snap setup."
 msgstr ""
 "Εκκινήστε έναν τοπικό διακομιστή μοντέλων ή ανοίξτε τη «Συνδρομή Claude» για "
 "τη ρύθμιση στο snap."
 
-#: app/src/ui/assistant_prefs.rs:1082
+#: app/src/ui/assistant_prefs.rs:1107
 msgid ""
 "Start LM Studio's server or Ollama, install Claude Code, Grok, Copilot, or "
 "OpenCode, or set an API key variable such as OPENAI_API_KEY, then open "
@@ -1290,24 +1290,24 @@ msgstr ""
 "Code, το Grok, το Copilot ή το OpenCode, ή ορίστε μια μεταβλητή κλειδιού API "
 "όπως η OPENAI_API_KEY και ανοίξτε ξανά τις Προτιμήσεις."
 
-#: app/src/ui/assistant_prefs.rs:1095
+#: app/src/ui/assistant_prefs.rs:1120
 msgid ""
 "Not signed in. Run {command} in a terminal, then open Preferences again."
 msgstr ""
 "Δεν έχει γίνει σύνδεση. Εκτελέστε {command} σε ένα τερματικό και ανοίξτε "
 "ξανά τις Προτιμήσεις."
 
-#: app/src/ui/assistant_prefs.rs:1102
+#: app/src/ui/assistant_prefs.rs:1127
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} και {count} ακόμη"
 msgstr[1] "{model} και {count} ακόμη"
 
-#: app/src/ui/assistant_prefs.rs:1114
+#: app/src/ui/assistant_prefs.rs:1139
 msgid "Use"
 msgstr "Χρήση"
 
-#: app/src/ui/assistant_prefs.rs:1119
+#: app/src/ui/assistant_prefs.rs:1144
 msgid "Use {provider}"
 msgstr "Χρήση του {provider}"
 

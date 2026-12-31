@@ -123,6 +123,8 @@ public final class AIConnectionsModel {
         guard !closed else { return }
         testing.remove(connection)
         if let said { lines[connection] = said }
+        // A local server that answered was saved, and its row shows that.
+        if let now = try? await backend.connections(), !closed { connections = now }
     }
 
     /// Saves the key typed in a row, or removes the saved one when the

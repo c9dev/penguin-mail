@@ -39,6 +39,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- The address you type for an AI server is now kept once **Test** or the model list gets an answer from it, and so is its API key. Before, the assistant went back to the old address unless you also pressed Enter or the tick beside it.
 - Some newsletters lost the background and text colors their sender set for the whole message. They now show as designed. Hebrew and Arabic mail that sets its direction for the whole message now reads from right to left.
 - A photo larger than 5 MB sent inside the message now shows. Before, the message looked empty and the photo was not listed as an attachment either. A picture that could not be downloaded is now listed as an attachment, so you can try again.
 - A message whose styles would keep the reading pane busy for minutes now shows after a few seconds, without those styles. It left the pane blank, and every conversation opened after it. Penguin Mail Preview does not do this.

@@ -462,3 +462,25 @@ fn saving_says_saved_or_removed_and_names_the_key() {
     );
     assert_eq!(key_name(&ai, AiProvider::ClaudeCode, None), None);
 }
+
+#[test]
+fn an_address_that_answered_is_kept_only_when_it_is_a_new_one() {
+    let ai = local_with("http://saved.example/v1");
+    let kept = |typed: &str| {
+        let entered = Entered {
+            base_url: typed.into(),
+            ..Entered::default()
+        };
+        match keep_address(&ai, &entered) {
+            Some(Change::Ai(AiChange::BaseUrl(address))) => Some(address),
+            None => None,
+            other => panic!("another change: {other:?}"),
+        }
+    };
+    assert_eq!(
+        kept(" https://typed.example/v1/ ").as_deref(),
+        Some("https://typed.example/v1")
+    );
+    assert_eq!(kept("http://saved.example/v1/"), None);
+    assert_eq!(kept("  "), None);
+}

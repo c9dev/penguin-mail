@@ -406,7 +406,12 @@ Unsloth Studio serves its API on port 8888 and asks for a key.
    (Optional)**. Then choose **Local Server** for the assistant.
 
 Ollama (port 11434), llama.cpp's server (8080), and vLLM (8000) work the
-same way. Any server that speaks the OpenAI chat completions API does.
+same way. Any server that speaks the OpenAI chat completions API does,
+also an AI gateway on the web. What a feature reads then goes to that
+server.
+
+The address and key are saved when you press Enter, or once **Test** or
+the model list gets an answer with them.
 
 ### Claude with an API key
 
@@ -727,7 +732,8 @@ message it read. A script sees only what the assistant hands it.
 API keys live in the GNOME keyring, under the service `mailrs-ai`. The
 settings file never holds them.
 
-A local server keeps your mail on your computer. The Anthropic API and
+A local server keeps your mail on your computer, unless its address is a
+server elsewhere, which then gets what a feature reads. The Anthropic API and
 Claude Code send what a feature reads to Anthropic. The other connections
 send it to the provider behind each one, such as xAI for Grok. Each feature sends to
 the model chosen for it, so the assistant and translation can go to

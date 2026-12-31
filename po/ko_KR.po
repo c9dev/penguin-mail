@@ -1184,64 +1184,64 @@ msgstr "{provider} API 키(저장됨)"
 msgid "Test the Connection"
 msgstr "연결 테스트"
 
-#: app/src/ui/assistant_prefs.rs:631
+#: app/src/ui/assistant_prefs.rs:633
 msgid "No answer: {reason}"
 msgstr "응답 없음: {reason}"
 
-#: app/src/ui/assistant_prefs.rs:683
+#: app/src/ui/assistant_prefs.rs:688
 msgid "Connection"
 msgstr "연결"
 
-#: app/src/ui/assistant_prefs.rs:796
+#: app/src/ui/assistant_prefs.rs:818
 msgid "Claude Code's own default"
 msgstr "Claude Code 자체 기본값"
 
-#: app/src/ui/assistant_prefs.rs:799
+#: app/src/ui/assistant_prefs.rs:821
 msgid "{tool}'s own default"
 msgstr "{tool} 자체 기본값"
 
-#: app/src/ui/assistant_prefs.rs:811
+#: app/src/ui/assistant_prefs.rs:833
 msgid "Model"
 msgstr "모델"
 
-#: app/src/ui/assistant_prefs.rs:830 app/src/ui/assistant_prefs.rs:834
+#: app/src/ui/assistant_prefs.rs:852 app/src/ui/assistant_prefs.rs:856
 msgid "Models You Can Use"
 msgstr "사용 가능한 모델"
 
-#: app/src/ui/assistant_prefs.rs:855
+#: app/src/ui/assistant_prefs.rs:877
 msgid "Search models"
 msgstr "모델 검색"
 
-#: app/src/ui/assistant_prefs.rs:872
+#: app/src/ui/assistant_prefs.rs:894
 msgid "Asking for the model list…"
 msgstr "모델 목록 요청 중…"
 
-#: app/src/ui/assistant_prefs.rs:988
+#: app/src/ui/assistant_prefs.rs:1013
 msgid "This provider lists no models. Type a name in the field instead."
 msgstr ""
 "이 제공업체는 모델 목록을 제공하지 않습니다. 입력란에 이름을 입력하세요."
 
-#: app/src/ui/assistant_prefs.rs:1023
+#: app/src/ui/assistant_prefs.rs:1048
 msgid "alias"
 msgstr "별칭"
 
-#: app/src/ui/assistant_prefs.rs:1054
+#: app/src/ui/assistant_prefs.rs:1079
 msgid "Found on This Computer"
 msgstr "이 컴퓨터에서 찾음"
 
-#: app/src/ui/assistant_prefs.rs:1058
+#: app/src/ui/assistant_prefs.rs:1083
 msgid "Looking for local servers, coding-agent tools, and API keys…"
 msgstr "로컬 서버, 코딩 에이전트 도구, API 키를 찾는 중…"
 
-#: app/src/ui/assistant_prefs.rs:1075
+#: app/src/ui/assistant_prefs.rs:1100
 msgid "Nothing found"
 msgstr "찾지 못함"
 
-#: app/src/ui/assistant_prefs.rs:1078
+#: app/src/ui/assistant_prefs.rs:1103
 msgid "Start a local model server or open Claude Subscription for snap setup."
 msgstr "로컬 모델 서버를 시작하거나 ‘Claude 구독’을 열어 snap에서 설정하세요."
 
-#: app/src/ui/assistant_prefs.rs:1082
+#: app/src/ui/assistant_prefs.rs:1107
 msgid ""
 "Start LM Studio's server or Ollama, install Claude Code, Grok, Copilot, or "
 "OpenCode, or set an API key variable such as OPENAI_API_KEY, then open "
@@ -1251,23 +1251,23 @@ msgstr ""
 "설치하거나, OPENAI_API_KEY 같은 API 키 변수를 설정한 다음 환경설정을 다시 여"
 "세요."
 
-#: app/src/ui/assistant_prefs.rs:1095
+#: app/src/ui/assistant_prefs.rs:1120
 msgid ""
 "Not signed in. Run {command} in a terminal, then open Preferences again."
 msgstr ""
 "로그인하지 않았습니다. 터미널에서 {command}을(를) 실행한 다음 환경설정을 다"
 "시 여세요."
 
-#: app/src/ui/assistant_prefs.rs:1102
+#: app/src/ui/assistant_prefs.rs:1127
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} 외 {count}개"
 
-#: app/src/ui/assistant_prefs.rs:1114
+#: app/src/ui/assistant_prefs.rs:1139
 msgid "Use"
 msgstr "사용"
 
-#: app/src/ui/assistant_prefs.rs:1119
+#: app/src/ui/assistant_prefs.rs:1144
 msgid "Use {provider}"
 msgstr "{provider} 사용"
 

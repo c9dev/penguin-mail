@@ -230,23 +230,40 @@ fn test_of(
 }
 
 #[test]
-fn testing_uses_what_the_sheet_shows_not_what_was_saved() {
+fn testing_uses_what_the_sheet_shows_and_keeps_what_answered() {
     let _demo = demo_lock();
+    mailrs_client::assistant::keep_keys_in_memory();
+    mailrs_client::assistant::forget_keys();
     let model = Model::serving(Vec::new());
     let mut running = Running::open(BOTH[0]);
     saved_local_server(&mut running);
     let settings = open(&mut running);
     let shown = EnteredData {
         base_url: format!("{}/", model.base),
+        local_key: "typed".into(),
         ..EnteredData::default()
     };
+    // The saved address is dead, so testing what was saved fails, and says why.
+    let said = test_of(&mut running, &settings, EnteredData::default()).unwrap();
+    assert!(said.starts_with("No answer: "), "{said}");
     assert_eq!(
         test_of(&mut running, &settings, shown).unwrap(),
         "Connected, 2 models available"
     );
-    // The saved address is dead, so testing what was saved fails, and says why.
-    let said = test_of(&mut running, &settings, EnteredData::default()).unwrap();
+    // The address that answered is kept, and one that does not is not.
+    let dead = EnteredData {
+        base_url: "http://127.0.0.1:9/v1".into(),
+        local_key: "refused".into(),
+        ..EnteredData::default()
+    };
+    let said = test_of(&mut running, &settings, dead).unwrap();
     assert!(said.starts_with("No answer: "), "{said}");
+    assert_eq!(
+        test_of(&mut running, &settings, EnteredData::default()).unwrap(),
+        "Connected, 2 models available"
+    );
+    let kept = mailrs_client::assistant::load_key(mailrs_client::assistant::LOCAL_KEY);
+    assert_eq!(kept.as_deref(), Some("typed"));
     settings.close();
 }
 

@@ -1202,65 +1202,65 @@ msgstr "Kunci API {provider} (Tersimpan)"
 msgid "Test the Connection"
 msgstr "Uji Koneksi"
 
-#: app/src/ui/assistant_prefs.rs:631
+#: app/src/ui/assistant_prefs.rs:633
 msgid "No answer: {reason}"
 msgstr "Tidak ada jawaban: {reason}"
 
-#: app/src/ui/assistant_prefs.rs:683
+#: app/src/ui/assistant_prefs.rs:688
 msgid "Connection"
 msgstr "Koneksi"
 
-#: app/src/ui/assistant_prefs.rs:796
+#: app/src/ui/assistant_prefs.rs:818
 msgid "Claude Code's own default"
 msgstr "Bawaan Claude Code"
 
-#: app/src/ui/assistant_prefs.rs:799
+#: app/src/ui/assistant_prefs.rs:821
 msgid "{tool}'s own default"
 msgstr "Bawaan {tool}"
 
-#: app/src/ui/assistant_prefs.rs:811
+#: app/src/ui/assistant_prefs.rs:833
 msgid "Model"
 msgstr "Model"
 
-#: app/src/ui/assistant_prefs.rs:830 app/src/ui/assistant_prefs.rs:834
+#: app/src/ui/assistant_prefs.rs:852 app/src/ui/assistant_prefs.rs:856
 msgid "Models You Can Use"
 msgstr "Model yang Dapat Digunakan"
 
-#: app/src/ui/assistant_prefs.rs:855
+#: app/src/ui/assistant_prefs.rs:877
 msgid "Search models"
 msgstr "Cari model"
 
-#: app/src/ui/assistant_prefs.rs:872
+#: app/src/ui/assistant_prefs.rs:894
 msgid "Asking for the model list…"
 msgstr "Meminta daftar model…"
 
-#: app/src/ui/assistant_prefs.rs:988
+#: app/src/ui/assistant_prefs.rs:1013
 msgid "This provider lists no models. Type a name in the field instead."
 msgstr "Penyedia ini tidak mencantumkan model. Ketik nama di kolom."
 
-#: app/src/ui/assistant_prefs.rs:1023
+#: app/src/ui/assistant_prefs.rs:1048
 msgid "alias"
 msgstr "alias"
 
-#: app/src/ui/assistant_prefs.rs:1054
+#: app/src/ui/assistant_prefs.rs:1079
 msgid "Found on This Computer"
 msgstr "Ditemukan di Komputer Ini"
 
-#: app/src/ui/assistant_prefs.rs:1058
+#: app/src/ui/assistant_prefs.rs:1083
 msgid "Looking for local servers, coding-agent tools, and API keys…"
 msgstr "Mencari server lokal, alat agen pemrograman, dan kunci API…"
 
-#: app/src/ui/assistant_prefs.rs:1075
+#: app/src/ui/assistant_prefs.rs:1100
 msgid "Nothing found"
 msgstr "Tidak ditemukan"
 
-#: app/src/ui/assistant_prefs.rs:1078
+#: app/src/ui/assistant_prefs.rs:1103
 msgid "Start a local model server or open Claude Subscription for snap setup."
 msgstr ""
 "Jalankan server model lokal atau buka Langganan Claude untuk menyiapkannya "
 "di snap."
 
-#: app/src/ui/assistant_prefs.rs:1082
+#: app/src/ui/assistant_prefs.rs:1107
 msgid ""
 "Start LM Studio's server or Ollama, install Claude Code, Grok, Copilot, or "
 "OpenCode, or set an API key variable such as OPENAI_API_KEY, then open "
@@ -1270,23 +1270,23 @@ msgstr ""
 "atau OpenCode, atau setel variabel kunci API seperti OPENAI_API_KEY, lalu "
 "buka Preferensi lagi."
 
-#: app/src/ui/assistant_prefs.rs:1095
+#: app/src/ui/assistant_prefs.rs:1120
 msgid ""
 "Not signed in. Run {command} in a terminal, then open Preferences again."
 msgstr ""
 "Belum masuk. Jalankan {command} di terminal, lalu buka Preferensi lagi."
 
-#: app/src/ui/assistant_prefs.rs:1102
+#: app/src/ui/assistant_prefs.rs:1127
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} dan {count} lainnya"
 msgstr[1] "{model} dan {count} lainnya"
 
-#: app/src/ui/assistant_prefs.rs:1114
+#: app/src/ui/assistant_prefs.rs:1139
 msgid "Use"
 msgstr "Gunakan"
 
-#: app/src/ui/assistant_prefs.rs:1119
+#: app/src/ui/assistant_prefs.rs:1144
 msgid "Use {provider}"
 msgstr "Gunakan {provider}"
 
