@@ -1491,6 +1491,58 @@ async fn inline_pictures_arrive_after_the_text_and_change_no_article() {
     assert!(matches!(served, Some(Served::Ready(picture)) if *picture.bytes == [1, 2, 3]));
 }
 
+/// A PDF can carry a Content-ID too, and it always has its row. The
+/// picture beside it arriving must not redraw the article, which would
+/// drop the reader's selection.
+#[tokio::test]
+async fn a_file_with_a_content_id_changes_no_article_when_pictures_arrive() {
+    let mut body = with_inline_picture();
+    body.attachments.push(mailrs_domain::Attachment {
+        part_id: "3".to_string(),
+        filename: "rota.pdf".to_string(),
+        mime_type: "application/pdf".to_string(),
+        attachment_id: Some("a10".to_string()),
+        content_id: Some("rota@kites".to_string()),
+        ..body.attachments[0].clone()
+    });
+    let window = FakeWindow::with_body(body);
+    window.run().open(row(THREAD)).await;
+    assert!(window.took(Step::ImagesArrived));
+    assert_eq!(patches(&window), [["m1"]], "the body alone");
+}
+
+/// Of two pictures, the one that came stays in the text alone.
+#[tokio::test]
+async fn only_the_picture_that_would_not_come_gets_a_row() {
+    let mut body = with_inline_picture();
+    body.html = Some("<img src=\"cid:logo@kites\"><img src=\"cid:beach@kites\">".to_string());
+    body.attachments.push(mailrs_domain::Attachment {
+        part_id: "3".to_string(),
+        filename: "beach.jpg".to_string(),
+        attachment_id: Some("a10".to_string()),
+        content_id: Some("beach@kites".to_string()),
+        ..body.attachments[0].clone()
+    });
+    let window = FakeWindow::with_body(body);
+    window.run().open(row(THREAD)).await;
+    let all = window.open(|open| crate::attachments::save_all_of(open, "m1"));
+    let files = all.flatten().map(|all| all.files).unwrap_or_default();
+    let names: Vec<_> = files.iter().map(|(_, file)| &*file.filename).collect();
+    assert_eq!(names, ["beach.jpg"]);
+}
+
+/// A message can hold nothing but a photo. When the photo cannot be
+/// fetched, its row is all there is to see, and to try again with.
+#[tokio::test]
+async fn an_inline_picture_that_would_not_come_gets_a_row() {
+    let window = FakeWindow::with_body(with_inline_picture());
+    window.with(|screen| screen.pictures.clear());
+    window.run().open(row(THREAD)).await;
+    assert!(page(&window).contains("1 attachment"), "{}", page(&window));
+    let all = window.open(|open| crate::attachments::save_all_of(open, "m1"));
+    assert_eq!(all.flatten().map(|all| all.files.len()), Some(1));
+}
+
 /// A scheme reads the same in any case, and some mail writes `CID:`. The
 /// page asks for that picture as it does for any other, so it has to be
 /// fetched like any other.

@@ -579,6 +579,7 @@ impl OpenThread {
                         .as_deref()
                         .and_then(|id| self.thumbnails.get(id))
                         .hash(&mut hasher);
+                    self.lacks(&meta.id, attachment).hash(&mut hasher);
                 }
                 let stamp = cleaned.map(|copy| copy.stamp);
                 (Shows::Body(Arc::clone(body), stamp), hasher.finish())
@@ -673,11 +674,16 @@ impl OpenThread {
             Showing::Unreadable => (BodyState::Unreadable, None),
             Showing::Body(body, cleaned) => (BodyState::Loaded(body), cleaned),
         };
+        let shown = match &body {
+            BodyState::Loaded(body) => self.shown(&meta.id, body),
+            _ => Vec::new(),
+        };
         MessageView {
             meta,
             body,
             expanded: self.expanded.contains(&meta.id),
             thumbnails: &self.thumbnails,
+            shown,
             sanitized: cleaned.map(|cleaned| Sanitized {
                 html: &cleaned.html,
                 paints: cleaned.paints,
@@ -818,7 +824,8 @@ struct Inputs {
     expanded: bool,
     /// The photo and whether this article carries the rule that paints it.
     face: Option<(Rc<str>, bool)>,
-    /// Which attachment rows have their picture.
+    /// Which attachment rows have their picture, and which inline pictures
+    /// would not come.
     thumbnails: u64,
     event_slot: bool,
     cards: Vec<crate::render::cards::Card>,

@@ -62,6 +62,9 @@ pub struct MessageView<'a> {
     /// Gmail's attachment id to a small `data:` URI, for the picture on an
     /// attachment row. A row without one falls back to the paperclip.
     pub thumbnails: &'a HashMap<String, String>,
+    /// Whether the page shows each attachment in place, in the order of the
+    /// body's list. One it shows gets no row.
+    pub shown: Vec<bool>,
     /// The body's HTML, already cleaned, or `None` for a body drawn from
     /// its text. Cleaning a long message costs milliseconds, so whoever
     /// builds the page keeps the result and passes it in here.
@@ -474,7 +477,7 @@ fn render_body(html: &mut String, view: &MessageView) {
             );
         }
         BodyState::Loaded(body) => {
-            render_attachments(html, &view.meta.id, body, view.thumbnails);
+            render_attachments(html, &view.meta.id, body, &view.shown, view.thumbnails);
             if let Some(warning) = view.warning {
                 let in_junk = view.meta.in_role(mailrs_domain::Role::Junk);
                 sender::note(html, &view.meta.id, warning, in_junk);
@@ -642,14 +645,14 @@ fn render_attachments(
     html: &mut String,
     message_id: &str,
     body: &MessageBody,
+    shown: &[bool],
     thumbnails: &HashMap<String, String>,
 ) {
-    let shown = shown_images(body);
     let listed: Vec<(usize, &mailrs_domain::Attachment)> = body
         .attachments
         .iter()
         .enumerate()
-        .filter(|(i, _)| !shown[*i])
+        .filter(|(i, _)| !shown.get(*i).copied().unwrap_or_default())
         .collect();
     if listed.is_empty() {
         return;
@@ -1457,7 +1460,8 @@ mod tests {
         let body = many_inline_pictures();
         let mut html = String::new();
         let started = std::time::Instant::now();
-        render_attachments(&mut html, "m1", &body, &HashMap::new());
+        let shown = shown_images(&body);
+        render_attachments(&mut html, "m1", &body, &shown, &HashMap::new());
         assert!(html.is_empty(), "the body shows every one");
         assert!(
             started.elapsed() < std::time::Duration::from_secs(2),
@@ -1617,6 +1621,7 @@ mod tests {
                 body: BodyState::Loaded(&body),
                 expanded: false,
                 thumbnails: &no_thumbs,
+                shown: Vec::new(),
                 event_slot: false,
                 cards: &[],
                 images: false,
@@ -1642,6 +1647,7 @@ mod tests {
             body: BodyState::Loaded(body),
             expanded: true,
             thumbnails: &no_thumbs,
+            shown: Vec::new(),
             // Both fixtures are already clean.
             event_slot: false,
             cards: &[],
@@ -1700,6 +1706,7 @@ mod tests {
                 body: BodyState::Loaded(&body),
                 expanded: true,
                 thumbnails: &no_thumbs,
+                shown: Vec::new(),
                 event_slot: false,
                 cards: &[],
                 images: false,
@@ -1766,6 +1773,7 @@ mod tests {
             body: BodyState::Loaded(&body),
             expanded: false,
             thumbnails: &no_thumbs,
+            shown: Vec::new(),
             event_slot: false,
             cards: &[],
             images: false,
@@ -1816,6 +1824,7 @@ mod tests {
                 body: BodyState::Loaded(&body),
                 expanded: false,
                 thumbnails: &no_thumbs,
+                shown: Vec::new(),
                 event_slot: false,
                 cards: &[],
                 images: false,
@@ -1847,6 +1856,7 @@ mod tests {
                     body: BodyState::Loaded(&body),
                     expanded: false,
                     thumbnails: &no_thumbs,
+                    shown: Vec::new(),
                     event_slot: false,
                     cards: &[],
                     images: false,
@@ -1860,6 +1870,7 @@ mod tests {
                     body: BodyState::Loaded(&body),
                     expanded: true,
                     thumbnails: &no_thumbs,
+                    shown: Vec::new(),
                     event_slot: false,
                     cards: &[],
                     images: false,
@@ -1916,6 +1927,7 @@ mod tests {
             body: BodyState::Loaded(&body),
             expanded: true,
             thumbnails: &no_thumbs,
+            shown: Vec::new(),
             sanitized: None,
             event_slot,
             cards: &[],
@@ -1956,6 +1968,7 @@ mod tests {
                 body: BodyState::Loading,
                 expanded: true,
                 thumbnails: &no_thumbs,
+                shown: Vec::new(),
                 sanitized: None,
                 event_slot: true,
                 cards: &[],
@@ -1985,6 +1998,7 @@ mod tests {
                 body: BodyState::Loaded(&body),
                 expanded: true,
                 thumbnails: &no_thumbs,
+                shown: Vec::new(),
                 event_slot: false,
                 cards: &[],
                 images: false,
@@ -2038,6 +2052,7 @@ mod tests {
                 body: BodyState::Loaded(&body),
                 expanded: true,
                 thumbnails: &no_thumbs,
+                shown: shown_images(&body),
                 event_slot: false,
                 cards: &[],
                 images: false,
@@ -2085,6 +2100,7 @@ mod tests {
                 body: BodyState::Loaded(&body),
                 expanded: true,
                 thumbnails: &no_thumbs,
+                shown: Vec::new(),
                 event_slot: false,
                 cards: &[],
                 images: false,
@@ -2132,6 +2148,7 @@ mod tests {
                 body: BodyState::Loading,
                 expanded: true,
                 thumbnails: &thumbs,
+                shown: Vec::new(),
                 event_slot: false,
                 cards: &[],
                 images: false,
@@ -2179,6 +2196,7 @@ mod tests {
                 body: BodyState::Loaded(&body),
                 expanded: true,
                 thumbnails: &no_thumbs,
+                shown: Vec::new(),
                 event_slot: false,
                 cards: &[],
                 images: false,
@@ -2213,6 +2231,7 @@ mod tests {
             body: BodyState::Loaded(&body),
             expanded,
             thumbnails: &no_thumbs,
+            shown: Vec::new(),
             event_slot: false,
             cards: &[],
             images: false,
@@ -2261,6 +2280,7 @@ mod tests {
                 body: BodyState::Loaded(&body),
                 expanded: true,
                 thumbnails: &no_thumbs,
+                shown: Vec::new(),
                 event_slot: false,
                 cards: &[],
                 images: false,
@@ -2297,6 +2317,7 @@ mod tests {
                 body: BodyState::Loaded(&body),
                 expanded: true,
                 thumbnails: &no_thumbs,
+                shown: Vec::new(),
                 event_slot: false,
                 cards: &[],
                 images: false,
@@ -2341,6 +2362,7 @@ mod tests {
                 body: BodyState::Loading,
                 expanded: true,
                 thumbnails: &no_thumbs,
+                shown: Vec::new(),
                 event_slot: false,
                 cards: &[],
                 images: false,
@@ -2376,6 +2398,7 @@ mod tests {
                 body: BodyState::Loaded(&body),
                 expanded: true,
                 thumbnails: &no_thumbs,
+                shown: Vec::new(),
                 event_slot: false,
                 cards: &[],
                 images: false,
@@ -2413,6 +2436,7 @@ mod tests {
                 body: BodyState::Loaded(&body),
                 expanded: true,
                 thumbnails: &no_thumbs,
+                shown: Vec::new(),
                 event_slot: false,
                 cards: &[],
                 images: false,
@@ -2449,6 +2473,7 @@ mod tests {
                 body: BodyState::Loaded(&body),
                 expanded: true,
                 thumbnails: &no_thumbs,
+                shown: Vec::new(),
                 event_slot: false,
                 cards: &[],
                 images: false,
@@ -2472,6 +2497,7 @@ mod tests {
                 body: BodyState::Loading,
                 expanded: true,
                 thumbnails: &no_thumbs,
+                shown: Vec::new(),
                 event_slot: false,
                 cards: &[],
                 images: false,
@@ -2490,6 +2516,7 @@ mod tests {
                 body: BodyState::Failed("offline <now>"),
                 expanded: true,
                 thumbnails: &no_thumbs,
+                shown: Vec::new(),
                 event_slot: false,
                 cards: &[],
                 images: false,
@@ -2537,6 +2564,7 @@ mod tests {
                 body: BodyState::Loaded(&body),
                 expanded: true,
                 thumbnails: &no_thumbs,
+                shown: Vec::new(),
                 event_slot: false,
                 cards: &[],
                 images: false,
@@ -2718,6 +2746,7 @@ mod tests {
                 body: BodyState::Loading,
                 expanded: true,
                 thumbnails: &thumbs,
+                shown: Vec::new(),
                 sanitized: None,
                 event_slot: false,
                 cards: &[],
@@ -2746,6 +2775,7 @@ mod tests {
             body: BodyState::Loaded(body),
             expanded: true,
             thumbnails: no_thumbs,
+            shown: Vec::new(),
             warning: None,
             sanitized: None,
             event_slot: false,

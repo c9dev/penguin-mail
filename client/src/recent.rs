@@ -1,5 +1,5 @@
 //! Pictures kept by how recently they were used, up to a number of bytes
-//! rather than a number of pictures: one inline photo can be 5 MB and a
+//! rather than a number of pictures: one inline photo can be 25 MB and a
 //! row's picture a few kilobytes. The conversation's attachment pictures
 //! and the contact photos each keep one.
 

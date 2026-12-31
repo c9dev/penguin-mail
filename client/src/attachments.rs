@@ -226,7 +226,7 @@ pub fn save_all_of(open: &OpenThread, message_id: &str) -> Option<SaveAll> {
         .cloned()
         .unwrap_or_default();
     let body = open.bodies.get(message_id)?.as_ref().ok()?;
-    let shown = crate::render::shown_images(body);
+    let shown = open.shown(message_id, body);
     // A file that came out of an encrypted message has no attachment id
     // and does not need one; its bytes are in `held` at the same index.
     let files: Vec<(usize, Attachment)> = body
