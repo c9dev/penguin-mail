@@ -196,7 +196,8 @@ enum From {
         single: Option<PathBuf>,
         /// Directories still to list, with whether each is a `new/`.
         dirs: Vec<(PathBuf, bool)>,
-        entries: Option<(ReadDir, bool)>,
+        // Boxed: on Windows a listing is over 600 bytes.
+        entries: Option<(Box<ReadDir>, bool)>,
     },
 }
 
@@ -312,7 +313,7 @@ impl Messages<'_> {
                 } else {
                     let (dir, new) = dirs.pop()?;
                     match list_dir(&dir) {
-                        Ok(list) => *entries = Some((list, new)),
+                        Ok(list) => *entries = Some((Box::new(list), new)),
                         // A Maildir need not have a `new/`.
                         Err(err) if err.kind() == io::ErrorKind::NotFound => {}
                         Err(err) => return unreadable(Why::Read(err.kind())),
