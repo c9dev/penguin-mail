@@ -436,7 +436,13 @@ impl Core {
                         Err(BrowserSignInError::NoClient(_))
                     )
             }
-            Browser::Microsoft => clients.microsoft.is_some(),
+            Browser::Microsoft => {
+                // An own client named in the environment counts as a
+                // client even in a build without the built-in one, as a
+                // Google sign-in takes the environment's own client even
+                // when the build has none.
+                clients.own_microsoft.is_some() || clients.microsoft.is_some()
+            }
         }
     }
 
@@ -2133,8 +2139,8 @@ impl Core {
         let events = self.events_tx.clone();
         self.call(async move {
             let client = connector
-                .clients
-                .microsoft
+                .microsoft_client(owner)
+                .await?
                 .ok_or(BrowserSignInError::NoClient(Browser::Microsoft))?;
             let (account, services) = mailrs_sync::shared_mailbox::add(
                 &connector.db,

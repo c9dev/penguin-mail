@@ -116,6 +116,18 @@ impl KeyringPasswords {
         }
     }
 
+    /// The own Microsoft client an account signed in with, keyed by account
+    /// id. Apart from Microsoft's refresh tokens, which are keyed by id
+    /// too but live in their own service, so an entry here can never be
+    /// read as a token.
+    pub const MICROSOFT_CLIENT_SERVICE: &'static str = "penguin-mail-microsoft-client";
+
+    pub fn microsoft_client() -> Self {
+        KeyringPasswords {
+            service: Self::MICROSOFT_CLIENT_SERVICE.to_string(),
+        }
+    }
+
     /// JMAP passwords and tokens, apart from IMAP passwords, so a JMAP
     /// account keeps its CalDAV app password under `SERVICE` beside them.
     pub const JMAP_SERVICE: &'static str = "penguin-mail-jmap";
@@ -496,6 +508,9 @@ pub struct Secrets {
     pub google_clients: Arc<Passwords>,
     /// The person's own Google project, shared by every Google account.
     pub google_project: Arc<Passwords>,
+    /// The own Microsoft client an account signed in with, keyed by
+    /// account id, beside its refresh token.
+    pub microsoft_clients: Arc<Passwords>,
     pub passwords: Arc<Passwords>,
     pub microsoft: Arc<Passwords>,
     pub jmap: Arc<Passwords>,
@@ -512,6 +527,7 @@ impl Secrets {
             google: Arc::new(KeyringTokenStore::new()),
             google_clients: Arc::new(Passwords::Keyring(KeyringPasswords::google_client())),
             google_project: Arc::new(Passwords::Keyring(KeyringPasswords::google_project())),
+            microsoft_clients: Arc::new(Passwords::Keyring(KeyringPasswords::microsoft_client())),
             passwords: Arc::new(Passwords::Keyring(KeyringPasswords::new())),
             microsoft: Arc::new(Passwords::Keyring(KeyringPasswords::microsoft())),
             jmap: Arc::new(Passwords::Keyring(KeyringPasswords::jmap())),
@@ -526,6 +542,7 @@ impl Secrets {
             google: Arc::new(MemoryTokenStore::default()),
             google_clients: Arc::new(Passwords::Memory(MemoryPasswords::default())),
             google_project: Arc::new(Passwords::Memory(MemoryPasswords::default())),
+            microsoft_clients: Arc::new(Passwords::Memory(MemoryPasswords::default())),
             passwords: Arc::new(Passwords::Memory(MemoryPasswords::default())),
             microsoft: Arc::new(Passwords::Memory(MemoryPasswords::default())),
             jmap: Arc::new(Passwords::Memory(MemoryPasswords::default())),
@@ -585,7 +602,9 @@ impl Secrets {
             Provider::Feeds | Provider::Local => Box::new(|| Ok(())),
             Provider::Microsoft => {
                 let tokens = Arc::clone(&self.microsoft);
-                Box::new(move || tokens.delete(id))
+                let clients = Arc::clone(&self.microsoft_clients);
+                // Ids are reused, so nothing may stay under one.
+                Box::new(move || first_error([tokens.delete(id), clients.delete(id)]))
             }
             Provider::Jmap => {
                 self.jmap_sessions.forget(id).await;
@@ -730,6 +749,24 @@ mod tests {
                 .unwrap(),
             Some("kept project".to_string())
         );
+    }
+
+    #[tokio::test]
+    async fn forgetting_a_microsoft_account_deletes_its_token_and_client() {
+        let secrets = Secrets::memory();
+        let account = mailrs_domain::Account {
+            mail_off: false,
+            id: 6,
+            email: "dana@outlook.com".into(),
+            state: mailrs_domain::AccountState::Ok,
+            provider: mailrs_domain::Provider::Microsoft,
+            provider_name: Some("Outlook".into()),
+        };
+        secrets.microsoft.save(6, "refresh token").unwrap();
+        secrets.microsoft_clients.save(6, "kept client").unwrap();
+        secrets.forget(&account).await.unwrap();
+        assert_eq!(secrets.microsoft.load(6).unwrap(), None);
+        assert_eq!(secrets.microsoft_clients.load(6).unwrap(), None);
     }
 
     #[test]

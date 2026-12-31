@@ -11268,42 +11268,42 @@ msgstr ""
 msgid "Penguin Mail could not update its mail store, and kept the old one."
 msgstr "Penguin Mail 無法更新郵件資料庫，已保留舊資料庫。"
 
-#: client/src/core.rs:1205 client/src/core.rs:1275 client/src/core.rs:1348
-#: client/src/core.rs:1596 client/src/core.rs:1619 client/src/core.rs:1669
-#: client/src/core.rs:1721 client/src/core.rs:1817 client/src/core.rs:2129
+#: client/src/core.rs:1211 client/src/core.rs:1281 client/src/core.rs:1354
+#: client/src/core.rs:1602 client/src/core.rs:1625 client/src/core.rs:1675
+#: client/src/core.rs:1727 client/src/core.rs:1823 client/src/core.rs:2135
 msgid "Demo mode cannot add real accounts."
 msgstr "示範模式無法新增真實帳號。"
 
-#: client/src/core.rs:1499 client/src/core.rs:1516
+#: client/src/core.rs:1505 client/src/core.rs:1522
 msgid "The account is not connected yet."
 msgstr "帳號尚未連線。"
 
-#: client/src/core.rs:2023 client/src/core.rs:2074
+#: client/src/core.rs:2029 client/src/core.rs:2080
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr "此帳號沒有保存行事曆或聯絡人伺服器接受的密碼。"
 
-#: client/src/core.rs:2199
+#: client/src/core.rs:2205
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr "請先移除此帳號的共用信箱，再移除用於登入的帳號。"
 
-#: client/src/core.rs:2257
+#: client/src/core.rs:2263
 msgid "Removed {account}"
 msgstr "已移除 {account}"
 
-#: client/src/core.rs:2259
+#: client/src/core.rs:2265
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
 msgstr "已移除 {account}，但無法刪除儲存的登入資料：{reason}"
 
-#: client/src/core.rs:2422 client/src/core.rs:2523
+#: client/src/core.rs:2428 client/src/core.rs:2529
 msgid "The demo cannot switch accounts."
 msgstr "示範模式無法切換帳號。"
 
-#: client/src/core.rs:2480
+#: client/src/core.rs:2486
 msgid "The demo cannot connect a calendar."
 msgstr "示範模式下無法連接行事曆。"
 
-#: client/src/core.rs:2543
+#: client/src/core.rs:2549
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "已等候瀏覽器五分鐘，停止等候。"
 
@@ -18757,16 +18757,16 @@ msgstr "Microsoft 無法開啟此共用信箱。請檢查位址，並向管理�
 msgid "This mailbox is already added, or its sign-in account was removed."
 msgstr "此信箱已新增，或其登入帳號已被移除。"
 
-#: sync/src/sign_in.rs:396
+#: sync/src/sign_in.rs:415
 msgid ""
 "You signed in to a different account than {address}, so nothing changed."
 msgstr "您登入的帳號不是 {address}，因此未做任何變更。"
 
-#: sync/src/sign_in.rs:411
+#: sync/src/sign_in.rs:430
 msgid "{address} is already in Penguin Mail as a {provider} account."
 msgstr "{address} 已是 Penguin Mail 中的 {provider} 帳號。"
 
-#: sync/src/sign_in.rs:579
+#: sync/src/sign_in.rs:598
 msgid ""
 "A calendar account named {name} is already here, for the server at "
 "{address}. Remove it to add this server under that name."
@@ -18774,7 +18774,7 @@ msgstr ""
 "已有名為 {name} 的行事曆帳號，對應位於 {address} 的伺服器。請先移除它，才能以"
 "這個名稱新增此伺服器。"
 
-#: sync/src/sign_in.rs:588
+#: sync/src/sign_in.rs:607
 msgid ""
 "A calendar account named {name} is already here, signed in to this server as "
 "{user}. Type {user} to sign it in again, or remove it to sign in as someone "
@@ -18783,7 +18783,7 @@ msgstr ""
 "已有名為 {name} 的行事曆帳號，以 {user} 的身分登入此伺服器。請輸入 {user} 來"
 "重新登入，或先移除它，再以其他使用者身分登入。"
 
-#: sync/src/sign_in.rs:597
+#: sync/src/sign_in.rs:616
 msgid ""
 "Sign In Again keeps {name} on the server at {address}. To use another server "
 "or user name, add it as a calendar account of its own."
@@ -18791,34 +18791,34 @@ msgstr ""
 "[重新登入] 會讓 {name} 繼續使用位於 {address} 的伺服器。若要使用其他伺服器或"
 "使用者名稱，請將它新增為獨立的行事曆帳號。"
 
-#: sync/src/sign_in/browser.rs:103
+#: sync/src/sign_in/browser.rs:105
 msgid "This address is already in Penguin Mail."
 msgstr "此地址已在 Penguin Mail 中。"
 
 #. The JMAP server publishes no sign-in a browser can run.
-#: sync/src/sign_in/browser.rs:129
+#: sync/src/sign_in/browser.rs:131
 msgid "This server does not offer a sign-in in the browser."
 msgstr "此伺服器不提供在瀏覽器中登入。"
 
-#: sync/src/sign_in/browser.rs:136
+#: sync/src/sign_in/browser.rs:138
 msgid ""
 "The server did not let Penguin Mail stay signed in. Sign in with a password "
 "or a token instead."
 msgstr "伺服器未讓 Penguin Mail 保持登入。請改用密碼或權杖登入。"
 
 #. Nobody came back from the browser within the wait.
-#: sync/src/sign_in/browser.rs:151
+#: sync/src/sign_in/browser.rs:153
 msgid "Gave up waiting for the browser after ten minutes."
 msgstr "已等候瀏覽器十分鐘，停止等候。"
 
-#: sync/src/sign_in/browser.rs:164
+#: sync/src/sign_in/browser.rs:166
 msgid ""
 "Penguin Mail can't find your Google project on this computer. Give it the "
 "key again to sign in."
 msgstr ""
 "Penguin Mail 在這台電腦上找不到你的 Google 專案。請再次提供金鑰以登入。"
 
-#: sync/src/sign_in/browser.rs:176
+#: sync/src/sign_in/browser.rs:182
 msgid ""
 "This copy of Penguin Mail was built without Google sign-in. Get a release "
 "from github.com/c9dev/penguin-mail/releases."
@@ -18826,22 +18826,22 @@ msgstr ""
 "此版本的 Penguin Mail 未包含 Google 登入功能。請從 github.com/c9dev/penguin-"
 "mail/releases 取得發行版本。"
 
-#: sync/src/sign_in/browser.rs:189
+#: sync/src/sign_in/browser.rs:195
 msgid "You signed in as {account}. Choose {wanted} to reconnect that account."
 msgstr "已以 {account} 登入。請選擇 {wanted} 以重新連線至該帳號。"
 
-#: sync/src/sign_in/browser.rs:199
+#: sync/src/sign_in/browser.rs:205
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "leave the Gmail permission ticked."
 msgstr ""
 "Penguin Mail 需要郵件存取權才能運作。請重新登入，並保留勾選 Gmail 權限。"
 
-#: sync/src/sign_in/browser.rs:209
+#: sync/src/sign_in/browser.rs:215
 msgid "Your organization's administrator must approve Penguin Mail."
 msgstr "所屬組織的管理員必須核准 Penguin Mail。"
 
-#: sync/src/sign_in/browser.rs:212
+#: sync/src/sign_in/browser.rs:218
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "allow it."
@@ -18905,6 +18905,22 @@ msgstr "請重新從第 5 步複製用戶端 ID。它以 .apps.googleusercontent
 #: sync/src/sign_in/own_client.rs:202
 msgid "Penguin Mail can't open this file. Choose another."
 msgstr "Penguin Mail 無法開啟此檔案。請選擇其他檔案。"
+
+#: sync/src/sign_in/own_microsoft_client.rs:56
+msgid ""
+"PENGUIN_MAIL_MICROSOFT_OWN_TENANT_ID is set but "
+"PENGUIN_MAIL_MICROSOFT_OWN_CLIENT_ID is not. Set both to sign in with your "
+"own Microsoft client, or neither to use Penguin Mail's."
+msgstr ""
+"已設定 PENGUIN_MAIL_MICROSOFT_OWN_TENANT_ID，但未設定 "
+"PENGUIN_MAIL_MICROSOFT_OWN_CLIENT_ID。兩者都設定即可使用自己的 Microsoft 用戶"
+"端登入，兩者都不設定則使用 Penguin Mail 的用戶端。"
+
+#: sync/src/sign_in/own_microsoft_client.rs:63
+msgid ""
+"{tenant} is not a tenant. Use a directory id or a domain name, like "
+"contoso.com."
+msgstr "{tenant} 不是租用戶。請使用目錄 ID 或網域名稱，例如 contoso.com。"
 
 #: sync/src/triage.rs:53
 msgid "Mark read"

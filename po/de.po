@@ -11870,48 +11870,48 @@ msgstr ""
 "Penguin Mail konnte seinen E-Mail-Speicher nicht aktualisieren und hat den "
 "alten behalten."
 
-#: client/src/core.rs:1205 client/src/core.rs:1275 client/src/core.rs:1348
-#: client/src/core.rs:1596 client/src/core.rs:1619 client/src/core.rs:1669
-#: client/src/core.rs:1721 client/src/core.rs:1817 client/src/core.rs:2129
+#: client/src/core.rs:1211 client/src/core.rs:1281 client/src/core.rs:1354
+#: client/src/core.rs:1602 client/src/core.rs:1625 client/src/core.rs:1675
+#: client/src/core.rs:1727 client/src/core.rs:1823 client/src/core.rs:2135
 msgid "Demo mode cannot add real accounts."
 msgstr "Im Demo-Modus können keine echten Konten hinzugefügt werden."
 
-#: client/src/core.rs:1499 client/src/core.rs:1516
+#: client/src/core.rs:1505 client/src/core.rs:1522
 msgid "The account is not connected yet."
 msgstr "Das Konto ist noch nicht verbunden."
 
-#: client/src/core.rs:2023 client/src/core.rs:2074
+#: client/src/core.rs:2029 client/src/core.rs:2080
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "Dieses Konto speichert kein Passwort, das ein Kalender- oder Kontaktserver "
 "annimmt."
 
-#: client/src/core.rs:2199
+#: client/src/core.rs:2205
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Entfernen Sie die freigegebenen Postfächer dieses Kontos, bevor Sie das zur "
 "Anmeldung verwendete Konto entfernen."
 
-#: client/src/core.rs:2257
+#: client/src/core.rs:2263
 msgid "Removed {account}"
 msgstr "{account} entfernt"
 
-#: client/src/core.rs:2259
+#: client/src/core.rs:2265
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
 msgstr ""
 "{account} entfernt, aber die gespeicherte Anmeldung konnte nicht gelöscht "
 "werden: {reason}"
 
-#: client/src/core.rs:2422 client/src/core.rs:2523
+#: client/src/core.rs:2428 client/src/core.rs:2529
 msgid "The demo cannot switch accounts."
 msgstr "Im Demo-Modus lassen sich keine Konten umstellen."
 
-#: client/src/core.rs:2480
+#: client/src/core.rs:2486
 msgid "The demo cannot connect a calendar."
 msgstr "Im Demo-Modus lässt sich kein Kalender verbinden."
 
-#: client/src/core.rs:2543
+#: client/src/core.rs:2549
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Nach fünf Minuten Warten auf den Browser aufgegeben."
 
@@ -19913,18 +19913,18 @@ msgstr ""
 "Dieses Postfach wurde bereits hinzugefügt oder sein Anmeldekonto wurde "
 "entfernt."
 
-#: sync/src/sign_in.rs:396
+#: sync/src/sign_in.rs:415
 msgid ""
 "You signed in to a different account than {address}, so nothing changed."
 msgstr ""
 "Sie haben sich bei einem anderen Konto als {address} angemeldet, daher wurde "
 "nichts geändert."
 
-#: sync/src/sign_in.rs:411
+#: sync/src/sign_in.rs:430
 msgid "{address} is already in Penguin Mail as a {provider} account."
 msgstr "{address} ist bereits als {provider}-Konto in Penguin Mail vorhanden."
 
-#: sync/src/sign_in.rs:579
+#: sync/src/sign_in.rs:598
 msgid ""
 "A calendar account named {name} is already here, for the server at "
 "{address}. Remove it to add this server under that name."
@@ -19933,7 +19933,7 @@ msgstr ""
 "{address}. Entfernen Sie es, um diesen Server unter diesem Namen "
 "hinzuzufügen."
 
-#: sync/src/sign_in.rs:588
+#: sync/src/sign_in.rs:607
 msgid ""
 "A calendar account named {name} is already here, signed in to this server as "
 "{user}. Type {user} to sign it in again, or remove it to sign in as someone "
@@ -19943,7 +19943,7 @@ msgstr ""
 "angemeldet als {user}. Geben Sie {user} ein, um es erneut anzumelden, oder "
 "entfernen Sie es, um sich als jemand anderes anzumelden."
 
-#: sync/src/sign_in.rs:597
+#: sync/src/sign_in.rs:616
 msgid ""
 "Sign In Again keeps {name} on the server at {address}. To use another server "
 "or user name, add it as a calendar account of its own."
@@ -19952,16 +19952,16 @@ msgstr ""
 "anderen Server oder Benutzernamen zu verwenden, fügen Sie ihn als eigenes "
 "Kalenderkonto hinzu."
 
-#: sync/src/sign_in/browser.rs:103
+#: sync/src/sign_in/browser.rs:105
 msgid "This address is already in Penguin Mail."
 msgstr "Diese Adresse ist bereits in Penguin Mail vorhanden."
 
 #. The JMAP server publishes no sign-in a browser can run.
-#: sync/src/sign_in/browser.rs:129
+#: sync/src/sign_in/browser.rs:131
 msgid "This server does not offer a sign-in in the browser."
 msgstr "Dieser Server bietet keine Anmeldung im Browser an."
 
-#: sync/src/sign_in/browser.rs:136
+#: sync/src/sign_in/browser.rs:138
 msgid ""
 "The server did not let Penguin Mail stay signed in. Sign in with a password "
 "or a token instead."
@@ -19970,11 +19970,11 @@ msgstr ""
 "stattdessen mit einem Passwort oder einem Token an."
 
 #. Nobody came back from the browser within the wait.
-#: sync/src/sign_in/browser.rs:151
+#: sync/src/sign_in/browser.rs:153
 msgid "Gave up waiting for the browser after ten minutes."
 msgstr "Nach zehn Minuten Warten auf den Browser aufgegeben."
 
-#: sync/src/sign_in/browser.rs:164
+#: sync/src/sign_in/browser.rs:166
 msgid ""
 "Penguin Mail can't find your Google project on this computer. Give it the "
 "key again to sign in."
@@ -19982,7 +19982,7 @@ msgstr ""
 "Penguin Mail findet Ihr Google-Projekt auf diesem Computer nicht. Geben Sie "
 "ihm den Schlüssel noch einmal, um sich anzumelden."
 
-#: sync/src/sign_in/browser.rs:176
+#: sync/src/sign_in/browser.rs:182
 msgid ""
 "This copy of Penguin Mail was built without Google sign-in. Get a release "
 "from github.com/c9dev/penguin-mail/releases."
@@ -19990,13 +19990,13 @@ msgstr ""
 "Diese Ausgabe von Penguin Mail wurde ohne Google-Anmeldung gebaut. Laden Sie "
 "eine Veröffentlichung von github.com/c9dev/penguin-mail/releases herunter."
 
-#: sync/src/sign_in/browser.rs:189
+#: sync/src/sign_in/browser.rs:195
 msgid "You signed in as {account}. Choose {wanted} to reconnect that account."
 msgstr ""
 "Sie haben sich als {account} angemeldet. Wählen Sie {wanted}, um dieses "
 "Konto erneut zu verbinden."
 
-#: sync/src/sign_in/browser.rs:199
+#: sync/src/sign_in/browser.rs:205
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "leave the Gmail permission ticked."
@@ -20004,11 +20004,11 @@ msgstr ""
 "Penguin Mail kann ohne Zugriff auf Ihre E-Mails nicht funktionieren. Melden "
 "Sie sich erneut an und lassen Sie die Gmail-Berechtigung angekreuzt."
 
-#: sync/src/sign_in/browser.rs:209
+#: sync/src/sign_in/browser.rs:215
 msgid "Your organization's administrator must approve Penguin Mail."
 msgstr "Der Administrator Ihrer Organisation muss Penguin Mail genehmigen."
 
-#: sync/src/sign_in/browser.rs:212
+#: sync/src/sign_in/browser.rs:218
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "allow it."
@@ -20084,6 +20084,25 @@ msgstr ""
 #: sync/src/sign_in/own_client.rs:202
 msgid "Penguin Mail can't open this file. Choose another."
 msgstr "Penguin Mail kann diese Datei nicht öffnen. Wählen Sie eine andere."
+
+#: sync/src/sign_in/own_microsoft_client.rs:56
+msgid ""
+"PENGUIN_MAIL_MICROSOFT_OWN_TENANT_ID is set but "
+"PENGUIN_MAIL_MICROSOFT_OWN_CLIENT_ID is not. Set both to sign in with your "
+"own Microsoft client, or neither to use Penguin Mail's."
+msgstr ""
+"PENGUIN_MAIL_MICROSOFT_OWN_TENANT_ID ist gesetzt, "
+"PENGUIN_MAIL_MICROSOFT_OWN_CLIENT_ID aber nicht. Setzen Sie beide, um sich "
+"mit Ihrem eigenen Microsoft-Client anzumelden, oder keines, um den von "
+"Penguin Mail zu verwenden."
+
+#: sync/src/sign_in/own_microsoft_client.rs:63
+msgid ""
+"{tenant} is not a tenant. Use a directory id or a domain name, like "
+"contoso.com."
+msgstr ""
+"{tenant} ist kein Mandant. Verwenden Sie eine Verzeichnis-ID oder einen "
+"Domainnamen wie contoso.com."
 
 #: sync/src/triage.rs:53
 msgid "Mark read"

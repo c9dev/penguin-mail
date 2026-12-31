@@ -251,6 +251,7 @@ mod tests {
         let independent_sign_in = crate::sign_in::microsoft_signed_in(
             &db,
             tokens.clone(),
+            Arc::new(MemoryPasswords::default()),
             crate::sign_in::NewMicrosoft {
                 address: "SALES@contoso.com".into(),
                 provider_name: "Microsoft 365".into(),
@@ -259,6 +260,7 @@ mod tests {
             },
             0,
             "",
+            None,
         )
         .await;
         assert!(independent_sign_in.is_err());

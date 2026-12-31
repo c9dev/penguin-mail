@@ -11475,45 +11475,45 @@ msgstr ""
 msgid "Penguin Mail could not update its mail store, and kept the old one."
 msgstr "메일 저장소를 업데이트할 수 없어 기존 저장소를 유지했습니다."
 
-#: client/src/core.rs:1205 client/src/core.rs:1275 client/src/core.rs:1348
-#: client/src/core.rs:1596 client/src/core.rs:1619 client/src/core.rs:1669
-#: client/src/core.rs:1721 client/src/core.rs:1817 client/src/core.rs:2129
+#: client/src/core.rs:1211 client/src/core.rs:1281 client/src/core.rs:1354
+#: client/src/core.rs:1602 client/src/core.rs:1625 client/src/core.rs:1675
+#: client/src/core.rs:1727 client/src/core.rs:1823 client/src/core.rs:2135
 msgid "Demo mode cannot add real accounts."
 msgstr "데모 모드에서는 실제 계정을 추가할 수 없습니다."
 
-#: client/src/core.rs:1499 client/src/core.rs:1516
+#: client/src/core.rs:1505 client/src/core.rs:1522
 msgid "The account is not connected yet."
 msgstr "아직 계정이 연결되지 않았습니다."
 
-#: client/src/core.rs:2023 client/src/core.rs:2074
+#: client/src/core.rs:2029 client/src/core.rs:2080
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "이 계정에는 캘린더나 연락처 서버에서 사용할 수 있는 비밀번호가 저장되어 있지 "
 "않습니다."
 
-#: client/src/core.rs:2199
+#: client/src/core.rs:2205
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr "로그인 계정을 제거하기 전에 이 계정의 공유 사서함을 제거하세요."
 
-#: client/src/core.rs:2257
+#: client/src/core.rs:2263
 msgid "Removed {account}"
 msgstr "{account}을(를) 제거했습니다"
 
-#: client/src/core.rs:2259
+#: client/src/core.rs:2265
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
 msgstr ""
 "{account}을(를) 제거했지만 저장된 로그인 정보를 삭제할 수 없습니다: {reason}"
 
-#: client/src/core.rs:2422 client/src/core.rs:2523
+#: client/src/core.rs:2428 client/src/core.rs:2529
 msgid "The demo cannot switch accounts."
 msgstr "데모에서는 계정을 전환할 수 없습니다."
 
-#: client/src/core.rs:2480
+#: client/src/core.rs:2486
 msgid "The demo cannot connect a calendar."
 msgstr "데모에서는 캘린더를 연결할 수 없습니다."
 
-#: client/src/core.rs:2543
+#: client/src/core.rs:2549
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "5분 동안 브라우저를 기다린 후 중단했습니다."
 
@@ -19121,16 +19121,16 @@ msgstr ""
 msgid "This mailbox is already added, or its sign-in account was removed."
 msgstr "이 사서함이 이미 추가되었거나 로그인 계정이 제거되었습니다."
 
-#: sync/src/sign_in.rs:396
+#: sync/src/sign_in.rs:415
 msgid ""
 "You signed in to a different account than {address}, so nothing changed."
 msgstr "{address}이(가) 아닌 다른 계정으로 로그인하여 변경하지 않았습니다."
 
-#: sync/src/sign_in.rs:411
+#: sync/src/sign_in.rs:430
 msgid "{address} is already in Penguin Mail as a {provider} account."
 msgstr "{address}은(는) 이미 Penguin Mail에 {provider} 계정으로 있습니다."
 
-#: sync/src/sign_in.rs:579
+#: sync/src/sign_in.rs:598
 msgid ""
 "A calendar account named {name} is already here, for the server at "
 "{address}. Remove it to add this server under that name."
@@ -19138,7 +19138,7 @@ msgstr ""
 "{address} 서버의 {name} 캘린더 계정이 이미 있습니다. 이 이름으로 서버를 추가"
 "하려면 해당 계정을 제거하세요."
 
-#: sync/src/sign_in.rs:588
+#: sync/src/sign_in.rs:607
 msgid ""
 "A calendar account named {name} is already here, signed in to this server as "
 "{user}. Type {user} to sign it in again, or remove it to sign in as someone "
@@ -19147,7 +19147,7 @@ msgstr ""
 "이 서버에 {user}(으)로 로그인한 {name} 캘린더 계정이 이미 있습니다. 다시 로그"
 "인하려면 {user}을(를) 입력하고, 다른 사용자로 로그인하려면 계정을 제거하세요."
 
-#: sync/src/sign_in.rs:597
+#: sync/src/sign_in.rs:616
 msgid ""
 "Sign In Again keeps {name} on the server at {address}. To use another server "
 "or user name, add it as a calendar account of its own."
@@ -19155,16 +19155,16 @@ msgstr ""
 "다시 로그인하면 {address} 서버의 {name} 계정을 유지합니다. 다른 서버나 사용"
 "자 이름을 사용하려면 별도의 캘린더 계정으로 추가하세요."
 
-#: sync/src/sign_in/browser.rs:103
+#: sync/src/sign_in/browser.rs:105
 msgid "This address is already in Penguin Mail."
 msgstr "이 주소는 이미 Penguin Mail에 있습니다."
 
 #. The JMAP server publishes no sign-in a browser can run.
-#: sync/src/sign_in/browser.rs:129
+#: sync/src/sign_in/browser.rs:131
 msgid "This server does not offer a sign-in in the browser."
 msgstr "이 서버는 브라우저 로그인을 제공하지 않습니다."
 
-#: sync/src/sign_in/browser.rs:136
+#: sync/src/sign_in/browser.rs:138
 msgid ""
 "The server did not let Penguin Mail stay signed in. Sign in with a password "
 "or a token instead."
@@ -19173,11 +19173,11 @@ msgstr ""
 "으로 로그인하세요."
 
 #. Nobody came back from the browser within the wait.
-#: sync/src/sign_in/browser.rs:151
+#: sync/src/sign_in/browser.rs:153
 msgid "Gave up waiting for the browser after ten minutes."
 msgstr "10분이 지나 브라우저 응답 대기를 중지했습니다."
 
-#: sync/src/sign_in/browser.rs:164
+#: sync/src/sign_in/browser.rs:166
 msgid ""
 "Penguin Mail can't find your Google project on this computer. Give it the "
 "key again to sign in."
@@ -19185,7 +19185,7 @@ msgstr ""
 "이 컴퓨터에서 Google 프로젝트를 찾을 수 없습니다. 로그인하려면 키를 다시 넘겨"
 "주세요."
 
-#: sync/src/sign_in/browser.rs:176
+#: sync/src/sign_in/browser.rs:182
 msgid ""
 "This copy of Penguin Mail was built without Google sign-in. Get a release "
 "from github.com/c9dev/penguin-mail/releases."
@@ -19193,13 +19193,13 @@ msgstr ""
 "이 Penguin Mail은 Google 로그인 기능 없이 빌드되었습니다. github.com/c9dev/"
 "penguin-mail/releases에서 배포 버전을 받으세요."
 
-#: sync/src/sign_in/browser.rs:189
+#: sync/src/sign_in/browser.rs:195
 msgid "You signed in as {account}. Choose {wanted} to reconnect that account."
 msgstr ""
 "{account}(으)로 로그인했습니다. 해당 계정을 다시 연결하려면 {wanted}을(를) 선"
 "택하세요."
 
-#: sync/src/sign_in/browser.rs:199
+#: sync/src/sign_in/browser.rs:205
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "leave the Gmail permission ticked."
@@ -19207,11 +19207,11 @@ msgstr ""
 "Penguin Mail을 사용하려면 메일 접근 권한이 필요합니다. 다시 로그인하고 Gmail "
 "권한을 선택한 상태로 두세요."
 
-#: sync/src/sign_in/browser.rs:209
+#: sync/src/sign_in/browser.rs:215
 msgid "Your organization's administrator must approve Penguin Mail."
 msgstr "조직의 관리자가 Penguin Mail을 승인해야 합니다."
 
-#: sync/src/sign_in/browser.rs:212
+#: sync/src/sign_in/browser.rs:218
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "allow it."
@@ -19283,6 +19283,25 @@ msgstr ""
 #: sync/src/sign_in/own_client.rs:202
 msgid "Penguin Mail can't open this file. Choose another."
 msgstr "Penguin Mail에서 이 파일을 열 수 없습니다. 다른 파일을 선택하세요."
+
+#: sync/src/sign_in/own_microsoft_client.rs:56
+msgid ""
+"PENGUIN_MAIL_MICROSOFT_OWN_TENANT_ID is set but "
+"PENGUIN_MAIL_MICROSOFT_OWN_CLIENT_ID is not. Set both to sign in with your "
+"own Microsoft client, or neither to use Penguin Mail's."
+msgstr ""
+"PENGUIN_MAIL_MICROSOFT_OWN_TENANT_ID은(는) 설정했지만 "
+"PENGUIN_MAIL_MICROSOFT_OWN_CLIENT_ID은(는) 설정하지 않았습니다. 자체 "
+"Microsoft 클라이언트로 로그인하려면 둘 다 설정하고, Penguin Mail의 클라이언트"
+"를 사용하려면 둘 다 설정하지 마세요."
+
+#: sync/src/sign_in/own_microsoft_client.rs:63
+msgid ""
+"{tenant} is not a tenant. Use a directory id or a domain name, like "
+"contoso.com."
+msgstr ""
+"{tenant}은(는) 테넌트가 아닙니다. 디렉터리 ID나 contoso.com 같은 도메인 이름"
+"을 사용하세요."
 
 #: sync/src/triage.rs:53
 msgid "Mark read"

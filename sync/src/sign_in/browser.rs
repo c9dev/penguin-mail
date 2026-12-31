@@ -7,14 +7,16 @@ use std::sync::Arc;
 use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{Account, GmailSignIn, MailRoute, Provider, SignInClient};
 use mailrs_gmail::{Authorized, GMAIL_API_BASE, GmailError, Granted, OAuthClient, ScopeList};
-use mailrs_graph::GraphError;
+use mailrs_graph::{GraphError, MicrosoftClient};
 use mailrs_jmap::JmapError;
 use mailrs_store::accounts;
 
 use super::own_client::{OwnClient, OwnClientError, keep_project};
+use super::own_microsoft_client::{MicrosoftOwnClient, MicrosoftOwnClientError};
 use super::{
     JmapSignInError, KeptClient, MicrosoftSignInError, NewMicrosoft, SignInError, google_signed_in,
-    google_signed_in_as, kept_own_client, microsoft_signed_in, own_client_of,
+    google_signed_in_as, kept_microsoft_client, kept_own_client, microsoft_signed_in,
+    own_client_of,
 };
 use crate::connect::{STEP_WAIT, read_google_token};
 use crate::passwords::Secrets;
@@ -168,6 +170,10 @@ pub enum BrowserSignInError {
     /// The environment names half an own Google client.
     #[error(transparent)]
     OwnClient(#[from] OwnClientError),
+    /// The environment names an own Microsoft client the sign-in cannot
+    /// use, such as a tenant without a client.
+    #[error(transparent)]
+    MicrosoftOwnClient(#[from] MicrosoftOwnClientError),
 }
 
 fn no_client(browser: Browser) -> String {
@@ -612,6 +618,30 @@ pub async fn calendar_client(
     })
 }
 
+/// The client a Microsoft sign-in goes through: the own client the
+/// environment names, then `kept`, the one the account signing in again
+/// kept, then the build's. Unlike a Google sign-in there is no setup
+/// step: the environment variable is the only way a person names a
+/// Microsoft client, and an account that signed in through an own client
+/// finds it again at connect from the keyring, not from a sign-in choice.
+/// A sign-in again of an account that kept an own client takes that
+/// client over the build's, so its new token belongs to a client it can
+/// refresh through.
+pub fn microsoft_sign_in(
+    clients: &Clients,
+    kept: Option<&MicrosoftOwnClient>,
+) -> Result<MicrosoftClient, BrowserSignInError> {
+    match (&clients.own_microsoft, kept) {
+        (Some(Ok(own)), _) => Ok(own.client()),
+        (Some(Err(half)), _) => Err(half.clone().into()),
+        (None, Some(kept)) => Ok(kept.client()),
+        (None, None) => clients
+            .microsoft
+            .clone()
+            .ok_or(BrowserSignInError::NoClient(Browser::Microsoft)),
+    }
+}
+
 async fn with_microsoft(
     connector: &Connector,
     wanted: Wanted,
@@ -625,10 +655,35 @@ async fn with_microsoft(
         ..
     } = connector;
     let wanted = microsoft_wanted(db, wanted).await?;
-    let client = clients
-        .microsoft
-        .clone()
-        .ok_or(BrowserSignInError::NoClient(Browser::Microsoft))?;
+    // An account signing in again keeps its own client. The environment
+    // wins over it, so it is read only when the environment names none.
+    let own = clients
+        .own_microsoft
+        .as_ref()
+        .and_then(|own| own.as_ref().ok())
+        .cloned();
+    let kept = if own.is_some() {
+        None
+    } else {
+        match wanted.address() {
+            Some(address) => {
+                let address = address.to_string();
+                let held = db
+                    .read(move |c| accounts::account_by_microsoft_address(c, &address))
+                    .await
+                    .map_err(SyncError::from)?;
+                match held {
+                    Some(held) => {
+                        kept_microsoft_client(db, Arc::clone(&secrets.microsoft_clients), held.id)
+                            .await?
+                    }
+                    None => None,
+                }
+            }
+            None => None,
+        }
+    };
+    let client = microsoft_sign_in(clients, kept.as_ref())?;
     let client = if matches!(wanted, Wanted::SharedMail(_)) {
         client.with_shared_mail()
     } else {
@@ -649,8 +704,17 @@ async fn with_microsoft(
             .map(mailrs_graph::Granted::to_scope),
     };
     let tokens = Arc::clone(&secrets.microsoft);
-    let account =
-        microsoft_signed_in(db, Arc::clone(&tokens), new, now_millis(), &client.scopes()).await?;
+    let clients_store = Arc::clone(&secrets.microsoft_clients);
+    let account = microsoft_signed_in(
+        db,
+        Arc::clone(&tokens),
+        Arc::clone(&clients_store),
+        new,
+        now_millis(),
+        &client.scopes(),
+        own.as_ref().or(kept.as_ref()),
+    )
+    .await?;
     let window_days = config.engine_config().window_days;
     let services = connect_microsoft(db, tokens, client, &account, window_days).await?;
     Ok(SignedIn {

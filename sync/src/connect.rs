@@ -20,8 +20,9 @@ use mailrs_store::{Db, accounts};
 use crate::config::Config;
 use crate::passwords::{PasswordError, PasswordStore, Secrets};
 use crate::services::{Beside, FoundServer};
-use crate::sign_in::account_client;
 use crate::sign_in::own_client::{self, OwnClient, OwnClientError};
+use crate::sign_in::own_microsoft_client::{self, MicrosoftOwnClient, MicrosoftOwnClientError};
+use crate::sign_in::{account_client, kept_microsoft_client};
 use crate::{
     AccountClient, AccountServices, BackendError, ImapSettings, JmapSettings, LocalRules,
     MicrosoftSettings, Pop3Settings, SyncError,
@@ -134,6 +135,13 @@ pub struct Clients {
     pub own_google: Option<Result<OwnClient, OwnClientError>>,
     /// The own Google client the person's setup chose for this sign-in.
     pub chosen_google: Option<OwnClient>,
+    /// The own Microsoft client the environment names, which wins over
+    /// the build's client for a Microsoft sign-in. A Microsoft client
+    /// carries no secret, so one variable names it; the optional tenant
+    /// variable rides along with it, and a tenant without a client is an
+    /// error rather than a quiet fall back, as the Google client's half
+    /// pair is.
+    pub own_microsoft: Option<Result<MicrosoftOwnClient, MicrosoftOwnClientError>>,
 }
 
 impl Clients {
@@ -144,6 +152,7 @@ impl Clients {
             microsoft: mailrs_graph::built_in_client(),
             own_google: None,
             chosen_google: None,
+            own_microsoft: None,
         }
     }
 
@@ -153,6 +162,7 @@ impl Clients {
     pub fn current() -> Self {
         Clients {
             own_google: own_client::from_env(),
+            own_microsoft: own_microsoft_client::microsoft_from_env(),
             ..Clients::built_in()
         }
     }
@@ -248,20 +258,23 @@ impl Connector {
             }
             Provider::Feeds => Ok(AccountServices::feeds(db.clone(), account.id)),
             Provider::Local => Ok(AccountServices::place(db.clone(), account.id)),
-            Provider::Microsoft => {
-                let Some(client) = self.clients.microsoft.clone() else {
+            Provider::Microsoft => match self.microsoft_client(account.id).await {
+                Ok(Some(client)) => {
+                    connect_microsoft(
+                        db,
+                        Arc::clone(&self.secrets.microsoft),
+                        client,
+                        account,
+                        window_days,
+                    )
+                    .await
+                }
+                Ok(None) => {
                     tracing::warn!(account = account.id, "no Microsoft client in this build");
                     return Ok(Connected::NeedsSignIn(Lacks::Client));
-                };
-                connect_microsoft(
-                    db,
-                    Arc::clone(&self.secrets.microsoft),
-                    client,
-                    account,
-                    window_days,
-                )
-                .await
-            }
+                }
+                Err(err) => Err(err),
+            },
         };
         match started {
             Ok(services) => Ok(Connected::Ready(services)),
@@ -275,6 +288,22 @@ impl Connector {
             }
             Err(err) => Err(err),
         }
+    }
+
+    /// The client a Microsoft account refreshes through: the own client it
+    /// signed in with, or the build's. A shared mailbox takes its owner's.
+    /// An own client the environment names is for a sign-in only, since a
+    /// token kept from an earlier one belongs to another client.
+    pub async fn microsoft_client(
+        &self,
+        id: AccountId,
+    ) -> Result<Option<MicrosoftClient>, SyncError> {
+        let clients = Arc::clone(&self.secrets.microsoft_clients);
+        let kept = kept_microsoft_client(&self.db, clients, id).await?;
+        Ok(match kept {
+            Some(own) => Some(own.client()),
+            None => self.clients.microsoft.clone(),
+        })
     }
 
     /// A Gmail account's services, built by where its mail comes from.

@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- You can sign in to Microsoft through an app you registered in your own Microsoft Entra ID, for an organization that does not allow Penguin Mail's. The [setup guide](https://github.com/c9dev/penguin-mail/blob/main/docs/setup.md#your-own-microsoft-client) says how.
 - A warning above a message whose sender is probably not who they seem: an address that only looks like one you write to, a name you know at a different address, or a sender whose check failed. Move it to Junk, or say you know the address. Penguin Mail Preview shows the warning without the buttons.
 - Preferences has a Storage page. It shows how much space each account takes, clears downloaded pictures and previews, and asks before a shorter time removes older mail from this computer. You can now keep 6 months.
 - Preferences has a Privacy page. It counts the messages whose web pictures were held back, the links cleaned of tracking codes and the read receipts you declined. The counts stay on this computer.

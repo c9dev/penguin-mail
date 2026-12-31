@@ -413,6 +413,46 @@ keep the client secret in plain text. Google issues a desktop client secret
 to identify the app rather than to protect it, so this exposes no mail, but
 remove the override once the account is added.
 
+## Your own Microsoft client
+
+Penguin Mail signs in to Microsoft with its own client. When your
+organization does not allow that one, you can register an app in Microsoft
+Entra ID and sign in through it.
+
+1. In the [Microsoft Entra admin center](https://entra.microsoft.com), open
+   **App registrations** and choose **New registration**. Pick who may use
+   the app: your organization only, or any organization and personal
+   accounts.
+2. Under **Authentication**, add the platform **Mobile and desktop
+   applications** with the redirect address `http://localhost`. The app
+   needs no secret.
+3. Under **API permissions**, add these delegated permissions of Microsoft
+   Graph: `openid`, `offline_access`, `User.Read`, `Mail.ReadWrite`,
+   `Mail.Send`, `MailboxSettings.ReadWrite`, `Calendars.ReadWrite` and
+   `Contacts.ReadWrite`. For shared mailboxes, add `Mail.ReadWrite.Shared`
+   and `Mail.Send.Shared`. Your administrator may have to approve them.
+4. Copy the **Application (client) ID** from the app's overview page. If the
+   app is for your organization only, copy the **Directory (tenant) ID** too.
+
+Quit Penguin Mail and start it from a terminal with the two values:
+
+```sh
+PENGUIN_MAIL_MICROSOFT_OWN_CLIENT_ID=12345678-1234-1234-1234-123456789abc \
+PENGUIN_MAIL_MICROSOFT_OWN_TENANT_ID=contoso.com \
+penguin-mail
+```
+
+The tenant is the directory ID or a domain name of your organization. Set it
+when the app is for your organization only. Leave it out for an app that any
+organization may use. The Flatpak, the snap and macOS take these variables
+the way [the Google ones](#using-a-key-from-the-command-line) are set.
+
+Then add your Microsoft account. It keeps its client in the keyring beside
+its refresh token, under the service `penguin-mail-microsoft-client`, and
+uses it at every start, with or without the variables. You need them again
+only to add another account. Removing the account deletes its client from
+the keyring.
+
 ## Building your own copy
 
 A build signs in to Google only when it was compiled with the project's

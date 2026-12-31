@@ -11836,48 +11836,48 @@ msgstr ""
 "Penguin Mail не удалось обновить хранилище почты, поэтому оно осталось "
 "прежним."
 
-#: client/src/core.rs:1205 client/src/core.rs:1275 client/src/core.rs:1348
-#: client/src/core.rs:1596 client/src/core.rs:1619 client/src/core.rs:1669
-#: client/src/core.rs:1721 client/src/core.rs:1817 client/src/core.rs:2129
+#: client/src/core.rs:1211 client/src/core.rs:1281 client/src/core.rs:1354
+#: client/src/core.rs:1602 client/src/core.rs:1625 client/src/core.rs:1675
+#: client/src/core.rs:1727 client/src/core.rs:1823 client/src/core.rs:2135
 msgid "Demo mode cannot add real accounts."
 msgstr "В демо-режиме нельзя добавлять настоящие учётные записи."
 
-#: client/src/core.rs:1499 client/src/core.rs:1516
+#: client/src/core.rs:1505 client/src/core.rs:1522
 msgid "The account is not connected yet."
 msgstr "Учётная запись ещё не подключена."
 
-#: client/src/core.rs:2023 client/src/core.rs:2074
+#: client/src/core.rs:2029 client/src/core.rs:2080
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "В этой учётной записи нет пароля, который принял бы сервер календарей или "
 "контактов."
 
-#: client/src/core.rs:2199
+#: client/src/core.rs:2205
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Удалите общие почтовые ящики этой учётной записи, прежде чем удалять учётную "
 "запись для входа."
 
-#: client/src/core.rs:2257
+#: client/src/core.rs:2263
 msgid "Removed {account}"
 msgstr "Учётная запись {account} удалена"
 
-#: client/src/core.rs:2259
+#: client/src/core.rs:2265
 msgid "Removed {account}, but could not delete its saved sign-in: {reason}"
 msgstr ""
 "Учётная запись {account} удалена, но не удалось удалить сохранённые данные "
 "для входа: {reason}"
 
-#: client/src/core.rs:2422 client/src/core.rs:2523
+#: client/src/core.rs:2428 client/src/core.rs:2529
 msgid "The demo cannot switch accounts."
 msgstr "В демо-режиме нельзя переключать учётные записи."
 
-#: client/src/core.rs:2480
+#: client/src/core.rs:2486
 msgid "The demo cannot connect a calendar."
 msgstr "В демонстрационном режиме нельзя подключить календарь."
 
-#: client/src/core.rs:2543
+#: client/src/core.rs:2549
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Ожидание браузера прекращено через пять минут."
 
@@ -19852,18 +19852,18 @@ msgstr ""
 msgid "This mailbox is already added, or its sign-in account was removed."
 msgstr "Этот ящик уже добавлен или его учётная запись для входа удалена."
 
-#: sync/src/sign_in.rs:396
+#: sync/src/sign_in.rs:415
 msgid ""
 "You signed in to a different account than {address}, so nothing changed."
 msgstr ""
 "Вы вошли в другую учётную запись, а не {address}, поэтому ничего не "
 "изменилось."
 
-#: sync/src/sign_in.rs:411
+#: sync/src/sign_in.rs:430
 msgid "{address} is already in Penguin Mail as a {provider} account."
 msgstr "{address} уже есть в Penguin Mail как учётная запись {provider}."
 
-#: sync/src/sign_in.rs:579
+#: sync/src/sign_in.rs:598
 msgid ""
 "A calendar account named {name} is already here, for the server at "
 "{address}. Remove it to add this server under that name."
@@ -19871,7 +19871,7 @@ msgstr ""
 "Учётная запись календаря с именем {name} уже есть здесь, для сервера по "
 "адресу {address}. Удалите её, чтобы добавить этот сервер под этим именем."
 
-#: sync/src/sign_in.rs:588
+#: sync/src/sign_in.rs:607
 msgid ""
 "A calendar account named {name} is already here, signed in to this server as "
 "{user}. Type {user} to sign it in again, or remove it to sign in as someone "
@@ -19881,7 +19881,7 @@ msgstr ""
 "сервер как {user}. Введите {user}, чтобы войти в неё снова, или удалите её, "
 "чтобы войти как другой пользователь."
 
-#: sync/src/sign_in.rs:597
+#: sync/src/sign_in.rs:616
 msgid ""
 "Sign In Again keeps {name} on the server at {address}. To use another server "
 "or user name, add it as a calendar account of its own."
@@ -19890,16 +19890,16 @@ msgstr ""
 "использовать другой сервер или имя пользователя, добавьте его как отдельную "
 "учётную запись календаря."
 
-#: sync/src/sign_in/browser.rs:103
+#: sync/src/sign_in/browser.rs:105
 msgid "This address is already in Penguin Mail."
 msgstr "Этот адрес уже есть в Penguin Mail."
 
 #. The JMAP server publishes no sign-in a browser can run.
-#: sync/src/sign_in/browser.rs:129
+#: sync/src/sign_in/browser.rs:131
 msgid "This server does not offer a sign-in in the browser."
 msgstr "Этот сервер не предлагает вход через браузер."
 
-#: sync/src/sign_in/browser.rs:136
+#: sync/src/sign_in/browser.rs:138
 msgid ""
 "The server did not let Penguin Mail stay signed in. Sign in with a password "
 "or a token instead."
@@ -19908,11 +19908,11 @@ msgstr ""
 "токеном."
 
 #. Nobody came back from the browser within the wait.
-#: sync/src/sign_in/browser.rs:151
+#: sync/src/sign_in/browser.rs:153
 msgid "Gave up waiting for the browser after ten minutes."
 msgstr "Ожидание браузера прекращено через десять минут."
 
-#: sync/src/sign_in/browser.rs:164
+#: sync/src/sign_in/browser.rs:166
 msgid ""
 "Penguin Mail can't find your Google project on this computer. Give it the "
 "key again to sign in."
@@ -19920,7 +19920,7 @@ msgstr ""
 "Penguin Mail не находит ваш проект Google на этом компьютере. Передайте ключ "
 "снова, чтобы войти."
 
-#: sync/src/sign_in/browser.rs:176
+#: sync/src/sign_in/browser.rs:182
 msgid ""
 "This copy of Penguin Mail was built without Google sign-in. Get a release "
 "from github.com/c9dev/penguin-mail/releases."
@@ -19928,13 +19928,13 @@ msgstr ""
 "Эта копия Penguin Mail собрана без входа через Google. Загрузите выпуск со "
 "страницы github.com/c9dev/penguin-mail/releases."
 
-#: sync/src/sign_in/browser.rs:189
+#: sync/src/sign_in/browser.rs:195
 msgid "You signed in as {account}. Choose {wanted} to reconnect that account."
 msgstr ""
 "Вы вошли как {account}. Выберите {wanted}, чтобы переподключить эту учётную "
 "запись."
 
-#: sync/src/sign_in/browser.rs:199
+#: sync/src/sign_in/browser.rs:205
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "leave the Gmail permission ticked."
@@ -19942,11 +19942,11 @@ msgstr ""
 "Penguin Mail не может работать без доступа к вашей почте. Войдите снова и "
 "оставьте отмеченным разрешение Gmail."
 
-#: sync/src/sign_in/browser.rs:209
+#: sync/src/sign_in/browser.rs:215
 msgid "Your organization's administrator must approve Penguin Mail."
 msgstr "Администратор вашей организации должен одобрить Penguin Mail."
 
-#: sync/src/sign_in/browser.rs:212
+#: sync/src/sign_in/browser.rs:218
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "allow it."
@@ -20017,6 +20017,25 @@ msgstr ""
 #: sync/src/sign_in/own_client.rs:202
 msgid "Penguin Mail can't open this file. Choose another."
 msgstr "Penguin Mail не может открыть этот файл. Выберите другой."
+
+#: sync/src/sign_in/own_microsoft_client.rs:56
+msgid ""
+"PENGUIN_MAIL_MICROSOFT_OWN_TENANT_ID is set but "
+"PENGUIN_MAIL_MICROSOFT_OWN_CLIENT_ID is not. Set both to sign in with your "
+"own Microsoft client, or neither to use Penguin Mail's."
+msgstr ""
+"PENGUIN_MAIL_MICROSOFT_OWN_TENANT_ID задана, а "
+"PENGUIN_MAIL_MICROSOFT_OWN_CLIENT_ID нет. Задайте обе, чтобы входить через "
+"собственный клиент Microsoft, или ни одну, чтобы использовать клиент Penguin "
+"Mail."
+
+#: sync/src/sign_in/own_microsoft_client.rs:63
+msgid ""
+"{tenant} is not a tenant. Use a directory id or a domain name, like "
+"contoso.com."
+msgstr ""
+"{tenant} не является тенантом. Укажите идентификатор каталога или доменное "
+"имя, например contoso.com."
 
 #: sync/src/triage.rs:53
 msgid "Mark read"
