@@ -16900,20 +16900,20 @@ msgstr ""
 msgid "English"
 msgstr ""
 
-#: client/src/translation.rs:938 client/src/translation.rs:954
-#: client/src/translation.rs:963
+#: client/src/translation.rs:949 client/src/translation.rs:965
+#: client/src/translation.rs:974
 msgid "The message goes to {host}, for {model} to read."
 msgstr ""
 
-#: client/src/translation.rs:942
+#: client/src/translation.rs:953
 msgid "The message goes to {model} on this computer and no further."
 msgstr ""
 
-#: client/src/translation.rs:947
+#: client/src/translation.rs:958
 msgid "The message goes to Anthropic, for {model} to read."
 msgstr ""
 
-#: client/src/translation.rs:951
+#: client/src/translation.rs:962
 msgid ""
 "The message goes to Anthropic, for Claude to read through your subscription."
 msgstr ""

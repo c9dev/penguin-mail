@@ -99,22 +99,45 @@ const HTML_CLASS: &str = "mailrs-html";
 /// The class of the element that stands in for a message's `<body>`.
 const BODY_CLASS: &str = "mailrs-body";
 
-/// What a message's `<html>` and `<body>` tags ask of the page: their
-/// styles, and the color `link` gives to links. Values go into a `style`
-/// attribute this module writes and escapes, so they reach no further
-/// than the styles the cleaner already keeps on any other element.
+/// What a message's `<html>` and `<body>` tags ask of the page, and the
+/// color `link` gives to links. Values go into attributes this module
+/// writes and escapes, so they reach no further than the ones the cleaner
+/// already keeps on any other element.
 #[derive(Debug, Default)]
 struct Root {
-    html: String,
-    body: String,
+    html: StandIn,
+    body: StandIn,
     link: Option<String>,
+}
+
+/// What the element standing in for one of those tags carries.
+#[derive(Debug, Default, PartialEq)]
+struct StandIn {
+    style: String,
+    /// The sender's own classes, which their rules may point at.
+    class: String,
+    /// `rtl`, `ltr`, `auto`, or nothing.
+    dir: String,
+}
+
+impl StandIn {
+    fn read(attributes: &[(String, String)], style: String) -> StandIn {
+        let dir = value(attributes, "dir").trim().to_ascii_lowercase();
+        let known = matches!(dir.as_str(), "rtl" | "ltr" | "auto");
+        StandIn {
+            style,
+            class: value(attributes, "class").trim().to_string(),
+            dir: if known { dir } else { String::new() },
+        }
+    }
 }
 
 impl Root {
     fn read(source: &str, pictures: Option<&str>) -> Root {
         let mut root = Root::default();
         if let Some(attributes) = tag_attributes(source, "html") {
-            root.html = value(&attributes, "style").trim().to_string();
+            let style = value(&attributes, "style").trim().to_string();
+            root.html = StandIn::read(&attributes, style);
         }
         let Some(attributes) = tag_attributes(source, "body") else {
             return root;
@@ -135,7 +158,7 @@ impl Root {
         if !style.is_empty() {
             body.push(style.to_string());
         }
-        root.body = body.join(";");
+        root.body = StandIn::read(&attributes, body.join(";"));
         root.link = color(value(&attributes, "link"));
         root
     }
@@ -143,10 +166,12 @@ impl Root {
     /// `html` inside the two stand-ins, or as it was when the message
     /// gave them nothing to carry and no rule points at them.
     fn wrap(&self, html: &str, rewrote: bool) -> String {
-        if self.html.is_empty() && self.body.is_empty() && self.link.is_none() && !rewrote {
+        let nothing = StandIn::default();
+        if self.html == nothing && self.body == nothing && self.link.is_none() && !rewrote {
             return html.to_string();
         }
-        let mut out = String::with_capacity(html.len() + self.html.len() + self.body.len() + 120);
+        let own = self.html.style.len() + self.body.style.len();
+        let mut out = String::with_capacity(html.len() + own + 120);
         // Zero weight and first in the body, so the sender's own rules
         // for links win over it, as they would over the attribute.
         if let Some(link) = &self.link {
@@ -154,10 +179,16 @@ impl Root {
                 "<style>:where(.{BODY_CLASS}) a{{color:{link}}}</style>"
             ));
         }
-        for (class, style) in [(HTML_CLASS, &self.html), (BODY_CLASS, &self.body)] {
-            out.push_str(&format!("<div class=\"{class}\""));
-            if !style.is_empty() {
-                out.push_str(&format!(" style=\"{}\"", escape_attribute(style)));
+        for (class, tag) in [(HTML_CLASS, &self.html), (BODY_CLASS, &self.body)] {
+            out.push_str(&format!("<div class=\"{class}"));
+            if !tag.class.is_empty() {
+                out.push_str(&format!(" {}", escape_attribute(&tag.class)));
+            }
+            out.push('"');
+            for (name, value) in [("dir", &tag.dir), ("style", &tag.style)] {
+                if !value.is_empty() {
+                    out.push_str(&format!(" {name}=\"{}\"", escape_attribute(value)));
+                }
             }
             out.push('>');
         }
@@ -1553,6 +1584,31 @@ mod body_tests {
         assert!(
             out.starts_with("<div class=\"mailrs-html\"><div class=\"mailrs-body\">"),
             "{out}"
+        );
+    }
+
+    /// A newsletter's dark design often darkens its ground through a class
+    /// on `<body>`. Without the class the light ground stayed as a frame.
+    #[test]
+    fn the_body_tag_s_class_reaches_the_sender_s_rules() {
+        let out = clean(
+            "<html class=\"root\"><head><style>.page{color:red}</style></head>\
+             <body class='page \"><b>' style=\"margin:0\"><p>x</p></body></html>",
+        );
+        assert!(out.contains("<div class=\"mailrs-html root\">"), "{out}");
+        assert!(
+            out.contains("<div class=\"mailrs-body page &quot;&gt;&lt;b&gt;\" style=\"margin:0\">"),
+            "{out}"
+        );
+    }
+
+    /// Hebrew and Arabic mail says so on `<html>` or `<body>`.
+    #[test]
+    fn the_body_tag_s_direction_is_kept() {
+        let out = clean("<html dir=\"x\"><body dir=\"RTL\"><p>x</p></body></html>");
+        assert_eq!(
+            out,
+            "<div class=\"mailrs-html\"><div class=\"mailrs-body\" dir=\"rtl\"><p>x</p></div></div>"
         );
     }
 

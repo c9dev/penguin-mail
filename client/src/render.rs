@@ -920,12 +920,16 @@ pub fn escape(s: &str) -> String {
 /// make GitHub's annotation count look like a superscript. The
 /// last source keeps the system's own Helvetica when Liberation Sans is
 /// missing.
+///
+/// Mail that reads from the right scrolls inside its own element: `.root`
+/// reads from the left, and cannot scroll to what runs off its left edge.
 pub const HTML_BODY_CSS: &str = "@font-face{font-family:Helvetica;src:local(\"Liberation Sans\"),local(\"Arimo\"),local(\"Helvetica\")}\
 :host{all:initial;display:block;contain:content}\
 :host(.plain) .root{color:var(--fg)}:host(.plain) a{color:var(--accent-text)}\
 @media screen{:host(.dark){color-scheme:dark;--link:var(--accent-text)}:host(.dark) .root{color:var(--fg)}}\
 .root{font:14px/1.5 var(--ui-font,-apple-system),\"Adwaita Sans\",Cantarell,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;\
 color:#1d1d20;overflow-wrap:break-word;overflow-x:auto;container-type:inline-size}\
+.mailrs-html:dir(rtl),.mailrs-body:dir(rtl){overflow-x:auto}\
 img{max-width:100cqw !important;height:auto !important}\
 table{max-width:100%}a{color:var(--link,#1c71d8)}\
 .markdown table{border-collapse:collapse}\

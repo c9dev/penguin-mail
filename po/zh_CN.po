@@ -17131,20 +17131,20 @@ msgstr "中文"
 msgid "English"
 msgstr "英语"
 
-#: client/src/translation.rs:938 client/src/translation.rs:954
-#: client/src/translation.rs:963
+#: client/src/translation.rs:949 client/src/translation.rs:965
+#: client/src/translation.rs:974
 msgid "The message goes to {host}, for {model} to read."
 msgstr "邮件会发送至 {host}，供 {model} 读取。"
 
-#: client/src/translation.rs:942
+#: client/src/translation.rs:953
 msgid "The message goes to {model} on this computer and no further."
 msgstr "邮件仅供此电脑上的 {model} 读取，不会发送至其他地方。"
 
-#: client/src/translation.rs:947
+#: client/src/translation.rs:958
 msgid "The message goes to Anthropic, for {model} to read."
 msgstr "邮件会发送至 Anthropic，供 {model} 读取。"
 
-#: client/src/translation.rs:951
+#: client/src/translation.rs:962
 msgid ""
 "The message goes to Anthropic, for Claude to read through your subscription."
 msgstr "邮件会发送至 Anthropic，通过 Claude 订阅供 Claude 读取。"
