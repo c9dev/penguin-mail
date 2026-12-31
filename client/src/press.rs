@@ -700,6 +700,26 @@ mod tests {
         matches!(step, Step::Act { move_on: true, .. })
     }
 
+    /// A thread with one message in the Inbox and one in Junk, opened from
+    /// Junk: the toolbar's button takes it out, so the sender warning's
+    /// Move to Junk presses the move itself.
+    #[test]
+    fn a_warning_s_move_to_junk_moves_to_junk_from_junk_too() {
+        let moved = |press| step(press, folder(Folder::Junk), Scope::Shown);
+        let Step::Act {
+            action, history, ..
+        } = moved(Press::Label(TriageAction::Junk))
+        else {
+            panic!("the move is taken");
+        };
+        assert_eq!(action, MailAction::Triage(TriageAction::Junk));
+        assert!(matches!(history, History::Record));
+        let Step::Act { action, .. } = moved(Press::Button(Button::Junk)) else {
+            panic!("the button is taken");
+        };
+        assert_eq!(action, MailAction::Triage(TriageAction::NotJunk));
+    }
+
     #[test]
     fn a_move_into_a_folder_names_the_folder_in_its_toast() {
         let press = Press::Move {

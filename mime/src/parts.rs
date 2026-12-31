@@ -282,15 +282,7 @@ fn escape_html(text: &str) -> String {
         .replace('>', "&gt;")
 }
 
-/// Whether `c` draws nothing or changes how the text around it is drawn:
-/// a control character, a soft hyphen, a zero-width or direction mark. In a
-/// link they hide where it goes (`mailrs_client::link_safety`), and in a
-/// file name they hide what kind of file it is: `invoice` + U+202E +
-/// `fdp.exe` reads as `invoiceexe.pdf`.
-pub fn is_hidden(c: char) -> bool {
-    c.is_control()
-        || matches!(c, '\u{00ad}' | '\u{061c}' | '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{206f}' | '\u{feff}')
-}
+pub use mailrs_domain::alike::is_hidden;
 
 /// A file name as the row, the save dialog and the disk all show it.
 fn visible_name(name: &str) -> String {

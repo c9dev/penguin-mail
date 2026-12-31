@@ -79,7 +79,7 @@ pub fn has_hidden(text: &str) -> bool {
     text.chars().any(hidden)
 }
 
-fn visible(text: &str) -> String {
+pub(crate) fn visible(text: &str) -> String {
     let mut out = String::new();
     for c in text.chars() {
         if hidden(c) {

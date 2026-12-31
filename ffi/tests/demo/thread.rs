@@ -3986,3 +3986,26 @@ fn a_run_whose_page_was_taken_opens_the_browser_instead_of_pressing_the_other_pa
         );
     }
 }
+
+/// Swift reads none of the warning's links, so its page has the words and
+/// no buttons.
+#[test]
+fn a_sender_warning_has_no_buttons() {
+    let _demo = demo_lock();
+    let _scams = crate::common::DemoVar::set("MAILRS_DEMO_SCAMS", "1");
+    let mut running = Running::open(crate::common::Mode::Thread);
+    let scam = demo_thread(&mut running, "Your invoice");
+    let mut open = Shown::open(&running);
+    open.thread.show(scam.key.clone());
+    let drawn = |o: &Shown, class: &str| {
+        o.log.iter().any(|seen| match seen {
+            Seen::Whole { html, .. } => html.contains(class),
+            Seen::Patch(articles) => articles.iter().any(|a| a.html.contains(class)),
+            _ => false,
+        })
+    };
+    open.until(&mut running, "the warning", |o| {
+        drawn(o, "<aside class=\"sender-warning\"")
+    });
+    assert!(!drawn(&open, "mailrs:sender/"));
+}

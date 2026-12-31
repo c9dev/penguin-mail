@@ -44,6 +44,7 @@ use crate::inline::InlineImage;
 use crate::invitation::strip::Strip;
 use crate::invitation::{AddTo, Showing};
 use crate::protection::Read;
+use crate::sender_warning::{Judged, Received, Warned};
 use crate::settings::{MarkRead, ReadReceipts, Settings};
 pub use crate::wanted::Answer;
 use crate::wanted::{Screen, Wanted};
@@ -55,6 +56,7 @@ mod receipt;
 #[cfg(test)]
 mod tests;
 mod translation;
+mod warnings;
 
 pub use receipt::ReceiptCard;
 pub use translation::{Card, Offer};
@@ -149,6 +151,8 @@ pub trait Desk: Screen {
     /// card uses, or why they have nowhere to go. Not a preference: it
     /// reads the model's key.
     fn translation_destination(&self) -> Result<String, String>;
+    /// Every address of every account, the ones they send as among them.
+    fn own_addresses(&self) -> Vec<String>;
     /// The reader's preferences as they are now.
     fn preferences(&self) -> Preferences;
     /// Whether the person is looking at the conversation: it is on screen
@@ -297,6 +301,16 @@ pub trait Effects {
         thread_id: String,
         bodies: Vec<(String, Arc<MessageBody>)>,
     ) -> Answer<'_, Result<BookingCards, String>>;
+    /// The sender warnings for `received`. `own` is every
+    /// address of the person's.
+    fn warnings(
+        &self,
+        account_id: AccountId,
+        own: Vec<String>,
+        received: Vec<Received>,
+    ) -> Answer<'_, Result<Judged, String>>;
+    /// Keeps that the person knows `address`, or takes that back.
+    fn know_sender(&self, address: String, known: bool) -> Answer<'_, Result<(), String>>;
     /// Sends or declines the receipt and records the answer.
     fn answer_receipt(
         &self,
@@ -353,6 +367,11 @@ pub trait Effects {
     fn start_engines(&self);
     fn translation_card(&self, card: Card);
     fn receipt_card(&self, card: ReceiptCard);
+    /// Puts the sender warnings above their messages.
+    fn warnings_known(&self, warnings: HashMap<String, Warned>);
+    /// Says on the warning of `message_id` that its address is known, or
+    /// brings the warning back.
+    fn sender_known(&self, message_id: String, known: bool);
     /// Puts the booking cards in the message they belong to.
     fn bookings_known(&self, message_id: String, cards: Vec<crate::render::cards::Card>);
     /// Whether a receipt answers mail the person sent, and the redraw that
@@ -423,6 +442,8 @@ pub struct Stale {
     pub receipt: bool,
     /// The booking and account cards, read from the bodies.
     pub bookings: bool,
+    /// The sender warnings, which read the headers that come with a body.
+    pub warnings: bool,
 }
 
 impl Stale {
@@ -438,6 +459,7 @@ impl Stale {
                 images: true,
                 receipt: true,
                 bookings: true,
+                warnings: true,
                 ..Stale::default()
             },
             Event::BodiesArrived => Stale {
@@ -450,6 +472,7 @@ impl Stale {
                 unread: true,
                 receipt: true,
                 bookings: true,
+                warnings: true,
             },
             // What the bodies carry was brought up to date when they went
             // on screen. The server's answer can still take away a message
@@ -459,6 +482,7 @@ impl Stale {
                 invitation: true,
                 thumbnails: true,
                 unread: true,
+                warnings: true,
                 ..Stale::default()
             },
             // The claim was made for the message the engine opened, and
@@ -1025,6 +1049,11 @@ impl ThreadRun {
             async {
                 if stale.bookings {
                     self.bookings(wanted).await;
+                }
+            },
+            async {
+                if stale.warnings {
+                    self.warnings(wanted).await;
                 }
             },
         );

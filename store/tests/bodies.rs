@@ -29,6 +29,8 @@ fn body(text: &str) -> MessageBody {
             encrypted: Some(true),
             authentication: None,
             hops: Vec::new(),
+            list: Some(true),
+            forwarded: Some(false),
         },
         receipt_to: Some("ines@allotment.example".into()),
         read_report: Some(mailrs_domain::ReadReport {

@@ -6,6 +6,7 @@
 
 use std::collections::{HashMap, HashSet};
 
+use mailrs_domain::alike::{Domain, name_key};
 use mailrs_domain::{AccountId, Address, EpochMillis};
 use rusqlite::{Connection, OptionalExtension};
 
@@ -209,24 +210,28 @@ pub fn catch_up_step(conn: &Connection, limit: i64) -> Result<bool> {
         .query_row(rusqlite::params![last, limit - 1], |row| row.get(0))
         .optional()?;
     let mut upsert = conn.prepare_cached(
-        "INSERT INTO correspondents (key, email, name, score, last_seen) VALUES (?1, ?2, ?3, ?4, ?5) \
+        "INSERT INTO correspondents (key, email, name, score, last_seen) \
+         VALUES (?1, ?2, ?3, ?4, ?5) \
          ON CONFLICT (key) DO UPDATE SET score = score + excluded.score, \
          name = CASE WHEN excluded.last_seen >= last_seen OR name IS NULL \
              THEN coalesce(excluded.name, name) ELSE name END, \
          last_seen = CASE WHEN excluded.last_seen >= last_seen OR name IS NULL \
              THEN max(last_seen, excluded.last_seen) ELSE last_seen END",
     )?;
+    let mut history = History::new(conn)?;
     let counted = each_address(
         conn,
         last,
         upto.unwrap_or(i64::MAX),
-        |address, weight, date| {
+        |message, address, weight, date| {
+            history.note(message, &address, weight == SENT_WEIGHT, date)?;
             if let Some((key, email, name)) = counted(address) {
                 upsert.execute(rusqlite::params![key, email, name, weight, date])?;
             }
             Ok(())
         },
     )?;
+    history.finish()?;
     let done = upto.is_none();
     if stale {
         let row = counted.unwrap_or(last);
@@ -237,6 +242,109 @@ pub fn catch_up_step(conn: &Connection, limit: i64) -> Result<bool> {
             .execute([row])?;
     }
     Ok(!done)
+}
+
+/// Who the sender warnings know (`sender_facts`), noted as the tally
+/// counts. Nothing is ever taken off: a recount notes the same rows again.
+struct History<'a> {
+    address: rusqlite::CachedStatement<'a>,
+    domain: rusqlite::CachedStatement<'a>,
+    /// Each account's hosts in this step, once: the registrable domain and
+    /// whether it was written to or wrote.
+    hosts: HashMap<(AccountId, String), (Option<Domain>, bool, bool)>,
+}
+
+impl<'a> History<'a> {
+    fn new(conn: &'a Connection) -> Result<Self> {
+        Ok(History {
+            address: conn.prepare_cached(
+                "INSERT INTO sender_history (address, account_id, email, name_key, domain, \
+                 written, first_received, last_seen) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) \
+                 ON CONFLICT (address, account_id) DO UPDATE SET \
+                 written = max(written, excluded.written), \
+                 name_key = CASE WHEN excluded.name_key IS NOT NULL \
+                     AND (excluded.last_seen >= last_seen OR name_key IS NULL) \
+                     THEN excluded.name_key ELSE name_key END, \
+                 first_received = min(coalesce(first_received, excluded.first_received), \
+                     coalesce(excluded.first_received, first_received)), \
+                 last_seen = max(last_seen, excluded.last_seen)",
+            )?,
+            domain: conn.prepare_cached(
+                "INSERT INTO sender_domains (domain, account_id, suffix, skeleton, \
+                 skeleton_length, length, written, received) \
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) \
+                 ON CONFLICT (domain, account_id) DO UPDATE SET \
+                 written = max(written, excluded.written), \
+                 received = max(received, excluded.received)",
+            )?,
+            hosts: HashMap::new(),
+        })
+    }
+
+    fn note(
+        &mut self,
+        message: Counted,
+        address: &Address,
+        written: bool,
+        date: EpochMillis,
+    ) -> Result<()> {
+        let email = address.email.trim();
+        let Some((_, host)) = email.rsplit_once('@') else {
+            return Ok(());
+        };
+        // Automated addresses and lists too: a company that only ever writes
+        // from no-reply has still written.
+        let (domain, wrote, sent) = self
+            .hosts
+            .entry((message.account_id, host.to_lowercase()))
+            .or_insert_with(|| (Domain::of(host), false, false));
+        *wrote |= written;
+        *sent |= !written;
+        let key = email.to_lowercase();
+        // When an address first wrote is kept only for one that could be a
+        // person's.
+        if !written && (message.list || is_automated(&key)) {
+            return Ok(());
+        }
+        let name = address.name.as_deref().filter(|n| !n.contains('@'));
+        self.address.execute(rusqlite::params![
+            key,
+            message.account_id,
+            email,
+            name.and_then(name_key),
+            domain.as_ref().map_or("", Domain::name),
+            written,
+            (!written).then_some(date),
+            date,
+        ])?;
+        Ok(())
+    }
+
+    fn finish(mut self) -> Result<()> {
+        for ((account_id, _), (domain, written, received)) in self.hosts {
+            if let Some(domain) = domain {
+                self.domain.execute(rusqlite::params![
+                    domain.name(),
+                    account_id,
+                    domain.skeleton_suffix(),
+                    domain.skeleton_label(),
+                    domain.skeleton_label().chars().count() as i64,
+                    domain.label_length() as i64,
+                    written,
+                    received,
+                ])?;
+            }
+        }
+        Ok(())
+    }
+}
+
+/// What [`each_address`] says of the message an address came from.
+#[derive(Clone, Copy)]
+struct Counted {
+    account_id: AccountId,
+    /// Came through a mailing list.
+    list: bool,
 }
 
 /// A counted message that was deleted, as the delete trigger kept it.
@@ -378,8 +486,14 @@ fn take_off(found: &mut HashMap<String, Correspondent>, gone: &[Gone]) -> bool {
     true
 }
 
+/// Whether the correspondents are being counted again, so nobody can say
+/// who is known.
+pub fn counting(conn: &Connection) -> Result<bool> {
+    Ok(marks(conn)?.0)
+}
+
 /// Whether the kept tally is stale, and the last message row it counted.
-fn marks(conn: &Connection) -> Result<(bool, i64)> {
+pub(crate) fn marks(conn: &Connection) -> Result<(bool, i64)> {
     Ok(conn
         .prepare_cached("SELECT stale, counted_row FROM contact_marks")?
         .query_row([], |row| Ok((row.get(0)?, row.get(1)?)))?)
@@ -426,14 +540,15 @@ fn each_address(
     conn: &Connection,
     after: i64,
     upto: i64,
-    mut note: impl FnMut(Address, i64, EpochMillis) -> Result<()>,
+    mut note: impl FnMut(Counted, Address, i64, EpochMillis) -> Result<()>,
 ) -> Result<Option<i64>> {
     // Only sent mail needs its recipients, so only sent mail hands over
     // the JSON that holds them.
     let mut stmt = conn.prepare_cached(
         "SELECT m.rowid, m.from_name, m.from_addr, \
          CASE WHEN s.message_id IS NULL THEN NULL ELSE m.to_addrs END, \
-         CASE WHEN s.message_id IS NULL THEN NULL ELSE m.cc_addrs END, m.date \
+         CASE WHEN s.message_id IS NULL THEN NULL ELSE m.cc_addrs END, m.date, \
+         m.account_id, m.list_unsubscribe IS NOT NULL \
          FROM messages m LEFT JOIN message_mailboxes s \
          ON s.account_id = m.account_id AND s.message_id = m.id \
          AND s.mailbox IN (SELECT key FROM mailboxes WHERE role = 'sent') \
@@ -449,7 +564,17 @@ fn each_address(
             (Some(to), Some(cc)) => Some((to, cc)),
             _ => None,
         };
-        spread(row.get(1)?, row.get(2)?, to_cc, row.get(5)?, &mut note)?;
+        let message = Counted {
+            account_id: row.get(6)?,
+            list: row.get(7)?,
+        };
+        spread(
+            row.get(1)?,
+            row.get(2)?,
+            to_cc,
+            row.get(5)?,
+            |address, weight, date| note(message, address, weight, date),
+        )?;
         last = Some(row.get(0)?);
     }
     Ok(last)
@@ -481,7 +606,7 @@ impl Tally {
     /// and moves `last_row` to the last of them.
     fn read(&mut self, conn: &Connection) -> Result<()> {
         let found = &mut self.found;
-        let last = each_address(conn, self.last_row, i64::MAX, |address, weight, date| {
+        let last = each_address(conn, self.last_row, i64::MAX, |_, address, weight, date| {
             let Some((key, email, name)) = counted(address) else {
                 return Ok(());
             };

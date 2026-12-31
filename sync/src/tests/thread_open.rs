@@ -54,6 +54,8 @@ async fn bodies_are_fetched_once_then_served_from_the_cache() {
             reply_to: Some(vec![]),
             // Read from the message, so a message with no such header says so.
             authentication: Some(Default::default()),
+            list: Some(false),
+            forwarded: Some(false),
             ..Default::default()
         },
         ..Default::default()

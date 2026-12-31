@@ -33,6 +33,7 @@ use crate::open_thread::Translation;
 use crate::open_thread::{Cleaned, Document, Loose, OpenThread, Origin, Page, ToClean, Unsent};
 use crate::protection::Read;
 use crate::render::Theme;
+use crate::sender_warning::{Judged, Received, Warned, Warning};
 use crate::wanted::Screen as OnScreen;
 
 /// The account and thread every fixture belongs to.
@@ -194,6 +195,18 @@ pub struct Screen {
     /// How sending or declining a receipt ends.
     pub receipt_answer: Result<(), String>,
     pub receipt_cards: Vec<ReceiptCard>,
+    /// Sender addresses the store would warn about.
+    pub doubted: Vec<String>,
+    /// The doubt is a failed check, rather than a name known elsewhere.
+    pub failed_check: bool,
+    /// How often the store was asked about the senders.
+    pub warning_asks: usize,
+    /// The store is counting who is known.
+    pub counting: bool,
+    /// Every address said known or taken back.
+    pub known: Vec<(String, bool)>,
+    /// How saving a known address ends.
+    pub know_answer: Result<(), String>,
     /// Every answer given, with whether it sent.
     pub receipt_answers: Vec<(String, bool)>,
     /// The Message-IDs the person's Sent mail holds, with each message's
@@ -523,6 +536,12 @@ impl FakeWindow {
             receipt_hold: None,
             receipt_answer: Ok(()),
             receipt_cards: Vec::new(),
+            doubted: Vec::new(),
+            failed_check: false,
+            warning_asks: 0,
+            counting: false,
+            known: Vec::new(),
+            know_answer: Ok(()),
             receipt_answers: Vec::new(),
             sent: Vec::new(),
             cleaners: Vec::new(),
@@ -657,6 +676,10 @@ impl Desk for FakeWindow {
 
     fn still_loading(&self, ticket: u64) -> bool {
         self.with(|screen| screen.ticket == ticket)
+    }
+
+    fn own_addresses(&self) -> Vec<String> {
+        vec!["me@example.com".to_string()]
     }
 
     fn me(&self, _account_id: AccountId) -> Vec<String> {
@@ -1033,6 +1056,51 @@ impl Effects for FakeWindow {
         Box::pin(async move { answer })
     }
 
+    fn warnings(
+        &self,
+        _account_id: AccountId,
+        _own: Vec<String>,
+        received: Vec<Received>,
+    ) -> Answer<'_, Result<Judged, String>> {
+        // Warns about every message from an address the test doubts.
+        let found = self.with(|screen| {
+            screen.warning_asks += 1;
+            received
+                .into_iter()
+                .filter(|one| screen.doubted.contains(&one.email))
+                .map(|one| {
+                    let warned = Warned {
+                        address: one.email.clone(),
+                        name: one.email,
+                        doubt: match screen.failed_check {
+                            true => Warning::Unconfirmed,
+                            false => Warning::KnownName {
+                                known: "ann@old.example".into(),
+                                first_message: None,
+                            },
+                        },
+                    };
+                    (one.message_id, warned)
+                })
+                .collect()
+        });
+        let counting = self.with(|screen| screen.counting);
+        Box::pin(async move {
+            Ok(Judged {
+                warnings: found,
+                counting,
+            })
+        })
+    }
+
+    fn know_sender(&self, address: String, known: bool) -> Answer<'_, Result<(), String>> {
+        let answer = self.with(|screen| {
+            screen.known.push((address, known));
+            screen.know_answer.clone()
+        });
+        Box::pin(async move { answer })
+    }
+
     fn sent_recipients(
         &self,
         _account_id: AccountId,
@@ -1165,6 +1233,20 @@ impl Effects for FakeWindow {
             open.take_receipt_card(card.clone())
         });
         self.with(|screen| screen.receipt_cards.push(card));
+        self.draw();
+    }
+
+    fn warnings_known(&self, warnings: HashMap<String, Warned>) {
+        if let Some(open) = self.0.borrow_mut().open.as_mut() {
+            open.take_warnings(warnings);
+        }
+        self.draw();
+    }
+
+    fn sender_known(&self, message_id: String, known: bool) {
+        if let Some(open) = self.0.borrow_mut().open.as_mut() {
+            open.take_sender_known(&message_id, known);
+        }
         self.draw();
     }
 

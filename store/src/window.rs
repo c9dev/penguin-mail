@@ -21,6 +21,11 @@ pub fn prune_window(
     if !deletion::allowed(conn, account_id, Cause::Sync)? {
         return Ok(Vec::new());
     }
+    // Whom these threads name is kept from a count of them, so count first.
+    // Once per run: what a batch deletes can make the next count start over.
+    if after.is_empty() {
+        crate::contacts::catch_up(conn)?;
+    }
     let ids: Vec<String> = {
         let mut stmt = conn.prepare(
             "SELECT t.id FROM threads t WHERE t.account_id = ?1 AND t.last_message_at < ?2 \
@@ -51,6 +56,7 @@ pub fn sweep_stale(
     if !deletion::allowed(conn, account_id, Cause::Sync)? {
         return Ok(Vec::new());
     }
+    crate::contacts::catch_up(conn)?;
     let threads: Vec<String> = {
         let mut stmt = conn.prepare(
             "SELECT DISTINCT thread_id FROM messages WHERE account_id = ?1 AND sync_gen < ?2 ORDER BY thread_id",

@@ -128,6 +128,26 @@ impl View {
         }
     }
 
+    /// Puts the sender warnings above their messages.
+    pub(crate) fn warnings_known(
+        &self,
+        warnings: std::collections::HashMap<String, mailrs_client::sender_warning::Warned>,
+    ) {
+        if self.change(|open| open.take_warnings(warnings)) == Some(true) {
+            self.render();
+        }
+    }
+
+    /// Says on a warning that its address is known, or brings it back.
+    pub(crate) fn sender_known(&self, message_id: &str, known: bool) {
+        if self
+            .change(|open| open.take_sender_known(message_id, known))
+            .is_some()
+        {
+            self.render();
+        }
+    }
+
     /// Notes that a receipt was answered, and draws the line that says so.
     pub(crate) fn report_checked(&self, message_id: String, sent: bool) {
         if self
