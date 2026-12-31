@@ -18191,20 +18191,20 @@ msgstr "Chineză"
 msgid "English"
 msgstr "Engleză"
 
-#: client/src/translation.rs:944 client/src/translation.rs:960
-#: client/src/translation.rs:969
+#: client/src/translation.rs:949 client/src/translation.rs:965
+#: client/src/translation.rs:974
 msgid "The message goes to {host}, for {model} to read."
 msgstr "Mesajul ajunge la {host}, pentru a fi citit de {model}."
 
-#: client/src/translation.rs:948
+#: client/src/translation.rs:953
 msgid "The message goes to {model} on this computer and no further."
 msgstr "Mesajul ajunge la {model} pe acest calculator și nu merge mai departe."
 
-#: client/src/translation.rs:953
+#: client/src/translation.rs:958
 msgid "The message goes to Anthropic, for {model} to read."
 msgstr "Mesajul ajunge la Anthropic, pentru a fi citit de {model}."
 
-#: client/src/translation.rs:957
+#: client/src/translation.rs:962
 msgid ""
 "The message goes to Anthropic, for Claude to read through your subscription."
 msgstr ""

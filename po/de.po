@@ -18156,21 +18156,21 @@ msgstr "Chinesisch"
 msgid "English"
 msgstr "Englisch"
 
-#: client/src/translation.rs:944 client/src/translation.rs:960
-#: client/src/translation.rs:969
+#: client/src/translation.rs:949 client/src/translation.rs:965
+#: client/src/translation.rs:974
 msgid "The message goes to {host}, for {model} to read."
 msgstr "Die Nachricht geht an {host}, damit {model} sie liest."
 
-#: client/src/translation.rs:948
+#: client/src/translation.rs:953
 msgid "The message goes to {model} on this computer and no further."
 msgstr ""
 "Die Nachricht geht an {model} auf diesem Rechner und nirgendwo sonst hin."
 
-#: client/src/translation.rs:953
+#: client/src/translation.rs:958
 msgid "The message goes to Anthropic, for {model} to read."
 msgstr "Die Nachricht geht an Anthropic, damit {model} sie liest."
 
-#: client/src/translation.rs:957
+#: client/src/translation.rs:962
 msgid ""
 "The message goes to Anthropic, for Claude to read through your subscription."
 msgstr ""

@@ -18215,21 +18215,21 @@ msgstr "Κινεζικά"
 msgid "English"
 msgstr "Αγγλικά"
 
-#: client/src/translation.rs:944 client/src/translation.rs:960
-#: client/src/translation.rs:969
+#: client/src/translation.rs:949 client/src/translation.rs:965
+#: client/src/translation.rs:974
 msgid "The message goes to {host}, for {model} to read."
 msgstr "Το μήνυμα αποστέλλεται στο {host}, για να το διαβάσει το {model}."
 
-#: client/src/translation.rs:948
+#: client/src/translation.rs:953
 msgid "The message goes to {model} on this computer and no further."
 msgstr ""
 "Το μήνυμα πηγαίνει στο {model} σε αυτόν τον υπολογιστή και πουθενά αλλού."
 
-#: client/src/translation.rs:953
+#: client/src/translation.rs:958
 msgid "The message goes to Anthropic, for {model} to read."
 msgstr "Το μήνυμα αποστέλλεται στην Anthropic, για να το διαβάσει το {model}."
 
-#: client/src/translation.rs:957
+#: client/src/translation.rs:962
 msgid ""
 "The message goes to Anthropic, for Claude to read through your subscription."
 msgstr ""
