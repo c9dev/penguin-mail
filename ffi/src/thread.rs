@@ -910,8 +910,8 @@ impl View {
         self.render();
     }
 
-    /// The page asks for the pictures by address. One that would not come
-    /// gets a row, which is the only change to an article.
+    /// The page asks for the pictures by address. The redraw gives a row
+    /// to one that would not come.
     pub(crate) fn images_arrived(&self, found: InlinePictures) {
         self.change(|open| open.take_images(found));
         self.release_held();

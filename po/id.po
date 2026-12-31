@@ -2290,7 +2290,7 @@ msgstr "Minta Konfirmasi Baca"
 msgid "New Message"
 msgstr "Pesan Baru"
 
-#: app/src/ui/composer/mod.rs:464 app/src/ui/conversation.rs:2116
+#: app/src/ui/composer/mod.rs:464 app/src/ui/conversation.rs:2115
 msgid "Choose a Time…"
 msgstr "Pilih Waktu…"
 
@@ -3041,7 +3041,7 @@ msgid "Actions and shortcuts apply to all of them. Esc clears the selection."
 msgstr "Tindakan dan pintasan berlaku untuk semuanya. Esc menghapus pilihan."
 
 #: app/src/ui/conversation.rs:511 app/src/ui/conversation.rs:516
-#: app/src/ui/conversation.rs:2218 app/src/ui/tasks/make.rs:101
+#: app/src/ui/conversation.rs:2217 app/src/ui/tasks/make.rs:101
 #: app/src/ui/toolbar/customize.rs:29
 msgid "Add Task"
 msgstr "Tambah tugas"
@@ -3067,7 +3067,7 @@ msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "Tandai Belum Dibaca (Ctrl+Shift+U)"
 
 #: app/src/ui/conversation.rs:532 app/src/ui/conversation.rs:536
-#: app/src/ui/conversation.rs:2162
+#: app/src/ui/conversation.rs:2161
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "Beri Bendera (Ctrl+Shift+L)"
 
@@ -3170,43 +3170,43 @@ msgstr "Hapus Permanen (Delete)"
 msgid "Not Junk (Ctrl+Shift+J)"
 msgstr "Bukan Spam (Ctrl+Shift+J)"
 
-#: app/src/ui/conversation.rs:2161
+#: app/src/ui/conversation.rs:2160
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "Hapus Bendera (Ctrl+Shift+L)"
 
-#: app/src/ui/conversation.rs:2174
+#: app/src/ui/conversation.rs:2173
 msgid "Mark as Read (U)"
 msgstr "Tandai Sudah Dibaca (U)"
 
-#: app/src/ui/conversation.rs:2175
+#: app/src/ui/conversation.rs:2174
 msgid "Mark as Unread (U)"
 msgstr "Tandai Belum Dibaca (U)"
 
-#: app/src/ui/conversation.rs:2216
+#: app/src/ui/conversation.rs:2215
 msgid "Task Added"
 msgstr "Tugas ditambahkan"
 
-#: app/src/ui/conversation.rs:2502
+#: app/src/ui/conversation.rs:2501
 msgid "This message is from a mailing list"
 msgstr "Pesan ini berasal dari milis"
 
-#: app/src/ui/conversation.rs:2507 app/src/ui/unsubscribe.rs:114
+#: app/src/ui/conversation.rs:2506 app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "Berhenti Berlangganan"
 
-#: app/src/ui/conversation.rs:2512
+#: app/src/ui/conversation.rs:2511
 msgid "Hide for This Sender"
 msgstr "Sembunyikan untuk Pengirim Ini"
 
-#: app/src/ui/conversation.rs:2518
+#: app/src/ui/conversation.rs:2517
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Sembunyikan Pemberitahuan Milis untuk Pengirim Ini"
 
-#: app/src/ui/conversation.rs:2580
+#: app/src/ui/conversation.rs:2579
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2597 app/src/ui/window/message_menu.rs:88
+#: app/src/ui/conversation.rs:2596 app/src/ui/window/message_menu.rs:88
 msgid "Clear Flag"
 msgstr "Hapus Bendera"
 

@@ -2273,7 +2273,7 @@ msgstr "Yêu cầu xác nhận đã đọc"
 msgid "New Message"
 msgstr "Thư mới"
 
-#: app/src/ui/composer/mod.rs:464 app/src/ui/conversation.rs:2116
+#: app/src/ui/composer/mod.rs:464 app/src/ui/conversation.rs:2115
 msgid "Choose a Time…"
 msgstr "Chọn thời gian…"
 
@@ -3022,7 +3022,7 @@ msgid "Actions and shortcuts apply to all of them. Esc clears the selection."
 msgstr "Thao tác và phím tắt áp dụng cho tất cả. Esc bỏ chọn."
 
 #: app/src/ui/conversation.rs:511 app/src/ui/conversation.rs:516
-#: app/src/ui/conversation.rs:2218 app/src/ui/tasks/make.rs:101
+#: app/src/ui/conversation.rs:2217 app/src/ui/tasks/make.rs:101
 #: app/src/ui/toolbar/customize.rs:29
 msgid "Add Task"
 msgstr "Thêm công việc"
@@ -3048,7 +3048,7 @@ msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "Đánh dấu chưa đọc (Ctrl+Shift+U)"
 
 #: app/src/ui/conversation.rs:532 app/src/ui/conversation.rs:536
-#: app/src/ui/conversation.rs:2162
+#: app/src/ui/conversation.rs:2161
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "Gắn cờ (Ctrl+Shift+L)"
 
@@ -3151,43 +3151,43 @@ msgstr "Xóa vĩnh viễn (Delete)"
 msgid "Not Junk (Ctrl+Shift+J)"
 msgstr "Không phải thư rác (Ctrl+Shift+J)"
 
-#: app/src/ui/conversation.rs:2161
+#: app/src/ui/conversation.rs:2160
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "Bỏ cờ (Ctrl+Shift+L)"
 
-#: app/src/ui/conversation.rs:2174
+#: app/src/ui/conversation.rs:2173
 msgid "Mark as Read (U)"
 msgstr "Đánh dấu đã đọc (U)"
 
-#: app/src/ui/conversation.rs:2175
+#: app/src/ui/conversation.rs:2174
 msgid "Mark as Unread (U)"
 msgstr "Đánh dấu chưa đọc (U)"
 
-#: app/src/ui/conversation.rs:2216
+#: app/src/ui/conversation.rs:2215
 msgid "Task Added"
 msgstr "Đã thêm công việc"
 
-#: app/src/ui/conversation.rs:2502
+#: app/src/ui/conversation.rs:2501
 msgid "This message is from a mailing list"
 msgstr "Thư này từ danh sách gửi thư"
 
-#: app/src/ui/conversation.rs:2507 app/src/ui/unsubscribe.rs:114
+#: app/src/ui/conversation.rs:2506 app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "Hủy đăng ký"
 
-#: app/src/ui/conversation.rs:2512
+#: app/src/ui/conversation.rs:2511
 msgid "Hide for This Sender"
 msgstr "Ẩn với người gửi này"
 
-#: app/src/ui/conversation.rs:2518
+#: app/src/ui/conversation.rs:2517
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Ẩn thông báo danh sách gửi thư với người gửi này"
 
-#: app/src/ui/conversation.rs:2580
+#: app/src/ui/conversation.rs:2579
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2597 app/src/ui/window/message_menu.rs:88
+#: app/src/ui/conversation.rs:2596 app/src/ui/window/message_menu.rs:88
 msgid "Clear Flag"
 msgstr "Bỏ cờ"
 

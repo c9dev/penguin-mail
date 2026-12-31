@@ -2289,7 +2289,7 @@ msgstr "Okundu Bildirimi İste"
 msgid "New Message"
 msgstr "Yeni İleti"
 
-#: app/src/ui/composer/mod.rs:464 app/src/ui/conversation.rs:2116
+#: app/src/ui/composer/mod.rs:464 app/src/ui/conversation.rs:2115
 msgid "Choose a Time…"
 msgstr "Zaman Seç…"
 
@@ -3038,7 +3038,7 @@ msgid "Actions and shortcuts apply to all of them. Esc clears the selection."
 msgstr "İşlemler ve kısayollar tümüne uygulanır. Esc seçimi temizler."
 
 #: app/src/ui/conversation.rs:511 app/src/ui/conversation.rs:516
-#: app/src/ui/conversation.rs:2218 app/src/ui/tasks/make.rs:101
+#: app/src/ui/conversation.rs:2217 app/src/ui/tasks/make.rs:101
 #: app/src/ui/toolbar/customize.rs:29
 msgid "Add Task"
 msgstr "Görev ekle"
@@ -3064,7 +3064,7 @@ msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "Okunmadı İşaretle (Ctrl+Shift+U)"
 
 #: app/src/ui/conversation.rs:532 app/src/ui/conversation.rs:536
-#: app/src/ui/conversation.rs:2162
+#: app/src/ui/conversation.rs:2161
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "Bayrak Ekle (Ctrl+Shift+L)"
 
@@ -3167,43 +3167,43 @@ msgstr "Kalıcı Olarak Sil (Delete)"
 msgid "Not Junk (Ctrl+Shift+J)"
 msgstr "Gereksiz Değil (Ctrl+Shift+J)"
 
-#: app/src/ui/conversation.rs:2161
+#: app/src/ui/conversation.rs:2160
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "Bayrağı Kaldır (Ctrl+Shift+L)"
 
-#: app/src/ui/conversation.rs:2174
+#: app/src/ui/conversation.rs:2173
 msgid "Mark as Read (U)"
 msgstr "Okundu İşaretle (U)"
 
-#: app/src/ui/conversation.rs:2175
+#: app/src/ui/conversation.rs:2174
 msgid "Mark as Unread (U)"
 msgstr "Okunmadı İşaretle (U)"
 
-#: app/src/ui/conversation.rs:2216
+#: app/src/ui/conversation.rs:2215
 msgid "Task Added"
 msgstr "Görev eklendi"
 
-#: app/src/ui/conversation.rs:2502
+#: app/src/ui/conversation.rs:2501
 msgid "This message is from a mailing list"
 msgstr "Bu ileti bir posta listesinden geliyor"
 
-#: app/src/ui/conversation.rs:2507 app/src/ui/unsubscribe.rs:114
+#: app/src/ui/conversation.rs:2506 app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "Abonelikten Çık"
 
-#: app/src/ui/conversation.rs:2512
+#: app/src/ui/conversation.rs:2511
 msgid "Hide for This Sender"
 msgstr "Bu Gönderen İçin Gizle"
 
-#: app/src/ui/conversation.rs:2518
+#: app/src/ui/conversation.rs:2517
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Bu Gönderen İçin Posta Listesi Bildirimini Gizle"
 
-#: app/src/ui/conversation.rs:2580
+#: app/src/ui/conversation.rs:2579
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2597 app/src/ui/window/message_menu.rs:88
+#: app/src/ui/conversation.rs:2596 app/src/ui/window/message_menu.rs:88
 msgid "Clear Flag"
 msgstr "Bayrağı Temizle"
 

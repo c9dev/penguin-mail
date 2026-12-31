@@ -62,7 +62,7 @@ impl OpenThread {
         else {
             return false;
         };
-        !pictures.contains_key(cid.trim_matches(['<', '>']))
+        file.mime_type.starts_with("image/") && !pictures.contains_key(cid.trim_matches(['<', '>']))
     }
 
     /// Puts the pictures cut from a message's own files in place of any it
