@@ -8,7 +8,7 @@ pub mod delivery;
 pub mod effort;
 pub mod head;
 pub mod html;
-pub use html::shown_images;
+pub use html::{INLINE_LIMIT, shown_images};
 pub mod markup;
 pub mod notes;
 mod parts;

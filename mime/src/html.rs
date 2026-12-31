@@ -492,12 +492,16 @@ impl Text {
     }
 }
 
+/// Largest inline image a message shows: as much as mail services let a
+/// whole message carry, so a phone's full-size photo is under it.
+pub const INLINE_LIMIT: i64 = 25 * 1024 * 1024;
+
 /// Whether the message already shows each attachment where the reader is
 /// looking, so a row for it would be a second copy. Only an image the HTML
 /// points at by `cid:` counts. A `Content-ID` on its own does not: Apple
 /// Mail and Outlook put one on files they mean you to save, and treating
 /// that as shown is what made an attached photo vanish from the message it
-/// arrived in.
+/// arrived in. Nor does one past [`INLINE_LIMIT`], which the page leaves out.
 ///
 /// Answers for every attachment of `body` at once, in the order of its list,
 /// by reading the HTML once however many pictures it holds.
@@ -510,14 +514,11 @@ pub fn shown_images(body: &mailrs_domain::MessageBody) -> Vec<bool> {
         .attachments
         .iter()
         .enumerate()
-        .filter(|(_, a)| a.mime_type.starts_with("image/"))
+        .filter(|(_, a)| a.mime_type.starts_with("image/") && a.size <= INLINE_LIMIT)
         .filter_map(|(i, a)| Some((i, a.content_id.as_deref()?)))
         .collect();
     let cids: Vec<&str> = candidates.iter().map(|(_, cid)| *cid).collect();
-    for ((i, _), named) in candidates
-        .iter()
-        .zip(refers_to_cids(html, &cids))
-    {
+    for ((i, _), named) in candidates.iter().zip(refers_to_cids(html, &cids)) {
         shown[*i] = named;
     }
     shown
@@ -526,6 +527,25 @@ pub fn shown_images(body: &mailrs_domain::MessageBody) -> Vec<bool> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_inline_image_too_large_to_show_keeps_its_row() {
+        let photo = |size| mailrs_domain::Attachment {
+            part_id: "2".into(),
+            filename: "IMG_1841.jpeg".into(),
+            mime_type: "image/jpeg".into(),
+            size,
+            attachment_id: Some("2".into()),
+            content_id: Some("8C755C23@phone".into()),
+        };
+        let body = mailrs_domain::MessageBody {
+            text: Some("\r\n".into()),
+            html: Some(r#"<div><img src="cid:8C755C23@phone"></div>"#.into()),
+            attachments: vec![photo(INLINE_LIMIT), photo(INLINE_LIMIT + 1)],
+            ..Default::default()
+        };
+        assert_eq!(shown_images(&body), [true, false]);
+    }
 
     #[test]
     fn a_tag_of_a_hundred_thousand_attributes_gives_its_words_at_once() {
