@@ -19560,17 +19560,17 @@ msgstr "le statut"
 msgid "The server kept the event but did not say its id."
 msgstr "Le serveur a enregistré l’événement sans indiquer son identifiant."
 
-#: sync/src/services/jmap/calendar.rs:1122
+#: sync/src/services/jmap/calendar.rs:1125
 msgid "Penguin Mail cannot attach files to events on this JMAP calendar."
 msgstr ""
 "Penguin Mail ne peut pas joindre de fichiers aux événements de cet agenda "
 "JMAP."
 
-#: sync/src/services/jmap/calendar.rs:1128
+#: sync/src/services/jmap/calendar.rs:1131
 msgid "This JMAP calendar has no files to share."
 msgstr "Cet agenda JMAP n’a pas de fichiers à partager."
 
-#: sync/src/services/jmap/calendar.rs:1270
+#: sync/src/services/jmap/calendar.rs:1273
 msgid "Penguin Mail cannot change the calendar list of a JMAP server."
 msgstr ""
 "Penguin Mail ne peut pas modifier la liste des agendas d’un serveur JMAP."

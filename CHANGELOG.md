@@ -128,6 +128,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - On a slow connection, a file you put in Google Drive is no longer given up after 30 seconds.
 - A reply to a message with a table that has no header row and no border keeps a space between the cells. Their words ran together before.
 - On a computer without graphics acceleration, such as some virtual machines, a holiday picture no longer shows a pink block.
+- The calendar of a JMAP account keeps up with changes made somewhere else. After a check that found nothing new, it could miss every new, changed or deleted event until you restarted Penguin Mail.
 - On a JMAP account, an event or a contact deleted somewhere else no longer stays when the server lists it as changed and then no longer has it.
 
 ## 1.1.4 (2026-12-24)

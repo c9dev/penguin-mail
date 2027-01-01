@@ -19389,16 +19389,16 @@ msgstr "o estado"
 msgid "The server kept the event but did not say its id."
 msgstr "O servidor guardou o evento, mas não disse qual é o seu identificador."
 
-#: sync/src/services/jmap/calendar.rs:1122
+#: sync/src/services/jmap/calendar.rs:1125
 msgid "Penguin Mail cannot attach files to events on this JMAP calendar."
 msgstr ""
 "O Penguin Mail não consegue anexar ficheiros a eventos neste calendário JMAP."
 
-#: sync/src/services/jmap/calendar.rs:1128
+#: sync/src/services/jmap/calendar.rs:1131
 msgid "This JMAP calendar has no files to share."
 msgstr "Este calendário JMAP não tem ficheiros para partilhar."
 
-#: sync/src/services/jmap/calendar.rs:1270
+#: sync/src/services/jmap/calendar.rs:1273
 msgid "Penguin Mail cannot change the calendar list of a JMAP server."
 msgstr ""
 "O Penguin Mail não consegue alterar a lista de calendários de um servidor "
