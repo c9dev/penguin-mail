@@ -921,7 +921,7 @@ button.invitation-pill buttoncontent > box { border-spacing: 8px; }
    left for trouble: the mockup's `warn` past the warning mark and its
    `bad` once full, where the amount under the address takes the same
    colour at weight 600. */
-.server-space-row { padding: 12px 16px; min-height: 40px; }
+.server-space-row { padding: 12px; min-height: 40px; }
 .server-space-row .title { font-size: 1.02em; }
 .server-space-row .subtitle { font-size: 0.89em; opacity: 0.75; }
 .app-dark .server-space-row .subtitle { opacity: 0.64; }
@@ -2090,8 +2090,17 @@ button.switch-browser { min-height: 44px; padding: 0 16px; font-weight: 700; }
 }
 .mail-preferences .sidebar-pane { background: var(--window-bg-color); }
 .mail-preferences list.boxed-list > row,
-.mail-preferences list.nested > row { padding: 0; }
+.mail-preferences list.nested > row,
+.mail-preferences row.expander > box > list > row.header { padding: 0; }
 .mail-preferences row.account-settings > box > revealer > list.nested > row {
+  padding-left: 24px;
+}
+/* A folding row holds its inset inside its header, so the hover fill runs
+   as wide as on the plain rows beside it. */
+.mail-preferences row.account-settings > box > revealer > list.nested > row.expander {
+  padding-left: 0;
+}
+.mail-preferences row.account-settings > box > revealer > list.nested > row.expander > box > list > row.header {
   padding-left: 24px;
 }
 /* libadwaita's checked expander rule also reaches nested arrows. Scope
@@ -2122,6 +2131,9 @@ row.expander:checked > box > list > row.header image.expander-row-arrow {
   background-color: var(--window-bg-color);
   border-radius: 0;
   box-shadow: none;
+}
+.mail-preferences row.account-settings > box > revealer > list.nested > row.expander > box > revealer > list.nested {
+  margin-left: 40px;
 }
 .mail-preferences list.nested row.expander > box > revealer > list.nested {
   background-color: color-mix(in srgb, var(--window-bg-color) 96%, var(--window-fg-color));
@@ -2925,8 +2937,6 @@ button.event-block.task-item .bar { margin: 0 6px 0 2px; }
 .mail-preferences .storage-head { padding: 14px 12px; }
 .mail-preferences .storage-total { font-size: 17px; font-weight: 800; }
 .mail-preferences .privacy-count { font-size: 17px; font-weight: 700; }
-/* A list row inside a list row pads twice; the settings around it pad once. */
-.mail-preferences row.privacy-senders > box > list > row.header { padding: 0; }
 .mail-preferences .privacy-note label.title { font-size: 0.93em; opacity: 0.75; }
 
 /* ---- All Attachments ---------------------------------------------------- */
