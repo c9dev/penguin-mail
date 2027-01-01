@@ -137,9 +137,14 @@ impl JmapClient {
             }),
         );
         let mut answer = self.send(&request).await?;
-        let changes: ChangesResponse = answer.take(&changes, "ContactCard/changes")?;
-        let mut cards = answer.take::<Got<Value>>(&created, "ContactCard/get")?.list;
-        cards.extend(answer.take::<Got<Value>>(&updated, "ContactCard/get")?.list);
+        let mut changes: ChangesResponse = answer.take(&changes, "ContactCard/changes")?;
+        let mut cards = Vec::new();
+        for get in [&created, &updated] {
+            let got: Got<Value> = answer.take(get, "ContactCard/get")?;
+            cards.extend(got.list);
+            // Named as changed and no longer there: the card is gone.
+            changes.destroyed.extend(got.not_found);
+        }
         Ok(CardChanges { changes, cards })
     }
 

@@ -18888,15 +18888,15 @@ msgstr "trạng thái"
 msgid "The server kept the event but did not say its id."
 msgstr "Máy chủ đã lưu sự kiện nhưng không cung cấp mã định danh."
 
-#: sync/src/services/jmap/calendar.rs:1125
+#: sync/src/services/jmap/calendar.rs:1122
 msgid "Penguin Mail cannot attach files to events on this JMAP calendar."
 msgstr "Penguin Mail không thể đính kèm tệp vào sự kiện trên lịch JMAP này."
 
-#: sync/src/services/jmap/calendar.rs:1131
+#: sync/src/services/jmap/calendar.rs:1128
 msgid "This JMAP calendar has no files to share."
 msgstr "Lịch JMAP này không có tệp để chia sẻ."
 
-#: sync/src/services/jmap/calendar.rs:1273
+#: sync/src/services/jmap/calendar.rs:1270
 msgid "Penguin Mail cannot change the calendar list of a JMAP server."
 msgstr "Penguin Mail không thể đổi danh sách lịch của máy chủ JMAP."
 

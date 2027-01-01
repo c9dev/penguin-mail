@@ -18857,15 +18857,15 @@ msgstr "상태"
 msgid "The server kept the event but did not say its id."
 msgstr "서버가 일정을 저장했지만 ID를 알려 주지 않았습니다."
 
-#: sync/src/services/jmap/calendar.rs:1125
+#: sync/src/services/jmap/calendar.rs:1122
 msgid "Penguin Mail cannot attach files to events on this JMAP calendar."
 msgstr "Penguin Mail은 이 JMAP 캘린더의 일정에 파일을 첨부할 수 없습니다."
 
-#: sync/src/services/jmap/calendar.rs:1131
+#: sync/src/services/jmap/calendar.rs:1128
 msgid "This JMAP calendar has no files to share."
 msgstr "이 JMAP 캘린더에는 공유할 파일이 없습니다."
 
-#: sync/src/services/jmap/calendar.rs:1273
+#: sync/src/services/jmap/calendar.rs:1270
 msgid "Penguin Mail cannot change the calendar list of a JMAP server."
 msgstr "Penguin Mail은 JMAP 서버의 캘린더 목록을 변경할 수 없습니다."
 

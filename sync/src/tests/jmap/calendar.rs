@@ -178,6 +178,19 @@ async fn a_deleted_event_leaves() {
 }
 
 #[tokio::test]
+async fn an_event_named_as_changed_that_the_server_no_longer_finds_leaves() {
+    let h = calendared().await;
+    let id = h.fake.add_event(rota("cal-1"));
+    let since = state(&h.fake).await;
+    h.fake.lose_event(&id);
+    let page = calendar(&h)
+        .event_changes("cal-1", Some(&since), None, 0)
+        .await
+        .unwrap();
+    assert_eq!(page.removed, [id]);
+}
+
+#[tokio::test]
 async fn a_forgotten_state_reads_the_calendar_whole_again() {
     let h = calendared().await;
     h.fake.add_event(rota("cal-1"));

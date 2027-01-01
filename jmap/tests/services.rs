@@ -432,6 +432,19 @@ async fn card_changes_fetch_the_created_and_the_updated_cards() {
 }
 
 #[tokio::test]
+async fn a_card_named_as_changed_that_the_server_no_longer_finds_is_gone() {
+    let server = MockServer::start().await;
+    serving(&server, json!({"sessionState": "s1", "methodResponses": [
+        ["ContactCard/changes", {"accountId": "C1", "oldState": "k1", "newState": "k2", "hasMoreChanges": false, "created": ["K1"], "updated": ["K2"], "destroyed": ["K3"]}, "c0"],
+        ["ContactCard/get", {"accountId": "C1", "state": "k2", "notFound": ["K1"], "list": []}, "c1"],
+        ["ContactCard/get", {"accountId": "C1", "state": "k2", "notFound": ["K2"], "list": []}, "c2"]
+    ]})).await;
+    let changed = client(&server).card_changes("k1", 50).await.unwrap();
+    assert_eq!(changed.changes.destroyed, ["K3", "K1", "K2"]);
+    assert!(changed.cards.is_empty());
+}
+
+#[tokio::test]
 async fn a_card_edit_sends_the_patch_and_reads_the_card_back() {
     let server = MockServer::start().await;
     serving(&server, json!({"sessionState": "s1", "methodResponses": [
