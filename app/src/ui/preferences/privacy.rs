@@ -153,9 +153,7 @@ fn settings_group(app: &Rc<App>, page: &adw::PreferencesPage) {
             }
             // The list of allowed senders belongs under the pictures.
             if row.key() == "remote-images" {
-                let senders = super::allowed_image_senders(app);
-                senders.add_css_class("privacy-senders");
-                group.add(&senders);
+                group.add(&super::allowed_image_senders(app));
             }
         }
         page.add(&group);
