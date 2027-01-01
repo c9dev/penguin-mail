@@ -1219,6 +1219,13 @@ impl<'a> Run<'a> {
             "{:?}",
             self.kind()
         );
+        // A read that finds nothing new comes before the delete, as it
+        // does when the event is deleted some minutes later.
+        let quiet = calendar
+            .event_changes(&home.id, next.next_sync.as_deref(), None, 0)
+            .await
+            .expect("a read with nothing new");
+        assert_eq!(quiet.next_sync, next.next_sync, "{:?}", self.kind());
         calendar
             .remove_event(
                 &home.id,
@@ -1228,6 +1235,11 @@ impl<'a> Run<'a> {
             )
             .await
             .expect("a delete");
+        let last = calendar
+            .event_changes(&home.id, quiet.next_sync.as_deref(), None, 0)
+            .await
+            .expect("the changes after the delete");
+        assert!(last.removed.contains(&made.id), "{:?}", self.kind());
         self.a_moved_series_takes_its_changed_occurrence(&calendar, &home.id)
             .await;
     }

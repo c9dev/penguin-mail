@@ -22,7 +22,7 @@ use mailrs_domain::EpochMillis;
 use mailrs_domain::calendar::{self as model, Access, Notify, occurrence_id, split_occurrence_id};
 use mailrs_domain::invitation::Answer;
 use mailrs_domain::translate::gettext;
-use mailrs_jmap::{EventWrite, JmapCalendar, JmapError, pointer};
+use mailrs_jmap::{CalendarEvents, EventWrite, JmapCalendar, JmapError, pointer};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 
@@ -862,7 +862,10 @@ impl<J: JmapApi> Jmap<J> {
 
     async fn changes_since(&self, since: &str) -> Result<Arc<EventChanges>, BackendError> {
         let kept = self.known().calendar_changes.clone();
-        if let Some(kept) = kept.filter(|k| k.since == since) {
+        // An answer that led nowhere new is asked for again: its state stays
+        // the calendars' token, and the kept answer would hide every later
+        // change.
+        if let Some(kept) = kept.filter(|k| k.since == since && k.new_state != since) {
             return Ok(kept);
         }
         // The page goes before the next is read, so the copy holds one.
@@ -881,22 +884,19 @@ impl<J: JmapApi> Jmap<J> {
         if ids.len() + changes.destroyed.len() > PAGE {
             return Err(BackendError::StateLost);
         }
-        let objects = match ids.is_empty() {
-            true => Vec::new(),
-            false => {
-                self.api()
-                    .calendar_events(&ids)
-                    .await
-                    .map_err(backend)?
-                    .list
-            }
+        let got = match ids.is_empty() {
+            true => CalendarEvents::default(),
+            false => self.api().calendar_events(&ids).await.map_err(backend)?,
         };
+        // Named as changed and no longer there: the event is gone.
+        let mut destroyed = changes.destroyed;
+        destroyed.extend(got.not_found);
         let read = Arc::new(EventChanges {
             since: since.to_string(),
             new_state: changes.new_state,
             more: changes.has_more_changes,
-            objects,
-            destroyed: changes.destroyed,
+            objects: got.list,
+            destroyed,
         });
         self.known().calendar_changes = Some(Arc::clone(&read));
         Ok(read)

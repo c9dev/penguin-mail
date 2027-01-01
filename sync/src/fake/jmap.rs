@@ -801,6 +801,15 @@ impl FakeJmap {
         })
     }
 
+    /// Takes an event away the way some servers do: `/changes` names it as
+    /// updated, and `/get` no longer finds it.
+    pub fn lose_event(&self, id: &str) {
+        self.with(|s| {
+            s.events.remove(id);
+            s.record("CalendarEvent", id, Op::Updated);
+        });
+    }
+
     pub fn event(&self, id: &str) -> Option<Value> {
         self.with(|s| s.events.get(id).cloned())
     }
