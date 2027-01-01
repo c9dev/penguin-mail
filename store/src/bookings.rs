@@ -181,6 +181,8 @@ pub fn outcome(
         .optional()?)
 }
 
+/// Records what a read of this message came to. `skip` and `retry` say
+/// nobody has read it yet, so they never replace an outcome that settled it.
 pub fn record(
     conn: &Connection,
     account_id: AccountId,
@@ -192,7 +194,8 @@ pub fn record(
     conn.execute(
         "INSERT INTO booking_reads (account_id, message_id, outcome, tries, read_at) \
          VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT DO UPDATE SET outcome = excluded.outcome, \
-         tries = excluded.tries, read_at = excluded.read_at",
+         tries = excluded.tries, read_at = excluded.read_at \
+         WHERE excluded.outcome NOT IN ('skip', 'retry') OR outcome IN ('skip', 'retry')",
         params![account_id, message_id, outcome, tries, now],
     )?;
     Ok(())

@@ -363,3 +363,24 @@ fn a_filed_event_is_found_by_its_id_when_the_copy_reads_it_back_under_another_ui
         "the UID stays for filing again"
     );
 }
+
+#[test]
+fn a_read_that_did_not_finish_leaves_a_settled_message_alone() {
+    let (conn, account) = db();
+    store(&conn, &[meta(account, "m1", "t1", 100, &["INBOX"])]);
+    let set = |outcome| bookings::record(&conn, account, "m1", outcome, 0, 1).unwrap();
+    let now = || bookings::outcome(&conn, account, "m1").unwrap().unwrap().0;
+    set("skip");
+    set("retry");
+    assert_eq!(now(), "retry");
+    set("ask");
+    for late in ["skip", "retry"] {
+        set(late);
+        assert_eq!(now(), "ask");
+    }
+    set("reported");
+    for late in ["skip", "retry"] {
+        set(late);
+        assert_eq!(now(), "reported");
+    }
+}
