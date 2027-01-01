@@ -33,8 +33,8 @@ pub use ai::{
     AllowedData, AllowedToolData, ConnectionRowData, ConnectionsData, EnteredData, FoundData,
     FoundRowData, KeyFieldData, McpData, McpEditorData, McpInputData, McpKindData, McpRowData,
     McpTokenData, McpValuesData, ModelPickerData, OutsideData, PickRowData, ProviderFieldData,
-    RoundsData, SkillNetworkData, SkillRowData, SkillsData, UseRowData, UsedForData, WebData,
-    WebKeyData, WebShowsData,
+    RoundsData, SkillNetworkData, SkillRowData, SkillsData, TestedData, UseRowData, UsedForData,
+    WebData, WebKeyData, WebShowsData,
 };
 pub use panes::{
     DayData, HourData, ImageSenderRow, ImageSenders, KeyPlanData, KeyPressData, KeyRowData,

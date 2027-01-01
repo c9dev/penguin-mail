@@ -228,11 +228,12 @@ pub fn page(app: &Rc<App>, dialog: &adw::ToastOverlay) -> adw::PreferencesPage {
     let save = move |name: &'static str, row: &adw::PasswordEntryRow| {
         let toasts = toasts.clone();
         row.connect_apply(move |row| {
+            let key = row.text();
+            assistant::save_key(name, &key);
+            // A model list can answer after Preferences closed.
             let Some(toasts) = toasts.upgrade() else {
                 return;
             };
-            let key = row.text();
-            assistant::save_key(name, &key);
             toasts.add_toast(crate::ui::toast(&if key.trim().is_empty() {
                 gettext("Removed the key")
             } else {
@@ -613,18 +614,20 @@ fn test_row(
         // person looks at a different one is how a working server gets
         // reported as broken.
         let ai = app.settings().ai;
-        let config = match conn::test_config(&ai, &typed.entered(), connection) {
+        let asked = typed.entered();
+        let config = match conn::test_config(&ai, &asked, connection) {
             Ok(config) => config,
             Err(problem) => return toasts.add_toast(crate::ui::toast(&problem)),
         };
         button.set_sensitive(false);
-        let (button, toasts) = (button.clone(), toasts.clone());
+        let (button, toasts, typed) = (button.clone(), toasts.clone(), typed.clone());
         glib::spawn_future_local(async move {
             let result = app
                 .core
                 .call(async move { mailrs_ai::test(&config).await })
                 .await;
             button.set_sensitive(true);
+            let answered = result.is_ok();
             toasts.add_toast(crate::ui::toast(&match result {
                 Ok(answer) => answer,
                 Err(err) => fill(
@@ -632,6 +635,9 @@ fn test_row(
                     &[("reason", &err.to_string())],
                 ),
             }));
+            if answered {
+                typed.keep(&asked, connection);
+            }
         });
     });
     row
@@ -735,10 +741,8 @@ fn feature_row(app: &Rc<App>, ai: &AiSettings, feature: Feature, typed: &Typed) 
 /// The fields the dialog shows, so the model list and the Test button ask
 /// the server the person is looking at rather than the one last saved.
 ///
-/// A Server Address is only saved when the apply button is pressed. Type a
-/// new one, open the model list, and it used to ask the old address and
-/// report that nothing was there, which is a confusing way to be told to
-/// press a button.
+/// A field is saved when its apply button is pressed. The local server's
+/// are also saved once it answered with what they hold.
 #[derive(Clone)]
 struct Typed {
     base_url: adw::EntryRow,
@@ -761,6 +765,18 @@ impl Typed {
         }
     }
 
+    /// Applies the local server's address and key, now that it answered
+    /// `asked`. Fields changed since then have not been tried.
+    fn keep(&self, asked: &conn::Entered, connection: AiProvider) {
+        let now = self.entered();
+        if connection == AiProvider::Local
+            && (&now.base_url, &now.local_key) == (&asked.base_url, &asked.local_key)
+        {
+            press_enter(&self.base_url);
+            press_enter(&self.local_key);
+        }
+    }
+
     /// A connection with whatever is on screen written over the saved
     /// settings, ready to talk to `model`.
     fn config(
@@ -776,6 +792,16 @@ impl Typed {
     /// it offers before a model has been chosen.
     fn listing(&self, app: &App, connection: AiProvider) -> Result<ProviderConfig, String> {
         self.config(app.settings().ai, connection, "list")
+    }
+}
+
+/// Applies a row's text as Enter in it does, which also hides its apply
+/// button. A blank row is left alone: applying one removes a saved key.
+fn press_enter(row: &impl IsA<gtk::Editable>) {
+    if !row.text().trim().is_empty()
+        && let Some(text) = row.delegate()
+    {
+        text.emit_by_name::<()>("activate", &[]);
     }
 }
 
@@ -916,8 +942,10 @@ fn fill_popover(
         }
     });
 
-    let config = typed.listing(app, picker.connection.get());
+    let (asked, connection) = (typed.entered(), picker.connection.get());
+    let config = typed.listing(app, connection);
     let (app, entry, popover) = (Rc::clone(app), entry.clone(), popover.clone());
+    let typed = typed.clone();
     glib::spawn_future_local(async move {
         let config = match config {
             Ok(config) => config,
@@ -941,6 +969,7 @@ fn fill_popover(
                 return;
             }
         };
+        typed.keep(&asked, connection);
         show_models(
             &listed,
             &list,

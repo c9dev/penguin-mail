@@ -5,6 +5,7 @@ use mailrs_client::preferences::ai::connections::{self as conn, Entered};
 use mailrs_client::preferences::ai::mcp as servers;
 use mailrs_client::preferences::ai::skills as skill_group;
 use mailrs_client::preferences::ai::{self, Value, web as websearch};
+use mailrs_client::settings::AiProvider;
 use mailrs_domain::translate::{fill, gettext};
 
 use super::SettingsHandle;
@@ -335,17 +336,31 @@ pub struct PickRowData {
     pub subtitle: Option<String>,
 }
 
+/// How a Test ended.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct TestedData {
+    pub words: String,
+    /// The provider answered, so the window may keep what it was asked with.
+    pub answered: bool,
+}
+
 /// What a feature's model picker offers.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct ModelPickerData {
+    /// The provider answered, so the window may keep what it was asked with.
+    pub answered: bool,
+    /// The key of the connection that was asked.
+    pub connection: String,
     pub rows: Vec<PickRowData>,
     pub note: Option<String>,
     pub searchable: bool,
 }
 
-impl From<conn::Picker> for ModelPickerData {
-    fn from(p: conn::Picker) -> ModelPickerData {
+impl ModelPickerData {
+    fn new(answered: bool, connection: AiProvider, p: conn::Picker) -> ModelPickerData {
         ModelPickerData {
+            answered,
+            connection: conn::connection_key(connection).into(),
             rows: p
                 .rows
                 .into_iter()
@@ -435,7 +450,7 @@ impl SettingsHandle {
         &self,
         connection: String,
         entered: EnteredData,
-    ) -> Result<String, FfiError> {
+    ) -> Result<TestedData, FfiError> {
         let Some(which) = conn::connection_of(&connection) else {
             return Err(not_a_connection(&connection));
         };
@@ -444,19 +459,22 @@ impl SettingsHandle {
                 let ai = owned.settings.settings().ai;
                 let config = match conn::test_config(&ai, &entered.into(), which) {
                     Ok(config) => config,
-                    Err(problem) => return problem,
+                    Err(problem) => {
+                        return TestedData {
+                            words: problem,
+                            answered: false,
+                        };
+                    }
                 };
                 let tested = owned
                     .core
                     .call(async move { conn::test(&config).await })
                     .await;
-                match tested {
-                    Ok(answer) => conn::test_words(Ok(answer)),
-                    Err(err) => conn::test_words(Err(
-                        mailrs_client::preferences::ai::connections::AiError::Other(
-                            err.to_string(),
-                        ),
-                    )),
+                TestedData {
+                    answered: tested.is_ok(),
+                    words: conn::test_words(
+                        tested.map_err(|err| conn::AiError::Other(err.to_string())),
+                    ),
                 }
             })
         })
@@ -511,7 +529,11 @@ impl SettingsHandle {
                         .await
                         .map_err(|err| conn::sentence(&err)),
                 };
-                conn::picker(connection, &chosen, listed).into()
+                ModelPickerData::new(
+                    listed.is_ok(),
+                    connection,
+                    conn::picker(connection, &chosen, listed),
+                )
             })
         })
         .await

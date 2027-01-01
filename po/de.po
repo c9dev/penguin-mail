@@ -926,7 +926,7 @@ msgstr "Bearer-Token (optional)"
 msgid "Test the Server"
 msgstr "Server testen"
 
-#: app/src/ui/assistant_mcp_prefs.rs:270 app/src/ui/assistant_prefs.rs:600
+#: app/src/ui/assistant_mcp_prefs.rs:270 app/src/ui/assistant_prefs.rs:601
 #: app/src/ui/assistant_web_prefs.rs:70
 msgid "Test"
 msgstr "Testen"
@@ -1087,39 +1087,39 @@ msgstr "Claude Code im Snap einrichten"
 msgid "Open Guide"
 msgstr "Anleitung öffnen"
 
-#: app/src/ui/assistant_prefs.rs:237 app/src/ui/assistant_prefs.rs:322
+#: app/src/ui/assistant_prefs.rs:238 app/src/ui/assistant_prefs.rs:323
 msgid "Removed the key"
 msgstr "Schlüssel entfernt"
 
-#: app/src/ui/assistant_prefs.rs:239 app/src/ui/assistant_prefs.rs:324
+#: app/src/ui/assistant_prefs.rs:240 app/src/ui/assistant_prefs.rs:325
 msgid "Saved in the keyring"
 msgstr "Im Schlüsselbund gespeichert"
 
-#: app/src/ui/assistant_prefs.rs:246 app/src/ui/assistant_prefs.rs:554
+#: app/src/ui/assistant_prefs.rs:247 app/src/ui/assistant_prefs.rs:555
 msgid "Key saved in the keyring"
 msgstr "Schlüssel im Schlüsselbund gespeichert"
 
-#: app/src/ui/assistant_prefs.rs:248 app/src/ui/assistant_prefs.rs:561
+#: app/src/ui/assistant_prefs.rs:249 app/src/ui/assistant_prefs.rs:562
 msgid "No key saved"
 msgstr "Kein Schlüssel gespeichert"
 
-#: app/src/ui/assistant_prefs.rs:262
+#: app/src/ui/assistant_prefs.rs:263
 msgid "Anthropic API Key (Saved)"
 msgstr "Anthropic-API-Schlüssel (gespeichert)"
 
-#: app/src/ui/assistant_prefs.rs:266
+#: app/src/ui/assistant_prefs.rs:267
 msgid "Used For"
 msgstr "Verwendet für"
 
-#: app/src/ui/assistant_prefs.rs:268
+#: app/src/ui/assistant_prefs.rs:269
 msgid "Each feature sends what it reads to the model chosen for it."
 msgstr "Jede Funktion sendet, was sie liest, an das für sie gewählte Modell."
 
-#: app/src/ui/assistant_prefs.rs:341
+#: app/src/ui/assistant_prefs.rs:342
 msgid "Reasoning"
 msgstr "Nachdenken"
 
-#: app/src/ui/assistant_prefs.rs:343
+#: app/src/ui/assistant_prefs.rs:344
 msgid ""
 "Ask supported models to think before answering. Turning this off can make "
 "replies faster. With it on, Claude Code thinks as its own settings say. The "
@@ -1130,38 +1130,38 @@ msgstr ""
 "es seine eigenen Einstellungen vorsehen. Die anderen Programmierwerkzeuge "
 "folgen immer ihren eigenen Einstellungen."
 
-#: app/src/ui/assistant_prefs.rs:350
+#: app/src/ui/assistant_prefs.rs:351
 msgid "Assistant Chats"
 msgstr "Assistenten-Chats"
 
-#: app/src/ui/assistant_prefs.rs:355
+#: app/src/ui/assistant_prefs.rs:356
 msgid "Email Translations"
 msgstr "E-Mail-Übersetzungen"
 
-#: app/src/ui/assistant_prefs.rs:360
+#: app/src/ui/assistant_prefs.rs:361
 msgid "Reading Bookings"
 msgstr "Buchungen lesen"
 
-#: app/src/ui/assistant_prefs.rs:377 app/src/ui/conversation.rs:707
+#: app/src/ui/assistant_prefs.rs:378 app/src/ui/conversation.rs:707
 #: app/src/ui/window/detached.rs:73
 msgid "Conversation"
 msgstr "Unterhaltung"
 
-#: app/src/ui/assistant_prefs.rs:380
+#: app/src/ui/assistant_prefs.rs:381
 msgid "Show Details Expanded"
 msgstr "Details ausgeklappt anzeigen"
 
-#: app/src/ui/assistant_prefs.rs:382
+#: app/src/ui/assistant_prefs.rs:383
 msgid "Open the model's thinking and each tool it runs as they appear"
 msgstr ""
 "Das Nachdenken des Modells und jedes ausgeführte Werkzeug aufklappen, sobald "
 "sie erscheinen"
 
-#: app/src/ui/assistant_prefs.rs:397 app/src/ui/assistant_prefs.rs:403
+#: app/src/ui/assistant_prefs.rs:398 app/src/ui/assistant_prefs.rs:404
 msgid "Model Requests per Answer"
 msgstr "Modellanfragen pro Antwort"
 
-#: app/src/ui/assistant_prefs.rs:399
+#: app/src/ui/assistant_prefs.rs:400
 msgid ""
 "How many times a turn may ask the model before the assistant gives up. Each "
 "tool it runs costs one."
@@ -1169,11 +1169,11 @@ msgstr ""
 "Wie oft ein Durchgang das Modell fragen darf, bevor der Assistent aufgibt. "
 "Jedes ausgeführte Werkzeug zählt als eine Anfrage."
 
-#: app/src/ui/assistant_prefs.rs:488
+#: app/src/ui/assistant_prefs.rs:489
 msgid "Always Allowed"
 msgstr "Immer erlaubt"
 
-#: app/src/ui/assistant_prefs.rs:490
+#: app/src/ui/assistant_prefs.rs:491
 msgid ""
 "Tools from outside sources that run without asking. Remove one to be asked "
 "again next time."
@@ -1181,100 +1181,100 @@ msgstr ""
 "Werkzeuge aus externen Quellen, die ohne Nachfrage laufen. Entfernen Sie "
 "eines, um beim nächsten Mal wieder gefragt zu werden."
 
-#: app/src/ui/assistant_prefs.rs:506
+#: app/src/ui/assistant_prefs.rs:507
 msgid "Ask Again"
 msgstr "Wieder fragen"
 
-#: app/src/ui/assistant_prefs.rs:510
+#: app/src/ui/assistant_prefs.rs:511
 msgid "Ask again before {tool}"
 msgstr "Vor {tool} wieder fragen"
 
-#: app/src/ui/assistant_prefs.rs:532
+#: app/src/ui/assistant_prefs.rs:533
 msgid "Not found. Install {tool} and sign in by running {command}."
 msgstr ""
 "Nicht gefunden. Installieren Sie {tool} und melden Sie sich mit {command} an."
 
-#: app/src/ui/assistant_prefs.rs:537
+#: app/src/ui/assistant_prefs.rs:538
 msgid "Uses your {tool} login through {path}"
 msgstr "Verwendet Ihre Anmeldung bei {tool} über {path}"
 
-#: app/src/ui/assistant_prefs.rs:557
+#: app/src/ui/assistant_prefs.rs:558
 msgid "Using the key in {variable}"
 msgstr "Es wird der Schlüssel aus {variable} verwendet"
 
-#: app/src/ui/assistant_prefs.rs:568
+#: app/src/ui/assistant_prefs.rs:569
 msgid "{provider} API Key"
 msgstr "{provider}-API-Schlüssel"
 
-#: app/src/ui/assistant_prefs.rs:573
+#: app/src/ui/assistant_prefs.rs:574
 msgid "{provider} API Key (Saved)"
 msgstr "{provider}-API-Schlüssel (gespeichert)"
 
-#: app/src/ui/assistant_prefs.rs:604
+#: app/src/ui/assistant_prefs.rs:605
 msgid "Test the Connection"
 msgstr "Verbindung testen"
 
-#: app/src/ui/assistant_prefs.rs:631
+#: app/src/ui/assistant_prefs.rs:634
 msgid "No answer: {reason}"
 msgstr "Keine Antwort: {reason}"
 
-#: app/src/ui/assistant_prefs.rs:683
+#: app/src/ui/assistant_prefs.rs:689
 msgid "Connection"
 msgstr "Verbindung"
 
-#: app/src/ui/assistant_prefs.rs:796
+#: app/src/ui/assistant_prefs.rs:822
 msgid "Claude Code's own default"
 msgstr "Standard von Claude Code"
 
-#: app/src/ui/assistant_prefs.rs:799
+#: app/src/ui/assistant_prefs.rs:825
 msgid "{tool}'s own default"
 msgstr "Standard von {tool}"
 
-#: app/src/ui/assistant_prefs.rs:811
+#: app/src/ui/assistant_prefs.rs:837
 msgid "Model"
 msgstr "Modell"
 
-#: app/src/ui/assistant_prefs.rs:830 app/src/ui/assistant_prefs.rs:834
+#: app/src/ui/assistant_prefs.rs:856 app/src/ui/assistant_prefs.rs:860
 msgid "Models You Can Use"
 msgstr "Verfügbare Modelle"
 
-#: app/src/ui/assistant_prefs.rs:855
+#: app/src/ui/assistant_prefs.rs:881
 msgid "Search models"
 msgstr "Modelle durchsuchen"
 
-#: app/src/ui/assistant_prefs.rs:872
+#: app/src/ui/assistant_prefs.rs:898
 msgid "Asking for the model list…"
 msgstr "Modellliste wird abgefragt …"
 
-#: app/src/ui/assistant_prefs.rs:988
+#: app/src/ui/assistant_prefs.rs:1017
 msgid "This provider lists no models. Type a name in the field instead."
 msgstr ""
 "Dieser Anbieter listet keine Modelle auf. Geben Sie stattdessen einen Namen "
 "in das Feld ein."
 
-#: app/src/ui/assistant_prefs.rs:1023
+#: app/src/ui/assistant_prefs.rs:1052
 msgid "alias"
 msgstr "Alias"
 
-#: app/src/ui/assistant_prefs.rs:1054
+#: app/src/ui/assistant_prefs.rs:1083
 msgid "Found on This Computer"
 msgstr "Auf diesem Rechner gefunden"
 
-#: app/src/ui/assistant_prefs.rs:1058
+#: app/src/ui/assistant_prefs.rs:1087
 msgid "Looking for local servers, coding-agent tools, and API keys…"
 msgstr "Suche nach lokalen Servern, Coding-Agent-Tools und API-Schlüsseln …"
 
-#: app/src/ui/assistant_prefs.rs:1075
+#: app/src/ui/assistant_prefs.rs:1104
 msgid "Nothing found"
 msgstr "Nichts gefunden"
 
-#: app/src/ui/assistant_prefs.rs:1078
+#: app/src/ui/assistant_prefs.rs:1107
 msgid "Start a local model server or open Claude Subscription for snap setup."
 msgstr ""
 "Starten Sie einen lokalen Modellserver oder öffnen Sie „Claude-Abonnement“, "
 "um Claude Code im Snap einzurichten."
 
-#: app/src/ui/assistant_prefs.rs:1082
+#: app/src/ui/assistant_prefs.rs:1111
 msgid ""
 "Start LM Studio's server or Ollama, install Claude Code, Grok, Copilot, or "
 "OpenCode, or set an API key variable such as OPENAI_API_KEY, then open "
@@ -1285,24 +1285,24 @@ msgstr ""
 "einen API-Schlüssel wie OPENAI_API_KEY und öffnen Sie dann die Einstellungen "
 "erneut."
 
-#: app/src/ui/assistant_prefs.rs:1095
+#: app/src/ui/assistant_prefs.rs:1124
 msgid ""
 "Not signed in. Run {command} in a terminal, then open Preferences again."
 msgstr ""
 "Nicht angemeldet. Führen Sie {command} in einem Terminal aus und öffnen Sie "
 "dann die Einstellungen erneut."
 
-#: app/src/ui/assistant_prefs.rs:1102
+#: app/src/ui/assistant_prefs.rs:1131
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} und {count} weiteres"
 msgstr[1] "{model} und {count} weitere"
 
-#: app/src/ui/assistant_prefs.rs:1114
+#: app/src/ui/assistant_prefs.rs:1143
 msgid "Use"
 msgstr "Verwenden"
 
-#: app/src/ui/assistant_prefs.rs:1119
+#: app/src/ui/assistant_prefs.rs:1148
 msgid "Use {provider}"
 msgstr "{provider} verwenden"
 

@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use mailrs_ffi::{AiPageData, AiValue, EnteredData, FfiError, PaneRow, SettingsHandle};
+use mailrs_ffi::{AiPageData, AiValue, EnteredData, FfiError, PaneRow, SettingsHandle, TestedData};
 
 use crate::assistant::Model;
 
@@ -222,7 +222,7 @@ fn test_of(
     running: &mut Running,
     settings: &Arc<SettingsHandle>,
     entered: EnteredData,
-) -> Result<String, FfiError> {
+) -> Result<TestedData, FfiError> {
     let settings = Arc::clone(settings);
     running.wait(60, async move {
         settings.ai_test("local".into(), entered).await
@@ -240,13 +240,13 @@ fn testing_uses_what_the_sheet_shows_not_what_was_saved() {
         base_url: format!("{}/", model.base),
         ..EnteredData::default()
     };
-    assert_eq!(
-        test_of(&mut running, &settings, shown).unwrap(),
-        "Connected, 2 models available"
-    );
+    let said = test_of(&mut running, &settings, shown).unwrap();
+    assert_eq!(said.words, "Connected, 2 models available");
+    assert!(said.answered);
     // The saved address is dead, so testing what was saved fails, and says why.
     let said = test_of(&mut running, &settings, EnteredData::default()).unwrap();
-    assert!(said.starts_with("No answer: "), "{said}");
+    assert!(said.words.starts_with("No answer: "), "{said:?}");
+    assert!(!said.answered);
     settings.close();
 }
 
@@ -353,6 +353,8 @@ fn the_model_picker_lists_what_the_sheet_s_server_offers() {
         .map(|r| (r.id.as_str(), r.chosen))
         .collect();
     assert_eq!(rows, [("a-model", true), ("other-model", false)]);
+    assert!(picker.answered);
+    assert_eq!(picker.connection, "local");
     assert!(picker.note.is_none());
     settings.close();
 }

@@ -43,6 +43,7 @@ struct AIConnectionsTests {
         var uses: UsedForData
         var hold: CheckedContinuation<Void, Never>?
         var holdTests = false
+        var answers = true
         init(uses: UsedForData) { self.uses = uses }
     }
 
@@ -59,7 +60,8 @@ struct AIConnectionsTests {
             test: { connection, entered in
                 script.tested.append((connection, entered))
                 if script.holdTests { await withCheckedContinuation { script.hold = $0 } }
-                return "Connected, 2 models available"
+                return TestedData(
+                    words: script.answers ? "Connected, 2 models available" : "No answer", answered: script.answers)
             },
             saveKey: { connection, provider, text in
                 script.saved.append((connection, provider, text))
@@ -69,6 +71,7 @@ struct AIConnectionsTests {
             models: { feature, entered in
                 script.asked.append("models:\(feature):\(entered.baseUrl)")
                 return ModelPickerData(
+                    answered: true, connection: "local",
                     rows: [PickRowData(id: "a-model", name: "A Model", alias: false, chosen: true, subtitle: nil)],
                     note: nil, searchable: true)
             },
@@ -236,6 +239,73 @@ struct AIConnectionsTests {
         #expect(script.changes == ["server-address="])
     }
 
+    @Test func anAddressAndKeyThatAnsweredAreSaved() async throws {
+        let script = Script(uses: used())
+        let model = model(script) { self.connections(saved: script.saved_) }
+        await model.load()
+        model.typeAddress("http://127.0.0.1:9999/v1", for: "local")
+        model.drafts["local"]?.key = "sk-typed"
+        script.answers = false
+        await model.test("local")
+        #expect(script.changes.isEmpty, "a server that does not answer replaces nothing")
+        #expect(script.saved.isEmpty)
+        script.answers = true
+        await model.test("local")
+        #expect(script.changes == ["server-address=http://127.0.0.1:9999/v1"])
+        #expect(script.saved.map(\.2) == ["sk-typed"])
+        #expect(model.lines["local"] == "Connected, 2 models available\nSaved in the keyring")
+        #expect(model.draft("local") == ConnectionDraft(), "the row shows what was saved")
+        await model.test("local")
+        #expect(script.changes.count == 1, "nothing typed, nothing saved")
+        #expect(script.saved.count == 1)
+    }
+
+    @Test func aListedServerIsSaved() async throws {
+        let script = Script(uses: used())
+        let model = model(script) { self.connections() }
+        await model.load()
+        model.typeAddress("http://127.0.0.1:9999/v1", for: "local")
+        await model.loadModels("assistant")
+        #expect(script.changes == ["server-address=http://127.0.0.1:9999/v1"])
+    }
+
+    @Test func fieldsChangedDuringATestAreNotSaved() async throws {
+        let script = Script(uses: used())
+        script.holdTests = true
+        let model = model(script) { self.connections() }
+        await model.load()
+        model.typeAddress("http://127.0.0.1:9999/v1", for: "local")
+        let testing = Task { await model.test("local") }
+        while script.hold == nil { try await Task.sleep(for: .milliseconds(2)) }
+        model.typeAddress("http://127.0.0.1:8888/v1", for: "local")
+        script.hold?.resume()
+        await testing.value
+        #expect(script.changes.isEmpty)
+        #expect(model.draft("local").address == "http://127.0.0.1:8888/v1")
+    }
+
+    @Test func aBlankKeyRemovesNothing() async throws {
+        let script = Script(uses: used())
+        let model = model(script) { self.connections(saved: true) }
+        await model.load()
+        model.typeAddress(" ", for: "local")
+        model.drafts["local"]?.key = " "
+        await model.test("local")
+        #expect(script.changes.isEmpty)
+        #expect(script.saved.isEmpty)
+    }
+
+    @Test func aFoundServerReplacesATypedAddress() async throws {
+        let script = Script(uses: used())
+        let model = model(script) { self.connections() }
+        await model.load()
+        model.typeAddress("http://127.0.0.1:9999/v1", for: "local")
+        await model.use(found: 0)
+        await model.loadModels("assistant")
+        #expect(script.asked.last == "models:assistant:", "the typed address is not asked again")
+        #expect(script.changes.isEmpty)
+    }
+
     @Test func anUntouchedAddressIsNotSent() async throws {
         let script = Script(uses: used())
         let model = model(script) { self.connections() }
@@ -299,6 +369,7 @@ struct AIConnectionsTests {
             first = false
             if mine { for await _ in gate { break } }
             return ModelPickerData(
+                    answered: true, connection: "local",
                 rows: [PickRowData(id: mine ? "old" : "new", name: "", alias: false, chosen: false, subtitle: nil)],
                 note: nil, searchable: true)
         }
