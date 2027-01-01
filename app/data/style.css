@@ -2937,8 +2937,6 @@ button.event-block.task-item .bar { margin: 0 6px 0 2px; }
 .mail-preferences .storage-head { padding: 14px 12px; }
 .mail-preferences .storage-total { font-size: 17px; font-weight: 800; }
 .mail-preferences .privacy-count { font-size: 17px; font-weight: 700; }
-/* A list row inside a list row pads twice; the settings around it pad once. */
-.mail-preferences row.privacy-senders > box > list > row.header { padding: 0; }
 .mail-preferences .privacy-note label.title { font-size: 0.93em; opacity: 0.75; }
 
 /* ---- All Attachments ---------------------------------------------------- */
