@@ -15,7 +15,7 @@ use mailrs_domain::translate::{fill, gettext};
 use mailrs_gmail::{ConnectionsPage, ContactFields, Person};
 
 use super::ContactsService;
-use super::dav_read::{TOKEN_CTAG, TOKEN_SYNC, backend};
+use super::dav_read::{TOKEN_CTAG, TOKEN_SYNC, backend, is_gone};
 use crate::BackendError;
 
 const PHOTO_SCHEME: &str = "carddav-photo:";
@@ -463,7 +463,7 @@ impl<D: DavApi> ContactsService for CardDav<D> {
         let wanted = page_token
             .map(|p| p.parse::<u64>().map_err(|_| BackendError::StateLost))
             .transpose()?;
-        let (book, batch, deleted, done, serial, tokens, read_only) = {
+        let (book, batch, mut deleted, done, serial, tokens, read_only) = {
             let mut held = self.pending.lock().unwrap_or_else(PoisonError::into_inner);
             let pending = held
                 .as_mut()
@@ -493,16 +493,22 @@ impl<D: DavApi> ContactsService for CardDav<D> {
             (book, batch, deleted, done, serial, tokens, read_only)
         };
         let fetched = match batch.is_empty() {
-            true => Vec::new(),
-            false => {
-                self.api
-                    .fetch(&book, Kind::AddressBook, &batch)
-                    .await
-                    .map_err(|e| self.err(e))?
-                    .found
-            }
+            true => Default::default(),
+            false => self
+                .api
+                .fetch(&book, Kind::AddressBook, &batch)
+                .await
+                .map_err(|e| self.err(e))?,
         };
+        // A card listed and gone before the fetch has gone.
+        if let Some(first) = fetched.gone.first()
+            && (!fetched.found.is_empty()
+                || is_gone(&*self.api, first).await.map_err(|e| self.err(e))?)
+        {
+            deleted.extend(fetched.gone);
+        }
         let people = fetched
+            .found
             .into_iter()
             .filter_map(|f| match vcard::read_card(&f.body) {
                 Ok(mut card) => {

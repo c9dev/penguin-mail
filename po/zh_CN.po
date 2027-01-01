@@ -18349,23 +18349,23 @@ msgstr "密钥环拒绝操作：{reason}"
 msgid "A rule on this computer forwarded the attached message from {address}."
 msgstr "此电脑上的规则转发了 {address} 的邮件，内容如附件。"
 
-#: sync/src/services/caldav.rs:684
+#: sync/src/services/caldav.rs:690
 msgid "An event needs an ID to be imported."
 msgstr "活动需要识别码才能导入。"
 
-#: sync/src/services/caldav.rs:743
+#: sync/src/services/caldav.rs:749
 msgid "A CalDAV calendar cannot store attached files."
 msgstr "CalDAV 日历无法保存附加文件。"
 
-#: sync/src/services/caldav.rs:749
+#: sync/src/services/caldav.rs:755
 msgid "A CalDAV calendar has no files to share."
 msgstr "CalDAV 日历没有可共享的文件。"
 
-#: sync/src/services/caldav.rs:809
+#: sync/src/services/caldav.rs:815
 msgid "You are not a guest of this event."
 msgstr "并非此活动的参与者。"
 
-#: sync/src/services/caldav.rs:818
+#: sync/src/services/caldav.rs:824
 msgid "Penguin Mail cannot change the calendar list of a CalDAV server."
 msgstr "Penguin Mail 无法更改 CalDAV 服务器的日历列表。"
 
@@ -18381,7 +18381,7 @@ msgid ""
 "this contact."
 msgstr "有多个分组同名。添加此联系人前，请先在账号中为它们重命名。"
 
-#: sync/src/services/carddav.rs:628
+#: sync/src/services/carddav.rs:634
 msgid ""
 "The contact was created, but some groups could not be saved. Retry in this "
 "editor to finish without creating another contact: {reason}"
@@ -18389,7 +18389,7 @@ msgstr ""
 "联系人已创建，但部分分组未能保存。请在此编辑器中重试，这样不会再创建一个联系"
 "人：{reason}"
 
-#: sync/src/services/carddav.rs:687
+#: sync/src/services/carddav.rs:693
 msgid ""
 "Some group changes could not be saved. Refresh contacts before trying again: "
 "{reason}"

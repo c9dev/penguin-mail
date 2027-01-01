@@ -132,7 +132,7 @@ async fn a_whole_read_pages_by_fifty_and_ends_with_a_sync_token() {
                 assert!(
                     got.next_sync
                         .as_deref()
-                        .is_some_and(|t| t.starts_with("sync2:"))
+                        .is_some_and(|t| t.starts_with("sync3:"))
                 );
                 break;
             }
@@ -176,7 +176,7 @@ async fn a_sync_token_from_an_older_version_reads_the_calendar_whole() {
     let (dav, _, caldav) = adapter().await;
     dav.put_resource(&format!("{WORK}a.ics"), &one_off_ics("a", "Lunch"));
     let (_, _, _, token) = read_all(&caldav, None).await.unwrap();
-    let older = token.unwrap().replacen("sync2:", "sync:", 1);
+    let older = token.unwrap().replacen("sync3:", "sync2:", 1);
     assert!(matches!(
         read_all(&caldav, Some(&older)).await,
         Err(BackendError::StateLost)
@@ -197,6 +197,20 @@ async fn a_later_read_brings_what_changed_and_what_went() {
         ["Lunch moved"]
     );
     assert_eq!(removed, ["b"]);
+}
+
+/// Issue 616: the only change was a deletion, and the read failed each time.
+#[tokio::test]
+async fn an_event_listed_as_changed_that_the_server_no_longer_has_goes() {
+    let (dav, _, caldav) = adapter().await;
+    dav.put_resource(&format!("{WORK}a.ics"), &one_off_ics("a", "Lunch"));
+    let (_, _, _, token) = read_all(&caldav, None).await.unwrap();
+    dav.with(|s| s.lists_gone_as_changed = true);
+    dav.remove_resource(&format!("{WORK}a.ics"));
+    let (events, removed, _, next) = read_all(&caldav, token.as_deref()).await.unwrap();
+    assert!(events.is_empty());
+    assert_eq!(removed, ["a"]);
+    assert_ne!(next, token, "the next read goes on from here");
 }
 
 #[tokio::test]

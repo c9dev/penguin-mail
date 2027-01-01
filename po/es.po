@@ -19259,23 +19259,23 @@ msgstr "El depósito de claves se ha negado: {reason}"
 msgid "A rule on this computer forwarded the attached message from {address}."
 msgstr "Una regla de este equipo ha reenviado el mensaje adjunto de {address}."
 
-#: sync/src/services/caldav.rs:684
+#: sync/src/services/caldav.rs:690
 msgid "An event needs an ID to be imported."
 msgstr "Un evento necesita un identificador para importarse."
 
-#: sync/src/services/caldav.rs:743
+#: sync/src/services/caldav.rs:749
 msgid "A CalDAV calendar cannot store attached files."
 msgstr "Un calendario CalDAV no puede guardar archivos adjuntos."
 
-#: sync/src/services/caldav.rs:749
+#: sync/src/services/caldav.rs:755
 msgid "A CalDAV calendar has no files to share."
 msgstr "Un calendario CalDAV no tiene archivos que compartir."
 
-#: sync/src/services/caldav.rs:809
+#: sync/src/services/caldav.rs:815
 msgid "You are not a guest of this event."
 msgstr "No eres invitado de este evento."
 
-#: sync/src/services/caldav.rs:818
+#: sync/src/services/caldav.rs:824
 msgid "Penguin Mail cannot change the calendar list of a CalDAV server."
 msgstr ""
 "Penguin Mail no puede cambiar la lista de calendarios de un servidor CalDAV."
@@ -19296,7 +19296,7 @@ msgstr ""
 "Varios grupos tienen el mismo nombre. Cámbiales el nombre en la cuenta antes "
 "de añadir este contacto."
 
-#: sync/src/services/carddav.rs:628
+#: sync/src/services/carddav.rs:634
 msgid ""
 "The contact was created, but some groups could not be saved. Retry in this "
 "editor to finish without creating another contact: {reason}"
@@ -19305,7 +19305,7 @@ msgstr ""
 "Vuelve a intentarlo en este editor para terminar sin crear otro contacto: "
 "{reason}"
 
-#: sync/src/services/carddav.rs:687
+#: sync/src/services/carddav.rs:693
 msgid ""
 "Some group changes could not be saved. Refresh contacts before trying again: "
 "{reason}"

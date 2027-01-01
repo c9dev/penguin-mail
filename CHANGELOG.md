@@ -130,6 +130,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - On a computer without graphics acceleration, such as some virtual machines, a holiday picture no longer shows a pink block.
 - The calendar of a JMAP account keeps up with changes made somewhere else. After a check that found nothing new, it could miss every new, changed or deleted event until you restarted Penguin Mail.
 - On a JMAP account, an event or a contact deleted somewhere else no longer stays when the server lists it as changed and then no longer has it.
+- An event or a contact deleted on a CalDAV or CardDAV server now goes here too when the server reports the deletion in a less common way. Each such calendar is read again once after the update, which clears deleted events that stayed.
 
 ## 1.1.4 (2026-12-24)
 

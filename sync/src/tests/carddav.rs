@@ -97,6 +97,41 @@ async fn a_later_read_brings_changes_and_deletions_from_each_book() {
 }
 
 #[tokio::test]
+async fn a_card_listed_as_changed_that_the_server_no_longer_has_goes() {
+    let (dav, carddav) = adapter();
+    dav.put_resource(
+        "/card/default/ana.vcf",
+        &card("a", "Ana Rocha", "ana@example.pt"),
+    );
+    let first = read_all(&carddav, None).await.unwrap();
+    dav.with(|s| s.lists_gone_as_changed = true);
+    dav.remove_resource("/card/default/ana.vcf");
+    let next = read_all(&carddav, first.next_sync_token.as_deref())
+        .await
+        .unwrap();
+    assert_eq!(next.deleted, ["/card/default/ana.vcf"]);
+}
+
+#[tokio::test]
+async fn a_card_the_multiget_misses_stays_while_the_server_has_it() {
+    let (dav, carddav) = adapter();
+    dav.put_resource(
+        "/card/default/ana.vcf",
+        &card("a", "Ana Rocha", "ana@example.pt"),
+    );
+    let first = read_all(&carddav, None).await.unwrap();
+    dav.put_resource(
+        "/card/default/ana.vcf",
+        &card("a", "Ana Dias", "ana@example.pt"),
+    );
+    dav.with(|s| s.fetch_nothing = true);
+    let next = read_all(&carddav, first.next_sync_token.as_deref())
+        .await
+        .unwrap();
+    assert!(next.deleted.is_empty());
+}
+
+#[tokio::test]
 async fn an_address_book_that_came_or_went_reads_everything_again() {
     let (dav, carddav) = adapter();
     let first = read_all(&carddav, None).await.unwrap();

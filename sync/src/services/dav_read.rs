@@ -7,7 +7,7 @@
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Mutex, PoisonError};
 
-use mailrs_dav::DavError;
+use mailrs_dav::{DavApi, DavError};
 
 use crate::BackendError;
 
@@ -76,6 +76,16 @@ impl Reads {
             last,
             token,
         })
+    }
+}
+
+/// Whether the server itself says that `href` is gone. A multiget that finds
+/// nothing is not proof: iCloud answered that way for events it still had.
+pub(super) async fn is_gone(api: &impl DavApi, href: &str) -> Result<bool, DavError> {
+    match api.get(href).await {
+        Ok(_) | Err(DavError::TooLarge(_)) => Ok(false),
+        Err(DavError::NotFound) => Ok(true),
+        Err(err) => Err(err),
     }
 }
 

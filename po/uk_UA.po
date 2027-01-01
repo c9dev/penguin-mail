@@ -19400,23 +19400,23 @@ msgid "A rule on this computer forwarded the attached message from {address}."
 msgstr ""
 "Правило на цьому комп'ютері переслало вкладене повідомлення від {address}."
 
-#: sync/src/services/caldav.rs:684
+#: sync/src/services/caldav.rs:690
 msgid "An event needs an ID to be imported."
 msgstr "Щоб імпортувати подію, вона повинна мати ідентифікатор."
 
-#: sync/src/services/caldav.rs:743
+#: sync/src/services/caldav.rs:749
 msgid "A CalDAV calendar cannot store attached files."
 msgstr "Календар CalDAV не може зберігати вкладені файли."
 
-#: sync/src/services/caldav.rs:749
+#: sync/src/services/caldav.rs:755
 msgid "A CalDAV calendar has no files to share."
 msgstr "Календар CalDAV не має файлів для спільного доступу."
 
-#: sync/src/services/caldav.rs:809
+#: sync/src/services/caldav.rs:815
 msgid "You are not a guest of this event."
 msgstr "Ви не є гостем цієї події."
 
-#: sync/src/services/caldav.rs:818
+#: sync/src/services/caldav.rs:824
 msgid "Penguin Mail cannot change the calendar list of a CalDAV server."
 msgstr "Penguin Mail не може змінювати список календарів сервера CalDAV."
 
@@ -19436,7 +19436,7 @@ msgstr ""
 "Кілька груп мають однакову назву. Перейменуйте їх в обліковому записі, перш "
 "ніж додавати цей контакт."
 
-#: sync/src/services/carddav.rs:628
+#: sync/src/services/carddav.rs:634
 msgid ""
 "The contact was created, but some groups could not be saved. Retry in this "
 "editor to finish without creating another contact: {reason}"
@@ -19444,7 +19444,7 @@ msgstr ""
 "Контакт створено, але деякі групи не вдалося зберегти. Спробуйте ще раз у "
 "цьому редакторі, щоб завершити без другого контакту: {reason}"
 
-#: sync/src/services/carddav.rs:687
+#: sync/src/services/carddav.rs:693
 msgid ""
 "Some group changes could not be saved. Refresh contacts before trying again: "
 "{reason}"
