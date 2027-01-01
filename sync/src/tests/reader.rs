@@ -386,6 +386,28 @@ async fn reporting_a_card_hides_it_keeps_the_assistant_away_and_undo_brings_it_b
 }
 
 #[tokio::test]
+async fn a_late_read_of_a_reported_message_does_not_send_it_to_the_assistant_again() {
+    let h = waiting(mail_file!("assistant-flight"), EASYJET, 1).await;
+    let reader = Fake::answering(flight(json!({})));
+    h.sync.assistant_step(&reader).await.unwrap();
+    let id = carried(&h, "m").await[0].id;
+    let body = h.sync.body("m").await.unwrap();
+    h.sync.report_booking("m", id).await.unwrap();
+    // A pass that chose the message before the report ends only now, with
+    // its body or without one.
+    h.sync.file_bookings("m", &body).await.unwrap();
+    assert_eq!(outcome(&h, "m").await.as_deref(), Some("reported"));
+    let account = h.account_id;
+    h.db.write(move |c| bookings::record(c, account, "m", "retry", 1, now_millis()))
+        .await
+        .unwrap();
+    assert_eq!(outcome(&h, "m").await.as_deref(), Some("reported"));
+    h.sync.bookings_step().await.unwrap();
+    h.sync.assistant_step(&reader).await.unwrap();
+    assert_eq!(reader.asked(), 1, "reported mail is not read again");
+}
+
+#[tokio::test]
 async fn a_report_keeps_a_booking_another_message_still_carries() {
     let h = harness().await;
     deliver(

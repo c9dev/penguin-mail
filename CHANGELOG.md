@@ -110,6 +110,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Import from Gmail refuses a signature whose picture is a file on this computer, and says so.
 - A message you open or mark as read in Junk, Trash, a search or another list the server keeps shows as read at once.
 - After Undo, a booking card offers Remove from Calendar only when its events are back on the calendar.
+- A booking card you reported as wrong no longer comes back when its mail was still being read in the background.
 - On a Mac, a message action finds programs from Homebrew and MacPorts when Penguin Mail was opened from the Finder.
 - Deleting a contact takes the birthday off the calendar at once.
 - Forwarding a message with files from an account that is not connected opens the message and names the files it could not include, instead of doing nothing.
