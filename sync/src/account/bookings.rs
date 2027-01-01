@@ -190,7 +190,7 @@ impl AccountSync {
 
     /// Reads `body` of `message_id` for bookings and files what it finds.
     /// Records the read, so nobody reads the message twice. Returns how
-    /// many bookings the message carries.
+    /// many bookings it filed: none when the message was settled meanwhile.
     pub async fn file_bookings(
         &self,
         message_id: &str,
@@ -288,9 +288,15 @@ impl AccountSync {
                 &names,
             );
         let (key, text_id) = (self.account_id, message_id.to_string());
-        let (filed, threads) = self
+        let written = self
             .db
             .write(move |c| {
+                // Another read, or a report, may have settled the message
+                // while this one waited for its body.
+                let seen = bookings::outcome(c, key, &text_id)?;
+                if seen.is_some_and(|(outcome, _)| outcome != "skip" && outcome != "retry") {
+                    return Ok(None);
+                }
                 let filed = file(c, key, &text_id, found)?;
                 let outcome = match (filed.len(), asks) {
                     (0, true) => "ask",
@@ -300,9 +306,12 @@ impl AccountSync {
                 bookings::record(c, key, &text_id, outcome, 0, now_millis())?;
                 // The rows that show these bookings, in this thread and in
                 // any other that an earlier mail about them sits in.
-                Ok((filed.len(), bookings::threads_of(c, key, &filed)?))
+                Ok(Some((filed.len(), bookings::threads_of(c, key, &filed)?)))
             })
             .await?;
+        let Some((filed, threads)) = written else {
+            return Ok(0);
+        };
         if filed > 0 {
             tracing::debug!(account = account_id, filed, "filed bookings from a message");
             self.emit_threads(threads);

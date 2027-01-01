@@ -107,6 +107,35 @@ async fn an_arriving_booking_is_filed_and_marks_its_list_row() {
 }
 
 #[tokio::test]
+async fn a_read_that_ends_after_a_report_does_not_bring_the_card_back() {
+    let h = harness().await;
+    deliver(
+        &h,
+        "stay",
+        mail_file!("stay-jsonld"),
+        2,
+        CASA,
+        "Your booking is confirmed",
+        &["INBOX"],
+    );
+    h.bootstrap_all().await;
+    h.sync.bookings_step().await.unwrap();
+    let body = h.sync.body("stay").await.unwrap();
+    let id = carried(&h, "stay").await[0].id;
+    h.sync.report_booking("stay", id).await.unwrap();
+    // A pass that chose the message before the report files it only now.
+    assert_eq!(h.sync.file_bookings("stay", &body).await.unwrap(), 0);
+    assert!(carried(&h, "stay").await.is_empty());
+    let account = h.account_id;
+    let (outcome, _) =
+        h.db.read(move |c| bookings::outcome(c, account, "stay"))
+            .await
+            .unwrap()
+            .unwrap();
+    assert_eq!(outcome, "reported");
+}
+
+#[tokio::test]
 async fn a_later_mail_about_the_booking_changes_it_and_an_earlier_one_does_not() {
     let h = harness().await;
     deliver(
