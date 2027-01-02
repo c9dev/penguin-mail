@@ -1008,6 +1008,7 @@ impl MainWindow {
                 .title(crate::keyring_plug::notice_markup())
                 .button_label(gettext("Copy Command"))
                 .build();
+            crate::ui::hide_when_closed(&keyring_banner);
             content.append(&keyring_banner);
             content.append(&stack);
             stack.set_vexpand(true);

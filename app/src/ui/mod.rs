@@ -318,6 +318,15 @@ pub fn wrapping_toast(text: &str) -> adw::Toast {
     adw::Toast::builder().custom_title(&title).build()
 }
 
+/// Takes a closed banner out of the window, since a screen reader still
+/// finds the words of one that is only folded away.
+pub fn hide_when_closed(banner: &adw::Banner) {
+    banner
+        .bind_property("revealed", banner, "visible")
+        .sync_create()
+        .build();
+}
+
 /// Follows the input method's unfinished word in `entry`. While it is
 /// there, a key belongs to the input method: Enter accepts a candidate,
 /// Backspace corrects it and Escape cancels it. A handler in the capture

@@ -289,6 +289,7 @@ impl Contacts {
             .title(&words.title)
             .button_label(&words.open)
             .build();
+        crate::ui::hide_when_closed(&banner);
         page.append(&banner);
         page.append(&bin);
         page.append(&lane.revealer);

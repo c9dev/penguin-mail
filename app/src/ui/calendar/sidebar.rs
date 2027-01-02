@@ -323,7 +323,7 @@ impl CalendarSidebar {
 
         let birthdays = gtk::CheckButton::builder()
             .label(gettext("Birthdays"))
-            .margin_start(8)
+            .css_classes(["calendar-extra"])
             .margin_top(8)
             .build();
         crate::ui::name(&birthdays, &gettext("Birthdays"));
@@ -331,18 +331,20 @@ impl CalendarSidebar {
             let on_change = Rc::clone(&on_change);
             move |button| on_change(ListChange::Birthdays(button.is_active()))
         });
-        content.append(&birthdays);
         let tasks = gtk::CheckButton::builder()
             .label(gettext("Tasks"))
-            .margin_start(8)
-            .margin_top(4)
+            .css_classes(["calendar-extra"])
             .build();
         crate::ui::name(&tasks, &gettext("Tasks"));
         tasks.connect_toggled({
             let on_change = Rc::clone(&on_change);
             move |button| on_change(ListChange::Tasks(button.is_active()))
         });
-        content.append(&tasks);
+        // A box of their own: `content` leaves 10 px between its parts.
+        let extras = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        extras.append(&birthdays);
+        extras.append(&tasks);
+        content.append(&extras);
 
         let calendar_list = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)

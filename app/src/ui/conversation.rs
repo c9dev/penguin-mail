@@ -405,6 +405,7 @@ impl ConversationView {
             .button_label(gettext("Load Images"))
             .revealed(false)
             .build();
+        crate::ui::hide_when_closed(&banner);
         let (list_banner, unsubscribe, hide_list) = list_band();
         let bulk = adw::WrapBox::builder()
             .child_spacing(10)
