@@ -134,6 +134,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - The row titles on the Preferences pages now start at the same place. Rows that fold open and **Space on the Server** sat 2 and 4 pixels further in. In an account, a row that folds open now lights up across its whole width when you point at it.
 - An event or a contact deleted on a CalDAV or CardDAV server now goes here too when the server reports the deletion in a less common way. Each such calendar is read again once after the update, which clears deleted events that stayed.
 - Birthdays and Tasks line up with the calendars under them in the calendar's sidebar, and a screen reader no longer finds notices that are not showing, such as the one about hidden images.
+- In Day and Week, the calendar now finishes updating when new events arrive while the box for a new event is open. It stopped partway, and the time you had picked lost its mark.
 
 ## 1.1.4 (2026-12-24)
 
