@@ -28,15 +28,16 @@ use mailrs_domain::calendar::{self as model, Access, Notify, split_occurrence_id
 use mailrs_domain::invitation::Answer;
 use mailrs_domain::translate::gettext;
 
-use super::dav_read::{Reads, TOKEN_CTAG, backend};
+use super::dav_read::{Reads, TOKEN_CTAG, backend, is_gone};
 use super::{AnyMail, CalendarService};
 use crate::BackendError;
 use crate::invitations::mail;
 
-/// A calendar's sync token. It is not `sync:`, which older versions stored
-/// for iCloud calendars that had listed events and returned none: those
-/// tokens read as lost, and each calendar is read whole once.
-const TOKEN_SYNC: &str = "sync2:";
+/// A calendar's sync token. It is not `sync:` or `sync2:`, which older
+/// versions stored after reads that lost events (iCloud listed them and
+/// returned none) or kept deleted ones: those tokens read as lost, and each
+/// calendar is read whole once.
+const TOKEN_SYNC: &str = "sync3:";
 
 /// Etags this adapter wrote, newest last, so a second change to one
 /// resource follows the first rather than reading as changed elsewhere.
@@ -295,9 +296,14 @@ impl<D: DavApi> CalDav<D> {
         // the fetch (iCloud, when asked by an address it does not know).
         // Failing here keeps the read's sync token from being stored over
         // an empty calendar.
-        // Events the client left out for size are an answer too.
+        // Events the client left out for size are an answer too, and events
+        // that were all deleted since are none to hand over.
         let (fetched, too_large) = (fetch.found, fetch.too_large);
-        if !taken.hrefs.is_empty() && fetched.is_empty() && too_large.is_empty() {
+        if let Some(first) = taken.hrefs.first()
+            && fetched.is_empty()
+            && too_large.is_empty()
+            && !is_gone(&*self.api, first).await.map_err(|e| self.err(e))?
+        {
             return Err(BackendError::Refused(format!(
                 "the server listed {} events and returned none",
                 taken.hrefs.len()

@@ -92,12 +92,14 @@ pub struct Fetched {
     pub body: String,
 }
 
-/// What a multiget returned: the resources, and the hrefs of any left out
-/// for passing [`MOST_RESOURCE_BYTES`].
+/// What a multiget returned: the resources, the hrefs of any left out for
+/// passing [`MOST_RESOURCE_BYTES`], and those the server says it no longer
+/// has.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Fetch {
     pub found: Vec<Fetched>,
     pub too_large: Vec<String>,
+    pub gone: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -889,11 +891,11 @@ impl DavApi for DavClient {
                 }
                 other => other?,
             };
-            for r in found
-                .responses
-                .into_iter()
-                .filter(|r| r.status != Some(404))
-            {
+            for r in found.responses {
+                if r.status == Some(404) {
+                    out.gone.push(absolute(&asked, &r.href));
+                    continue;
+                }
                 let Some(body) = r.props.calendar_data.or(r.props.address_data) else {
                     continue;
                 };

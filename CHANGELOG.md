@@ -132,6 +132,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - The calendar of a JMAP account keeps up with changes made somewhere else. After a check that found nothing new, it could miss every new, changed or deleted event until you restarted Penguin Mail.
 - On a JMAP account, an event or a contact deleted somewhere else no longer stays when the server lists it as changed and then no longer has it.
 - The row titles on the Preferences pages now start at the same place. Rows that fold open and **Space on the Server** sat 2 and 4 pixels further in. In an account, a row that folds open now lights up across its whole width when you point at it.
+- An event or a contact deleted on a CalDAV or CardDAV server now goes here too when the server reports the deletion in a less common way. Each such calendar is read again once after the update, which clears deleted events that stayed.
 
 ## 1.1.4 (2026-12-24)
 

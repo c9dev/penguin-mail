@@ -60,9 +60,12 @@ pub struct FakeState {
     /// Apple's mark for none; a URL gets a group and
     /// a label.
     pub google_quirks: bool,
-    /// A multiget answers none of the resources it names, as iCloud did to
-    /// a request that named them by full URL.
+    /// A multiget finds none of the resources it names though the server
+    /// has them, as iCloud did to a request that named them by full URL.
     pub fetch_nothing: bool,
+    /// `sync-collection` names a deleted resource as a changed one, so only
+    /// the fetch after it says that it went.
+    pub lists_gone_as_changed: bool,
 }
 
 /// What Google's CardDAV makes of a card it was sent.
@@ -350,6 +353,10 @@ impl DavApi for FakeDav {
                             href: href.into(),
                             etag: etag.clone(),
                         }),
+                        _ if s.lists_gone_as_changed => synced.changed.push(Member {
+                            href: href.into(),
+                            etag: "\"old\"".into(),
+                        }),
                         _ => synced.removed.push(href.into()),
                     }
                 }
@@ -389,11 +396,15 @@ impl DavApi for FakeDav {
         let mut s = self.open()?;
         s.gets += hrefs.len();
         if s.fetch_nothing {
-            return Ok(Fetch::default());
+            return Ok(Fetch {
+                gone: hrefs.to_vec(),
+                ..Fetch::default()
+            });
         }
         let mut out = Fetch::default();
         for h in hrefs.iter().map(|h| canonical_href(h)) {
             let Some((etag, body)) = s.resources.get(&h) else {
+                out.gone.push(h);
                 continue;
             };
             if body.len() > crate::MOST_RESOURCE_BYTES {

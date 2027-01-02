@@ -27,7 +27,8 @@ pub struct Multistatus {
 pub struct DavResponse {
     pub href: String,
     /// The response's own status, which `sync-collection` sets to 404 for
-    /// a member that went.
+    /// a member that went. Also 404 for a 410, and where the server says
+    /// "not found" of every property instead of the member.
     pub status: Option<u16>,
     /// The properties the server answered with a 2xx.
     pub props: Props,
@@ -139,13 +140,19 @@ fn response(node: Node) -> DavResponse {
         status: child(node, DAV, "status").and_then(status_code),
         props: Props::default(),
     };
+    let mut answered = Vec::new();
     for propstat in node.children().filter(|c| is(*c, DAV, "propstat")) {
-        let ok = child(propstat, DAV, "status")
-            .and_then(status_code)
-            .is_some_and(|s| (200..300).contains(&s));
+        let status = child(propstat, DAV, "status").and_then(status_code);
+        answered.push(status);
+        let ok = status.is_some_and(|s| (200..300).contains(&s));
         if let (true, Some(prop)) = (ok, child(propstat, DAV, "prop")) {
             read_props(prop, &mut read.props);
         }
+    }
+    let gone = |status: &Option<u16>| matches!(status, Some(404 | 410));
+    let no_property = !answered.is_empty() && answered.iter().all(gone);
+    if gone(&read.status) || (read.status.is_none() && no_property) {
+        read.status = Some(404);
     }
     read
 }

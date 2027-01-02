@@ -122,6 +122,30 @@ async fn a_sync_report_splits_changes_removals_and_a_truncation() {
     assert_eq!(synced.token, "http://radicale.org/ns/sync/abc");
 }
 
+/// RFC 6578 puts a deleted member's 404 on the response. Some servers put
+/// it on the properties instead, or answer 410.
+#[tokio::test]
+async fn a_sync_report_reads_a_deletion_however_the_server_writes_it() {
+    let server = MockServer::start().await;
+    let xml = "<d:multistatus xmlns:d=\"DAV:\">\
+         <d:response><d:href>/cal/work/a.ics</d:href><d:propstat><d:prop><d:getetag/></d:prop>\
+         <d:status>HTTP/1.1 404 Not Found</d:status></d:propstat></d:response>\
+         <d:response><d:href>/cal/work/b.ics</d:href><d:status>HTTP/1.1 410 Gone</d:status></d:response>\
+         <d:response><d:href>/cal/work/c.ics</d:href><d:propstat><d:prop><d:getetag/></d:prop>\
+         <d:status>HTTP/1.1 403 Forbidden</d:status></d:propstat></d:response>\
+         <d:sync-token>t2</d:sync-token></d:multistatus>";
+    Mock::given(method("REPORT"))
+        .respond_with(multistatus(xml.into()))
+        .mount(&server)
+        .await;
+    let synced = client(&server).sync("/cal/work/", "t1").await.unwrap();
+    assert!(synced.changed.is_empty());
+    assert_eq!(
+        synced.removed,
+        ["a", "b"].map(|n| format!("{}/cal/work/{n}.ics", server.uri()))
+    );
+}
+
 #[tokio::test]
 async fn a_refused_token_is_invalid_sync_token() {
     let server = MockServer::start().await;
@@ -225,7 +249,7 @@ async fn a_stale_etag_is_changed_and_a_bad_password_unauthorized() {
 }
 
 #[tokio::test]
-async fn a_multiget_skips_what_went() {
+async fn a_multiget_names_what_went() {
     let server = MockServer::start().await;
     Mock::given(method("REPORT"))
         .and(path("/cal/work/"))
@@ -240,10 +264,13 @@ async fn a_multiget_skips_what_went() {
     let fetched = client(&server)
         .fetch("/cal/work/", Kind::Calendar, &hrefs)
         .await
-        .unwrap()
-        .found;
-    assert_eq!(fetched.len(), 2);
-    assert!(fetched[0].body.contains("BEGIN:VEVENT"));
+        .unwrap();
+    assert_eq!(fetched.found.len(), 2);
+    assert!(fetched.found[0].body.contains("BEGIN:VEVENT"));
+    assert_eq!(
+        fetched.gone,
+        [format!("{}/cal/work/gone.ics", server.uri())]
+    );
 }
 
 #[tokio::test]
