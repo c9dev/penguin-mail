@@ -1368,6 +1368,9 @@ button.calendar-heading.folded .calendar-chevron { opacity: 0.5; }
 .mini-month { margin-top: -2px; }
 checkbutton.calendar-check:not(:checked) + label { opacity: 0.64; }
 .calendar-name { font-size: 0.92em; font-weight: 500; }
+/* Birthdays and Tasks, in the calendars' own text and row height. */
+.calendar-extra { min-height: 28px; padding-top: 0; padding-bottom: 0; }
+.calendar-extra > label { font-size: 0.92em; font-weight: 500; }
 /* The indicator is the checkbutton's `check` child, not the row itself,
    or the circle would wrap the calendar's name too. A 15 px dot, filled
    with a white tick when shown, a ring in its colour when hidden. */
