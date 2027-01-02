@@ -1912,6 +1912,7 @@ mod tests {
             crate::ui::window::checks::run().await;
             crate::web::frame::check().await;
             crate::ui::calendar::time_grid::check_clock().await;
+            crate::ui::calendar::time_grid::check_refill_keeps_the_ghost();
             crate::ui::calendar::checks::run().await;
             crate::ui::conversation::checks::metadata_preserves_disclosures().await;
             crate::ui::conversation::checks::menu_button_asks_for_the_menu().await;

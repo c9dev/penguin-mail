@@ -969,8 +969,10 @@ impl TimeGrid {
         // A refill silently dropped the ghost among the removed cards;
         // put it back in the same span, unless the span has left the
         // days now shown.
-        if let Some((_, span)) = imp.ghost.borrow().clone() {
-            self.show_ghost(Some(span));
+        // The borrow ends before `show_ghost` takes the ghost.
+        let marked = imp.ghost.borrow().as_ref().map(|(_, span)| *span);
+        if marked.is_some() {
+            self.show_ghost(marked);
         }
         // The old cards are gone. A card being asked about comes back from
         // the copy; one still being nudged moves to its new widget, so a
@@ -2625,6 +2627,37 @@ pub(crate) async fn check_clock() {
         grid.imp().now_timer.borrow().is_none(),
         "closing stops the clock"
     );
+}
+
+/// A calendar that syncs while quick create is open shows the grid again
+/// under the span the popover points at.
+#[cfg(test)]
+pub(crate) fn check_refill_keeps_the_ghost() {
+    let grid = TimeGrid::new();
+    let now = chrono::Local::now();
+    let noon = now.date_naive().and_hms_opt(12, 0, 0).unwrap();
+    let start = noon
+        .and_local_timezone(chrono::Local)
+        .unwrap()
+        .timestamp_millis();
+    let fill = || {
+        grid.show(
+            &[now.date_naive()],
+            &[],
+            &HashMap::new(),
+            now.timestamp_millis(),
+            &chrono::Local,
+            Default::default(),
+            false,
+        );
+    };
+    fill();
+    grid.show_ghost(Some((start, start + 1_800_000)));
+    fill();
+    let ghost = grid.imp().ghost.borrow();
+    let (widget, span) = ghost.as_ref().expect("the span stays marked");
+    assert_eq!(*span, (start, start + 1_800_000));
+    assert!(widget.parent().is_some(), "the mark is in the grid");
 }
 
 #[cfg(test)]
