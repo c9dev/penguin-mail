@@ -159,12 +159,13 @@ desktop's keyring, as described below.
     company whose model you use there.
   - OpenCode sends it to the provider of the model you pick in it.
   - API Key sends it to the provider you pick on the AI page: OpenAI, xAI,
-    Google Gemini, Mistral, OpenRouter, Groq, DeepSeek, Together, Fireworks
-    or Cerebras. OpenRouter passes it on to the company whose model you
-    choose. Penguin Mail keeps each provider's key in your system's
-    credential store and sends it only to that provider. It can also read the
-    key from the provider's usual environment variable, such as
-    `OPENAI_API_KEY`.
+    Google Gemini, Mistral, OpenRouter, Groq, DeepSeek, Together, Fireworks,
+    Cerebras or AI API (aiapi.network). OpenRouter passes it on to the
+    company whose model you choose. AI API sends it to independent AI
+    providers, which run the model or pass the request on to other companies.
+    Penguin Mail keeps each provider's key in your system's credential store
+    and sends it only to that provider. It can also read the key from the
+    provider's usual environment variable, such as `OPENAI_API_KEY`.
 
   Grok, Copilot and OpenCode run on your computer as the programs
   you installed, signed in as you. Penguin Mail starts each one for a single

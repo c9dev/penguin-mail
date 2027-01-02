@@ -27,6 +27,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- The AI page has one more provider under API Key: AI API (aiapi.network), which offers models from several companies with one key.
 - AI apps you let use Penguin Mail can now save messages in Drafts for you to check and send, and list, change and delete drafts. They cannot open an encrypted draft.
 - After you add Gmail with a password from Google, Penguin Mail offers to set up your own Google project for your calendar and contacts, and walks you through it.
 - A long conversation shows the messages that are open first, without waiting for the older, folded ones. Their pictures, invitation and other cards, and the opening of an encrypted message, no longer wait either.

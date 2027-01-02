@@ -21,10 +21,12 @@ pub enum ApiProvider {
     Together,
     Fireworks,
     Cerebras,
+    #[serde(rename = "aiapi-network")]
+    AiApi,
 }
 
 impl ApiProvider {
-    pub const ALL: [ApiProvider; 10] = [
+    pub const ALL: [ApiProvider; 11] = [
         ApiProvider::OpenAi,
         ApiProvider::Xai,
         ApiProvider::Gemini,
@@ -35,6 +37,7 @@ impl ApiProvider {
         ApiProvider::Together,
         ApiProvider::Fireworks,
         ApiProvider::Cerebras,
+        ApiProvider::AiApi,
     ];
 
     /// The provider's name, as it writes it. Brand names are not translated.
@@ -50,6 +53,7 @@ impl ApiProvider {
             ApiProvider::Together => "Together",
             ApiProvider::Fireworks => "Fireworks",
             ApiProvider::Cerebras => "Cerebras",
+            ApiProvider::AiApi => "AI API (aiapi.network)",
         }
     }
 
@@ -65,6 +69,7 @@ impl ApiProvider {
             ApiProvider::Together => "https://api.together.ai/v1",
             ApiProvider::Fireworks => "https://api.fireworks.ai/inference/v1",
             ApiProvider::Cerebras => "https://api.cerebras.ai/v1",
+            ApiProvider::AiApi => "https://api.aiapi.network/v1",
         }
     }
 
@@ -81,6 +86,7 @@ impl ApiProvider {
             ApiProvider::Together => "TOGETHER_API_KEY",
             ApiProvider::Fireworks => "FIREWORKS_API_KEY",
             ApiProvider::Cerebras => "CEREBRAS_API_KEY",
+            ApiProvider::AiApi => "AIAPI_NETWORK_API_KEY",
         }
     }
 
@@ -115,6 +121,7 @@ impl ApiProvider {
             ApiProvider::Mistral | ApiProvider::OpenRouter => true,
             ApiProvider::Groq => model.contains("qwen3.8-27b"),
             ApiProvider::Cerebras => model.contains("qwen-3.8-27b"),
+            ApiProvider::AiApi => matches!(model, "glm-5.3-flash" | "gpt-6.1-terra"),
             ApiProvider::OpenAi
             | ApiProvider::DeepSeek
             | ApiProvider::Together
@@ -123,7 +130,7 @@ impl ApiProvider {
     }
 
     /// Whether `id` from the provider's model list is a chat model. OpenAI
-    /// lists embeddings, speech and image models in the same answer.
+    /// and AI API list embeddings, speech and image models in the same answer.
     pub(crate) fn lists(self, id: &str) -> bool {
         const NOT_CHAT: [&str; 9] = [
             "embedding",
@@ -136,6 +143,7 @@ impl ApiProvider {
             "transcribe",
             "moderation",
         ];
-        self != ApiProvider::OpenAi || !NOT_CHAT.iter().any(|word| id.contains(word))
+        !matches!(self, ApiProvider::OpenAi | ApiProvider::AiApi)
+            || !NOT_CHAT.iter().any(|word| id.contains(word))
     }
 }

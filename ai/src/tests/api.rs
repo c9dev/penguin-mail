@@ -213,6 +213,8 @@ async fn reasoning_none_goes_only_where_the_provider_takes_it() {
         (ApiProvider::Gemini, "gemini-3-pro", false),
         (ApiProvider::Gemini, "gemini-2.5-flash", true),
         (ApiProvider::DeepSeek, "deepseek-chat", false),
+        (ApiProvider::AiApi, "glm-5.3-flash", true),
+        (ApiProvider::AiApi, "glm-5.4", false),
     ] {
         let server = MockServer::start().await;
         Mock::given(method("POST"))
@@ -290,7 +292,8 @@ fn settings_name_a_provider_by_the_same_word_every_time() {
             "deepseek",
             "together",
             "fireworks",
-            "cerebras"
+            "cerebras",
+            "aiapi-network"
         ]
     );
 }
@@ -301,6 +304,8 @@ fn openai_lists_only_chat_models() {
     assert!(!ApiProvider::OpenAi.lists("text-embedding-4-large"));
     assert!(!ApiProvider::OpenAi.lists("gpt-realtime-2"));
     assert!(ApiProvider::Mistral.lists("mistral-embed"));
+    assert!(ApiProvider::AiApi.lists("glm-5.3-flash"));
+    assert!(!ApiProvider::AiApi.lists("gemini-3.1-flash-image"));
 }
 
 #[tokio::test]

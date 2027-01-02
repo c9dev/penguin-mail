@@ -484,7 +484,7 @@ text.
 ### An API key
 
 Choose **API Key**, pick the provider (OpenAI, xAI, Google Gemini, Mistral,
-OpenRouter, Groq, DeepSeek, Together, Fireworks or Cerebras), and paste its
+OpenRouter, Groq, DeepSeek, Together, Fireworks, Cerebras or AI API), and paste its
 key. Each provider keeps its own key in the keyring. With no saved key,
 Penguin Mail reads the provider's usual variable, such as `OPENAI_API_KEY`,
 `XAI_API_KEY` or `GEMINI_API_KEY`. OpenAI goes through its Responses API;
