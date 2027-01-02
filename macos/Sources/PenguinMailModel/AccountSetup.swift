@@ -559,7 +559,11 @@ public final class AccountSetup {
         canSignIn = false
         canSignInWithBrowser = false
         guard let handle else { return }
+        let before = holding
         holding = Task { [weak self] in
+            // Two quick Backs start two of these. Rust has to hear them in
+            // order, or it ends up holding the page already left.
+            await before?.value
             _ = try? await handle.holdPage(page: shown.page)
             guard let self, !closed, page == .password(shown) else { return }
             askBrowserOffer()
